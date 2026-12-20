@@ -30,6 +30,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 	// Authentication and session flows stay available during a department operation lock (ADP plan section 20.2): a locked
 	// shared session must still unlock or end its shift, and Responder must still approve or deny.
 	[Resgrid.Web.Services.Filters.AllowDuringDepartmentLock]
+	// A member of a department not active yet can still see and revoke their own sign-ins (DepartmentActivationActionFilter).
+	[Resgrid.Web.Services.Filters.AllowBeforeDepartmentActivation]
 	public class SessionsController : V4AuthenticatedApiControllerbase
 	{
 		private static readonly TimeSpan UnlockAttemptWindow = TimeSpan.FromMinutes(5);

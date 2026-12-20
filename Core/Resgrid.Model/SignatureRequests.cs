@@ -749,7 +749,12 @@ namespace Resgrid.Model
 		/// <summary>S3: the member is not a signer of this step.</summary>
 		NotASigner = 13,
 		/// <summary>S3: a passkey assertion was bound to different content.</summary>
-		ArtifactMismatch = 14
+		ArtifactMismatch = 14,
+		/// <summary>
+		/// The department has reached its daily cap on emails or texts to contacts it typed (AbuseProtectionConfig), so the signing
+		/// link was not sent; nothing was created or changed.
+		/// </summary>
+		SendLimitReached = 15
 	}
 
 	public sealed class SignatureRequestResult

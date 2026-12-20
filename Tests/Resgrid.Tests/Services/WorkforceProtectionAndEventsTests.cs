@@ -167,7 +167,7 @@ namespace Resgrid.Tests.Services
 			var protectedRead = new Mock<IProtectedReadService>(MockBehavior.Strict);
 			var service = new InvoicingService(new Mock<ICustomerBillingProfileRepository>().Object, new Mock<IRateCardRepository>().Object, new Mock<IRateCardItemRepository>().Object, invoices.Object, lines.Object, payments.Object,
 				new Mock<IInvoiceNumberSequenceRepository>().Object, identities.Object, new Mock<IContactsService>().Object, new Mock<ICallsService>().Object, new Mock<IUnitsService>().Object,
-				new Mock<IDomainEventOutboxService>().Object, new Mock<IEventAggregator>().Object, new Mock<IPdfProvider>().Object, new Mock<IEmailService>().Object, new Mock<IDepartmentsService>().Object, new Mock<IAddressService>().Object, null, Mock.Of<IApprovalGateService>(g => g.CheckAsync(It.IsAny<int>(), It.IsAny<SignatureSubjectKinds>(), It.IsAny<string>()) == Task.FromResult(new Resgrid.Model.Approvals.ApprovalGateResult())),
+				new Mock<IDomainEventOutboxService>().Object, new Mock<IEventAggregator>().Object, new Mock<IPdfProvider>().Object, new Mock<IEmailService>().Object, new Mock<IDepartmentsService>().Object, new Mock<IAddressService>().Object, null, Mock.Of<IApprovalGateService>(g => g.CheckAsync(It.IsAny<int>(), It.IsAny<SignatureSubjectKinds>(), It.IsAny<string>()) == Task.FromResult(new Resgrid.Model.Approvals.ApprovalGateResult())), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance,
 				null, new Lazy<IProtectedReadService>(() => protectedRead.Object));
 
 			// Edits line-a's text, keeps line-b, adds a new line: the customer reads every description on the invoice, so they are stored as typed.

@@ -1211,4 +1211,5 @@
   <data name="ProtocolsReloadRetry" xml:space="preserve">
     <value>Δοκιμάστε ξανά</value>
   </data>
+  <data name="RouteUnitMiles" xml:space="preserve"><value>μίλ.</value></data>
 </root>

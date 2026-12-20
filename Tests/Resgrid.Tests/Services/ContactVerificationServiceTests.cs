@@ -24,6 +24,8 @@ namespace Resgrid.Tests.Services
 			protected Mock<IEncryptionService> _encryptionServiceMock;
 			protected Mock<IOutboundVoiceProvider> _outboundVoiceProviderMock;
 			protected Mock<IPhoneNumberProcesserProvider> _phoneNumberProcesserMock;
+			protected Mock<IDepartmentsService> _departmentsServiceMock;
+			protected Mock<IDepartmentAbuseLimiter> _departmentAbuseLimiterMock;
 			protected IContactVerificationService _contactVerificationService;
 
 			[SetUp]
@@ -61,6 +63,16 @@ namespace Resgrid.Tests.Services
 					.Setup(p => p.Process(It.IsAny<string>(), It.IsAny<string>()))
 					.Returns<string, string>((num, cc) => new PhoneNumberResult { IsValid = !string.IsNullOrWhiteSpace(num), InternationalNumber = num, LocalNumber = num });
 
+				// The cross-account verification caps (DepartmentAbuseLimiter) allow by default; individual tests refuse them.
+				_departmentsServiceMock = new Mock<IDepartmentsService>();
+				_departmentsServiceMock
+					.Setup(d => d.GetDepartmentByIdAsync(It.IsAny<int>(), It.IsAny<bool>()))
+					.ReturnsAsync((int id, bool _) => new Department { DepartmentId = id, CreatedOn = DateTime.UtcNow.AddYears(-1) });
+				_departmentAbuseLimiterMock = new Mock<IDepartmentAbuseLimiter>();
+				_departmentAbuseLimiterMock
+					.Setup(l => l.TryAcquireVerificationSendAsync(It.IsAny<Department>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+					.ReturnsAsync(true);
+
 				_contactVerificationService = new ContactVerificationService(
 					_userProfileServiceMock.Object,
 					_usersServiceMock.Object,
@@ -69,7 +81,9 @@ namespace Resgrid.Tests.Services
 					_systemAuditsServiceMock.Object,
 					_encryptionServiceMock.Object,
 					_outboundVoiceProviderMock.Object,
-					_phoneNumberProcesserMock.Object);
+					_phoneNumberProcesserMock.Object,
+					_departmentsServiceMock.Object,
+					_departmentAbuseLimiterMock.Object);
 			}
 
 			protected static UserProfile BuildProfile(string userId = "user1",
@@ -206,6 +220,29 @@ namespace Resgrid.Tests.Services
 				result.Should().Be(ContactVerificationSendStatus.Sent);
 				_phoneNumberProcesserMock.Verify(p => p.Process(phoneNumber, null), Times.Once);
 				_smsServiceMock.Verify(s => s.SendSmsVerificationCodeAsync(phoneNumber, It.IsAny<string>(), "15555550123", It.IsAny<string>()), Times.Once);
+			}
+
+			[Test]
+			public async Task should_send_nothing_when_the_cross_account_verification_cap_refuses()
+			{
+				// Arrange: many accounts asking for codes to one number (or one department's members flooding codes) are refused
+				// by DepartmentAbuseLimiter even though this profile's own hourly count is fine.
+				const string phoneNumber = "+447700900123";
+				var profile = BuildProfile(mobile: phoneNumber);
+				_userProfileServiceMock
+					.Setup(s => s.GetProfileByUserIdAsync("user1", true))
+					.ReturnsAsync(profile);
+				_departmentAbuseLimiterMock
+					.Setup(l => l.TryAcquireVerificationSendAsync(It.Is<Department>(d => d.DepartmentId == 1), phoneNumber, It.IsAny<CancellationToken>()))
+					.ReturnsAsync(false);
+
+				// Act
+				var result = await _contactVerificationService.SendMobileVerificationCodeAsync("user1", 1, "15555550123");
+
+				// Assert
+				result.Should().Be(ContactVerificationSendStatus.RateLimited);
+				_smsServiceMock.Verify(s => s.SendSmsVerificationCodeAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+				_userProfileServiceMock.Verify(s => s.SaveProfileAsync(It.IsAny<int>(), It.IsAny<UserProfile>(), It.IsAny<CancellationToken>()), Times.Never);
 			}
 
 			[Test]
@@ -508,10 +545,31 @@ namespace Resgrid.Tests.Services
 		public class when_checking_contact_method_allowed_for_sending : with_the_contact_verification_service
 		{
 			[Test]
-			public void null_status_should_be_allowed()
+			public void null_status_should_not_be_allowed()
 			{
+				// Never verified (set before verification existed, or by whoever typed it in): nothing is sent to it. A department
+				// pointed member accounts at outside addresses in December 2026 and relayed phishing through them this way.
 				bool? status = null;
-				status.IsContactMethodAllowedForSending().Should().BeTrue();
+				status.IsContactMethodAllowedForSending().Should().BeFalse();
+				status.ToVerificationStatus().Should().Be(ContactVerificationStatus.Pending);
+			}
+
+			[Test]
+			public void null_status_is_allowed_only_under_the_legacy_rollback_flag()
+			{
+				var previous = Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts;
+				try
+				{
+					Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts = true;
+					bool? status = null;
+					status.IsContactMethodAllowedForSending().Should().BeTrue();
+					status.ToVerificationStatus().Should().Be(ContactVerificationStatus.Grandfathered);
+					((bool?)false).IsContactMethodAllowedForSending().Should().BeFalse("an explicit pending state is never sendable");
+				}
+				finally
+				{
+					Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts = previous;
+				}
 			}
 
 			[Test]
@@ -526,6 +584,71 @@ namespace Resgrid.Tests.Services
 			{
 				bool? status = false;
 				status.IsContactMethodAllowedForSending().Should().BeFalse();
+			}
+		}
+
+		/// <summary>
+		/// Owner decision 2026-12-19: email that was never verified is blocked at once, but phone numbers from before verification
+		/// keep getting texts and calls for now (VerificationConfig.AllowLegacyUnverifiedPhoneNumbers). New and changed numbers start
+		/// pending (false), so only legacy numbers are kept.
+		/// </summary>
+		[TestFixture, NonParallelizable]
+		public class when_checking_a_phone_number_allowed_for_sending : with_the_contact_verification_service
+		{
+			private bool _legacyPhones, _legacyContacts;
+
+			[SetUp]
+			public void RememberFlags()
+			{
+				_legacyPhones = Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedPhoneNumbers;
+				_legacyContacts = Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts;
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts = false;
+			}
+
+			[TearDown]
+			public void RestoreFlags()
+			{
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedPhoneNumbers = _legacyPhones;
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts = _legacyContacts;
+			}
+
+			[Test]
+			public void a_legacy_number_is_sent_to_by_default_while_a_legacy_email_is_not()
+			{
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedPhoneNumbers = true;
+				bool? status = null;
+
+				status.IsPhoneNumberAllowedForSending().Should().BeTrue();
+				status.ToPhoneVerificationStatus().Should().Be(ContactVerificationStatus.Grandfathered);
+				status.IsContactMethodAllowedForSending().Should().BeFalse("email that was never verified is blocked whatever the phone flag says");
+			}
+
+			[Test]
+			public void a_pending_number_is_never_sent_to()
+			{
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedPhoneNumbers = true;
+
+				((bool?)false).IsPhoneNumberAllowedForSending().Should().BeFalse("new and changed numbers start pending");
+				((bool?)true).IsPhoneNumberAllowedForSending().Should().BeTrue();
+			}
+
+			[Test]
+			public void turning_the_flag_off_requires_a_verified_number()
+			{
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedPhoneNumbers = false;
+				bool? status = null;
+
+				status.IsPhoneNumberAllowedForSending().Should().BeFalse();
+				status.ToPhoneVerificationStatus().Should().Be(ContactVerificationStatus.Pending);
+			}
+
+			[Test]
+			public void the_all_contacts_rollback_also_covers_numbers()
+			{
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedPhoneNumbers = false;
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts = true;
+
+				((bool?)null).IsPhoneNumberAllowedForSending().Should().BeTrue();
 			}
 		}
 	}

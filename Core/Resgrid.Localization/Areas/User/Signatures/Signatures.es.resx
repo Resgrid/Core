@@ -1341,4 +1341,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>Apruebo la hoja de horas {0} (código de contenido {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Su departamento ha alcanzado por ahora su límite de envío, por lo que no se envió el enlace de firma. Inténtelo de nuevo más tarde o comuníquese con el soporte de Resgrid si necesita enviar más.</value>
+  </data>
 </root>

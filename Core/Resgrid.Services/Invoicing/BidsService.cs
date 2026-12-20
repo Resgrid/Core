@@ -48,13 +48,15 @@ namespace Resgrid.Services.Invoicing
 		private readonly Lazy<IProtectedReadService> _protectedRead;
 		private readonly Lazy<ISearchProjectionService> _searchProjections;
 		private readonly IDocumentNumberingService _documentNumbering;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
 
 		public BidsService(IBidRepository bids, IBidLineItemRepository lines, IBidNumberSequenceRepository sequence, IServiceContractRepository contracts,
 			ICustomerBillingProfileRepository profiles, IDepartmentBillingIdentityRepository identities, IRateScheduleService rateSchedules, IDeploymentService deployments,
 			IContactsService contactsService, IDepartmentsService departmentsService, ICallsService callsService, ICalendarService calendarService, IEmailService emailService,
-			IPdfProvider pdfProvider, IDomainEventOutboxService outbox, IEventAggregator eventAggregator, IUnitOfWork unitOfWork,
+			IPdfProvider pdfProvider, IDomainEventOutboxService outbox, IEventAggregator eventAggregator, IUnitOfWork unitOfWork, IDepartmentAbuseLimiter abuseLimiter,
 			Lazy<IProtectedReadService> protectedRead = null, Lazy<ISearchProjectionService> searchProjections = null, IDocumentNumberingService documentNumbering = null)
 		{
+			_abuseLimiter = abuseLimiter;
 			_documentNumbering = documentNumbering;
 			_bids = bids;
 			_lines = lines;
@@ -377,6 +379,11 @@ namespace Resgrid.Services.Invoicing
 
 			var pdf = await GetBidPdfCoreAsync(bidId, departmentId, workload: true);
 			if (pdf == null || pdf.Length == 0) throw new InvalidOperationException("bids_pdf_unavailable");
+
+			// The recipient is an address the department typed (here, on the billing profile or the contact), so the email counts
+			// against the department's external email cap (AbuseProtectionConfig); a refusal sends nothing and changes nothing.
+			if (!await _abuseLimiter.TryAcquireExternalEmailAsync(await _departmentsService.GetDepartmentByIdAsync(departmentId, false), 1, cancellationToken))
+				throw new InvalidOperationException("bids_send_limit_reached");
 
 			var label = $"Bid {bid.NumberLabel()}";
 			var notification = new EmailNotification

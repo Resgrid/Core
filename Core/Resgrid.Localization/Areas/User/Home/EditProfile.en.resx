@@ -450,4 +450,19 @@
   <data name="SecurityPinPlaceholder" xml:space="preserve">
     <value>4-digit PIN</value>
   </data>
+  <data name="EmailChangeLimitReached" xml:space="preserve">
+    <value>This department has reached its daily limit for email address changes. The email address was not changed and nothing on this page was saved. Try again tomorrow, or contact Resgrid support if you need more changes today.</value>
+  </data>
+  <data name="VerifyContactsBanner" xml:space="preserve">
+    <value>Your email address or mobile number is not verified, so Resgrid is not sending you messages, dispatches or notifications there.</value>
+  </data>
+  <data name="VerifyContactsBannerLink" xml:space="preserve">
+    <value>Verify them on your profile</value>
+  </data>
+  <data name="DepartmentActivationBanner" xml:space="preserve">
+    <value>Your department isn't active yet. Verify your email address below to activate it: we sent a code to it when you signed up, and you can send a new one from here. If the address is wrong, correct it and save first.</value>
+  </data>
+  <data name="DepartmentActivationContinue" xml:space="preserve">
+    <value>Once verified, continue to your dashboard.</value>
+  </data>
 </root>

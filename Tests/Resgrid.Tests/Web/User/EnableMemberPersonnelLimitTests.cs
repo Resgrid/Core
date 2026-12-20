@@ -73,14 +73,15 @@ namespace Resgrid.Tests.Web.User
 				userProfileService: _profiles.Object, callsService: null, geoLocationProvider: null, departmentSettingsService: new Mock<IDepartmentSettingsService>().Object,
 				unitsService: null, addressService: null, personnelRolesService: null, pushService: null, limitsService: _limits.Object,
 				customStateService: null, eventAggregator: null, appOptionsAccessor: null, userManager: null,
-				factory: factory.Object, subscriptionsService: null, contactVerificationService: null,
+				factory: factory.Object, subscriptionsService: Mock.Of<ISubscriptionsService>(), contactVerificationService: null,
 				userDefinedFieldsService: new Mock<IUserDefinedFieldsService>().Object, udfRenderingService: null, departmentSsoService: null,
 				secLocalizer: null, gdprDataExportService: null, systemAuditsService: null, phoneNumberProcesser: null,
 				securityPinService: null, encryptionService: null, externalIdentityLinkService: links.Object, userSessionService: null,
 				emergencyContactService: null, protectedReadService: null, memberSensitiveDataService: null, dataProtectionService: null,
 				editProfileLocalizer: strings.Object, dispatchScopeService: Mock.Of<IDispatchScopeService>(),
 				emailMarketingService: Mock.Of<IEmailMarketingService>(),
-				featureToggleService: Mock.Of<IFeatureToggleService>(), dashboardService: Mock.Of<IDashboardService>(), dashboardLocalizer: null, dashboardWidgetsLocalizer: null)
+				featureToggleService: Mock.Of<IFeatureToggleService>(), dashboardService: Mock.Of<IDashboardService>(), dashboardLocalizer: null, dashboardWidgetsLocalizer: null,
+				departmentAbuseLimiter: Mock.Of<IDepartmentAbuseLimiter>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http },
 				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>())

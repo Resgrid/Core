@@ -72,7 +72,7 @@ namespace Resgrid.Tests.Services
 				.ReturnsAsync(true);
 
 			var dispatch = new CallDispatch { UserId = "u1", User = new IdentityUser { Email = "member@example.com" } };
-			await _service.SendCallAsync(SampleCall(), dispatch, new UserProfile { UserId = "u1", SendEmail = true });
+			await _service.SendCallAsync(SampleCall(), dispatch, new UserProfile { UserId = "u1", SendEmail = true, EmailVerified = true });
 
 			passed.Should().NotBeNull();
 			passed.Enabled.Should().BeTrue();
@@ -90,7 +90,7 @@ namespace Resgrid.Tests.Services
 				.ReturnsAsync(true);
 
 			var message = new Message { MessageId = 5, Subject = "Drill", Body = "Tonight", SentOn = DateTime.UtcNow, ReceivingUserId = "u1" };
-			await _service.SendMessageAsync(message, "Chief", Dept, new UserProfile { UserId = "u1", SendMessageEmail = true }, new IdentityUser { Email = "member@example.com" });
+			await _service.SendMessageAsync(message, "Chief", Dept, new UserProfile { UserId = "u1", SendMessageEmail = true, EmailVerified = true }, new IdentityUser { Email = "member@example.com" });
 
 			passed.Should().NotBeNull();
 			passed.Enabled.Should().BeTrue();
@@ -107,7 +107,7 @@ namespace Resgrid.Tests.Services
 				.ReturnsAsync(true);
 
 			var dispatch = new CallDispatch { UserId = "u1", User = new IdentityUser { Email = "member@example.com" } };
-			var result = await _service.SendCallAsync(SampleCall(), dispatch, new UserProfile { UserId = "u1", SendEmail = true });
+			var result = await _service.SendCallAsync(SampleCall(), dispatch, new UserProfile { UserId = "u1", SendEmail = true, EmailVerified = true });
 
 			result.Should().BeTrue();
 			passed.Should().NotBeNull("the provider still gets a branding object, just a disabled one");
@@ -122,7 +122,7 @@ namespace Resgrid.Tests.Services
 			_sender.Setup(s => s.SendEmail(It.IsAny<MailMessage>())).Callback<MailMessage>(m => fromDisplayName = m.From.DisplayName).ReturnsAsync(true);
 
 			await _service.SendNotificationAsync("u1", "A record was returned for correction.", Dept,
-				new UserProfile { UserId = "u1", SendNotificationEmail = true, MembershipEmail = "member@example.com" });
+				new UserProfile { UserId = "u1", SendNotificationEmail = true, MembershipEmail = "member@example.com", EmailVerified = true });
 
 			fromDisplayName.Should().Be("Springfield Fire via Resgrid");
 		}
@@ -135,7 +135,7 @@ namespace Resgrid.Tests.Services
 			_sender.Setup(s => s.SendEmail(It.IsAny<MailMessage>())).Callback<MailMessage>(m => fromDisplayName = m.From.DisplayName).ReturnsAsync(true);
 
 			await _service.SendNotificationAsync("u1", "A record was returned for correction.", Dept,
-				new UserProfile { UserId = "u1", SendNotificationEmail = true, MembershipEmail = "member@example.com" });
+				new UserProfile { UserId = "u1", SendNotificationEmail = true, MembershipEmail = "member@example.com", EmailVerified = true });
 
 			fromDisplayName.Should().Be("Resgrid");
 		}

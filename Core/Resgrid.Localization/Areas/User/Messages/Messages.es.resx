@@ -324,4 +324,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>Ahora mismo no hay nadie en las dotaciones elegidas.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>Su departamento ha alcanzado por ahora su límite de envío de mensajes, por lo que este mensaje no se envió. Inténtelo de nuevo más tarde o comuníquese con el soporte de Resgrid si necesita enviar más.</value>
+  </data>
 </root>

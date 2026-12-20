@@ -1445,6 +1445,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 					return View(model);
 				}
 
+				// An administrator can type any address when adding a person, so Resgrid mails it only once its owner verified it.
+				if (!await IsAccountEmailVerifiedAsync(user.Id))
+				{
+					ModelState.AddModelError(string.Empty,
+						"A reset link cannot be sent until this user has verified their email address. They can use Forgot Password on the sign-in page.");
+					return View(model);
+				}
+
 				return await SendAdministratorPasswordResetLinkAsync(model, user, mfaVerifiedAtUtc, cancellationToken);
 			}
 
@@ -1495,7 +1503,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}, cancellationToken);
 				PublishPasswordResetAudit(model.UserId, auditData, true);
 
-				if (model.EmailUser)
+				// An administrator can type any address when adding a person: Resgrid mails it only once its owner verified it.
+				if (model.EmailUser && await IsAccountEmailVerifiedAsync(model.UserId))
 					await _emailService.SendPasswordChangedByAdministratorEmail(model.Email, model.Name,
 						user.UserName, department?.Name ?? "Resgrid");
 
@@ -1556,6 +1565,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var targetGroup = await _departmentGroupsService.GetGroupForUserAsync(targetUserId, DepartmentId);
 			return targetGroup != null && targetGroup.IsUserGroupAdmin(UserId);
+		}
+
+		/// <summary>True when the member verified their profile email (NULL is unverified, as everywhere Resgrid sends).</summary>
+		private async Task<bool> IsAccountEmailVerifiedAsync(string userId)
+		{
+			var profile = await _userProfileService.GetProfileByUserIdAsync(userId, true);
+			return profile != null && profile.EmailVerified.IsContactMethodAllowedForSending();
 		}
 
 		private async Task<IActionResult> SendAdministratorPasswordResetLinkAsync(ResetPasswordForUserView model,

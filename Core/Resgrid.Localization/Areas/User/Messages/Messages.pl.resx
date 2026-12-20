@@ -266,4 +266,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>W wybranych załogach nie ma teraz nikogo.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>Twój departament osiągnął na razie limit wysyłania wiadomości, więc ta wiadomość nie została wysłana. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną Resgrid, jeśli musisz wysłać więcej.</value>
+  </data>
 </root>

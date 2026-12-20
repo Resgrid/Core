@@ -477,6 +477,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// The evaluation renders department data into the result, as the designer does: designers only.
 			if (!await CanUserManageWorkflowsAsync()) return Forbid();
 
+			if (input.ConditionExpression?.Length > Resgrid.Config.WorkflowConfig.MaxConditionExpressionLength)
+				return BadRequest(new ValidateConditionResult { IsValid = false, ParseErrors = new List<string> { $"ConditionExpression is longer than {Resgrid.Config.WorkflowConfig.MaxConditionExpressionLength} characters." } });
+
 			// Step 1: syntax check
 			var parsed = Template.Parse(input.ConditionExpression);
 			if (parsed.HasErrors)
@@ -497,7 +500,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 					var scriptObject = await _contextBuilder.BuildContextAsync(
 						DepartmentId, eventType, input.SamplePayloadJson, ct);
 
-					var context = new Scriban.TemplateContext { StrictVariables = false };
+					// The same limits as the worker (loop, recursion, string size, a deadline): the expression is the caller's.
+					using var deadline = Resgrid.Services.WorkflowTemplateSandbox.StartDeadline(ct);
+					var context = Resgrid.Services.WorkflowTemplateSandbox.CreateContext(false, deadline.Token);
 					context.PushGlobal((Scriban.Runtime.ScriptObject)scriptObject);
 
 					var evaluated = (await parsed.RenderAsync(context))?.Trim() ?? string.Empty;

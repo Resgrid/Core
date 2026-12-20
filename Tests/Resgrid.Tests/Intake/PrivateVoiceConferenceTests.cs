@@ -74,6 +74,7 @@ public sealed class PrivateVoiceConferenceTests
 		access.Setup(x => x.CanUseDispatchAsync(9, Owner.UserId)).ReturnsAsync(true);
 		var voice = new Mock<IDispatcherVoiceService>();
 		voice.Setup(x => x.ResolveCallbackNumberAsync(9, "qualified", null)).ReturnsAsync("+15555550122");
+		voice.Setup(x => x.AcquireCallbackNumberAsync(9, "qualified", null, It.IsAny<CancellationToken>())).ReturnsAsync(DispatcherDeskResult<string>.Ok("+15555550122"));
 		var presence = new Mock<IDispatcherPresenceService>();
 		presence.Setup(x => x.GetRoutableAsync(9, It.IsAny<DateTime>(), It.IsAny<IEnumerable<string>>()))
 			.ReturnsAsync([new() { UserId = "qualified", HasVoiceEndpoint = true, LanguageProfile = new() { SpokenLanguages = ["es"] } }]);

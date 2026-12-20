@@ -204,6 +204,49 @@ namespace Resgrid.Tests.Services
 			skipped.Should().OnlyContain(r => r.SkipReason == WorkflowRunSkipReasons.RateLimit && r.EventId == limited.EventId && r.InputPayload == "{}");
 		}
 
+		[TestCase(FreePlanWorkflowCapResult.DailyCap, WorkflowRunSkipReasons.DailyLimit)]
+		[TestCase(FreePlanWorkflowCapResult.PerMinuteCap, WorkflowRunSkipReasons.RateLimit)]
+		public async Task Free_plan_runs_the_shared_cache_refuses_are_skipped_with_the_cap_that_refused_them(FreePlanWorkflowCapResult refusal, string skipReason)
+		{
+			// The per-process counters reset on restart and are kept separately by every web, API and worker process: the shared
+			// cache is what holds the free plan's caps across them. The skip reason names whichever shared cap refused.
+			var limiter = new Mock<IDepartmentAbuseLimiter>();
+			limiter.Setup(l => l.AcquireFreePlanWorkflowRunsAsync(_departmentId, 2, It.IsAny<CancellationToken>())).ReturnsAsync(refusal);
+			_container.Dispose();
+			_container = WorkflowEventProviderScopeTests.Services(_workflows.Object, _runs.Object, Mock.Of<IDepartmentsService>(), _subscriptions.Object, _projection.Object,
+				abuseLimiter: limiter.Object);
+			_bus = new EventAggregator();
+			_ = new WorkflowEventProvider(_bus, _queue.Object, _container);
+
+			var workflows = ActiveWorkflows(WorkflowTriggerEventType.RecordCreated, count: 2);
+			GivenPlan(Plans.FreePlanId);
+
+			await _bus.SendMessageAsync(Dispatched(WorkflowTriggerEventType.RecordCreated));
+
+			limiter.Verify(l => l.AcquireFreePlanWorkflowRunsAsync(_departmentId, 2, It.IsAny<CancellationToken>()), Times.Once);
+			_queue.Verify(s => s.EnqueueWorkflow(It.IsAny<WorkflowQueueItem>()), Times.Never);
+			_inserted.Should().HaveCount(workflows.Length).And.OnlyContain(r => r.Status == (int)WorkflowRunStatus.Skipped && r.SkipReason == skipReason);
+		}
+
+		[Test]
+		public async Task A_paid_plan_never_spends_the_free_plan_shared_cap()
+		{
+			var limiter = new Mock<IDepartmentAbuseLimiter>();
+			_container.Dispose();
+			_container = WorkflowEventProviderScopeTests.Services(_workflows.Object, _runs.Object, Mock.Of<IDepartmentsService>(), _subscriptions.Object, _projection.Object,
+				abuseLimiter: limiter.Object);
+			_bus = new EventAggregator();
+			_ = new WorkflowEventProvider(_bus, _queue.Object, _container);
+
+			ActiveWorkflows(WorkflowTriggerEventType.RecordCreated);
+			GivenPlan(Plans.StandardPlanId);
+
+			await _bus.SendMessageAsync(Dispatched(WorkflowTriggerEventType.RecordCreated));
+
+			limiter.Verify(l => l.AcquireFreePlanWorkflowRunsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+			_queue.Verify(s => s.EnqueueWorkflow(It.IsAny<WorkflowQueueItem>()), Times.Once);
+		}
+
 		private Workflow[] ActiveWorkflows(WorkflowTriggerEventType trigger, int count = 1)
 		{
 			var workflows = Enumerable.Range(0, count)

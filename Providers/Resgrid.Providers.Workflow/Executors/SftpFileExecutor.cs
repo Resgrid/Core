@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Net;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,36 +33,47 @@ namespace Resgrid.Providers.Workflow.Executors
 					return WorkflowActionResult.Failed("SFTP upload failed.", "SFTP credential is missing a 'Username'. Please update the credential.");
 
 				// ── SSRF protection ──────────────────────────────────────────────────
-				var (sftpAllowed, sftpReason) = await SsrfGuard.ValidateHostAsync(cred.Host);
-				if (!sftpAllowed)
+				// The connection goes to an address the guard checked, not to a second lookup of the name that could answer differently.
+				var (sftpAddresses, sftpReason) = await SsrfGuard.ResolveAllowedAsync(cred.Host, cancellationToken);
+				if (sftpAddresses == null)
 					return WorkflowActionResult.Failed("SFTP upload blocked.", sftpReason);
 				// ── End SSRF protection ──────────────────────────────────────────────
 
 				var filename = config.Filename ?? context.Attachment?.FileName ?? $"workflow_{DateTime.UtcNow:yyyyMMddHHmmss}.txt";
 				var remotePath = $"{config.RemotePath?.TrimEnd('/')}/{filename}";
+				var port = cred.Port > 0 ? cred.Port : 22;
 
-				ConnectionInfo connectionInfo;
+				PrivateKeyFile privateKeyFile = null;
 				if (!string.IsNullOrWhiteSpace(cred.PrivateKey))
 				{
 					var keyBytes = Encoding.UTF8.GetBytes(cred.PrivateKey);
 					using var keyStream = new MemoryStream(keyBytes);
-					var privateKeyFile = string.IsNullOrWhiteSpace(cred.Password)
+					privateKeyFile = string.IsNullOrWhiteSpace(cred.Password)
 						? new PrivateKeyFile(keyStream)
 						: new PrivateKeyFile(keyStream, cred.Password);
-
-					connectionInfo = new ConnectionInfo(cred.Host, cred.Port > 0 ? cred.Port : 22, cred.Username,
-						new PrivateKeyAuthenticationMethod(cred.Username, privateKeyFile));
-				}
-				else
-				{
-					connectionInfo = new ConnectionInfo(cred.Host, cred.Port > 0 ? cred.Port : 22, cred.Username,
-						new PasswordAuthenticationMethod(cred.Username, cred.Password));
 				}
 
-				await Task.Run(() =>
+				// One connection per checked address, tried in turn: the connection goes to an address the guard checked.
+				ConnectionInfo ConnectionTo(IPAddress address) => privateKeyFile != null
+					? new ConnectionInfo(address.ToString(), port, cred.Username, new PrivateKeyAuthenticationMethod(cred.Username, privateKeyFile))
+					: new ConnectionInfo(address.ToString(), port, cred.Username, new PasswordAuthenticationMethod(cred.Username, cred.Password));
+
+				await Task.Run(async () =>
 				{
-					using var client = new SftpClient(connectionInfo);
-					client.Connect();
+					using var client = await SsrfGuard.ConnectFirstReachableAsync(sftpAddresses, address =>
+					{
+						var candidate = new SftpClient(ConnectionTo(address));
+						try
+						{
+							candidate.Connect();
+							return Task.FromResult(candidate);
+						}
+						catch
+						{
+							candidate.Dispose();
+							throw;
+						}
+					}, IsUnreachable, cancellationToken);
 					var bytes = context.Attachment?.Data ?? Encoding.UTF8.GetBytes(context.RenderedContent ?? string.Empty);
 					using var stream = new MemoryStream(bytes);
 					client.UploadFile(stream, remotePath, true);
@@ -75,6 +87,10 @@ namespace Resgrid.Providers.Workflow.Executors
 				return WorkflowActionResult.Failed("SFTP upload failed.", ex.Message);
 			}
 		}
+
+		/// <summary>A failure to reach an address at all, as SSH.NET reports it (a socket error, or no answer before the connection timeout).</summary>
+		internal static bool IsUnreachable(Exception ex) =>
+			SsrfGuard.IsUnreachable(ex) || ex is Renci.SshNet.Common.SshOperationTimeoutException;
 	}
 
 	public class SftpActionConfig { public string RemotePath { get; set; } = "/"; public string Filename { get; set; } }

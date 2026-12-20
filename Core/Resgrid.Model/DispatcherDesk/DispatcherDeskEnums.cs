@@ -295,6 +295,16 @@ namespace Resgrid.Model
 		ShiftNotFound = 19,
 		DispatchersNotEnabled = 20,
 		AlreadyOnRoster = 21,
-		BreakOverlaps = 22
+		BreakOverlaps = 22,
+		/// <summary>
+		/// The department reached its daily cap on texts and calls to numbers it typed (AbuseProtectionConfig), so a dispatcher's
+		/// typed callback number was not rung; their verified profile mobile still can be.
+		/// </summary>
+		SendLimitReached = 23,
+		/// <summary>
+		/// The department reached its daily cap on email or texts to addresses and numbers it did not verify (AbuseProtectionConfig):
+		/// a dispatcher's reply goes to whoever the inbound message says sent it, which an email sender can forge.
+		/// </summary>
+		ReplyLimitReached = 24
 	}
 }

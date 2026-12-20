@@ -2783,4 +2783,7 @@
   <data name="NumberingSettingsStale" xml:space="preserve">
     <value>تغيّرت إعدادات الترقيم نتيجة عملية حفظ أخرى. راجع الإعدادات الحالية قبل الحفظ مجددًا.</value>
   </data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve">
+    <value>لم يُرسل بالبريد: وصل قسمك إلى حد الإرسال في الوقت الحالي. قم بتنزيله بدلاً من ذلك.</value>
+  </data>
 </root>

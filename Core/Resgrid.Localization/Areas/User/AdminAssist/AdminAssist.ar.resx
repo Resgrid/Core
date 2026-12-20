@@ -11750,4 +11750,10 @@
   <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
     <value>يشير إلى أن القسم اختار صراحةً ترقيم البروتوكولات تلقائيًا.</value>
   </data>
+  <data name="Setting.PendingEmailActivation" xml:space="preserve">
+    <value>تفعيل البريد الإلكتروني معلق</value>
+  </data>
+  <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
+    <value>يضبطه Resgrid عند إنشاء إدارة عبر التسجيل ويُزال بمجرد أن يتحقق العضو الذي سجّلها من عنوان بريده الإلكتروني. ما دام مضبوطًا فإن الإدارة غير نشطة. للقراءة فقط، وليس تفضيلًا قابلًا لتعديل المسؤول.</value>
+  </data>
 </root>

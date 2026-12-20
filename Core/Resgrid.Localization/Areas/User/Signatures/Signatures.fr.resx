@@ -1341,4 +1341,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>J'approuve la feuille de temps {0} (code de contenu {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Votre département a atteint sa limite d'envoi pour le moment ; le lien de signature n'a donc pas été envoyé. Réessayez plus tard ou contactez le support Resgrid si vous devez en envoyer davantage.</value>
+  </data>
 </root>

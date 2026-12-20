@@ -2980,4 +2980,7 @@
   <data name="CallRenumberReviewNext" xml:space="preserve">
     <value>Επόμενες 100 αλλαγές</value>
   </data>
+  <data name="InviteSendLimitReached" xml:space="preserve">
+    <value>Το τμήμα σας έχει φτάσει προς το παρόν το όριο αποστολής προσκλήσεων, οπότε οι προσκλήσεις δεν στάλθηκαν. Δοκιμάστε ξανά αργότερα ή επικοινωνήστε με την υποστήριξη του Resgrid αν χρειάζεται να στείλετε περισσότερα.</value>
+  </data>
 </root>

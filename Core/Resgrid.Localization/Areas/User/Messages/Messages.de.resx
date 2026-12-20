@@ -266,4 +266,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>Den gewählten Besatzungen gehört derzeit niemand an.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>Ihre Abteilung hat ihr Limit für das Senden von Nachrichten vorerst erreicht, daher wurde diese Nachricht nicht gesendet. Versuchen Sie es später erneut oder wenden Sie sich an den Resgrid-Support, wenn Sie mehr senden müssen.</value>
+  </data>
 </root>

@@ -392,4 +392,19 @@
   <data name="VerificationCodeVoiceCallSent" xml:space="preserve">
     <value>Ein Bestätigungsanruf wird durchgeführt. Bitte nehmen Sie den Anruf an und notieren Sie sich den angesagten Code.</value>
   </data>
+  <data name="EmailChangeLimitReached" xml:space="preserve">
+    <value>Diese Abteilung hat ihr tägliches Limit für Änderungen von E-Mail-Adressen erreicht. Die E-Mail-Adresse wurde nicht geändert und auf dieser Seite wurde nichts gespeichert. Versuchen Sie es morgen erneut oder wenden Sie sich an den Resgrid-Support, wenn Sie heute weitere Änderungen benötigen.</value>
+  </data>
+  <data name="VerifyContactsBanner" xml:space="preserve">
+    <value>Ihre E-Mail-Adresse oder Mobilnummer ist nicht bestätigt, daher sendet Resgrid Ihnen dorthin keine Nachrichten, Alarmierungen oder Benachrichtigungen.</value>
+  </data>
+  <data name="VerifyContactsBannerLink" xml:space="preserve">
+    <value>Jetzt im Profil bestätigen</value>
+  </data>
+  <data name="DepartmentActivationBanner" xml:space="preserve">
+    <value>Ihre Abteilung ist noch nicht aktiv. Bestätigen Sie unten Ihre E-Mail-Adresse, um sie zu aktivieren: Wir haben bei der Registrierung einen Code an diese Adresse gesendet, und Sie können hier einen neuen anfordern. Ist die Adresse falsch, korrigieren und speichern Sie sie zuerst.</value>
+  </data>
+  <data name="DepartmentActivationContinue" xml:space="preserve">
+    <value>Nach der Bestätigung weiter zu Ihrem Dashboard.</value>
+  </data>
 </root>

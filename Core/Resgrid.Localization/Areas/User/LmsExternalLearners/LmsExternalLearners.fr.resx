@@ -1350,4 +1350,7 @@
     <value>Le compte a été modifié au même moment. Réessayez.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="lms_xl_send_limit" xml:space="preserve">
+    <value>Votre service a atteint sa limite d'envoi pour le moment ; l'invitation n'a donc pas été envoyée. Réessayez plus tard ou contactez le support Resgrid si vous devez en envoyer davantage.</value>
+  </data>
 </root>

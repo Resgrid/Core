@@ -210,6 +210,8 @@ namespace Resgrid.Web.ServicesCore
 				// ADP department operation lock: refuses department-scoped mutations with 423 Locked
 				// while a migration window holds the department's lock; reads pass through untouched.
 				options.Filters.Add<Resgrid.Web.Services.Filters.DepartmentLockActionFilter>();
+				// A department made through sign up is refused (403) until its registering member verifies their email address.
+				options.Filters.Add<Resgrid.Web.Services.Filters.DepartmentActivationActionFilter>();
 				// ADP response-boundary net: for a protected department, redacts any value that
 				// reached the response still carrying an envelope, and logs the surface that missed
 				// its resolve call. Defence in depth, not a substitute for resolving.
@@ -255,10 +257,7 @@ namespace Resgrid.Web.ServicesCore
 				.AddCheck<Resgrid.Web.Services.Health.TtsServiceHealthCheck>("tts_service", tags: new[] { "full" })
 				.AddCheck<Resgrid.Web.Services.Health.HostedDispatchHealthCheck>("hosted_dispatch_configuration", tags: new[] { "full" });
 
-			services.Configure<IpRateLimitOptions>(Configuration.GetSection("IpRateLimiting"));
-			services.AddSingleton<IIpPolicyStore, MemoryCacheIpPolicyStore>();
-			services.AddInMemoryRateLimiting();
-			services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
+			AddIpRateLimiting(services, Configuration);
 			//services.AddSingleton<IRateLimitCounterStore, MemoryCacheRateLimitCounterStore>();
 
 			services.AddSwaggerGen();
@@ -813,6 +812,23 @@ namespace Resgrid.Web.ServicesCore
 		/// The v4 OpenAPI document settings. Shared with SwaggerDocumentTests, which generates the whole document,
 		/// so a conflicting method/path pair fails the test suite instead of /swagger/v4/swagger.json in production.
 		/// </summary>
+		/// <summary>
+		/// Registers AspNetCoreRateLimit's IP rate limiting from the "IpRateLimiting" section. The limiter counts
+		/// <c>Connection.RemoteIpAddress</c>, which UseResgridForwardedHeaders has already set to the client address, reading
+		/// client address headers only from the ingress proxy network. The library's own RealIpHeader defaults to "X-Real-IP" and
+		/// is read from any caller, so a client could send a new value on every request and never reach a limit: it is cleared
+		/// here whatever the configuration says. An empty name is used because a null one falls back to ClientRateLimitOptions,
+		/// whose default is "X-Real-IP" too.
+		/// </summary>
+		internal static void AddIpRateLimiting(IServiceCollection services, IConfiguration configuration)
+		{
+			services.Configure<IpRateLimitOptions>(configuration.GetSection("IpRateLimiting"));
+			services.PostConfigure<IpRateLimitOptions>(options => options.RealIpHeader = string.Empty);
+			services.AddSingleton<IIpPolicyStore, MemoryCacheIpPolicyStore>();
+			services.AddInMemoryRateLimiting();
+			services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
+		}
+
 		public static void ConfigureSwagger(SwaggerGenOptions options)
 		{
 			options.CustomSchemaIds(type => type.ToString());
@@ -916,7 +932,10 @@ namespace Resgrid.Web.ServicesCore
 			Resgrid.Services.PasskeyReadinessReporter.Report(app.ApplicationServices.GetService(typeof(Resgrid.Model.Services.IRelyingPartyRegistry)) as Resgrid.Model.Services.IRelyingPartyRegistry);
 			Resgrid.Repositories.DataRepository.Stores.AuthenticatorSeedProtector.ReportReadiness();
 
-			app.UseForwardedHeaders();
+			// Caller IP: X-Forwarded-For through the trusted KnownNetworks configured through DI, then the trusted client IP
+			// headers (CF-Connecting-IP) while the address is still a proxy's. Reports once if no client address is found.
+			Resgrid.Web.Helpers.ResgridForwardedHeadersExtensions.UseResgridForwardedHeaders(app, WebConfig.IngressProxyNetwork,
+				WebConfig.IngressProxyNetworkCidr, WebConfig.TrustedClientIpHeaders, Resgrid.Framework.Logging.LogError);
 			app.UseMiddleware<CapabilityPathRedactionMiddleware>();
 
 			//loggerFactory.AddConsole(Configuration.GetSection("Logging"));

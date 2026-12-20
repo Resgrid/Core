@@ -2783,4 +2783,7 @@
   <data name="NumberingSettingsStale" xml:space="preserve">
     <value>Un autre enregistrement a modifié les paramètres de numérotation. Vérifiez les paramètres actuels avant d’enregistrer à nouveau.</value>
   </data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve">
+    <value>Il n'a pas été envoyé par e-mail : votre service a atteint sa limite d'envoi pour le moment. Téléchargez-le plutôt.</value>
+  </data>
 </root>

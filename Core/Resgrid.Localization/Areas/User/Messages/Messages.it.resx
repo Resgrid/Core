@@ -266,4 +266,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>Al momento nessuno fa parte delle squadre scelte.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>Il tuo dipartimento ha raggiunto per ora il limite di invio dei messaggi, quindi questo messaggio non è stato inviato. Riprova più tardi o contatta l'assistenza Resgrid se devi inviarne altri.</value>
+  </data>
 </root>

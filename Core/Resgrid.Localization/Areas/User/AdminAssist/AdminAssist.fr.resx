@@ -11750,4 +11750,10 @@
   <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
     <value>Indique que le service a choisi explicitement la numérotation automatique des protocoles.</value>
   </data>
+  <data name="Setting.PendingEmailActivation" xml:space="preserve">
+    <value>Activation par e-mail en attente</value>
+  </data>
+  <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
+    <value>Définie par Resgrid lorsqu'un service est créé par l'inscription et supprimée dès que le membre qui l'a inscrit vérifie son adresse e-mail. Tant qu'elle est définie, le service n'est pas actif. Lecture seule, pas une préférence modifiable par l'administrateur.</value>
+  </data>
 </root>

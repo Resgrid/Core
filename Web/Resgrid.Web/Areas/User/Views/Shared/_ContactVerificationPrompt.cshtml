@@ -1,0 +1,8 @@
+@model string
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Home.EditProfile> profileLabels
+@* Shown by ContactVerificationPromptViewComponent: the member's own email or mobile number is unverified, so nothing is sent there. *@
+<div class="alert alert-warning m-b-none rg-contact-verify-prompt" role="status">
+    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+    @profileLabels["VerifyContactsBanner"]
+    <a class="alert-link" asp-area="User" asp-controller="Home" asp-action="EditUserProfile" asp-route-UserId="@Model">@profileLabels["VerifyContactsBannerLink"]</a>
+</div>

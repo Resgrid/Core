@@ -227,6 +227,8 @@ namespace Resgrid.Web.Services.Models.v4.Records
 		/// <summary>The stored packet run (download through RecordExportTemplates/DownloadRun); null for an assignment.</summary>
 		public RecordExportRunData Run { get; set; }
 		public bool Delivered { get; set; }
+		/// <summary>True when the packet was built but not emailed: the department reached its daily cap on emails to typed addresses.</summary>
+		public bool DeliveryLimitReached { get; set; }
 	}
 
 	public class RecordDefinitionMigrationApiResult : StandardApiResponseV4Base

@@ -651,13 +651,10 @@ namespace Resgrid.Services
 					// ── Condition expression evaluation ──────────────────────────────
 					if (!string.IsNullOrWhiteSpace(step.ConditionExpression))
 					{
-						var conditionContext = new Scriban.TemplateContext
-						{
-							LoopLimit       = WorkflowConfig.ScribanLoopLimit,
-							StrictVariables = false,
-							// protected.* never exists outside an approved release: it must read as empty, not throw.
-							EnableRelaxedTargetAccess = ProtectedWorkflowValidator.ReferencesProtectedNamespace(step.ConditionExpression)
-						};
+						// protected.* never exists outside an approved release: it must read as empty, not throw.
+						using var conditionDeadline = WorkflowTemplateSandbox.StartDeadline(cancellationToken);
+						var conditionContext = WorkflowTemplateSandbox.CreateContext(
+							ProtectedWorkflowValidator.ReferencesProtectedNamespace(step.ConditionExpression), conditionDeadline.Token);
 						conditionContext.PushGlobal((Scriban.Runtime.ScriptObject)scriptObject);
 
 						var conditionTemplate = Template.Parse(step.ConditionExpression);
@@ -732,14 +729,12 @@ namespace Resgrid.Services
 					// ── End daily send limit check ───────────────────────────────────
 
 					// ── Build sandboxed Scriban context ──────────────────────────────
-					var scribanContext = new Scriban.TemplateContext
-					{
-						LoopLimit       = WorkflowConfig.ScribanLoopLimit,
-						StrictVariables = false,
-						// A protected.* reference in a workflow without an Active release renders as an empty string.
-						EnableRelaxedTargetAccess = ProtectedWorkflowValidator.ReferencesProtectedNamespace(step.OutputTemplate) ||
-							ProtectedWorkflowValidator.ReferencesProtectedNamespace(step.ActionConfig)
-					};
+					// A protected.* reference in a workflow without an Active release renders as an empty string.
+					// One deadline covers both renders below (output template and action config).
+					using var renderDeadline = WorkflowTemplateSandbox.StartDeadline(cancellationToken);
+					var scribanContext = WorkflowTemplateSandbox.CreateContext(
+						ProtectedWorkflowValidator.ReferencesProtectedNamespace(step.OutputTemplate) ||
+						ProtectedWorkflowValidator.ReferencesProtectedNamespace(step.ActionConfig), renderDeadline.Token);
 					scribanContext.PushGlobal((Scriban.Runtime.ScriptObject)scriptObject);
 					// ── End sandboxed Scriban context ────────────────────────────────
 

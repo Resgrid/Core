@@ -155,7 +155,10 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 		var candidate = await MatchAsync(item);
 		if (candidate == null || !await presence.CanTakePrivateVoiceAsync(item, candidate.UserId, Now))
 			return false;
-		var destination = await voice.ResolveCallbackNumberAsync(item.DepartmentId, candidate.UserId, null);
+		// The candidate's desk callback number counts against the department's external text and call cap; their verified profile
+		// mobile does not, and an unverified one is never rung.
+		var acquired = await voice.AcquireCallbackNumberAsync(item.DepartmentId, candidate.UserId, null, token);
+		var destination = acquired.Success ? acquired.Value : null;
 		if (string.IsNullOrWhiteSpace(destination))
 			return false;
 

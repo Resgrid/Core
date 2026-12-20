@@ -111,7 +111,8 @@ namespace Resgrid.Services.AdminAssist
 				if (staffingUnknown) result.UnknownStaffing++;
 				if (!row.ProfileId.HasValue)
 				{
-					result.RecipientsMaximum++; result.SmsMaximum++; result.EmailMaximum++; result.PushMaximum++; continue;
+					// As the sender does (NotificationChannelSelection.From(null)): no profile, no verified contact, push only.
+					result.RecipientsMaximum++; result.PushMaximum++; continue;
 				}
 				var channels = NotificationChannelSelection.From(row.Sms.Value, row.MobileVerified, row.Email.Value, row.EmailVerified, row.Push.Value);
 				if (channels.Sms) { result.SmsMaximum++; if (!staffingUnknown) result.SmsMinimum++; }

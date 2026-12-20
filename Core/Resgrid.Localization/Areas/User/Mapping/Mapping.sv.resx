@@ -632,4 +632,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>Inga platsmarkeringar eller rader med koordinater eller en adress hittades i den uppladdade filen.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Din avdelning har använt dagens adressökningar; {0} poster slås upp efter {1}.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Din avdelning har använt dagens adressökningar; {0} post slås upp efter {1}.</value>
+  </data>
 </root>

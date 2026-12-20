@@ -1,8 +1,10 @@
 ﻿using System;
 using System.IO;
+using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Azure.Core.Pipeline;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Newtonsoft.Json;
@@ -36,7 +38,16 @@ namespace Resgrid.Providers.Workflow.Executors
 					? $"workflow/{DateTime.UtcNow:yyyy/MM/dd}/{(context.Attachment?.FileName ?? $"{DateTime.UtcNow:HHmmss}.txt")}"
 					: config.BlobName;
 
-				var serviceClient = new BlobServiceClient(cred.ConnectionString);
+				// The connection string names the endpoint (BlobEndpoint=, or UseDevelopmentStorage=true for 127.0.0.1): it must be
+				// HTTPS, and every connection goes through the SSRF guard, so a crafted connection string cannot reach an internal host.
+				using var httpClient = new HttpClient(HttpApiExecutor.CreateHandler(true), disposeHandler: true);
+				var serviceClient = new BlobServiceClient(cred.ConnectionString, new BlobClientOptions { Transport = new HttpClientTransport(httpClient) });
+				if (!string.Equals(serviceClient.Uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+					return WorkflowActionResult.Failed("Azure Blob upload blocked.", "The storage account endpoint must use HTTPS.");
+				var (endpointAllowed, endpointReason) = await SsrfGuard.ValidateUrlAsync(serviceClient.Uri.ToString());
+				if (!endpointAllowed)
+					return WorkflowActionResult.Failed("Azure Blob upload blocked.", endpointReason);
+
 				var containerClient = serviceClient.GetBlobContainerClient(cred.ContainerName);
 				await containerClient.CreateIfNotExistsAsync(cancellationToken: cancellationToken);
 
@@ -51,6 +62,10 @@ namespace Resgrid.Providers.Workflow.Executors
 				await blobClient.UploadAsync(stream, new BlobUploadOptions { HttpHeaders = headers }, cancellationToken);
 
 				return WorkflowActionResult.Succeeded($"Azure Blob upload succeeded: {blobClient.Uri}");
+			}
+			catch (Exception ex) when (ex.GetBaseException() is Resgrid.Framework.PublicNetworkBlockedException blocked)
+			{
+				return WorkflowActionResult.Failed("Azure Blob upload blocked.", blocked.Message);
 			}
 			catch (Exception ex)
 			{

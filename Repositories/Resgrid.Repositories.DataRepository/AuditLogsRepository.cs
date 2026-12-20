@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
+using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
 using Resgrid.Framework;
@@ -28,6 +29,20 @@ namespace Resgrid.Repositories.DataRepository
 			_sqlConfiguration = sqlConfiguration;
 			_queryFactory = queryFactory;
 			_unitOfWork = unitOfWork;
+		}
+
+		// Every audit writer (the audit queue worker, AuditService and the services that insert rows themselves) saves through
+		// here, so the column widths are enforced once at the store rather than at each of the many callers.
+		public override Task<AuditLog> InsertAsync(AuditLog entity, CancellationToken cancellationToken, bool firstLevelOnly = false)
+		{
+			entity?.ClipToColumnWidths();
+			return base.InsertAsync(entity, cancellationToken, firstLevelOnly);
+		}
+
+		public override Task<AuditLog> UpdateAsync(AuditLog entity, CancellationToken cancellationToken, bool firstLevelOnly = false)
+		{
+			entity?.ClipToColumnWidths();
+			return base.UpdateAsync(entity, cancellationToken, firstLevelOnly);
 		}
 
 		public async Task<IEnumerable<AuditLog>> GetAuditLogsForDepartmentPagedAsync(int departmentId, DateTime startDate, DateTime endDate, int? logType, int page, int pageSize)

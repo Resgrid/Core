@@ -135,7 +135,13 @@ namespace Resgrid.Tests.Security.Audit20261005
 				Roles.Setup(x => x.GetRolesForUserAsync(UserId, DepartmentId)).ReturnsAsync(new List<PersonnelRole>());
 			}
 
-			public MessageSendHandler Handler() => new MessageSendHandler(Messages.Object, Search.Object, Permissions.Object, Departments.Object, Groups.Object, Roles.Object);
+			public Mock<IDepartmentAbuseLimiter> Limiter { get; } = new Mock<IDepartmentAbuseLimiter>();
+
+			public MessageSendHandler Handler()
+			{
+				Limiter.Setup(l => l.TryAcquireMessageSendAsync(It.IsAny<Department>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+				return new MessageSendHandler(Messages.Object, Search.Object, Permissions.Object, Departments.Object, Groups.Object, Roles.Object, Limiter.Object);
+			}
 		}
 
 		[Test]

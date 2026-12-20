@@ -48,7 +48,12 @@ namespace Resgrid.Model
 		/// <summary>No geocoder is configured: reported, never retried.</summary>
 		NotConfigured = 4,
 		/// <summary>Past the per-import lookup limit: reported, never looked up.</summary>
-		OverLimit = 5
+		OverLimit = 5,
+		/// <summary>
+		/// The department's daily lookup budget was spent (AbuseProtectionConfig geocode caps): waits for the next window and is looked
+		/// up then; it never uses up a retry.
+		/// </summary>
+		DailyLimit = 6
 	}
 
 	/// <summary>The POIs read from an upload (KML, KMZ or CSV), before any address is geocoded.</summary>

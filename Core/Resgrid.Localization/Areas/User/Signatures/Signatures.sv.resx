@@ -1341,4 +1341,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>Jag godkänner tidkortet {0} (innehållskod {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Din avdelning har nått sin sändningsgräns för tillfället, så signeringslänken skickades inte. Försök igen senare eller kontakta Resgrids support om du behöver skicka fler.</value>
+  </data>
 </root>

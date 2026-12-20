@@ -34,7 +34,8 @@ namespace Resgrid.Tests.Onboarding
 		private ImportActivationService Activation() => new(Mock.Of<IImportWorkspacesRepository>(), Mock.Of<IImportDatasetsRepository>(), _runs.Object,
 			Mock.Of<IImportExternalIdsRepository>(), Mock.Of<IImportReconciliationsRepository>(), Mock.Of<IImportStagedRowsRepository>(), Mock.Of<IImportInvitesRepository>(),
 			Mock.Of<IImportValidationService>(), Mock.Of<IDepartmentsService>(), Mock.Of<IUserProfileService>(), Mock.Of<IMemberAccountService>(), Mock.Of<IEmailService>(),
-			Mock.Of<IUsersService>(), Mock.Of<ILimitsService>(), _access.Object, Mock.Of<IDepartmentSettingsService>(), _timeline.Object, null, _queue.Object);
+			Mock.Of<IUsersService>(), Mock.Of<ILimitsService>(), _access.Object, Mock.Of<IDepartmentSettingsService>(), _timeline.Object, null, _queue.Object,
+			Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
 
 		[SetUp]
 		public void SetUp()

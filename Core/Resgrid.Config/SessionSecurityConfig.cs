@@ -37,6 +37,8 @@
 		public static int PasswordResetIpLimitPerHour = 20;   // posts using an emailed reset link
 		public static int FactorRecoveryIpLimitPerHour = 20;  // lost-authenticator recovery posts
 		public static int InviteIpLimitPerHour = 20;          // invitation posts and lookups of codes that don't exist
+		public static int CallPrintRendersPerCallPerHour = 30; // station printout PDF renders per call (signed links; the print service fetches from shared addresses)
+		public static int RegistrationLookupIpLimitPerHour = 30; // "is this email / username / department name taken" lookups
 		public static int WebBffAccessTokenLifetimeMinutes = 5;
 		// Eventing tokens are deliberately longer-lived than API tokens. Every hub sets
 		// CloseOnAuthenticationExpiration, so this value is how often each connected client tears the

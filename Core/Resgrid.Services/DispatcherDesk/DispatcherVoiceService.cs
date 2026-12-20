@@ -15,6 +15,12 @@ namespace Resgrid.Services
 	/// desk callback number, else their profile mobile), they press 1, and the held caller is bridged in (Twilio queue). Works the
 	/// same on a phone in a pocket and a tablet with a desk phone beside it. The TwiML lives in Web.Services'
 	/// DispatcherVoiceController at the URLs below.
+	/// <para>
+	/// The dispatcher's leg goes to a number someone typed unless it is their verified profile mobile: a number given with the
+	/// request or saved as their desk callback number counts as one call against the department's daily external text and call
+	/// cap (AbuseProtectionConfig), and a profile mobile is rung only once its owner verified it (an administrator can type any
+	/// number into a member's profile). Calling back the item's own caller (its source number) is the feature and is not counted.
+	/// </para>
 	/// </summary>
 	public class DispatcherVoiceService : IDispatcherVoiceService
 	{
@@ -26,11 +32,15 @@ namespace Resgrid.Services
 		private readonly IUserProfileService _userProfileService;
 		private readonly IDepartmentSettingsService _departmentSettingsService;
 		private readonly IDispatcherPresenceService _presence;
+		private readonly IDepartmentsService _departmentsService;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
 
 		public DispatcherVoiceService(IDispatcherVoiceProvider voiceProvider, IDispatcherRoutingService routingService,
 			IDispatcherPresencesRepository presencesRepository, IUserProfileService userProfileService, IDepartmentSettingsService departmentSettingsService,
-			IDispatcherPresenceService presence = null)
+			IDepartmentsService departmentsService, IDepartmentAbuseLimiter abuseLimiter, IDispatcherPresenceService presence = null)
 		{
+			_departmentsService = departmentsService;
+			_abuseLimiter = abuseLimiter;
 			_voiceProvider = voiceProvider;
 			_routingService = routingService;
 			_presencesRepository = presencesRepository;
@@ -67,20 +77,48 @@ namespace Resgrid.Services
 			CancellationToken cancellationToken = default) =>
 			RingDispatcherAsync(departmentId, dispatcherQueueItemId, userId, callbackNumber, callBack: true, cancellationToken);
 
-		public async Task<string> ResolveCallbackNumberAsync(int departmentId, string userId, string requested)
+		public async Task<string> ResolveCallbackNumberAsync(int departmentId, string userId, string requested) =>
+			(await ResolveCallbackAsync(departmentId, userId, requested)).Number;
+
+		public async Task<DispatcherDeskResult<string>> AcquireCallbackNumberAsync(int departmentId, string userId, string requested,
+			CancellationToken cancellationToken = default)
 		{
-			var number = DispatcherPresenceService.NormalizePhone(requested);
-			if (number != null)
-				return number;
+			var callback = await ResolveCallbackAsync(departmentId, userId, requested);
+			if (callback.Number == null)
+				return DispatcherDeskResult<string>.Fail(DispatcherDeskErrors.NoCallbackNumber);
+			if (callback.Typed && !await TryAcquireTypedCallAsync(departmentId, cancellationToken))
+				return DispatcherDeskResult<string>.Fail(DispatcherDeskErrors.SendLimitReached);
 
-			var presence = await _presencesRepository.GetForUserAsync(departmentId, userId);
-			number = DispatcherPresenceService.NormalizePhone(presence?.CallbackNumber);
-			if (number != null)
-				return number;
-
-			var profile = await _userProfileService.GetProfileByUserIdAsync(userId);
-			return DispatcherPresenceService.NormalizePhone(profile?.MobileNumber);
+			return DispatcherDeskResult<string>.Ok(callback.Number);
 		}
+
+		/// <summary>
+		/// The number to ring for the dispatcher and whether it is one they typed: the one given, else their desk callback number (both
+		/// typed, unless it is their verified profile mobile), else their profile mobile, only once its owner verified it.
+		/// </summary>
+		private async Task<(string Number, bool Typed)> ResolveCallbackAsync(int departmentId, string userId, string requested)
+		{
+			var profile = await _userProfileService.GetProfileByUserIdAsync(userId);
+			var verifiedMobile = profile != null && profile.MobileNumberVerified.IsContactMethodAllowedForSending()
+				? DispatcherPresenceService.NormalizePhone(profile.MobileNumber)
+				: null;
+
+			var number = DispatcherPresenceService.NormalizePhone(requested);
+			if (number == null)
+			{
+				var presence = await _presencesRepository.GetForUserAsync(departmentId, userId);
+				number = DispatcherPresenceService.NormalizePhone(presence?.CallbackNumber);
+			}
+
+			if (number != null)
+				return (number, !string.Equals(number, verifiedMobile, StringComparison.Ordinal));
+
+			return (verifiedMobile, false);
+		}
+
+		/// <summary>Counts one call to a number the dispatcher typed against the department's daily external text and call cap.</summary>
+		private async Task<bool> TryAcquireTypedCallAsync(int departmentId, CancellationToken cancellationToken) =>
+			await _abuseLimiter.TryAcquireExternalTextAsync(await _departmentsService.GetDepartmentByIdAsync(departmentId, false), 1, cancellationToken);
 
 		public async Task ReleaseQueueAsync(string queueSid, CancellationToken cancellationToken = default)
 		{
@@ -116,7 +154,7 @@ namespace Resgrid.Services
 					: item.Kind != (int)DispatcherQueueItemKinds.Voice)
 				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.ChannelUnavailable);
 
-			var number = await ResolveCallbackNumberAsync(departmentId, userId, item.IsPrivateVoice ? null : callbackNumber);
+			var (number, typed) = await ResolveCallbackAsync(departmentId, userId, item.IsPrivateVoice ? null : callbackNumber);
 			if (number == null)
 				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.NoCallbackNumber);
 
@@ -128,6 +166,11 @@ namespace Resgrid.Services
 				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.ChannelUnavailable, "The department has no number to call from.");
 			if (_presence != null && await _presence.IsExternallyVoiceBusyAsync(departmentId, userId, UtcNow()))
 				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.ChannelUnavailable);
+
+			// Last before the item is taken: a typed number is counted only once every other check has passed, and a refusal leaves
+			// the work where it was.
+			if (typed && !await TryAcquireTypedCallAsync(departmentId, cancellationToken))
+				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.SendLimitReached);
 
 			// The dispatcher takes the item first (an offer to them, or the queue), so nobody else is offered it while their phone rings.
 			var acquiredNow = false;

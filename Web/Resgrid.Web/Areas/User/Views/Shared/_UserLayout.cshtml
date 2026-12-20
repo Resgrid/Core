@@ -102,6 +102,7 @@
             @await Html.PartialAsync("_SharedSessionBar")
 
             <!-- Main view  -->
+            @await Component.InvokeAsync("ContactVerificationPrompt")
             @await Component.InvokeAsync("AdminAssistReturn")
             @RenderBody()
 

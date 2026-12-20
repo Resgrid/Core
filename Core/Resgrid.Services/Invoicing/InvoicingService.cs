@@ -46,6 +46,7 @@ namespace Resgrid.Services.Invoicing
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IAddressService _addressService;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
 
 		public InvoicingService(ICustomerBillingProfileRepository profiles, IRateCardRepository rateCards, IRateCardItemRepository rateCardItems,
 			IInvoiceRepository invoices, IInvoiceLineItemRepository lineItems, IInvoicePaymentRepository payments,
@@ -53,10 +54,12 @@ namespace Resgrid.Services.Invoicing
 			IContactsService contactsService, ICallsService callsService, IUnitsService unitsService,
 			IDomainEventOutboxService outbox, IEventAggregator eventAggregator,
 			IPdfProvider pdfProvider, IEmailService emailService, IDepartmentsService departmentsService, IAddressService addressService, IUnitOfWork unitOfWork, IApprovalGateService approvalGate,
+			IDepartmentAbuseLimiter abuseLimiter,
 			Lazy<IInvoicePaymentsService> paymentsService = null, Lazy<IProtectedReadService> protectedRead = null,
 			IServiceContractRepository serviceContracts = null, Lazy<ISearchProjectionService> searchProjections = null,
 			IDocumentNumberingService documentNumbering = null)
 		{
+			_abuseLimiter = abuseLimiter;
 			_approvalGate = approvalGate;
 			_documentNumbering = documentNumbering;
 			_serviceContracts = serviceContracts;

@@ -2922,4 +2922,7 @@
   <data name="CallRenumberReviewNext" xml:space="preserve">
     <value>100 modifiche successive</value>
   </data>
+  <data name="InviteSendLimitReached" xml:space="preserve">
+    <value>Il tuo dipartimento ha raggiunto per ora il limite di invio degli inviti, quindi gli inviti non sono stati inviati. Riprova più tardi o contatta l'assistenza Resgrid se devi inviarne altri.</value>
+  </data>
 </root>

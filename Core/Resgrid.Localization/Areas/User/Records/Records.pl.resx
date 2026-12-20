@@ -2783,4 +2783,7 @@
   <data name="NumberingSettingsStale" xml:space="preserve">
     <value>W międzyczasie zapisano inne ustawienia numeracji. Sprawdź bieżące ustawienia przed ponownym zapisem.</value>
   </data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve">
+    <value>Nie wysłano go e-mailem: Twoja jednostka osiągnęła na razie limit wysyłania. Zamiast tego pobierz go.</value>
+  </data>
 </root>

@@ -260,7 +260,10 @@ namespace Resgrid.Web.Eventing
 		// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
 		public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
-			app.UseForwardedHeaders();
+			// Caller IP: X-Forwarded-For through the trusted KnownNetworks configured through DI, then the trusted client IP
+			// headers (CF-Connecting-IP) while the address is still a proxy's. Reports once if no client address is found.
+			Resgrid.Web.Helpers.ResgridForwardedHeadersExtensions.UseResgridForwardedHeaders(app, WebConfig.IngressProxyNetwork,
+				WebConfig.IngressProxyNetworkCidr, WebConfig.TrustedClientIpHeaders, Resgrid.Framework.Logging.LogError);
 
 			this.AutofacContainer = app.ApplicationServices.GetAutofacRoot();
 			var eventAggregator = this.AutofacContainer.Resolve<IEventAggregator>();

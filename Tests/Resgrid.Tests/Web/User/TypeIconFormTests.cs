@@ -391,7 +391,7 @@ namespace Resgrid.Tests.Web.User
 
 			return new PersonnelController(M<IDepartmentsService>().Object, M<IUsersService>().Object, null, null, M<IUserProfileService>().Object, null,
 				M<IAuthorizationService>().Object, null, M<IPersonnelRolesService>().Object, null, null, null, null, null, null, null, null, null, null, null, null,
-				null, null, null, null, null, null, null, Mock.Of<IDispatchScopeService>(), typeIconsService: M<ITypeIconsService>().Object,
+				null, null, null, null, null, null, null, Mock.Of<IDispatchScopeService>(), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance, Mock.Of<ISubscriptionsService>(), typeIconsService: M<ITypeIconsService>().Object,
 				iconLocalizer: M<IStringLocalizer<IconUpload>>().Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = http },

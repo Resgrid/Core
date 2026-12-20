@@ -882,4 +882,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>Ohne Speichern verlassen</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Ihre Abteilung hat ihr Sendelimit vorerst erreicht, daher kann die Willkommens-E-Mail nicht gesendet werden und diese Person wurde nicht hinzugefügt. Versuchen Sie es später erneut oder fügen Sie die Person ohne Willkommens-E-Mail hinzu.</value>
+  </data>
 </root>

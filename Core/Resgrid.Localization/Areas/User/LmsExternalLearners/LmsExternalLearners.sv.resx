@@ -1350,4 +1350,7 @@
     <value>Kontot ändrades i samma stund. Försök igen.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="lms_xl_send_limit" xml:space="preserve">
+    <value>Din avdelning har nått sin sändningsgräns för tillfället, så inbjudan skickades inte. Försök igen senare eller kontakta Resgrids support om du behöver skicka fler.</value>
+  </data>
 </root>

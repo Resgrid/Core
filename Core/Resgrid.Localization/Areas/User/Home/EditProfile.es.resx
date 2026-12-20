@@ -450,4 +450,19 @@
   <data name="VerificationCodeVoiceCallSent" xml:space="preserve">
     <value>Se está realizando una llamada de verificación. Conteste y anote el código que se le dicte.</value>
   </data>
+  <data name="EmailChangeLimitReached" xml:space="preserve">
+    <value>Este departamento ha alcanzado su límite diario de cambios de dirección de correo electrónico. La dirección de correo no se cambió y no se guardó nada en esta página. Inténtelo de nuevo mañana o comuníquese con el soporte de Resgrid si necesita más cambios hoy.</value>
+  </data>
+  <data name="VerifyContactsBanner" xml:space="preserve">
+    <value>Su dirección de correo electrónico o su número de móvil no está verificado, por lo que Resgrid no le envía allí mensajes, despachos ni notificaciones.</value>
+  </data>
+  <data name="VerifyContactsBannerLink" xml:space="preserve">
+    <value>Verifíquelos en su perfil</value>
+  </data>
+  <data name="DepartmentActivationBanner" xml:space="preserve">
+    <value>Su departamento aún no está activo. Verifique su dirección de correo electrónico a continuación para activarlo: le enviamos un código al registrarse y puede solicitar uno nuevo desde aquí. Si la dirección es incorrecta, corríjala y guárdela primero.</value>
+  </data>
+  <data name="DepartmentActivationContinue" xml:space="preserve">
+    <value>Una vez verificado, continúe a su panel.</value>
+  </data>
 </root>

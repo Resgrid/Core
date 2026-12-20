@@ -65,12 +65,24 @@ namespace Resgrid.Services
 		private readonly IPoiImportsRepository _poiImportsRepository;
 		private readonly IMappingService _mappingService;
 
-		public PoiImportService(IKmlProvider kmlProvider, IGeoLocationProvider geoLocationProvider, IPoiImportsRepository poiImportsRepository, IMappingService mappingService)
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
+		private readonly ISubscriptionsService _subscriptionsService;
+
+		/// <summary>
+		/// How long an import waits once its department's daily lookup budget is spent before asking again; the budget is a window
+		/// from its first use, so the import carries on within an hour of it ending.
+		/// </summary>
+		public static readonly TimeSpan DailyLimitRetryDelay = TimeSpan.FromHours(1);
+
+		public PoiImportService(IKmlProvider kmlProvider, IGeoLocationProvider geoLocationProvider, IPoiImportsRepository poiImportsRepository, IMappingService mappingService,
+			IDepartmentAbuseLimiter abuseLimiter = null, ISubscriptionsService subscriptionsService = null)
 		{
 			_kmlProvider = kmlProvider;
 			_geoLocationProvider = geoLocationProvider;
 			_poiImportsRepository = poiImportsRepository;
 			_mappingService = mappingService;
+			_abuseLimiter = abuseLimiter;
+			_subscriptionsService = subscriptionsService;
 		}
 
 		/// <summary>
@@ -258,12 +270,17 @@ namespace Resgrid.Services
 					await LocateAsync(import, rows, CheckpointAsync, cancellationToken);
 					import.RowsJson = JsonConvert.SerializeObject(rows);
 
-					// Lookups no geocoder answered wait out a back-off; the run ended cleanly, so it does not count as a failure.
+					// Lookups no geocoder answered wait out a back-off, and lookups past the department's daily budget wait for the next
+					// window; the run ended cleanly, so it does not count as a failure.
 					var waiting = rows.Where(IsRetryable).ToList();
 					if (waiting.Count > 0)
 					{
+						var dailyLimited = waiting.Count(r => r.Lookup == (int)PoiImportRowLookup.DailyLimit);
 						import.PendingRetryCount = waiting.Count;
-						import.RetryAfter = DateTime.UtcNow + LookupRetryDelays[Math.Min(waiting.Max(r => r.LookupAttempts), LookupRetryDelays.Length) - 1];
+						import.NotTriedCount = dailyLimited;
+						import.RetryAfter = DateTime.UtcNow + (dailyLimited > 0
+							? DailyLimitRetryDelay
+							: LookupRetryDelays[Math.Min(waiting.Max(r => r.LookupAttempts), LookupRetryDelays.Length) - 1]);
 						import.HeartbeatOn = null;
 						import.Attempts = 0;
 						await SaveAsync();
@@ -272,6 +289,7 @@ namespace Resgrid.Services
 
 					// The positions are stored before any POI is saved, so a resumed import saves exactly the same rows in the same order.
 					import.PendingRetryCount = 0;
+					import.NotTriedCount = 0;
 					import.RetryAfter = null;
 					import.Status = (int)PoiImportStatus.Saving;
 					import.HeartbeatOn = DateTime.UtcNow;
@@ -407,9 +425,10 @@ namespace Resgrid.Services
 				await _mappingService.SetPoiCapabilitiesAsync(departmentId, poiId, ids, CancellationToken.None);
 		}
 
-		/// <summary>A row whose lookup no geocoder answered and that has retries left.</summary>
+		/// <summary>A row whose lookup no geocoder answered and that has retries left, or one held back by the daily lookup budget.</summary>
 		private static bool IsRetryable(PoiImportRow row) =>
-			!row.HasPosition && row.Lookup == (int)PoiImportRowLookup.Unavailable && row.LookupAttempts < MaximumLookupAttempts;
+			!row.HasPosition && (row.Lookup == (int)PoiImportRowLookup.DailyLimit ||
+			                     (row.Lookup == (int)PoiImportRowLookup.Unavailable && row.LookupAttempts < MaximumLookupAttempts));
 
 		private async Task LocateAsync(PoiImport import, List<PoiImportRow> rows, Func<Task> checkpointAsync, CancellationToken cancellationToken)
 		{
@@ -431,9 +450,23 @@ namespace Resgrid.Services
 			                              (r.Lookup == (int)PoiImportRowLookup.None || IsRetryable(r)))
 				.GroupBy(r => r.Address.Trim(), StringComparer.OrdinalIgnoreCase).ToList();
 
+			// Each chunk first takes its lookups from the department's daily budget (each lookup is a paid geocoder call unless cached,
+			// so a department cannot run up the bill with file after file). Lookups the budget refuses, and every later one, wait for
+			// the next window as DailyLimit rows; the import carries on then.
+			var isFreePlan = lookups.Count > 0 && await IsFreePlanAsync(import.DepartmentId);
+			var chunks = lookups.Chunk(GeocodingChunk).ToList();
+
 			// The checkpoint (heartbeat plus the rows' lookups so far) runs between chunks, never alongside the parallel lookups.
-			foreach (var chunk in lookups.Chunk(GeocodingChunk))
+			for (var c = 0; c < chunks.Count; c++)
 			{
+				var granted = await AcquireLookupsAsync(import.DepartmentId, isFreePlan, chunks[c].Length, cancellationToken);
+				var refused = granted < chunks[c].Length
+					? chunks[c].Skip(granted).Concat(chunks.Skip(c + 1).SelectMany(x => x)).ToList()
+					: new List<IGrouping<string, PoiImportRow>>();
+				foreach (var row in refused.SelectMany(lookup => lookup))
+					row.Lookup = (int)PoiImportRowLookup.DailyLimit;
+
+				var chunk = chunks[c].Take(granted).ToArray();
 				await Parallel.ForEachAsync(chunk, new ParallelOptions { MaxDegreeOfParallelism = GeocodingConcurrency, CancellationToken = cancellationToken }, async (lookup, token) =>
 				{
 					var result = await GeocodeAsync(lookup.Key, token);
@@ -452,9 +485,40 @@ namespace Resgrid.Services
 				});
 
 				await checkpointAsync();
+
+				if (refused.Count > 0)
+					break;
 			}
 
 			import.GeocodedCount = rows.Count(r => r.Lookup == (int)PoiImportRowLookup.Found);
+		}
+
+		/// <summary>The lookups of the next chunk the department's daily budget allows; all of them when no limiter is wired.</summary>
+		private async Task<int> AcquireLookupsAsync(int departmentId, bool isFreePlan, int requested, CancellationToken cancellationToken)
+		{
+			if (_abuseLimiter == null)
+				return requested;
+
+			return Math.Clamp(await _abuseLimiter.AcquireGeocodeLookupsAsync(departmentId, isFreePlan, requested, cancellationToken), 0, requested);
+		}
+
+		/// <summary>Whether the department is on the free plan (the smaller lookup budget); a plan that cannot be read counts as free.</summary>
+		private async Task<bool> IsFreePlanAsync(int departmentId)
+		{
+			if (_subscriptionsService == null)
+				return false;
+
+			try
+			{
+				var plan = await _subscriptionsService.GetCurrentPlanForDepartmentAsync(departmentId, byPassCache: false);
+				// Null is a plan that could not be read (an empty billing answer, CLAUDE.md gotcha 2): the free budget, as below.
+				return plan?.IsFree ?? true;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"PoiImportService could not read department {departmentId}'s plan; the free-plan lookup budget applies.");
+				return true;
+			}
 		}
 
 		private static PoiImportRowLookup ToRowLookup(GeocodeOutcome outcome)

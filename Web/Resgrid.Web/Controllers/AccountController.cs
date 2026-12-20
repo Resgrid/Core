@@ -118,8 +118,10 @@ namespace Resgrid.Web.Controllers
 						Resgrid.Model.Repositories.IUserPasskeyRepository passkeyRows, IAuthenticationChallengeService challenges,
 						Resgrid.Model.Repositories.IMfaApprovalRequestRepository approvalRows, ISharedSessionService sharedSessions,
 						IImportActivationService importActivation, ICacheProvider cacheProvider, ILoginThrottleService loginThrottle,
-						IPublicFormRateLimiter formLimits)
+						IPublicFormRateLimiter formLimits, IDepartmentActivationService departmentActivation, IContactVerificationService contactVerification)
 		{
+			_departmentActivation = departmentActivation;
+			_contactVerification = contactVerification;
 			_cacheProvider = cacheProvider;
 			_loginThrottle = loginThrottle;
 			_formLimits = formLimits;
@@ -168,6 +170,8 @@ namespace Resgrid.Web.Controllers
 		private readonly ICacheProvider _cacheProvider;
 		private readonly ILoginThrottleService _loginThrottle;
 		private readonly IPublicFormRateLimiter _formLimits;
+		private readonly IDepartmentActivationService _departmentActivation;
+		private readonly IContactVerificationService _contactVerification;
 		#endregion Private Members and Constructors
 
 		/// <summary>The caller's address for the per-address limits; null (never limited) when it can't be read.</summary>
@@ -575,6 +579,9 @@ namespace Resgrid.Web.Controllers
 				if (!SystemBehaviorConfig.RequirePlanSelectionDuringSignup || !SignupAvailability.IsBillingConfigured)
 					await _subscriptionsService.CreateFreePlanPaymentAsync(department.DepartmentId, user.Id, cancellationToken);
 
+				// Not active until the registering member proves the address they gave (VerificationConfig rule; nothing when it is off).
+				await _departmentActivation.MarkPendingAsync(department.DepartmentId, cancellationToken);
+
 				// Guard, in case testing has caching turned on for the shared redis cache there can be artifacts
 				await _departmentsService.InvalidateAllDepartmentsCache(department.DepartmentId);
 				_departmentsService.InvalidateDepartmentMembers();
@@ -591,14 +598,19 @@ namespace Resgrid.Web.Controllers
 				return View(model);
 			}
 
-			// The account and department are made; a welcome email that cannot be sent now never undoes them.
+			// The account and department are made; an email that cannot be sent now never undoes them. A department that must be
+			// activated is sent the verification code (resendable from the profile page it is shown); the welcome email follows once
+			// the address is proven, so a sign up with someone else's address sends them nothing but a code.
 			try
 			{
-				await _emailService.SendWelcomeEmail(department.Name, $"{model.FirstName} {model.LastName}", model.Email, model.Username, department.DepartmentId);
+				if (VerificationConfig.RequireVerifiedEmailToActivateNewDepartments)
+					await _contactVerification.SendEmailVerificationCodeAsync(user.Id, department.DepartmentId, cancellationToken);
+				else
+					await _emailService.SendWelcomeEmail(department.Name, $"{model.FirstName} {model.LastName}", model.Email, model.Username, department.DepartmentId);
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException))
 			{
-				Logging.LogException(ex, $"The welcome email for new department {department.DepartmentId} could not be sent.");
+				Logging.LogException(ex, $"The first email for new department {department.DepartmentId} could not be sent.");
 			}
 
 			try

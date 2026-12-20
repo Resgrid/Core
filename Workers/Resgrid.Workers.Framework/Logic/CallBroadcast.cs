@@ -265,9 +265,11 @@ namespace Resgrid.Workers.Framework.Logic
 						{
 							var printerData = JsonConvert.DeserializeObject<DepartmentGroupPrinter>(group.PrinterData);
 							var apiKey = SymmetricEncryption.Decrypt(printerData.ApiKey, Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
-							var callUrl = await _callsService.GetShortenedCallPdfUrl(cqi.Call.CallId, true, groupId);
+							// The signed link goes to the print service as it is: a shortener would only add one more service holding it.
+							var callUrl = _callsService.GetCallPdfUrl(cqi.Call.CallId, true, groupId);
 
-							var printJob = _printerProvider.SubmitPrintJob(apiKey, printerData.PrinterId, "CallPrint", callUrl);
+							if (!String.IsNullOrWhiteSpace(callUrl))
+								_printerProvider.SubmitPrintJob(apiKey, printerData.PrinterId, "CallPrint", callUrl);
 						}
 					}
 					catch (Exception ex)

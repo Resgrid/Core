@@ -632,4 +632,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>No se encontraron marcadores ni filas con coordenadas o una dirección en el archivo subido.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Su departamento ha agotado las búsquedas de direcciones de hoy; {0} entradas se buscarán después de las {1}.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Su departamento ha agotado las búsquedas de direcciones de hoy; {0} entrada se buscará después de las {1}.</value>
+  </data>
 </root>

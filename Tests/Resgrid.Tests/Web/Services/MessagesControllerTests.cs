@@ -32,6 +32,7 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IPersonnelRolesService> _personnelRolesService;
 		private Mock<IMessageService> _messageService;
 		private Mock<IShiftRotationService> _rotations;
+		private Mock<IDepartmentAbuseLimiter> _abuseLimiter;
 		private MessagesController _controller;
 		private Activity _activity;
 
@@ -45,6 +46,8 @@ namespace Resgrid.Tests.Web.Services
 			_rotations = new Mock<IShiftRotationService>();
 			_rotations.Setup(r => r.GetCrewsAsync(It.IsAny<int>(), It.IsAny<System.DateTime>())).ReturnsAsync(new List<CrewSummary>());
 			_rotations.Setup(r => r.ResolveCrewAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<System.DateTime>())).ReturnsAsync(new List<string>());
+			_abuseLimiter = new Mock<IDepartmentAbuseLimiter>();
+			_abuseLimiter.Setup(l => l.TryAcquireMessageSendAsync(It.IsAny<Department>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
 			_departmentsService
 				.Setup(service => service.GetAllMembersForDepartmentAsync(DepartmentId))
@@ -92,7 +95,8 @@ namespace Resgrid.Tests.Web.Services
 				Mock.Of<IUnitsService>(),
 				Mock.Of<ICalendarService>(),
 				PassThroughProtectedReads(),
-				_rotations.Object)
+				_rotations.Object,
+				_abuseLimiter.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = httpContext }
 			};
@@ -171,7 +175,31 @@ namespace Resgrid.Tests.Web.Services
 			response.Value.Should().NotBeNull();
 			messageToSave.Should().NotBeNull();
 			messageToSave.GetRecipients().Should().ContainSingle().Which.Should().Be(RecipientUserId);
+			messageToSave.DepartmentId.Should().Be(DepartmentId,
+				"owned from the first save, so SendMessageAsync does not re-save the message and its recipients to stamp it");
 			_personnelRolesService.Verify(service => service.GetAllMembersOfRoleAsync(RoleId), Times.Once);
+		}
+
+		[Test]
+		public async Task SendMessage_past_the_departments_send_cap_is_refused_and_nothing_is_saved_or_sent()
+		{
+			var department = new Department { DepartmentId = DepartmentId };
+			_departmentsService.Setup(service => service.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(department);
+			_abuseLimiter.Setup(l => l.TryAcquireMessageSendAsync(department, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			var response = await _controller.SendMessage(new NewMessageInput
+			{
+				Title = "Test message",
+				Body = "Test body",
+				Recipients = new List<MessageRecipientInput>
+				{
+					new MessageRecipientInput { Id = RecipientUserId, Type = 1, Name = "Recipient" }
+				}
+			}, CancellationToken.None);
+
+			response.Result.Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(StatusCodes.Status429TooManyRequests);
+			_messageService.Verify(service => service.SaveMessageAsync(It.IsAny<Message>(), It.IsAny<CancellationToken>()), Times.Never);
+			_messageService.Verify(service => service.SendMessageAsync(It.IsAny<Message>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		// ---------------------------------------------------------------- Shifts SM3 crew audiences

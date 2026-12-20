@@ -1991,7 +1991,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 							RecordIds = ids, Mode = bulkAction.ToLowerInvariant() == "bundle" ? RecordsBulkPacketMode.Bundle : RecordsBulkPacketMode.CompiledPdf,
 							Title = title, Purpose = purpose, DeliverToEmail = deliverTo, OriginClient = RmsOriginClient.Web
 						}, cancellationToken);
-						TempData["RecordsMessage"] = string.Format(_localizer["BulkPacketCreated"].Value, result.Processed, result.Skipped) + (result.Delivered ? " " + _localizer["BulkDelivered"].Value : string.Empty);
+						TempData["RecordsMessage"] = string.Format(_localizer["BulkPacketCreated"].Value, result.Processed, result.Skipped) + (result.Delivered ? " " + _localizer["BulkDelivered"].Value : string.Empty)
+							+ (result.DeliveryLimitReached ? " " + _localizer["BulkDeliveryLimitReached"].Value : string.Empty);
 						return RedirectToAction("BulkDownload", new { id = result.Run.RmsExportRunId });
 					}
 					default:

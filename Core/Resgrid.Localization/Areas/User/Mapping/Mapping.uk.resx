@@ -632,4 +632,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>У завантаженому файлі не знайдено міток чи рядків із координатами або адресою.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Ваш підрозділ вичерпав сьогоднішні пошуки адрес; {0} записів буде знайдено після {1}.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Ваш підрозділ вичерпав сьогоднішні пошуки адрес; {0} запис буде знайдено після {1}.</value>
+  </data>
 </root>

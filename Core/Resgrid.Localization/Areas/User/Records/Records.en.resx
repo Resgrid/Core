@@ -2764,4 +2764,5 @@
     <value>seconds</value>
   </data>
   <data name="NumberingSettingsStale" xml:space="preserve"><value>Another save changed the numbering settings. Review the current settings before saving again.</value></data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve"><value>It was not emailed: your department has reached its sending limit for now. Download it instead.</value></data>
 </root>

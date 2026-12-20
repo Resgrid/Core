@@ -632,4 +632,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>Aucun repère ni aucune ligne avec des coordonnées ou une adresse n'a été trouvé dans le fichier téléversé.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Votre service a épuisé les recherches d'adresses du jour ; {0} entrées seront recherchées après {1}.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Votre service a épuisé les recherches d'adresses du jour ; {0} entrée sera recherchée après {1}.</value>
+  </data>
 </root>

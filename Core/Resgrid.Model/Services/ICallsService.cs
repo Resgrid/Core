@@ -380,21 +380,17 @@ namespace Resgrid.Model.Services
 		Task<string> GetShortenedCallLinkUrl(int callId, bool pdf = false, int? stationId = null);
 
 		/// <summary>
-		/// Gets the shortened call PDF URL.
+		/// <see cref="GetCallPdfUrl"/> through the URL shortener; an empty string when there is no link to shorten or shortening fails.
 		/// </summary>
-		/// <param name="callId">The call identifier.</param>
-		/// <param name="pdf">if set to <c>true</c> [PDF].</param>
-		/// <param name="stationId">The station identifier.</param>
-		/// <returns>System.String.</returns>
 		Task<string> GetShortenedCallPdfUrl(int callId, bool pdf = false, int? stationId = null);
 
 		/// <summary>
-		/// Gets the call PDF URL.
+		/// The signed link (CallPrintLinks) to the PDF of the call printed at a station; it needs no sign-in and expires after a day.
+		/// An empty string when links cannot be signed (no private ExternalLinkUrlParamPassphrase configured).
 		/// </summary>
 		/// <param name="callId">The call identifier.</param>
-		/// <param name="pdf">if set to <c>true</c> [PDF].</param>
-		/// <param name="stationId">The station identifier.</param>
-		/// <returns>System.String.</returns>
+		/// <param name="pdf">Ignored: the link is always to the PDF.</param>
+		/// <param name="stationId">The station (group) the printout is for, if any.</param>
 		string GetCallPdfUrl(int callId, bool pdf = false, int? stationId = null);
 
 		/// <summary>

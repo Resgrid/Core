@@ -1299,4 +1299,5 @@
   <data name="ProtocolsReloadRetry" xml:space="preserve">
     <value>Спробувати ще раз</value>
   </data>
+  <data name="RouteUnitMiles" xml:space="preserve"><value>миль</value></data>
 </root>

@@ -33,6 +33,8 @@ namespace Resgrid.Services
 			PublicFormLimit.PasswordReset => (SessionSecurityConfig.PasswordResetIpLimitPerHour, TimeSpan.FromHours(1)),
 			PublicFormLimit.FactorRecovery => (SessionSecurityConfig.FactorRecoveryIpLimitPerHour, TimeSpan.FromHours(1)),
 			PublicFormLimit.Invite => (SessionSecurityConfig.InviteIpLimitPerHour, TimeSpan.FromHours(1)),
+			PublicFormLimit.CallExportPdf => (SessionSecurityConfig.CallPrintRendersPerCallPerHour, TimeSpan.FromHours(1)),
+			PublicFormLimit.RegistrationLookup => (SessionSecurityConfig.RegistrationLookupIpLimitPerHour, TimeSpan.FromHours(1)),
 			_ => (0, TimeSpan.FromHours(1))
 		};
 

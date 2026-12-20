@@ -632,4 +632,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>Δεν βρέθηκαν σημάνσεις ή γραμμές με συντεταγμένες ή διεύθυνση στο αρχείο που μεταφορτώθηκε.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Το τμήμα σας εξάντλησε τις σημερινές αναζητήσεις διευθύνσεων· {0} εγγραφές θα αναζητηθούν μετά τις {1}.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Το τμήμα σας εξάντλησε τις σημερινές αναζητήσεις διευθύνσεων· {0} εγγραφή θα αναζητηθεί μετά τις {1}.</value>
+  </data>
 </root>

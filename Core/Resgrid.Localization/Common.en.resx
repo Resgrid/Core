@@ -931,4 +931,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>Leave without saving</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Your department has reached its sending limit for now, so the welcome email cannot be sent and this person was not added. Try again later, or add them without sending the welcome email.</value>
+  </data>
 </root>

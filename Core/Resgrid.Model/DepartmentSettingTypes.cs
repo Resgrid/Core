@@ -405,5 +405,12 @@
 		/// <c>IDepartmentSettingsService.GetShiftNotificationPolicyAsync</c>.
 		/// </summary>
 		ShiftNotificationPolicy = 158,
+
+		/// <summary>
+		/// Present (value "1") while a department made through sign up waits for the member who registered it to verify their email
+		/// address (VerificationConfig.RequireVerifiedEmailToActivateNewDepartments); removed when it is activated. Missing = active,
+		/// which is every department made before this existed. Read through <c>IDepartmentActivationService</c>, never directly.
+		/// </summary>
+		PendingEmailActivation = 159,
 	}
 }

@@ -26,9 +26,13 @@ namespace Resgrid.Services
 	/// </summary>
 	public class LmsMediaService : ILmsMediaService
 	{
+		/// <summary>
+		/// The uploads accepted as video. AVI is not one: it can carry an embedded playlist that makes ffmpeg read other files. The
+		/// transcoder checks the file's own bytes as well (FfmpegLmsVideoTranscoder.DetectDemuxer), since this type is the browser's word.
+		/// </summary>
 		private static readonly HashSet<string> VideoTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
-			"video/mp4", "video/quicktime", "video/webm", "video/x-matroska", "video/x-msvideo", "video/mpeg"
+			"video/mp4", "video/quicktime", "video/webm", "video/x-matroska", "video/mpeg", "video/mp2t", "video/x-m4v"
 		};
 
 		private readonly ILmsMediaStore _store;

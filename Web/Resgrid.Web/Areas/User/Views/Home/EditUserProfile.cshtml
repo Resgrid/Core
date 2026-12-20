@@ -67,6 +67,20 @@
         </div>
     </div>
 
+    @if (Context.Items.ContainsKey(Resgrid.Web.Filters.RequireDepartmentActivationFilter.PendingItemKey))
+    {
+        @* Set by RequireDepartmentActivationFilter: a department made through sign up is not active until this address is verified. *@
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="alert alert-warning m-t-md" role="status" id="department-activation-banner">
+                    <i class="fa fa-envelope" aria-hidden="true"></i>
+                    @localizer["DepartmentActivationBanner"]
+                    <a class="alert-link" asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@localizer["DepartmentActivationContinue"]</a>
+                </div>
+            </div>
+        </div>
+    }
+
     @if (!ViewData.ModelState.IsValid)
     {
         <div class="row">
@@ -140,7 +154,7 @@
                                                 <i class="fa fa-check-circle text-success"></i>
                                             </span>
                                         }
-                                        else if (Model.EmailVerified == false)
+                                        else if (Model.EmailVerified.ToVerificationStatus() == ContactVerificationStatus.Pending)
                                         {
                                             <span class="input-group-addon text-danger" title="@localizer["EmailNotVerifiedWarning"]">
                                                 <i class="fa fa-exclamation-circle"></i>
@@ -157,7 +171,7 @@
                                 <span class="help-block m-b-none">@localizer["EmailAddressHelper"]</span>
                                 @if (!string.IsNullOrWhiteSpace(Model.Email) && Model.CanSelfVerify)
                                 {
-                                    @if (Model.EmailVerified == false)
+                                    @if (Model.EmailVerified.ToVerificationStatus() == ContactVerificationStatus.Pending)
                                     {
                                         <div class="alert alert-warning m-t-xs rg-verify-alert" id="emailVerifyAlert">
                                             <strong><i class="fa fa-exclamation-triangle"></i> @localizer["EmailNotVerifiedWarning"]</strong>
@@ -171,7 +185,7 @@
                                             </div>
                                         </div>
                                     }
-                                    else if (Model.EmailVerified == null)
+                                    else if (Model.EmailVerified.ToVerificationStatus() == ContactVerificationStatus.Grandfathered)
                                     {
                                         <div class="alert alert-info m-t-xs rg-verify-alert" id="emailVerifyAlert">
                                             <i class="fa fa-info-circle"></i> @localizer["GrandfatheredEmailWarning"]
@@ -219,7 +233,7 @@
                                                 <i class="fa fa-check-circle text-success"></i>
                                             </span>
                                         }
-                                        else if (Model.HomeNumberVerified == false)
+                                        else if (Model.HomeNumberVerified.ToPhoneVerificationStatus() == ContactVerificationStatus.Pending)
                                         {
                                             <span class="input-group-addon text-danger" title="@localizer["HomeNotVerifiedWarning"]">
                                                 <i class="fa fa-exclamation-circle"></i>
@@ -237,7 +251,7 @@
                                 <div class="js-phone-feedback small"></div>
                                 @if (!string.IsNullOrWhiteSpace(Model.Profile?.HomeNumber) && Model.CanSelfVerify)
                                 {
-                                    @if (Model.HomeNumberVerified == false)
+                                    @if (Model.HomeNumberVerified.ToPhoneVerificationStatus() == ContactVerificationStatus.Pending)
                                     {
                                         <div class="alert alert-warning m-t-xs" id="homeVerifyAlert">
                                             <strong><i class="fa fa-exclamation-triangle"></i> @localizer["HomeNotVerifiedWarning"]</strong>
@@ -251,7 +265,7 @@
                                             </div>
                                         </div>
                                     }
-                                    else if (Model.HomeNumberVerified == null)
+                                    else if (Model.HomeNumberVerified.ToPhoneVerificationStatus() == ContactVerificationStatus.Grandfathered)
                                     {
                                         <div class="alert alert-info m-t-xs" id="homeVerifyAlert">
                                             <i class="fa fa-info-circle"></i> @localizer["GrandfatheredHomeWarning"]
@@ -281,7 +295,7 @@
                                                 <i class="fa fa-check-circle text-success"></i>
                                             </span>
                                         }
-                                        else if (Model.MobileNumberVerified == false)
+                                        else if (Model.MobileNumberVerified.ToPhoneVerificationStatus() == ContactVerificationStatus.Pending)
                                         {
                                             <span class="input-group-addon text-danger" title="@localizer["MobileNotVerifiedWarning"]">
                                                 <i class="fa fa-exclamation-circle"></i>
@@ -299,7 +313,7 @@
                                 <div class="js-phone-feedback small"></div>
                                 @if (!string.IsNullOrWhiteSpace(Model.Profile?.MobileNumber) && Model.CanSelfVerify)
                                 {
-                                    @if (Model.MobileNumberVerified == false)
+                                    @if (Model.MobileNumberVerified.ToPhoneVerificationStatus() == ContactVerificationStatus.Pending)
                                     {
                                         <div class="alert alert-warning m-t-xs" id="mobileVerifyAlert">
                                             <strong><i class="fa fa-exclamation-triangle"></i> @localizer["MobileNotVerifiedWarning"]</strong>
@@ -313,7 +327,7 @@
                                             </div>
                                         </div>
                                     }
-                                    else if (Model.MobileNumberVerified == null)
+                                    else if (Model.MobileNumberVerified.ToPhoneVerificationStatus() == ContactVerificationStatus.Grandfathered)
                                     {
                                         <div class="alert alert-info m-t-xs" id="mobileVerifyAlert">
                                             <i class="fa fa-info-circle"></i> @localizer["GrandfatheredMobileWarning"]

@@ -1052,4 +1052,10 @@
   <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
     <value>Koppla varje anknytning till en aktiv medlem i avdelningen. Använd högst 64 unika anknytningar.</value>
   </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>Din avdelning har nått sin gräns för samtal till inskrivna nummer för tillfället, så numret ringdes inte upp. Använd ditt verifierade mobilnummer eller försök igen senare.</value>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>Din avdelning har nått sin dagliga gräns för svar till externa avsändare, så svaret skickades inte. Försök igen i morgon.</value>
+  </data>
 </root>

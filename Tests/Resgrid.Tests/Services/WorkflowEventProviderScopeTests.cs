@@ -28,9 +28,11 @@ namespace Resgrid.Tests.Services
 	{
 		/// <summary>A container carrying the provider's scoped dependencies, for tests that construct it directly.</summary>
 		internal static IContainer Services(IWorkflowRepository workflows, IWorkflowRunRepository runs, IDepartmentsService departments,
-			ISubscriptionsService subscriptions, IProtectedProjectionService projection, Lazy<IReadinessHistoryProtectionService> history = null)
+			ISubscriptionsService subscriptions, IProtectedProjectionService projection, Lazy<IReadinessHistoryProtectionService> history = null,
+			IDepartmentAbuseLimiter abuseLimiter = null)
 		{
 			var builder = new ContainerBuilder();
+			builder.RegisterInstance(abuseLimiter ?? Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance).As<IDepartmentAbuseLimiter>();
 			builder.RegisterInstance(workflows).As<IWorkflowRepository>();
 			builder.RegisterInstance(runs).As<IWorkflowRunRepository>();
 			builder.RegisterInstance(departments).As<IDepartmentsService>();

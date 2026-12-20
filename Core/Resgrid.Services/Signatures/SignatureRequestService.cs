@@ -59,6 +59,7 @@ namespace Resgrid.Services.Signatures
 		private readonly ISignatureNotificationService _notifications;
 		private readonly IDepartmentDataProtectionService _protection;
 		private readonly Lazy<IProtectedWriteService> _protectedWrite;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
 
 		public SignatureRequestService(ISignatureRequestsRepository requests, ISignatureRequestSignersRepository signers, ISignatureCapturesRepository captures,
 			ISignatureRecordsRepository records, IESignWebhookEventsRepository webhookEvents, IRmsSignaturesRepository rmsSignatures,
@@ -67,8 +68,9 @@ namespace Resgrid.Services.Signatures
 			IDepartmentSettingsService departmentSettings, IBusinessOperationsAccessService businessOperations, IReadinessAccessService readiness,
 			IIncidentBackOfficeAccessService incidentBackOffice, ILmsAccessService lms, ICacheProvider cache, IEventAggregator eventAggregator,
 			ISignatureService memberSignatures, ISignerEligibilityService eligibility, ISignatureNotificationService notifications,
-			IDepartmentDataProtectionService protection, Lazy<IProtectedWriteService> protectedWrite)
+			IDepartmentDataProtectionService protection, Lazy<IProtectedWriteService> protectedWrite, IDepartmentAbuseLimiter abuseLimiter)
 		{
+			_abuseLimiter = abuseLimiter;
 			_protection = protection;
 			_protectedWrite = protectedWrite;
 			_memberSignatures = memberSignatures;
@@ -202,9 +204,15 @@ namespace Resgrid.Services.Signatures
 
 				email = NormalizeEmail(input.SignerEmail);
 				phone = NormalizePhone(input.SignerPhone);
-				var needs = input.OtpChannel == SignatureSignerAuthMethods.SmsOtp ? phone : email;
+				var sms = input.OtpChannel == SignatureSignerAuthMethods.SmsOtp;
+				var needs = sms ? phone : email;
 				if (needs == null)
 					return SignatureRequestResult.Refused(SignatureRequestRefusals.ContactRequired);
+
+				// The signing link goes to a contact the requester typed: counted against the department's external caps before
+				// anything is created, so a refusal leaves no request behind.
+				if (!await TryAcquireLinksAsync(input.DepartmentId, sms ? 0 : 1, sms ? 1 : 0, cancellationToken))
+					return SignatureRequestResult.Refused(SignatureRequestRefusals.SendLimitReached);
 			}
 
 			var now = DateTime.UtcNow;
@@ -316,6 +324,10 @@ namespace Resgrid.Services.Signatures
 			var signer = all.FirstOrDefault(s => !s.IsMember && !s.IsDone && SignatureOrdering.IsTurn(s, all, request.Ordered));
 			if (signer == null)
 				return SignatureRequestResult.Refused(SignatureRequestRefusals.RequestClosed);
+
+			// Counted before the fresh link is issued, so a refusal leaves the earlier link working.
+			if (!await TryAcquireLinkAsync(request, signer, cancellationToken))
+				return SignatureRequestResult.Refused(SignatureRequestRefusals.SendLimitReached);
 
 			// A fresh link: the earlier one (and any session it opened) stops working.
 			var token = IssueLink(signer, request);
@@ -1094,6 +1106,31 @@ namespace Resgrid.Services.Signatures
 			{
 				Logging.LogException(ex, "An e-sign envelope could not be withdrawn.");
 			}
+		}
+
+		/// <summary>
+		/// Counts signing links to contacts the department typed against its daily external caps (AbuseProtectionConfig): emails
+		/// for e-mail signers, texts for SMS signers. False means none of them may be sent. Callers count before issuing a link,
+		/// so a refused send leaves any earlier link working.
+		/// </summary>
+		private async Task<bool> TryAcquireLinksAsync(int departmentId, int emails, int texts, CancellationToken cancellationToken)
+		{
+			if (emails <= 0 && texts <= 0)
+				return true;
+
+			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
+			if (emails > 0 && !await _abuseLimiter.TryAcquireExternalEmailAsync(department, emails, cancellationToken))
+				return false;
+			if (texts > 0 && !await _abuseLimiter.TryAcquireExternalTextAsync(department, texts, cancellationToken))
+				return false;
+			return true;
+		}
+
+		/// <summary>Counts one signing link to an outside signer (a text when the signer uses SMS codes, otherwise an email).</summary>
+		private Task<bool> TryAcquireLinkAsync(SignatureRequestRecord request, SignatureRequestSigner signer, CancellationToken cancellationToken)
+		{
+			var sms = signer.AuthMethod == (int)SignatureSignerAuthMethods.SmsOtp;
+			return TryAcquireLinksAsync(request.DepartmentId, sms ? 0 : 1, sms ? 1 : 0, cancellationToken);
 		}
 
 		private async Task<bool> SendLinkAsync(SignatureRequestRecord request, SignatureRequestSigner signer, string token, string culture)

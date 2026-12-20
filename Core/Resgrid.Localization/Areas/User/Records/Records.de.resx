@@ -2783,4 +2783,7 @@
   <data name="NumberingSettingsStale" xml:space="preserve">
     <value>Die Nummerierungseinstellungen wurden zwischenzeitlich geändert. Prüfen Sie die aktuellen Einstellungen vor dem erneuten Speichern.</value>
   </data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve">
+    <value>Es wurde nicht per E-Mail gesendet: Ihre Abteilung hat ihr Sendelimit vorerst erreicht. Laden Sie es stattdessen herunter.</value>
+  </data>
 </root>

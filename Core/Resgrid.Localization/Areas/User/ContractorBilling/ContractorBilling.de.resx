@@ -437,4 +437,5 @@
   <data name="MealCodeInvalid" xml:space="preserve"><value>Geben Sie einen Verpflegungscode mit 1 bis 10 Zeichen ein.</value></data>
   <data name="MealCodeDuplicate" xml:space="preserve"><value>Jeder Verpflegungscode darf nur eine Anspruchsregel haben.</value></data>
   <data name="MealTimeInvalid" xml:space="preserve"><value>Geben Sie eine gültige Uhrzeit von 00:00 bis 23:59 ein.</value></data>
+  <data name="bids_send_limit_reached" xml:space="preserve"><value>Ihre Abteilung hat ihr Sendelimit vorerst erreicht, daher wurde dieses Angebot nicht gesendet. Versuchen Sie es später erneut oder wenden Sie sich an den Resgrid-Support, wenn Sie mehr senden müssen.</value></data>
 </root>

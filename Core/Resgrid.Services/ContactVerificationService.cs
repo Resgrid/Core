@@ -23,6 +23,8 @@ namespace Resgrid.Services
 		private readonly IEncryptionService _encryptionService;
 		private readonly IOutboundVoiceProvider _outboundVoiceProvider;
 		private readonly IPhoneNumberProcesserProvider _phoneNumberProcesser;
+		private readonly IDepartmentsService _departmentsService;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public ContactVerificationService(
 			IUserProfileService userProfileService,
@@ -32,8 +34,12 @@ namespace Resgrid.Services
 			ISystemAuditsService systemAuditsService,
 			IEncryptionService encryptionService,
 			IOutboundVoiceProvider outboundVoiceProvider,
-			IPhoneNumberProcesserProvider phoneNumberProcesser)
+			IPhoneNumberProcesserProvider phoneNumberProcesser,
+			IDepartmentsService departmentsService,
+			IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
+			_departmentsService = departmentsService;
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_userProfileService = userProfileService;
 			_usersService = usersService;
 			_emailService = emailService;
@@ -62,6 +68,9 @@ namespace Resgrid.Services
 				return ContactVerificationSendStatus.ContactNotConfigured;
 
 			if (!TryRecordSend(profile.EmailVerificationSendWindowStart, profile.EmailVerificationSendCount, out DateTime emailWindowStart, out int emailSendCount))
+				return ContactVerificationSendStatus.RateLimited;
+
+			if (!await AcquireSendBudgetAsync(departmentId, emailAddress, cancellationToken))
 				return ContactVerificationSendStatus.RateLimited;
 
 			profile.EmailVerificationSendWindowStart = emailWindowStart;
@@ -99,6 +108,9 @@ namespace Resgrid.Services
 			if (!TryRecordSend(profile.MobileVerificationSendWindowStart, profile.MobileVerificationSendCount, out DateTime mobileWindowStart, out int mobileSendCount))
 				return ContactVerificationSendStatus.RateLimited;
 
+			if (!await AcquireSendBudgetAsync(departmentId, mobileResult.InternationalNumber, cancellationToken))
+				return ContactVerificationSendStatus.RateLimited;
+
 			profile.MobileVerificationSendWindowStart = mobileWindowStart;
 			profile.MobileVerificationSendCount = mobileSendCount;
 
@@ -132,6 +144,9 @@ namespace Resgrid.Services
 			}
 
 			if (!TryRecordSend(profile.HomeVerificationSendWindowStart, profile.HomeVerificationSendCount, out DateTime homeWindowStart, out int homeSendCount))
+				return ContactVerificationSendStatus.RateLimited;
+
+			if (!await AcquireSendBudgetAsync(departmentId, homeResult.InternationalNumber, cancellationToken))
 				return ContactVerificationSendStatus.RateLimited;
 
 			profile.HomeVerificationSendWindowStart = homeWindowStart;
@@ -358,6 +373,18 @@ namespace Resgrid.Services
 		/// updated window start and send count, which the caller must persist before delivering the code
 		/// so the send is recorded even if delivery fails.
 		/// </summary>
+		/// <summary>
+		/// The caps across accounts (<see cref="Resgrid.Config.AbuseProtectionConfig"/>): the per-profile hourly limit above stops
+		/// one account resending, these stop many accounts in a department, or in many departments, sending codes to one address
+		/// or number (mail bombing, or texts pumped to a premium number). Checked after the per-profile limit so a refused resend
+		/// does not spend them; the profile's own count is not saved when these refuse.
+		/// </summary>
+		private async Task<bool> AcquireSendBudgetAsync(int departmentId, string destination, CancellationToken cancellationToken)
+		{
+			var department = departmentId > 0 ? await _departmentsService.GetDepartmentByIdAsync(departmentId, false) : null;
+			return await _departmentAbuseLimiter.TryAcquireVerificationSendAsync(department, destination, cancellationToken);
+		}
+
 		private static bool TryRecordSend(DateTime? windowStart, int sendCount, out DateTime newWindowStart, out int newSendCount)
 		{
 			DateTime now = DateTime.UtcNow;

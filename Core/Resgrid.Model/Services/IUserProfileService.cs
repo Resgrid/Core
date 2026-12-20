@@ -43,6 +43,12 @@ namespace Resgrid.Model.Services
 		Task<UserProfile> SaveProfileAsync(int DepartmentId, UserProfile profile, Onboarding.ImportEffectPolicy effects, CancellationToken cancellationToken);
 
 		/// <summary>
+		/// Marks the user's email as pending verification after their account email address changed, so nothing is sent to the
+		/// new address until its owner verifies it. Returns the saved profile, or null when the user has none.
+		/// </summary>
+		Task<UserProfile> ResetEmailVerificationAsync(int departmentId, string userId, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
 		/// Clears the user profile from cache.
 		/// </summary>
 		/// <param name="userId">The user identifier.</param>

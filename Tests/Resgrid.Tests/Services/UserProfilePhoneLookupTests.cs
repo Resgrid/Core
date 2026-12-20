@@ -108,7 +108,7 @@ namespace Resgrid.Tests.Services
 		[Test]
 		public async Task GetProfileByMobileNumberAsync_prefers_a_verified_profile_over_a_grandfathered_one()
 		{
-			// NULL is the grandfathered pre-verification state, not a verified one.
+			// NULL (never verified) is not a verified state.
 			var grandfathered = new UserProfile { UserId = "grandfathered", MobileNumberVerified = null };
 			var owner = new UserProfile { UserId = "owner", MobileNumberVerified = true };
 			_repository.Setup(x => x.GetProfileByMobileNumberAsync("12015550123")).ReturnsAsync(grandfathered);

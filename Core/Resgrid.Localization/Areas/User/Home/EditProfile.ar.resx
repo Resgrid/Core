@@ -132,4 +132,19 @@
   <data name="VerificationCodeVoiceCallSent" xml:space="preserve">
     <value>جارٍ إجراء مكالمة تحقق. يُرجى الرد وتدوين الرمز الذي سيُتلى عليك.</value>
   </data>
+  <data name="EmailChangeLimitReached" xml:space="preserve">
+    <value>وصل هذا القسم إلى الحد اليومي لتغييرات عناوين البريد الإلكتروني. لم يتم تغيير عنوان البريد الإلكتروني ولم يُحفظ أي شيء في هذه الصفحة. حاول مرة أخرى غدًا، أو تواصل مع دعم Resgrid إذا كنت بحاجة إلى مزيد من التغييرات اليوم.</value>
+  </data>
+  <data name="VerifyContactsBanner" xml:space="preserve">
+    <value>لم يتم التحقق من بريدك الإلكتروني أو رقم هاتفك المحمول، لذلك لا يرسل Resgrid إليه الرسائل أو بلاغات الإرسال أو الإشعارات.</value>
+  </data>
+  <data name="VerifyContactsBannerLink" xml:space="preserve">
+    <value>تحقق منها في ملفك الشخصي</value>
+  </data>
+  <data name="DepartmentActivationBanner" xml:space="preserve">
+    <value>إدارتك غير نشطة بعد. تحقق من عنوان بريدك الإلكتروني أدناه لتفعيلها: أرسلنا إليه رمزًا عند التسجيل، ويمكنك طلب رمز جديد من هنا. إذا كان العنوان غير صحيح، فصححه واحفظه أولاً.</value>
+  </data>
+  <data name="DepartmentActivationContinue" xml:space="preserve">
+    <value>بعد التحقق، تابع إلى لوحة التحكم.</value>
+  </data>
 </root>

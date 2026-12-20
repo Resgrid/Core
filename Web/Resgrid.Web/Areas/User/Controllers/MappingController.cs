@@ -605,7 +605,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					item.Lines.Add(Counted("PoiImportPending", import.TotalRows));
 					if (import.PendingRetryCount > 0 && import.RetryAfter.HasValue)
-						item.Lines.Add(Counted("PoiImportRetrying", import.PendingRetryCount, Local(import.RetryAfter.Value).ToString("t")));
+					{
+						// While locating, NotTriedCount is the waiting rows held back by the department's daily lookup budget.
+						var dailyLimited = Math.Clamp(import.NotTriedCount, 0, import.PendingRetryCount);
+						var retryAt = Local(import.RetryAfter.Value).ToString("t");
+						if (dailyLimited > 0)
+							item.Lines.Add(Counted("PoiImportDailyLimit", dailyLimited, retryAt));
+						if (import.PendingRetryCount > dailyLimited)
+							item.Lines.Add(Counted("PoiImportRetrying", import.PendingRetryCount - dailyLimited, retryAt));
+					}
 				}
 				else
 				{

@@ -741,4 +741,5 @@
   <data name="ProtocolsReloadRetry" xml:space="preserve">
     <value>حاول مرة أخرى</value>
   </data>
+  <data name="RouteUnitMiles" xml:space="preserve"><value>ميل</value></data>
 </root>

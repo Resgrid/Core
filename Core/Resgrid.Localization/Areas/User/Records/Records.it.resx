@@ -2783,4 +2783,7 @@
   <data name="NumberingSettingsStale" xml:space="preserve">
     <value>Un altro salvataggio ha modificato le impostazioni di numerazione. Verifica le impostazioni attuali prima di salvare di nuovo.</value>
   </data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve">
+    <value>Non è stato inviato via e-mail: il tuo dipartimento ha raggiunto per ora il limite di invio. Scaricalo invece.</value>
+  </data>
 </root>

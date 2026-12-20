@@ -473,6 +473,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (request == null || string.IsNullOrWhiteSpace(request.ConditionExpression))
 				return BadRequest(new { isValid = false, parseErrors = new[] { "ConditionExpression is required." } });
+			if (request.ConditionExpression.Length > Resgrid.Config.WorkflowConfig.MaxConditionExpressionLength)
+				return BadRequest(new { isValid = false, parseErrors = new[] { $"ConditionExpression is longer than {Resgrid.Config.WorkflowConfig.MaxConditionExpressionLength} characters." } });
 
 			var parsed = Scriban.Template.Parse(request.ConditionExpression);
 			if (parsed.HasErrors)
@@ -490,7 +492,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					var eventType    = (WorkflowTriggerEventType)request.TriggerEventType;
 					var scriptObject = await _contextBuilder.BuildContextAsync(DepartmentId, eventType, request.SamplePayloadJson, ct);
-					var context      = new Scriban.TemplateContext { StrictVariables = false };
+					// The same limits as the worker (loop, recursion, string size, a deadline): the expression is the caller's.
+					using var deadline = Resgrid.Services.WorkflowTemplateSandbox.StartDeadline(ct);
+					var context      = Resgrid.Services.WorkflowTemplateSandbox.CreateContext(false, deadline.Token);
 					context.PushGlobal((Scriban.Runtime.ScriptObject)scriptObject);
 					var evaluated = (await parsed.RenderAsync(context))?.Trim() ?? string.Empty;
 					return Ok(new { isValid = true, evaluatedResult = evaluated });

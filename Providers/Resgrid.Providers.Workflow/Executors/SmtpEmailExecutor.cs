@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,6 +36,11 @@ namespace Resgrid.Providers.Workflow.Executors
 
 				if (string.IsNullOrWhiteSpace(cred.Host))
 					return WorkflowActionResult.Failed("SMTP send failed.", "SMTP credential is missing a 'Host'. Please update the credential with a valid SMTP server hostname.");
+
+				var port = cred.Port > 0 ? cred.Port : 587;
+				var serverError = ServerPolicyError(cred, port, context.IsFreePlanDepartment);
+				if (serverError != null)
+					return WorkflowActionResult.Failed("SMTP send blocked.", serverError);
 
 				if (string.IsNullOrWhiteSpace(config.To))
 					return WorkflowActionResult.Failed("SMTP send failed.", "No recipient address configured in the workflow step action config. Please set the 'To' field.");
@@ -128,9 +135,18 @@ namespace Resgrid.Providers.Workflow.Executors
 				}
 				message.Body = bodyBuilder.ToMessageBody();
 
-				using var smtp = new SmtpClient();
+				using var smtp = new SmtpClient { Timeout = (int)TimeSpan.FromSeconds(30).TotalMilliseconds };
 				var secureOption = cred.UseSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.Auto;
-				await smtp.ConnectAsync(cred.Host, cred.Port > 0 ? cred.Port : 587, secureOption, cancellationToken);
+				// The connection is opened by the SSRF guard to an address it checked (no private, loopback or metadata address,
+				// and no second DNS lookup that could answer differently); MailKit then runs SMTP and TLS over it.
+				var socket = await SsrfGuard.ConnectAsync(cred.Host, port, cancellationToken);
+				// The name check in ServerPolicyError misses an address literal, or another name, that reaches the same server.
+				if (await IsOwnMailServerAddressAsync((socket.RemoteEndPoint as IPEndPoint)?.Address, ResolveHostAsync, cancellationToken))
+				{
+					socket.Dispose();
+					return WorkflowActionResult.Failed("SMTP send blocked.", OwnMailServerError);
+				}
+				await smtp.ConnectAsync(socket, cred.Host, port, secureOption, cancellationToken);
 				if (!string.IsNullOrWhiteSpace(cred.Username))
 					await smtp.AuthenticateAsync(cred.Username, cred.Password, cancellationToken);
 				await smtp.SendAsync(message, cancellationToken);
@@ -138,11 +154,85 @@ namespace Resgrid.Providers.Workflow.Executors
 
 				return WorkflowActionResult.Succeeded($"Email sent to {string.Join(", ", toAddresses)}");
 			}
+			catch (Resgrid.Framework.PublicNetworkBlockedException ex)
+			{
+				return WorkflowActionResult.Failed("SMTP send blocked.", ex.Message);
+			}
 			catch (Exception ex)
 			{
 				return WorkflowActionResult.Failed("SMTP send failed.", ex.Message);
 			}
 		}
+
+		/// <summary>
+		/// Which SMTP servers a workflow may use. Never Resgrid's own outbound server (it may accept mail from Resgrid's
+		/// addresses without a login). A free-plan department must sign in to its server and may not use port 25: without a
+		/// login, port 25 reaches any domain's inbound mail server directly, which would deliver mail from Resgrid's addresses
+		/// as if Resgrid were a mail server.
+		/// </summary>
+		internal static string ServerPolicyError(SmtpCredential cred, int port, bool isFreePlan)
+		{
+			if (port <= 0 || port > 65535)
+				return $"Port {port} is not a valid SMTP port.";
+
+			var host = cred.Host?.Trim().TrimEnd('.');
+			if (!string.IsNullOrWhiteSpace(OutboundEmailServerConfig.Host) &&
+			    string.Equals(host, OutboundEmailServerConfig.Host.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase))
+				return OwnMailServerError;
+
+			if (isFreePlan)
+			{
+				if (port == 25)
+					return "Free plan workflows cannot use SMTP port 25. Use your mail provider's submission port (587 or 465).";
+				if (string.IsNullOrWhiteSpace(cred.Username) || string.IsNullOrEmpty(cred.Password))
+					return "Free plan workflows must sign in to their SMTP server. Add the username and password to the credential.";
+			}
+
+			return null;
+		}
+
+		internal const string OwnMailServerError = "Workflows cannot send through Resgrid's own mail server. Use your organization's SMTP server.";
+
+		/// <summary>
+		/// Whether <paramref name="connected"/>, the address the guarded connection actually reached, is one of Resgrid's own outbound
+		/// mail server's (OutboundEmailServerConfig.Host, a name or an address literal). Compared by address, so neither an IP literal
+		/// nor another DNS name for the same server gets past the name check. A name that cannot be resolved compares as no match:
+		/// the name check still applies.
+		/// </summary>
+		internal static async Task<bool> IsOwnMailServerAddressAsync(IPAddress connected,
+			Func<string, CancellationToken, Task<IPAddress[]>> resolve, CancellationToken cancellationToken)
+		{
+			var ownHost = OutboundEmailServerConfig.Host?.Trim().TrimEnd('.');
+			if (connected == null || string.IsNullOrWhiteSpace(ownHost))
+				return false;
+			if (ownHost.StartsWith("[", StringComparison.Ordinal) && ownHost.EndsWith("]", StringComparison.Ordinal))
+				ownHost = ownHost.Substring(1, ownHost.Length - 2);
+
+			IPAddress[] own;
+			if (IPAddress.TryParse(ownHost, out var literal))
+			{
+				own = new[] { literal };
+			}
+			else
+			{
+				try
+				{
+					own = await resolve(ownHost, cancellationToken);
+				}
+				catch (Exception ex) when (ex is SocketException || ex is ArgumentException)
+				{
+					return false;
+				}
+			}
+
+			var target = Canonical(connected);
+			return own != null && own.Any(a => a != null && Canonical(a).Equals(target));
+		}
+
+		private static Task<IPAddress[]> ResolveHostAsync(string host, CancellationToken cancellationToken) =>
+			Dns.GetHostAddressesAsync(host, cancellationToken);
+
+		private static IPAddress Canonical(IPAddress address) => address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
 	}
 
 	public class SmtpActionConfig

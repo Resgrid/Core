@@ -144,7 +144,10 @@ namespace Resgrid.Web.Mcp
 
 		public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
-			app.UseForwardedHeaders();
+			// Caller IP: X-Forwarded-For through the trusted KnownNetworks configured through DI, then the trusted client IP
+			// headers (CF-Connecting-IP) while the address is still a proxy's. Reports once if no client address is found.
+			app.UseResgridForwardedHeaders(WebConfig.IngressProxyNetwork, WebConfig.IngressProxyNetworkCidr,
+				WebConfig.TrustedClientIpHeaders, Resgrid.Framework.Logging.LogError);
 
 			// Enable CORS if configured
 			if (McpConfig.EnableCors)

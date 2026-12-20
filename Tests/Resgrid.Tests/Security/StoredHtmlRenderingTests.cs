@@ -37,7 +37,8 @@ namespace Resgrid.Tests.Security
 			"Model.GeoJson",        // HtmlHelpers.ScriptJsonSettings JSON (MappingController.EditLayer)
 			"row.MailingAddress",   // <address> built from HtmlEncode'd parts (ReportsController.PersonnelReport)
 			"message",              // EscapeHtml JSON (Account/SsoReturnGrant)
-			"ViewBag.BodyObjects"   // layout hook, never set from user input
+			"ViewBag.BodyObjects",  // layout hook, never set from user input
+			"Model.PrintStyles"     // the site's own bootstrap.min.css, made inert by DispatchController.PrintStylesheet (call printouts)
 		};
 
 		private static string WebRoot()

@@ -1052,4 +1052,10 @@
   <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
     <value>Associez chaque poste à un membre actif du service. Utilisez jusqu’à 64 postes distincts.</value>
   </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>Votre service a atteint sa limite d'appels vers des numéros saisis pour le moment ; ce numéro n'a donc pas été appelé. Utilisez votre numéro de mobile vérifié ou réessayez plus tard.</value>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>Votre service a atteint sa limite quotidienne de réponses aux expéditeurs externes ; cette réponse n'a donc pas été envoyée. Réessayez demain.</value>
+  </data>
 </root>

@@ -31,11 +31,14 @@ namespace Resgrid.Services
 		private readonly Lazy<IEnumerable<IIntakeConversationService>> _intakeConversations;
 		private readonly IIntakeSmsProvider _intakeSms;
 		private readonly IReviewedSmsDeliveryService _delivery;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
+		private readonly IDepartmentsService _departmentsService;
 
 		public DispatcherConversationService(IDispatcherConversationMessagesRepository messagesRepository, IDispatcherQueueItemsRepository itemsRepository,
 			IDispatcherQueueEventsRepository eventsRepository, IDispatcherPresenceService presenceService, IDispatcherDeskNotifier notifier,
 			ITextMessageProvider textMessageProvider, IEmailSender emailSender, IDepartmentSettingsService departmentSettingsService,
-			Lazy<IEnumerable<IIntakeConversationService>> intakeConversations = null, IIntakeSmsProvider intakeSms = null, IReviewedSmsDeliveryService delivery = null)
+			Lazy<IEnumerable<IIntakeConversationService>> intakeConversations = null, IIntakeSmsProvider intakeSms = null, IReviewedSmsDeliveryService delivery = null,
+			IDepartmentAbuseLimiter abuseLimiter = null, IDepartmentsService departmentsService = null)
 		{
 			_messagesRepository = messagesRepository;
 			_itemsRepository = itemsRepository;
@@ -48,6 +51,8 @@ namespace Resgrid.Services
 			_intakeConversations = intakeConversations ?? new Lazy<IEnumerable<IIntakeConversationService>>(Enumerable.Empty<IIntakeConversationService>);
 			_intakeSms = intakeSms;
 			_delivery = delivery;
+			_abuseLimiter = abuseLimiter;
+			_departmentsService = departmentsService;
 		}
 
 		public Func<DateTime> UtcNow { get; set; } = () => DateTime.UtcNow;
@@ -124,10 +129,17 @@ namespace Resgrid.Services
 
 			var intakeConversationId = DispatcherRoutingPolicy.IntakeConversationIdOf(item);
 			if (intakeConversationId != null)
+			{
+				if (!await TryAcquireReplyAsync(item, email: false, cancellationToken))
+					return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.ReplyLimitReached);
 				return await SendIntakeReplyAsync(item, intakeConversationId, userId, body.Trim(), cancellationToken);
+			}
 
 			if (!CanReply(item))
 				return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.ChannelUnavailable);
+
+			if (!await TryAcquireReplyAsync(item, item.Kind == (int)DispatcherQueueItemKinds.Email, cancellationToken))
+				return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.ReplyLimitReached);
 
 			var message = await SendAsync(item, body.Trim(), userId, cancellationToken);
 
@@ -262,6 +274,22 @@ namespace Resgrid.Services
 				default:
 					return false;
 			}
+		}
+
+		/// <summary>
+		/// A reply goes to whoever the inbound message says sent it, and the From of an email is the sender's to write: anyone
+		/// can file an item naming a victim, and each reply would mail them from Resgrid's address. Replies count against the
+		/// department's daily caps on email and texts to addresses it did not verify.
+		/// </summary>
+		private async Task<bool> TryAcquireReplyAsync(DispatcherQueueItem item, bool email, CancellationToken cancellationToken)
+		{
+			if (_abuseLimiter == null || _departmentsService == null)
+				return true;
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(item.DepartmentId, false);
+			return email
+				? await _abuseLimiter.TryAcquireExternalEmailAsync(department, 1, cancellationToken)
+				: await _abuseLimiter.TryAcquireExternalTextAsync(department, 1, cancellationToken);
 		}
 
 		private async Task<DispatcherConversationMessage> SendAsync(DispatcherQueueItem item, string body, string userId, CancellationToken cancellationToken)

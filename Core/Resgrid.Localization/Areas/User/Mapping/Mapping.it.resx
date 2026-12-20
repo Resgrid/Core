@@ -632,4 +632,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>Nel file caricato non sono stati trovati segnaposti o righe con coordinate o un indirizzo.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Il tuo dipartimento ha esaurito le ricerche di indirizzi di oggi; {0} voci verranno cercate dopo le {1}.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Il tuo dipartimento ha esaurito le ricerche di indirizzi di oggi; {0} voce verrà cercata dopo le {1}.</value>
+  </data>
 </root>

@@ -1299,4 +1299,5 @@
   <data name="ProtocolsReloadRetry" xml:space="preserve">
     <value>Réessayer</value>
   </data>
+  <data name="RouteUnitMiles" xml:space="preserve"><value>mi</value></data>
 </root>

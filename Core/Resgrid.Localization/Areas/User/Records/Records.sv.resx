@@ -2783,4 +2783,7 @@
   <data name="NumberingSettingsStale" xml:space="preserve">
     <value>En annan sparning ändrade numreringsinställningarna. Granska de aktuella inställningarna innan du sparar igen.</value>
   </data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve">
+    <value>Det skickades inte via e-post: din avdelning har nått sin sändningsgräns för tillfället. Ladda ned det i stället.</value>
+  </data>
 </root>

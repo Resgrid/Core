@@ -70,6 +70,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IMemberProvisioningService _memberProvisioning;
 		private readonly ITypeIconsService _typeIconsService;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Icons.IconUpload> _iconLocalizer;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
+		private readonly ISubscriptionsService _subscriptionsService;
 
 		public PersonnelController(IDepartmentsService departmentsService, IUsersService usersService, IActionLogsService actionLogsService,
 			IEmailService emailService, IUserProfileService userProfileService, IDeleteService deleteService, Model.Services.IAuthorizationService authorizationService,
@@ -80,11 +82,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IStringLocalizer<Resgrid.Localization.Common> localizer, IPhoneNumberProcesserProvider phoneNumberProcesser,
 			IExternalIdentityLinkService externalIdentityLinkService, IProtectedReadService protectedReadService,
 			IDepartmentMemberSensitiveDataService memberSensitiveDataService, IRecordsService recordsService,
-			IDispatchScopeService dispatchScopeService,
+			IDispatchScopeService dispatchScopeService, IDepartmentAbuseLimiter departmentAbuseLimiter, ISubscriptionsService subscriptionsService,
 			IStringLocalizer<Resgrid.Localization.Areas.User.Certifications.Certifications> certificationLocalizer = null,
 			IMemberProvisioningService memberProvisioning = null, ITypeIconsService typeIconsService = null,
 			IStringLocalizer<Resgrid.Localization.Areas.User.Icons.IconUpload> iconLocalizer = null)
 		{
+			_departmentAbuseLimiter = departmentAbuseLimiter;
+			_subscriptionsService = subscriptionsService;
 			_memberProvisioning = memberProvisioning;
 			_typeIconsService = typeIconsService;
 			_iconLocalizer = iconLocalizer;
@@ -621,8 +625,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// The plan's personnel limit is enforced here, not only by hiding the Add button (fresh counts: the cached ones live 14 days).
 			model.PersonnelLimitReached = !await _limitsService.CanDepartmentAddNewUserAsync(DepartmentId, true);
 
+			// The welcome email goes to an address the administrator typed, so it counts against the department's external email
+			// cap (AbuseProtectionConfig). Checked before the account is made, once every other check has passed, so a refusal
+			// leaves no member behind whose welcome email was silently skipped, and a form refused for another reason spends nothing.
+			if (ModelState.IsValid && !model.PersonnelLimitReached && model.SendAccountCreationNotification &&
+			    !await _departmentAbuseLimiter.TryAcquireExternalEmailAsync(await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false), 1, cancellationToken))
+				ModelState.AddModelError("", _localizer["ExternalEmailLimitReached"].Value);
+
 			if (ModelState.IsValid && !model.PersonnelLimitReached)
 			{
+				// Free (and restricted) plans have no SMS, so the new member's text options are switched off whatever the form
+				// posted (the same rule the profile edit page applies). Worked out here from the department's current payment,
+				// never from a posted field.
+				if (await IsDepartmentOnFreePlanAsync())
+				{
+					model.Profile.SendSms = false;
+					model.Profile.SendMessageSms = false;
+					model.Profile.SendNotificationSms = false;
+				}
+
 				// IdentificationNumber is department-issued. Keep it off the new global profile
 				// row even while the legacy columns remain available as relocation sources.
 				var identificationNumber = model.Profile.IdentificationNumber;
@@ -1931,6 +1952,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return (false, null);
 
 			return (true, group.DepartmentGroupId);
+		}
+
+		/// <summary>
+		/// True when the department's current payment is on a free or restricted plan (no SMS:
+		/// <see cref="ISubscriptionsService.IsPlanRestrictedOrFree"/>, which includes the plan the profile edit page's
+		/// <see cref="Payment.IsFreePlan"/> checks). False on a paid plan, or when there is no current payment to read (as on that page).
+		/// </summary>
+		private async Task<bool> IsDepartmentOnFreePlanAsync()
+		{
+			var payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(DepartmentId);
+			return payment != null && _subscriptionsService.IsPlanRestrictedOrFree(payment.PlanId);
 		}
 
 		/// <summary>

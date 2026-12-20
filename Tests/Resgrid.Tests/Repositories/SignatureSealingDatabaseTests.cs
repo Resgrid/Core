@@ -387,7 +387,8 @@ namespace Resgrid.Tests.Repositories
 			Mock.Of<Resgrid.Model.Services.IReadinessAccessService>(), Mock.Of<Resgrid.Model.Services.IIncidentBackOfficeAccessService>(), Mock.Of<Resgrid.Model.Services.ILmsAccessService>(),
 			Mock.Of<Resgrid.Model.Providers.ICacheProvider>(), Mock.Of<Resgrid.Model.Providers.IEventAggregator>(), Mock.Of<Resgrid.Model.Services.ISignatureService>(),
 			Mock.Of<Resgrid.Model.Services.ISignerEligibilityService>(), Mock.Of<Resgrid.Model.Services.ISignatureNotificationService>(),
-			Mock.Of<Resgrid.Model.Services.IDepartmentDataProtectionService>(), new Lazy<Resgrid.Model.Services.IProtectedWriteService>(() => Mock.Of<Resgrid.Model.Services.IProtectedWriteService>()));
+			Mock.Of<Resgrid.Model.Services.IDepartmentDataProtectionService>(), new Lazy<Resgrid.Model.Services.IProtectedWriteService>(() => Mock.Of<Resgrid.Model.Services.IProtectedWriteService>()),
+			Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
 
 		private async Task<SignatureRequestSigner> StoredAsync(string session) =>
 			await Repository((c, s, u, q) => new SignatureRequestSignersRepository(c, s, u, q)).GetBySessionHashAsync(SignatureTokens.Hash(session));

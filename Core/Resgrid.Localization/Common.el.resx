@@ -940,4 +940,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>Έξοδος χωρίς αποθήκευση</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Το τμήμα σας έχει φτάσει προς το παρόν το όριο αποστολής, οπότε το email καλωσορίσματος δεν μπορεί να σταλεί και αυτό το άτομο δεν προστέθηκε. Δοκιμάστε ξανά αργότερα ή προσθέστε το χωρίς να στείλετε το email καλωσορίσματος.</value>
+  </data>
 </root>

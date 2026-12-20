@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using Microsoft.AspNetCore.Cors;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Bus;
+using Resgrid.Web.Helpers;
 using Resgrid.Web.Services.Models;
 using RestSharp;
 
@@ -26,11 +28,13 @@ namespace Resgrid.Web.Services.Controllers
 		private readonly ISubscriptionsService _subscriptionsService;
 		private readonly IAffiliateService _affiliateService;
 		private readonly IEventAggregator _eventAggregator;
+		private readonly IPublicFormRateLimiter _formLimits;
 
 		public DepartmentRegistrationController(IDepartmentsService departmentsService, IUsersService usersService, IEmailService emailService,
 			IInvitesService invitesService, IUserProfileService userProfileService,	ISubscriptionsService subscriptionsService, IAffiliateService affiliateService, 
-			IEventAggregator eventAggregator)
+			IEventAggregator eventAggregator, IPublicFormRateLimiter formLimits)
 		{
+			_formLimits = formLimits;
 			_departmentsService = departmentsService;
 			_usersService = usersService;
 			_emailService = emailService;
@@ -41,12 +45,20 @@ namespace Resgrid.Web.Services.Controllers
 			_eventAggregator = eventAggregator;
 		}
 
-		// TODO: Rate limit
+		/// <summary>
+		/// Whether an email address is registered. Signed out, so every lookup here (all three) counts against one per-address hourly
+		/// cap (<see cref="PublicFormLimit.RegistrationLookup"/>, shared across servers): enough for someone filling in the form, too few
+		/// to walk a list of addresses.
+		/// </summary>
 		[HttpGet("CheckIfEmailInUse")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		public ActionResult<EmailCheckResult> CheckIfEmailInUse(string emailAddress)
+		[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+		public async Task<ActionResult<EmailCheckResult>> CheckIfEmailInUse(string emailAddress, CancellationToken cancellationToken)
 		{
+			if (!await AcquireLookupAsync(cancellationToken))
+				return StatusCode(StatusCodes.Status429TooManyRequests);
+
 			var result = new EmailCheckResult();
 			if (!String.IsNullOrWhiteSpace(emailAddress))
 			{
@@ -62,12 +74,15 @@ namespace Resgrid.Web.Services.Controllers
 			return BadRequest();
 		}
 
-		// TODO: Rate limit
 		[HttpGet("CheckIfDepartmentNameUsed")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		public async Task<ActionResult<DepartmentCheckResult>> CheckIfDepartmentNameUsed(string departmentName)
+		[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+		public async Task<ActionResult<DepartmentCheckResult>> CheckIfDepartmentNameUsed(string departmentName, CancellationToken cancellationToken)
 		{
+			if (!await AcquireLookupAsync(cancellationToken))
+				return StatusCode(StatusCodes.Status429TooManyRequests);
+
 			var result = new DepartmentCheckResult();
 			if (!String.IsNullOrWhiteSpace(departmentName))
 			{
@@ -80,12 +95,15 @@ namespace Resgrid.Web.Services.Controllers
 			return BadRequest();
 		}
 
-		// TODO: Rate limit
 		[HttpGet("CheckIfUserNameUsed")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
-		public async Task<ActionResult<UsernameCheckResult>> CheckIfUserNameUsed(string userName)
+		[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+		public async Task<ActionResult<UsernameCheckResult>> CheckIfUserNameUsed(string userName, CancellationToken cancellationToken)
 		{
+			if (!await AcquireLookupAsync(cancellationToken))
+				return StatusCode(StatusCodes.Status429TooManyRequests);
+
 			var result = new UsernameCheckResult();
 			if (!String.IsNullOrWhiteSpace(userName))
 			{
@@ -103,9 +121,21 @@ namespace Resgrid.Web.Services.Controllers
 			return BadRequest();
 		}
 
+		/// <summary>Counts one lookup for the caller's address; false once the address is over the hourly cap.</summary>
+		private Task<bool> AcquireLookupAsync(CancellationToken cancellationToken) =>
+			_formLimits.TryAcquireAsync(PublicFormLimit.RegistrationLookup, IpAddressHelper.GetRequestIP(Request, true), cancellationToken);
+
+		/// <summary>
+		/// Counts against the registration form's per-address cap (<see cref="PublicFormLimit.Register"/>, shared across servers), so
+		/// the cap holds even where the IpRateLimiting rule for this route is not configured.
+		/// </summary>
 		[HttpPost("Register")]
-		public async Task<ActionResult<DepartmentCreationResult>> Register(DepartmentCreationInput model)
+		[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+		public async Task<ActionResult<DepartmentCreationResult>> Register(DepartmentCreationInput model, CancellationToken cancellationToken)
 		{
+			if (!await _formLimits.TryAcquireAsync(PublicFormLimit.Register, IpAddressHelper.GetRequestIP(Request, true), cancellationToken))
+				return StatusCode(StatusCodes.Status429TooManyRequests);
+
 			var result = new DepartmentCreationResult();
 
 			if (ModelState.IsValid)

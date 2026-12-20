@@ -632,4 +632,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>W przesłanym pliku nie znaleziono znaczników ani wierszy ze współrzędnymi lub adresem.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Twój departament wykorzystał dzisiejsze wyszukiwania adresów; {0} wpisów zostanie wyszukanych po {1}.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Twój departament wykorzystał dzisiejsze wyszukiwania adresów; {0} wpis zostanie wyszukany po {1}.</value>
+  </data>
 </root>

@@ -1350,4 +1350,7 @@
     <value>L'account è stato modificato nello stesso momento. Riprova.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="lms_xl_send_limit" xml:space="preserve">
+    <value>Il tuo dipartimento ha raggiunto per ora il limite di invio, quindi l'invito non è stato inviato. Riprova più tardi o contatta l'assistenza Resgrid se devi inviarne altri.</value>
+  </data>
 </root>

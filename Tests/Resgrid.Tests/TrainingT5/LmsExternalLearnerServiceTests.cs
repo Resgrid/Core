@@ -41,6 +41,7 @@ namespace Resgrid.Tests.TrainingT5
 		private Mock<IDepartmentProfileMediaService> _profiles;
 		private Mock<ILmsCoursesRepository> _courses;
 		private Mock<IUserProfileService> _userProfiles;
+		private Mock<IDepartmentAbuseLimiter> _limiter;
 		private string _managerLanguage;
 		private LmsExternalLearnerService _service;
 
@@ -128,7 +129,8 @@ namespace Resgrid.Tests.TrainingT5
 			_service = new LmsExternalLearnerService(portals.Object, _learnerRepo.Object, _tokenRepo.Object, _access.Object, publicClasses.Object, fees.Object,
 				classEnrollments.Object, (_courses = new Mock<ILmsCoursesRepository>()).Object, Mock.Of<ILmsCourseVersionsRepository>(), courseEnrollments.Object, records.Object, _classes.Object,
 				_runtime.Object, Mock.Of<ILmsPublicClassService>(), gate.Object, seats.Object, departments.Object, _profiles.Object, email.Object, Mock.Of<IEventAggregator>(),
-				Mock.Of<ILmsLearnerNoticesRepository>(), _userProfiles.Object);
+				Mock.Of<ILmsLearnerNoticesRepository>(), _userProfiles.Object, (_limiter = new Mock<IDepartmentAbuseLimiter>()).Object);
+			_limiter.Setup(l => l.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 		}
 
 		/// <summary>The token an e-mail carried (the link's query value).</summary>
@@ -160,6 +162,28 @@ namespace Resgrid.Tests.TrainingT5
 			_tokens.Single().TokenHash.Should().Be(LmsExternalLearnerRules.HashToken(TokenFrom(_mail[0])), "only the hash is stored");
 
 			(await _service.InviteAsync(DepartmentId, Invite("CASEY@example.org"), "officer")).Error.Should().Be("lms_xl_exists");
+		}
+
+		[Test]
+		public async Task An_invitation_past_the_external_email_cap_creates_no_learner_and_sends_nothing()
+		{
+			_limiter.Setup(l => l.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			var result = await _service.InviteAsync(DepartmentId, Invite(), "officer");
+
+			result.Error.Should().Be(LmsExternalLearnerService.SendLimitError);
+			_learners.Should().BeEmpty();
+			_mail.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_resent_invitation_past_the_external_email_cap_sends_nothing()
+		{
+			var learner = (await _service.InviteAsync(DepartmentId, Invite(), "officer")).Learner;
+			_limiter.Setup(l => l.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			(await _service.ResendInviteAsync(DepartmentId, learner.LmsExternalLearnerId, "officer")).Error.Should().Be(LmsExternalLearnerService.SendLimitError);
+			_mail.Should().ContainSingle("only the first invitation went out");
 		}
 
 		[Test]

@@ -1231,7 +1231,7 @@ namespace Resgrid.Services
 					string type = pdf ? "pdf" : "web";
 					string station = stationId.HasValue ? stationId.Value.ToString() : "0";
 
-					encryptedQuery = Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt($"{callId.ToString()}|${type}|${station}", Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)));
+					encryptedQuery = Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt($"{callId.ToString()}|{type}|{station}", Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)));
 				}
 
 
@@ -1255,8 +1255,11 @@ namespace Resgrid.Services
 		{
 			try
 			{
-				string shortenedUrl =
-					await _shortenUrlProvider.Shorten(GetCallPdfUrl(callId, pdf, stationId));
+				var url = GetCallPdfUrl(callId, pdf, stationId);
+				if (String.IsNullOrWhiteSpace(url))
+					return String.Empty;
+
+				string shortenedUrl = await _shortenUrlProvider.Shorten(url);
 
 				if (String.IsNullOrWhiteSpace(shortenedUrl))
 					return String.Empty;
@@ -1274,24 +1277,16 @@ namespace Resgrid.Services
 		{
 			try
 			{
-				string encryptedQuery = "";
-
-				if (!stationId.HasValue && !pdf)
+				// A signed, expiring link: the print service downloads it without signing in, so it must name exactly one call's
+				// printout and stop working once the printout is stale.
+				var token = CallPrintLinks.CreateToken(callId, Math.Max(0, stationId ?? 0));
+				if (token == null)
 				{
-					encryptedQuery = Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt(callId.ToString(), Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)));
-				}
-				else
-				{
-					string type = pdf ? "pdf" : "web";
-					string station = stationId.HasValue ? stationId.Value.ToString() : "0";
-
-					encryptedQuery = Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt($"{callId.ToString()}|{type}|{station}", Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)));
+					Logging.LogError($"No print link for call {callId}: ExternalLinkUrlParamPassphrase is not set to a private value, so links cannot be signed.");
+					return String.Empty;
 				}
 
-
-				return $"{Config.SystemBehaviorConfig.ResgridBaseUrl}/User/Dispatch/CallExportPdf?query={encryptedQuery}";
-
-
+				return CallPrintLinks.BuildUrl(token);
 			}
 			catch (Exception ex)
 			{

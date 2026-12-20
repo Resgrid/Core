@@ -940,4 +940,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>Salir sin guardar</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Su departamento ha alcanzado por ahora su límite de envío, por lo que no se puede enviar el correo de bienvenida y esta persona no se agregó. Inténtelo de nuevo más tarde o agréguela sin enviar el correo de bienvenida.</value>
+  </data>
 </root>

@@ -392,4 +392,19 @@
   <data name="VerificationCodeVoiceCallSent" xml:space="preserve">
     <value>È in corso una chiamata di verifica. Rispondi e annota il codice che ti viene comunicato.</value>
   </data>
+  <data name="EmailChangeLimitReached" xml:space="preserve">
+    <value>Questo dipartimento ha raggiunto il limite giornaliero di modifiche degli indirizzi email. L'indirizzo email non è stato modificato e nulla in questa pagina è stato salvato. Riprova domani o contatta l'assistenza Resgrid se hai bisogno di altre modifiche oggi.</value>
+  </data>
+  <data name="VerifyContactsBanner" xml:space="preserve">
+    <value>Il tuo indirizzo email o numero di cellulare non è verificato, quindi Resgrid non ti invia lì messaggi, allertamenti o notifiche.</value>
+  </data>
+  <data name="VerifyContactsBannerLink" xml:space="preserve">
+    <value>Verificali nel tuo profilo</value>
+  </data>
+  <data name="DepartmentActivationBanner" xml:space="preserve">
+    <value>Il tuo dipartimento non è ancora attivo. Verifica qui sotto il tuo indirizzo email per attivarlo: ti abbiamo inviato un codice al momento della registrazione e puoi richiederne uno nuovo da qui. Se l'indirizzo è errato, correggilo e salvalo prima.</value>
+  </data>
+  <data name="DepartmentActivationContinue" xml:space="preserve">
+    <value>Dopo la verifica, continua alla tua dashboard.</value>
+  </data>
 </root>

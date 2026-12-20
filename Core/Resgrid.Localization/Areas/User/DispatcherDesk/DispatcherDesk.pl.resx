@@ -1052,4 +1052,10 @@
   <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
     <value>Przypisz każdy numer aktywnemu członkowi jednostki. Użyj maksymalnie 64 różnych numerów.</value>
   </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>Twoja jednostka osiągnęła na razie limit połączeń z wpisanymi numerami, więc ten numer nie został wybrany. Użyj swojego zweryfikowanego numeru komórkowego lub spróbuj ponownie później.</value>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>Twój departament osiągnął dzienny limit odpowiedzi do zewnętrznych nadawców, więc ta odpowiedź nie została wysłana. Spróbuj ponownie jutro.</value>
+  </data>
 </root>

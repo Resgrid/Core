@@ -2783,4 +2783,7 @@
   <data name="NumberingSettingsStale" xml:space="preserve">
     <value>Otra operación de guardado cambió la configuración de numeración. Revise la configuración actual antes de volver a guardar.</value>
   </data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve">
+    <value>No se envió por correo: su departamento ha alcanzado por ahora su límite de envío. Descárguelo en su lugar.</value>
+  </data>
 </root>

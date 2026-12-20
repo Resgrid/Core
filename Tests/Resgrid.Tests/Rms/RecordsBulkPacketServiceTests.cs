@@ -36,6 +36,7 @@ namespace Resgrid.Tests.Rms
 		private Mock<IEmailService> _email;
 		private Mock<IPdfProvider> _pdf;
 		private Mock<IUnitOfWork> _unitOfWork;
+		private Mock<IDepartmentAbuseLimiter> _limiter;
 		private PassthroughRecordsProtection _protection;
 		private List<RmsExportRun> _storedRuns;
 		private List<RmsAccessAudit> _storedAudits;
@@ -53,6 +54,8 @@ namespace Resgrid.Tests.Rms
 			_email = new Mock<IEmailService>();
 			_pdf = new Mock<IPdfProvider>();
 			_unitOfWork = new Mock<IUnitOfWork>();
+			_limiter = new Mock<IDepartmentAbuseLimiter>();
+			_limiter.Setup(l => l.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 			_protection = new PassthroughRecordsProtection();
 			_storedRuns = new List<RmsExportRun>();
 			_storedAudits = new List<RmsAccessAudit>();
@@ -75,7 +78,7 @@ namespace Resgrid.Tests.Rms
 				.ReturnsAsync((int d, string u, string id, RmsRecordKind k, string rev, bool e) => new RecordDocument { RecordId = id, RecordNumber = rows.First(r => r.RmsOperationalRecordId == id).RecordNumber, RevisionId = rev, RevisionNumber = 1, FinalizedOn = new DateTime(2026, 9, 1), OriginalChecksum = "chk-" + id, ContentChecksum = "chk-" + id, ContentJson = "{}" });
 			_documents.Setup(d => d.RenderHtmlAsync(Dept, Exporter, It.IsAny<RecordDocument>())).ReturnsAsync((int d, string u, RecordDocument doc) => "<html><body><p>Record " + doc.RecordNumber + "</p></body></html>");
 
-			_service = new RecordsBulkPacketService(_documents.Object, _records.Object, _rows.Object, _runs.Object, _authorization.Object, _protection, _audits.Object, departments.Object, _email.Object, _pdf.Object, _unitOfWork.Object);
+			_service = new RecordsBulkPacketService(_documents.Object, _records.Object, _rows.Object, _runs.Object, _authorization.Object, _protection, _audits.Object, departments.Object, _email.Object, _pdf.Object, _unitOfWork.Object, _limiter.Object);
 		}
 
 		private static RmsOperationalRecord Row(string id, string number, string revision = "rev")
@@ -125,6 +128,30 @@ namespace Resgrid.Tests.Rms
 			download.Should().NotBeNull();
 			download.FileName.Should().Be(result.Run.FileName);
 			(await _service.GetPacketAsync(Dept, Exporter, "nope")).Should().BeNull();
+			_limiter.Verify(l => l.TryAcquireExternalEmailAsync(It.Is<Department>(d => d.DepartmentId == Dept), 1, It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task Packet_past_the_external_email_cap_is_stored_for_download_but_not_emailed()
+		{
+			_authorization.Setup(a => a.HasPermissionAsync(Exporter, Dept, PermissionTypes.ManageRecordReports)).ReturnsAsync(true);
+			_limiter.Setup(l => l.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			var result = await _service.BuildPacketAsync(Dept, Exporter, new RecordsBulkPacketRequest { RecordIds = new List<string> { "r1" }, Title = "Insurance", DeliverToEmail = "claims@example.org" });
+
+			result.Delivered.Should().BeFalse();
+			result.DeliveryLimitReached.Should().BeTrue();
+			_storedRuns.Should().ContainSingle();
+			_email.Verify(e => e.SendReportDeliveryEmail(It.IsAny<EmailNotification>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Packet_without_a_delivery_address_spends_no_email_cap()
+		{
+			var result = await _service.BuildPacketAsync(Dept, Exporter, new RecordsBulkPacketRequest { RecordIds = new List<string> { "r1" } });
+
+			result.DeliveryLimitReached.Should().BeFalse();
+			_limiter.Verify(l => l.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]

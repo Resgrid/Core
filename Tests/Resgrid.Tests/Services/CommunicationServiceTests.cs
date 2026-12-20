@@ -177,7 +177,7 @@ namespace Resgrid.Tests.Services
 			[Test]
 			public async Task failed_chat_projection_does_not_send_private_content_or_block_sms()
 			{
-				var profile = new UserProfile { UserId = TestData.Users.TestUser1Id, SendNotificationSms = true };
+				var profile = new UserProfile { UserId = TestData.Users.TestUser1Id, SendNotificationSms = true, MobileNumberVerified = true };
 				_protectedProjectionServiceMock.Setup(x => x.BuildNotificationSafeMessageAsync(1, It.IsAny<Message>(),
 					ProtectedDataEgressChannel.ChatPlatform, It.IsAny<string>())).ThrowsAsync(new InvalidOperationException("Projection unavailable"));
 
@@ -366,7 +366,7 @@ namespace Resgrid.Tests.Services
 			}
 
 			[TestCase(true, true)]
-			[TestCase(null, true)]
+			[TestCase(null, true)] // A number from before verification: still texted while VerificationConfig.AllowLegacyUnverifiedPhoneNumbers is on (default).
 			[TestCase(false, false)]
 			public async Task notification_sms_respects_mobile_verification(bool? mobileNumberVerified, bool shouldSend)
 			{
@@ -389,7 +389,7 @@ namespace Resgrid.Tests.Services
 			}
 
 			[TestCase(true, true)]
-			[TestCase(null, true)]
+			[TestCase(null, true)] // A number from before verification: still texted while VerificationConfig.AllowLegacyUnverifiedPhoneNumbers is on (default).
 			[TestCase(false, false)]
 			public async Task calendar_notification_sms_respects_mobile_verification(bool? mobileNumberVerified, bool shouldSend)
 			{

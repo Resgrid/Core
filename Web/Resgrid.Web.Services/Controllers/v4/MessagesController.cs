@@ -45,6 +45,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly ICalendarService _calendarService;
 		private readonly IProtectedReadService _protectedReadService;
 		private readonly IShiftRotationService _rotations;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public MessagesController(
 			ICallsService callsService,
@@ -59,8 +60,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IUnitsService unitsService,
 			ICalendarService calendarService,
 			IProtectedReadService protectedReadService,
-			IShiftRotationService rotations)
+			IShiftRotationService rotations,
+			IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_callsService = callsService;
 			_departmentsService = departmentsService;
 			_userProfileService = userProfileService;
@@ -340,6 +343,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[HttpPost("SendMessage")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
 		[Authorize(Policy = ResgridResources.Messages_Create)]
 		public async Task<ActionResult<SendMessageResult>> SendMessage([FromBody] NewMessageInput newMessageInput,
 			CancellationToken cancellationToken)
@@ -352,6 +356,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			if (String.IsNullOrWhiteSpace(newMessageInput.Body))
 				return BadRequest();
+
+			// The department's send caps (AbuseProtectionConfig): past one, nothing is saved or sent.
+			if (!await _departmentAbuseLimiter.TryAcquireMessageSendAsync(await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false), cancellationToken))
+				return StatusCode(StatusCodes.Status429TooManyRequests);
 
 			var result = new SendMessageResult();
 			Message savedMessage = null;
@@ -369,6 +377,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				message.SendingUserId = UserId;
 				message.Type = newMessageInput.Type;
 				message.SentOn = DateTime.UtcNow;
+				// Owned from the first save: left unset, SendMessageAsync stamps it and re-saves the whole message,
+				// recipients cascade included, a second time.
+				message.DepartmentId = DepartmentId;
 
 				var usersToSendTo = new List<string>();
 

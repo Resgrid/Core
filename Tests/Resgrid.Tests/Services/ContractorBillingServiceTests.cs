@@ -136,7 +136,7 @@ namespace Resgrid.Tests.Services
 
 			_rates = new RateScheduleService(schedules.Object, entries.Object, bands.Object, premiums.Object, contracts.Object, profiles.Object, events.Object, null);
 			_contractService = new ServiceContractService(contracts.Object, requirements.Object, documents.Object, _deploymentRows.Object, _attachments.Object, profiles.Object, _contactsService.Object, departments.Object, outbox.Object, events.Object, null);
-			_bidsService = new BidsService(bids.Object, lines.Object, sequence.Object, contracts.Object, profiles.Object, identities.Object, _rates, _deployments.Object, _contactsService.Object, departments.Object, _calls.Object, _calendar.Object, _email.Object, pdf.Object, outbox.Object, events.Object, null);
+			_bidsService = new BidsService(bids.Object, lines.Object, sequence.Object, contracts.Object, profiles.Object, identities.Object, _rates, _deployments.Object, _contactsService.Object, departments.Object, _calls.Object, _calendar.Object, _email.Object, pdf.Object, outbox.Object, events.Object, null, Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
 		}
 
 		private static Mock<TRepo> Repo<TRepo, T>(List<T> store, Func<T, string> id, Action<T, string> setId) where TRepo : class, IRepository<T> where T : class, IEntity

@@ -266,4 +266,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>Ingen ingår just nu i de valda skiftlagen.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>Din avdelning har nått sin gräns för att skicka meddelanden för tillfället, så det här meddelandet skickades inte. Försök igen senare eller kontakta Resgrids support om du behöver skicka fler.</value>
+  </data>
 </root>

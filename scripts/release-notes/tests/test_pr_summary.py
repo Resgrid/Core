@@ -30,6 +30,10 @@ class ExtractSummaryTests(unittest.TestCase):
         body = "## Summary\nExample:\n```html\n<!-- keep me -->\n<p>Call</p>\n```\nDone."
         self.assertEqual(pr_summary.extract_summary(body), "Example:\n```html\n<!-- keep me -->\n<p>Call</p>\n```\nDone.")
 
+    def test_a_fence_line_with_an_info_string_does_not_close_a_block(self):
+        body = "## Summary\nExample:\n```\n```html\n<!-- keep me -->\n```\nDone.\n## Testing\nNone."
+        self.assertEqual(pr_summary.extract_summary(body), "Example:\n```\n```html\n<!-- keep me -->\n```\nDone.")
+
     def test_an_unclosed_comment_is_text_not_the_end_of_the_notes(self):
         body = "## Summary\nOutlook reads <!--[if mso]> blocks.\nSecond line.\n## Testing\nNone."
         self.assertEqual(pr_summary.extract_summary(body), "Outlook reads <!--[if mso]> blocks.\nSecond line.")

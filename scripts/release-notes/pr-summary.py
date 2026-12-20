@@ -26,14 +26,17 @@ import urllib.request
 from pathlib import Path
 
 HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
-FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 BACKTICKS = re.compile(r"`+")
 BLANK_LINE = re.compile(r"\n[ \t]*\n")
 MAX_LENGTH = 100000
 
 
 def closes_fence(marker, fence):
-    return marker is not None and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence)
+    """A closing fence is the opener's character, at least as long, with nothing after it but spaces (CommonMark): a
+    "```html" line inside a ``` block is content, not its end."""
+    return (marker is not None and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence)
+            and not marker.group(2).strip(" \t"))
 
 
 def strip_text_comments(text):

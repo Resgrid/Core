@@ -651,6 +651,20 @@ namespace Resgrid.Tests.Services
 			}
 
 			[Test]
+			public async Task should_read_an_html_only_page_with_an_empty_self_closing_title()
+			{
+				// "<title/>" read as an unclosed title block emptied the body and dropped the page.
+				var html = "<html><head><title/></head><body><p>Call: Structure Fire</p><p>ADDR1: 100 Main St</p><p>ID: 26-1234</p></body></html>";
+
+				var call = await ImportActive911(new CallEmail { MessageId = "408", Subject = "Resgrid Page", TextBody = null, Body = html });
+
+				call.Should().NotBeNull();
+				call.Name.Should().Be("Structure Fire");
+				call.Address.Should().Be("100 Main St");
+				call.IncidentNumber.Should().Be("26-1234");
+			}
+
+			[Test]
 			public async Task should_read_an_html_only_page_laid_out_as_a_table()
 			{
 				// Label and value in two cells of one row, indented as a CAD template writes it. Each cell on its own line left

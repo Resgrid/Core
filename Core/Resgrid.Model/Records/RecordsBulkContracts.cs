@@ -42,6 +42,11 @@ namespace Resgrid.Model
 		/// <summary>The stored run for a packet (download through the export runs surface); null for an assignment.</summary>
 		public RmsExportRun Run { get; set; }
 		public bool Delivered { get; set; }
+		/// <summary>
+		/// The packet was built and stored but not emailed: the department reached its daily cap on emails to addresses it types
+		/// (AbuseProtectionConfig). The packet can still be downloaded.
+		/// </summary>
+		public bool DeliveryLimitReached { get; set; }
 	}
 
 	public class RecordsBulkSkip

@@ -1341,4 +1341,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>أوافق على بطاقة الوقت {0} (رمز المحتوى {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>وصل قسمك إلى حد الإرسال في الوقت الحالي، لذلك لم يُرسل رابط التوقيع. حاول مرة أخرى لاحقًا، أو تواصل مع دعم Resgrid إذا كنت بحاجة إلى إرسال المزيد.</value>
+  </data>
 </root>

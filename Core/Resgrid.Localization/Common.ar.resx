@@ -456,4 +456,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>المغادرة دون حفظ</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>وصل قسمك إلى حد الإرسال في الوقت الحالي، لذلك لا يمكن إرسال بريد الترحيب ولم تتم إضافة هذا الشخص. حاول مرة أخرى لاحقًا، أو أضفه دون إرسال بريد الترحيب.</value>
+  </data>
 </root>

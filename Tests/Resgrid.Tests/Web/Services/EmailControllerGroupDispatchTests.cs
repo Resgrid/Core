@@ -110,7 +110,7 @@ NARR: 55 YOM";
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), Mock.Of<Resgrid.Model.AiDispatch.IAiDispatchAdminService>(),
 				Mock.Of<IInboundEmailReceiptsService>(s => s.ClaimAsync(It.IsAny<string>(), It.IsAny<InboundEmailKinds>(), It.IsAny<CancellationToken>()) == Task.FromResult(InboundEmailReceiptClaim.Untracked)),
 				Mock.Of<IIntakeService>(), Mock.Of<Resgrid.Model.Providers.IEmailSender>(), Mock.Of<IDispatcherEmailCallService>(),
-				EmailCallUpdateServices.Create(calls.Object, _ledger, departments: departments.Object, geo: _geo.Object), _unitDispatch.Object, _dropped.Object);
+				EmailCallUpdateServices.Create(calls.Object, _ledger, departments: departments.Object, geo: _geo.Object), _unitDispatch.Object, _dropped.Object, Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
 		}
 
 		private static PostmarkInboundMessage GroupEmail(string subject, string textBody, string htmlBody = null)

@@ -486,6 +486,17 @@ namespace Resgrid.Chatbot.Localization
 				"Повідомлення надіслано до {0}.",
 				"تم إرسال الرسالة إلى {0}."),
 
+			["Msg_SendLimitReached"] = L(
+				"Your department has reached its message sending limit for now, so this message was not sent. Try again later.",
+				"Su departamento ha alcanzado por ahora su límite de envío de mensajes, así que este mensaje no se envió. Inténtelo de nuevo más tarde.",
+				"Din avdelning har nått sin gräns för att skicka meddelanden för tillfället, så meddelandet skickades inte. Försök igen senare.",
+				"Ihre Abteilung hat ihr Limit für das Senden von Nachrichten vorerst erreicht, daher wurde diese Nachricht nicht gesendet. Versuchen Sie es später erneut.",
+				"Votre service a atteint pour l'instant sa limite d'envoi de messages, ce message n'a donc pas été envoyé. Réessayez plus tard.",
+				"Il tuo dipartimento ha raggiunto per ora il limite di invio dei messaggi, quindi questo messaggio non è stato inviato. Riprova più tardi.",
+				"Twój departament osiągnął na razie limit wysyłania wiadomości, więc ta wiadomość nie została wysłana. Spróbuj ponownie później.",
+				"Ваш підрозділ поки що досяг ліміту надсилання повідомлень, тому це повідомлення не надіслано. Спробуйте пізніше.",
+				"وصل قسمك إلى حد إرسال الرسائل في الوقت الحالي، لذلك لم تُرسل هذه الرسالة. حاول مرة أخرى لاحقًا."),
+
 			["Msg_ErrorSending"] = L(
 				"Error sending the message.",
 				"Error al enviar el mensaje.",

@@ -38,11 +38,13 @@ namespace Resgrid.Services.Records
 		private readonly IEmailService _email;
 		private readonly IPdfProvider _pdf;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
 
 		public RecordsBulkPacketService(IRecordsDocumentService documents, IRecordsService records, IRmsOperationalRecordsRepository recordRows, IRmsExportRunsRepository runs,
 			IRecordsAuthorizationService authorization, IRecordsProtectionService protection, IRmsAccessAuditsRepository audits, IDepartmentsService departments,
-			IEmailService email, IPdfProvider pdf, IUnitOfWork unitOfWork)
+			IEmailService email, IPdfProvider pdf, IUnitOfWork unitOfWork, IDepartmentAbuseLimiter abuseLimiter)
 		{
+			_abuseLimiter = abuseLimiter;
 			_documents = documents;
 			_records = records;
 			_recordRows = recordRows;
@@ -146,7 +148,11 @@ namespace Resgrid.Services.Records
 			result.Processed = entries.Count;
 			result.Run = run;
 
-			if (!string.IsNullOrWhiteSpace(request.DeliverToEmail))
+			// The delivery address is typed by the caller, so the email counts against the department's external email cap
+			// (AbuseProtectionConfig). Counted once the packet is built, so a refusal still leaves the packet to download.
+			if (!string.IsNullOrWhiteSpace(request.DeliverToEmail) && !await _abuseLimiter.TryAcquireExternalEmailAsync(department, 1, cancellationToken))
+				result.DeliveryLimitReached = true;
+			else if (!string.IsNullOrWhiteSpace(request.DeliverToEmail))
 			{
 				// Same path the scheduled PDF reports take (ReportDeliveryLogic): one attachment, department-branded mail.
 				result.Delivered = await _email.SendReportDeliveryEmail(new EmailNotification

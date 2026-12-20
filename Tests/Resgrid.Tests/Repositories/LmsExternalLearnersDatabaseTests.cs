@@ -412,7 +412,7 @@ namespace Resgrid.Tests.Repositories
 				Mock.Of<Resgrid.Model.Services.ILmsPublicClassService>(), Mock.Of<Resgrid.Model.Services.ILmsGateService>(), Mock.Of<Resgrid.Model.Services.ILmsSeatService>(),
 				Mock.Of<Resgrid.Model.Services.IDepartmentsService>(), Mock.Of<Resgrid.Model.Services.IDepartmentProfileMediaService>(), Mock.Of<Resgrid.Model.Providers.IEmailSender>(),
 				Mock.Of<Resgrid.Model.Providers.IEventAggregator>(), Mock.Of<Resgrid.Model.Repositories.ILmsLearnerNoticesRepository>(),
-				Mock.Of<Resgrid.Model.Services.IUserProfileService>());
+				Mock.Of<Resgrid.Model.Services.IUserProfileService>(), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
 			var learner = await learners.InsertAsync(NewLearner(OtherDepartment, "racer@example.org", LmsExternalLearnerStatuses.Active), default, true);
 
 			foreach (var language in new[] { "de", "fr", "es", "it", "sv" })

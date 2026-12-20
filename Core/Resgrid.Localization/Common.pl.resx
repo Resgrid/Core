@@ -882,4 +882,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>Wyjdź bez zapisywania</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Twoja jednostka osiągnęła na razie limit wysyłania, więc nie można wysłać wiadomości powitalnej i ta osoba nie została dodana. Spróbuj ponownie później lub dodaj ją bez wysyłania wiadomości powitalnej.</value>
+  </data>
 </root>

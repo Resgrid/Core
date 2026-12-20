@@ -97,13 +97,14 @@ namespace Resgrid.Services
 
 			if (existing == null)
 			{
-				// Brand-new profile (admin-created user) — mark all contact methods as pending
-				if (!string.IsNullOrWhiteSpace(profile.MobileNumber))
-					profile.MobileNumberVerified = false;
-				if (!string.IsNullOrWhiteSpace(profile.HomeNumber))
-					profile.HomeNumberVerified = false;
-				if (!string.IsNullOrWhiteSpace(profile.MembershipEmail))
-					profile.EmailVerified = false;
+				// Brand-new profile (admin-added member, import, SCIM, registration, invitation): every contact method starts
+				// unverified, so nothing is sent to an address or number someone typed until its owner verifies it. The
+				// account email lives on the identity row, not here (MembershipEmail is only filled when a profile is read), so
+				// the email is marked whether or not it is visible on this object. Nothing a caller sets here counts: only
+				// ContactVerificationService, once a code sent to the address or number comes back, marks one verified.
+				profile.MobileNumberVerified = false;
+				profile.HomeNumberVerified = false;
+				profile.EmailVerified = false;
 			}
 			else
 			{
@@ -159,6 +160,29 @@ namespace Resgrid.Services
 			if (effects.ImmediateSearchProjection)
 				await ProjectProfileAsync(DepartmentId, savedProfile, memberships, cancellationToken);
 			return savedProfile;
+		}
+
+		public async Task<UserProfile> ResetEmailVerificationAsync(int departmentId, string userId, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			if (string.IsNullOrWhiteSpace(userId))
+				return null;
+
+			// The account email lives on the identity row, not the profile, so SaveProfileAsync's change check cannot see an
+			// email changed through UserManager: callers that change it call this once the change has succeeded. Read from the
+			// store (the new address is already there), so the save below sees no further change and keeps the pending state.
+			var profile = await _userProfileRepository.GetProfileByUserIdAsync(userId);
+			if (profile == null)
+				return null;
+
+			profile.EmailVerified = false;
+			profile.EmailVerificationCode = null;
+			profile.EmailVerificationCodeExpiry = null;
+			profile.EmailVerificationAttempts = 0;
+			profile.EmailVerificationAttemptsResetDate = null;
+			// The hourly send counters are kept: a fresh send budget on every change would let repeated changes mail a
+			// verification code to one address after another.
+
+			return await SaveProfileAsync(departmentId, profile, cancellationToken);
 		}
 
 		/// <summary>The user's memberships that are not deleted, disabled or hidden (the rule DepartmentsService applies); null when they cannot be read.</summary>

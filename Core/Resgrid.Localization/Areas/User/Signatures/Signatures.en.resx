@@ -1021,4 +1021,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>I approve the timecard {0} (content code {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Your department has reached its sending limit for now, so the signing link was not sent. Try again later, or contact Resgrid support if you need to send more.</value>
+  </data>
 </root>

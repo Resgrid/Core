@@ -1341,4 +1341,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>Zatwierdzam kartę czasu pracy {0} (kod treści {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Twoja jednostka osiągnęła na razie limit wysyłania, więc link do podpisu nie został wysłany. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną Resgrid, jeśli musisz wysłać więcej.</value>
+  </data>
 </root>

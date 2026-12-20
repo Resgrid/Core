@@ -266,4 +266,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>Зараз у вибраних екіпажах нікого немає.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>Ваш підрозділ наразі досяг ліміту надсилання повідомлень, тому це повідомлення не надіслано. Спробуйте пізніше або зверніться до служби підтримки Resgrid, якщо вам потрібно надіслати більше.</value>
+  </data>
 </root>

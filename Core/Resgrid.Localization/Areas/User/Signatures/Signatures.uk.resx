@@ -1341,4 +1341,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>Я затверджую табель {0} (код вмісту {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Ваш підрозділ наразі досяг ліміту надсилання, тому посилання для підпису не надіслано. Спробуйте пізніше або зверніться до служби підтримки Resgrid, якщо вам потрібно надіслати більше.</value>
+  </data>
 </root>

@@ -371,7 +371,7 @@ namespace Resgrid.Tests.Web
 				mfaEvidenceService: null, securityNotices: null, mfaActivity: null, loginTransactions: null, passkeys: null, approvals: null,
 				mfaPolicy: null, twoFactorLocalizer: null, ssoBroker: null, ssoReturnTargets: null, dataProtection: null, adpStepUp: null, mfaState: null,
 				userStore: null, recoveries: null, passkeyRows: null, challenges: null, approvalRows: null, sharedSessions: null, importActivation: null,
-				loginThrottle: null, formLimits: null, cacheProvider: null)
+				loginThrottle: null, formLimits: null, cacheProvider: null, departmentActivation: new Moq.Mock<Resgrid.Model.Services.IDepartmentActivationService>().Object, contactVerification: new Moq.Mock<Resgrid.Model.Services.IContactVerificationService>().Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
 			};

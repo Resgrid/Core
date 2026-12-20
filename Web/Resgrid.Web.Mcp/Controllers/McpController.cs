@@ -84,7 +84,7 @@ namespace Resgrid.Web.Mcp.Controllers
 			_logger.LogDebug("Received MCP request: {Request}", redactedRequest);
 
 			// Process the request through the MCP handler. RemoteIpAddress is the client's own address once
-			// UseForwardedHeaders has applied a trusted proxy's X-Forwarded-For.
+			// UseResgridForwardedHeaders has applied a trusted proxy's X-Forwarded-For (or its trusted client IP header).
 			var response = await _mcpHandler.HandleRequestAsync(requestBody,
 				HttpContext.Connection.RemoteIpAddress?.ToString(), cancellationToken);
 

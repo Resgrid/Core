@@ -256,7 +256,7 @@ namespace Resgrid.Tests.Chatbot
 				.ReturnsAsync((Message message, CancellationToken _) => message);
 			_messages.Setup(m => m.SendMessageAsync(It.IsAny<Message>(), It.IsAny<string>(), 10, true,
 				It.IsAny<CancellationToken>())).ReturnsAsync(true);
-			var handler = new PollCreateHandler(_messages.Object, departments.Object, profiles.Object);
+			var handler = new PollCreateHandler(_messages.Object, departments.Object, profiles.Object, Mock.Of<IDepartmentAbuseLimiter>(l => l.TryAcquireMessageSendAsync(It.IsAny<Department>(), It.IsAny<CancellationToken>()) == Task.FromResult(true)));
 
 			// Act
 			var response = await handler.HandleAsync(new ChatbotMessage(), new ChatbotIntent

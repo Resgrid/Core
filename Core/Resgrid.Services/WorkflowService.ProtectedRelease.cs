@@ -358,13 +358,8 @@ namespace Resgrid.Services
 		/// <summary>A fresh, isolated render context: a deep copy of the ordinary context, optional released values, and a scratch frame for assignments.</summary>
 		private static TemplateContext NewContext(ScriptObject baseContext, ScriptObject protectedNamespace)
 		{
-			var context = new TemplateContext
-			{
-				LoopLimit       = WorkflowConfig.ScribanLoopLimit,
-				StrictVariables = false,
-				// A field that is not released (or protected.* in a condition or URL) reads as empty, never as an error.
-				EnableRelaxedTargetAccess = true
-			};
+			// A field that is not released (or protected.* in a condition or URL) reads as empty, never as an error.
+			var context = WorkflowTemplateSandbox.CreateTimedContext(enableRelaxedTargetAccess: true);
 			context.PushGlobal((ScriptObject)(baseContext ?? new ScriptObject()).Clone(true));
 			if (protectedNamespace != null)
 				context.PushGlobal(protectedNamespace);

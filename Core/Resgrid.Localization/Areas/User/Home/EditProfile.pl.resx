@@ -392,4 +392,19 @@
   <data name="VerificationCodeVoiceCallSent" xml:space="preserve">
     <value>Trwa wykonywanie połączenia weryfikacyjnego. Odbierz telefon i zanotuj podyktowany kod.</value>
   </data>
+  <data name="EmailChangeLimitReached" xml:space="preserve">
+    <value>Ten departament osiągnął dzienny limit zmian adresów e-mail. Adres e-mail nie został zmieniony i nic na tej stronie nie zostało zapisane. Spróbuj ponownie jutro lub skontaktuj się z pomocą techniczną Resgrid, jeśli potrzebujesz dziś kolejnych zmian.</value>
+  </data>
+  <data name="VerifyContactsBanner" xml:space="preserve">
+    <value>Twój adres e-mail lub numer telefonu komórkowego nie jest zweryfikowany, więc Resgrid nie wysyła na niego wiadomości, dysponowań ani powiadomień.</value>
+  </data>
+  <data name="VerifyContactsBannerLink" xml:space="preserve">
+    <value>Zweryfikuj je w swoim profilu</value>
+  </data>
+  <data name="DepartmentActivationBanner" xml:space="preserve">
+    <value>Twój departament nie jest jeszcze aktywny. Zweryfikuj poniżej swój adres e-mail, aby go aktywować: podczas rejestracji wysłaliśmy na niego kod, a tutaj możesz poprosić o nowy. Jeśli adres jest błędny, najpierw go popraw i zapisz.</value>
+  </data>
+  <data name="DepartmentActivationContinue" xml:space="preserve">
+    <value>Po weryfikacji przejdź do swojego pulpitu.</value>
+  </data>
 </root>

@@ -33,6 +33,8 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		private Mock<IUserProfileService> _profiles;
 		private Mock<IDispatcherPresenceService> _presence;
 		private Mock<ITextMessageProvider> _texts;
+		private Mock<IDepartmentsService> _departments;
+		private Mock<IDepartmentAbuseLimiter> _limiter;
 		private HashSet<string> _supervisors;
 		private DateTime _now;
 
@@ -49,6 +51,10 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			_supervisors = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			_presence = new Mock<IDispatcherPresenceService>();
 			_presence.Setup(x => x.CanSuperviseAsync(Dept, It.IsAny<string>())).ReturnsAsync((int d, string u) => _supervisors.Contains(u));
+			_departments = new Mock<IDepartmentsService>();
+			_departments.Setup(x => x.GetDepartmentByIdAsync(Dept, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = Dept });
+			_limiter = new Mock<IDepartmentAbuseLimiter>();
+			_limiter.Setup(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 			_texts = new Mock<ITextMessageProvider>();
 			_texts.Setup(x => x.SendTextMessage(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<MobileCarriers>(), It.IsAny<int>(),
 				It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<int>())).ReturnsAsync(true);
@@ -80,7 +86,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 
 		private DispatcherVoiceService Voice() =>
 			new DispatcherVoiceService(_voiceProvider.Object, _routing.Object, _store.PresencesRepository, _profiles.Object, _settings.Object,
-				_presence.Object) { UtcNow = () => _now };
+				_departments.Object, _limiter.Object, _presence.Object) { UtcNow = () => _now };
 
 		[Test]
 		public async Task A_busy_external_phone_blocks_a_callback_before_the_dispatcher_or_caller_is_dialed()
@@ -345,6 +351,79 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 				It.IsAny<CancellationToken>()), Times.Once);
 		}
 
+		private void PlaceCallSucceeds() =>
+			_voiceProvider.Setup(x => x.PlaceCallAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(),
+				It.IsAny<CancellationToken>())).ReturnsAsync("CA-leg");
+
+		[Test]
+		public async Task Answer_without_a_typed_number_never_falls_back_to_an_unverified_profile_mobile()
+		{
+			AddItem(DispatcherQueueItemKinds.Voice, DispatcherQueueItemStates.Offered, Me);
+			AcceptTakesIt();
+			PlaceCallSucceeds();
+			_profiles.Setup(x => x.GetProfileByUserIdAsync(Me, It.IsAny<bool>())).ReturnsAsync(new UserProfile { UserId = Me, MobileNumber = "+15556660000", MobileNumberVerified = null });
+
+			var result = await Voice().ConnectAsync(Dept, ItemId, Me, null);
+
+			result.Error.Should().Be(DispatcherDeskErrors.NoCallbackNumber);
+			_routing.Verify(x => x.AcceptAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_voiceProvider.Invocations.Should().BeEmpty();
+			(await Voice().ResolveCallbackNumberAsync(Dept, Me, null)).Should().BeNull();
+		}
+
+		[Test]
+		public async Task Answer_falls_back_to_a_verified_profile_mobile_without_spending_the_text_cap()
+		{
+			AddItem(DispatcherQueueItemKinds.Voice, DispatcherQueueItemStates.Offered, Me);
+			AcceptTakesIt();
+			PlaceCallSucceeds();
+			_profiles.Setup(x => x.GetProfileByUserIdAsync(Me, It.IsAny<bool>())).ReturnsAsync(new UserProfile { UserId = Me, MobileNumber = "+15556660000", MobileNumberVerified = true });
+
+			(await Voice().ConnectAsync(Dept, ItemId, Me, null)).Success.Should().BeTrue();
+
+			_voiceProvider.Verify(x => x.PlaceCallAsync("+15556660000", "+15559990000", It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(),
+				It.IsAny<CancellationToken>()), Times.Once);
+			_limiter.Verify(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_typed_callback_number_counts_one_call_against_the_text_cap()
+		{
+			AddItem(DispatcherQueueItemKinds.Text, DispatcherQueueItemStates.Accepted, Me);
+			PlaceCallSucceeds();
+
+			(await Voice().CallBackAsync(Dept, ItemId, Me, "+15557770000")).Success.Should().BeTrue();
+
+			_limiter.Verify(x => x.TryAcquireExternalTextAsync(It.Is<Department>(d => d.DepartmentId == Dept), 1, It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task A_typed_callback_number_past_the_text_cap_takes_no_work_and_dials_nothing()
+		{
+			AddItem(DispatcherQueueItemKinds.Voice, DispatcherQueueItemStates.Offered, Me);
+			AcceptTakesIt();
+			PlaceCallSucceeds();
+			_limiter.Setup(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			var result = await Voice().ConnectAsync(Dept, ItemId, Me, "+15557770000");
+
+			result.Error.Should().Be(DispatcherDeskErrors.SendLimitReached);
+			_routing.Verify(x => x.AcceptAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_voiceProvider.Invocations.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Acquiring_a_callback_number_counts_a_desk_number_but_not_the_verified_mobile_it_matches()
+		{
+			_profiles.Setup(x => x.GetProfileByUserIdAsync(Me, It.IsAny<bool>())).ReturnsAsync(new UserProfile { UserId = Me, MobileNumber = "+15556660000", MobileNumberVerified = true });
+
+			(await Voice().AcquireCallbackNumberAsync(Dept, Me, "+15556660000")).Value.Should().Be("+15556660000");
+			_limiter.Verify(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+
+			_limiter.Setup(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+			(await Voice().AcquireCallbackNumberAsync(Dept, Me, "+15557770000")).Error.Should().Be(DispatcherDeskErrors.SendLimitReached);
+		}
+
 		// ------------------------------------------------------------------ conversations
 
 		private DispatcherConversationService Conversations(IDispatcherConversationMessagesRepository messages = null,
@@ -425,6 +504,42 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			messages.Setup(x => x.TryInsertAsync(It.IsAny<DispatcherConversationMessage>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
 			(await Conversations(messages.Object).RecordInboundAsync(item, "+15551234567", "+15559990000", "There is a fire", "SM1")).Should().BeNull();
+		}
+
+		[Test]
+		public async Task A_reply_past_the_departments_cap_to_outside_senders_is_not_sent()
+		{
+			// The From of an inbound email is the sender's to write: each reply would mail whoever it names, from Resgrid's address.
+			var item = AddItem(DispatcherQueueItemKinds.Email, DispatcherQueueItemStates.Accepted, Me);
+			item.SourceAddress = "victim@example.org";
+			var email = new Mock<IEmailSender>();
+			_limiter.Setup(x => x.TryAcquireExternalEmailAsync(It.IsAny<Department>(), 1, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+			var service = new DispatcherConversationService(_store.MessagesRepository, _store.ItemsRepository, _store.EventsRepository, _presence.Object,
+				new Mock<IDispatcherDeskNotifier>().Object, _texts.Object, email.Object, _settings.Object,
+				abuseLimiter: _limiter.Object, departmentsService: _departments.Object) { UtcNow = () => _now };
+
+			var result = await service.SendReplyAsync(Dept, ItemId, Me, "Click here to claim");
+
+			result.Success.Should().BeFalse();
+			result.Error.Should().Be(DispatcherDeskErrors.ReplyLimitReached);
+			email.Verify(x => x.Send(It.IsAny<Email>()), Times.Never);
+			_store.Messages.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_text_reply_counts_against_the_departments_cap_on_outside_numbers()
+		{
+			AddItem(DispatcherQueueItemKinds.Text, DispatcherQueueItemStates.Accepted, Me);
+			_limiter.Setup(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), 1, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+			var service = new DispatcherConversationService(_store.MessagesRepository, _store.ItemsRepository, _store.EventsRepository, _presence.Object,
+				new Mock<IDispatcherDeskNotifier>().Object, _texts.Object, new Mock<IEmailSender>().Object, _settings.Object,
+				abuseLimiter: _limiter.Object, departmentsService: _departments.Object) { UtcNow = () => _now };
+
+			var result = await service.SendReplyAsync(Dept, ItemId, Me, "On our way");
+
+			result.Error.Should().Be(DispatcherDeskErrors.ReplyLimitReached);
+			_texts.Verify(x => x.SendTextMessage(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<MobileCarriers>(), It.IsAny<int>(),
+				It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<int>()), Times.Never);
 		}
 
 		[Test]

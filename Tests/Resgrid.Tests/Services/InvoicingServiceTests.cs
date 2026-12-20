@@ -42,10 +42,12 @@ namespace Resgrid.Tests.Services
 		private FakeUnitOfWork _unitOfWork;
 		private List<DomainEventEnvelope> _published;
 		private List<AuditEvent> _audits;
+		private IDepartmentAbuseLimiter _limiter;
 
 		[SetUp]
 		public void SetUp()
 		{
+			_limiter = Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance;
 			_profiles = new Mock<ICustomerBillingProfileRepository>();
 			_rateCards = new Mock<IRateCardRepository>();
 			_rateCardItems = new Mock<IRateCardItemRepository>();
@@ -87,7 +89,7 @@ namespace Resgrid.Tests.Services
 
 		private InvoicingService Build() => new InvoicingService(_profiles.Object, _rateCards.Object, _rateCardItems.Object, _invoices.Object,
 			_lineItems.Object, _payments.Object, _sequence.Object, _identities.Object, _contacts.Object, _calls.Object, _units.Object, _outbox.Object, _events.Object,
-			_pdf.Object, _email.Object, _departments.Object, _addresses.Object, _unitOfWork, Mock.Of<IApprovalGateService>(g => g.CheckAsync(It.IsAny<int>(), It.IsAny<SignatureSubjectKinds>(), It.IsAny<string>()) == Task.FromResult(new Resgrid.Model.Approvals.ApprovalGateResult())));
+			_pdf.Object, _email.Object, _departments.Object, _addresses.Object, _unitOfWork, Mock.Of<IApprovalGateService>(g => g.CheckAsync(It.IsAny<int>(), It.IsAny<SignatureSubjectKinds>(), It.IsAny<string>()) == Task.FromResult(new Resgrid.Model.Approvals.ApprovalGateResult())), _limiter);
 
 		/// <summary>Counts the transaction lifecycle the service drives; a nested call must join the open transaction rather than open its own.</summary>
 		private sealed class FakeUnitOfWork : IUnitOfWork
@@ -272,7 +274,7 @@ namespace Resgrid.Tests.Services
 			numbering.Setup(n => n.TakeCustomNumberAsync(7, DocumentNumberKinds.Invoice, It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync("INV-2027-0001");
 			var service = new InvoicingService(_profiles.Object, _rateCards.Object, _rateCardItems.Object, _invoices.Object,
 				_lineItems.Object, _payments.Object, _sequence.Object, _identities.Object, _contacts.Object, _calls.Object, _units.Object, _outbox.Object, _events.Object,
-				_pdf.Object, _email.Object, _departments.Object, _addresses.Object, _unitOfWork, Mock.Of<IApprovalGateService>(g => g.CheckAsync(It.IsAny<int>(), It.IsAny<SignatureSubjectKinds>(), It.IsAny<string>()) == Task.FromResult(new Resgrid.Model.Approvals.ApprovalGateResult())), documentNumbering: numbering.Object);
+				_pdf.Object, _email.Object, _departments.Object, _addresses.Object, _unitOfWork, Mock.Of<IApprovalGateService>(g => g.CheckAsync(It.IsAny<int>(), It.IsAny<SignatureSubjectKinds>(), It.IsAny<string>()) == Task.FromResult(new Resgrid.Model.Approvals.ApprovalGateResult())), _limiter, documentNumbering: numbering.Object);
 
 			var invoice = await service.CreateDraftInvoiceAsync(7, "contact-1", "user-1", "127.0.0.1", "test", "cad");
 
@@ -538,6 +540,25 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Send_past_the_external_email_cap_leaves_the_draft_unissued_and_sends_nothing()
+		{
+			var invoice = new Invoice { InvoiceId = "inv-c", DepartmentId = 7, InvoiceNumber = 1043, Status = (int)InvoiceStatus.Draft, CustomerBillingProfileId = "profile-1", ContactId = "contact-1", Currency = "USD" };
+			_invoices.Setup(r => r.GetByIdForDepartmentAsync("inv-c", 7)).ReturnsAsync(invoice);
+			var profile = Profile(taxRate: 0m); profile.BillingEmail = "ap@acme.test";
+			_profiles.Setup(p => p.GetByIdForDepartmentAsync("profile-1", 7)).ReturnsAsync(profile);
+			var limiter = new Mock<IDepartmentAbuseLimiter>();
+			limiter.Setup(l => l.TryAcquireExternalEmailAsync(It.Is<Department>(d => d.DepartmentId == 7), 1, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+			_limiter = limiter.Object;
+
+			var act = async () => await Build().SendInvoiceAsync("inv-c", 7, null, "user-1", null, null);
+
+			await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("invoicing_send_limit_reached");
+			invoice.Status.Should().Be((int)InvoiceStatus.Draft);
+			_invoices.Verify(r => r.SaveOrUpdateAsync(It.IsAny<Invoice>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+			_email.Verify(e => e.SendInvoiceAsync(It.IsAny<EmailNotification>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+		}
+
+		[Test]
 		public async Task Overdue_sweep_skips_departments_whose_entitlement_lapsed()
 		{
 			var asOf = new DateTime(2026, 9, 18, 0, 0, 0, DateTimeKind.Utc);
@@ -737,7 +758,7 @@ namespace Resgrid.Tests.Services
 				.Callback((RateCard c, CancellationToken _) => projected.Add((c.RateCardId, c.IsDefault))).Returns(Task.CompletedTask);
 			var service = new InvoicingService(_profiles.Object, _rateCards.Object, _rateCardItems.Object, _invoices.Object,
 				_lineItems.Object, _payments.Object, _sequence.Object, _identities.Object, _contacts.Object, _calls.Object, _units.Object, _outbox.Object, _events.Object,
-				_pdf.Object, _email.Object, _departments.Object, _addresses.Object, _unitOfWork, Mock.Of<IApprovalGateService>(g => g.CheckAsync(It.IsAny<int>(), It.IsAny<SignatureSubjectKinds>(), It.IsAny<string>()) == Task.FromResult(new Resgrid.Model.Approvals.ApprovalGateResult())), searchProjections: new Lazy<ISearchProjectionService>(() => projections.Object));
+				_pdf.Object, _email.Object, _departments.Object, _addresses.Object, _unitOfWork, Mock.Of<IApprovalGateService>(g => g.CheckAsync(It.IsAny<int>(), It.IsAny<SignatureSubjectKinds>(), It.IsAny<string>()) == Task.FromResult(new Resgrid.Model.Approvals.ApprovalGateResult())), _limiter, searchProjections: new Lazy<ISearchProjectionService>(() => projections.Object));
 
 			await service.SaveRateCardAsync(new RateCard { DepartmentId = 7, Name = "2026", IsDefault = true, Active = true }, "u1", null, null);
 

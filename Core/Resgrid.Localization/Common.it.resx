@@ -882,4 +882,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>Esci senza salvare</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Il tuo dipartimento ha raggiunto per ora il limite di invio, quindi l'e-mail di benvenuto non può essere inviata e questa persona non è stata aggiunta. Riprova più tardi o aggiungila senza inviare l'e-mail di benvenuto.</value>
+  </data>
 </root>

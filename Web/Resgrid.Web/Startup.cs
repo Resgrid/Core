@@ -554,12 +554,16 @@ namespace Resgrid.Web
 			});
 
 
+			services.AddScoped<Filters.RequireDepartmentActivationFilter>();
 			services.AddScoped<Filters.RequireActivePlanFilter>();
 			services.AddScoped<Helpers.DepartmentLocalTimeFilter>();
 
 			var builder = services.AddMvc().AddMvcOptions(options =>
 			{
 				options.EnableEndpointRouting = false;
+				// A department made through sign up stays on its profile page until its registering member verifies their email. The plan
+				// pages are open to it, so when the plan filter below also wants a plan chosen, the two never redirect in a loop.
+				options.Filters.Add(new Microsoft.AspNetCore.Mvc.ServiceFilterAttribute(typeof(Filters.RequireDepartmentActivationFilter)));
 				options.Filters.Add(new Microsoft.AspNetCore.Mvc.ServiceFilterAttribute(typeof(Filters.RequireActivePlanFilter)));
 				// ADP department operation lock: refuses department-scoped mutations with 423 Locked
 				// while a migration window holds the department's lock; reads pass through untouched.
@@ -725,8 +729,10 @@ namespace Resgrid.Web
 			Resgrid.Services.PasskeyReadinessReporter.Report(app.ApplicationServices.GetService(typeof(Resgrid.Model.Services.IRelyingPartyRegistry)) as Resgrid.Model.Services.IRelyingPartyRegistry);
 			Resgrid.Repositories.DataRepository.Stores.AuthenticatorSeedProtector.ReportReadiness();
 
-			// Preserve the trusted KnownNetworks configured through DI.
-			app.UseForwardedHeaders();
+			// Caller IP: X-Forwarded-For through the trusted KnownNetworks configured through DI, then the trusted client IP
+			// headers (CF-Connecting-IP) while the address is still a proxy's. Reports once if no client address is found.
+			Resgrid.Web.Helpers.ResgridForwardedHeadersExtensions.UseResgridForwardedHeaders(app, WebConfig.IngressProxyNetwork,
+				WebConfig.IngressProxyNetworkCidr, WebConfig.TrustedClientIpHeaders, Resgrid.Framework.Logging.LogError);
 
 			if (env.IsDevelopment())
 			{

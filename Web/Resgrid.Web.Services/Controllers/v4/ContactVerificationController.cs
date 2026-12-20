@@ -15,6 +15,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 	[Route("api/v{VersionId:apiVersion}/[controller]")]
 	[ApiVersion("4.0")]
 	[ApiExplorerSettings(GroupName = "v4")]
+	// Open to a department that is not active yet: signing in, and verifying the email address that activates it.
+	[Resgrid.Web.Services.Filters.AllowBeforeDepartmentActivation]
 	public class ContactVerificationController : V4AuthenticatedApiControllerbase
 	{
 		private readonly IContactVerificationService _contactVerificationService;

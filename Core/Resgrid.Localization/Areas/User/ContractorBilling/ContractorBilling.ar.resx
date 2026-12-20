@@ -437,4 +437,5 @@
   <data name="MealCodeInvalid" xml:space="preserve"><value>أدخل رمز وجبة من حرف واحد إلى 10 أحرف.</value></data>
   <data name="MealCodeDuplicate" xml:space="preserve"><value>يمكن أن يكون لكل رمز وجبة قاعدة أهلية واحدة فقط.</value></data>
   <data name="MealTimeInvalid" xml:space="preserve"><value>أدخل وقتًا صالحًا من 00:00 إلى 23:59.</value></data>
+  <data name="bids_send_limit_reached" xml:space="preserve"><value>وصل قسمك إلى حد الإرسال في الوقت الحالي، لذلك لم يُرسل هذا العرض. حاول مرة أخرى لاحقًا، أو تواصل مع دعم Resgrid إذا كنت بحاجة إلى إرسال المزيد.</value></data>
 </root>

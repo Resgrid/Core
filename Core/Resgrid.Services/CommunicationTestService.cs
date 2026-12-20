@@ -51,6 +51,7 @@ namespace Resgrid.Services
 		private readonly IPhoneNumberProcesserProvider _phoneNumberProcesser;
 		private readonly IQueueService _queueService;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public CommunicationTestService(
 			ICommunicationTestRepository communicationTestRepository,
@@ -70,8 +71,10 @@ namespace Resgrid.Services
 			IOutboundVoiceProvider outboundVoiceProvider,
 			IPhoneNumberProcesserProvider phoneNumberProcesser,
 			IQueueService queueService,
-			IUnitOfWork unitOfWork)
+			IUnitOfWork unitOfWork,
+			IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_communicationTestRepository = communicationTestRepository;
 			_communicationTestRunRepository = communicationTestRunRepository;
 			_communicationTestResultRepository = communicationTestResultRepository;
@@ -338,6 +341,11 @@ namespace Resgrid.Services
 					return null;
 			}
 
+			// A run messages its whole audience, so it counts as one broadcast against the department's send caps
+			// (AbuseProtectionConfig), like a composed message: tests are unlimited in number, the 48-hour rule is per test.
+			if (!await _departmentAbuseLimiter.TryAcquireMessageSendAsync(await _departmentsService.GetDepartmentByIdAsync(departmentId, false), cancellationToken))
+				return null;
+
 			var runCode = GenerateRunCode();
 
 			// Freeze the audience with the run. Targeting can be edited between the run being queued
@@ -505,13 +513,13 @@ namespace Resgrid.Services
 						Channel = (int)CommunicationTestChannel.Sms,
 						ContactValue = profile?.GetPhoneNumber(),
 						ContactCarrier = carrierName,
-						VerificationStatus = (int)mobileVerified.ToVerificationStatus(),
+						VerificationStatus = (int)mobileVerified.ToPhoneVerificationStatus(),
 						ChannelEnabled = smsEnabled,
 						StaffingLevel = staffingLevel,
 						StaffingLevelText = staffingLevelText,
 						Suppressed = suppressed,
 						SendAttempted = !suppressed
-							&& mobileVerified.IsContactMethodAllowedForSending()
+							&& mobileVerified.IsPhoneNumberAllowedForSending()
 							&& !string.IsNullOrWhiteSpace(profile?.GetPhoneNumber())
 							&& smsEnabled,
 						SendSucceeded = false,
@@ -540,13 +548,13 @@ namespace Resgrid.Services
 						UserId = member.UserId,
 						Channel = (int)CommunicationTestChannel.Voice,
 						ContactValue = voiceNumber,
-						VerificationStatus = (int)voiceVerified.ToVerificationStatus(),
+						VerificationStatus = (int)voiceVerified.ToPhoneVerificationStatus(),
 						ChannelEnabled = voiceEnabled,
 						StaffingLevel = staffingLevel,
 						StaffingLevelText = staffingLevelText,
 						Suppressed = suppressed,
 						SendAttempted = !suppressed
-							&& voiceVerified.IsContactMethodAllowedForSending()
+							&& voiceVerified.IsPhoneNumberAllowedForSending()
 							&& !string.IsNullOrWhiteSpace(voiceNumber)
 							&& voiceEnabled,
 						SendSucceeded = false,

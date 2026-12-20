@@ -11750,4 +11750,10 @@
   <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
     <value>Δηλώνει ότι η υπηρεσία επέλεξε ρητά την αυτόματη αρίθμηση πρωτοκόλλων.</value>
   </data>
+  <data name="Setting.PendingEmailActivation" xml:space="preserve">
+    <value>Εκκρεμής ενεργοποίηση email</value>
+  </data>
+  <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
+    <value>Ορίζεται από το Resgrid όταν ένα τμήμα δημιουργείται μέσω εγγραφής και αφαιρείται μόλις το μέλος που το κατέγραψε επαληθεύσει τη διεύθυνση email του. Όσο είναι ορισμένη, το τμήμα δεν είναι ενεργό. Μόνο για ανάγνωση, όχι προτίμηση που επεξεργάζεται ο διαχειριστής.</value>
+  </data>
 </root>

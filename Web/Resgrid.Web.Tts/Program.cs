@@ -130,7 +130,9 @@ if (app.Environment.IsDevelopment())
 	app.UseSwaggerUI();
 }
 
-app.UseForwardedHeaders();
+// Caller IP for the rate limiter: X-Forwarded-For through the trusted proxy network, then CF-Connecting-IP while the
+// address is still a proxy's (WebConfig.TrustedClientIpHeaders).
+TtsRequestIdentity.UseForwardedHeaders(app);
 app.UseRateLimiter();
 
 // Deep-probe gate: /health/full runs a real Piper/ffmpeg synthesis plus Redis and

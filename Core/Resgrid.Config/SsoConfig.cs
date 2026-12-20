@@ -140,6 +140,14 @@ namespace Resgrid.Config
 		/// Disable in development environments where NAT/proxy addresses are unpredictable.
 		/// </summary>
 		public static bool IpRangeEnforcementEnabled = true;
+
+		/// <summary>
+		/// When <c>false</c> (the default), OIDC discovery, signing-key and token requests connect only to public internet
+		/// addresses: a department administrator sets the authority, and anyone can start its sign-in, so a private or
+		/// metadata address would let them make Resgrid's servers call internal services. Set <c>true</c> only on a self-hosted
+		/// installation whose identity provider is on its own network.
+		/// </summary>
+		public static bool AllowPrivateNetworkIdentityProviders = false;
 	}
 }
 

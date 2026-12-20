@@ -822,7 +822,7 @@ namespace Resgrid.Tests.Services.CommunicationServiceTests
 		public async Task every_channel_asked_for_sends_the_dispatch_again_as_a_reminder()
 		{
 			var call = Call();
-			var profile = new UserProfile { UserId = "user-1", SendPush = true, SendSms = true, SendEmail = true, VoiceForCall = true, VoiceCallMobile = true, Language = "en" };
+			var profile = new UserProfile { UserId = "user-1", SendPush = true, SendSms = true, SendEmail = true, VoiceForCall = true, VoiceCallMobile = true, Language = "en", MobileNumberVerified = true, EmailVerified = true };
 			_smsServiceMock.Setup(x => x.SendCallAsync(It.IsAny<Call>(), It.IsAny<CallDispatch>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<UserProfile>(), It.IsAny<string>(), It.IsAny<Payment>()))
 				.ReturnsAsync(true);
 
@@ -872,7 +872,7 @@ namespace Resgrid.Tests.Services.CommunicationServiceTests
 			foreach (var channel in new[] { ProtectedDataEgressChannel.Sms, ProtectedDataEgressChannel.Email, ProtectedDataEgressChannel.Voice, ProtectedDataEgressChannel.ChatPlatform })
 				_protectedProjectionServiceMock.Setup(x => x.BuildNotificationSafeCallAsync(1, call, channel, It.IsAny<string>()))
 					.ReturnsAsync(new Call { CallId = 88, DepartmentId = 1, Name = "88", NatureOfCall = "Sign in to Resgrid" });
-			var profile = new UserProfile { UserId = "user-1", SendSms = true, SendEmail = true, VoiceForCall = true };
+			var profile = new UserProfile { UserId = "user-1", SendSms = true, SendEmail = true, VoiceForCall = true, MobileNumberVerified = true, EmailVerified = true, HomeNumberVerified = true };
 
 			await _communicationService.SendCallRenotificationAsync(call, "user-1", 1, 3, EveryChannel & ~DispatchRenotifyChannels.Push, profile, "12 Main St", "+15555550100");
 

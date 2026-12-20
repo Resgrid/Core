@@ -1052,4 +1052,10 @@
   <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
     <value>Asigna cada extensión a un miembro activo del departamento. Usa hasta 64 extensiones distintas.</value>
   </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>Su departamento ha alcanzado por ahora su límite de llamadas a números escritos, por lo que no se llamó a este número. Use su número de móvil verificado o inténtelo de nuevo más tarde.</value>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>Su departamento ha alcanzado su límite diario de respuestas a remitentes externos, por lo que esta respuesta no se envió. Inténtelo de nuevo mañana.</value>
+  </data>
 </root>

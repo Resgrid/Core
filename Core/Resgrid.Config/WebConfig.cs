@@ -32,5 +32,17 @@
 		/// The ingress proxy network cidr
 		/// </summary>
 		public static int IngressProxyNetworkCidr = 16;
+
+		/// <summary>
+		/// Comma-separated request headers, in order, that may name the client when X-Forwarded-For did not: the first
+		/// one holding exactly one valid IP address becomes the caller's IP. Default CF-Connecting-IP, which Cloudflare
+		/// overwrites on every request, so a client cannot set it through Cloudflare. A header is read only when the
+		/// connection came from <see cref="IngressProxyNetwork"/> AND X-Forwarded-For processing still left a proxy
+		/// address (one inside that network); a request from any other address is never touched. Set it to none (or
+		/// empty in code; the config loader skips empty values, so an empty env or JSON value keeps this default) when no
+		/// proxy in front overwrites the header, as with self-hosted nginx without Cloudflare: a client could then send it
+		/// itself, and a client inside the proxy network would get it honoured.
+		/// </summary>
+		public static string TrustedClientIpHeaders = "CF-Connecting-IP";
 	}
 }

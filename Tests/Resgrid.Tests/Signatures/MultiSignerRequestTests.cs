@@ -193,7 +193,7 @@ namespace Resgrid.Tests.Signatures
 			_service = new SignatureRequestService(requests.Object, signers.Object, captures.Object, records.Object, Mock.Of<IESignWebhookEventsRepository>(),
 				new Mock<IRmsSignaturesRepository>(MockBehavior.Strict).Object, new[] { (ISignatureSubjectSource)_source }, _provider.Object, accounts.Object, _sealing.Object, pdf.Object,
 				encryption.Object, email.Object, Mock.Of<ITextMessageProvider>(), departments.Object, Mock.Of<IDepartmentSettingsService>(), Mock.Of<IBusinessOperationsAccessService>(),
-				_readiness.Object, Mock.Of<IIncidentBackOfficeAccessService>(), _lms.Object, Mock.Of<ICacheProvider>(), events.Object, memberSignatures, _eligibility.Object, notifications.Object, Mock.Of<IDepartmentDataProtectionService>(), new Lazy<IProtectedWriteService>(() => Mock.Of<IProtectedWriteService>()));
+				_readiness.Object, Mock.Of<IIncidentBackOfficeAccessService>(), _lms.Object, Mock.Of<ICacheProvider>(), events.Object, memberSignatures, _eligibility.Object, notifications.Object, Mock.Of<IDepartmentDataProtectionService>(), new Lazy<IProtectedWriteService>(() => Mock.Of<IProtectedWriteService>()), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
 		}
 
 		[TearDown]

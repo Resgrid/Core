@@ -53,6 +53,7 @@ namespace Resgrid.Tests.Signatures
 		private Mock<IDepartmentDataProtectionService> _protection;
 		private IProtectedWriteService _protectedWrite;
 		private Mock<ISignatureRequestSignersRepository> _signersRepository;
+		private Mock<IDepartmentAbuseLimiter> _limiter;
 
 		private sealed class FakeSource : ISignatureSubjectSource
 		{
@@ -219,7 +220,9 @@ namespace Resgrid.Tests.Signatures
 				_provider.Object, _accounts.Object, _sealing.Object, pdf.Object, encryption.Object, email.Object, sms.Object, departments.Object, Mock.Of<IDepartmentSettingsService>(),
 				_businessOps.Object, Mock.Of<IReadinessAccessService>(), Mock.Of<IIncidentBackOfficeAccessService>(), Mock.Of<ILmsAccessService>(), cache.Object, events.Object,
 				Mock.Of<ISignatureService>(), Mock.Of<ISignerEligibilityService>(), Mock.Of<ISignatureNotificationService>(), _protection.Object,
-				new Lazy<IProtectedWriteService>(() => _protectedWrite ?? Mock.Of<IProtectedWriteService>()));
+				new Lazy<IProtectedWriteService>(() => _protectedWrite ?? Mock.Of<IProtectedWriteService>()), (_limiter = new Mock<IDepartmentAbuseLimiter>()).Object);
+			_limiter.Setup(x => x.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			_limiter.Setup(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 		}
 
 		[TearDown]
@@ -507,6 +510,45 @@ namespace Resgrid.Tests.Signatures
 			_texts.Should().HaveCount(2, "the link and the code both went by SMS");
 			_texts.All(t => t.Number == "+15550102030").Should().BeTrue();
 			result.Signer.ContactMasked.Should().Be("*** 2030");
+		}
+
+		[Test]
+		public async Task An_sms_link_past_the_external_text_cap_is_refused_before_anything_is_stored_or_sent()
+		{
+			_limiter.Setup(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			var result = await RemoteAsync(SignatureSignerAuthMethods.SmsOtp);
+
+			result.Refusal.Should().Be(SignatureRequestRefusals.SendLimitReached);
+			_requests.Should().BeEmpty();
+			_signers.Should().BeEmpty();
+			_texts.Should().BeEmpty();
+			_mail.Should().BeEmpty();
+			_limiter.Verify(x => x.TryAcquireExternalTextAsync(It.Is<Department>(d => d.DepartmentId == Dept), 1, It.IsAny<CancellationToken>()), Times.Once);
+			_limiter.Verify(x => x.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never,
+				"an SMS link is not an email");
+		}
+
+		[Test]
+		public async Task An_email_link_counts_one_external_email()
+		{
+			(await RemoteAsync()).Refusal.Should().Be(SignatureRequestRefusals.None);
+
+			_limiter.Verify(x => x.TryAcquireExternalEmailAsync(It.Is<Department>(d => d.DepartmentId == Dept), 1, It.IsAny<CancellationToken>()), Times.Once);
+			_limiter.Verify(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_resend_past_the_external_email_cap_sends_nothing()
+		{
+			var result = await RemoteAsync();
+			_mail.Clear();
+			_limiter.Setup(x => x.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			var resent = await _service.ResendAsync(Dept, result.Request.SignatureRequestId, Member);
+
+			resent.Refusal.Should().Be(SignatureRequestRefusals.SendLimitReached);
+			_mail.Should().BeEmpty();
 		}
 
 		#endregion

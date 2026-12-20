@@ -76,6 +76,54 @@ namespace Resgrid.Tests.Web.Services
 			calls.Verify(service => service.GetCallAttachmentAsync(17), Times.Exactly(2));
 		}
 
+		[TestCase("login.htm")]
+		[TestCase("page.html")]
+		[TestCase("drawing.svg")]
+		[TestCase("feed.xml")]
+		[TestCase("script.js")]
+		public async Task A_file_that_could_run_script_downloads_sandboxed_instead_of_opening_on_the_api_host(string fileName)
+		{
+			var result = await GetSignedFile(fileName, out var controller);
+
+			var file = result.Should().BeOfType<FileContentResult>().Subject;
+			file.ContentType.Should().Be("application/octet-stream");
+			file.FileDownloadName.Should().Be(fileName);
+			controller.Response.Headers["X-Content-Type-Options"].ToString().Should().Be("nosniff");
+			controller.Response.Headers["Content-Security-Policy"].ToString().Should().Contain("sandbox");
+		}
+
+		[TestCase("photo.jpg", "image/jpeg")]
+		[TestCase("photo.png", "image/png")]
+		[TestCase("report.pdf", "application/pdf")]
+		[TestCase("noextension", "image/png")]
+		public async Task Images_and_pdfs_still_open_in_the_browser(string fileName, string contentType)
+		{
+			var result = await GetSignedFile(fileName, out var controller);
+
+			var file = result.Should().BeOfType<FileContentResult>().Subject;
+			file.ContentType.Should().Be(contentType);
+			file.FileDownloadName.Should().BeNullOrEmpty();
+			controller.Response.Headers["X-Content-Type-Options"].ToString().Should().Be("nosniff");
+		}
+
+		private static Task<ActionResult> GetSignedFile(string fileName, out CallFilesController controller)
+		{
+			var calls = new Mock<ICallsService>();
+			calls.Setup(service => service.GetCallAttachmentAsync(17)).ReturnsAsync(new CallAttachment
+			{
+				CallAttachmentId = 17, CallId = 51, FileName = fileName, Data = Encoding.UTF8.GetBytes("<html><script>alert(1)</script></html>")
+			});
+			calls.Setup(service => service.GetCallByIdAsync(51, It.IsAny<bool>())).ReturnsAsync(new Call { CallId = 51, DepartmentId = 42 });
+			controller = new CallFilesController(calls.Object, null, null, null, null, null)
+			{
+				ControllerContext = new ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() }
+			};
+			var query = Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt(
+				$"42|17|{DateTime.UtcNow.AddHours(1).Ticks}", SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)));
+
+			return controller.GetFile(query);
+		}
+
 		[TestCase(null)]
 		[TestCase("")]
 		[TestCase("42")]

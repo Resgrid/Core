@@ -863,7 +863,10 @@ namespace Resgrid.Services
 				HasActiveVoiceItem = mine.Any(x => x.Kind == (int)DispatcherQueueItemKinds.Voice &&
 					x.State is (int)DispatcherQueueItemStates.Accepted or (int)DispatcherQueueItemStates.Offered) ||
 					items.Any(x => x.IsPrivateVoice && x.PrivateVoiceHandoffExpiresOn > utcNow && string.Equals(x.PrivateVoiceHandoffUserId, userId, StringComparison.OrdinalIgnoreCase)),
-				HasVoiceEndpoint = NormalizePhone(presence?.CallbackNumber) != null || NormalizePhone(profile?.MobileNumber) != null,
+				// The profile mobile is rung only once its owner verified it (DispatcherVoiceService), so only then is it an endpoint. Unlike member
+				// texts, a legacy (never verified) number does not count: the desk is newer than verification.
+				HasVoiceEndpoint = NormalizePhone(presence?.CallbackNumber) != null ||
+					(profile != null && profile.MobileNumberVerified.IsContactMethodAllowedForSending() && NormalizePhone(profile.MobileNumber) != null),
 				OfferedItemCount = mine.Count(x => x.State == (int)DispatcherQueueItemStates.Offered),
 				Capacity = capacity,
 				DisplayState = DispatcherRoutingPolicy.DisplayState(presence, active, capacity),

@@ -220,7 +220,7 @@ namespace Resgrid.Services
 			else
 				senderEmail = "do-not-reply@resgrid.com";
 
-			if (profile != null && profile.SendMessageEmail)
+			if (profile != null && profile.SendMessageEmail && IsMemberEmailVerified(profile))
 			{
 				var branding = await GetEmailBrandingAsync(departmentId);
 				await _emailProvider.SendMessageMail(user.Email, subject, message.Subject, message.Body, senderEmail, senderName, message.SentOn.ToString("G") + " UTC", message.MessageId, branding);
@@ -236,6 +236,9 @@ namespace Resgrid.Services
 
 			if (profile == null)
 				profile = await _userProfileService.GetProfileByUserIdAsync(dispatch.UserId);
+
+			if (!IsMemberEmailVerified(profile))
+				return false;
 
 			string emailAddress = String.Empty;
 
@@ -328,6 +331,9 @@ namespace Resgrid.Services
 			if (profile == null)
 				profile = await _userProfileService.GetProfileByUserIdAsync(dispatch.UserId);
 
+			if (!IsMemberEmailVerified(profile))
+				return false;
+
 			string emailAddress = String.Empty;
 
 			if (dispatch.User != null && dispatch.User != null)
@@ -403,6 +409,9 @@ namespace Resgrid.Services
 		public async Task<bool> SendTroubleAlert(TroubleAlertEvent troubleAlertEvent, Unit unit, Call call, string callAddress, string unitAddress, string personnelNames, UserProfile profile)
 		{
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(unit.DepartmentId))
+				return false;
+
+			if (!IsMemberEmailVerified(profile))
 				return false;
 
 			string emailAddress = string.Empty;
@@ -712,7 +721,7 @@ namespace Resgrid.Services
 			if (profile == null)
 				profile = await _userProfileService.GetProfileByUserIdAsync(userId);
 
-			if (profile != null && profile.SendNotificationEmail)
+			if (profile != null && profile.SendNotificationEmail && IsMemberEmailVerified(profile))
 			{
 				string email = null;
 
@@ -752,7 +761,7 @@ namespace Resgrid.Services
 			if (profile == null)
 				profile = await _userProfileService.GetProfileByUserIdAsync(userId);
 
-			if (profile != null && profile.SendNotificationEmail)
+			if (profile != null && profile.SendNotificationEmail && IsMemberEmailVerified(profile))
 			{
 				string email = null;
 
@@ -922,7 +931,7 @@ namespace Resgrid.Services
 			if (profile == null)
 				profile = await _userProfileService.GetProfileByUserIdAsync(userId);
 
-			if (profile == null || !profile.SendNotificationEmail)
+			if (profile == null || !profile.SendNotificationEmail || !IsMemberEmailVerified(profile))
 				return true;
 
 			var email = ResolveNotificationEmail(userId, profile);
@@ -949,7 +958,7 @@ namespace Resgrid.Services
 
 			// The member answered from an email, so the address is known to work; the notification setting is not
 			// consulted, but an address that failed verification is never written to.
-			if (profile != null && !profile.EmailVerified.IsContactMethodAllowedForSending())
+			if (!IsMemberEmailVerified(profile))
 				return false;
 
 			var email = ResolveNotificationEmail(userId, profile);
@@ -961,6 +970,12 @@ namespace Resgrid.Services
 
 			return await _emailProvider.SendCalendarRsvpConfirmationMail(email, content);
 		}
+
+		/// <summary>
+		/// The member mail gate, checked here as well as by CommunicationService so a caller that comes straight to this service
+		/// cannot skip it: a member's address gets mail only once its owner has verified it. A missing profile has nothing verified.
+		/// </summary>
+		private static bool IsMemberEmailVerified(UserProfile profile) => profile != null && profile.EmailVerified.IsContactMethodAllowedForSending();
 
 		/// <summary>The address the notification emails go to: the membership email, else the account email.</summary>
 		private string ResolveNotificationEmail(string userId, UserProfile profile)

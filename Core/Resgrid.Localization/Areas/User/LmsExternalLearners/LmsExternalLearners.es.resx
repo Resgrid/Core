@@ -1350,4 +1350,7 @@
     <value>La cuenta se modificó en ese mismo momento. Vuelva a intentarlo.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="lms_xl_send_limit" xml:space="preserve">
+    <value>Su departamento ha alcanzado por ahora su límite de envío, por lo que la invitación no se envió. Inténtelo de nuevo más tarde o comuníquese con el soporte de Resgrid si necesita enviar más.</value>
+  </data>
 </root>

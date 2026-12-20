@@ -382,8 +382,19 @@ namespace Resgrid.Model.Services
 		Task<DispatcherDeskResult<DispatcherQueueItem>> CallBackAsync(int departmentId, string dispatcherQueueItemId, string userId, string callbackNumber,
 			CancellationToken cancellationToken = default);
 
-		/// <summary>The number to ring for the dispatcher: the one given, their desk callback number, else their profile mobile.</summary>
+		/// <summary>
+		/// The number to ring for the dispatcher: the one given, their desk callback number, else their profile mobile once its owner
+		/// verified it (null when there is none). Counts nothing; see <see cref="AcquireCallbackNumberAsync"/>.
+		/// </summary>
 		Task<string> ResolveCallbackNumberAsync(int departmentId, string userId, string requested);
+
+		/// <summary>
+		/// The number to ring for the dispatcher (as <see cref="ResolveCallbackNumberAsync"/>), cleared to be called: a number the
+		/// dispatcher typed (the one given or their desk callback number, unless it is their verified profile mobile) counts as one call
+		/// against the department's daily external text and call cap. Fails with <see cref="DispatcherDeskErrors.NoCallbackNumber"/>
+		/// or <see cref="DispatcherDeskErrors.SendLimitReached"/>.
+		/// </summary>
+		Task<DispatcherDeskResult<string>> AcquireCallbackNumberAsync(int departmentId, string userId, string requested, CancellationToken cancellationToken = default);
 
 		/// <summary>Removes a held caller's queue once they have left it (Twilio's Enqueue action, any result). Best effort.</summary>
 		Task ReleaseQueueAsync(string queueSid, CancellationToken cancellationToken = default);

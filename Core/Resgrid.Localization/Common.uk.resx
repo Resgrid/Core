@@ -882,4 +882,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>Вийти без збереження</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Ваш підрозділ наразі досяг ліміту надсилання, тому вітальний лист не можна надіслати, і цю особу не додано. Спробуйте пізніше або додайте її без надсилання вітального листа.</value>
+  </data>
 </root>

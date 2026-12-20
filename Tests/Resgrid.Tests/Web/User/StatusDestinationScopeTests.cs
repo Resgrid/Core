@@ -176,7 +176,8 @@ namespace Resgrid.Tests.Web.User
 				securityPinService: null, encryptionService: null, externalIdentityLinkService: null, userSessionService: null,
 				emergencyContactService: null, protectedReadService: null, memberSensitiveDataService: null, dataProtectionService: null,
 				editProfileLocalizer: null, dispatchScopeService: _scope.Object, emailMarketingService: Mock.Of<IEmailMarketingService>(),
-				featureToggleService: Mock.Of<IFeatureToggleService>(), dashboardService: Mock.Of<IDashboardService>(), dashboardLocalizer: null, dashboardWidgetsLocalizer: null)
+				featureToggleService: Mock.Of<IFeatureToggleService>(), dashboardService: Mock.Of<IDashboardService>(), dashboardLocalizer: null, dashboardWidgetsLocalizer: null,
+				departmentAbuseLimiter: Mock.Of<IDepartmentAbuseLimiter>())
 			{ ControllerContext = new ControllerContext { HttpContext = _http } };
 
 			var result = await home.UserRespondingToCall(OutOfScopeCallId);

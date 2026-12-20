@@ -324,4 +324,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>لا يوجد أحد في الطواقم المختارة الآن.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>وصل قسمك إلى حد إرسال الرسائل في الوقت الحالي، لذلك لم تُرسل هذه الرسالة. حاول مرة أخرى لاحقًا، أو تواصل مع دعم Resgrid إذا كنت بحاجة إلى إرسال المزيد.</value>
+  </data>
 </root>

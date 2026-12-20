@@ -632,4 +632,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>No placemarks or rows with coordinates or an address could be found in the uploaded file.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Your department has used today's address lookups; {0} entries will be looked up after {1}.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Your department has used today's address lookups; {0} entry will be looked up after {1}.</value>
+  </data>
 </root>

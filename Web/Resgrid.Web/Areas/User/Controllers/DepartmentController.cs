@@ -152,6 +152,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		#region Invites
 
+		/// <summary>Carries a resend refusal across the redirect back to the invites page, which shows it in its validation summary.</summary>
+		private const string InviteErrorKey = "InviteError";
+
 		[HttpGet]
 		[Authorize(Policy = ResgridResources.Department_Update)]
 		public async Task<IActionResult> Invites()
@@ -162,6 +165,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (model.Invites == null)
 				model.Invites = new List<Invite>();
+
+			if (TempData?[InviteErrorKey] is string inviteError && !string.IsNullOrWhiteSpace(inviteError))
+				ModelState.AddModelError("", inviteError);
 
 			return View(model);
 		}
@@ -213,9 +219,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (ModelState.IsValid)
 			{
-				await _invitesService.CreateInvitesAsync(model.Department, UserId, emails, cancellationToken);
+				// False when the batch would pass the department's daily cap on emails to typed addresses; nothing was sent.
+				if (await _invitesService.CreateInvitesAsync(model.Department, UserId, emails, cancellationToken))
+					return RedirectToAction("Invites", "Department", new { Area = "User" });
 
-				return RedirectToAction("Invites", "Department", new { Area = "User" });
+				ModelState.AddModelError("EmailAddresses", _departmentLocalizer["InviteSendLimitReached"].Value);
 			}
 
 			model.Invites = await _invitesService.GetAllInvitesForDepartmentAsync(DepartmentId);
@@ -231,8 +239,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (inviteId.HasValue == false)
 				return RedirectToAction("Invites", "Department", new { Area = "User" });
 
-			if (await _authorizationService.CanUserManageInviteAsync(UserId, inviteId.Value))
-				await _invitesService.ResendInviteAsync(inviteId.Value, cancellationToken);
+			if (await _authorizationService.CanUserManageInviteAsync(UserId, inviteId.Value) &&
+			    !await _invitesService.ResendInviteAsync(inviteId.Value, cancellationToken))
+				TempData[InviteErrorKey] = _departmentLocalizer["InviteSendLimitReached"].Value;
 
 			return RedirectToAction("Invites", "Department", new { Area = "User" });
 		}

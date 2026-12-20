@@ -16,15 +16,17 @@ namespace Resgrid.Services
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IUsersService _usersService;
 		private readonly IUserProfileService _userProfileService;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public InvitesService(IInvitesRepository invitesRepository, IEmailService emailService, IDepartmentsService departmentsService,
-			IUsersService usersService, IUserProfileService userProfileService)
+			IUsersService usersService, IUserProfileService userProfileService, IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
 			_invitesRepository = invitesRepository;
 			_emailService = emailService;
 			_departmentsService = departmentsService;
 			_usersService = usersService;
 			_userProfileService = userProfileService;
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 		}
 
 		public async Task<List<Invite>> GetAllInvitesForDepartmentAsync(int departmentId)
@@ -36,6 +38,14 @@ namespace Resgrid.Services
 
 		public async Task<bool> CreateInvitesAsync(Department department, string addingUserId, List<string> emailAddresses, CancellationToken cancellationToken = default(CancellationToken))
 		{
+			if (emailAddresses == null || emailAddresses.Count == 0)
+				return true;
+
+			// Invitations go to addresses the administrator typed, so they count against the department's external email cap
+			// (AbuseProtectionConfig). The whole batch is refused, and nothing saved or sent, when it would pass the cap.
+			if (!await _departmentAbuseLimiter.TryAcquireExternalEmailAsync(department, emailAddresses.Count, cancellationToken))
+				return false;
+
 			var sendingUser = _usersService.GetUserById(addingUserId);
 			var sendingProfile = await _userProfileService.GetProfileByUserIdAsync(addingUserId);
 
@@ -77,21 +87,25 @@ namespace Resgrid.Services
 			return await _invitesRepository.SaveOrUpdateAsync(invite, cancellationToken);
 		}
 
-		public async Task<Invite> ResendInviteAsync(int inviteId, CancellationToken cancellationToken = default(CancellationToken))
+		public async Task<bool> ResendInviteAsync(int inviteId, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			var invite = await GetInviteByIdAsync(inviteId);
 
-			if (invite != null)
-			{
-				var sendingUser = _usersService.GetUserById(invite.SendingUserId);
-				var sendingProfile = await _userProfileService.GetProfileByUserIdAsync(invite.SendingUserId);
+			if (invite == null)
+				return false;
 
-				invite.SentOn = DateTime.UtcNow;
-				invite = await _invitesRepository.SaveOrUpdateAsync(invite, cancellationToken);
-				await _emailService.SendInviteAsync(invite, sendingProfile.FullName.AsFirstNameLastName, sendingUser.Email);
-			}
+			var department = invite.Department ?? await _departmentsService.GetDepartmentByIdAsync(invite.DepartmentId, false);
+			if (!await _departmentAbuseLimiter.TryAcquireExternalEmailAsync(department, 1, cancellationToken))
+				return false;
 
-			return invite;
+			var sendingUser = _usersService.GetUserById(invite.SendingUserId);
+			var sendingProfile = await _userProfileService.GetProfileByUserIdAsync(invite.SendingUserId);
+
+			invite.SentOn = DateTime.UtcNow;
+			invite = await _invitesRepository.SaveOrUpdateAsync(invite, cancellationToken);
+			await _emailService.SendInviteAsync(invite, sendingProfile.FullName.AsFirstNameLastName, sendingUser.Email);
+
+			return true;
 		}
 
 		public async Task<bool> DeleteInviteAsync(int inviteId, CancellationToken cancellationToken = default(CancellationToken))

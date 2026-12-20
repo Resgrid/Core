@@ -1041,4 +1041,7 @@
   <data name="Settings.PrivacyHelp" xml:space="preserve">
     <value>Your department or organization is responsible for learners' details. The portal shows learners a privacy page that names you, says what is kept and why, and lets them download their data or delete their account. Add a privacy contact to the welcome text if your rules require one.</value>
   </data>
+  <data name="lms_xl_send_limit" xml:space="preserve">
+    <value>Your department has reached its sending limit for now, so the invitation was not sent. Try again later, or contact Resgrid support if you need to send more.</value>
+  </data>
 </root>

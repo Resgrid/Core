@@ -2783,4 +2783,7 @@
   <data name="NumberingSettingsStale" xml:space="preserve">
     <value>Μια άλλη αποθήκευση άλλαξε τις ρυθμίσεις αρίθμησης. Ελέγξτε τις τρέχουσες ρυθμίσεις πριν αποθηκεύσετε ξανά.</value>
   </data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve">
+    <value>Δεν στάλθηκε με e-mail: το τμήμα σας έχει φτάσει προς το παρόν το όριο αποστολής. Κατεβάστε το αντί γι' αυτό.</value>
+  </data>
 </root>

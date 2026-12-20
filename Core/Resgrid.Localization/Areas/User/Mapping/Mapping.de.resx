@@ -632,4 +632,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>In der hochgeladenen Datei wurden keine Ortsmarken oder Zeilen mit Koordinaten oder einer Adresse gefunden.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Ihre Abteilung hat die heutigen Adressabfragen aufgebraucht; {0} Einträge werden nach {1} abgefragt.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Ihre Abteilung hat die heutigen Adressabfragen aufgebraucht; {0} Eintrag wird nach {1} abgefragt.</value>
+  </data>
 </root>

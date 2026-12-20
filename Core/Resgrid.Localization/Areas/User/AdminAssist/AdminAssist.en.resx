@@ -10956,4 +10956,10 @@
   <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
     <value>Records that the department explicitly selected automatic protocol numbering.</value>
   </data>
+  <data name="Setting.PendingEmailActivation" xml:space="preserve">
+    <value>Pending Email Activation</value>
+  </data>
+  <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
+    <value>Set by Resgrid when a department is created through sign up and removed once the member who registered it verifies their email address. While it is set the department is not active. Read-only, not an administrator-editable preference.</value>
+  </data>
 </root>

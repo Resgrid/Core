@@ -1052,4 +1052,10 @@
   <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
     <value>Призначте кожен номер активному члену підрозділу. Використайте до 64 унікальних номерів.</value>
   </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>Ваш підрозділ наразі досяг ліміту дзвінків на введені номери, тому на цей номер не зателефонували. Використайте свій підтверджений номер мобільного або спробуйте пізніше.</value>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>Ваш підрозділ досяг денного ліміту відповідей зовнішнім відправникам, тому цю відповідь не надіслано. Спробуйте ще раз завтра.</value>
+  </data>
 </root>

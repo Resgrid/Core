@@ -359,6 +359,56 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Lookups_past_the_departments_daily_budget_wait_for_the_next_window_then_carry_on()
+		{
+			Geocodes("1 Main St", 41.1, -93.1);
+			Geocodes("2 Main St", 41.2, -93.2);
+			Geocodes("3 Main St", 41.3, -93.3);
+			var budget = 2;
+			var limiter = new Mock<IDepartmentAbuseLimiter>();
+			limiter.Setup(l => l.AcquireGeocodeLookupsAsync(DepartmentId, true, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int _, bool __, int requested, CancellationToken ___) =>
+				{
+					var granted = Math.Min(budget, requested);
+					budget -= granted;
+					return granted;
+				});
+			var subscriptions = new Mock<ISubscriptionsService>();
+			subscriptions.Setup(s => s.GetCurrentPlanForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Plan { PlanId = (int)Plans.FreePlanId });
+			PoiImportService Limited() => new PoiImportService(new KmlProvider(), _geo.Object, _imports.Object, _mapping.Object, limiter.Object, subscriptions.Object);
+
+			Runnable(PoiImportStatus.Queued, 1,
+				new PoiImportRow { Name = "One", Address = "1 Main St" },
+				new PoiImportRow { Name = "Two", Address = "2 Main St" },
+				new PoiImportRow { Name = "Three", Address = "3 Main St" });
+
+			var before = DateTime.UtcNow;
+			await Limited().ProcessNextAsync();
+
+			_saved.Should().BeEmpty();
+			Final.Status.Should().Be((int)PoiImportStatus.Locating);
+			Final.PendingRetryCount.Should().Be(1);
+			Final.NotTriedCount.Should().Be(1);
+			Final.RetryAfter.Should().BeOnOrAfter(before + PoiImportService.DailyLimitRetryDelay);
+			RowsOf(Final).Select(r => r.Lookup).Should().Equal((int)PoiImportRowLookup.Found, (int)PoiImportRowLookup.Found, (int)PoiImportRowLookup.DailyLimit);
+			_geo.Verify(g => g.GeocodeAddressAsync("3 Main St", It.IsAny<CancellationToken>()), Times.Never);
+
+			// The next window: the held row is looked up and the import finishes.
+			budget = 10;
+			var resumed = Copy(Final);
+			_writes.Clear();
+			var import = Runnable(PoiImportStatus.Locating, 1, RowsOf(resumed).ToArray());
+			import.GeocodedCount = resumed.GeocodedCount;
+
+			await Limited().ProcessNextAsync();
+
+			_saved.Select(p => p.Name).Should().Equal("One", "Two", "Three");
+			Final.Status.Should().Be((int)PoiImportStatus.Complete);
+			Final.NotTriedCount.Should().Be(0);
+			Final.GeocodedCount.Should().Be(3);
+		}
+
+		[Test]
 		public async Task Reports_at_once_when_no_geocoder_is_configured()
 		{
 			Geocodes("1 Main St", GeocodeOutcome.NotConfigured);

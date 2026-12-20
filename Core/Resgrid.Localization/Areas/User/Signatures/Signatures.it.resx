@@ -1341,4 +1341,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>Approvo il foglio presenze {0} (codice contenuto {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Il tuo dipartimento ha raggiunto per ora il limite di invio, quindi il link di firma non è stato inviato. Riprova più tardi o contatta l'assistenza Resgrid se devi inviarne altri.</value>
+  </data>
 </root>

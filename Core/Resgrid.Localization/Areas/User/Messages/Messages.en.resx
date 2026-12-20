@@ -306,4 +306,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>Nobody is on the chosen crews right now.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>Your department has reached its message sending limit for now, so this message was not sent. Try again later, or contact Resgrid support if you need to send more.</value>
+  </data>
 </root>

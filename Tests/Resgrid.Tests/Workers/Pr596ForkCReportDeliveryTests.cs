@@ -59,6 +59,34 @@ namespace Resgrid.Tests.Workers
 			_tasks.Verify(t => t.CreateScheduleTaskLogAsync(It.IsAny<ScheduledTask>(), It.IsAny<CancellationToken>()), Times.Never, "a logged occurrence is never retried");
 		}
 
+		[TestCase(null)]
+		[TestCase(false)]
+		public async Task A_subscriber_whose_email_is_not_verified_gets_no_report_and_the_occurrence_is_logged(bool? verified)
+		{
+			// An administrator can type any address when adding a person and then schedule reports to it.
+			var profiles = new Mock<IUserProfileService>();
+			profiles.Setup(p => p.GetProfileByUserIdAsync("manager-1", It.IsAny<bool>())).ReturnsAsync(new UserProfile { UserId = "manager-1", EmailVerified = verified });
+			var logic = new ReportDeliveryLogic(_tasks.Object, _email.Object, Mock.Of<IPdfProvider>(), null, Mock.Of<IBusinessOperationsAccessService>(), null, _reports.Object, profiles.Object);
+
+			var result = await logic.Process(Item());
+
+			result.Item1.Should().BeTrue("a skipped occurrence is not retried");
+			_email.Verify(e => e.SendReportDeliveryAsync(It.IsAny<EmailNotification>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+			_tasks.Verify(t => t.CreateScheduleTaskLogAsync(_task, It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task A_subscriber_with_a_verified_email_gets_the_report()
+		{
+			var profiles = new Mock<IUserProfileService>();
+			profiles.Setup(p => p.GetProfileByUserIdAsync("manager-1", It.IsAny<bool>())).ReturnsAsync(new UserProfile { UserId = "manager-1", EmailVerified = true });
+			_email.Setup(e => e.SendReportDeliveryAsync(It.IsAny<EmailNotification>(), Dept, It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
+			var logic = new ReportDeliveryLogic(_tasks.Object, _email.Object, Mock.Of<IPdfProvider>(), null, Mock.Of<IBusinessOperationsAccessService>(), null, _reports.Object, profiles.Object);
+
+			(await logic.Process(Item())).Item1.Should().BeTrue();
+			_email.Verify(e => e.SendReportDeliveryAsync(It.IsAny<EmailNotification>(), Dept, It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+		}
+
 		[Test]
 		public async Task A_delivered_report_logs_the_occurrence()
 		{

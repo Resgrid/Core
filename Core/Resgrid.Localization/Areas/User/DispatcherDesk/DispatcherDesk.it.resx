@@ -1052,4 +1052,10 @@
   <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
     <value>Assegna ogni interno a un membro attivo del reparto. Usa fino a 64 interni distinti.</value>
   </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>Il tuo dipartimento ha raggiunto per ora il limite di chiamate verso numeri inseriti, quindi questo numero non è stato chiamato. Usa il tuo numero di cellulare verificato o riprova più tardi.</value>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>Il tuo dipartimento ha raggiunto il limite giornaliero di risposte a mittenti esterni, quindi questa risposta non è stata inviata. Riprova domani.</value>
+  </data>
 </root>

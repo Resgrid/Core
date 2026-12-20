@@ -769,6 +769,9 @@ namespace Resgrid.Services
 			builder.RegisterType<PasswordRecoveryService>().As<IPasswordRecoveryService>().InstancePerLifetimeScope();
 			builder.RegisterType<LoginThrottleService>().As<ILoginThrottleService>().InstancePerLifetimeScope();
 			builder.RegisterType<PublicFormRateLimiter>().As<IPublicFormRateLimiter>().InstancePerLifetimeScope();
+			builder.RegisterType<DepartmentActivationService>().As<IDepartmentActivationService>().InstancePerLifetimeScope();
+			builder.RegisterType<CallPrintDirectionsService>().As<ICallPrintDirectionsService>().InstancePerLifetimeScope();
+			builder.RegisterType<DepartmentAbuseLimiter>().As<IDepartmentAbuseLimiter>().InstancePerLifetimeScope();
 
 			// Advanced Data Protection (ADP)
 			builder.RegisterType<AdpReleaseService>().As<IAdpReleaseService>().InstancePerLifetimeScope();

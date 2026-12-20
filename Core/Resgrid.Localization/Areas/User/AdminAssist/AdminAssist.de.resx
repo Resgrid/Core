@@ -11750,4 +11750,10 @@
   <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
     <value>Gibt an, dass die Abteilung die automatische Protokollnummerierung ausdrücklich gewählt hat.</value>
   </data>
+  <data name="Setting.PendingEmailActivation" xml:space="preserve">
+    <value>Ausstehende E-Mail-Aktivierung</value>
+  </data>
+  <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
+    <value>Wird von Resgrid gesetzt, wenn eine Abteilung über die Registrierung angelegt wird, und entfernt, sobald das registrierende Mitglied seine E-Mail-Adresse bestätigt. Solange sie gesetzt ist, ist die Abteilung nicht aktiv. Schreibgeschützt, keine vom Administrator bearbeitbare Einstellung.</value>
+  </data>
 </root>

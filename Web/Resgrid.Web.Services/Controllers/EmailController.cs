@@ -57,6 +57,7 @@ namespace Resgrid.Web.Services.Controllers
 		private readonly IEmailCallUpdateService _emailCallUpdateService;
 		private readonly IEmailCallUnitDispatchService _emailCallUnitDispatchService;
 		private readonly IDroppedDispatchEmailsService _droppedDispatchEmailsService;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public EmailController(IDepartmentSettingsService departmentSettingsService, INumbersService numbersService,
 			ILimitsService limitsService, ICallsService callsService, IQueueService queueService, IDepartmentsService departmentsService,
@@ -68,8 +69,9 @@ namespace Resgrid.Web.Services.Controllers
 			Resgrid.Model.AiDispatch.IAiDispatchAdminService aiDispatchAdminService, IInboundEmailReceiptsService inboundEmailReceiptsService,
 			IIntakeService intakeService, IEmailSender emailSender, IDispatcherEmailCallService dispatcherEmailCallService,
 			IEmailCallUpdateService emailCallUpdateService, IEmailCallUnitDispatchService emailCallUnitDispatchService,
-			IDroppedDispatchEmailsService droppedDispatchEmailsService)
+			IDroppedDispatchEmailsService droppedDispatchEmailsService, IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_droppedDispatchEmailsService = droppedDispatchEmailsService;
 			_emailCallUpdateService = emailCallUpdateService;
 			_emailCallUnitDispatchService = emailCallUnitDispatchService;
@@ -523,6 +525,16 @@ namespace Resgrid.Web.Services.Controllers
 								// attempt is simply processed again and there is nothing to resume.
 								try
 								{
+									// Anyone can write to a list address, so each email counts against the department's inbound cap
+									// (AbuseProtectionConfig). Past it the email is dropped: the receipt is completed so Postmark's
+									// redelivery is a duplicate, not another attempt.
+									if (!await _departmentAbuseLimiter.TryAcquireInboundMessageAsync(
+										    await _departmentsService.GetDepartmentByIdAsync(list.DepartmentId, false), cancellationToken))
+									{
+										await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
+										return Ok(message);
+									}
+
 									List<Model.File> files = new List<Model.File>();
 
 									try
@@ -784,6 +796,15 @@ namespace Resgrid.Web.Services.Controllers
 							{
 								if (receipt.Outcome == InboundEmailClaimOutcomes.Resume)
 									return await ResumeMessageAsync(receipt, departmentGroup.DepartmentId, cancellationToken);
+
+								// Anyone can write to a group message address, so each new email counts against the department's
+								// inbound cap (AbuseProtectionConfig), and a new department's message caps too. Past it nothing is
+								// saved or sent; the receipt is completed so a redelivery is a duplicate rather than another attempt.
+								if (!await _departmentAbuseLimiter.TryAcquireInboundMessageAsync(department, cancellationToken))
+								{
+									await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
+									return NotProcessable();
+								}
 
 								var departmentGroupUsers = _departmentGroupsService.GetAllMembersForGroupAndChildGroups(departmentGroup);
 
@@ -1257,7 +1278,7 @@ namespace Resgrid.Web.Services.Controllers
 				return StatusCode(StatusCodes.Status409Conflict);
 
 			if (result.State == IntakeMessageStates.CallCreated && !string.IsNullOrWhiteSpace(result.Acknowledgement))
-				await SendIntakeAcknowledgementAsync(message, result.Acknowledgement);
+				await SendIntakeAcknowledgementAsync(message, result.Acknowledgement, result.DepartmentId, cancellationToken);
 
 			return Ok(new { result.State, result.CallId });
 		}
@@ -1269,7 +1290,7 @@ namespace Resgrid.Web.Services.Controllers
 		/// The receipt reply, from do-not-reply and marked auto-replied (RFC 3834), never to automated senders or in answer to an
 		/// automatic message, so two systems can never bounce acknowledgements back and forth.
 		/// </summary>
-		private async Task SendIntakeAcknowledgementAsync(PostmarkInboundMessage message, string text)
+		private async Task SendIntakeAcknowledgementAsync(PostmarkInboundMessage message, string text, int departmentId, CancellationToken cancellationToken)
 		{
 			try
 			{
@@ -1282,6 +1303,11 @@ namespace Resgrid.Web.Services.Controllers
 				if (!string.IsNullOrWhiteSpace(autoSubmitted) && !string.Equals(autoSubmitted.Trim(), "no", StringComparison.OrdinalIgnoreCase))
 					return;
 				if (!string.IsNullOrWhiteSpace(precedence) && Regex.IsMatch(precedence, "bulk|junk|list|auto_reply", RegexOptions.IgnoreCase))
+					return;
+
+				// The reply goes to the From address, which a sender can forge: the department's daily acknowledgement cap
+				// (AbuseProtectionConfig) bounds how much mail a forger can bounce off it. The call is still created past it.
+				if (!await _departmentAbuseLimiter.TryAcquireIntakeAcknowledgementAsync(departmentId, cancellationToken))
 					return;
 
 				using var mail = new System.Net.Mail.MailMessage();

@@ -11750,4 +11750,10 @@
   <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
     <value>Вказує, що підрозділ явно вибрав автоматичну нумерацію протоколів.</value>
   </data>
+  <data name="Setting.PendingEmailActivation" xml:space="preserve">
+    <value>Очікує активації через email</value>
+  </data>
+  <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
+    <value>Встановлюється Resgrid, коли підрозділ створюється через реєстрацію, і видаляється, щойно учасник, який його зареєстрував, підтвердить свою електронну адресу. Поки її встановлено, підрозділ неактивний. Лише для читання, не налаштування, яке може змінювати адміністратор.</value>
+  </data>
 </root>

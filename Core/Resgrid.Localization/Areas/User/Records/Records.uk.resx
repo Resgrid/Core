@@ -2783,4 +2783,7 @@
   <data name="NumberingSettingsStale" xml:space="preserve">
     <value>Під час іншого збереження налаштування нумерації змінилися. Перевірте поточні налаштування перед повторним збереженням.</value>
   </data>
+  <data name="BulkDeliveryLimitReached" xml:space="preserve">
+    <value>Його не надіслано на e-mail: ваш підрозділ наразі досяг ліміту надсилання. Натомість завантажте його.</value>
+  </data>
 </root>

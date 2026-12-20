@@ -89,14 +89,94 @@ namespace Resgrid.Tests.Web
 			Assert.That(options.ForwardedHeaders, Is.EqualTo(ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto));
 		}
 
-		private static async Task<IPAddress> ResolveRemoteAddress(string proxyNetwork, int proxyNetworkCidr, string peer)
+		[Test]
+		public void Configure_ShouldLiftTheForwardLimit()
+		{
+			var options = new ForwardedHeadersOptions();
+
+			ForwardedHeadersSetup.Configure(options, "10.42.0.0", 16);
+
+			Assert.That(options.ForwardLimit, Is.Null);
+		}
+
+		/// <summary>
+		/// Production: Cloudflare tunnel, then a kube-proxy SNAT hop. With the default ForwardLimit of 1 only the
+		/// rightmost entry was read, so the recorded caller was the inner hop's 10.42.x address.
+		/// </summary>
+		[TestCase("10.42.3.0")]
+		[TestCase("::ffff:10.42.3.0")]
+		public async Task Chain_OfTwoTrustedHops_ShouldResolveToTheClient(string peer)
+		{
+			var remoteAddress = await ResolveRemoteAddress("10.42.0.0", 16, peer, $"{ForwardedClient}, 10.42.7.12");
+
+			Assert.That(remoteAddress, Is.EqualTo(IPAddress.Parse(ForwardedClient)));
+		}
+
+		/// <summary>
+		/// The walk stops at the first address outside the network: whatever the client wrote to the left of it,
+		/// a forged public address or one that looks like a proxy, is never read.
+		/// </summary>
+		[TestCase("203.0.113.66")]
+		[TestCase("10.42.9.9")]
+		public async Task SpoofedLeadingEntry_ShouldBeIgnored(string spoofed)
+		{
+			var remoteAddress = await ResolveRemoteAddress("10.42.0.0", 16, "10.42.3.0", $"{spoofed}, {ForwardedClient}, 10.42.7.12");
+
+			Assert.That(remoteAddress, Is.EqualTo(IPAddress.Parse(ForwardedClient)));
+		}
+
+		[Test]
+		public async Task Client_OutsideTheIngressNetwork_ShouldNotBeAbleToSpoofThroughAChain()
+		{
+			var remoteAddress = await ResolveRemoteAddress("10.42.0.0", 16, "203.0.113.5", $"{ForwardedClient}, 10.42.7.12");
+
+			Assert.That(remoteAddress, Is.EqualTo(IPAddress.Parse("203.0.113.5")));
+		}
+
+		[TestCase("10.42.3.4", true)]
+		[TestCase("::ffff:10.42.3.4", true)]
+		[TestCase("10.42.255.255", true)]
+		[TestCase("10.43.0.1", false)]
+		[TestCase("::ffff:10.43.0.1", false)]
+		[TestCase("203.0.113.5", false)]
+		[TestCase("127.0.0.1", false)]
+		[TestCase("::1", false)]
+		public void IsInProxyNetwork_ShouldMatchOnlyTheConfiguredNetwork(string address, bool expected)
+		{
+			var networks = ForwardedHeadersSetup.ParseProxyNetworks("10.42.0.0", 16);
+
+			Assert.That(ForwardedHeadersSetup.IsInProxyNetwork(IPAddress.Parse(address), networks), Is.EqualTo(expected));
+		}
+
+		[Test]
+		public void IsInProxyNetwork_ShouldBeFalse_ForNoAddressOrNoNetwork()
+		{
+			Assert.That(ForwardedHeadersSetup.IsInProxyNetwork(null, ForwardedHeadersSetup.ParseProxyNetworks("10.42.0.0", 16)), Is.False);
+			Assert.That(ForwardedHeadersSetup.IsInProxyNetwork(IPAddress.Parse("10.42.3.4"), ForwardedHeadersSetup.ParseProxyNetworks("bogus", 16)), Is.False);
+		}
+
+		[Test]
+		public void IsInProxyNetwork_ShouldMatchAnIpv6Network()
+		{
+			var networks = ForwardedHeadersSetup.ParseProxyNetworks("fd00:42::", 64);
+
+			Assert.That(ForwardedHeadersSetup.IsInProxyNetwork(IPAddress.Parse("fd00:42::17"), networks), Is.True);
+			Assert.That(ForwardedHeadersSetup.IsInProxyNetwork(IPAddress.Parse("fd00:43::17"), networks), Is.False);
+		}
+
+		private static Task<IPAddress> ResolveRemoteAddress(string proxyNetwork, int proxyNetworkCidr, string peer)
+		{
+			return ResolveRemoteAddress(proxyNetwork, proxyNetworkCidr, peer, ForwardedClient);
+		}
+
+		private static async Task<IPAddress> ResolveRemoteAddress(string proxyNetwork, int proxyNetworkCidr, string peer, string forwardedFor)
 		{
 			var options = new ForwardedHeadersOptions();
 			ForwardedHeadersSetup.Configure(options, proxyNetwork, proxyNetworkCidr);
 
 			var context = new DefaultHttpContext();
 			context.Connection.RemoteIpAddress = IPAddress.Parse(peer);
-			context.Request.Headers["X-Forwarded-For"] = ForwardedClient;
+			context.Request.Headers["X-Forwarded-For"] = forwardedFor;
 
 			var middleware = new ForwardedHeadersMiddleware(_ => Task.CompletedTask, NullLoggerFactory.Instance,
 				Microsoft.Extensions.Options.Options.Create(options));

@@ -346,6 +346,14 @@ namespace Resgrid.Providers.Bus
 						await RecordSkippedAsync(scope, workflows, departmentId, eventType, envelope, payloadJson, WorkflowRunSkipReasons.DailyLimit);
 						return;
 					}
+
+					// The counters above are this process's own (they reset on restart and each web, API and worker process keeps
+					// its own); the shared cache holds the same caps across every process. A cache outage lets the runs through.
+					if (!await scope.Resolve<IDepartmentAbuseLimiter>().TryAcquireFreePlanWorkflowRunsAsync(departmentId, workflows.Count))
+					{
+						await RecordSkippedAsync(scope, workflows, departmentId, eventType, envelope, payloadJson, WorkflowRunSkipReasons.DailyLimit);
+						return;
+					}
 				}
 				else
 				{

@@ -324,4 +324,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>Κανείς δεν ανήκει αυτή τη στιγμή στα επιλεγμένα πληρώματα.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>Το τμήμα σας έχει φτάσει προς το παρόν το όριο αποστολής μηνυμάτων, οπότε αυτό το μήνυμα δεν στάλθηκε. Δοκιμάστε ξανά αργότερα ή επικοινωνήστε με την υποστήριξη του Resgrid αν χρειάζεται να στείλετε περισσότερα.</value>
+  </data>
 </root>

@@ -11750,4 +11750,10 @@
   <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
     <value>Indica che il dipartimento ha scelto esplicitamente la numerazione automatica dei protocolli.</value>
   </data>
+  <data name="Setting.PendingEmailActivation" xml:space="preserve">
+    <value>Attivazione email in sospeso</value>
+  </data>
+  <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
+    <value>Impostata da Resgrid quando un dipartimento viene creato tramite registrazione e rimossa quando il membro che lo ha registrato verifica il proprio indirizzo email. Finché è impostata, il dipartimento non è attivo. Sola lettura, non una preferenza modificabile dall'amministratore.</value>
+  </data>
 </root>

@@ -171,10 +171,43 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var extension = Path.GetExtension(attachment.FileName).ToLowerInvariant();
 			var contentType = FileHelper.GetContentTypeByExtension(extension);
 
+			// A name with no extension is a legacy camera upload (a PNG); an extension Resgrid does not know is just bytes.
 			if (String.IsNullOrWhiteSpace(contentType))
-				contentType = MediaTypeNames.Image.Png;
+				contentType = String.IsNullOrEmpty(extension) ? MediaTypeNames.Image.Png : MediaTypeNames.Application.Octet;
 
-			return File(attachment.Data, contentType);
+			// The name and bytes are whatever a member, or anyone emailing the department's call address, attached. This link is
+			// anonymous and on Resgrid's API host, so only types that cannot run script open in the browser; anything else (HTML,
+			// SVG, XML, ...) downloads, sandboxed, so an attachment can never become a page served from Resgrid.
+			Response.Headers["X-Content-Type-Options"] = "nosniff";
+			if (IsSafeInlineContentType(contentType))
+				return File(attachment.Data, contentType);
+
+			Response.Headers["Content-Security-Policy"] = "default-src 'none'; sandbox";
+			var downloadName = Path.GetFileName(attachment.FileName);
+			return File(attachment.Data, MediaTypeNames.Application.Octet, String.IsNullOrWhiteSpace(downloadName) ? "attachment" : downloadName);
+		}
+
+		/// <summary>Content types the anonymous file link shows in the browser: images (not SVG), PDF, audio and video.</summary>
+		internal static bool IsSafeInlineContentType(string contentType)
+		{
+			if (String.IsNullOrWhiteSpace(contentType))
+				return false;
+
+			var type = contentType.Split(';')[0].Trim().ToLowerInvariant();
+			switch (type)
+			{
+				case "image/png":
+				case "image/jpeg":
+				case "image/pjpeg":
+				case "image/gif":
+				case "image/webp":
+				case "image/bmp":
+				case "image/heic":
+				case "application/pdf":
+					return true;
+			}
+
+			return type.StartsWith("audio/", StringComparison.Ordinal) || type.StartsWith("video/", StringComparison.Ordinal);
 		}
 
 		/// <summary>

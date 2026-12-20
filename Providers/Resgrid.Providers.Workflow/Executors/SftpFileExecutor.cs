@@ -32,9 +32,11 @@ namespace Resgrid.Providers.Workflow.Executors
 					return WorkflowActionResult.Failed("SFTP upload failed.", "SFTP credential is missing a 'Username'. Please update the credential.");
 
 				// ── SSRF protection ──────────────────────────────────────────────────
-				var (sftpAllowed, sftpReason) = await SsrfGuard.ValidateHostAsync(cred.Host);
-				if (!sftpAllowed)
+				// The connection goes to an address the guard checked, not to a second lookup of the name that could answer differently.
+				var (sftpAddresses, sftpReason) = await SsrfGuard.ResolveAllowedAsync(cred.Host, cancellationToken);
+				if (sftpAddresses == null)
 					return WorkflowActionResult.Failed("SFTP upload blocked.", sftpReason);
+				var sftpHost = sftpAddresses[0].ToString();
 				// ── End SSRF protection ──────────────────────────────────────────────
 
 				var filename = config.Filename ?? context.Attachment?.FileName ?? $"workflow_{DateTime.UtcNow:yyyyMMddHHmmss}.txt";
@@ -49,12 +51,12 @@ namespace Resgrid.Providers.Workflow.Executors
 						? new PrivateKeyFile(keyStream)
 						: new PrivateKeyFile(keyStream, cred.Password);
 
-					connectionInfo = new ConnectionInfo(cred.Host, cred.Port > 0 ? cred.Port : 22, cred.Username,
+					connectionInfo = new ConnectionInfo(sftpHost, cred.Port > 0 ? cred.Port : 22, cred.Username,
 						new PrivateKeyAuthenticationMethod(cred.Username, privateKeyFile));
 				}
 				else
 				{
-					connectionInfo = new ConnectionInfo(cred.Host, cred.Port > 0 ? cred.Port : 22, cred.Username,
+					connectionInfo = new ConnectionInfo(sftpHost, cred.Port > 0 ? cred.Port : 22, cred.Username,
 						new PasswordAuthenticationMethod(cred.Username, cred.Password));
 				}
 

@@ -24,10 +24,13 @@ namespace Resgrid.Chatbot.Handlers
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IDepartmentGroupsService _departmentGroupsService;
 		private readonly IPersonnelRolesService _personnelRolesService;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public MessageSendHandler(IMessageService messageService, IChatbotUserSearchService userSearchService, IPermissionsService permissionsService,
-			IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService, IPersonnelRolesService personnelRolesService)
+			IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService, IPersonnelRolesService personnelRolesService,
+			IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_messageService = messageService;
 			_userSearchService = userSearchService;
 			_permissionsService = permissionsService;
@@ -56,6 +59,10 @@ namespace Resgrid.Chatbot.Handlers
 				var match = await _userSearchService.ResolveSingleAsync(session.DepartmentId, recipient);
 				if (match == null)
 					return new ChatbotResponse { Text = ChatbotResources.Get("Msg_NoSingleMatch", culture, recipient), Processed = true };
+
+				// Counted against the department's send caps like web Compose and v4 SendMessage, once every other check passed.
+				if (!await _departmentAbuseLimiter.TryAcquireMessageSendAsync(await _departmentsService.GetDepartmentByIdAsync(session.DepartmentId, false)))
+					return new ChatbotResponse { Text = ChatbotResources.Get("Msg_SendLimitReached", culture), Processed = true };
 
 				var msg = new Message
 				{

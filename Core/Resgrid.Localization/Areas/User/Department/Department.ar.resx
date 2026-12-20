@@ -2980,4 +2980,7 @@
   <data name="CallRenumberReviewNext" xml:space="preserve">
     <value>التغييرات الـ100 التالية</value>
   </data>
+  <data name="InviteSendLimitReached" xml:space="preserve">
+    <value>وصل قسمك إلى حد إرسال الدعوات في الوقت الحالي، لذلك لم تُرسل الدعوات. حاول مرة أخرى لاحقًا، أو تواصل مع دعم Resgrid إذا كنت بحاجة إلى إرسال المزيد.</value>
+  </data>
 </root>

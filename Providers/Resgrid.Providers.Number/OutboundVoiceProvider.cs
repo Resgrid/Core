@@ -30,7 +30,9 @@ namespace Resgrid.Providers.NumberProvider
 			if (number.Length == 11 && number[0] != Char.Parse("1"))
 				number = "+" + number;
 
-			if (profile.VoiceCallMobile)
+			// Each number is dialled only once its owner has verified it, whatever the caller checked: when the mobile number
+			// cannot be used the home branch below may still dial, and it must not reach a number nobody has verified.
+			if (profile.VoiceCallMobile && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending())
 			{
 				if (!String.IsNullOrWhiteSpace(profile.GetPhoneNumber()))
 				{
@@ -52,7 +54,7 @@ namespace Resgrid.Providers.NumberProvider
 				}
 			}
 
-			if (profile.VoiceCallHome)
+			if (profile.VoiceCallHome && profile.HomeNumberVerified.IsPhoneNumberAllowedForSending())
 			{
 				if (!String.IsNullOrWhiteSpace(profile.GetHomePhoneNumber()))
 				{

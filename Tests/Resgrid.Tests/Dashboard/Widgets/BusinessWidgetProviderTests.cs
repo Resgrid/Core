@@ -206,7 +206,7 @@ namespace Resgrid.Tests.Dashboard.Widgets
 				new BidStatusCount { Status = (int)BidStatuses.Draft, Total = 4, Expiring = 3 },
 				new BidStatusCount { Status = (int)BidStatuses.Submitted, Total = 6, Expiring = 2 }
 			});
-			var service = new BidsService(repository.Object, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+			var service = new BidsService(repository.Object, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
 
 			var pipeline = await service.GetBidPipelineAsync(Dept, Now, Now.AddDays(14));
 

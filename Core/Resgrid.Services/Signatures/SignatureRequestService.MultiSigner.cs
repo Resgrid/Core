@@ -76,6 +76,18 @@ namespace Resgrid.Services.Signatures
 				}
 			}
 
+			// The outside signers whose turn starts now get their links right after the request is created (the first step of an
+			// ordered request; every one of an unordered request); they go to contacts the requester typed, so they are counted
+			// against the department's external caps before anything is created. Later steps are counted when their turn starts.
+			if (remote)
+			{
+				var firstOrder = steps.Min(s => s.Order);
+				var immediate = externals.Where(s => !input.Ordered || s.Order == firstOrder).ToList();
+				var texts = immediate.Count(s => s.OtpChannel == SignatureSignerAuthMethods.SmsOtp);
+				if (!await TryAcquireLinksAsync(input.DepartmentId, immediate.Count - texts, texts, cancellationToken))
+					return SignatureRequestResult.Refused(SignatureRequestRefusals.SendLimitReached);
+			}
+
 			var use = ExternalSignatureUse.For(input.SubjectKind);
 			var now = DateTime.UtcNow;
 			var request = await _requests.InsertAsync(new SignatureRequestRecord
@@ -195,7 +207,7 @@ namespace Resgrid.Services.Signatures
 
 			Audit(request, input.RequestedByUserId, AuditLogTypes.SignatureRequestCreated, input.IpAddress, input.UserAgent);
 			Publish(request, SignatureRequestChanges.Requested, signers, input.RequestedByUserId);
-			var linkToken = await StartTurnsAsync(request, signers, input.Culture, input.RequestedByUserId, cancellationToken);
+			var linkToken = await StartTurnsAsync(request, signers, input.Culture, input.RequestedByUserId, cancellationToken, linksCounted: true);
 			return new SignatureRequestResult
 			{
 				Request = request,
@@ -624,10 +636,12 @@ namespace Resgrid.Services.Signatures
 		/// <summary>
 		/// Starts the turn of every open step that has not started yet: reminders are scheduled, named members are notified (never the
 		/// member who is acting right now), and a remote external signer gets their link only now. Returns the last link token issued
-		/// (handed to the requester once when the link could not be delivered).
+		/// (handed to the requester once when the link could not be delivered). <paramref name="linksCounted"/>: the links were already
+		/// counted against the department's external caps (at creation); otherwise each link is counted here, and one the caps refuse
+		/// is not issued or sent (the step's reminder sends it once the caps allow).
 		/// </summary>
 		private async Task<string> StartTurnsAsync(SignatureRequestRecord request, List<SignatureRequestSigner> signers, string culture, string actingUserId,
-			CancellationToken cancellationToken)
+			CancellationToken cancellationToken, bool linksCounted = false)
 		{
 			string undeliveredLink = null;
 			var notify = new List<string>();
@@ -647,7 +661,11 @@ namespace Resgrid.Services.Signatures
 					continue;
 				}
 
-				if (request.Channel == (int)SignatureRequestChannels.Remote)
+				if (request.Channel == (int)SignatureRequestChannels.Remote && !linksCounted && !await TryAcquireLinkAsync(request, signer, cancellationToken))
+				{
+					Logging.LogInfo($"Signature request {request.SignatureRequestId}: the department's external send cap was reached, so a signing link was not sent; the step's reminder sends it later.");
+				}
+				else if (request.Channel == (int)SignatureRequestChannels.Remote)
 				{
 					var token = IssueLink(signer, request);
 					await _signers.UpdateAsync(signer, cancellationToken, true);
@@ -685,6 +703,7 @@ namespace Resgrid.Services.Signatures
 		public async Task<int> RemindDueAsync(DateTime utcNow, int batchSize, CancellationToken cancellationToken = default)
 		{
 			var reminded = 0;
+			var cappedDepartments = new HashSet<int>();
 			foreach (var due in await _signers.GetDueRemindersAsync(utcNow, Math.Max(1, batchSize)) ?? new List<SignatureRequestSigner>())
 			{
 				cancellationToken.ThrowIfCancellationRequested();
@@ -711,6 +730,15 @@ namespace Resgrid.Services.Signatures
 						await NotifyStepReadyAsync(request, new[] { signer.UserId }, true, cancellationToken);
 					else if (!signer.IsMember && request.Channel == (int)SignatureRequestChannels.Remote && signer.Status == (int)SignatureSignerStatuses.Pending)
 					{
+						// Counted against the department's external caps first: a refused reminder is skipped (the earlier link
+						// keeps working) and the next one, already scheduled above, tries again.
+						if (!await TryAcquireLinkAsync(request, signer, cancellationToken))
+						{
+							if (cappedDepartments.Add(request.DepartmentId))
+								Logging.LogInfo($"Department {request.DepartmentId}: the external send cap was reached, so signature reminder links were skipped this run.");
+							continue;
+						}
+
 						// A link never opened is sent again (a fresh single-use link; the old one stops working).
 						var token = IssueLink(signer, request);
 						await _signers.UpdateAsync(signer, cancellationToken, true);

@@ -1052,4 +1052,10 @@
   <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
     <value>اربط كل تحويلة بعضو نشط في القسم. استخدم حتى 64 تحويلة مختلفة.</value>
   </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>وصل قسمك إلى حد المكالمات إلى الأرقام المُدخلة في الوقت الحالي، لذلك لم يتم الاتصال بهذا الرقم. استخدم رقم هاتفك المحمول الذي تم التحقق منه، أو حاول مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>بلغ قسمك الحد اليومي للردود على المرسلين الخارجيين، لذلك لم يتم إرسال هذا الرد. حاول مرة أخرى غدًا.</value>
+  </data>
 </root>

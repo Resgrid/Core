@@ -882,4 +882,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>Lämna utan att spara</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Din avdelning har nått sin sändningsgräns för tillfället, så välkomstmejlet kan inte skickas och personen lades inte till. Försök igen senare eller lägg till personen utan att skicka välkomstmejlet.</value>
+  </data>
 </root>

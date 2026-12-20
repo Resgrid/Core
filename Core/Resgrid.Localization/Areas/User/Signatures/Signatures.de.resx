@@ -1341,4 +1341,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>Ich genehmige die Zeitkarte {0} (Inhaltscode {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Ihre Abteilung hat ihr Sendelimit vorerst erreicht, daher wurde der Signaturlink nicht gesendet. Versuchen Sie es später erneut oder wenden Sie sich an den Resgrid-Support, wenn Sie mehr senden müssen.</value>
+  </data>
 </root>

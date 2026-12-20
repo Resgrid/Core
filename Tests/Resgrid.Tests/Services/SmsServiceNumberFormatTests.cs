@@ -102,7 +102,8 @@ namespace Resgrid.Tests.Services
 			UserId = "user-1",
 			MobileNumber = mobileNumber,
 			MobileCarrier = (int)carrier,
-			SendMessageSms = true
+			SendMessageSms = true,
+			MobileNumberVerified = true
 		};
 
 		private Task SendAsync(UserProfile profile) =>
@@ -147,6 +148,46 @@ namespace Resgrid.Tests.Services
 
 			sent.Should().NotBeNull();
 			sent.To.Should().ContainSingle().Which.Address.Should().Be("2705550101@mymetropcs.com");
+		}
+
+		[Test]
+		public async Task A_pending_number_gets_nothing()
+		{
+			// New and changed numbers start pending (false): nothing is texted until the owner verifies.
+			var profile = Profile("+12705550101", MobileCarriers.Verizon);
+			profile.MobileNumberVerified = false;
+
+			await SendAsync(profile);
+
+			_textMessageProvider.Verify(x => x.SendTextMessage(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<MobileCarriers>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<int>()), Times.Never);
+		}
+
+		[TestCase(true, 1)]
+		[TestCase(false, 0)]
+		[NonParallelizable]
+		public async Task A_number_from_before_verification_is_texted_only_while_legacy_numbers_are_allowed(bool allowLegacyNumbers, int sends)
+		{
+			// Owner decision 2026-12-19: email that was never verified is blocked, texts to numbers from before verification keep working for now.
+			var previousPhones = Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedPhoneNumbers;
+			var previousContacts = Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts;
+			try
+			{
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedPhoneNumbers = allowLegacyNumbers;
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts = false;
+				var profile = Profile("+12705550101", MobileCarriers.Verizon);
+				profile.MobileNumberVerified = null;
+
+				await SendAsync(profile);
+
+				_textMessageProvider.Verify(x => x.SendTextMessage(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<MobileCarriers>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<int>()), Times.Exactly(sends));
+			}
+			finally
+			{
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedPhoneNumbers = previousPhones;
+				Resgrid.Config.VerificationConfig.AllowLegacyUnverifiedContacts = previousContacts;
+			}
 		}
 
 		[Test]

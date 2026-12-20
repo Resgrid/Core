@@ -167,7 +167,7 @@ namespace Resgrid.Tests.Approvals
 				Mock.Of<IRmsSignaturesRepository>(), new ISignatureSubjectSource[] { adapter }, Mock.Of<IESignProvider>(), Mock.Of<IESignAccountService>(), sealing.Object, pdf.Object,
 				Mock.Of<IEncryptionService>(), Mock.Of<IEmailSender>(), Mock.Of<ITextMessageProvider>(), departments.Object, Mock.Of<IDepartmentSettingsService>(),
 				Mock.Of<IBusinessOperationsAccessService>(), Mock.Of<IReadinessAccessService>(), Mock.Of<IIncidentBackOfficeAccessService>(), Mock.Of<ILmsAccessService>(),
-				Mock.Of<ICacheProvider>(), events.Object, memberSignatures, eligibility.Object, Mock.Of<ISignatureNotificationService>(), Mock.Of<IDepartmentDataProtectionService>(), new Lazy<IProtectedWriteService>(() => Mock.Of<IProtectedWriteService>()));
+				Mock.Of<ICacheProvider>(), events.Object, memberSignatures, eligibility.Object, Mock.Of<ISignatureNotificationService>(), Mock.Of<IDepartmentDataProtectionService>(), new Lazy<IProtectedWriteService>(() => Mock.Of<IProtectedWriteService>()), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
 
 			// --- Approval stores ---
 			var chains = new Mock<IApprovalChainsRepository>();

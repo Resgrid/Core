@@ -16,7 +16,14 @@ namespace Resgrid.Model.Services
 		/// <summary>Posts of the lost-authenticator recovery: the recovery code, and the new authenticator's code.</summary>
 		FactorRecovery = 4,
 		/// <summary>Posts of the invitation form, and lookups of an invitation code that does not exist.</summary>
-		Invite = 5
+		Invite = 5,
+		/// <summary>
+		/// Renders of a call's station printout PDF (each one is a wkhtmltopdf process), counted per call rather than per address: the
+		/// print service downloads every department's printouts from the same few addresses.
+		/// </summary>
+		CallExportPdf = 6,
+		/// <summary>Signed-out lookups of whether an email address, username or department name is already registered.</summary>
+		RegistrationLookup = 7
 	}
 
 	/// <summary>

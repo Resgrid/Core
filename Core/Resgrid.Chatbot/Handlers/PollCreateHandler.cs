@@ -29,12 +29,15 @@ namespace Resgrid.Chatbot.Handlers
 		private readonly IMessageService _messageService;
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IUserProfileService _userProfileService;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public PollCreateHandler(
 			IMessageService messageService,
 			IDepartmentsService departmentsService,
-			IUserProfileService userProfileService)
+			IUserProfileService userProfileService,
+			IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_messageService = messageService;
 			_departmentsService = departmentsService;
 			_userProfileService = userProfileService;
@@ -77,6 +80,10 @@ namespace Resgrid.Chatbot.Handlers
 						Processed = true
 					};
 				}
+
+				// Counted on the confirmed send only (the confirmation prompt sends nothing), like a composed broadcast.
+				if (!await _departmentAbuseLimiter.TryAcquireMessageSendAsync(department))
+					return new ChatbotResponse { Text = ChatbotResources.Get("Msg_SendLimitReached", culture), Processed = true };
 
 				var profile = await _userProfileService.GetProfileByUserIdAsync(session.UserId);
 				var senderName = profile?.FullName?.AsFirstNameLastName ?? "Assistant";

@@ -210,6 +210,8 @@ namespace Resgrid.Web.ServicesCore
 				// ADP department operation lock: refuses department-scoped mutations with 423 Locked
 				// while a migration window holds the department's lock; reads pass through untouched.
 				options.Filters.Add<Resgrid.Web.Services.Filters.DepartmentLockActionFilter>();
+				// A department made through sign up is refused (403) until its registering member verifies their email address.
+				options.Filters.Add<Resgrid.Web.Services.Filters.DepartmentActivationActionFilter>();
 				// ADP response-boundary net: for a protected department, redacts any value that
 				// reached the response still carrying an envelope, and logs the surface that missed
 				// its resolve call. Defence in depth, not a substitute for resolving.
@@ -916,7 +918,10 @@ namespace Resgrid.Web.ServicesCore
 			Resgrid.Services.PasskeyReadinessReporter.Report(app.ApplicationServices.GetService(typeof(Resgrid.Model.Services.IRelyingPartyRegistry)) as Resgrid.Model.Services.IRelyingPartyRegistry);
 			Resgrid.Repositories.DataRepository.Stores.AuthenticatorSeedProtector.ReportReadiness();
 
-			app.UseForwardedHeaders();
+			// Caller IP: X-Forwarded-For through the trusted KnownNetworks configured through DI, then the trusted client IP
+			// headers (CF-Connecting-IP) while the address is still a proxy's. Reports once if no client address is found.
+			Resgrid.Web.Helpers.ResgridForwardedHeadersExtensions.UseResgridForwardedHeaders(app, WebConfig.IngressProxyNetwork,
+				WebConfig.IngressProxyNetworkCidr, WebConfig.TrustedClientIpHeaders, Resgrid.Framework.Logging.LogError);
 			app.UseMiddleware<CapabilityPathRedactionMiddleware>();
 
 			//loggerFactory.AddConsole(Configuration.GetSection("Logging"));

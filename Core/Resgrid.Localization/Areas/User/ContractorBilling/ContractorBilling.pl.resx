@@ -437,4 +437,5 @@
   <data name="MealCodeInvalid" xml:space="preserve"><value>Wprowadź kod posiłku o długości od 1 do 10 znaków.</value></data>
   <data name="MealCodeDuplicate" xml:space="preserve"><value>Każdy kod posiłku może mieć tylko jedną regułę uprawnień.</value></data>
   <data name="MealTimeInvalid" xml:space="preserve"><value>Wprowadź prawidłową godzinę od 00:00 do 23:59.</value></data>
+  <data name="bids_send_limit_reached" xml:space="preserve"><value>Twoja jednostka osiągnęła na razie limit wysyłania, więc ta oferta nie została wysłana. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną Resgrid, jeśli musisz wysłać więcej.</value></data>
 </root>

@@ -1160,7 +1160,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new RecordsBulkResultApi
 			{
-				Data = new RecordsBulkData { Processed = bulk.Processed, Skipped = bulk.Skipped, Skips = bulk.Skips, Delivered = bulk.Delivered, Run = bulk.Run == null ? null : RecordsRms1bApiMapper.ToRun(bulk.Run) },
+				Data = new RecordsBulkData { Processed = bulk.Processed, Skipped = bulk.Skipped, Skips = bulk.Skips, Delivered = bulk.Delivered, DeliveryLimitReached = bulk.DeliveryLimitReached, Run = bulk.Run == null ? null : RecordsRms1bApiMapper.ToRun(bulk.Run) },
 				Status = ResponseHelper.Success, PageSize = 1
 			};
 			ResponseHelper.PopulateV4ResponseData(result);

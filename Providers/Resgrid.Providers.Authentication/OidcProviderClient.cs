@@ -21,15 +21,22 @@ namespace Resgrid.Providers.Authentication
 		// A key rotation may refetch, but never more often than this per authority.
 		private static readonly TimeSpan RefreshFloor = TimeSpan.FromSeconds(30);
 
+		// The authority is the department administrator's to set and anyone can start its sign-in: every connection goes only to a
+		// public address, checked as it opens (no DNS rebinding), unless a self-hosted installation allows its own network.
 		private static readonly HttpClient Http = new(new SocketsHttpHandler
 		{
 			AllowAutoRedirect = false,
-			PooledConnectionLifetime = TimeSpan.FromMinutes(10)
+			UseProxy = false,
+			PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+			ConnectCallback = static (context, cancellationToken) =>
+				Framework.PublicNetworkGuard.HttpConnectCallback(context, cancellationToken, Config.SsoConfig.AllowPrivateNetworkIdentityProviders)
 		})
 		{
 			Timeout = TimeSpan.FromSeconds(10),
 			MaxResponseContentBufferSize = 1_048_576
 		};
+
+		private const int MaxCachedAuthorities = 1000;
 
 		private static readonly ConcurrentDictionary<string, (OidcProviderMetadata Metadata, DateTime FetchedOnUtc)> Cache =
 			new(StringComparer.OrdinalIgnoreCase);
@@ -66,6 +73,9 @@ namespace Resgrid.Providers.Authentication
 					TokenEndpoint = tokenEndpoint,
 					JwksJson = await Http.GetStringAsync(jwksUri, cancellationToken)
 				};
+				// Bounded: one entry per authority ever configured would otherwise grow for the life of the process.
+				if (Cache.Count >= MaxCachedAuthorities)
+					Cache.Clear();
 				Cache[key] = (metadata, now);
 				return metadata;
 			}

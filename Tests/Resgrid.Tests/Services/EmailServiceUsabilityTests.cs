@@ -67,6 +67,7 @@ namespace Resgrid.Tests.Services
 			var profile = new UserProfile
 			{
 				SendEmail = true,
+				EmailVerified = true,
 				User = new IdentityUser { Email = "member@example.com" }
 			};
 

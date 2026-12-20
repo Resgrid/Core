@@ -190,7 +190,8 @@ namespace Resgrid.Tests.Services
 					_outboundVoiceProviderMock.Object,
 					_phoneNumberProcesserMock.Object,
 					_queueServiceMock.Object,
-					_unitOfWorkMock.Object
+					_unitOfWorkMock.Object,
+					Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance
 				);
 			}
 		}
@@ -443,7 +444,7 @@ namespace Resgrid.Tests.Services
 			}
 
 			[Test]
-			public async Task should_allow_send_for_grandfathered_verification()
+			public async Task should_block_send_for_a_never_verified_contact()
 			{
 				var testId = Guid.NewGuid();
 				var test = new CommunicationTest
@@ -478,8 +479,9 @@ namespace Resgrid.Tests.Services
 
 				var savedResult = _savedResults.SingleOrDefault();
 				savedResult.Should().NotBeNull();
-				savedResult.SendAttempted.Should().BeTrue();
-				savedResult.VerificationStatus.Should().Be((int)ContactVerificationStatus.Grandfathered);
+				// NULL is "never verified", not grandfathered: nothing goes to an address nobody confirmed.
+				savedResult.SendAttempted.Should().BeFalse();
+				savedResult.VerificationStatus.Should().Be((int)ContactVerificationStatus.Pending);
 			}
 
 			[Test]

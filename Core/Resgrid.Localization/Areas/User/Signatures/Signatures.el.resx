@@ -1341,4 +1341,7 @@
   <data name="StatementTimecardApproval" xml:space="preserve">
     <value>Εγκρίνω την κάρτα χρόνου {0} (κωδικός περιεχομένου {1}).</value>
   </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Το τμήμα σας έχει φτάσει προς το παρόν το όριο αποστολής, οπότε ο σύνδεσμος υπογραφής δεν στάλθηκε. Δοκιμάστε ξανά αργότερα ή επικοινωνήστε με την υποστήριξη του Resgrid αν χρειάζεται να στείλετε περισσότερα.</value>
+  </data>
 </root>

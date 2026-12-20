@@ -18,11 +18,22 @@
     <meta name="description" content="@localizer["CallExportHeader"]">
     <meta name="author" content="Resgrid">
 
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"
-          crossorigin="anonymous"
-          asp-fallback-href="~/lib/bootstrap/dist/css/bootstrap.min.css"
-          asp-fallback-test-class="hidden"
-          asp-fallback-test-property="visibility" asp-fallback-test-value="hidden" />
+    @if (Model.ForPrint)
+    {
+        @* The PDF renderer fetches nothing, so a station printout carries its stylesheet inline (CallExportView.ForPrint). *@
+        if (!string.IsNullOrEmpty(Model.PrintStyles))
+        {
+            <style>@Html.Raw(Model.PrintStyles)</style>
+        }
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"
+              crossorigin="anonymous"
+              asp-fallback-href="~/lib/bootstrap/dist/css/bootstrap.min.css"
+              asp-fallback-test-class="hidden"
+              asp-fallback-test-property="visibility" asp-fallback-test-value="hidden" />
+    }
 
 
 
@@ -35,15 +46,14 @@
         }
     </style>
 
-    <!--[if lt IE 9]>
-        <script src="https://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-
-    <link rel="shortcut icon" href="@Url.Content("~/favicon.ico")" />
-    <link rel="apple-touch-icon" href="@Url.Content("~/apple-touch-icon-iphone.png")" />
-    <link rel="apple-touch-icon" sizes="72x72" href="@Url.Content("~/apple-touch-icon-ipad.png")" />
-    <link rel="apple-touch-icon" sizes="114x114" href="@Url.Content("~/apple-touch-icon-iphone4.png")" />
-    <link rel="apple-touch-icon" sizes="144x144" href="@Url.Content("~/apple-touch-icon-ipad3.png")" />
+    @if (!Model.ForPrint)
+    {
+        <link rel="shortcut icon" href="@Url.Content("~/favicon.ico")" />
+        <link rel="apple-touch-icon" href="@Url.Content("~/apple-touch-icon-iphone.png")" />
+        <link rel="apple-touch-icon" sizes="72x72" href="@Url.Content("~/apple-touch-icon-ipad.png")" />
+        <link rel="apple-touch-icon" sizes="114x114" href="@Url.Content("~/apple-touch-icon-iphone4.png")" />
+        <link rel="apple-touch-icon" sizes="144x144" href="@Url.Content("~/apple-touch-icon-ipad3.png")" />
+    }
 </head>
 <body>
     <div id="runLog" class="container">
@@ -54,7 +64,14 @@
         </div>
         <div class="row">
             <div class="col-xs-6">
-                <a href="https://resgrid.com/Account/LogOn"><img src="@Url.Content("~/images/Resgrid_JustText_small.png")" title="Resgrid" alt="Resgrid" style="margin-top: 10px; margin-bottom: 5px;"></a>
+                @if (!Model.ForPrint)
+                {
+                    <a href="https://resgrid.com/Account/LogOn"><img src="@Url.Content("~/images/Resgrid_JustText_small.png")" title="Resgrid" alt="Resgrid" style="margin-top: 10px; margin-bottom: 5px;"></a>
+                }
+                else if (!string.IsNullOrEmpty(Model.PrintLogoDataUri))
+                {
+                    <img src="@Model.PrintLogoDataUri" title="Resgrid" alt="Resgrid" style="margin-top: 10px; margin-bottom: 5px;">
+                }
             </div>
             <div class="col-xs-6" style="text-align: right;">
                 <h3 style="margin-top: 10px;">@localizer["CallExportHeader"]</h3>
@@ -546,7 +563,41 @@
                 }
             </div>
         </div>
-        @if (Model.Station != null)
+        @* A printout runs no scripts, so its directions come worked out by the server (ICallPrintDirectionsService). *@
+        @if (Model.ForPrint && Model.Station != null && Model.PrintDirections != null)
+        {
+            var directions = Model.PrintDirections;
+            var unit = directions.Metric ? localizer["RouteUnitKilometers"].Value : localizer["RouteUnitMiles"].Value;
+            <div class="row" style="page-break-inside: auto;">
+                <div class="col-xs-12">
+                    <div style="text-align:center;">
+                        <h3>@localizer["DrivingDirections"] @Model.Station.Name</h3>
+                    </div>
+                    <div style="font-size:large; text-align:center;">
+                        @localizer["RouteDistance"]: @Resgrid.Services.CallPrintDirectionsService.FormatDistance(directions.DistanceMeters, directions.Metric) @unit
+                        &bull;
+                        @localizer["RouteDuration"]: @Resgrid.Services.CallPrintDirectionsService.FormatMinutes(directions.DurationSeconds) @localizer["RouteUnitMinutes"]
+                    </div>
+                    @if (directions.Steps.Count > 0)
+                    {
+                        <ol style="padding-left:24px; margin-top:10px; font-size:15px; line-height:1.6;">
+                            @for (var i = 0; i < directions.Steps.Count; i++)
+                            {
+                                var step = directions.Steps[i];
+                                var text = step.Instruction ?? step.Name ?? (localizer["RouteStep"].Value + " " + (i + 1));
+                                <li>@text <span class="text-muted">(@Resgrid.Services.CallPrintDirectionsService.FormatDistance(step.DistanceMeters, directions.Metric) @unit)</span></li>
+                            }
+                        </ol>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(directions.Attribution))
+                    {
+                        <p class="small text-muted">@directions.Attribution</p>
+                    }
+                </div>
+            </div>
+        }
+        @* The browser draws the map and directions by script from the routing service. *@
+        @if (Model.Station != null && !Model.ForPrint)
         {
             <div class="row">
                 <div class="col-xs-12">
@@ -591,7 +642,14 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <img style="max-width:600px;" src="@Url.Action("GetCallImage", "Dispatch", new { Area = "User", callId = img.CallId, attachmentId = img.CallAttachmentId, token = LinkHelper.GenerateCallImageToken(img.CallId, img.CallAttachmentId) })" />
+                            @if (!Model.ForPrint)
+                            {
+                                <img style="max-width:600px;" src="@Url.Action("GetCallImage", "Dispatch", new { Area = "User", callId = img.CallId, attachmentId = img.CallAttachmentId, token = LinkHelper.GenerateCallImageToken(img.CallId, img.CallAttachmentId) })" />
+                            }
+                            else if (Model.PrintImages.TryGetValue(img.CallAttachmentId, out var printImage))
+                            {
+                                <img style="max-width:600px;" src="@printImage" />
+                            }
                         </div>
                     </div>
                 }
@@ -604,24 +662,26 @@
         </div>
     </div>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @if (!Model.ForPrint)
+    {
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
 
-    <!-- Latest compiled and minified JavaScript -->
-    <script src="~/lib/bootstrap/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+        <!-- Latest compiled and minified JavaScript -->
+        <script src="~/lib/bootstrap/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
 
+        <script src="~/clib/flot/jquery.flot.js"></script>
+        <script src="~/clib/flot/jquery.flot.tooltip.min.js"></script>
+        <script src="~/clib/flot/jquery.flot.resize.js"></script>
+        <script src="~/clib/flot/jquery.flot.pie.js"></script>
+        <script src="~/clib/flot/jquery.flot.time.js"></script>
+        <script src="~/clib/flot/jquery.flot.spline.js"></script>
 
-    <script src="~/clib/flot/jquery.flot.js"></script>
-    <script src="~/clib/flot/jquery.flot.tooltip.min.js"></script>
-    <script src="~/clib/flot/jquery.flot.resize.js"></script>
-    <script src="~/clib/flot/jquery.flot.pie.js"></script>
-    <script src="~/clib/flot/jquery.flot.time.js"></script>
-    <script src="~/clib/flot/jquery.flot.spline.js"></script>
+        <link rel="stylesheet" href="~/lib/leaflet/dist/leaflet.css" />
+        <script src="~/lib/leaflet/dist/leaflet.js"></script>
+        await Html.RenderPartialAsync("_HydrantMapLayer");
+    }
 
-    <link rel="stylesheet" href="~/lib/leaflet/dist/leaflet.css" />
-    <script src="~/lib/leaflet/dist/leaflet.js"></script>
-    @await Html.PartialAsync("_HydrantMapLayer")
-
-    @if (Model.Station != null)
+    @if (Model.Station != null && !Model.ForPrint)
     {
         <script type="text/javascript">
             var osmTileUrl = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(mapConfig.TileUrl, new Newtonsoft.Json.JsonSerializerSettings { StringEscapeHandling = Newtonsoft.Json.StringEscapeHandling.EscapeHtml }));

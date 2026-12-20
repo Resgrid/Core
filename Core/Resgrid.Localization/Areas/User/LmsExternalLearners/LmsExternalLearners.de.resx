@@ -1350,4 +1350,7 @@
     <value>Das Konto wurde im selben Moment geändert. Versuchen Sie es erneut.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="lms_xl_send_limit" xml:space="preserve">
+    <value>Ihre Abteilung hat ihr Sendelimit vorerst erreicht, daher wurde die Einladung nicht gesendet. Versuchen Sie es später erneut oder wenden Sie sich an den Resgrid-Support, wenn Sie mehr senden müssen.</value>
+  </data>
 </root>

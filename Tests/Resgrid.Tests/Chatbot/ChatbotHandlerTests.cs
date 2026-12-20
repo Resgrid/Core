@@ -139,12 +139,30 @@ namespace Resgrid.Tests.Chatbot
 		// ===================== MessageSendHandler =====================
 
 		/// <summary>No Create Message row (everyone may send); the permission rule is covered in Security/Audit20261005.</summary>
-		private static MessageSendHandler SendHandler(Mock<IMessageService> messages, Mock<IChatbotUserSearchService> search)
+		private static MessageSendHandler SendHandler(Mock<IMessageService> messages, Mock<IChatbotUserSearchService> search, bool withinCap = true)
 		{
 			var permissions = new Mock<IPermissionsService>();
 			permissions.Setup(x => x.IsUserAllowed(It.IsAny<Permission>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<List<PersonnelRole>>())).Returns(true);
 			return new MessageSendHandler(messages.Object, search.Object, permissions.Object, Mock.Of<IDepartmentsService>(),
-				Mock.Of<IDepartmentGroupsService>(), Mock.Of<IPersonnelRolesService>());
+				Mock.Of<IDepartmentGroupsService>(), Mock.Of<IPersonnelRolesService>(), Mock.Of<IDepartmentAbuseLimiter>(l => l.TryAcquireMessageSendAsync(It.IsAny<Department>(), It.IsAny<CancellationToken>()) == Task.FromResult(withinCap)));
+		}
+
+		[Test]
+		public async Task MessageSend_PastTheDepartmentsSendCap_DoesNotSend()
+		{
+			var messages = new Mock<IMessageService>();
+			var search = new Mock<IChatbotUserSearchService>();
+			search.Setup(s => s.ResolveSingleAsync(1, "John Smith"))
+				.ReturnsAsync(new ChatbotUserMatch { UserId = "user-2", FullName = "John Smith" });
+
+			var handler = SendHandler(messages, search, withinCap: false);
+			var response = await handler.HandleAsync(Msg("send message to John Smith: running late"),
+				Intent(ChatbotIntentType.SendMessage, ("recipient", "John Smith"), ("body", "running late")), Session());
+
+			response.Processed.Should().BeTrue();
+			response.Text.Should().NotContain("John Smith");
+			messages.Verify(m => m.SaveMessageAsync(It.IsAny<Message>(), It.IsAny<CancellationToken>()), Times.Never);
+			messages.Verify(m => m.SendMessageAsync(It.IsAny<Message>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]

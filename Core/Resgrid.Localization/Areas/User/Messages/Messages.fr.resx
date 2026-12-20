@@ -266,4 +266,7 @@
   <data name="CrewAudienceNoMatch" xml:space="preserve">
     <value>Personne ne fait partie des équipes choisies pour le moment.</value>
   </data>
+  <data name="SendLimitReached" xml:space="preserve">
+    <value>Votre service a atteint sa limite d'envoi de messages pour le moment ; ce message n'a donc pas été envoyé. Réessayez plus tard ou contactez le support Resgrid si vous devez en envoyer davantage.</value>
+  </data>
 </root>

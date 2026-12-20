@@ -1051,4 +1051,10 @@
   <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
     <value>Assign each extension to an active department member. Use up to 64 unique extensions.</value>
   </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>Your department has reached its limit for calls to typed numbers for now, so this number was not called. Use your verified mobile number, or try again later.</value>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>Your department has reached its daily limit for replies to outside senders, so this reply was not sent. Try again tomorrow.</value>
+  </data>
 </root>

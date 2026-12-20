@@ -2,6 +2,7 @@
 using System.Linq;
 using Autofac;
 using Resgrid.Framework;
+using Resgrid.Model;
 using Resgrid.Model.Queue;
 using Resgrid.Model.Services;
 using System.Web;
@@ -77,13 +78,17 @@ namespace Resgrid.Workers.Framework.Logic
 				if (dlqi.List.Members == null)
 					dlqi.List = await distributionListsService.GetDistributionListByIdAsync(dlqi.List.DistributionListId);
 
+				// A list passes mail on only to members whose address its owner verified: a department admin can put any address
+				// on a member account, and a list forwards whatever anyone on the internet sends it.
+				var profiles = await scope.Resolve<IUserProfileService>().GetAllProfilesForDepartmentAsync(dlqi.List.DepartmentId);
+
 				foreach (var member in dlqi.List.Members)
 				{
 					try
 					{
 						var user = dlqi.Users.FirstOrDefault(x => x.UserId == member.UserId);
 
-						if (user != null && !String.IsNullOrWhiteSpace(user.Email))
+						if (user != null && !String.IsNullOrWhiteSpace(user.Email) && IsVerified(profiles, member.UserId))
 							await emailService.SendDistributionListEmail(mailMessage, user.Email, dlqi.List.Name, dlqi.List.Name, $"{dlqi.List.EmailAddress}@lists.resgrid.com");
 					}
 					catch (Exception ex)
@@ -99,5 +104,10 @@ namespace Resgrid.Workers.Framework.Logic
 
 			return true;
 		}
+
+		/// <summary>True when the member's profile shows their email verified (a member without a profile has nothing verified).</summary>
+		public static bool IsVerified(System.Collections.Generic.IReadOnlyDictionary<string, UserProfile> profiles, string userId)
+			=> !String.IsNullOrWhiteSpace(userId) && profiles != null && profiles.TryGetValue(userId, out var profile) &&
+			   profile != null && profile.EmailVerified.IsContactMethodAllowedForSending();
 	}
 }

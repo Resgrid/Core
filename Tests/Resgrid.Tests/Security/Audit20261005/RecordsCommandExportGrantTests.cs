@@ -216,7 +216,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 			authorization.Setup(a => a.HasPermissionAsync(Exporter, Dept, PermissionTypes.ExportRecords)).ReturnsAsync(true);
 			authorization.Setup(a => a.CanUserViewRecordAsync(Exporter, "r1", Dept)).ReturnsAsync(true);
 			return new RecordsBulkPacketService(documents.Object, Mock.Of<IRecordsService>(), rows.Object, runs.Object, authorization.Object, new PassthroughRecordsProtection(),
-				Mock.Of<IRmsAccessAuditsRepository>(), departments.Object, email.Object, pdf.Object, Mock.Of<IUnitOfWork>());
+				Mock.Of<IRmsAccessAuditsRepository>(), departments.Object, email.Object, pdf.Object, Mock.Of<IUnitOfWork>(), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
 		}
 
 		private static RecordsBulkPacketRequest Request(string deliverTo) => new RecordsBulkPacketRequest { RecordIds = new List<string> { "r1" }, Title = "Insurance", DeliverToEmail = deliverTo };

@@ -450,4 +450,19 @@
   <data name="SecurityPinPlaceholder" xml:space="preserve">
     <value>4ψήφιο PIN</value>
   </data>
+  <data name="EmailChangeLimitReached" xml:space="preserve">
+    <value>Αυτό το τμήμα έχει φτάσει το ημερήσιο όριο αλλαγών διευθύνσεων email. Η διεύθυνση email δεν άλλαξε και τίποτα σε αυτή τη σελίδα δεν αποθηκεύτηκε. Δοκιμάστε ξανά αύριο ή επικοινωνήστε με την υποστήριξη του Resgrid αν χρειάζεστε περισσότερες αλλαγές σήμερα.</value>
+  </data>
+  <data name="VerifyContactsBanner" xml:space="preserve">
+    <value>Η διεύθυνση email ή ο αριθμός κινητού σας δεν έχει επαληθευτεί, οπότε το Resgrid δεν σας στέλνει εκεί μηνύματα, ειδοποιήσεις διάθεσης ή ενημερώσεις.</value>
+  </data>
+  <data name="VerifyContactsBannerLink" xml:space="preserve">
+    <value>Επαληθεύστε τα στο προφίλ σας</value>
+  </data>
+  <data name="DepartmentActivationBanner" xml:space="preserve">
+    <value>Το τμήμα σας δεν είναι ακόμη ενεργό. Επαληθεύστε παρακάτω τη διεύθυνση email σας για να το ενεργοποιήσετε: σας στείλαμε έναν κωδικό σε αυτήν κατά την εγγραφή και μπορείτε να ζητήσετε νέο από εδώ. Αν η διεύθυνση είναι λάθος, διορθώστε την και αποθηκεύστε πρώτα.</value>
+  </data>
+  <data name="DepartmentActivationContinue" xml:space="preserve">
+    <value>Μετά την επαλήθευση, συνεχίστε στον πίνακα ελέγχου σας.</value>
+  </data>
 </root>

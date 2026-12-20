@@ -372,4 +372,10 @@
   <data name="ImportNothingFound" xml:space="preserve">
     <value>لم يُعثر في الملف المرفوع على علامات أماكن أو صفوف تحتوي على إحداثيات أو عنوان.</value>
   </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>استنفدت إدارتك عمليات البحث عن العناوين لهذا اليوم؛ سيتم البحث عن {0} إدخالات بعد {1}.</value>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>استنفدت إدارتك عمليات البحث عن العناوين لهذا اليوم؛ سيتم البحث عن {0} إدخال بعد {1}.</value>
+  </data>
 </root>

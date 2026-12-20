@@ -361,7 +361,7 @@ namespace Resgrid.Tests.Services
 		[Test]
 		public async Task the_email_gets_the_buttons_and_the_text_keeps_the_reply_line()
 		{
-			var profile = new UserProfile { UserId = "user-1", SendNotificationSms = true, SendNotificationEmail = true };
+			var profile = new UserProfile { UserId = "user-1", SendNotificationSms = true, SendNotificationEmail = true, MobileNumberVerified = true, EmailVerified = true };
 			var item = new CalendarItem { CalendarItemId = 42, DepartmentId = 1, SignupType = (int)CalendarItemSignupTypes.RSVP };
 			var message = "on 12/10/2026 - 7:00 PM" + CalendarRsvpLinks.TextReplySuffix;
 
@@ -375,7 +375,7 @@ namespace Resgrid.Tests.Services
 		[Test]
 		public async Task a_new_event_notice_uses_the_calendar_rsvp_email()
 		{
-			var profile = new UserProfile { UserId = "user-1", SendNotificationEmail = true };
+			var profile = new UserProfile { UserId = "user-1", SendNotificationEmail = true, EmailVerified = true };
 			var item = new CalendarItem { CalendarItemId = 42, DepartmentId = 1, SignupType = (int)CalendarItemSignupTypes.RSVP };
 
 			await _communicationService.SendCalendarRsvpAsync(item, profile.UserId, "on 12/10/2026", null, "New: Training", profile);

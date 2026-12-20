@@ -24,7 +24,10 @@ namespace Resgrid.Model.Services
 		/// <param name="addingUserId">The adding user identifier.</param>
 		/// <param name="emailAddresses">The email addresses.</param>
 		/// <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-		/// <returns>Task&lt;System.Boolean&gt;.</returns>
+		/// <returns>
+		/// False when the batch would pass the department's daily cap on emails to typed addresses
+		/// (<see cref="IDepartmentAbuseLimiter.TryAcquireExternalEmailAsync"/>); no invite is then saved or sent.
+		/// </returns>
 		Task<bool> CreateInvitesAsync(Department department, string addingUserId, List<string> emailAddresses, CancellationToken cancellationToken = default(CancellationToken));
 
 		/// <summary>
@@ -48,8 +51,11 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		/// <param name="inviteId">The invite identifier.</param>
 		/// <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-		/// <returns>Task&lt;Invite&gt;.</returns>
-		Task<Invite> ResendInviteAsync(int inviteId, CancellationToken cancellationToken = default(CancellationToken));
+		/// <returns>
+		/// True when the invite was sent again; false when it does not exist or the department's daily cap on emails to typed
+		/// addresses (<see cref="IDepartmentAbuseLimiter.TryAcquireExternalEmailAsync"/>) refused it.
+		/// </returns>
+		Task<bool> ResendInviteAsync(int inviteId, CancellationToken cancellationToken = default(CancellationToken));
 
 		/// <summary>
 		/// Deletes the invite asynchronous.

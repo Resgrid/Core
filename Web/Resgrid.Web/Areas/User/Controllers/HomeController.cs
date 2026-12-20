@@ -90,6 +90,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IFeatureToggleService _featureToggleService;
 		private readonly IDashboardService _dashboardService;
 		private readonly IPersonnelStatusBoardService _personnelStatusBoardService;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public HomeController(IDepartmentsService departmentsService, IUsersService usersService, IActionLogsService actionLogsService,
 			IUserStateService userStateService, IDepartmentGroupsService departmentGroupsService, Resgrid.Model.Services.IAuthorizationService authorizationService,
@@ -110,9 +111,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IFeatureToggleService featureToggleService, IDashboardService dashboardService,
 			IStringLocalizer<Resgrid.Localization.Areas.User.Home.HomeDashboard> dashboardLocalizer,
 			IStringLocalizer<Resgrid.Localization.Areas.User.Home.DashboardWidgets> dashboardWidgetsLocalizer,
+			IDepartmentAbuseLimiter departmentAbuseLimiter,
 			IPersonnelStatusBoardService personnelStatusBoardService = null)
 		{
 			_personnelStatusBoardService = personnelStatusBoardService;
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_dispatchScopeService = dispatchScopeService;
 			_emailMarketingService = emailMarketingService;
 			_featureToggleService = featureToggleService;
@@ -546,6 +549,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// change code paths while targeting another user's profile.
 			model.IsOwnProfile = model.UserId == UserId;
 
+			// SECURITY: the free-plan rule (no texts) is decided from the department's plan, never the posted hidden field:
+			// posting IsFreePlan=false would otherwise switch texting back on for a free department.
+			var currentPayment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(DepartmentId);
+			model.IsFreePlan = currentPayment != null && currentPayment.IsFreePlan();
+
 			// Determine the caller's privilege level server-side for use throughout this action.
 			bool callerIsDepartmentAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
 			bool callerIsGroupAdmin = await _departmentGroupsService.IsUserAGroupAdminAsync(UserId, DepartmentId);
@@ -734,6 +742,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ModelState.AddModelError(nameof(model.IsDisabled), _editProfileLocalizer["EnableUserPersonnelLimitReached"]);
 			}
 
+			// An email change is counted against the department's daily cap (AbuseProtectionConfig) only when it would be made:
+			// checked last, so a form refused for another reason does not spend it. Pointing member accounts at outside addresses
+			// one after another is how a department turned its messages into a mail relay.
+			if (ModelState.IsValid && emailChanged && !model.IsEmailExternallyManaged && (model.IsOwnProfile || callerIsDepartmentAdmin) &&
+				!await _departmentAbuseLimiter.TryAcquireEmailChangeAsync(DepartmentId, cancellationToken))
+			{
+				ModelState.AddModelError("Email", _editProfileLocalizer["EmailChangeLimitReached"]);
+			}
+
 			if (ModelState.IsValid)
 			{
 				var auditEvent = new AuditEvent();
@@ -864,6 +881,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					savedProfile.SendSms = false;
 					savedProfile.SendMessageSms = false;
+					savedProfile.SendNotificationSms = false;
 				}
 
 				savedProfile.LastUpdated = DateTime.UtcNow;
@@ -965,6 +983,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 						var changeEmailResult = await _userManager.SetEmailAsync(identityUser, model.Email);
 						if (changeEmailResult.Succeeded)
 						{
+							// Nothing is sent to the new address until its owner verifies it, whoever made the change. The profile
+							// was saved above with the old address, so its own contact-change check never saw this one.
+							await _userProfileService.ResetEmailVerificationAsync(DepartmentId, model.UserId, cancellationToken);
+
 							await _userSessionService.RevokeAllAfterCredentialChangeAsync(UserId, model.UserId,
 								UserSessionRevocationReason.EmailChanged, now, cancellationToken);
 							await _systemAuditsService.SaveSystemAuditAsync(new SystemAudit

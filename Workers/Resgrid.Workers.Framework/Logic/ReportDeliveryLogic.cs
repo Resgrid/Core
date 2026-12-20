@@ -23,16 +23,18 @@ namespace Resgrid.Workers.Framework.Logic
 		private readonly IDepartmentsService _departments;
 		/// <summary>The task report builder (tests); null resolves it from a scope of its own for each delivery, as before.</summary>
 		private readonly IDepartmentTaskScheduledReportService _departmentTaskReports;
+		private readonly IUserProfileService _userProfiles;
 
 		/// <summary>Resolves from the caller's per-run scope; the root scope would share one unit of work process-wide.</summary>
 		public ReportDeliveryLogic(ILifetimeScope scope)
 			: this(scope.Resolve<IScheduledTasksService>(), scope.Resolve<IEmailService>(), scope.Resolve<IPdfProvider>(),
-				scope.Resolve<IChecklistScheduledReportService>(), scope.Resolve<IBusinessOperationsAccessService>(), scope.Resolve<IDepartmentsService>())
+				scope.Resolve<IChecklistScheduledReportService>(), scope.Resolve<IBusinessOperationsAccessService>(), scope.Resolve<IDepartmentsService>(),
+				userProfiles: scope.Resolve<IUserProfileService>())
 		{
 		}
 		public ReportDeliveryLogic(IScheduledTasksService tasks, IEmailService email, IPdfProvider pdf, IChecklistScheduledReportService checklistReports, IBusinessOperationsAccessService businessOperationsAccess, IDepartmentsService departments = null,
-			IDepartmentTaskScheduledReportService departmentTaskReports = null)
-		{ _scheduledTasksService = tasks; _emailService = email; _pdfProvider = pdf; _checklistReports = checklistReports; _businessOperationsAccess = businessOperationsAccess; _departments = departments; _departmentTaskReports = departmentTaskReports; }
+			IDepartmentTaskScheduledReportService departmentTaskReports = null, IUserProfileService userProfiles = null)
+		{ _scheduledTasksService = tasks; _emailService = email; _pdfProvider = pdf; _checklistReports = checklistReports; _businessOperationsAccess = businessOperationsAccess; _departments = departments; _departmentTaskReports = departmentTaskReports; _userProfiles = userProfiles; }
 
 		public async Task<Tuple<bool, string>> Process(ReportDeliveryQueueItem item)
 		{
@@ -50,6 +52,22 @@ namespace Resgrid.Workers.Framework.Logic
 					}
 				}
 				catch (Exception ex) { Logging.LogException(ex, $"Report subscriber membership could not be verified for scheduled task {item.ScheduledTask.ScheduledTaskId} in department {item.ScheduledTask.DepartmentId}."); return Tuple.Create(false, "Report subscriber membership could not be verified."); }
+			}
+
+			// Every report goes to its subscriber's account email, which an administrator can type when adding a person: it is
+			// mailed only once its owner verified it (NULL is unverified, as for every send). Logged so it is not retried.
+			if (item?.ScheduledTask != null && _userProfiles != null)
+			{
+				try
+				{
+					var profile = string.IsNullOrWhiteSpace(item.ScheduledTask.UserId) ? null : await _userProfiles.GetProfileByUserIdAsync(item.ScheduledTask.UserId, true);
+					if (profile == null || !profile.EmailVerified.IsContactMethodAllowedForSending())
+					{
+						await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
+						return Tuple.Create(true, "Report subscriber has not verified their email address.");
+					}
+				}
+				catch (Exception ex) { Logging.LogException(ex, $"Report subscriber email verification could not be read for scheduled task {item.ScheduledTask.ScheduledTaskId} in department {item.ScheduledTask.DepartmentId}."); return Tuple.Create(false, "Report subscriber email verification could not be read."); }
 			}
 
 			if (item?.ScheduledTask?.Data is "6" or "7" or "8" or "9" or "10" or "11" or "12" or "13")

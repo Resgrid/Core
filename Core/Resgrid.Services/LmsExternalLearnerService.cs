@@ -53,14 +53,16 @@ namespace Resgrid.Services
 		private readonly IEventAggregator _events;
 		private readonly ILmsLearnerNoticesRepository _notices;
 		private readonly IUserProfileService _userProfiles;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
 
 		public LmsExternalLearnerService(ILmsLearnerPortalsRepository portals, ILmsExternalLearnersRepository learners, ILmsExternalLearnerTokensRepository tokens,
 			ILmsExternalCourseAccessRepository courseAccess, ILmsPublicClassesRepository publicClasses, ILmsClassFeesRepository fees,
 			ILmsClassEnrollmentsRepository classEnrollments, ILmsCoursesRepository courses, ILmsCourseVersionsRepository versions, ILmsEnrollmentsRepository courseEnrollments,
 			ILearningRecordsRepository records, ILmsClassService classes, ILmsLearnerService runtime, ILmsPublicClassService publicClassService, ILmsGateService gate,
 			ILmsSeatService seats, IDepartmentsService departments, IDepartmentProfileMediaService profiles, IEmailSender email, IEventAggregator events,
-			ILmsLearnerNoticesRepository notices, IUserProfileService userProfiles)
+			ILmsLearnerNoticesRepository notices, IUserProfileService userProfiles, IDepartmentAbuseLimiter abuseLimiter)
 		{
+			_abuseLimiter = abuseLimiter;
 			_userProfiles = userProfiles;
 			_portals = portals;
 			_learners = learners;
@@ -242,6 +244,11 @@ namespace Resgrid.Services
 			if (!decision.Allowed)
 				return LmsExternalLearnerResult.Fail(decision.Refusal, decision.PacksNeeded);
 
+			// The invitation goes to an address the department typed: counted against its external email cap before the learner
+			// is created, so a refusal leaves no invited learner behind whose invitation was never sent.
+			if (!await TryAcquireInviteEmailAsync(departmentId, cancellationToken))
+				return LmsExternalLearnerResult.Fail(SendLimitError);
+
 			var now = DateTime.UtcNow;
 			LmsExternalLearner learner;
 			try
@@ -296,9 +303,18 @@ namespace Resgrid.Services
 			var portal = await GetPortalAsync(departmentId);
 			if (portal == null || !portal.IsEnabled)
 				return LmsExternalLearnerResult.Fail("lms_xl_portal_off");
+			if (!await TryAcquireInviteEmailAsync(departmentId, cancellationToken))
+				return LmsExternalLearnerResult.Fail(SendLimitError);
 			await SendInviteAsync(portal, learner, cancellationToken);
 			return new LmsExternalLearnerResult { Learner = learner };
 		}
+
+		/// <summary>Refusal code when the department has reached its daily cap on emails to addresses it typed (AbuseProtectionConfig).</summary>
+		public const string SendLimitError = "lms_xl_send_limit";
+
+		/// <summary>Counts one invitation email, sent by the department to an address it typed, against its external email cap.</summary>
+		private async Task<bool> TryAcquireInviteEmailAsync(int departmentId, CancellationToken cancellationToken)
+			=> await _abuseLimiter.TryAcquireExternalEmailAsync(await _departments.GetDepartmentByIdAsync(departmentId, false), 1, cancellationToken);
 
 		public async Task<LmsExternalLearnerResult> UpdateAsync(int departmentId, int lmsExternalLearnerId, string firstName, string lastName, string organization,
 			string sponsorContactId, string billingContactId, string actingUserId, CancellationToken cancellationToken = default)

@@ -34,6 +34,22 @@ namespace Resgrid.Services
 	{
 		private static readonly TimeSpan TokenClockSkew = TimeSpan.FromMinutes(2);
 		private static readonly ConcurrentDictionary<string, ConfigurationManager<OpenIdConnectConfiguration>> OidcConfigurationManagers = new(StringComparer.OrdinalIgnoreCase);
+		private const int MaxOidcConfigurationManagers = 1000;
+
+		// The authority is the department administrator's to set: discovery and signing keys are fetched only from public addresses,
+		// checked as each connection opens, unless a self-hosted installation allows its own network (SsoConfig).
+		private static readonly System.Net.Http.HttpClient OidcMetadataHttp = new(new System.Net.Http.SocketsHttpHandler
+		{
+			AllowAutoRedirect = false,
+			UseProxy = false,
+			PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+			ConnectCallback = static (context, cancellationToken) =>
+				Resgrid.Framework.PublicNetworkGuard.HttpConnectCallback(context, cancellationToken, Config.SsoConfig.AllowPrivateNetworkIdentityProviders)
+		})
+		{
+			Timeout = TimeSpan.FromSeconds(10),
+			MaxResponseContentBufferSize = 1_048_576
+		};
 		private readonly IDepartmentSsoConfigRepository _ssoConfigRepository;
 		private readonly IDepartmentSecurityPolicyRepository _securityPolicyRepository;
 		private readonly IDepartmentMembersRepository _departmentMembersRepository;
@@ -763,11 +779,14 @@ namespace Resgrid.Services
 					return null;
 
 				var authority = config.Authority.TrimEnd('/');
+				// Bounded: one manager per authority ever configured would otherwise grow for the life of the process.
+				if (OidcConfigurationManagers.Count >= MaxOidcConfigurationManagers && !OidcConfigurationManagers.ContainsKey(authority))
+					OidcConfigurationManagers.Clear();
 				var manager = OidcConfigurationManagers.GetOrAdd(authority, static value =>
 					new ConfigurationManager<OpenIdConnectConfiguration>(
 						$"{value}/.well-known/openid-configuration",
 						new OpenIdConnectConfigurationRetriever(),
-						new HttpDocumentRetriever { RequireHttps = true }));
+						new HttpDocumentRetriever(OidcMetadataHttp) { RequireHttps = true }));
 
 				var oidcConfiguration = await manager.GetConfigurationAsync(cancellationToken);
 				var handler = new JwtSecurityTokenHandler();

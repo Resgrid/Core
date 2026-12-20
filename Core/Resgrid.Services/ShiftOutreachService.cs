@@ -137,7 +137,7 @@ namespace Resgrid.Services
 				channels |= OutreachChannels.Sms;
 			if (profile.VoiceForCall && VoiceNumber(profile) != null)
 				channels |= OutreachChannels.Voice;
-			if (!string.IsNullOrWhiteSpace(emailAddress) && emailAddress.Contains('@') && profile.EmailVerified != false
+			if (!string.IsNullOrWhiteSpace(emailAddress) && emailAddress.Contains('@') && profile.EmailVerified.IsContactMethodAllowedForSending()
 				&& (profile.SendNotificationEmail || (critical && profile.SendEmail)))
 				channels |= OutreachChannels.Email;
 			return (int)channels;

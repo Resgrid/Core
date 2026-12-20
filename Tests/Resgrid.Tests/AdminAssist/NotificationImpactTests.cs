@@ -21,7 +21,7 @@ namespace Resgrid.Tests.AdminAssist
 		[TearDown] public void TearDown() => Resgrid.Config.SystemBehaviorConfig.DoNotBroadcast = _broadcastDisabled;
 		private static readonly AdminAssistActor Actor = new(7, "admin");
 		private static NotificationMemberEvidence Member(int id, int? staffing = 0) => new() { DepartmentId = 7, MemberId = id, UserId = "member-" + id,
-			ProfileId = id, Sms = true, Email = true, Push = true, StaffingKnown = staffing.HasValue, Staffing = staffing };
+			ProfileId = id, Sms = true, Email = true, Push = true, MobileVerified = true, EmailVerified = true, StaffingKnown = staffing.HasValue, Staffing = staffing };
 		private sealed class Fixture
 		{
 			public readonly Mock<IAdminAssistAccessService> Access = new();
@@ -59,15 +59,18 @@ namespace Resgrid.Tests.AdminAssist
 			var f = new Fixture(noProfile, Member(2, null)); var report = await f.Service.PreviewAsync(Actor, new("0", true, 30, 1));
 			Assert.That(Metric(report, "RecipientsMinimum").Before, Is.EqualTo(1)); Assert.That(Metric(report, "RecipientsMinimum").After, Is.Zero);
 			Assert.That(Metric(report, "RecipientsMaximum").After, Is.EqualTo(2)); Assert.That(Metric(report, "StaffingUnknown").After, Is.EqualTo(1));
-			Assert.That(Metric(report, "MissingProfiles").After, Is.EqualTo(1)); Assert.That(Metric(report, "VolumeMaximum").After, Is.EqualTo(6));
+			// The member without a profile can be reached by push only (no verified contact): 1 + 3 channels.
+			Assert.That(Metric(report, "MissingProfiles").After, Is.EqualTo(1)); Assert.That(Metric(report, "VolumeMaximum").After, Is.EqualTo(4));
 		}
-		[TestCase(null, 1)][TestCase(true, 1)][TestCase(false, 0)]
-		public async Task Contact_verification_uses_the_production_tristate_gate(bool? verified, int allowed)
+		// Email never verified is blocked; a number from before verification is still texted while
+		// VerificationConfig.AllowLegacyUnverifiedPhoneNumbers is on (the default), so the preview counts it.
+		[TestCase(null, 1, 0)][TestCase(true, 1, 1)][TestCase(false, 0, 0)]
+		public async Task Contact_verification_uses_the_production_tristate_gate(bool? verified, int sms, int email)
 		{
 			var member = Member(1); member.MobileVerified = member.EmailVerified = verified; member.Push = false;
 			var report = await new Fixture(member).Service.PreviewAsync(Actor, new("0", false, 1, 2));
-			Assert.That(Metric(report, "SmsMinimum").After, Is.EqualTo(allowed)); Assert.That(Metric(report, "EmailMinimum").After, Is.EqualTo(allowed));
-			Assert.That(Metric(report, "PushMaximum").After, Is.Zero); Assert.That(Metric(report, "NoChannels").After, Is.EqualTo(1 - allowed));
+			Assert.That(Metric(report, "SmsMinimum").After, Is.EqualTo(sms)); Assert.That(Metric(report, "EmailMinimum").After, Is.EqualTo(email));
+			Assert.That(Metric(report, "PushMaximum").After, Is.Zero); Assert.That(Metric(report, "NoChannels").After, Is.EqualTo(sms == 0 && email == 0 ? 1 : 0));
 		}
 		[Test]
 		public async Task Missing_malformed_cross_tenant_and_duplicate_sources_never_become_zero_reachability()
@@ -99,7 +102,7 @@ namespace Resgrid.Tests.AdminAssist
 		[Test]
 		public void Shared_gate_preserves_missing_profile_and_opt_out_behavior()
 		{
-			Assert.That(NotificationChannelSelection.From(null), Is.EqualTo(new NotificationChannelSelection(true, true, true)));
+			Assert.That(NotificationChannelSelection.From(null), Is.EqualTo(new NotificationChannelSelection(false, false, true)));
 			Assert.That(NotificationChannelSelection.From(new UserProfile()), Is.EqualTo(new NotificationChannelSelection(false, false, false)));
 		}
 	}

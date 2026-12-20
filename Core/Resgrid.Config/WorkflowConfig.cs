@@ -80,6 +80,15 @@
 
 		/// <summary>Maximum recursion depth in a Scriban template.</summary>
 		public static int ScribanRecursionLimit = 50;
+
+		/// <summary>
+		/// Longest one Scriban render may run (seconds), in the worker and in the designer's preview. The loop limit does not
+		/// count function calls, so a recursive function can otherwise run for as long as it likes.
+		/// </summary>
+		public static int ScribanRenderTimeoutSeconds = 5;
+
+		/// <summary>Largest string a Scriban render may build or convert (characters).</summary>
+		public static int ScribanStringLimit = 262144;
 	}
 }
 

@@ -437,4 +437,5 @@
   <data name="MealCodeInvalid" xml:space="preserve"><value>Saisissez un code repas de 1 à 10 caractères.</value></data>
   <data name="MealCodeDuplicate" xml:space="preserve"><value>Chaque code repas ne peut avoir qu’une seule règle d’éligibilité.</value></data>
   <data name="MealTimeInvalid" xml:space="preserve"><value>Saisissez une heure valide entre 00:00 et 23:59.</value></data>
+  <data name="bids_send_limit_reached" xml:space="preserve"><value>Votre service a atteint sa limite d'envoi pour le moment ; cette offre n'a donc pas été envoyée. Réessayez plus tard ou contactez le support Resgrid si vous devez en envoyer davantage.</value></data>
 </root>

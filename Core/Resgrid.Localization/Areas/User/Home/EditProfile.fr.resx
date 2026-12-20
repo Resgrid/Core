@@ -392,4 +392,19 @@
   <data name="VerificationCodeVoiceCallSent" xml:space="preserve">
     <value>Un appel de vérification est en cours. Veuillez répondre et noter le code qui vous sera communiqué.</value>
   </data>
+  <data name="EmailChangeLimitReached" xml:space="preserve">
+    <value>Ce service a atteint sa limite quotidienne de modifications d'adresse e-mail. L'adresse e-mail n'a pas été modifiée et rien n'a été enregistré sur cette page. Réessayez demain ou contactez le support Resgrid si vous avez besoin d'autres modifications aujourd'hui.</value>
+  </data>
+  <data name="VerifyContactsBanner" xml:space="preserve">
+    <value>Votre adresse e-mail ou votre numéro de mobile n'est pas vérifié : Resgrid ne vous y envoie donc ni messages, ni alertes d'intervention, ni notifications.</value>
+  </data>
+  <data name="VerifyContactsBannerLink" xml:space="preserve">
+    <value>Les vérifier dans votre profil</value>
+  </data>
+  <data name="DepartmentActivationBanner" xml:space="preserve">
+    <value>Votre service n'est pas encore actif. Vérifiez votre adresse e-mail ci-dessous pour l'activer : nous y avons envoyé un code lors de votre inscription, et vous pouvez en demander un nouveau ici. Si l'adresse est incorrecte, corrigez-la et enregistrez d'abord.</value>
+  </data>
+  <data name="DepartmentActivationContinue" xml:space="preserve">
+    <value>Une fois vérifiée, continuez vers votre tableau de bord.</value>
+  </data>
 </root>

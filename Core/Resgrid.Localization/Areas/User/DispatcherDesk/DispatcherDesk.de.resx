@@ -1052,4 +1052,10 @@
   <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
     <value>Ordnen Sie jede Nebenstelle einem aktiven Abteilungsmitglied zu. Verwenden Sie höchstens 64 eindeutige Nebenstellen.</value>
   </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>Ihre Abteilung hat ihr Limit für Anrufe an eingegebene Nummern vorerst erreicht, daher wurde diese Nummer nicht angerufen. Verwenden Sie Ihre verifizierte Mobilnummer oder versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>Ihre Abteilung hat ihr Tageslimit für Antworten an externe Absender erreicht, daher wurde diese Antwort nicht gesendet. Versuchen Sie es morgen erneut.</value>
+  </data>
 </root>

@@ -59,13 +59,18 @@ namespace Resgrid.Providers.Workflow.Executors
 				if (string.IsNullOrWhiteSpace(config.Url))
 					return WorkflowActionResult.Failed("HTTP request failed.", "No URL is configured for this workflow step. Please set the 'Url' field in the action config.");
 
-				if (!Uri.TryCreate(config.Url, UriKind.Absolute, out _))
+				if (!Uri.TryCreate(config.Url, UriKind.Absolute, out var requestUri))
 					return WorkflowActionResult.Failed("HTTP request failed.", $"The configured URL '{config.Url}' is not a valid absolute URI.");
 
 				// ── SSRF protection ──────────────────────────────────────────────────
+				// Checked here for a clear error; the connection itself is made only to a checked address (SsrfGuard.ConnectAsync
+				// in the handler), for the first request and every redirect hop.
 				var (ssrfAllowed, ssrfReason) = await _urlValidator(config.Url);
 				if (!ssrfAllowed)
 					return WorkflowActionResult.Failed("HTTP request blocked.", ssrfReason);
+				var portError = FreePlanPortError(context, requestUri);
+				if (portError != null)
+					return WorkflowActionResult.Failed("HTTP request blocked.", portError);
 				// ── End SSRF protection ──────────────────────────────────────────────
 
 				var cred = ReadCredential(context);
@@ -89,7 +94,13 @@ namespace Resgrid.Providers.Workflow.Executors
 
 				// OAuth2 uses the no-redirect handler: a 307/308 from a token endpoint would otherwise re-send the client secret
 				// to a host the SSRF guard never checked.
-				using var client = new HttpClient(_handlerFactory(authType == "oauth2")) { Timeout = TimeSpan.FromSeconds(config.TimeoutSeconds > 0 ? config.TimeoutSeconds : 30) };
+				using var client = new HttpClient(_handlerFactory(authType == "oauth2"))
+				{
+					// Bounded: a slow server could otherwise hold one of the worker's few workflow slots for as long as it liked.
+					Timeout = TimeSpan.FromSeconds(Math.Clamp(config.TimeoutSeconds > 0 ? config.TimeoutSeconds : 30, 1, MaxTimeoutSeconds)),
+					// The response is buffered before it is read: without a cap a server could send gigabytes into worker memory.
+					MaxResponseContentBufferSize = MaxResponseBytes
+				};
 
 				if (authType == "oauth2")
 				{
@@ -98,6 +109,9 @@ namespace Resgrid.Providers.Workflow.Executors
 					var (tokenAllowed, tokenReason) = await _urlValidator(cred.TokenUrl);
 					if (!tokenAllowed)
 						return WorkflowActionResult.Failed("HTTP request blocked.", tokenReason);
+					var tokenPortError = FreePlanPortError(context, tokenUri);
+					if (tokenPortError != null)
+						return WorkflowActionResult.Failed("HTTP request blocked.", tokenPortError);
 
 					var token = await GetOAuthTokenAsync(client, cred, cancellationToken);
 					if (token.AccessToken == null)
@@ -147,6 +161,11 @@ namespace Resgrid.Providers.Workflow.Executors
 			catch (TaskCanceledException)
 			{
 				return WorkflowActionResult.Failed("Request timed out.", "The HTTP request exceeded the configured timeout.");
+			}
+			catch (Exception ex) when (ex.GetBaseException() is Resgrid.Framework.PublicNetworkBlockedException blocked)
+			{
+				// A connection the guard refused: a redirect to, or a DNS answer naming, a private or reserved address.
+				return WorkflowActionResult.Failed("HTTP request blocked.", blocked.Message);
 			}
 			catch (Exception ex)
 			{
@@ -221,7 +240,8 @@ namespace Resgrid.Providers.Workflow.Executors
 			{
 				using var client = new HttpClient(_handlerFactory(true))
 				{
-					Timeout = TimeSpan.FromSeconds(Math.Max(1, DataProtectionConfig.ProtectedWorkflowHttpTimeoutSeconds))
+					Timeout = TimeSpan.FromSeconds(Math.Max(1, DataProtectionConfig.ProtectedWorkflowHttpTimeoutSeconds)),
+					MaxResponseContentBufferSize = MaxResponseBytes
 				};
 
 				string bearer = null;
@@ -436,15 +456,47 @@ namespace Resgrid.Providers.Workflow.Executors
 			return parsed;
 		}
 
+		/// <summary>Longest a workflow HTTP step may wait for its response, whatever its action config asks for.</summary>
+		internal const int MaxTimeoutSeconds = 60;
+
+		/// <summary>Largest response a workflow HTTP step reads (1 MB); a larger one fails the step.</summary>
+		internal const int MaxResponseBytes = 1024 * 1024;
+
+		/// <summary>
+		/// A free-plan department may call only the standard HTTPS port: workflows are for integrations, and an open port choice
+		/// lets the worker be used to probe services on other ports of internet hosts.
+		/// </summary>
+		internal static string FreePlanPortError(WorkflowActionContext context, Uri uri)
+		{
+			if (context?.IsFreePlanDepartment == true && uri != null && uri.Port != 443)
+				return $"Free plan workflows may only call HTTPS on port 443 (the URL uses port {uri.Port}).";
+			return null;
+		}
+
+		/// <summary>
+		/// Every workflow HTTP connection, the first and each redirect hop, is opened by <see cref="SsrfGuard.HttpConnectCallback"/>
+		/// to an address it checked, so neither DNS rebinding nor a redirect reaches a private address. No proxy is used: a proxy
+		/// would make the checked address the proxy's rather than the destination's. Protected steps never follow a redirect.
+		/// </summary>
 		internal static HttpMessageHandler CreateHandler(bool protectedMode)
 		{
 			if (!protectedMode)
-				return new HttpClientHandler();
+				return new SocketsHttpHandler
+				{
+					AllowAutoRedirect = true,
+					MaxAutomaticRedirections = 3,
+					UseCookies = false,
+					UseProxy = false,
+					ConnectTimeout = SsrfGuard.ConnectTimeout,
+					ConnectCallback = SsrfGuard.HttpConnectCallback
+				};
 
 			return new SocketsHttpHandler
 			{
 				AllowAutoRedirect = false,
 				UseCookies = false,
+				UseProxy = false,
+				ConnectCallback = SsrfGuard.HttpConnectCallback,
 				ConnectTimeout = TimeSpan.FromSeconds(Math.Max(1, DataProtectionConfig.ProtectedWorkflowHttpTimeoutSeconds)),
 				SslOptions = new SslClientAuthenticationOptions
 				{

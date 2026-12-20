@@ -31,14 +31,18 @@ namespace Resgrid.Providers.Workflow.Executors
 					return WorkflowActionResult.Failed("FTP upload failed.", "FTP credential is missing a 'Username'. Please update the credential.");
 
 				// ── SSRF protection ──────────────────────────────────────────────────
-				var (ftpAllowed, ftpReason) = await SsrfGuard.ValidateHostAsync(cred.Host);
-				if (!ftpAllowed)
+				// The control connection goes to an address the guard checked (no second lookup that could answer differently),
+				// and the data connection to that same address: PASVEX ignores the address in the server's PASV reply, which a
+				// hostile server could point at an internal host.
+				var (ftpAddresses, ftpReason) = await SsrfGuard.ResolveAllowedAsync(cred.Host, cancellationToken);
+				if (ftpAddresses == null)
 					return WorkflowActionResult.Failed("FTP upload blocked.", ftpReason);
 				// ── End SSRF protection ──────────────────────────────────────────────
 
 				var remotePath = $"{config.RemotePath?.TrimEnd('/')}/{config.Filename ?? context.Attachment?.FileName ?? $"workflow_{DateTime.UtcNow:yyyyMMddHHmmss}.txt"}";
 
-				using var client = new AsyncFtpClient(cred.Host, cred.Username, cred.Password, cred.Port > 0 ? cred.Port : 21);
+				using var client = new AsyncFtpClient(ftpAddresses[0].ToString(), cred.Username, cred.Password, cred.Port > 0 ? cred.Port : 21);
+				ApplyGuardedConfig(client.Config);
 				await client.Connect(cancellationToken);
 
 				var bytes = context.Attachment?.Data ?? Encoding.UTF8.GetBytes(context.RenderedContent ?? string.Empty);
@@ -52,6 +56,14 @@ namespace Resgrid.Providers.Workflow.Executors
 			{
 				return WorkflowActionResult.Failed("FTP upload failed.", ex.Message);
 			}
+		}
+
+		/// <summary>The data connection always goes to the control connection's (checked) address, and nothing waits forever.</summary>
+		internal static void ApplyGuardedConfig(FtpConfig config)
+		{
+			config.DataConnectionType           = FtpDataConnectionType.PASVEX;
+			config.ConnectTimeout               = (int)SsrfGuard.ConnectTimeout.TotalMilliseconds;
+			config.DataConnectionConnectTimeout = (int)SsrfGuard.ConnectTimeout.TotalMilliseconds;
 		}
 	}
 

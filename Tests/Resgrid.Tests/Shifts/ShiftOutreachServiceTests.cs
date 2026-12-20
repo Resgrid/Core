@@ -321,13 +321,25 @@ namespace Resgrid.Tests.Shifts
 		{
 			var profile = new UserProfile
 			{
-				SendPush = true, SendSms = true, SendEmail = true, MobileNumber = "+15555550100", MobileNumberVerified = true, EmailVerified = null
+				SendPush = true, SendSms = true, SendEmail = true, MobileNumber = "+15555550100", MobileNumberVerified = true, EmailVerified = true
 			};
 
 			ShiftOutreachService.ReachableChannels(profile, "a@b.test", OutreachKinds.VacancyOffer).Should().Be(0,
 				"offers use the notification opt-ins, which are all off");
 			ShiftOutreachService.ReachableChannels(profile, "a@b.test", OutreachKinds.EmergencyRecall).Should().Be(
 				(int)(OutreachChannels.Push | OutreachChannels.Sms | OutreachChannels.Email), "a recall also counts the call opt-ins");
+		}
+
+		[Test]
+		public void Reachable_LeavesOutAnEmailThatWasNeverVerified()
+		{
+			var profile = new UserProfile
+			{
+				SendPush = true, SendSms = true, SendEmail = true, MobileNumber = "+15555550100", MobileNumberVerified = true, EmailVerified = null
+			};
+
+			ShiftOutreachService.ReachableChannels(profile, "a@b.test", OutreachKinds.EmergencyRecall).Should().Be(
+				(int)(OutreachChannels.Push | OutreachChannels.Sms), "an address nobody verified gets no recall email");
 		}
 
 		[Test]

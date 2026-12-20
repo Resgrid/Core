@@ -1357,4 +1357,5 @@
   <data name="ProtocolsReloadRetry" xml:space="preserve">
     <value>Intentar de nuevo</value>
   </data>
+  <data name="RouteUnitMiles" xml:space="preserve"><value>mi</value></data>
 </root>

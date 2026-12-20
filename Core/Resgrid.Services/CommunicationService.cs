@@ -80,7 +80,7 @@ namespace Resgrid.Services
 			if (message.Type != (int)MessageTypes.WeatherAlert &&
 				(profile == null || (message.SystemGenerated ? profile.SendNotificationSms : profile.SendMessageSms)))
 			{
-				if (profile == null || profile.MobileNumberVerified.IsContactMethodAllowedForSending())
+				if (profile != null && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending())
 				{
 					try
 					{
@@ -96,7 +96,7 @@ namespace Resgrid.Services
 
 			if (profile == null || (message.SystemGenerated ? profile.SendNotificationEmail : profile.SendMessageEmail))
 			{
-				if (profile == null || profile.EmailVerified.IsContactMethodAllowedForSending())
+				if (profile != null && profile.EmailVerified.IsContactMethodAllowedForSending())
 				{
 					try
 					{
@@ -203,9 +203,9 @@ namespace Resgrid.Services
 						!enabled ? DispatchTraceReason.ChannelDisabled : DispatchTraceReason.ContactUnverified, dispatch.UserId);
 				}
 				Skipped(DispatchTraceChannel.Push, profile.SendPush);
-				Skipped(DispatchTraceChannel.Sms, profile.SendSms, profile.MobileNumberVerified.IsContactMethodAllowedForSending());
+				Skipped(DispatchTraceChannel.Sms, profile.SendSms, profile.MobileNumberVerified.IsPhoneNumberAllowedForSending());
 				Skipped(DispatchTraceChannel.Email, profile.SendEmail, profile.EmailVerified.IsContactMethodAllowedForSending());
-				Skipped(DispatchTraceChannel.Voice, profile.VoiceForCall, (profile.VoiceCallMobile ? profile.MobileNumberVerified : profile.HomeNumberVerified).IsContactMethodAllowedForSending());
+				Skipped(DispatchTraceChannel.Voice, profile.VoiceForCall, (profile.VoiceCallMobile ? profile.MobileNumberVerified : profile.HomeNumberVerified).IsPhoneNumberAllowedForSending());
 			}
 
 			// ADP egress (plan section 9): per-channel notification-safe views, resolved BEFORE any
@@ -257,7 +257,7 @@ namespace Resgrid.Services
 			// Send an SMS Message
 			if (profile == null || profile.SendSms)
 			{
-				if (profile == null || profile.MobileNumberVerified.IsContactMethodAllowedForSending())
+				if (profile != null && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending())
 				{
 					var payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(departmentId);
 					// Caller-resolved address wins for an unsanitized channel (same precedence as the
@@ -281,7 +281,7 @@ namespace Resgrid.Services
 			// Send an Email
 			if (profile == null || profile.SendEmail)
 			{
-				if (profile == null || profile.EmailVerified.IsContactMethodAllowedForSending())
+				if (profile != null && profile.EmailVerified.IsContactMethodAllowedForSending())
 				{
 					await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Email, dispatch.UserId, () => _emailService.SendCallAsync(emailCall, dispatch, profile));
 				}
@@ -290,10 +290,10 @@ namespace Resgrid.Services
 			// Initiate a Telephone Call
 			if (profile == null || profile.VoiceForCall)
 			{
-				bool voiceAllowed = profile == null ||
+				bool voiceAllowed = profile != null &&
 					(profile.VoiceCallMobile
-						? profile.MobileNumberVerified.IsContactMethodAllowedForSending()
-						: profile.HomeNumberVerified.IsContactMethodAllowedForSending());
+						? profile.MobileNumberVerified.IsPhoneNumberAllowedForSending()
+						: profile.HomeNumberVerified.IsPhoneNumberAllowedForSending());
 
 				if (voiceAllowed)
 				{
@@ -448,7 +448,7 @@ namespace Resgrid.Services
 		private async Task<bool> SendUserSmsRenotificationAsync(Call call, string userId, int attempt, int maxAttempts, UserProfile profile, string address,
 			string departmentNumber)
 		{
-			if (profile != null && (!profile.SendSms || !profile.MobileNumberVerified.IsContactMethodAllowedForSending()))
+			if (profile != null && (!profile.SendSms || !profile.MobileNumberVerified.IsPhoneNumberAllowedForSending()))
 				return false;
 
 			var departmentId = call.DepartmentId;
@@ -488,8 +488,8 @@ namespace Resgrid.Services
 			if (profile != null && !profile.VoiceForCall)
 				return false;
 
-			var voiceAllowed = profile == null ||
-				(profile.VoiceCallMobile ? profile.MobileNumberVerified.IsContactMethodAllowedForSending() : profile.HomeNumberVerified.IsContactMethodAllowedForSending());
+			var voiceAllowed = profile != null &&
+				(profile.VoiceCallMobile ? profile.MobileNumberVerified.IsPhoneNumberAllowedForSending() : profile.HomeNumberVerified.IsPhoneNumberAllowedForSending());
 			if (!voiceAllowed)
 				return false;
 
@@ -812,7 +812,7 @@ namespace Resgrid.Services
 			// Send an SMS Message
 			if (profile == null || profile.SendSms)
 			{
-				if (profile == null || profile.MobileNumberVerified.IsContactMethodAllowedForSending())
+				if (profile != null && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending())
 				{
 					try
 					{
@@ -830,7 +830,7 @@ namespace Resgrid.Services
 			// Send an Email
 			if (profile == null || profile.SendEmail)
 			{
-				if (profile == null || profile.EmailVerified.IsContactMethodAllowedForSending())
+				if (profile != null && profile.EmailVerified.IsContactMethodAllowedForSending())
 				{
 					try
 					{
@@ -976,7 +976,7 @@ namespace Resgrid.Services
 				}
 			}
 
-			if (channels.Email && (profile == null || profile.EmailVerified.IsContactMethodAllowedForSending()))
+			if (channels.Email && profile != null && profile.EmailVerified.IsContactMethodAllowedForSending())
 			{
 				try
 				{
@@ -1132,7 +1132,7 @@ namespace Resgrid.Services
 
 			if (channels.Email)
 			{
-				if (profile == null || profile.EmailVerified.IsContactMethodAllowedForSending())
+				if (profile != null && profile.EmailVerified.IsContactMethodAllowedForSending())
 				{
 					try
 					{
@@ -1215,7 +1215,7 @@ namespace Resgrid.Services
 			if (profile == null)
 				profile = await _userProfileService.GetProfileByUserIdAsync(userId, false);
 
-			if (profile == null || (profile.SendNotificationSms && profile.MobileNumberVerified.IsContactMethodAllowedForSending()))
+			if (profile != null && profile.SendNotificationSms && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending())
 			{
 				try
 				{
@@ -1229,7 +1229,7 @@ namespace Resgrid.Services
 
 			if (profile == null || profile.SendNotificationEmail)
 			{
-				if (profile == null || profile.EmailVerified.IsContactMethodAllowedForSending())
+				if (profile != null && profile.EmailVerified.IsContactMethodAllowedForSending())
 				{
 					try
 					{
@@ -1385,7 +1385,7 @@ namespace Resgrid.Services
 				// Send an SMS Message
 				if (recipient.SendSms)
 				{
-					if (recipient.MobileNumberVerified.IsContactMethodAllowedForSending())
+					if (recipient.MobileNumberVerified.IsPhoneNumberAllowedForSending())
 					{
 						try
 						{
@@ -1426,7 +1426,7 @@ namespace Resgrid.Services
 			if (profile == null)
 				profile = await _userProfileService.GetProfileByUserIdAsync(userId);
 
-			if (profile != null && !profile.MobileNumberVerified.IsContactMethodAllowedForSending())
+			if (profile == null || !profile.MobileNumberVerified.IsPhoneNumberAllowedForSending())
 				return false;
 
 			return await _smsService.SendTextAsync(userId, title, message, departmentId, departmentNumber, profile);

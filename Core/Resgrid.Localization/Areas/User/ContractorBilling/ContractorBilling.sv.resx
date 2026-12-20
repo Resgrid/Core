@@ -437,4 +437,5 @@
   <data name="MealCodeInvalid" xml:space="preserve"><value>Ange en måltidskod med 1 till 10 tecken.</value></data>
   <data name="MealCodeDuplicate" xml:space="preserve"><value>Varje måltidskod får bara ha en regel för berättigande.</value></data>
   <data name="MealTimeInvalid" xml:space="preserve"><value>Ange en giltig tid från 00:00 till 23:59.</value></data>
+  <data name="bids_send_limit_reached" xml:space="preserve"><value>Din avdelning har nått sin sändningsgräns för tillfället, så anbudet skickades inte. Försök igen senare eller kontakta Resgrids support om du behöver skicka fler.</value></data>
 </root>

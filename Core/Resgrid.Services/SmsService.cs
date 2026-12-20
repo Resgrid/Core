@@ -38,6 +38,13 @@ namespace Resgrid.Services
 
 
 		/// <summary>
+		/// The member text gate, checked here as well as by CommunicationService so a caller that comes straight to this service
+		/// cannot skip it: a member's mobile number (and the carrier gateway address made from it) gets a text only once its owner
+		/// has verified it. A missing profile has nothing verified.
+		/// </summary>
+		private static bool IsMemberMobileVerified(UserProfile profile) => profile != null && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending();
+
+		/// <summary>
 		/// The number to hand a direct provider send (Twilio/SignalWire), in E.164.
 		/// <para>
 		/// Not <see cref="UserProfile.GetPhoneNumber"/>: that returns the display form, which strips the
@@ -97,7 +104,7 @@ namespace Resgrid.Services
 			if (payment != null && !_subscriptionsService.CanPlanSendMessageSms(payment.PlanId))
 				return true;
 
-			if (profile != null && profile.SendMessageSms)
+			if (profile != null && profile.SendMessageSms && IsMemberMobileVerified(profile))
 			{
 				if (Config.SystemBehaviorConfig.DepartmentsToForceSmsGateway.Contains(departmentId))
 				{
@@ -146,7 +153,7 @@ namespace Resgrid.Services
 			if (payment != null && !_subscriptionsService.CanPlanSendCallSms(payment.PlanId))
 				return true;
 
-			if (profile != null && profile.SendSms)
+			if (profile != null && profile.SendSms && IsMemberMobileVerified(profile))
 			{
 				if (String.IsNullOrWhiteSpace(address))
 				{
@@ -258,7 +265,7 @@ namespace Resgrid.Services
 			if (payment != null && !_subscriptionsService.CanPlanSendCallSms(payment.PlanId))
 				return true;
 
-			if (profile != null && profile.SendSms)
+			if (profile != null && profile.SendSms && IsMemberMobileVerified(profile))
 			{
 				if (String.IsNullOrWhiteSpace(address))
 				{
@@ -385,7 +392,7 @@ namespace Resgrid.Services
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(unit.DepartmentId))
 				return;
 
-			if (profile != null && profile.SendSms)
+			if (profile != null && profile.SendSms && IsMemberMobileVerified(profile))
 			{
 				string text = $"for {unit.Name} at {unitAddress}";
 
@@ -422,7 +429,7 @@ namespace Resgrid.Services
 
 			var email = new MailMessage();
 
-			if (profile != null && profile.SendMessageSms)
+			if (profile != null && profile.SendMessageSms && IsMemberMobileVerified(profile))
 			{
 				if (Carriers.DirectSendCarriers.Contains((MobileCarriers)profile.MobileCarrier))
 				{
@@ -459,7 +466,7 @@ namespace Resgrid.Services
 
 			var email = new MailMessage();
 
-			if (profile != null && profile.SendNotificationSms)
+			if (profile != null && profile.SendNotificationSms && IsMemberMobileVerified(profile))
 			{
 				if (Config.SystemBehaviorConfig.DepartmentsToForceSmsGateway.Contains(departmentId))
 				{

@@ -11750,4 +11750,10 @@
   <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
     <value>Indica que el departamento seleccionó explícitamente la numeración automática de protocolos.</value>
   </data>
+  <data name="Setting.PendingEmailActivation" xml:space="preserve">
+    <value>Activación por correo pendiente</value>
+  </data>
+  <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
+    <value>Resgrid la establece cuando un departamento se crea mediante el registro y la elimina cuando el miembro que lo registró verifica su dirección de correo electrónico. Mientras está establecida, el departamento no está activo. Solo lectura, no es una preferencia editable por el administrador.</value>
+  </data>
 </root>

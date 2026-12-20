@@ -45,14 +45,19 @@ namespace Resgrid.Services.Onboarding
 		private readonly IImportTimelineService _timeline;
 		private readonly ImportEffectsRunner _effects;
 		private readonly IImportRunQueue _queue;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
+
+		/// <summary>How long an invitation waits when its department's external email cap refused it (the cap's window is a day).</summary>
+		public static readonly TimeSpan SendCapRetry = TimeSpan.FromHours(1);
 
 		public ImportActivationService(IImportWorkspacesRepository workspaces, IImportDatasetsRepository datasets, IImportRunsRepository runs,
 			IImportExternalIdsRepository externalIds, IImportReconciliationsRepository reconciliations, IImportStagedRowsRepository rows, IImportInvitesRepository invites,
 			IImportValidationService validation, IDepartmentsService departments, IUserProfileService profiles, IMemberAccountService accounts, IEmailService email,
 			IUsersService users, ILimitsService limits, IDepartmentImportAccessService access, IDepartmentSettingsService settings, IImportTimelineService timeline,
-			ImportEffectsRunner effects, IImportRunQueue queue)
+			ImportEffectsRunner effects, IImportRunQueue queue, IDepartmentAbuseLimiter abuseLimiter)
 		{
 			_queue = queue;
+			_abuseLimiter = abuseLimiter;
 			_workspaces = workspaces;
 			_datasets = datasets;
 			_runs = runs;
@@ -391,6 +396,7 @@ namespace Resgrid.Services.Onboarding
 			var due = await _invites.GetDueAsync(now, MaxSendAttempts, Math.Max(1, ImportConfig.InvitationsPerMinute), cancellationToken);
 			var sent = 0;
 			var departments = new Dictionary<int, Department>();
+			var capped = new HashSet<int>();
 
 			foreach (var invite in due)
 			{
@@ -408,6 +414,17 @@ namespace Resgrid.Services.Onboarding
 				if (resume.HasValue)
 				{
 					await _invites.SetSendStateAsync(invite.InviteId, InviteSendStates.Pending, invite.SendAttempts, null, resume, cancellationToken);
+					continue;
+				}
+
+				// An imported address is one an administrator typed, so each invitation counts against the department's daily
+				// external email cap (AbuseProtectionConfig). Past it the invitation waits (no attempt spent) and the rest of the
+				// department's invitations in this batch wait with it.
+				if (capped.Contains(department.DepartmentId) || !await _abuseLimiter.TryAcquireExternalEmailAsync(department, 1, cancellationToken))
+				{
+					if (capped.Add(department.DepartmentId))
+						Logging.LogInfo($"Department {department.DepartmentId}: the external email cap was reached, so import invitations wait {SendCapRetry.TotalHours:0} hour(s).");
+					await _invites.SetSendStateAsync(invite.InviteId, InviteSendStates.Pending, invite.SendAttempts, null, now.Add(SendCapRetry), cancellationToken);
 					continue;
 				}
 

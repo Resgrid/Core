@@ -62,7 +62,10 @@ namespace Resgrid.Model
 		/// <summary>The lookups failed because the install has no geocoder configured (no retries).</summary>
 		public bool LookupNotConfigured { get; set; }
 
-		/// <summary>Rows past the per-import lookup limit, never looked up; not imported.</summary>
+		/// <summary>
+		/// Once complete: rows past the per-import lookup limit, never looked up; not imported. While locating: the waiting rows
+		/// (<see cref="PendingRetryCount"/>) held back by the department's daily lookup budget rather than by an unanswered lookup.
+		/// </summary>
 		public int NotTriedCount { get; set; }
 
 		public bool GeocodingLimitReached { get; set; }

@@ -882,4 +882,7 @@
   <data name="AdpLeaveWithoutSaving" xml:space="preserve">
     <value>Quitter sans enregistrer</value>
   </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Votre département a atteint sa limite d'envoi pour le moment ; l'e-mail de bienvenue ne peut donc pas être envoyé et cette personne n'a pas été ajoutée. Réessayez plus tard ou ajoutez-la sans envoyer l'e-mail de bienvenue.</value>
+  </data>
 </root>

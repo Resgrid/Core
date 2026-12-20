@@ -80,6 +80,11 @@ namespace Resgrid.Services.Invoicing
 			var recipient = string.IsNullOrWhiteSpace(toEmail) ? profile?.BillingEmail : toEmail.Trim();
 			if (string.IsNullOrWhiteSpace(recipient)) throw new InvalidOperationException("invoicing_no_recipient_email");
 
+			// The recipient is an address the department typed (here or on the billing profile), so the email counts against the
+			// department's external email cap (AbuseProtectionConfig). Checked before a draft is issued, so a refusal changes nothing.
+			if (!await _abuseLimiter.TryAcquireExternalEmailAsync(await _departmentsService.GetDepartmentByIdAsync(departmentId, false), 1, cancellationToken))
+				throw new InvalidOperationException("invoicing_send_limit_reached");
+
 			// A draft becomes Sent first so the PDF carries the issue and due dates and the number is final.
 			if (invoice.Status == (int)InvoiceStatus.Draft)
 				invoice = await MarkSentAsync(invoiceId, departmentId, recipient, userId, ipAddress, userAgent, cancellationToken);

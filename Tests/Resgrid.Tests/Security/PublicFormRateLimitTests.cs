@@ -74,7 +74,7 @@ namespace Resgrid.Tests.Security
 				mfaEvidenceService: null, securityNotices: null, mfaActivity: null, loginTransactions: null, passkeys: null, approvals: null,
 				mfaPolicy: null, twoFactorLocalizer: null, ssoBroker: null, ssoReturnTargets: null, dataProtection: null, adpStepUp: null, mfaState: null,
 				userStore: null, recoveries: null, passkeyRows: null, challenges: null, approvalRows: null, sharedSessions: null, importActivation: null,
-				cacheProvider: new InMemoryCacheProvider(), loginThrottle: null, formLimits: _limits)
+				cacheProvider: new InMemoryCacheProvider(), loginThrottle: null, formLimits: _limits, departmentActivation: new Moq.Mock<Resgrid.Model.Services.IDepartmentActivationService>().Object, contactVerification: new Moq.Mock<Resgrid.Model.Services.IContactVerificationService>().Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = http },
 				TempData = new TempDataDictionary(http, Mock.Of<ITempDataProvider>())

@@ -43,6 +43,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Messages.Messages> _messagesLocalizer;
 		private readonly IEventRosterAudienceService _rosterAudience;
 		private readonly IShiftRotationService _rotations;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public MessagesController(IMessageService messageService, IDepartmentsService departmentsService, IUsersService usersService,
 			ICommunicationService communicationService, Model.Services.IAuthorizationService authorizationService, IDepartmentGroupsService departmentGroupsService,
@@ -54,8 +55,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			ICertificationService certificationService,
 			IStringLocalizer<Resgrid.Localization.Areas.User.Messages.Messages> messagesLocalizer,
 			IEventRosterAudienceService rosterAudience,
-			IShiftRotationService rotations)
+			IShiftRotationService rotations,
+			IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_rosterAudience = rosterAudience;
 			_rotations = rotations;
 			_messagesLocalizer = messagesLocalizer;
@@ -238,6 +241,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.SendToMatchOnly && (roles.Count + groups.Count) == 0)
 				ModelState.AddModelError("", "You must specify at least one Group or Role to send to.");
 
+			// Counted against the department's send caps (AbuseProtectionConfig) once every other check has passed, so a form
+			// refused for another reason does not spend them.
+			if (ModelState.IsValid &&
+			    !await _departmentAbuseLimiter.TryAcquireMessageSendAsync(await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false), cancellationToken))
+				ModelState.AddModelError("", _messagesLocalizer["SendLimitReached"].Value);
+
 			if (ModelState.IsValid)
 			{
 				var excludedUsers = new List<string>();
@@ -346,6 +355,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.Message.SendingUserId = UserId;
 				model.Message.Body = System.Net.WebUtility.HtmlDecode(model.Message.Body);
 				model.Message.IsBroadcast = true;
+				// Owned by the sender's department from the first save (never a posted value). Left unset, SendMessageAsync
+				// stamps it and re-saves the whole message, recipients cascade included, a second time.
+				model.Message.DepartmentId = DepartmentId;
 
 				var savedMessage = await _messageService.SaveMessageAsync(model.Message, cancellationToken);
 				await _messageService.SendMessageAsync(savedMessage, "", DepartmentId, false, cancellationToken);

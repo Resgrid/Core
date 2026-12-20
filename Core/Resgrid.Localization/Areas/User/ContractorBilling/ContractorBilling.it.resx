@@ -437,4 +437,5 @@
   <data name="MealCodeInvalid" xml:space="preserve"><value>Inserisci un codice pasto da 1 a 10 caratteri.</value></data>
   <data name="MealCodeDuplicate" xml:space="preserve"><value>Ogni codice pasto può avere una sola regola di idoneità.</value></data>
   <data name="MealTimeInvalid" xml:space="preserve"><value>Inserisci un orario valido tra 00:00 e 23:59.</value></data>
+  <data name="bids_send_limit_reached" xml:space="preserve"><value>Il tuo dipartimento ha raggiunto per ora il limite di invio, quindi questa offerta non è stata inviata. Riprova più tardi o contatta l'assistenza Resgrid se devi inviarne altre.</value></data>
 </root>

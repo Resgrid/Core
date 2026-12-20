@@ -30,8 +30,9 @@ namespace Resgrid.Model
 		private static readonly Regex Tags = new Regex(@"<[^<>]*>", RegexOptions.Compiled);
 		// What a reader never sees: comments (an unclosed one hides the rest, as it does in a mail client), scripts, styles, the
 		// title and Office XML. "<" cannot sit inside the opening tag and an unclosed block runs to the end, so the body is
-		// scanned once however many of them it holds.
-		private static readonly Regex NonTextBlocks = new Regex(@"<!--[\s\S]*?(?:-->|$)|<(script|style|title|xml)\b[^<>]*>[\s\S]*?(?:</\1\s*>|$)",
+		// scanned once however many of them it holds. A self-closing one ("<title/>", as XHTML and XSLT tools write an empty
+		// element) holds nothing: it is left to Tags, not read as an unclosed block that hides the rest of the body.
+		private static readonly Regex NonTextBlocks = new Regex(@"<!--[\s\S]*?(?:-->|$)|<(script|style|title|xml)\b[^<>]*(?<!/)>[\s\S]*?(?:</\1\s*>|$)",
 			RegexOptions.Compiled | RegexOptions.IgnoreCase);
 		private const string TableTagNames = "table|caption|colgroup|col|thead|tbody|tfoot|tr|td|th";
 		// Whitespace between two table tags is the source's indentation, which a mail client does not show: dropping it keeps a

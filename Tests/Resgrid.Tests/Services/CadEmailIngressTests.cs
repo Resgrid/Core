@@ -81,6 +81,19 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public void Html_self_closing_title_style_script_or_xml_hides_nothing_after_it()
+		{
+			// XHTML and XSLT tools write an empty element as "<title/>". Read as an unclosed block it took the rest of the body with it.
+			var html = "<html><head><title/><style /><xml/><script src=\"a.js\"/></head><body><p>Call: Structure Fire</p>" +
+				"<p>ADDR1: 100 Main St</p><p>ID: 26-1234</p></body></html>";
+
+			CadEmailText.HtmlToText(html).Should().Be("Call: Structure Fire\nADDR1: 100 Main St\nID: 26-1234",
+				"a self-closing tag is dropped on its own");
+			CadEmailText.HtmlToText("<title>Dispatch</title><p>Call: Fire</p>").Should().Be("Call: Fire", "a title with text is still not text");
+			CadEmailText.HtmlToText("<style>p{margin:0}<p>Call: Fire</p>").Should().BeEmpty("an unclosed style still runs to the end");
+		}
+
+		[Test]
 		public void Body_text_is_the_text_part_else_the_html_part_without_its_head()
 		{
 			var html = "<html><head><title>Dispatch</title><style>p{margin:0;}</style></head><body><p>CALL: Fire</p><p>ID: 26-1</p></body></html>";

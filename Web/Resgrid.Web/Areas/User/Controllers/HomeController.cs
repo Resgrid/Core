@@ -496,8 +496,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.EnableSms = model.Profile.SendSms;
 			var payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(DepartmentId);
 
+			// Free and restricted plans alike have no texting (IsPlanRestrictedOrFree, as PersonnelController.AddPerson decides it).
 			if (payment != null)
-				model.IsFreePlan = payment.IsFreePlan();
+				model.IsFreePlan = _subscriptionsService.IsPlanRestrictedOrFree(payment.PlanId);
 
 			if (String.IsNullOrWhiteSpace(model.Profile.Language))
 				model.Profile.Language = "en";
@@ -552,7 +553,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// SECURITY: the free-plan rule (no texts) is decided from the department's plan, never the posted hidden field:
 			// posting IsFreePlan=false would otherwise switch texting back on for a free department.
 			var currentPayment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(DepartmentId);
-			model.IsFreePlan = currentPayment != null && currentPayment.IsFreePlan();
+			model.IsFreePlan = currentPayment != null && _subscriptionsService.IsPlanRestrictedOrFree(currentPayment.PlanId);
 
 			// Determine the caller's privilege level server-side for use throughout this action.
 			bool callerIsDepartmentAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();

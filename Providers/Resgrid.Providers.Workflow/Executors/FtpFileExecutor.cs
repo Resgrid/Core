@@ -41,9 +41,22 @@ namespace Resgrid.Providers.Workflow.Executors
 
 				var remotePath = $"{config.RemotePath?.TrimEnd('/')}/{config.Filename ?? context.Attachment?.FileName ?? $"workflow_{DateTime.UtcNow:yyyyMMddHHmmss}.txt"}";
 
-				using var client = new AsyncFtpClient(ftpAddresses[0].ToString(), cred.Username, cred.Password, cred.Port > 0 ? cred.Port : 21);
-				ApplyGuardedConfig(client.Config);
-				await client.Connect(cancellationToken);
+				var port = cred.Port > 0 ? cred.Port : 21;
+				using var client = await SsrfGuard.ConnectFirstReachableAsync(ftpAddresses, async address =>
+				{
+					var candidate = new AsyncFtpClient(address.ToString(), cred.Username, cred.Password, port);
+					ApplyGuardedConfig(candidate.Config);
+					try
+					{
+						await candidate.Connect(cancellationToken);
+						return candidate;
+					}
+					catch
+					{
+						candidate.Dispose();
+						throw;
+					}
+				}, SsrfGuard.IsUnreachable, cancellationToken);
 
 				var bytes = context.Attachment?.Data ?? Encoding.UTF8.GetBytes(context.RenderedContent ?? string.Empty);
 				using var stream = new MemoryStream(bytes);

@@ -511,7 +511,8 @@ namespace Resgrid.Services
 			try
 			{
 				var plan = await _subscriptionsService.GetCurrentPlanForDepartmentAsync(departmentId, byPassCache: false);
-				return plan?.IsFree ?? false;
+				// Null is a plan that could not be read (an empty billing answer, CLAUDE.md gotcha 2): the free budget, as below.
+				return plan?.IsFree ?? true;
 			}
 			catch (Exception ex)
 			{

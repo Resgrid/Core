@@ -141,5 +141,17 @@ namespace Resgrid.Tests.Migrations
 				.And.Contain("COLUMNPROPERTY(OBJECT_ID(N'[dbo].[CallDispatches]'), N'CallId', 'ColumnId')")
 				.And.Contain("CREATE INDEX [IX_CallDispatches_CallId] ON [CallDispatches] ([CallId] ASC)");
 		}
+
+		[Test]
+		public void Sql_server_guard_counts_only_an_index_the_cascade_can_use()
+		{
+			// A filtered, disabled or hypothetical index on the parent key cannot serve the cascade's unfiltered lookup (M0506's rule).
+			var sql = M0504_AddCascadeParentKeyIndexes.CreateUnlessLeadingColumnIndexed(("CallDispatches", new[] { "CallId" }));
+
+			sql.Should().Contain("FROM sys.indexes i")
+				.And.Contain("i.[type] IN (1, 2)")
+				.And.Contain("i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0")
+				.And.Contain("ic.index_id = i.index_id");
+		}
 	}
 }

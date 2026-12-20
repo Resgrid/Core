@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
@@ -121,7 +122,7 @@ namespace Resgrid.Tests.Providers
 				handler.ConnectCallback.Should().NotBeNull();
 				handler.UseProxy.Should().BeFalse();
 				handler.UseCookies.Should().BeFalse();
-				handler.MaxAutomaticRedirections.Should().BeLessThanOrEqualTo(3);
+				handler.AllowAutoRedirect.Should().BeFalse("the executor follows redirects itself, checking each hop first");
 
 				using var client = new HttpClient(handler, disposeHandler: false);
 				Func<Task> send = () => client.GetAsync($"http://localhost:{port}/");
@@ -186,6 +187,90 @@ namespace Resgrid.Tests.Providers
 			handler.Calls.Should().Be(1);
 		}
 
+		[TestCase(8443)]
+		[TestCase(22)]
+		public async Task A_free_plan_redirect_to_another_port_is_blocked_before_it_is_followed(int port)
+		{
+			var handler = new RoutingHandler(r => Redirect(HttpStatusCode.Found, $"https://api.example.org:{port}/probe"));
+			var executor = new HttpApiExecutor(_ => handler, url => Task.FromResult((true, (string)null)));
+
+			var result = await executor.ExecuteAsync(HttpContext("https://api.example.org/x", freePlan: true), CancellationToken.None);
+
+			result.Success.Should().BeFalse();
+			result.ResultMessage.Should().Be("HTTP request blocked.");
+			result.ErrorDetail.Should().Contain($"port {port}");
+			handler.Requests.Should().HaveCount(1, "the redirect target is never requested");
+		}
+
+		[Test]
+		public async Task A_redirect_to_plain_http_is_blocked_before_it_is_followed()
+		{
+			var handler = new RoutingHandler(r => Redirect(HttpStatusCode.Found, "http://api.example.org/x"));
+			var executor = new HttpApiExecutor(_ => handler, HttpsOnly);
+
+			var result = await executor.ExecuteAsync(HttpContext("https://api.example.org/x", freePlan: false), CancellationToken.None);
+
+			result.Success.Should().BeFalse();
+			result.ResultMessage.Should().Be("HTTP request blocked.");
+			result.ErrorDetail.Should().Contain("Only HTTPS");
+			handler.Requests.Should().HaveCount(1);
+		}
+
+		[Test]
+		public async Task The_credential_and_step_headers_go_to_the_configured_origin_only()
+		{
+			var handler = new RoutingHandler(r => r.RequestUri.AbsolutePath switch
+			{
+				"/start" => Redirect(HttpStatusCode.TemporaryRedirect, "/same-origin"),
+				"/same-origin" => Redirect(HttpStatusCode.TemporaryRedirect, "https://other.example.net/elsewhere"),
+				_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("ok") }
+			});
+			var executor = new HttpApiExecutor(_ => handler, HttpsOnly);
+			var context = HttpContext("https://api.example.org/start", freePlan: false, headers: new Dictionary<string, string> { ["X-Custom-Secret"] = "s3" },
+				credentialJson: JsonConvert.SerializeObject(new HttpCredential { AuthType = "apikey", ApiKey = "key-1", ApiKeyHeader = "X-Api-Key" }));
+
+			var result = await executor.ExecuteAsync(context, CancellationToken.None);
+
+			result.Success.Should().BeTrue();
+			handler.Requests.Select(r => r.Uri.AbsoluteUri).Should().Equal("https://api.example.org/start", "https://api.example.org/same-origin", "https://other.example.net/elsewhere");
+			handler.Requests[0].Headers.Should().Contain("X-Api-Key").And.Contain("X-Custom-Secret");
+			handler.Requests[1].Headers.Should().Contain("X-Api-Key").And.Contain("X-Custom-Secret");
+			handler.Requests[2].Headers.Should().NotContain("X-Api-Key").And.NotContain("X-Custom-Secret");
+		}
+
+		[Test]
+		public async Task A_303_is_followed_with_get_and_a_307_keeps_the_method_and_body()
+		{
+			var handler = new RoutingHandler(r => r.RequestUri.AbsolutePath switch
+			{
+				"/see-other" => Redirect(HttpStatusCode.SeeOther, "/after-303"),
+				"/temporary" => Redirect(HttpStatusCode.TemporaryRedirect, "/after-307"),
+				_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("ok") }
+			});
+			var executor = new HttpApiExecutor(_ => handler, HttpsOnly);
+
+			(await executor.ExecuteAsync(HttpContext("https://api.example.org/see-other", freePlan: false), CancellationToken.None)).Success.Should().BeTrue();
+			(await executor.ExecuteAsync(HttpContext("https://api.example.org/temporary", freePlan: false), CancellationToken.None)).Success.Should().BeTrue();
+
+			handler.Requests[1].Method.Should().Be(HttpMethod.Get);
+			handler.Requests[1].Body.Should().BeNull();
+			handler.Requests[3].Method.Should().Be(HttpMethod.Post);
+			handler.Requests[3].Body.Should().Be("{}");
+		}
+
+		[Test]
+		public async Task Redirects_past_the_limit_end_the_step_with_the_redirect()
+		{
+			var handler = new RoutingHandler(r => Redirect(HttpStatusCode.Found, r.RequestUri.AbsolutePath + "x"));
+			var executor = new HttpApiExecutor(_ => handler, HttpsOnly);
+
+			var result = await executor.ExecuteAsync(HttpContext("https://api.example.org/x", freePlan: false), CancellationToken.None);
+
+			result.Success.Should().BeFalse();
+			result.ResultMessage.Should().Be("HTTP 302");
+			handler.Requests.Should().HaveCount(HttpApiExecutor.MaxRedirects + 1);
+		}
+
 		[Test]
 		public async Task A_response_larger_than_the_cap_fails_the_step_instead_of_filling_memory()
 		{
@@ -226,6 +311,84 @@ namespace Resgrid.Tests.Providers
 			{
 				OutboundEmailServerConfig.Host = saved;
 			}
+		}
+
+		[TestCase("smtp.resgrid.example", "203.0.113.10", true)]
+		[TestCase("smtp.resgrid.example", "::ffff:203.0.113.10", true)]
+		[TestCase("203.0.113.10", "203.0.113.10", true)]
+		[TestCase("smtp.resgrid.example", "198.51.100.7", false)]
+		public async Task Resgrids_own_mail_server_is_refused_by_address_whatever_name_reached_it(string ownHost, string connected, bool refused)
+		{
+			// An IP literal, or another DNS name for the same server, gets past the name check; the address the connection reached does not.
+			var saved = OutboundEmailServerConfig.Host;
+			OutboundEmailServerConfig.Host = ownHost;
+			try
+			{
+				Task<IPAddress[]> Resolve(string host, CancellationToken _) =>
+					Task.FromResult(host == "smtp.resgrid.example" ? new[] { IPAddress.Parse("203.0.113.10"), IPAddress.Parse("2001:db8::10") } : Array.Empty<IPAddress>());
+
+				(await SmtpEmailExecutor.IsOwnMailServerAddressAsync(IPAddress.Parse(connected), Resolve, CancellationToken.None)).Should().Be(refused);
+			}
+			finally
+			{
+				OutboundEmailServerConfig.Host = saved;
+			}
+		}
+
+		[Test]
+		public async Task An_own_mail_server_name_that_cannot_be_resolved_leaves_the_name_check_in_charge()
+		{
+			var saved = OutboundEmailServerConfig.Host;
+			OutboundEmailServerConfig.Host = "smtp.resgrid.example";
+			try
+			{
+				Task<IPAddress[]> Fails(string host, CancellationToken _) => throw new SocketException((int)SocketError.HostNotFound);
+
+				(await SmtpEmailExecutor.IsOwnMailServerAddressAsync(IPAddress.Parse("203.0.113.10"), Fails, CancellationToken.None)).Should().BeFalse();
+			}
+			finally
+			{
+				OutboundEmailServerConfig.Host = saved;
+			}
+		}
+
+		[Test]
+		public async Task A_client_connection_falls_back_across_the_checked_addresses_but_not_past_a_server_answer()
+		{
+			var addresses = new[] { IPAddress.Parse("2001:db8::1"), IPAddress.Parse("198.51.100.1"), IPAddress.Parse("198.51.100.2") };
+			var tried = new List<IPAddress>();
+
+			var reached = await SsrfGuard.ConnectFirstReachableAsync(addresses, address =>
+			{
+				tried.Add(address);
+				return address.AddressFamily == AddressFamily.InterNetworkV6
+					? throw new SocketException((int)SocketError.NetworkUnreachable)
+					: Task.FromResult(address);
+			}, SsrfGuard.IsUnreachable, CancellationToken.None);
+
+			reached.Should().Be(IPAddress.Parse("198.51.100.1"));
+			tried.Should().HaveCount(2);
+
+			tried.Clear();
+			Func<Task> refusedLogin = () => SsrfGuard.ConnectFirstReachableAsync<IPAddress>(addresses, address =>
+			{
+				tried.Add(address);
+				throw new InvalidOperationException("530 Login incorrect");
+			}, SsrfGuard.IsUnreachable, CancellationToken.None);
+
+			await refusedLogin.Should().ThrowAsync<InvalidOperationException>();
+			tried.Should().HaveCount(1, "a server that answered is not retried on another address");
+
+			Func<Task> noneAnswer = () => SsrfGuard.ConnectFirstReachableAsync<IPAddress>(addresses,
+				_ => throw new TimeoutException("no answer"), SsrfGuard.IsUnreachable, CancellationToken.None);
+			await noneAnswer.Should().ThrowAsync<TimeoutException>();
+		}
+
+		[Test]
+		public void An_sftp_connect_timeout_counts_as_unreachable()
+		{
+			SftpFileExecutor.IsUnreachable(new Renci.SshNet.Common.SshOperationTimeoutException("timed out")).Should().BeTrue();
+			SftpFileExecutor.IsUnreachable(new Renci.SshNet.Common.SshAuthenticationException("denied")).Should().BeFalse();
 		}
 
 		[TestCase("127.0.0.1", 587)]
@@ -290,13 +453,41 @@ namespace Resgrid.Tests.Providers
 			result.ResultMessage.Should().Be("Azure Blob upload blocked.");
 		}
 
-		private static WorkflowActionContext HttpContext(string url, bool freePlan) => new WorkflowActionContext
+		private static WorkflowActionContext HttpContext(string url, bool freePlan, Dictionary<string, string> headers = null, string credentialJson = null) => new WorkflowActionContext
 		{
-			ActionType           = (int)WorkflowActionType.CallApiPost,
-			ActionConfigJson     = JsonConvert.SerializeObject(new { Url = url }),
-			RenderedContent      = "{}",
-			IsFreePlanDepartment = freePlan
+			ActionType              = (int)WorkflowActionType.CallApiPost,
+			ActionConfigJson        = JsonConvert.SerializeObject(new { Url = url, Headers = headers }),
+			DecryptedCredentialJson = credentialJson,
+			RenderedContent         = "{}",
+			IsFreePlanDepartment    = freePlan
 		};
+
+		/// <summary>The real SSRF guard's https rule, without its DNS lookup.</summary>
+		private static Task<(bool, string)> HttpsOnly(string url) =>
+			Task.FromResult(url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? (true, (string)null) : (false, "Only HTTPS URLs are permitted."));
+
+		private static HttpResponseMessage Redirect(HttpStatusCode status, string location)
+		{
+			var response = new HttpResponseMessage(status);
+			response.Headers.Location = new Uri(location, UriKind.RelativeOrAbsolute);
+			return response;
+		}
+
+		/// <summary>Answers each request from a function of it, and records what was sent (before the request is disposed).</summary>
+		private sealed class RoutingHandler : HttpMessageHandler
+		{
+			private readonly Func<HttpRequestMessage, HttpResponseMessage> _route;
+			public readonly List<(Uri Uri, HttpMethod Method, List<string> Headers, string Body)> Requests = new List<(Uri, HttpMethod, List<string>, string)>();
+
+			public RoutingHandler(Func<HttpRequestMessage, HttpResponseMessage> route) => _route = route;
+
+			protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+			{
+				var body = request.Content == null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+				Requests.Add((request.RequestUri, request.Method, request.Headers.Select(h => h.Key).ToList(), body));
+				return _route(request);
+			}
+		}
 
 		private sealed class CountingHandler : HttpMessageHandler
 		{

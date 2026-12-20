@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -138,6 +140,12 @@ namespace Resgrid.Providers.Workflow.Executors
 				// The connection is opened by the SSRF guard to an address it checked (no private, loopback or metadata address,
 				// and no second DNS lookup that could answer differently); MailKit then runs SMTP and TLS over it.
 				var socket = await SsrfGuard.ConnectAsync(cred.Host, port, cancellationToken);
+				// The name check in ServerPolicyError misses an address literal, or another name, that reaches the same server.
+				if (await IsOwnMailServerAddressAsync((socket.RemoteEndPoint as IPEndPoint)?.Address, ResolveHostAsync, cancellationToken))
+				{
+					socket.Dispose();
+					return WorkflowActionResult.Failed("SMTP send blocked.", OwnMailServerError);
+				}
 				await smtp.ConnectAsync(socket, cred.Host, port, secureOption, cancellationToken);
 				if (!string.IsNullOrWhiteSpace(cred.Username))
 					await smtp.AuthenticateAsync(cred.Username, cred.Password, cancellationToken);
@@ -170,7 +178,7 @@ namespace Resgrid.Providers.Workflow.Executors
 			var host = cred.Host?.Trim().TrimEnd('.');
 			if (!string.IsNullOrWhiteSpace(OutboundEmailServerConfig.Host) &&
 			    string.Equals(host, OutboundEmailServerConfig.Host.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase))
-				return "Workflows cannot send through Resgrid's own mail server. Use your organization's SMTP server.";
+				return OwnMailServerError;
 
 			if (isFreePlan)
 			{
@@ -182,6 +190,49 @@ namespace Resgrid.Providers.Workflow.Executors
 
 			return null;
 		}
+
+		internal const string OwnMailServerError = "Workflows cannot send through Resgrid's own mail server. Use your organization's SMTP server.";
+
+		/// <summary>
+		/// Whether <paramref name="connected"/>, the address the guarded connection actually reached, is one of Resgrid's own outbound
+		/// mail server's (OutboundEmailServerConfig.Host, a name or an address literal). Compared by address, so neither an IP literal
+		/// nor another DNS name for the same server gets past the name check. A name that cannot be resolved compares as no match:
+		/// the name check still applies.
+		/// </summary>
+		internal static async Task<bool> IsOwnMailServerAddressAsync(IPAddress connected,
+			Func<string, CancellationToken, Task<IPAddress[]>> resolve, CancellationToken cancellationToken)
+		{
+			var ownHost = OutboundEmailServerConfig.Host?.Trim().TrimEnd('.');
+			if (connected == null || string.IsNullOrWhiteSpace(ownHost))
+				return false;
+			if (ownHost.StartsWith("[", StringComparison.Ordinal) && ownHost.EndsWith("]", StringComparison.Ordinal))
+				ownHost = ownHost.Substring(1, ownHost.Length - 2);
+
+			IPAddress[] own;
+			if (IPAddress.TryParse(ownHost, out var literal))
+			{
+				own = new[] { literal };
+			}
+			else
+			{
+				try
+				{
+					own = await resolve(ownHost, cancellationToken);
+				}
+				catch (Exception ex) when (ex is SocketException || ex is ArgumentException)
+				{
+					return false;
+				}
+			}
+
+			var target = Canonical(connected);
+			return own != null && own.Any(a => a != null && Canonical(a).Equals(target));
+		}
+
+		private static Task<IPAddress[]> ResolveHostAsync(string host, CancellationToken cancellationToken) =>
+			Dns.GetHostAddressesAsync(host, cancellationToken);
+
+		private static IPAddress Canonical(IPAddress address) => address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
 	}
 
 	public class SmtpActionConfig

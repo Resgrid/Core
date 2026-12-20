@@ -17,7 +17,8 @@ namespace Resgrid.Web.Helpers
 	/// the ingress proxy network (the header was missing, or held only proxy addresses), the address is still a proxy's,
 	/// such as the 10.42.x.0 a kube-proxy SNAT hop leaves. Then, and only then, the configured client IP headers
 	/// (WebConfig.TrustedClientIpHeaders, CF-Connecting-IP by default, which Cloudflare overwrites on every request) are
-	/// read in order and the first holding exactly one valid address becomes the caller's.
+	/// read in order and the first holding exactly one valid address outside the proxy network becomes the caller's (one
+	/// naming a proxy address, such as an X-Real-IP a hop filled in with its peer, is passed over for the next header).
 	/// A request whose address is outside the proxy network, a real client or an untrusted peer, is never touched, so a
 	/// client that reaches the app directly cannot choose its address with these headers either.
 	/// </summary>
@@ -82,7 +83,8 @@ namespace Resgrid.Web.Helpers
 			var headers = context.Request.Headers;
 			foreach (var headerName in _clientIpHeaders)
 			{
-				if (headers.TryGetValue(headerName, out var values) && TryParseSingleAddress(values, out var clientAddress))
+				if (headers.TryGetValue(headerName, out var values) && TryParseSingleAddress(values, out var clientAddress) &&
+				    !ForwardedHeadersSetup.IsInProxyNetwork(clientAddress, _proxyNetworks))
 				{
 					connection.RemoteIpAddress = clientAddress;
 					// The port was the proxy's; the header carries none for the client.
@@ -135,7 +137,9 @@ namespace Resgrid.Web.Helpers
 			if (parsed.AddressFamily == AddressFamily.InterNetwork && !string.Equals(parsed.ToString(), raw, StringComparison.Ordinal))
 				return false;
 
-			if (parsed.Equals(IPAddress.Any) || parsed.Equals(IPAddress.IPv6Any) || parsed.Equals(IPAddress.None))
+			// The unspecified and broadcast addresses, in their IPv4-mapped IPv6 forms (::ffff:0.0.0.0) too.
+			var plain = parsed.IsIPv4MappedToIPv6 ? parsed.MapToIPv4() : parsed;
+			if (plain.Equals(IPAddress.Any) || plain.Equals(IPAddress.IPv6Any) || plain.Equals(IPAddress.None))
 				return false;
 
 			address = parsed;

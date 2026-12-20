@@ -3526,7 +3526,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var model = new CallExportView { ForPrint = forPrint };
 			model.Call = await _callsService.PopulateCallData(call, true, true, true, true, true, true, true, true, true);
 			model.Call = (await _protectedReadService.ResolveForReadAsync(call.DepartmentId, model.Call, null, userId)).Call;
-			var destinationPoi = await GetValidatedDestinationPoiAsync(model.Call.DestinationPoiId);
+			// The call's department, not the caller's: a printout (CallExportPdf) is rendered with no user, so no department claim.
+			var destinationPoi = await GetValidatedDestinationPoiAsync(model.Call.DestinationPoiId, call.DepartmentId);
 			var destinationInfo = BuildDestinationInfo(destinationPoi);
 			model.DestinationName = destinationInfo.Name;
 			model.DestinationAddress = destinationInfo.Address;
@@ -3541,12 +3542,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Names = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(call.DepartmentId);
 			model.ChildCalls = await _callsService.GetChildCallsForCallAsync(call.CallId);
 
-			// The page names only the call's own contacts, so only those are loaded: never the department's whole directory.
-			var contactIds = new HashSet<string>((model.Call.Contacts ?? new List<CallContact>()).Select(c => c?.ContactId).Where(id => !String.IsNullOrWhiteSpace(id)),
-				StringComparer.OrdinalIgnoreCase);
-			model.Contacts = contactIds.Count == 0
-				? new List<Contact>()
-				: (await _contactsService.GetAllContactsForDepartmentAsync(call.DepartmentId)).Where(c => contactIds.Contains(c.ContactId)).ToList();
+			// Contacts View (Security > Permissions) governs the contact block for a member, as on CallExport and the call page; a
+			// printout has no user and keeps it.
+			if (!forPrint && !ClaimsAuthorizationHelper.CanViewContacts())
+			{
+				model.Contacts = new List<Contact>();
+				model.Call.Contacts = null;
+			}
+			else
+			{
+				// The page names only the call's own contacts, so only those are loaded: never the department's whole directory.
+				var contactIds = new HashSet<string>((model.Call.Contacts ?? new List<CallContact>()).Select(c => c?.ContactId).Where(id => !String.IsNullOrWhiteSpace(id)),
+					StringComparer.OrdinalIgnoreCase);
+				model.Contacts = contactIds.Count == 0
+					? new List<Contact>()
+					: (await _contactsService.GetAllContactsForDepartmentAsync(call.DepartmentId)).Where(c => contactIds.Contains(c.ContactId)).ToList();
+			}
 
 			model.CheckInRecords = await _checkInTimerService.GetCheckInsForCallAsync(call.CallId);
 			model.TimerConfigs = await _checkInTimerService.ResolveAllTimersForCallAsync(model.Call);
@@ -3742,7 +3753,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			catch (Exception ex)
 			{
-				Logging.LogException(ex, "The call printout's stylesheet or logo could not be read; printouts go out unstyled.");
+				Logging.LogException(ex, "The call printout's stylesheet or logo could not be read; this printout goes out unstyled.");
+				// Not latched: the next printout reads them again, so a passing I/O error does not leave every printout unstyled.
+				return (_printStyles, _printLogoDataUri);
 			}
 
 			_printAssetsLoaded = true;
@@ -5080,12 +5093,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return text;
 		}
 
-		private async Task<Poi> GetValidatedDestinationPoiAsync(int? destinationPoiId)
+		/// <summary>The destination POI, only when it belongs to <paramref name="departmentId"/> (the signed-in member's department when not given).</summary>
+		private async Task<Poi> GetValidatedDestinationPoiAsync(int? destinationPoiId, int? departmentId = null)
 		{
 			if (!destinationPoiId.HasValue || destinationPoiId.Value <= 0)
 				return null;
 
-			return await _mappingService.GetDestinationPOIByIdAsync(DepartmentId, destinationPoiId.Value);
+			return await _mappingService.GetDestinationPOIByIdAsync(departmentId ?? DepartmentId, destinationPoiId.Value);
 		}
 
 		private static (string Name, string Address, string TypeName) BuildDestinationInfo(Poi destinationPoi)

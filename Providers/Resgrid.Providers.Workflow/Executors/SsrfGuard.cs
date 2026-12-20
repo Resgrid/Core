@@ -30,5 +30,38 @@ namespace Resgrid.Providers.Workflow.Executors
 			PublicNetworkGuard.HttpConnectCallback(context, cancellationToken);
 
 		internal static string GetBlockedReason(IPAddress address) => PublicNetworkGuard.GetBlockedReason(address);
+
+		/// <summary>
+		/// Connects a client library to the first of <paramref name="addresses"/> (each already checked by
+		/// <see cref="ResolveAllowedAsync"/>) that answers, in order, as <see cref="ConnectAsync"/> does for a raw socket. A client
+		/// given a single address cannot fall back across the host's others itself: an IPv6 address listed first on an IPv4-only
+		/// worker, or one server of several that is down, would otherwise fail the step. Only a failure to reach an address
+		/// (<paramref name="isUnreachable"/>) moves on to the next; any other error, a refused login say, is thrown at once.
+		/// <paramref name="connect"/> disposes its own client when it throws.
+		/// </summary>
+		internal static async Task<T> ConnectFirstReachableAsync<T>(IPAddress[] addresses, Func<IPAddress, Task<T>> connect,
+			Func<Exception, bool> isUnreachable, CancellationToken cancellationToken)
+		{
+			Exception last = null;
+			foreach (var address in addresses ?? Array.Empty<IPAddress>())
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				try
+				{
+					return await connect(address);
+				}
+				catch (Exception ex) when (!cancellationToken.IsCancellationRequested && isUnreachable(ex))
+				{
+					last = ex;
+				}
+			}
+
+			throw last ?? new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.HostNotFound);
+		}
+
+		/// <summary>A failure to reach an address at all (no route, refused, timed out), as opposed to an answer the server gave.</summary>
+		internal static bool IsUnreachable(Exception ex) =>
+			ex is System.Net.Sockets.SocketException || ex is TimeoutException ||
+			ex?.GetBaseException() is System.Net.Sockets.SocketException || ex?.GetBaseException() is TimeoutException;
 	}
 }

@@ -409,6 +409,24 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task A_plan_that_cannot_be_read_gets_the_free_lookup_budget()
+		{
+			// GetCurrentPlanForDepartmentAsync returns null when the billing API answers with an empty payload (CLAUDE.md gotcha 2).
+			Geocodes("1 Main St", 41.1, -93.1);
+			var limiter = new Mock<IDepartmentAbuseLimiter>();
+			limiter.Setup(l => l.AcquireGeocodeLookupsAsync(DepartmentId, It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int _, bool __, int requested, CancellationToken ___) => requested);
+			var subscriptions = new Mock<ISubscriptionsService>();
+			subscriptions.Setup(s => s.GetCurrentPlanForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync((Plan)null);
+
+			Runnable(PoiImportStatus.Queued, 1, new PoiImportRow { Name = "One", Address = "1 Main St" });
+			await new PoiImportService(new KmlProvider(), _geo.Object, _imports.Object, _mapping.Object, limiter.Object, subscriptions.Object).ProcessNextAsync();
+
+			limiter.Verify(l => l.AcquireGeocodeLookupsAsync(DepartmentId, true, It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.AtLeastOnce);
+			limiter.Verify(l => l.AcquireGeocodeLookupsAsync(DepartmentId, false, It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
 		public async Task Reports_at_once_when_no_geocoder_is_configured()
 		{
 			Geocodes("1 Main St", GeocodeOutcome.NotConfigured);

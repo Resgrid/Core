@@ -125,9 +125,17 @@ namespace Resgrid.Web.Services.Controllers
 		private Task<bool> AcquireLookupAsync(CancellationToken cancellationToken) =>
 			_formLimits.TryAcquireAsync(PublicFormLimit.RegistrationLookup, IpAddressHelper.GetRequestIP(Request, true), cancellationToken);
 
+		/// <summary>
+		/// Counts against the registration form's per-address cap (<see cref="PublicFormLimit.Register"/>, shared across servers), so
+		/// the cap holds even where the IpRateLimiting rule for this route is not configured.
+		/// </summary>
 		[HttpPost("Register")]
-		public async Task<ActionResult<DepartmentCreationResult>> Register(DepartmentCreationInput model)
+		[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+		public async Task<ActionResult<DepartmentCreationResult>> Register(DepartmentCreationInput model, CancellationToken cancellationToken)
 		{
+			if (!await _formLimits.TryAcquireAsync(PublicFormLimit.Register, IpAddressHelper.GetRequestIP(Request, true), cancellationToken))
+				return StatusCode(StatusCodes.Status429TooManyRequests);
+
 			var result = new DepartmentCreationResult();
 
 			if (ModelState.IsValid)

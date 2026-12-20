@@ -281,10 +281,14 @@ namespace Resgrid.Services
 
 			// Logged once per window: by the use that first passes the cap (a batch may jump past it).
 			if (count - amount < cap + 1)
-				Logging.LogError($"{Describe(limit, subject)} passed the {limit} abuse cap ({cap} per {window.TotalHours:0} h); further uses are refused until the window ends.");
+				Logging.LogError($"{Describe(limit, subject)} passed the {limit} abuse cap ({cap} per {WindowLabel(window)}); further uses are refused until the window ends.");
 
 			return false;
 		}
+
+		/// <summary>"24 h", or "1 min" for a window under an hour (the free plan's per-minute workflow cap would read "0 h").</summary>
+		public static string WindowLabel(TimeSpan window)
+			=> window.TotalHours >= 1 ? $"{window.TotalHours:0} h" : $"{Math.Max(1, window.TotalMinutes):0} min";
 
 		private static string Describe(string limit, string subject)
 			=> limit.StartsWith("verify-dest", StringComparison.Ordinal) ? "A verification destination" : $"Department {subject}";

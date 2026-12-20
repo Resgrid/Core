@@ -29,12 +29,16 @@ namespace Resgrid.Providers.PdfProvider
 		public byte[] ConvertHtmlToPdf(string html, string pageSize)
 			=> Convert(html, pageSize);
 
-		/// <summary>The wkhtmltopdf arguments for a render: the lockdown always, and the page footer when a page size is given.</summary>
+		/// <summary>
+		/// The wkhtmltopdf arguments for a render: the lockdown always, and the page footer when a page size is given. While the
+		/// network is blackholed, a resource the page names (an external image in call notes, a stylesheet, a frame) is skipped
+		/// rather than failing the whole render: wkhtmltopdf aborts on a failed page load by default.
+		/// </summary>
 		public static string BuildArguments(string pageSize)
 		{
 			var args = PrintConfig.PdfRendererAllowNetworkAccess
 				? "--disable-javascript --disable-local-file-access"
-				: "--disable-javascript --disable-local-file-access --proxy " + BlackholeProxy;
+				: "--disable-javascript --disable-local-file-access --load-error-handling ignore --load-media-error-handling ignore --proxy " + BlackholeProxy;
 
 			if (pageSize != null)
 				args += " --footer-right \"Page [page] of [topage]\" --footer-font-size 8";

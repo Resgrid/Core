@@ -92,8 +92,9 @@ namespace Resgrid.Providers.Workflow.Executors
 					}
 				}
 
-				// OAuth2 uses the no-redirect handler: a 307/308 from a token endpoint would otherwise re-send the client secret
-				// to a host the SSRF guard never checked.
+				// OAuth2 uses the protected handler. No handler follows a redirect itself: a 307/308 from a token endpoint would
+				// otherwise re-send the client secret to a host the SSRF guard never checked, and the request's own redirects are
+				// followed below, each one checked first.
 				using var client = new HttpClient(_handlerFactory(authType == "oauth2"))
 				{
 					// Bounded: a slow server could otherwise hold one of the worker's few workflow slots for as long as it liked.
@@ -102,6 +103,7 @@ namespace Resgrid.Providers.Workflow.Executors
 					MaxResponseContentBufferSize = MaxResponseBytes
 				};
 
+				string oauthAccessToken = null;
 				if (authType == "oauth2")
 				{
 					if (!Uri.TryCreate(cred.TokenUrl, UriKind.Absolute, out var tokenUri) || tokenUri.Scheme != Uri.UriSchemeHttps)
@@ -116,22 +118,28 @@ namespace Resgrid.Providers.Workflow.Executors
 					var token = await GetOAuthTokenAsync(client, cred, cancellationToken);
 					if (token.AccessToken == null)
 						return WorkflowActionResult.Failed("OAuth2 token request failed.", token.Status.HasValue ? $"The token endpoint returned HTTP {token.Status}." : "The token endpoint could not be reached.");
-					client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+					oauthAccessToken = token.AccessToken;
 				}
-				else
+
+				// The credential and the step's own headers are for the configured origin only: a redirect to another origin is
+				// sent without them.
+				void ApplyOriginHeaders(HttpRequestHeaders headers)
 				{
-					ApplyAuth(client.DefaultRequestHeaders, cred, authType);
+					if (oauthAccessToken != null)
+						headers.Authorization = new AuthenticationHeaderValue("Bearer", oauthAccessToken);
+					else
+						ApplyAuth(headers, cred, authType);
+
+					if (config.Headers != null)
+						foreach (var h in config.Headers)
+							headers.TryAddWithoutValidation(h.Key, h.Value);
+
+					if (!string.IsNullOrWhiteSpace(config.IdempotencyHeader) && !string.IsNullOrWhiteSpace(context.IdempotencyKey) &&
+						!ProtectedStepOptions.ForbiddenHeaders.Contains(config.IdempotencyHeader))
+						headers.TryAddWithoutValidation(config.IdempotencyHeader, context.IdempotencyKey);
+					if (!string.IsNullOrWhiteSpace(config.IfNoneExist) && config.IfNoneExist.IndexOfAny(new[] { '\r', '\n' }) < 0)
+						headers.TryAddWithoutValidation("If-None-Exist", config.IfNoneExist);
 				}
-
-				if (config.Headers != null)
-					foreach (var h in config.Headers)
-						client.DefaultRequestHeaders.TryAddWithoutValidation(h.Key, h.Value);
-
-				if (!string.IsNullOrWhiteSpace(config.IdempotencyHeader) && !string.IsNullOrWhiteSpace(context.IdempotencyKey) &&
-					!ProtectedStepOptions.ForbiddenHeaders.Contains(config.IdempotencyHeader))
-					client.DefaultRequestHeaders.TryAddWithoutValidation(config.IdempotencyHeader, context.IdempotencyKey);
-				if (!string.IsNullOrWhiteSpace(config.IfNoneExist) && config.IfNoneExist.IndexOfAny(new[] { '\r', '\n' }) < 0)
-					client.DefaultRequestHeaders.TryAddWithoutValidation("If-None-Exist", config.IfNoneExist);
 
 				var method = (WorkflowActionType)context.ActionType switch
 				{
@@ -141,15 +149,43 @@ namespace Resgrid.Providers.Workflow.Executors
 					_                                => HttpMethod.Post
 				};
 
-				var request = new HttpRequestMessage(method, config.Url);
-
-				if (method != HttpMethod.Get && method != HttpMethod.Delete)
+				var contentType = string.IsNullOrWhiteSpace(config.ContentType) ? "application/json" : config.ContentType;
+				var currentUri = requestUri;
+				HttpResponseMessage response;
+				for (var redirects = 0; ; redirects++)
 				{
-					var contentType = string.IsNullOrWhiteSpace(config.ContentType) ? "application/json" : config.ContentType;
-					request.Content = new StringContent(context.RenderedContent ?? string.Empty, Encoding.UTF8, contentType);
+					using (var request = new HttpRequestMessage(method, currentUri))
+					{
+						if (IsSameOrigin(requestUri, currentUri))
+							ApplyOriginHeaders(request.Headers);
+
+						if (method != HttpMethod.Get && method != HttpMethod.Delete)
+							request.Content = new StringContent(context.RenderedContent ?? string.Empty, Encoding.UTF8, contentType);
+
+						response = await client.SendAsync(request, cancellationToken);
+					}
+
+					var location = response.Headers.Location;
+					if (!IsRedirect(response.StatusCode) || location == null || redirects >= MaxRedirects)
+						break;
+
+					// Each hop is held to the same rules as the configured URL: https only, a public host, and port 443 on the free plan.
+					var nextUri = location.IsAbsoluteUri ? location : new Uri(currentUri, location);
+					var (hopAllowed, hopReason) = await _urlValidator(nextUri.AbsoluteUri);
+					var hopError = hopAllowed ? FreePlanPortError(context, nextUri) : hopReason;
+					if (hopError != null)
+					{
+						var status = (int)response.StatusCode;
+						response.Dispose();
+						return WorkflowActionResult.Failed("HTTP request blocked.", $"The server redirected the request (HTTP {status}) to a URL workflows may not call: {hopError}");
+					}
+
+					method = RedirectMethod(response.StatusCode, method);
+					response.Dispose();
+					currentUri = nextUri;
 				}
 
-				var response = await client.SendAsync(request, cancellationToken);
+				using var finalResponse = response;
 				var body = await response.Content.ReadAsStringAsync(cancellationToken);
 				var snippet = body?.Length > 4000 ? body.Substring(0, 4000) : body;
 
@@ -473,18 +509,47 @@ namespace Resgrid.Providers.Workflow.Executors
 			return null;
 		}
 
+		/// <summary>Most redirects an ordinary (not protected) HTTP step follows.</summary>
+		internal const int MaxRedirects = 3;
+
+		/// <summary>The redirect statuses an ordinary step follows (the set HttpClient's own redirect handling follows).</summary>
+		internal static bool IsRedirect(HttpStatusCode status) =>
+			status == HttpStatusCode.MultipleChoices || status == HttpStatusCode.MovedPermanently || status == HttpStatusCode.Found ||
+			status == HttpStatusCode.SeeOther || status == HttpStatusCode.TemporaryRedirect || status == HttpStatusCode.PermanentRedirect;
+
+		/// <summary>
+		/// The method a redirect is followed with, as HttpClient's own redirect handling chooses it: 303 turns anything but GET
+		/// and HEAD into GET, 300/301/302 turn POST into GET, and 307/308 keep the method (and its body).
+		/// </summary>
+		internal static HttpMethod RedirectMethod(HttpStatusCode status, HttpMethod method)
+		{
+			if (status == HttpStatusCode.SeeOther)
+				return method == HttpMethod.Get || method == HttpMethod.Head ? method : HttpMethod.Get;
+			if ((status == HttpStatusCode.MultipleChoices || status == HttpStatusCode.MovedPermanently || status == HttpStatusCode.Found) &&
+			    method == HttpMethod.Post)
+				return HttpMethod.Get;
+			return method;
+		}
+
+		/// <summary>Same scheme, host and port: the only hops the step's credential and headers are sent to.</summary>
+		internal static bool IsSameOrigin(Uri a, Uri b) =>
+			string.Equals(a.Scheme, b.Scheme, StringComparison.OrdinalIgnoreCase) &&
+			string.Equals(a.IdnHost, b.IdnHost, StringComparison.OrdinalIgnoreCase) &&
+			a.Port == b.Port;
+
 		/// <summary>
 		/// Every workflow HTTP connection, the first and each redirect hop, is opened by <see cref="SsrfGuard.HttpConnectCallback"/>
 		/// to an address it checked, so neither DNS rebinding nor a redirect reaches a private address. No proxy is used: a proxy
-		/// would make the checked address the proxy's rather than the destination's. Protected steps never follow a redirect.
+		/// would make the checked address the proxy's rather than the destination's. Neither handler follows a redirect itself:
+		/// an ordinary step follows them in <see cref="ExecuteAsync"/>, re-checking each hop's URL (https only, and port 443 on
+		/// the free plan) and sending the credential only to the configured origin; protected steps never follow one.
 		/// </summary>
 		internal static HttpMessageHandler CreateHandler(bool protectedMode)
 		{
 			if (!protectedMode)
 				return new SocketsHttpHandler
 				{
-					AllowAutoRedirect = true,
-					MaxAutomaticRedirections = 3,
+					AllowAutoRedirect = false,
 					UseCookies = false,
 					UseProxy = false,
 					ConnectTimeout = SsrfGuard.ConnectTimeout,

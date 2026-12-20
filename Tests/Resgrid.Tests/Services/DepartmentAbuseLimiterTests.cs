@@ -350,5 +350,13 @@ namespace Resgrid.Tests.Services
 				WorkflowConfig.FreePlanDailyRunLimit = perDay;
 			}
 		}
+
+		[Test]
+		public void The_cap_log_names_a_window_under_an_hour_in_minutes()
+		{
+			DepartmentAbuseLimiter.WindowLabel(TimeSpan.FromMinutes(1)).Should().Be("1 min", "the free plan's per-minute workflow cap read \"0 h\"");
+			DepartmentAbuseLimiter.WindowLabel(TimeSpan.FromHours(1)).Should().Be("1 h");
+			DepartmentAbuseLimiter.WindowLabel(TimeSpan.FromDays(1)).Should().Be("24 h");
+		}
 	}
 }

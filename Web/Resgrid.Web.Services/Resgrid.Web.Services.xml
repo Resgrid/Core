@@ -209,6 +209,12 @@
         <member name="M:Resgrid.Web.Services.Controllers.DepartmentRegistrationController.AcquireLookupAsync(System.Threading.CancellationToken)">
             <summary>Counts one lookup for the caller's address; false once the address is over the hourly cap.</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.DepartmentRegistrationController.Register(Resgrid.Web.Services.Models.DepartmentCreationInput,System.Threading.CancellationToken)">
+            <summary>
+            Counts against the registration form's per-address cap (<see cref="F:Resgrid.Model.Services.PublicFormLimit.Register"/>, shared across servers), so
+            the cap holds even where the IpRateLimiting rule for this route is not configured.
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.DispatcherVoiceController">
             <summary>
             Twilio webhooks of the dispatcher desk voice flow (plan D8). An unknown caller to a department number is held in the item's
@@ -30144,7 +30150,8 @@
             Global gate for departments made through sign up that are not active yet (<see cref="T:Resgrid.Model.Services.IDepartmentActivationService"/>): until the
             member who registered the department verifies their email address, every authenticated request for it is refused with 403 and
             problem type "department_pending_activation", apart from endpoints marked <see cref="T:Resgrid.Web.Services.Filters.AllowBeforeDepartmentActivationAttribute"/>.
-            The department comes from the signed authentication state (ClaimTypes.PrimaryGroupSid); anonymous endpoints have none and pass.
+            The department comes from the signed authentication state (ClaimTypes.PrimaryGroupSid). Anonymous endpoints ([AllowAnonymous])
+            always pass, even when the caller sends a bearer token: the default scheme authenticates every request that carries one.
             Fails open when the check itself fails: an outage must not lock out every department.
             </summary>
         </member>
@@ -30153,7 +30160,8 @@
             Global gate for departments made through sign up that are not active yet (<see cref="T:Resgrid.Model.Services.IDepartmentActivationService"/>): until the
             member who registered the department verifies their email address, every authenticated request for it is refused with 403 and
             problem type "department_pending_activation", apart from endpoints marked <see cref="T:Resgrid.Web.Services.Filters.AllowBeforeDepartmentActivationAttribute"/>.
-            The department comes from the signed authentication state (ClaimTypes.PrimaryGroupSid); anonymous endpoints have none and pass.
+            The department comes from the signed authentication state (ClaimTypes.PrimaryGroupSid). Anonymous endpoints ([AllowAnonymous])
+            always pass, even when the caller sends a bearer token: the default scheme authenticates every request that carries one.
             Fails open when the check itself fails: an outage must not lock out every department.
             </summary>
         </member>

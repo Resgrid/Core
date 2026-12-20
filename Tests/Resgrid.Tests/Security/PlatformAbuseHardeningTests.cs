@@ -61,6 +61,15 @@ namespace Resgrid.Tests.Security
 		}
 
 		[Test]
+		public void A_blackholed_resource_is_skipped_instead_of_failing_the_render()
+		{
+			// wkhtmltopdf aborts on a failed load by default, so an external image in call notes would otherwise fail every printout.
+			var args = NRecoProvider.BuildArguments(null);
+
+			args.Should().Contain("--load-error-handling ignore").And.Contain("--load-media-error-handling ignore");
+		}
+
+		[Test]
 		public void The_proxy_is_a_reserved_name_that_never_resolves()
 		{
 			new Uri(NRecoProvider.BlackholeProxy).Host.Should().EndWith(".invalid");
@@ -380,6 +389,26 @@ namespace Resgrid.Tests.Security
 				await Controller("203.0.113.9").CheckIfEmailInUse("a@example.org", CancellationToken.None);
 
 			StatusOf(await Controller("198.51.100.4").CheckIfEmailInUse("a@example.org", CancellationToken.None)).Should().NotBe(429);
+		}
+
+		[Test]
+		public async Task Register_counts_against_the_registration_forms_cap_whatever_the_ip_rules_say()
+		{
+			var savedRegisterCap = SessionSecurityConfig.RegisterIpLimitPerHour;
+			SessionSecurityConfig.RegisterIpLimitPerHour = 1;
+			try
+			{
+				// An invalid model stops before the registration is passed on, so nothing leaves the test.
+				var controller = Controller("203.0.113.9");
+				controller.ModelState.AddModelError("DepartmentName", "required");
+
+				StatusOf(await controller.Register(new Resgrid.Web.Services.Models.DepartmentCreationInput(), CancellationToken.None)).Should().Be(400);
+				StatusOf(await controller.Register(new Resgrid.Web.Services.Models.DepartmentCreationInput(), CancellationToken.None)).Should().Be(429);
+			}
+			finally
+			{
+				SessionSecurityConfig.RegisterIpLimitPerHour = savedRegisterCap;
+			}
 		}
 	}
 
@@ -822,10 +851,24 @@ namespace Resgrid.Tests.Security
 		}
 
 		[Test]
-		public void The_sign_in_and_verification_api_controllers_stay_open()
+		public async Task The_api_lets_an_anonymous_endpoint_through_even_with_a_pending_departments_bearer_token()
+		{
+			// The default scheme authenticates any request carrying a token, so an app signed in to a pending department still
+			// sends one to [AllowAnonymous] endpoints such as health and config.
+			var (context, nextCalled, next) = Request("Health", "GetCurrent", "GET", area: null,
+				metadata: new object[] { new Microsoft.AspNetCore.Authorization.AllowAnonymousAttribute() });
+
+			await new DepartmentActivationActionFilter(Pending(true)).OnActionExecutionAsync(context, next);
+
+			nextCalled().Should().BeTrue();
+		}
+
+		[Test]
+		public void The_sign_in_verification_and_session_api_controllers_stay_open()
 		{
 			typeof(Resgrid.Web.Services.Controllers.v4.ConnectController).GetCustomAttributes(typeof(AllowBeforeDepartmentActivationAttribute), true).Should().NotBeEmpty();
 			typeof(Resgrid.Web.Services.Controllers.v4.ContactVerificationController).GetCustomAttributes(typeof(AllowBeforeDepartmentActivationAttribute), true).Should().NotBeEmpty();
+			typeof(Resgrid.Web.Services.Controllers.v4.SessionsController).GetCustomAttributes(typeof(AllowBeforeDepartmentActivationAttribute), true).Should().NotBeEmpty();
 		}
 	}
 }

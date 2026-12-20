@@ -96,17 +96,21 @@ namespace Resgrid.Providers.Migrations.Migrations
 		}
 
 		/// <summary>
-		/// SqlServerOnlineIndex's statement, run only when no index on the table leads with the parent-key column. A column
-		/// that does not exist makes COLUMNPROPERTY NULL, so the guard passes and the CREATE fails loudly rather than
-		/// being skipped.
+		/// SqlServerOnlineIndex's statement, run only when no usable index on the table leads with the parent-key column: a
+		/// rowstore index that is not disabled, hypothetical or filtered (as M0506's guard), since a filtered index cannot serve
+		/// the cascade's unfiltered lookup. A column that does not exist makes COLUMNPROPERTY NULL, so the guard passes and the
+		/// CREATE fails loudly rather than being skipped.
 		/// </summary>
 		public static string CreateUnlessLeadingColumnIndexed((string Table, string[] Columns) index)
 		{
 			// SqlServerOnlineIndex.Create validates the table and column identifiers before they reach the guard below.
 			var create = SqlServerOnlineIndex.Create(IndexName(index), index.Table, index.Columns.Select(c => $"[{c}] ASC"));
 
-			return $@"IF NOT EXISTS (SELECT 1 FROM sys.index_columns ic
-	WHERE ic.[object_id] = OBJECT_ID(N'[dbo].[{index.Table}]') AND ic.key_ordinal = 1
+			return $@"IF NOT EXISTS (SELECT 1 FROM sys.indexes i
+	JOIN sys.index_columns ic ON ic.[object_id] = i.[object_id] AND ic.index_id = i.index_id
+	WHERE i.[object_id] = OBJECT_ID(N'[dbo].[{index.Table}]') AND i.[type] IN (1, 2)
+	AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0
+	AND ic.key_ordinal = 1
 	AND ic.column_id = COLUMNPROPERTY(OBJECT_ID(N'[dbo].[{index.Table}]'), N'{index.Columns[0]}', 'ColumnId'))
 BEGIN
 {create}

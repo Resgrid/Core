@@ -140,6 +140,8 @@ namespace Resgrid.Tests.Web
 		[TestCase("fe80::1%eth0")]
 		[TestCase("0.0.0.0")]
 		[TestCase("::")]
+		[TestCase("::ffff:0.0.0.0")]
+		[TestCase("::ffff:255.255.255.255")]
 		public async Task InvalidClientIpHeader_ShouldBeIgnored(string value)
 		{
 			var pipeline = Build();
@@ -183,6 +185,30 @@ namespace Resgrid.Tests.Web
 
 			Assert.That(firstInvalid.Connection.RemoteIpAddress, Is.EqualTo(IPAddress.Parse(CfClient)));
 			Assert.That(bothValid.Connection.RemoteIpAddress, Is.EqualTo(IPAddress.Parse("198.51.100.20")));
+		}
+
+		[TestCase("10.42.5.5")]
+		[TestCase("::ffff:10.42.5.5")]
+		public async Task ClientIpHeader_NamingAProxyAddress_ShouldBePassedOverForTheNextHeader(string proxyAddress)
+		{
+			// A hop that fills X-Real-IP with its own peer names a proxy, not the client: the next configured header is read.
+			var pipeline = Build("X-Real-IP, CF-Connecting-IP");
+
+			var context = await Send(pipeline, Proxy, ("X-Real-IP", proxyAddress), (Cf, CfClient));
+
+			Assert.That(context.Connection.RemoteIpAddress, Is.EqualTo(IPAddress.Parse(CfClient)));
+			Assert.That(pipeline.Reports, Is.Empty);
+		}
+
+		[Test]
+		public async Task ClientIpHeaders_NamingOnlyProxyAddresses_ShouldReportTheLostClientIp()
+		{
+			var pipeline = Build("X-Real-IP, CF-Connecting-IP");
+
+			var context = await Send(pipeline, Proxy, ("X-Real-IP", "10.42.5.5"), (Cf, "10.42.5.6"));
+
+			Assert.That(context.Connection.RemoteIpAddress, Is.EqualTo(IPAddress.Parse(Proxy)));
+			Assert.That(pipeline.Reports, Has.Count.EqualTo(1));
 		}
 
 		[Test]

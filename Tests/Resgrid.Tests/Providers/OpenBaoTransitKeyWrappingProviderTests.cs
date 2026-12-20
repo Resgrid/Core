@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -223,18 +224,50 @@ namespace Resgrid.Tests.Providers
 
 			health.IsHealthy.Should().BeFalse();
 			health.Reason.Should().Be("kms_auth_failed");
+			health.Detail.Should().Be("CryptographicException: OpenBao authentication failed with status 403.");
 		}
 
 		[Test]
 		public async Task Health_probe_reports_an_unreachable_node_instead_of_throwing()
 		{
-			var handler = new ScriptedHandler().EnqueueFailure(new HttpRequestException("connection refused"));
+			var handler = new ScriptedHandler().EnqueueFailure(new HttpRequestException(HttpRequestError.ConnectionError,
+				"Connection refused (bao.test:8200)", new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.ConnectionRefused)));
 
 			using var provider = new OpenBaoTransitKeyWrappingProvider(handler);
 			var health = await provider.CheckHealthAsync();
 
 			health.IsHealthy.Should().BeFalse();
 			health.Reason.Should().Be("kms_unreachable");
+			health.Detail.Should().StartWith("ConnectionError -> HttpRequestException: Connection refused (bao.test:8200) -> SocketException: ");
+		}
+
+		[Test]
+		public async Task Health_probe_names_a_rejected_listener_certificate_in_the_detail()
+		{
+			// What the broker sees when OpenBao's listener certificate has expired: the handshake fails, so the reason is
+			// kms_unreachable, and only the detail says why.
+			var handler = new ScriptedHandler().EnqueueFailure(new HttpRequestException(HttpRequestError.SecureConnectionError,
+				"The SSL connection could not be established, see inner exception.",
+				new AuthenticationException("The remote certificate is invalid because of errors in the certificate chain: NotTimeValid")));
+
+			using var provider = new OpenBaoTransitKeyWrappingProvider(handler);
+			var health = await provider.CheckHealthAsync();
+
+			health.Reason.Should().Be("kms_unreachable");
+			health.Detail.Should().Be("SecureConnectionError -> HttpRequestException: The SSL connection could not be established, see inner exception. " +
+				"-> AuthenticationException: The remote certificate is invalid because of errors in the certificate chain: NotTimeValid");
+		}
+
+		[Test]
+		public async Task Health_probe_puts_an_unexpected_status_in_the_detail()
+		{
+			var handler = new ScriptedHandler().Enqueue(HttpStatusCode.InternalServerError, "{}");
+
+			using var provider = new OpenBaoTransitKeyWrappingProvider(handler);
+			var health = await provider.CheckHealthAsync();
+
+			health.Reason.Should().Be("kms_unhealthy");
+			health.Detail.Should().Be("sys/health returned HTTP 500");
 		}
 
 		[Test]

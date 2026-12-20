@@ -53,7 +53,56 @@ namespace Resgrid.Tests.Services
 
 			text.Should().EndWith("Fire at 12 Oak St");
 			watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2), "the tag pattern cannot rescan the rest of the body for every \"<\"");
-			CadEmailText.HtmlToText("Units 1 < 2 <br>Engine 2").Should().Be("Units 1 < 2 \nEngine 2", "a stray \"<\" in the text stays");
+			CadEmailText.HtmlToText("Units 1 < 2 <br>Engine 2").Should().Be("Units 1 < 2\nEngine 2", "a stray \"<\" in the text stays");
+		}
+
+		[Test]
+		public void Html_tables_keep_each_row_on_one_line()
+		{
+			var html = "<table>\n  <tr>\n    <th>Call:</th>\n    <td>Structure Fire</td>\n  </tr>\n" +
+				"  <tr><td>ID</td><td>26-1234</td></tr>\n  <tr><td>Units:<td>E1, M2\n</table>";
+
+			var text = CadEmailText.HtmlToText(html);
+
+			text.Should().Be("Call: Structure Fire\nID 26-1234\nUnits: E1, M2", "a row's cells share its line, unclosed cells included");
+			CadEmailText.AfterLabel(text, "ID").Should().Be("26-1234", "a label and its value in two cells are one line");
+			LabeledFieldsTemplate.ReadLabeledValues(new EmailLabeledFieldsConfig { Name = "Call" }, null, text)[LabeledEmailFields.Name]
+				.Should().Be("Structure Fire");
+		}
+
+		[Test]
+		public void Html_keeps_the_line_breaks_of_preformatted_text()
+		{
+			var html = "<html><body><!--[if mso]><table><tr><td><![endif]--><pre>CALL: Fire\nADDR: 100 Main St\nID: 26-1</pre>" +
+				"<!--[if mso]></td></tr></table><![endif]--></body></html>";
+
+			CadEmailText.HtmlToText(html).Should().Be("CALL: Fire\nADDR: 100 Main St\nID: 26-1",
+				"a CAD's <pre> page keeps its lines, and Outlook-only comments are not text");
+		}
+
+		[Test]
+		public void Html_self_closing_title_style_script_or_xml_hides_nothing_after_it()
+		{
+			// XHTML and XSLT tools write an empty element as "<title/>". Read as an unclosed block it took the rest of the body with it.
+			var html = "<html><head><title/><style /><xml/><script src=\"a.js\"/></head><body><p>Call: Structure Fire</p>" +
+				"<p>ADDR1: 100 Main St</p><p>ID: 26-1234</p></body></html>";
+
+			CadEmailText.HtmlToText(html).Should().Be("Call: Structure Fire\nADDR1: 100 Main St\nID: 26-1234",
+				"a self-closing tag is dropped on its own");
+			CadEmailText.HtmlToText("<title>Dispatch</title><p>Call: Fire</p>").Should().Be("Call: Fire", "a title with text is still not text");
+			CadEmailText.HtmlToText("<style>p{margin:0}<p>Call: Fire</p>").Should().BeEmpty("an unclosed style still runs to the end");
+		}
+
+		[Test]
+		public void Body_text_is_the_text_part_else_the_html_part_without_its_head()
+		{
+			var html = "<html><head><title>Dispatch</title><style>p{margin:0;}</style></head><body><p>CALL: Fire</p><p>ID: 26-1</p></body></html>";
+
+			CadEmailText.BodyText(new CallEmail { Body = html, TextBody = null }).Should().Be("CALL: Fire\nID: 26-1",
+				"the head is not text, and each paragraph is a line");
+			CadEmailText.BodyText(new CallEmail { Body = html, TextBody = "CALL: <head> injury" }).Should().Be("CALL: <head> injury",
+				"the text part is read as the sender wrote it");
+			CadEmailText.BodyText(new CallEmail { Body = null, TextBody = null }).Should().BeNull();
 		}
 
 		[Test]

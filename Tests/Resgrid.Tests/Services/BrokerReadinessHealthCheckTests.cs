@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NUnit.Framework;
 using Resgrid.Config;
@@ -69,14 +73,16 @@ namespace Resgrid.Tests.Services
 			return provider.Object;
 		}
 
-		private Task<HealthCheckResult> Check(IKeyWrappingProvider provider) =>
-			new BrokerReadinessHealthCheck(provider, _health.Object, TimeProvider.System).CheckHealthAsync(new HealthCheckContext());
+		private Task<HealthCheckResult> Check(IKeyWrappingProvider provider, ILogger<BrokerReadinessHealthCheck> logger = null) =>
+			new BrokerReadinessHealthCheck(provider, _health.Object, TimeProvider.System,
+				logger ?? NullLogger<BrokerReadinessHealthCheck>.Instance).CheckHealthAsync(new HealthCheckContext());
 
 		/// <summary>Probes at <paramref name="now"/>; the certificate holder shares the clock, as both share TimeProvider in the broker.</summary>
 		private Task<HealthCheckResult> Check(IKeyWrappingProvider provider, OpenBaoClientCertificate certificate, DateTimeOffset now)
 		{
 			_clock.Now = now;
-			return new BrokerReadinessHealthCheck(provider, _health.Object, _clock, certificate).CheckHealthAsync(new HealthCheckContext());
+			return new BrokerReadinessHealthCheck(provider, _health.Object, _clock, NullLogger<BrokerReadinessHealthCheck>.Instance,
+				certificate).CheckHealthAsync(new HealthCheckContext());
 		}
 
 		[Test]
@@ -98,6 +104,34 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Not_ready_log_carries_the_kms_detail_once_per_reason()
+		{
+			var log = new RecordingLogger();
+			var unreachable = Kms(KeyWrappingProviderHealth.Unhealthy("kms_unreachable",
+				"SecureConnectionError -> AuthenticationException: The remote certificate is invalid because of errors in the certificate chain: NotTimeValid"));
+
+			// The last logged state is process-wide; start from a known one.
+			await Check(Kms(KeyWrappingProviderHealth.Healthy()), log);
+			var first = await Check(unreachable, log);
+			await Check(unreachable, log);
+
+			// The listener certificate is fixed but OpenBao now refuses the login: a new reason, so it is logged too.
+			await Check(Kms(KeyWrappingProviderHealth.Unhealthy("kms_auth_failed",
+				"CryptographicException: OpenBao authentication failed with status 403.")), log);
+			await Check(Kms(KeyWrappingProviderHealth.Healthy()), log);
+
+			first.Description.Should().Be("kms_unreachable", "the detail is for the log, never the probe response");
+
+			var errors = log.Entries.Where(e => e.Level == LogLevel.Error).Select(e => e.Message).ToList();
+			errors.Should().HaveCount(2, "a repeated probe of the same failure does not log again");
+			errors[0].Should().Contain("kms_unreachable").And.Contain("NotTimeValid");
+			errors[1].Should().Contain("kms_auth_failed").And.Contain("status 403");
+
+			log.Entries.Last().Level.Should().Be(LogLevel.Information);
+			log.Entries.Last().Message.Should().Contain("is ready");
+		}
+
+		[Test]
 		public async Task Unreachable_database_is_not_ready()
 		{
 			_health.Setup(h => h.GetDatabaseTimestamp()).ReturnsAsync((string)null);
@@ -106,6 +140,26 @@ namespace Resgrid.Tests.Services
 
 			result.Status.Should().Be(HealthStatus.Unhealthy);
 			result.Description.Should().Be("database_unavailable");
+		}
+
+		[Test]
+		public async Task Probe_timeout_log_names_the_shared_deadline_and_the_stage_it_ran_out_in()
+		{
+			var log = new RecordingLogger();
+
+			// The last logged state is process-wide; start from a known one.
+			await Check(Kms(KeyWrappingProviderHealth.Healthy()), log);
+
+			// The database never answers: the probe's one deadline runs out while it is checking the database.
+			_health.Setup(h => h.GetDatabaseTimestamp()).Returns(new TaskCompletionSource<string>().Task);
+			var result = await Check(Kms(KeyWrappingProviderHealth.Healthy()), log);
+
+			result.Status.Should().Be(HealthStatus.Unhealthy);
+			result.Description.Should().Be("probe_timeout");
+
+			var error = log.Entries.Where(e => e.Level == LogLevel.Error).Select(e => e.Message).Single();
+			error.Should().Contain("readiness probe timed out after 4 seconds while checking the database",
+				"the deadline is shared, so the stage that was running when it expired did not necessarily get all of it");
 		}
 
 		[Test]
@@ -183,6 +237,18 @@ namespace Resgrid.Tests.Services
 			public DateTimeOffset Now { get; set; }
 
 			public override DateTimeOffset GetUtcNow() => Now;
+		}
+
+		private sealed class RecordingLogger : ILogger<BrokerReadinessHealthCheck>
+		{
+			public List<(LogLevel Level, string Message)> Entries { get; } = new();
+
+			public IDisposable BeginScope<TState>(TState state) => null;
+
+			public bool IsEnabled(LogLevel logLevel) => true;
+
+			public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception,
+				Func<TState, Exception, string> formatter) => Entries.Add((logLevel, formatter(state, exception)));
 		}
 	}
 }

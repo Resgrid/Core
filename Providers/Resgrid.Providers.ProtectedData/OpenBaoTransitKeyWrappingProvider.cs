@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -100,7 +101,8 @@ namespace Resgrid.Providers.ProtectedData
 					}
 
 					if (!response.IsSuccessStatusCode)
-						return KeyWrappingProviderHealth.Unhealthy("kms_unhealthy");
+						return KeyWrappingProviderHealth.Unhealthy("kms_unhealthy",
+							$"sys/health returned HTTP {(int)response.StatusCode}");
 				}
 
 				await EnsureTokenAsync(cancellationToken);
@@ -110,14 +112,32 @@ namespace Resgrid.Providers.ProtectedData
 			{
 				throw;
 			}
-			catch (CryptographicException)
+			catch (CryptographicException ex)
 			{
-				return KeyWrappingProviderHealth.Unhealthy("kms_auth_failed");
+				return KeyWrappingProviderHealth.Unhealthy("kms_auth_failed", DescribeFailure(ex));
 			}
 			catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
 			{
-				return KeyWrappingProviderHealth.Unhealthy("kms_unreachable");
+				// Connection refused, DNS, and a rejected TLS certificate (expired, wrong CA, missing SAN) all land here,
+				// so the detail is what tells them apart.
+				return KeyWrappingProviderHealth.Unhealthy("kms_unreachable", DescribeFailure(ex));
 			}
+		}
+
+		/// <summary>
+		/// The exception chain as "HttpRequestError -> Type: message -> InnerType: message". Transport and TLS messages
+		/// carry the endpoint and the certificate status (e.g. NotTimeValid), never a token or key, so they are safe to log.
+		/// </summary>
+		private static string DescribeFailure(Exception exception)
+		{
+			var parts = new List<string>();
+			if (exception is HttpRequestException http && http.HttpRequestError != HttpRequestError.Unknown)
+				parts.Add(http.HttpRequestError.ToString());
+
+			for (var current = exception; current != null; current = current.InnerException)
+				parts.Add($"{current.GetType().Name}: {current.Message}");
+
+			return string.Join(" -> ", parts);
 		}
 
 		public async Task<WrappedDataKey> GenerateWrappedDataKeyAsync(int departmentId, CancellationToken cancellationToken = default)

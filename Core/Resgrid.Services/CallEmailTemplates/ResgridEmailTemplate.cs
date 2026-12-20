@@ -30,7 +30,7 @@ namespace Resgrid.Services.CallEmailTemplates
 			// fallback below) leaves a priority the department actually owns on the call.
 			c.Priority = priority;
 
-			string[] data = email.Body.Split(char.Parse("|"));
+			string[] data = MessageText(email).Split(char.Parse("|"));
 
 			// ADDRESS and NATURE are the two required values and they sit at index 3 and 5,
 			// so a body needs at least 6 segments to be a Resgrid format message. NOTES
@@ -125,6 +125,13 @@ namespace Resgrid.Services.CallEmailTemplates
 
 			return c;
 		}
+
+		/// <summary>
+		/// The body to split: the text part as sent, so text that only looks like markup ("&lt;head&gt; injury") stays field
+		/// content, else the HTML part read for its text. Splitting raw HTML read any HTML message as the Resgrid format, since
+		/// e-mail builders (MJML, Outlook) wrap their layout in &lt;!--[if mso | IE]&gt; conditional comments full of pipes.
+		/// </summary>
+		private static string MessageText(CallEmail email) => CadEmailText.BodyText(email) ?? String.Empty;
 
 		private static string GetValue(string[] data, int index)
 		{

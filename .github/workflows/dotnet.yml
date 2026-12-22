@@ -228,6 +228,22 @@ jobs:
         cache-from: type=gha,scope=${{ matrix.image }}
         cache-to: type=gha,mode=max,scope=${{ matrix.image }}
 
+    # The SBOM is published with the release that ships this image (anonymous download from the release notes API).
+    # Syft scans the pushed image by digest; a failed scan only means this build goes out without one.
+    - name: Install Syft
+      id: syft
+      # Pinned: this job holds the registry login and the release producer token.
+      uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
+      continue-on-error: true
+    - name: Generate image SBOM
+      if: steps.syft.outcome == 'success'
+      continue-on-error: true
+      env:
+        SYFT: ${{ steps.syft.outputs.cmd }}
+        IMAGE: ${{ matrix.image }}
+        DIGEST: ${{ steps.image.outputs.digest }}
+      run: '"$SYFT" scan "registry:${IMAGE}@${DIGEST}" --quiet -o cyclonedx-json=release-sbom.cdx.json'
+
     - name: Record private build receipt
       env:
         BUILD: ${{ steps.version.outputs.version }}
@@ -244,13 +260,20 @@ jobs:
       env:
         RESGRID_RELEASE_NOTES_URL: ${{ vars.RESGRID_RELEASE_NOTES_URL }}
         RESGRID_RELEASE_PRODUCER_TOKEN: ${{ secrets.RESGRID_RELEASE_PRODUCER_TOKEN }}
-      run: python3 scripts/release-notes/submit-build.py release-build.json
+        IMAGE: ${{ matrix.image }}
+      run: |
+        set -euo pipefail
+        sbom=()
+        if [ -s release-sbom.cdx.json ]; then sbom=(--sbom "${IMAGE##*/}=release-sbom.cdx.json"); fi
+        python3 scripts/release-notes/submit-build.py release-build.json "${sbom[@]}"
     - name: Retain receipt for replay
       if: failure() || vars.RESGRID_RELEASE_NOTES_URL == ''
       uses: actions/upload-artifact@v4
       with:
         name: release-receipt-${{ strategy.job-index }}
-        path: release-build.json
+        path: |
+          release-build.json
+          release-sbom.cdx.json
         if-no-files-found: ignore
         retention-days: 14
 

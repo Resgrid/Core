@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -108,13 +109,128 @@ public sealed class ReleaseBuildRepository(IConnectionProvider connections) : IR
 				continue;
 			var parsed = JsonSerializer.Deserialize<ReleaseBuildSubmission>(candidate.Payload);
 			if (parsed?.Status is "failed" or "cancelled")
+			{
+				// SBOM links reference the build; the shared documents stay for other builds that use them.
+				await db.ExecuteAsync(new CommandDefinition($"DELETE FROM {(pg ? "releasebuildsboms" : "ReleaseBuildSboms")} WHERE BuildId=@Id",
+					new { candidate.Id }, cancellationToken: ct));
 				removed += await db.ExecuteAsync(new CommandDefinition($"DELETE FROM {buildsTable} WHERE Id=@Id", new { candidate.Id }, cancellationToken: ct));
+			}
 		}
 		return removed;
 	}
 
+	public async Task<ReleaseBuildSbomReceipt> AttachSbomAsync(ReleaseBuildSbom sbom, byte[] compressed, CancellationToken ct)
+	{
+		ArgumentNullException.ThrowIfNull(sbom);
+		ArgumentNullException.ThrowIfNull(compressed);
+		await using var db = connections.Create();
+		var pg = db is NpgsqlConnection;
+		var documents = pg ? "releasesbomdocuments" : "ReleaseSbomDocuments";
+		var links = pg ? "releasebuildsboms" : "ReleaseBuildSboms";
+		var key = new { sbom.BuildId, Subject = sbom.Subject ?? "", Variant = sbom.Variant ?? "", Platform = sbom.Platform ?? "",
+			Architecture = sbom.Architecture ?? "" };
+		var match = "BuildId=@BuildId AND Subject=@Subject AND Variant=@Variant AND Platform=@Platform AND Architecture=@Architecture";
+
+		async Task<ReleaseBuildSbomReceipt> existing()
+		{
+			var row = await db.QuerySingleOrDefaultAsync<SbomLinkRow>(new CommandDefinition(
+				$"SELECT Id,Sha256 FROM {links} WHERE {match}", key, cancellationToken: ct));
+			if (row == null)
+				return null;
+			if (!string.Equals(row.Sha256, sbom.Sha256, StringComparison.Ordinal))
+				throw new ReleaseNoteConflictException("This build already has a different SBOM for the same artifact.");
+			return new(row.Id, true);
+		}
+
+		if (await existing() is { } first)
+			return first;
+		try
+		{
+			await db.ExecuteAsync(new CommandDefinition($"""
+				INSERT INTO {documents} (Sha256,Format,SpecVersion,Bytes,Components,StoredTicks,Content)
+				VALUES (@Sha256,@Format,@SpecVersion,@Bytes,@Components,@StoredTicks,@Content)
+				""", new { sbom.Sha256, sbom.Format, sbom.SpecVersion, sbom.Bytes, sbom.Components, StoredTicks = DateTime.UtcNow.Ticks,
+					Content = compressed }, cancellationToken: ct));
+		}
+		catch (Exception ex) when (Duplicate(ex))
+		{
+			// Content-addressed: another build already stored the same document.
+		}
+		try
+		{
+			await db.ExecuteAsync(new CommandDefinition($"""
+				INSERT INTO {links} (Id,BuildId,Subject,Variant,Platform,Architecture,ArtifactDigest,Sha256,ReceivedTicks)
+				VALUES (@Id,@BuildId,@Subject,@Variant,@Platform,@Architecture,@ArtifactDigest,@Sha256,@ReceivedTicks)
+				""", new { Id = sbom.Id == Guid.Empty ? Guid.NewGuid() : sbom.Id, key.BuildId, key.Subject, key.Variant, key.Platform,
+					key.Architecture, sbom.ArtifactDigest, sbom.Sha256, ReceivedTicks = DateTime.UtcNow.Ticks }, cancellationToken: ct));
+		}
+		catch (Exception ex) when (Duplicate(ex))
+		{
+			return await existing() ?? throw new ReleaseNoteConflictException("The SBOM changed while it was being recorded.");
+		}
+		return await existing() is { } saved ? saved with { Duplicate = false } : throw new InvalidOperationException("The SBOM was not recorded.");
+	}
+
+	public async Task<ReleaseBuildSbom[]> ListSbomsAsync(IReadOnlyCollection<Guid> buildIds, CancellationToken ct)
+	{
+		if (buildIds == null || buildIds.Count == 0)
+			return [];
+		await using var db = connections.Create();
+		var pg = db is NpgsqlConnection;
+		var rows = await db.QueryAsync<SbomRow>(new CommandDefinition($"""
+			SELECT l.Id,l.BuildId,l.Subject,l.Variant,l.Platform,l.Architecture,l.ArtifactDigest,l.Sha256,l.ReceivedTicks,
+				d.Format,d.SpecVersion,d.Bytes,d.Components
+			FROM {(pg ? "releasebuildsboms" : "ReleaseBuildSboms")} l
+			INNER JOIN {(pg ? "releasesbomdocuments" : "ReleaseSbomDocuments")} d ON d.Sha256=l.Sha256
+			WHERE l.BuildId {(pg ? "= ANY(@Ids)" : "IN @Ids")}
+			""", new { Ids = buildIds.Distinct().ToArray() }, cancellationToken: ct));
+		return rows.Select(r => new ReleaseBuildSbom(r.Id, r.BuildId, r.Subject, r.Variant, r.Platform, r.Architecture, r.ArtifactDigest,
+			r.Format, r.SpecVersion, r.Sha256, r.Bytes, r.Components, new DateTimeOffset(r.ReceivedTicks, TimeSpan.Zero))).ToArray();
+	}
+
+	public async Task<ReleaseSbomDocument> GetSbomDocumentAsync(string sha256, CancellationToken ct)
+	{
+		await using var db = connections.Create();
+		var table = db is NpgsqlConnection ? "releasesbomdocuments" : "ReleaseSbomDocuments";
+		var row = await db.QuerySingleOrDefaultAsync<DocumentRow>(new CommandDefinition(
+			$"SELECT Sha256,Format,SpecVersion,Bytes,Content FROM {table} WHERE Sha256=@Sha256", new { Sha256 = sha256 }, cancellationToken: ct));
+		return row == null ? null : new(row.Sha256, row.Format, row.SpecVersion, row.Bytes, row.Content);
+	}
+
 	private static ReleaseBuildRecord Map(BuildRow row) => new(row.Id, row.Producer, row.PayloadHash, new DateTimeOffset(row.ReceivedTicks, TimeSpan.Zero),
 		JsonSerializer.Deserialize<ReleaseBuildSubmission>(row.Payload));
+
+	private sealed class SbomLinkRow
+	{
+		public Guid Id { get; set; }
+		public string Sha256 { get; set; }
+	}
+
+	private sealed class SbomRow
+	{
+		public Guid Id { get; set; }
+		public Guid BuildId { get; set; }
+		public string Subject { get; set; }
+		public string Variant { get; set; }
+		public string Platform { get; set; }
+		public string Architecture { get; set; }
+		public string ArtifactDigest { get; set; }
+		public string Sha256 { get; set; }
+		public long ReceivedTicks { get; set; }
+		public string Format { get; set; }
+		public string SpecVersion { get; set; }
+		public long Bytes { get; set; }
+		public int Components { get; set; }
+	}
+
+	private sealed class DocumentRow
+	{
+		public string Sha256 { get; set; }
+		public string Format { get; set; }
+		public string SpecVersion { get; set; }
+		public long Bytes { get; set; }
+		public byte[] Content { get; set; }
+	}
 
 	private sealed class BuildRow
 	{

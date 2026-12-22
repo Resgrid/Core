@@ -174,6 +174,10 @@ public sealed class ReleaseNoteSyncService(IReleaseFeedRepository repository)
 				!Enum.IsDefined(release.Kind) || release.FeaturedDays is < 0 or > 365 || release.Items is not { Length: > 0 and <= 200 } ||
 				release.Title == null || !release.Title.TryGetValue("en", out var title) || string.IsNullOrWhiteSpace(title) ||
 				release.Summary == null || release.Targets is not { Length: <= 8 } ||
+				(release.Sboms != null && (release.Sboms.Length > 100 || release.Sboms.Any(s => s == null || s.BuildId != Guid.Empty ||
+					!ReleaseSbomFormat.IsSha256(s.Sha256) || s.Format is not (ReleaseSbomFormat.CycloneDx or ReleaseSbomFormat.Spdx) ||
+					s.Subject?.Length > 120 || s.Variant?.Length > 20 || s.Platform?.Length > 20 || s.Architecture?.Length > 20 ||
+					s.Build?.Length > 100 || s.SpecVersion?.Length > 20 || s.ArtifactDigest?.Length > 71 || s.Bytes < 0 || s.Components < 0))) ||
 				release.Targets.Any(t => t == null || !ReleaseNotesAdminService.Platforms.Contains(t.Platform) ||
 					(!string.IsNullOrWhiteSpace(t.Destination) && !ReleaseNoteRendering.IsAllowedDestination(release.Product, t.Destination))) ||
 				release.Items.Any(i => i == null || i.InternalReference != null || i.SourceBuildIds?.Length != 0 ||

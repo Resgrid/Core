@@ -303,7 +303,32 @@ public sealed class ReleaseNotesService(IReleaseNotesRepository repository, IAca
 		return new(note.Product, note.Variant, note.Version, note.Kind, note.PublishedOn ?? DateTimeOffset.MinValue,
 			Localize(isPublic ? note.PublicTitle : note.Title, locale), summary.Html, summary.Text, unread, note.Security,
 			isPublic ? null : note.CoreBuild, installed, note.Status == ReleaseNoteStatus.Preview,
-			note.FeaturedDays, note.Minutes, targets, items);
+			note.FeaturedDays, note.Minutes, targets, items, SbomViews(note, targets));
+	}
+
+	/// <summary>
+	/// The release's SBOMs; an Omni release lists those of platforms the reader can see and its whole-build SBOMs. A
+	/// self-hosted (Snapshot) installation holds no SBOM documents, so its list has no download paths.
+	/// </summary>
+	internal static ReleaseSbomView[] SbomViews(ReleaseNote note, IReadOnlyList<ReleaseTarget> targets)
+	{
+		var downloads = !IsMode("Snapshot");
+		return (note.Sboms ?? []).Where(s => s != null && (note.Product != ReleaseProduct.Omni || string.IsNullOrEmpty(s.Platform) ||
+				targets.Any(t => t.Platform == s.Platform)))
+			.Select(s => new ReleaseSbomView(s.Subject, s.Variant, s.Platform, s.Architecture, s.Format, s.SpecVersion, s.Sha256,
+				s.Bytes, s.Components, downloads ? SbomPath(s.Sha256) : null)).ToArray();
+	}
+
+	public static string SbomPath(string sha256) => "/api/v4/ReleaseNotes/Sboms/" + sha256;
+
+	public async Task<ReleaseSbom> FindPublishedSbomAsync(string sha256, CancellationToken cancellationToken)
+	{
+		if (!Enabled || !ReleaseSbomFormat.IsSha256(sha256))
+			return null;
+		var notes = await ReadCatalogAsync(cancellationToken);
+		var now = DateTimeOffset.UtcNow;
+		return notes.Releases.Where(r => IsLive(r, now)).SelectMany(r => r.Sboms ?? [])
+			.FirstOrDefault(s => s != null && s.Sha256 == sha256);
 	}
 
 	private static ReleaseItemView RenderItem(ReleaseNoteItem item, string locale, AcademyEntitlements holds, bool isPublic)

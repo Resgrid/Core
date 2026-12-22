@@ -39,6 +39,7 @@ namespace Resgrid.Tests.Providers
 		private string _responderFcm;
 		private string _responderApns;
 		private string _unitFcm;
+		private string _unitApns;
 		private string _dispatchFcm;
 		private string _responderWeb;
 		private string _dispatchWeb;
@@ -62,6 +63,7 @@ namespace Resgrid.Tests.Providers
 			_responderFcm = $"respond-fcm-{suffix}";
 			_responderApns = $"respond-apns-{suffix}";
 			_unitFcm = $"unit-fcm-{suffix}";
+			_unitApns = $"unit-apns-{suffix}";
 			_dispatchFcm = $"dispatch-fcm-{suffix}";
 			_responderWeb = $"respond-web-{suffix}";
 			_dispatchWeb = $"dispatch-web-{suffix}";
@@ -71,6 +73,7 @@ namespace Resgrid.Tests.Providers
 				[_responderFcm] = "int-responder-fcm",
 				[_responderApns] = "int-responder-apns",
 				[_unitFcm] = "int-unit-fcm",
+				[_unitApns] = "int-unit-apns",
 				[_dispatchFcm] = "int-dispatch-fcm",
 				[_responderWeb] = "int-responder-web",
 				[_dispatchWeb] = "int-dispatch-web",
@@ -81,7 +84,7 @@ namespace Resgrid.Tests.Providers
 			ChatConfig.NovuResponderFcmProviderId = _responderFcm;
 			ChatConfig.NovuResponderApnsProviderId = _responderApns;
 			ChatConfig.NovuUnitFcmProviderId = _unitFcm;
-			ChatConfig.NovuUnitApnsProviderId = "";
+			ChatConfig.NovuUnitApnsProviderId = _unitApns;
 			ChatConfig.NovuNativeMaxTokensPerSubscriber = 5;
 			ChatConfig.NovuDispatchFcmProviderId = _dispatchFcm;
 			ChatConfig.NovuDispatchApnsProviderId = "";
@@ -164,11 +167,89 @@ namespace Resgrid.Tests.Providers
 		[Test]
 		public async Task Every_device_crewing_a_unit_stays_on_the_unit_channel()
 		{
-			// Unit iOS tokens go to the unit FCM integration (no unit APNs integration is used).
+			// An iOS Firebase token (Unit builds Nov 2025 to Jun 2026) goes to the unit FCM integration, which relays it to APNs.
 			(await _provider.UpdateUnitSubscriberApns(UnitId, Code, "unit-ipad")).Should().BeTrue();
 			(await _provider.UpdateUnitSubscriberFcm(UnitId, Code, "unit-android")).Should().BeTrue();
 
 			_novu.Tokens(Unit, "int-unit-fcm").Should().Equal("unit-ipad", "unit-android");
+			_novu.Tokens(Unit, "int-unit-apns").Should().BeEmpty();
+		}
+
+		private static readonly string RawApnsToken = new string('a', 32) + new string('0', 31) + "f";
+		private const string IosFirebaseToken = "eXampleIosInstance:APA91bH-xyz_0123456789abcdefABCDEF0123456789abcdefABCDEF0123456789abcdef";
+
+		[Test]
+		public async Task A_raw_apns_token_from_a_unit_iphone_goes_on_the_unit_apns_channel()
+		{
+			// Unit builds since RU-T50 (Jun 2026) send the raw APNs device token on iOS; FCM refuses it, so it was never delivered.
+			await _provider.UpdateUnitSubscriberFcm(UnitId, Code, "unit-android");
+
+			(await _provider.UpdateUnitSubscriberApns(UnitId, Code, RawApnsToken)).Should().BeTrue();
+
+			_novu.Tokens(Unit, "int-unit-apns").Should().Equal(RawApnsToken);
+			_novu.Tokens(Unit, "int-unit-fcm").Should().Equal("unit-android");
+		}
+
+		[Test]
+		public async Task A_raw_apns_token_an_earlier_registration_left_on_the_unit_fcm_channel_is_moved_to_apns()
+		{
+			await _provider.UpdateUnitSubscriberFcm(UnitId, Code, "unit-android");
+			await _provider.UpdateUnitSubscriberFcm(UnitId, Code, RawApnsToken);
+
+			(await _provider.UpdateUnitSubscriberApns(UnitId, Code, RawApnsToken)).Should().BeTrue();
+
+			_novu.Tokens(Unit, "int-unit-apns").Should().Equal(RawApnsToken);
+			_novu.Tokens(Unit, "int-unit-fcm").Should().Equal("unit-android");
+		}
+
+		[Test]
+		public async Task An_ios_firebase_token_from_an_older_unit_build_stays_on_the_unit_fcm_channel()
+		{
+			(await _provider.UpdateUnitSubscriberApns(UnitId, Code, IosFirebaseToken)).Should().BeTrue();
+
+			_novu.Tokens(Unit, "int-unit-fcm").Should().Equal(IosFirebaseToken);
+			_novu.Tokens(Unit, "int-unit-apns").Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_raw_apns_token_is_refused_when_no_unit_apns_integration_is_configured()
+		{
+			ChatConfig.NovuUnitApnsProviderId = "";
+
+			(await _provider.UpdateUnitSubscriberApns(UnitId, Code, RawApnsToken)).Should().BeFalse();
+
+			_novu.Tokens(Unit, "int-unit-fcm").Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Signing_a_unit_iphone_out_clears_its_token_from_both_unit_channels()
+		{
+			await _provider.UpdateUnitSubscriberApns(UnitId, Code, RawApnsToken);
+			await _provider.UpdateUnitSubscriberApns(UnitId, Code, IosFirebaseToken);
+
+			(await _provider.RemoveUnitSubscriberNativeToken(UnitId, Code, RawApnsToken)).Should().BeTrue();
+			(await _provider.RemoveUnitSubscriberNativeToken(UnitId, Code, IosFirebaseToken)).Should().BeTrue();
+
+			_novu.Tokens(Unit, "int-unit-apns").Should().BeEmpty();
+			_novu.Tokens(Unit, "int-unit-fcm").Should().BeEmpty();
+		}
+
+		[TestCase("")]
+		[TestCase("unit-ipad")]
+		[TestCase("eXampleIosInstance:APA91bH-xyz_0123456789abcdefABCDEF0123456789abcdefABCDEF0123456789abcdef")]
+		[TestCase("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde")]
+		[TestCase("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdeg")]
+		public void A_token_that_is_not_hex_of_a_whole_number_of_bytes_is_not_a_raw_apns_token(string token)
+		{
+			NovuSubscriberIntegrations.IsRawApnsDeviceToken(token).Should().BeFalse();
+		}
+
+		[TestCase("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")]
+		[TestCase("0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF")]
+		[TestCase("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")]
+		public void A_hex_token_of_32_bytes_or_more_is_a_raw_apns_token(string token)
+		{
+			NovuSubscriberIntegrations.IsRawApnsDeviceToken(token).Should().BeTrue();
 		}
 
 		[Test]

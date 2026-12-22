@@ -17,6 +17,7 @@ using Resgrid.Model.Repositories.Connection;
 using Resgrid.Providers.Migrations.Migrations;
 using Resgrid.Providers.MigrationsPg.Migrations;
 using Resgrid.Repositories.DataRepository;
+using Resgrid.Services.ReleaseNotes;
 
 namespace Resgrid.Tests.ReleaseNotes;
 
@@ -47,7 +48,8 @@ public sealed class ReleaseNotesDatabaseTests(bool postgres)
 			source.Setup(s => s.GetMigrations()).Returns(new IMigration[]
 			{
 				postgres ? new M0375_AddAcademyGuidancePg() : new M0375_AddAcademyGuidance(),
-				postgres ? new M0501_ReleaseNotesPg() : new M0501_ReleaseNotes()
+				postgres ? new M0501_ReleaseNotesPg() : new M0501_ReleaseNotes(),
+				postgres ? new M0507_AddReleaseBuildSbomsPg() : new M0507_AddReleaseBuildSboms()
 			});
 			using var provider = new ServiceCollection().AddFluentMigratorCore()
 				.ConfigureRunner(r =>
@@ -75,6 +77,31 @@ public sealed class ReleaseNotesDatabaseTests(bool postgres)
 			var build = await builds.SubmitAsync("ci", receipt, ct);
 			Assert.That((await builds.FindCommitAsync(receipt.Product, receipt.Project, receipt.Commit, ct)).Single().Id, Is.EqualTo(build.BuildId));
 			Assert.That((await builds.SubmitAsync("ci", receipt, ct)).Duplicate, Is.True);
+
+			// SBOMs: one per build and subject, each distinct document stored once and shared between builds.
+			var sbomBytes = System.Text.Encoding.UTF8.GetBytes("{\"bomFormat\":\"CycloneDX\",\"specVersion\":\"1.6\",\"components\":[]}");
+			var sbomSha = new string('a', 64);
+			ReleaseBuildSbom Sbom(Guid buildId, string sha) =>
+				new(Guid.Empty, buildId, "", "", "", "", null, "cyclonedx", "1.6", sha, sbomBytes.Length, 0, DateTimeOffset.UtcNow);
+			var compressedSbom = ReleaseSbomFormat.Compress(sbomBytes);
+			var firstSbom = await builds.AttachSbomAsync(Sbom(build.BuildId, sbomSha), compressedSbom, ct);
+			Assert.That(firstSbom.Duplicate, Is.False);
+			Assert.That(await builds.AttachSbomAsync(Sbom(build.BuildId, sbomSha), compressedSbom, ct), Is.EqualTo(firstSbom with { Duplicate = true }));
+			Assert.ThrowsAsync<ReleaseNoteConflictException>(() => builds.AttachSbomAsync(Sbom(build.BuildId, new string('b', 64)), compressedSbom, ct));
+			var rebuilt = await builds.SubmitAsync("ci", receipt with { Run = "43" }, ct);
+			await builds.AttachSbomAsync(Sbom(rebuilt.BuildId, sbomSha), compressedSbom, ct);
+			var listed = await builds.ListSbomsAsync([build.BuildId, rebuilt.BuildId], ct);
+			Assert.That(listed.Select(s => s.BuildId), Is.EquivalentTo(new[] { build.BuildId, rebuilt.BuildId }));
+			Assert.That(listed.All(s => s.Format == "cyclonedx" && s.SpecVersion == "1.6" && s.Bytes == sbomBytes.Length && s.Subject == ""), Is.True);
+			Assert.That(ReleaseSbomFormat.Decompress((await builds.GetSbomDocumentAsync(sbomSha, ct)).Compressed, ReleaseSbomFormat.MaxBytes),
+				Is.EqualTo(sbomBytes));
+			await using (var db = Connect(connection))
+				Assert.That(await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM ReleaseSbomDocuments"), Is.EqualTo(1));
+			var failed = await builds.SubmitAsync("ci", receipt with { Run = "44", Status = "failed" }, ct);
+			await builds.AttachSbomAsync(Sbom(failed.BuildId, sbomSha), compressedSbom, ct);
+			Assert.That(await builds.PruneUnlinkedFailedAsync(DateTimeOffset.UtcNow.AddMinutes(1), ct), Is.EqualTo(1));
+			Assert.That(await builds.ListSbomsAsync([failed.BuildId], ct), Is.Empty);
+			Assert.That(await builds.ListSbomsAsync([build.BuildId], ct), Has.Length.EqualTo(1));
 			var edition = await repo.ReadAsync(true, ct);
 			Assert.That(edition.Releases.Single().Version, Is.EqualTo("2026.12.1"));
 			Assert.That(edition.Releases.Single().Items, Has.Length.GreaterThan(0));
@@ -124,7 +151,8 @@ public sealed class ReleaseNotesDatabaseTests(bool postgres)
 
 			draft = await repo.SaveAsync(draft, Write(), ct);
 			Assert.That((await repo.ExportAsync("public", "test", null, ct)).Entries, Is.Empty);
-			var live = await repo.SaveAsync(draft with { Status = ReleaseNoteStatus.Live, PublishedOn = DateTimeOffset.UtcNow }, Write(), ct);
+			var liveSbom = new ReleaseSbom("", "", "", "", null, build.BuildId, "4.1", "cyclonedx", "1.6", sbomSha, sbomBytes.Length, 0);
+			var live = await repo.SaveAsync(draft with { Status = ReleaseNoteStatus.Live, PublishedOn = DateTimeOffset.UtcNow, Sboms = [liveSbom] }, Write(), ct);
 			var nomination = new ReleaseNomination(Guid.NewGuid(), live.Id, "core", live.Version, live.EditGeneration,
 				[], new string('A', 64), "test-staff", "Test nomination", DateTimeOffset.UtcNow, null, null, null);
 			nomination = await repo.NominateAsync(nomination, ct);
@@ -135,6 +163,9 @@ public sealed class ReleaseNotesDatabaseTests(bool postgres)
 			var publicItem = exported.Entries.Single().Release.Items.Single();
 			Assert.That(publicItem.SourceBuildIds, Is.Empty);
 			Assert.That(publicItem.SuggestionFingerprint, Is.Null);
+			Assert.That(exported.Entries.Single().Release.Sboms, Is.EqualTo(new[] { liveSbom with { BuildId = Guid.Empty } }),
+				"the feed publishes the SBOM list without the private build reference");
+			Assert.That((await repo.ExportAsync("restricted", "test", null, ct)).Entries.Single(e => e.Version == live.Version).Release.Sboms.Single().BuildId, Is.EqualTo(Guid.Empty));
 
 			live = await repo.SaveAsync(live with
 			{

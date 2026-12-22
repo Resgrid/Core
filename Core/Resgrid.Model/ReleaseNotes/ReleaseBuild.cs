@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
@@ -36,6 +37,16 @@ public sealed record ReleaseBuildSubmission
 public sealed record ReleaseBuildReceipt(Guid BuildId, bool Duplicate);
 public sealed record ReleaseBuildRecord(Guid Id, string Producer, string Hash, DateTimeOffset ReceivedOn, ReleaseBuildSubmission Source);
 
+/// <summary>
+/// A software bill of materials a producer attached to one of its build receipts. Subject is the receipt artifact it
+/// describes (with that artifact's variant, platform, architecture and digest), or empty for the whole build.
+/// </summary>
+public sealed record ReleaseBuildSbom(Guid Id, Guid BuildId, string Subject, string Variant, string Platform, string Architecture,
+	string ArtifactDigest, string Format, string SpecVersion, string Sha256, long Bytes, int Components, DateTimeOffset ReceivedOn);
+public sealed record ReleaseBuildSbomReceipt(Guid SbomId, bool Duplicate);
+/// <summary>A stored SBOM document: the exact uploaded bytes, gzip-compressed.</summary>
+public sealed record ReleaseSbomDocument(string Sha256, string Format, string SpecVersion, long Bytes, byte[] Compressed);
+
 public interface IReleaseBuildRepository
 {
 	Task<ReleaseBuildReceipt> SubmitAsync(string producer, ReleaseBuildSubmission input, CancellationToken cancellationToken);
@@ -43,4 +54,11 @@ public interface IReleaseBuildRepository
 	Task<ReleaseBuildRecord[]> FindCommitAsync(string product, string project, string commit, CancellationToken cancellationToken);
 	Task<ReleaseBuildRecord> GetAsync(Guid id, CancellationToken cancellationToken);
 	Task<int> PruneUnlinkedFailedAsync(DateTimeOffset olderThanUtc, CancellationToken cancellationToken);
+	/// <summary>
+	/// Records an SBOM for a build. One SBOM per build and subject: the same document again returns the first record
+	/// as a duplicate, a different one throws <see cref="ReleaseNoteConflictException"/>.
+	/// </summary>
+	Task<ReleaseBuildSbomReceipt> AttachSbomAsync(ReleaseBuildSbom sbom, byte[] compressed, CancellationToken cancellationToken);
+	Task<ReleaseBuildSbom[]> ListSbomsAsync(IReadOnlyCollection<Guid> buildIds, CancellationToken cancellationToken);
+	Task<ReleaseSbomDocument> GetSbomDocumentAsync(string sha256, CancellationToken cancellationToken);
 }

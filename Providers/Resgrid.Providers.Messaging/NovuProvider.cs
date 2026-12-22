@@ -626,10 +626,28 @@ namespace Resgrid.Providers.Messaging
 			return await UpdateSubscriberFcm($"{code}_Unit_{unitId}", token, ChatConfig.NovuUnitFcmProviderId);
 		}
 
+		/// <summary>
+		/// An iOS Unit app token goes on the integration that can deliver it. Unit builds from November 2025 to June 2026 read
+		/// a Firebase token on iOS too (Firebase relays it to APNs), so those stay on the unit FCM integration. Builds since
+		/// RU-T50 (June 2026) read the raw APNs device token through expo-notifications; FCM refuses that, so every dispatch
+		/// push to an iPhone crewing a unit failed. A raw APNs token goes on the unit APNs integration instead, and a copy
+		/// an earlier registration left on the FCM channel is taken off, where it could only fail each send.
+		/// </summary>
 		public async Task<bool> UpdateUnitSubscriberApns(int unitId, string code, string token)
 		{
-			//return await UpdateSubscriberApns($"{code}_Unit_{unitId}", token, ChatConfig.NovuUnitApnsProviderId);
-			return await UpdateSubscriberApns($"{code}_Unit_{unitId}", token, null, ChatConfig.NovuUnitFcmProviderId);
+			var subscriberId = $"{code}_Unit_{unitId}";
+
+			if (!NovuSubscriberIntegrations.IsRawApnsDeviceToken(token))
+				return await UpdateSubscriberApns(subscriberId, token, null, ChatConfig.NovuUnitFcmProviderId);
+
+			if (!await UpdateSubscriberApns(subscriberId, token, ChatConfig.NovuUnitApnsProviderId, null))
+				return false;
+
+			// Best effort: the registration is in, and a token left on the FCM channel only adds a failed send.
+			if (!string.IsNullOrWhiteSpace(ChatConfig.NovuUnitFcmProviderId))
+				await ChangeChannelTokens(subscriberId, "fcm", ChatConfig.NovuUnitFcmProviderId, token, false, "native push");
+
+			return true;
 		}
 
 		#region Web Push (browser and desktop)
@@ -695,8 +713,8 @@ namespace Resgrid.Providers.Messaging
 
 		public async Task<bool> RemoveUnitSubscriberNativeToken(int unitId, string code, string token)
 		{
-			// Unit iOS tokens are written to the unit FCM integration (see UpdateUnitSubscriberApns); the APNs
-			// integration is cleaned too in case an older registration went there.
+			// A unit iOS token is on the FCM or the APNs integration depending on the app build that registered it
+			// (see UpdateUnitSubscriberApns), so both are cleaned.
 			return await RemoveNativeToken($"{code}_Unit_{unitId}", token,
 				("fcm", ChatConfig.NovuUnitFcmProviderId), ("apns", ChatConfig.NovuUnitApnsProviderId));
 		}

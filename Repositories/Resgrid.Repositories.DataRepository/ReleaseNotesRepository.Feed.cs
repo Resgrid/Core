@@ -21,7 +21,7 @@ public sealed partial class ReleaseNotesRepository
 			return note with
 			{
 				Id = Guid.Empty, LockedOn = null, FirstLiveOn = null, InternalNotes = null, SourceNotes = null, BuildIds = [], Shipments = [], Deliveries = [],
-				ChangeAliases = [], Dispositions = [], HistoricalImport = false,
+				ChangeAliases = [], Dispositions = [], HistoricalImport = false, Sboms = FeedSboms(note, null),
 				EditGeneration = 0, Items = note.Items.Select(i => i with { InternalReference = null, SourceBuildIds = [], SuggestionFingerprint = null }).ToArray()
 			};
 
@@ -39,6 +39,7 @@ public sealed partial class ReleaseNotesRepository
 			Kind = note.Kind == ReleaseKind.Security && !items.Any(i => i.Category == ReleaseCategory.Security) ? ReleaseKind.Maintenance : note.Kind,
 			PublishedOn = note.PublishedOn, Title = note.PublicTitle, Summary = note.PublicSummary, PublicTitle = note.PublicTitle, PublicSummary = note.PublicSummary,
 			CoreBuild = note.CoreBuild, Targets = targets, Security = items.Any(i => i.Category == ReleaseCategory.Security),
+			Sboms = FeedSboms(note, targets),
 			Items = items.Select(i => i with
 			{
 				InternalReference = null, SourceBuildIds = [], SuggestionFingerprint = null, AppRoute = null,
@@ -48,6 +49,15 @@ public sealed partial class ReleaseNotesRepository
 			}).ToArray()
 		};
 	}
+
+	/// <summary>
+	/// The SBOM list a feed carries, without the private receipt ids. The public edition of an Omni release keeps only the
+	/// SBOMs of its public platforms and its whole-build SBOMs.
+	/// </summary>
+	private static ReleaseSbom[] FeedSboms(ReleaseNote note, ReleaseTarget[] publicTargets) =>
+		(note.Sboms ?? []).Where(s => s != null && (publicTargets == null || note.Product != ReleaseProduct.Omni ||
+				string.IsNullOrEmpty(s.Platform) || publicTargets.Any(t => t.Platform == s.Platform)))
+			.Select(s => s with { BuildId = Guid.Empty }).ToArray();
 
 	private static async Task WriteProjectionsAsync(DbConnection db, DbTransaction tx, ReleaseNote note, ReleaseVersion version,
 		long generation, CancellationToken ct)

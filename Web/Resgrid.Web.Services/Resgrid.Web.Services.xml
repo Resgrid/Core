@@ -6572,7 +6572,7 @@
         <member name="T:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController">
             <summary>Anonymous public changelog. Results contain only the approved public edition.</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController.#ctor(Resgrid.Model.ReleaseNotes.IReleaseNotesService,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController.#ctor(Resgrid.Model.ReleaseNotes.IReleaseNotesService,Microsoft.Extensions.Caching.Memory.IMemoryCache,Resgrid.Model.ReleaseNotes.IReleaseBuildRepository)">
             <summary>Anonymous public changelog. Results contain only the approved public edition.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController.Public(System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken,System.Int32)">
@@ -6580,6 +6580,12 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController.PublicRelease(System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
             <summary>Returns the public edition of a shipped release.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController.Sbom(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Downloads an SBOM that a live release publishes, exactly as its producer uploaded it. A Mirror sends the reader on
+            to the Author it replicates; other installations hold only the SBOM list.
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.RateSchedulesController">
             <summary>
@@ -7185,6 +7191,15 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseBuildsController.Submit(Resgrid.Model.ReleaseNotes.ReleaseBuildSubmission,System.Threading.CancellationToken)">
             <summary>Records an idempotent build receipt.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseBuildsController.AttachSbom(System.Guid,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Attaches a CycloneDX (1.2+) or SPDX (2.2+) JSON SBOM to one of the producer's build receipts. The body is the
+            document, optionally gzip-compressed (<c>Content-Encoding: gzip</c>), up to 50 MiB expanded. <paramref name="subject"/>
+            names the receipt artifact it describes (narrowed by platform, architecture or variant when names repeat); leave it
+            out, along with those three, for an SBOM of the whole build. A build has one SBOM per subject: the same document
+            again returns 200, a different one 409.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseBuildsController.SecretPattern">
             <remarks>

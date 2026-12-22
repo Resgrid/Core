@@ -47,10 +47,12 @@ namespace Resgrid.Tests.Security.Audit20261005
 		private Mock<IDepartmentGroupsService> _groups;
 		private Mock<IDepartmentMemberSensitiveDataService> _sensitive;
 		private Activity _activity;
+		private CustomStatesLocatorScope _customStates;
 
 		[SetUp]
 		public void SetUp()
 		{
+			_customStates = new CustomStatesLocatorScope();
 			_authorization = new Mock<IAuthorizationService>();
 			_authorization.Setup(x => x.CanUserViewUserAsync(Caller, It.IsAny<string>())).ReturnsAsync(true);
 			_authorization.Setup(x => x.CanUserViewPersonViaMatrixAsync(It.IsAny<string>(), Caller, DepartmentId))
@@ -85,6 +87,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 		[TearDown]
 		public void TearDown()
 		{
+			_customStates?.Dispose();
 			MvcClaims._httpContextAccessor = null;
 			ApiClaims._httpContextAccessor = null;
 			_activity?.Stop();

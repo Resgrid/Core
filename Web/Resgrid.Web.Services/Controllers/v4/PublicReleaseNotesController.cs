@@ -86,6 +86,8 @@ public sealed class PublicReleaseNotesController(IReleaseNotesService notes, IMe
 		var entry = history.Releases.FirstOrDefault(r => r.Product == line && r.Variant == (variant ?? "") && r.Version == key.ToString());
 		if (entry == null)
 			return NotFound();
+		// The payload is cached for every reader, so its links come from configuration and never from the caller's Host header.
+		var apiBase = (SystemBehaviorConfig.ResgridApiBaseUrl ?? "").TrimEnd('/');
 		var payload = BuildPayload(new
 		{
 			release = Summary(entry),
@@ -98,7 +100,7 @@ public sealed class PublicReleaseNotesController(IReleaseNotesService notes, IMe
 			{
 				subject = s.Subject, variant = s.Variant, platform = s.Platform, architecture = s.Architecture, format = s.Format,
 				specVersion = s.SpecVersion, sha256 = s.Sha256, bytes = s.Bytes, components = s.Components,
-				url = $"{Request.Scheme}://{Request.Host}{Request.PathBase}{s.Path}"
+				url = apiBase + s.Path
 			}).ToArray()
 		});
 		cache?.Set(cacheKey, payload, TimeSpan.FromSeconds(60));
@@ -113,7 +115,7 @@ public sealed class PublicReleaseNotesController(IReleaseNotesService notes, IMe
 	[HttpHead("Sboms/{sha256}")]
 	public async Task<IActionResult> Sbom(string sha256, CancellationToken ct)
 	{
-		if (!ReleaseNotesService.Enabled || builds == null)
+		if (!ReleaseNotesService.Enabled)
 			return NotFound();
 		if (!ReleaseSbomFormat.IsSha256(sha256))
 			return BadRequest();
@@ -123,10 +125,10 @@ public sealed class PublicReleaseNotesController(IReleaseNotesService notes, IMe
 		if (ReleaseNotesService.IsMode("Mirror"))
 		{
 			return Uri.TryCreate(ReleaseNotesConfig.FeedUrl, UriKind.Absolute, out var feed) && feed.Scheme == Uri.UriSchemeHttps
-				? Redirect(feed.GetLeftPart(UriPartial.Authority) + ReleaseNotesService.SbomPath(sha256))
+				? Redirect(feed.GetLeftPart(UriPartial.Authority) + ReleaseNotesService.SbomPath(published.Sha256))
 				: NotFound();
 		}
-		if (!ReleaseNotesService.IsMode("Author"))
+		if (!ReleaseNotesService.IsMode("Author") || builds == null)
 			return NotFound();
 		var document = await builds.GetSbomDocumentAsync(sha256, ct);
 		if (document == null)

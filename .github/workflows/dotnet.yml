@@ -232,7 +232,8 @@ jobs:
     # Syft scans the pushed image by digest; a failed scan only means this build goes out without one.
     - name: Install Syft
       id: syft
-      uses: anchore/sbom-action/download-syft@v0
+      # Pinned: this job holds the registry login and the release producer token.
+      uses: anchore/sbom-action/download-syft@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
       continue-on-error: true
     - name: Generate image SBOM
       if: steps.syft.outcome == 'success'

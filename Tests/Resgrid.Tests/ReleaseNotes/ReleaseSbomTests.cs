@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using NUnit.Framework;
 using Resgrid.Config;
@@ -23,7 +24,7 @@ namespace Resgrid.Tests.ReleaseNotes;
 public sealed class ReleaseSbomTests
 {
 	private const string Token = "0123456789abcdef0123456789abcdef01234567";
-	private string _mode, _producers, _feedUrl;
+	private string _mode, _producers, _feedUrl, _apiBaseUrl;
 	private bool _useCatalog;
 
 	[SetUp]
@@ -32,6 +33,7 @@ public sealed class ReleaseSbomTests
 		_mode = ReleaseNotesConfig.Mode;
 		_producers = ReleaseNotesConfig.BuildProducers;
 		_feedUrl = ReleaseNotesConfig.FeedUrl;
+		_apiBaseUrl = SystemBehaviorConfig.ResgridApiBaseUrl;
 		_useCatalog = ReleaseNotesConfig.UseCatalog;
 		ReleaseNotesConfig.Mode = "Author";
 		ReleaseNotesConfig.UseCatalog = true;
@@ -52,6 +54,7 @@ public sealed class ReleaseSbomTests
 		ReleaseNotesConfig.Mode = _mode;
 		ReleaseNotesConfig.BuildProducers = _producers;
 		ReleaseNotesConfig.FeedUrl = _feedUrl;
+		SystemBehaviorConfig.ResgridApiBaseUrl = _apiBaseUrl;
 		ReleaseNotesConfig.UseCatalog = _useCatalog;
 	}
 
@@ -189,6 +192,10 @@ public sealed class ReleaseSbomTests
 
 		Assert.That(await Controller(builds, CycloneDx(), false).AttachSbom(buildId, "app", null, null, null, default),
 			Is.InstanceOf<BadRequestObjectResult>());
+		foreach (var (platform, architecture, variant) in new (string, string, string)[] { ("linux", null, null), (null, "arm64", null), (null, null, "unit") })
+			Assert.That(await Controller(builds, CycloneDx(), false).AttachSbom(buildId, null, platform, architecture, variant, default),
+				Is.InstanceOf<BadRequestObjectResult>(), "narrowing without a subject must not attach to the whole build");
+		builds.Verify(x => x.AttachSbomAsync(It.IsAny<ReleaseBuildSbom>(), It.IsAny<byte[]>(), It.IsAny<CancellationToken>()), Times.Never);
 		var narrowed = await Controller(builds, CycloneDx(), false).AttachSbom(buildId, "app", null, "arm64", null, default) as ObjectResult;
 		Assert.That(narrowed?.StatusCode, Is.EqualTo(200), "a repeated upload of the same document is a duplicate");
 	}
@@ -323,5 +330,35 @@ public sealed class ReleaseSbomTests
 		ReleaseNotesConfig.FeedUrl = "https://api.example.test/api/v4/ReleaseNotes/Feed";
 		var redirect = await Public().Sbom(sha, default) as RedirectResult;
 		Assert.That(redirect?.Url, Is.EqualTo("https://api.example.test/api/v4/ReleaseNotes/Sboms/" + sha));
+
+		var withoutBuilds = new PublicReleaseNotesController(notes.Object) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+		Assert.That(await withoutBuilds.Sbom(sha, default), Is.InstanceOf<RedirectResult>(), "a Mirror reads no build catalog");
+		ReleaseNotesConfig.Mode = "Author";
+		Assert.That(await withoutBuilds.Sbom(sha, default), Is.InstanceOf<NotFoundResult>());
+	}
+
+	[Test]
+	public async Task PublishedSbomUrlsUseTheConfiguredApiAndNotTheCallersHost()
+	{
+		// PR 610 review: the payload is cached for every reader, so a forged Host header must not reach it.
+		SystemBehaviorConfig.ResgridApiBaseUrl = "https://api.example.test/";
+		var sha = new string('a', 64);
+		var release = new ReleaseView(ReleaseProduct.Core, "", "2026.12.2", ReleaseKind.Maintenance,
+			DateTimeOffset.UtcNow.AddHours(-2), "Title", "<p>Public</p>", "Public", false, false, null, true, false, 30, 1, [], [],
+			[new ReleaseSbomView("core", "", "docker", "", "cyclonedx", "1.6", sha, 10, 3, ReleaseNotesService.SbomPath(sha))]);
+		var notes = new Mock<Resgrid.Model.ReleaseNotes.IReleaseNotesService>();
+		notes.Setup(x => x.GetPublicHistoryAsync("en", It.IsAny<CancellationToken>())).ReturnsAsync(new ReleaseHistory(5, [release]));
+		using var cache = new MemoryCache(new MemoryCacheOptions());
+
+		foreach (var host in new[] { "evil.example", "api.example.test" })
+		{
+			var controller = new PublicReleaseNotesController(notes.Object, cache) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+			controller.Request.Scheme = "http";
+			controller.Request.Host = new HostString(host);
+			var result = await controller.PublicRelease("core", null, "2026.12.2", "en", default) as OkObjectResult;
+			var body = JsonDocument.Parse(JsonSerializer.Serialize(result?.Value)).RootElement;
+			Assert.That(body.GetProperty("sboms")[0].GetProperty("url").GetString(),
+				Is.EqualTo("https://api.example.test/api/v4/ReleaseNotes/Sboms/" + sha));
+		}
 	}
 }

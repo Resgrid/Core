@@ -85,8 +85,8 @@ public sealed partial class ReleaseBuildsController(IReleaseBuildRepository buil
 	/// Attaches a CycloneDX (1.2+) or SPDX (2.2+) JSON SBOM to one of the producer's build receipts. The body is the
 	/// document, optionally gzip-compressed (<c>Content-Encoding: gzip</c>), up to 50 MiB expanded. <paramref name="subject"/>
 	/// names the receipt artifact it describes (narrowed by platform, architecture or variant when names repeat); leave it
-	/// out for an SBOM of the whole build. A build has one SBOM per subject: the same document again returns 200, a
-	/// different one 409.
+	/// out, along with those three, for an SBOM of the whole build. A build has one SBOM per subject: the same document
+	/// again returns 200, a different one 409.
 	/// </summary>
 	[HttpPost("{buildId:guid}/Sboms")]
 	[RequestSizeLimit(ReleaseSbomFormat.MaxBytes)]
@@ -101,6 +101,9 @@ public sealed partial class ReleaseBuildsController(IReleaseBuildRepository buil
 		var producer = Authenticate(token);
 		if (producer == null)
 			return Unauthorized();
+		// Without a subject these would be ignored and the document would stand for the whole build.
+		if (string.IsNullOrWhiteSpace(subject) && !(string.IsNullOrEmpty(platform) && string.IsNullOrEmpty(architecture) && string.IsNullOrEmpty(variant)))
+			return BadRequest(new { error = "Name the subject that platform, architecture or variant narrows." });
 		var build = await builds.GetAsync(buildId, ct);
 		if (build == null || !string.Equals(build.Producer, producer.Name, StringComparison.Ordinal))
 			return NotFound();

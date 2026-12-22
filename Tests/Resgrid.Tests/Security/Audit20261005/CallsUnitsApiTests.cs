@@ -45,10 +45,12 @@ namespace Resgrid.Tests.Security.Audit20261005
 
 		private Dictionary<Type, Mock> _mocks;
 		private Activity _activity;
+		private CustomStatesLocatorScope _customStates;
 
 		[SetUp]
 		public void SetUp()
 		{
+			_customStates = new CustomStatesLocatorScope();
 			_mocks = new Dictionary<Type, Mock>();
 			_activity = new Activity(nameof(CallsUnitsApiTests)).Start();
 
@@ -59,6 +61,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 		[TearDown]
 		public void TearDown()
 		{
+			_customStates?.Dispose();
 			ClaimsAuthorizationHelper._httpContextAccessor = null;
 			_activity?.Stop();
 		}

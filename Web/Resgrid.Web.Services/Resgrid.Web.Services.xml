@@ -7197,8 +7197,8 @@
             Attaches a CycloneDX (1.2+) or SPDX (2.2+) JSON SBOM to one of the producer's build receipts. The body is the
             document, optionally gzip-compressed (<c>Content-Encoding: gzip</c>), up to 50 MiB expanded. <paramref name="subject"/>
             names the receipt artifact it describes (narrowed by platform, architecture or variant when names repeat); leave it
-            out for an SBOM of the whole build. A build has one SBOM per subject: the same document again returns 200, a
-            different one 409.
+            out, along with those three, for an SBOM of the whole build. A build has one SBOM per subject: the same document
+            again returns 200, a different one 409.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseBuildsController.SecretPattern">

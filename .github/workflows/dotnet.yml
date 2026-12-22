@@ -155,6 +155,7 @@ jobs:
             context: Docker/sealing
             extra_tag: '6.5.1'
             platforms: linux/amd64
+            cache_ref: resgridllc/resgridsealing:buildcache
 
     steps:
     - uses: actions/checkout@v4
@@ -223,10 +224,13 @@ jobs:
         labels: ${{ steps.meta.outputs.labels }}
         # One cache scope per image. Without a scope every matrix job reads and writes the default
         # "buildkit" scope, so each job overwrites the others' cache index and most layers rebuild
-        # every run (the sealing Maven build then re-downloads everything and gets HTTP 429 from
-        # Maven Central).
-        cache-from: type=gha,scope=${{ matrix.image }}
-        cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+        # every run.
+        # cache_ref moves an image's cache to a Docker Hub tag. One master run writes about 10 GB of gha
+        # cache, the repository limit, so the sealing layers were evicted before the next run; its Maven
+        # build then re-downloaded everything and got HTTP 429 from Maven Central. The tag holds build
+        # cache, not a runnable image: do not deploy it, and deleting it only costs one full rebuild.
+        cache-from: ${{ matrix.cache_ref && format('type=registry,ref={0}', matrix.cache_ref) || format('type=gha,scope={0}', matrix.image) }}
+        cache-to: ${{ matrix.cache_ref && format('type=registry,ref={0},mode=max', matrix.cache_ref) || format('type=gha,mode=max,scope={0}', matrix.image) }}
 
     # The SBOM is published with the release that ships this image (anonymous download from the release notes API).
     # Syft scans the pushed image by digest; a failed scan only means this build goes out without one.

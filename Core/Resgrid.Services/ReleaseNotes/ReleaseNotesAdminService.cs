@@ -78,7 +78,21 @@ public sealed class ReleaseNotesAdminService(IReleaseNotesRepository repository,
 		note = note with { Deliveries = saved?.Deliveries ?? [] };
 		if (note.Status == ReleaseNoteStatus.Live && note.Product == ReleaseProduct.Omni)
 			note = await AddDeliveryRecordsAsync(note, catalog, cancellationToken);
+		// The server, not the editor, sets the published SBOMs: on every live save, from the newest shipped builds. A
+		// withdrawn release keeps the list it last published; its documents are no longer served.
+		note = note with
+		{
+			Sboms = note.Status == ReleaseNoteStatus.Live
+				? [.. (await ReleaseSbomSelection.ResolveAsync(note, builds, cancellationToken)).Attached]
+				: saved?.Sboms ?? []
+		};
 		return await repository.SaveAsync(note, write, cancellationToken);
+	}
+
+	public Task<ReleaseSbomPlan> PlanSbomsAsync(ReleaseNote note, CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(note);
+		return ReleaseSbomSelection.ResolveAsync(note, builds, cancellationToken);
 	}
 
 	private static void ValidateBuildFloor(ReleaseNote note, ReleaseVersion version, ReleaseNoteEdition catalog)

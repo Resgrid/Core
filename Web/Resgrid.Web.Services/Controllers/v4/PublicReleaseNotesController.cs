@@ -25,7 +25,8 @@ namespace Resgrid.Web.Services.Controllers.v4;
 [Route("api/v{VersionId:apiVersion}/ReleaseNotes")]
 [ApiVersion("4.0")]
 [ApiExplorerSettings(GroupName = "v4")]
-public sealed class PublicReleaseNotesController(IReleaseNotesService notes, IMemoryCache cache = null) : ControllerBase
+public sealed class PublicReleaseNotesController(IReleaseNotesService notes, IMemoryCache cache = null,
+	IReleaseBuildRepository builds = null) : ControllerBase
 {
 	private static bool Enabled => ReleaseNotesService.Enabled && ReleaseNotesService.IsMode("Author");
 
@@ -92,10 +93,68 @@ public sealed class PublicReleaseNotesController(IReleaseNotesService notes, IMe
 			{
 				category = i.Category.ToString(), title = i.Title, bodyHtml = i.BodyHtml, bodyText = i.BodyText,
 				docsUrl = i.DocsUrl, mediaUrl = i.MediaUrl, altText = i.AltText
+			}).ToArray(),
+			sboms = (entry.Sboms ?? []).Select(s => new
+			{
+				subject = s.Subject, variant = s.Variant, platform = s.Platform, architecture = s.Architecture, format = s.Format,
+				specVersion = s.SpecVersion, sha256 = s.Sha256, bytes = s.Bytes, components = s.Components,
+				url = $"{Request.Scheme}://{Request.Host}{Request.PathBase}{s.Path}"
 			}).ToArray()
 		});
 		cache?.Set(cacheKey, payload, TimeSpan.FromSeconds(60));
 		return Respond(payload);
+	}
+
+	/// <summary>
+	/// Downloads an SBOM that a live release publishes, exactly as its producer uploaded it. A Mirror sends the reader on
+	/// to the Author it replicates; other installations hold only the SBOM list.
+	/// </summary>
+	[HttpGet("Sboms/{sha256}")]
+	[HttpHead("Sboms/{sha256}")]
+	public async Task<IActionResult> Sbom(string sha256, CancellationToken ct)
+	{
+		if (!ReleaseNotesService.Enabled || builds == null)
+			return NotFound();
+		if (!ReleaseSbomFormat.IsSha256(sha256))
+			return BadRequest();
+		var published = await notes.FindPublishedSbomAsync(sha256, ct);
+		if (published == null)
+			return NotFound();
+		if (ReleaseNotesService.IsMode("Mirror"))
+		{
+			return Uri.TryCreate(ReleaseNotesConfig.FeedUrl, UriKind.Absolute, out var feed) && feed.Scheme == Uri.UriSchemeHttps
+				? Redirect(feed.GetLeftPart(UriPartial.Authority) + ReleaseNotesService.SbomPath(sha256))
+				: NotFound();
+		}
+		if (!ReleaseNotesService.IsMode("Author"))
+			return NotFound();
+		var document = await builds.GetSbomDocumentAsync(sha256, ct);
+		if (document == null)
+			return NotFound();
+
+		var etag = "\"" + sha256 + "\"";
+		Response.Headers.ETag = etag;
+		Response.Headers.CacheControl = "public, max-age=3600";
+		Response.Headers.Vary = "Accept-Encoding";
+		if (Request.GetTypedHeaders().IfNoneMatch?.Any(candidate => candidate.Tag == etag || candidate.Tag == "*") == true)
+			return StatusCode(304);
+		var name = SafeName(string.IsNullOrEmpty(published.Subject) ? "build" : published.Subject) + "-" + SafeName(published.Build) +
+			ReleaseSbomFormat.Extension(document.Format);
+		var type = ReleaseSbomFormat.ContentType(document.Format);
+		if (Request.GetTypedHeaders().AcceptEncoding?.Any(e => e.Value.Equals("gzip", StringComparison.OrdinalIgnoreCase) &&
+			(e.Quality ?? 1) > 0) == true)
+		{
+			Response.Headers.ContentEncoding = "gzip";
+			return File(document.Compressed, type, name);
+		}
+		var content = ReleaseSbomFormat.Decompress(document.Compressed, ReleaseSbomFormat.MaxBytes);
+		return content == null ? StatusCode(500) : File(content, type, name);
+	}
+
+	private static string SafeName(string value)
+	{
+		var safe = new string((value ?? "").Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_' ? c : '-').ToArray()).Trim('-', '.');
+		return safe.Length == 0 ? "sbom" : safe.Length > 80 ? safe[..80] : safe;
 	}
 
 	private sealed record CachedPayload(object Response, string ETag);

@@ -81,6 +81,85 @@ public sealed partial class ReleaseBuildsController(IReleaseBuildRepository buil
 		}
 	}
 
+	/// <summary>
+	/// Attaches a CycloneDX (1.2+) or SPDX (2.2+) JSON SBOM to one of the producer's build receipts. The body is the
+	/// document, optionally gzip-compressed (<c>Content-Encoding: gzip</c>), up to 50 MiB expanded. <paramref name="subject"/>
+	/// names the receipt artifact it describes (narrowed by platform, architecture or variant when names repeat); leave it
+	/// out for an SBOM of the whole build. A build has one SBOM per subject: the same document again returns 200, a
+	/// different one 409.
+	/// </summary>
+	[HttpPost("{buildId:guid}/Sboms")]
+	[RequestSizeLimit(ReleaseSbomFormat.MaxBytes)]
+	public async Task<IActionResult> AttachSbom(Guid buildId, [FromQuery] string subject, [FromQuery] string platform,
+		[FromQuery] string architecture, [FromQuery] string variant, CancellationToken ct)
+	{
+		if (!ReleaseNotesService.IsMode("Author"))
+			return NotFound();
+		var token = Request.Headers["X-Resgrid-Release-Producer"].ToString();
+		if (token.Length is < 32 or > 256)
+			return Unauthorized();
+		var producer = Authenticate(token);
+		if (producer == null)
+			return Unauthorized();
+		var build = await builds.GetAsync(buildId, ct);
+		if (build == null || !string.Equals(build.Producer, producer.Name, StringComparison.Ordinal))
+			return NotFound();
+
+		var encoding = Request.Headers.ContentEncoding.ToString().Trim();
+		var compressed = encoding.Equals("gzip", StringComparison.OrdinalIgnoreCase);
+		if (!compressed && encoding.Length > 0 && !encoding.Equals("identity", StringComparison.OrdinalIgnoreCase))
+			return StatusCode(415, new { error = "Send the SBOM as JSON, optionally with Content-Encoding: gzip." });
+		using var received = new System.IO.MemoryStream();
+		var chunk = new byte[81920];
+		int read;
+		while ((read = await Request.Body.ReadAsync(chunk, ct)) > 0)
+		{
+			if (received.Length + read > ReleaseSbomFormat.MaxBytes)
+				return StatusCode(413, new { error = "The SBOM is larger than 50 MiB." });
+			received.Write(chunk, 0, read);
+		}
+		received.Position = 0;
+		var content = compressed ? ReleaseSbomFormat.Decompress(received, ReleaseSbomFormat.MaxBytes) : received.ToArray();
+		if (content == null)
+			return compressed ? BadRequest(new { error = "The gzip body is malformed or expands past 50 MiB." })
+				: StatusCode(413, new { error = "The SBOM is larger than 50 MiB." });
+		var reading = ReleaseSbomFormat.Read(content, out var problem);
+		if (reading == null)
+			return BadRequest(new { error = problem });
+		if (ContainsSecret(Encoding.UTF8.GetString(content)))
+			return BadRequest(new { error = "The SBOM contains what looks like a credential." });
+
+		ReleaseBuildArtifact artifact = null;
+		if (!string.IsNullOrWhiteSpace(subject))
+		{
+			var matches = (build.Source.Artifacts ?? []).Where(a => a != null && a.Name == subject &&
+				(platform == null || a.Platform == platform) && (architecture == null || a.Architecture == architecture) &&
+				(variant == null || a.Variant == variant)).ToArray();
+			if (matches.Length != 1)
+				return BadRequest(new { error = matches.Length == 0
+					? "No artifact of this build matches the subject."
+					: "Several artifacts of this build match; add platform, architecture or variant." });
+			artifact = matches[0];
+		}
+
+		var sha256 = Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
+		var sbom = new ReleaseBuildSbom(Guid.NewGuid(), build.Id, artifact?.Name ?? "", artifact?.Variant ?? "", artifact?.Platform ?? "",
+			artifact?.Architecture ?? "", artifact?.Digest, reading.Format, reading.SpecVersion, sha256, content.LongLength,
+			reading.Components, DateTimeOffset.UtcNow);
+		try
+		{
+			var receipt = await builds.AttachSbomAsync(sbom, ReleaseSbomFormat.Compress(content), ct);
+			return StatusCode(receipt.Duplicate ? 200 : 201, new
+			{
+				sbomId = receipt.SbomId, sha256, format = reading.Format, specVersion = reading.SpecVersion, components = reading.Components
+			});
+		}
+		catch (ReleaseNoteConflictException)
+		{
+			return Conflict(new { error = "This build already has a different SBOM for that subject." });
+		}
+	}
+
 	private sealed record Producer(string Name, string Provider, string Project, string Product, string TokenSha256, string[] Pipelines, string[] Refs);
 
 	private static Producer Authenticate(string token)

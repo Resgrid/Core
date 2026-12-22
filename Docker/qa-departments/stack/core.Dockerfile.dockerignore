@@ -3,6 +3,8 @@
 **/.vs
 **/.vscode
 **/.idea
+# Agent worktrees are full repository copies and make the context several GB.
+.claude
 **/bin
 **/obj
 **/node_modules

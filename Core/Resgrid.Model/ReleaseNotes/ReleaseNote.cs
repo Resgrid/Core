@@ -54,6 +54,14 @@ public sealed record ReleaseNoteItem
 public sealed record ReleaseShipment(Guid ArtifactBuildId, string Destination, DateTimeOffset ShippedOn, string Evidence,
 	string ChangeReconciliation = null);
 public sealed record ReleaseChangeAlias(string AliasKey, string CanonicalKey);
+/// <summary>
+/// An SBOM published with a release: the newest build's SBOM for each shipped artifact (or the whole build), set by the
+/// server when the release goes live. Sha256 addresses the stored document.
+/// </summary>
+public sealed record ReleaseSbom(string Subject, string Variant, string Platform, string Architecture, string ArtifactDigest,
+	Guid BuildId, string Build, string Format, string SpecVersion, string Sha256, long Bytes, int Components);
+/// <summary>The SBOMs a release would publish, and the shipped artifacts that have none.</summary>
+public sealed record ReleaseSbomPlan(IReadOnlyList<ReleaseSbom> Attached, IReadOnlyList<string> Missing);
 public sealed record ReleaseChangeDisposition(string ChangeKey, string Variant, string Platform, string Track, string Disposition, string Reason);
 
 public sealed record ReleaseNote
@@ -85,6 +93,7 @@ public sealed record ReleaseNote
 	public ReleaseDelivery[] Deliveries { get; init; } = [];
 	public ReleaseChangeAlias[] ChangeAliases { get; init; } = [];
 	public ReleaseChangeDisposition[] Dispositions { get; init; } = [];
+	public ReleaseSbom[] Sboms { get; init; } = [];
 	public bool HistoricalImport { get; init; }
 	public double? Minutes { get; init; }
 }
@@ -110,10 +119,13 @@ public sealed record ReleaseNoteQuery(ReleaseProduct Product, string Variant = n
 public sealed record ReleaseItemView(string Key, ReleaseCategory Category, string Title, string BodyHtml, string BodyText,
 	string PageUrl, string AppRoute, string LessonUrl, string DocsUrl, string MediaUrl, string AltText,
 	DateOnly? DueDate, string ResolvedIn, bool AdminOnly, string[] Visibility = null);
+/// <summary>An SBOM of a release as readers see it. Path is the download path on the Author API.</summary>
+public sealed record ReleaseSbomView(string Subject, string Variant, string Platform, string Architecture, string Format,
+	string SpecVersion, string Sha256, long Bytes, int Components, string Path);
 public sealed record ReleaseView(ReleaseProduct Product, string Variant, string Version, ReleaseKind Kind,
 	DateTimeOffset PublishedOn, string Title, string SummaryHtml, string SummaryText, bool Unread,
 	bool Security, string CoreBuild, bool Installed, bool Preview, int FeaturedDays, double? Minutes,
-	IReadOnlyList<ReleaseTarget> Targets, IReadOnlyList<ReleaseItemView> Items);
+	IReadOnlyList<ReleaseTarget> Targets, IReadOnlyList<ReleaseItemView> Items, IReadOnlyList<ReleaseSbomView> Sboms = null);
 public sealed record ReleaseHistory(long Generation, IReadOnlyList<ReleaseView> Releases);
 public sealed record ReleaseUpdate(string Version, string Destination, string Delivery, bool Security);
 
@@ -127,6 +139,8 @@ public interface IReleaseNotesService
 	Task<ReleaseUpdate> GetUpdateAsync(ReleaseNoteQuery query, CancellationToken cancellationToken);
 	Task<bool> MarkReadAsync(AcademyGuidanceActor actor, ReleaseNoteQuery query, string version, long generation,
 		CancellationToken cancellationToken, bool all = false);
+	/// <summary>The SBOM with this SHA-256 when a live release publishes it, otherwise null.</summary>
+	Task<ReleaseSbom> FindPublishedSbomAsync(string sha256, CancellationToken cancellationToken);
 }
 
 public interface IReleaseNotesAdminService
@@ -135,6 +149,8 @@ public interface IReleaseNotesAdminService
 	Task<ReleaseNote> SaveAsync(ReleaseNote note, ReleaseNoteWrite write, CancellationToken cancellationToken);
 	Task<IReadOnlyList<ReleaseNoteAudit>> PendingAuditAsync(CancellationToken cancellationToken);
 	Task AcknowledgeAuditAsync(Guid operationId, CancellationToken cancellationToken);
+	/// <summary>The SBOMs publishing this release would attach now, and the shipped artifacts without one.</summary>
+	Task<ReleaseSbomPlan> PlanSbomsAsync(ReleaseNote note, CancellationToken cancellationToken);
 }
 
 public sealed class ReleaseNoteConflictException(string message) : Exception(message);

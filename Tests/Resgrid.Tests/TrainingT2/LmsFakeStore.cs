@@ -295,9 +295,9 @@ namespace Resgrid.Tests.TrainingT2
 			Task.FromResult(Rows.Any(e => e.LmsCourseVersionId == lmsCourseVersionId && SameUser(e, userId) && e.Status == (int)LmsEnrollmentStatuses.Completed));
 		public Task<List<LmsEnrollment>> GetCompletionRepairCandidatesAsync(int afterId, int take, CancellationToken cancellationToken = default) =>
 			Task.FromResult(Out(Rows.Where(e => e.LmsEnrollmentId > afterId).OrderBy(e => e.LmsEnrollmentId).Take(take)));
-		public Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int take) =>
-			Task.FromResult(Out(Rows.Where(e => e.Status == (int)LmsEnrollmentStatuses.InProgress && e.IsOpen && e.LastActivityOn < idleBeforeUtc &&
-				(e.ReminderSentOn == null || e.ReminderSentOn < e.LastActivityOn)).OrderBy(e => e.LastActivityOn).Take(take)));
+		public Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int afterId, int take) =>
+			Task.FromResult(Out(Rows.Where(e => e.LmsEnrollmentId > afterId && e.Status == (int)LmsEnrollmentStatuses.InProgress && e.IsOpen && e.LastActivityOn < idleBeforeUtc &&
+				(e.ReminderSentOn == null || e.ReminderSentOn < e.LastActivityOn)).OrderBy(e => e.LmsEnrollmentId).Take(take)));
 
 		public Task<bool> ClaimReminderAsync(int departmentId, int lmsEnrollmentId, DateTime? previousReminderOn, DateTime utcNow, CancellationToken cancellationToken = default)
 		{

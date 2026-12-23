@@ -237,7 +237,7 @@ namespace Resgrid.Services
 			if (layer == null)
 				return;
 
-			using (var image = Image.Load(imageData))
+			using (var image = SafeImages.Load(imageData, maxPixels: SafeImages.MaxMapPixels))
 			{
 				int maxDimension = Math.Max(image.Width, image.Height);
 

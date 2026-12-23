@@ -885,4 +885,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>Ihre Abteilung hat ihr Sendelimit vorerst erreicht, daher kann die Willkommens-E-Mail nicht gesendet werden und diese Person wurde nicht hinzugefügt. Versuchen Sie es später erneut oder fügen Sie die Person ohne Willkommens-E-Mail hinzu.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Ihre Organisation hat bereits eine Verknüpfung zu dieser Organisation.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Geben Sie nur die E-Mail-Adresse ein, zum Beispiel name@example.com.</value>
+  </data>
 </root>

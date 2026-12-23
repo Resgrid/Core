@@ -407,4 +407,10 @@
   <data name="DepartmentActivationContinue" xml:space="preserve">
     <value>Po weryfikacji przejdź do swojego pulpitu.</value>
   </data>
+  <data name="SharedAccountProfileInfo" xml:space="preserve">
+    <value>Ta osoba używa tego konta także w innej jednostce. Imię i nazwisko, e-mail, numery telefonów, język i powiadomienia należą do tej osoby i tylko ona może je zmienić. Wszystko, co przechowuje Twoja jednostka (numer identyfikacyjny, grupa, role, adresy, pola niestandardowe i ustawienia jednostki), można edytować tutaj.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Podaj sam adres e-mail, na przykład nazwa@example.com.</value>
+  </data>
 </root>

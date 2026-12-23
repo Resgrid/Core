@@ -13,7 +13,7 @@ namespace Resgrid.Model.Services
 	/// groups beneath it (an area supervisor over the stations and units in their area). A call belongs to that slice when
 	/// its location falls inside one of those groups' boundaries, or one of those groups, their
 	/// units or their members was dispatched on it. A user always keeps the calls they reported or
-	/// were dispatched to.
+	/// were dispatched to, directly, through one of their roles or as crew of a dispatched unit.
 	/// </para>
 	/// <para>
 	/// Nothing is stamped on the call: scope is recomputed from roles and membership on every

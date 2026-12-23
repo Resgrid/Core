@@ -394,6 +394,7 @@ namespace Resgrid.Services
 				Browser = session.Browser,
 				ApplicationVersion = session.ApplicationVersion,
 				AuthenticationMethod = (UserSessionAuthenticationMethod)session.AuthenticationMethod,
+				DepartmentSsoConfigId = session.DepartmentSsoConfigId,
 				CreatedOn = session.CreatedOn,
 				LastActiveOn = session.LastActiveOn,
 				ExpiresOn = session.ExpiresOn,

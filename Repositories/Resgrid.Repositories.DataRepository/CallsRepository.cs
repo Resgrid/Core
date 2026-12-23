@@ -196,7 +196,7 @@ namespace Resgrid.Repositories.DataRepository
 			}
 		}
 
-		public async Task<int> GetActiveCallsCountDispatchedToUserAsync(int departmentId, string userId)
+		public async Task<int> GetActiveCallsCountDispatchedToUserAsync(int departmentId, string userId, int statusCallId)
 		{
 			try
 			{
@@ -206,10 +206,55 @@ namespace Resgrid.Repositories.DataRepository
 					dynamicParameters.Add("DepartmentId", departmentId);
 					dynamicParameters.Add("UserId", userId);
 					dynamicParameters.Add("Now", DateTime.UtcNow);
+					dynamicParameters.Add("StatusCallId", statusCallId);
 
 					var query = _queryFactory.GetQuery<SelectActiveCallsCountDispatchedToUserQuery>();
 
 					return await x.ExecuteScalarAsync<int>(sql: query,
+						param: dynamicParameters,
+						transaction: _unitOfWork.Transaction);
+				});
+
+				DbConnection conn = null;
+				if (_unitOfWork?.Connection == null)
+				{
+					using (conn = _connectionProvider.Create())
+					{
+						await conn.OpenAsync();
+
+						return await selectFunction(conn);
+					}
+				}
+				else
+				{
+					conn = _unitOfWork.CreateOrGetConnection();
+
+					return await selectFunction(conn);
+				}
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex);
+
+				throw;
+			}
+		}
+
+		public async Task<IEnumerable<int>> GetActiveCallIdsDispatchedToUserAsync(int departmentId, string userId, int statusCallId)
+		{
+			try
+			{
+				var selectFunction = new Func<DbConnection, Task<IEnumerable<int>>>(async x =>
+				{
+					var dynamicParameters = new DynamicParametersExtension();
+					dynamicParameters.Add("DepartmentId", departmentId);
+					dynamicParameters.Add("UserId", userId);
+					dynamicParameters.Add("Now", DateTime.UtcNow);
+					dynamicParameters.Add("StatusCallId", statusCallId);
+
+					var query = _queryFactory.GetQuery<SelectActiveCallIdsDispatchedToUserQuery>();
+
+					return await x.QueryAsync<int>(sql: query,
 						param: dynamicParameters,
 						transaction: _unitOfWork.Transaction);
 				});
@@ -284,11 +329,17 @@ namespace Resgrid.Repositories.DataRepository
 		{
 			try
 			{
+				// Bounds instead of year(LoggedOn) so the (DepartmentId, LoggedOn) index can be used. SQL Server's datetime starts at 1753.
+				var calendarYear = int.Parse(year.Trim());
+				if (calendarYear < 1753 || calendarYear >= DateTime.MaxValue.Year)
+					return new List<Call>();
+
 				var selectFunction = new Func<DbConnection, Task<IEnumerable<Call>>>(async x =>
 				{
 					var dynamicParameters = new DynamicParametersExtension();
 					dynamicParameters.Add("DepartmentId", departmentId);
-					dynamicParameters.Add("Year", int.Parse(year.Trim()));
+					dynamicParameters.Add("YearStart", new DateTime(calendarYear, 1, 1));
+					dynamicParameters.Add("YearEnd", new DateTime(calendarYear + 1, 1, 1));
 
 					var query = _queryFactory.GetQuery<SelectAllClosedCallsByDidYearQuery>();
 
@@ -624,6 +675,15 @@ namespace Resgrid.Repositories.DataRepository
 			//							WHERE LoggedOn < @DeleteBeforeDate)",
 			//		new SqlParameter("@DeleteBeforeDate", lastestDate));
 
+		}
+
+		public async Task<IEnumerable<(int DepartmentId, int CallId)>> GetOpenCallIdsWithCheckInTimersAsync(CancellationToken cancellationToken)
+		{
+			await using var connection = _connectionProvider.Create();
+			await connection.OpenAsync(cancellationToken);
+			return await connection.QueryAsync<(int DepartmentId, int CallId)>(new Dapper.CommandDefinition(
+				$"SELECT DepartmentId, CallId FROM {_sqlConfiguration.SchemaName}.Calls WHERE State = 0 AND IsDeleted = @No AND CheckInTimersEnabled = @Yes ORDER BY DepartmentId, CallId",
+				new { No = false, Yes = true }, cancellationToken: cancellationToken));
 		}
 
 		public async Task<IEnumerable<Call>> GetActiveCallsWithCheckInTimersForUserAsync(string userId, int departmentId)

@@ -718,4 +718,7 @@
   <data name="ScopeMember" xml:space="preserve"><value>Medlem (Workforce Pro)</value></data>
   <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>Den här avdelningen använder tid och lön i Workforce Pro: medlemmarnas lönesatser anges där (Tid och lön → Medlemmar) och används här för kostnader och anbud, så de matas inte in två gånger.</value></data>
   <data name="workforce_member_required" xml:space="preserve"><value>En medlem krävs för en medlemssats.</value></data>
+  <data name="workforce_call_not_found" xml:space="preserve">
+    <value>Larmet hittades inte.</value>
+  </data>
 </root>

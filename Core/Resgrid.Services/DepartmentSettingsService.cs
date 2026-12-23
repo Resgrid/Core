@@ -36,6 +36,7 @@ namespace Resgrid.Services
 		private static string ShiftNotificationPolicyCacheKey = "DSetShiftNotificationPolicy_{0}";
 		private static string TrainingRecordSettingsCacheKey = "DSetTrainingRecords_{0}";
 		private static string RequirePasswordResetViaEmailCacheKey = "DSetRequirePasswordResetViaEmail_{0}";
+		private static string Require2FAForAdminsCacheKey = "DSetRequire2FAForAdmins_{0}";
 		private static string ForceChatbotSecurityPinCacheKey = "DSetForceChatbotSecurityPin_{0}";
 		private static string HardwareTrackingStaleAfterSecondsCacheKey = "DSetHardwareTrackingStale_{0}";
 		private static string HardwareTrackingMobileFallbackCacheKey = "DSetHardwareTrackingFallback_{0}";
@@ -66,6 +67,9 @@ namespace Resgrid.Services
 		// land after the save's invalidation (RetrieveAsync has no generation check), so the cached copy is kept short: a lost race
 		// corrects itself within a minute instead of standing for two weeks.
 		private static TimeSpan ShiftRosterPolicyCacheLength = TimeSpan.FromMinutes(1);
+		// Read on every authenticated page of the web application. Kept short for the same lost race, which here would leave
+		// two-factor enrollment unenforced.
+		private static TimeSpan Require2FAForAdminsCacheLength = TimeSpan.FromMinutes(1);
 		private static TimeSpan ThatsNotLongThisIsLongCacheLength = TimeSpan.FromDays(365);
 		private static TimeSpan TwoYearCacheLength = TimeSpan.FromDays(730);
 
@@ -2256,9 +2260,17 @@ namespace Resgrid.Services
 
 		public async Task<int> GetRequire2FAForAdminsAsync(int departmentId)
 		{
-			var settingValue = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.Require2FAForAdmins);
+			async Task<string> getSetting()
+			{
+				var s = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.Require2FAForAdmins);
+				return s?.Setting ?? "0";
+			}
 
-			if (settingValue != null && int.TryParse(settingValue.Setting, out var scope))
+			var value = Config.SystemBehaviorConfig.CacheEnabled
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(Require2FAForAdminsCacheKey, departmentId), getSetting, Require2FAForAdminsCacheLength)
+				: await getSetting();
+
+			if (int.TryParse(value, out var scope))
 				return scope;
 
 			return 0; // Disabled by default
@@ -2478,6 +2490,9 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.RequirePasswordResetViaEmail:
 					cacheKey = string.Format(RequirePasswordResetViaEmailCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.Require2FAForAdmins:
+					cacheKey = string.Format(Require2FAForAdminsCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.ForceChatbotSecurityPin:
 					cacheKey = string.Format(ForceChatbotSecurityPinCacheKey, departmentId);

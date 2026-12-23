@@ -42,6 +42,20 @@ namespace Resgrid.Tests.Repositories
 
 		private DbConnection Connect(string connection) => IsPostgres ? new NpgsqlConnection(connection) : new SqlConnection(connection);
 
+		private CallsRepository CallsRepository()
+		{
+			var connections = new Mock<IConnectionProvider>();
+			connections.Setup(c => c.Create()).Returns(() => Connect(_connection));
+			SqlConfiguration configuration = IsPostgres ? new PostgreSqlConfiguration() : new SqlServerConfiguration();
+			var queries = new ConcurrentDictionary<Type, IQuery>();
+			queries[typeof(SelectActiveCallsCountDispatchedToUserQuery)] = new SelectActiveCallsCountDispatchedToUserQuery(configuration);
+			queries[typeof(SelectActiveCallIdsDispatchedToUserQuery)] = new SelectActiveCallIdsDispatchedToUserQuery(configuration);
+			var list = new Mock<IQueryList>();
+			list.Setup(l => l.RetrieveQueryList()).Returns(queries);
+
+			return new CallsRepository(connections.Object, configuration, Mock.Of<IUnitOfWork>(), new QueryFactory(list.Object));
+		}
+
 		private (CallDispatchUnitRepository Units, CallDispatchesRepository People) Repositories()
 		{
 			var connections = new Mock<IConnectionProvider>();
@@ -94,10 +108,11 @@ namespace Resgrid.Tests.Repositories
 						dispatchedon timestamp NOT NULL, lastdispatchedon timestamp NULL);
 					CREATE TABLE calldispatchgroups (calldispatchgroupid serial PRIMARY KEY, callid int NOT NULL, departmentgroupid int NOT NULL,
 						dispatchedon timestamp NOT NULL, lastdispatchedon timestamp NULL);
-					CREATE TABLE departmentgroupmembers (departmentgroupmemberid serial PRIMARY KEY, departmentgroupid int NOT NULL, userid citext NOT NULL);
+					CREATE TABLE departmentgroupmembers (departmentgroupmemberid serial PRIMARY KEY, departmentgroupid int NOT NULL, userid citext NOT NULL, departmentid int NULL);
 					CREATE TABLE calldispatchroles (calldispatchroleid serial PRIMARY KEY, callid int NOT NULL, roleid int NOT NULL,
 						dispatchedon timestamp NOT NULL, lastdispatchedon timestamp NULL);
-					CREATE TABLE personnelroleusers (personnelroleuserid serial PRIMARY KEY, personnelroleid int NOT NULL, userid citext NOT NULL);"
+					CREATE TABLE personnelroleusers (personnelroleuserid serial PRIMARY KEY, personnelroleid int NOT NULL, userid citext NOT NULL, departmentid int NULL);
+					CREATE TABLE unitactiveroles (unitactiveroleid serial PRIMARY KEY, unitid int NOT NULL, userid citext NOT NULL);"
 				: @"CREATE TABLE Calls (CallId int PRIMARY KEY, DepartmentId int NOT NULL, State int NOT NULL, DispatchOn datetime2 NULL,
 						HasBeenDispatched bit NULL, IsDeleted bit NOT NULL DEFAULT 0);
 					CREATE TABLE CallDispatchUnits (CallDispatchUnitId int IDENTITY PRIMARY KEY, CallId int NOT NULL, UnitId int NOT NULL,
@@ -109,10 +124,11 @@ namespace Resgrid.Tests.Repositories
 						DispatchedOn datetime2 NOT NULL, LastDispatchedOn datetime2 NULL);
 					CREATE TABLE CallDispatchGroups (CallDispatchGroupId int IDENTITY PRIMARY KEY, CallId int NOT NULL, DepartmentGroupId int NOT NULL,
 						DispatchedOn datetime2 NOT NULL, LastDispatchedOn datetime2 NULL);
-					CREATE TABLE DepartmentGroupMembers (DepartmentGroupMemberId int IDENTITY PRIMARY KEY, DepartmentGroupId int NOT NULL, UserId nvarchar(128) NOT NULL);
+					CREATE TABLE DepartmentGroupMembers (DepartmentGroupMemberId int IDENTITY PRIMARY KEY, DepartmentGroupId int NOT NULL, UserId nvarchar(128) NOT NULL, DepartmentId int NULL);
 					CREATE TABLE CallDispatchRoles (CallDispatchRoleId int IDENTITY PRIMARY KEY, CallId int NOT NULL, RoleId int NOT NULL,
 						DispatchedOn datetime2 NOT NULL, LastDispatchedOn datetime2 NULL);
-					CREATE TABLE PersonnelRoleUsers (PersonnelRoleUserId int IDENTITY PRIMARY KEY, PersonnelRoleId int NOT NULL, UserId nvarchar(128) NOT NULL);");
+					CREATE TABLE PersonnelRoleUsers (PersonnelRoleUserId int IDENTITY PRIMARY KEY, PersonnelRoleId int NOT NULL, UserId nvarchar(128) NOT NULL, DepartmentId int NULL);
+					CREATE TABLE UnitActiveRoles (UnitActiveRoleId int IDENTITY PRIMARY KEY, UnitId int NOT NULL, UserId nvarchar(128) NOT NULL);");
 
 			// The connection loaded its types before citext existed; without a reload a citext parameter cannot be sent.
 			if (database is NpgsqlConnection npgsql)
@@ -202,6 +218,45 @@ namespace Resgrid.Tests.Repositories
 			(await units.GetOpenCallUnitDispatchesForDepartmentAsync(ReleaseDepartmentId)).Select(x => x.CallId).Should().BeEquivalentTo(new[] { StillOnCallId });
 			(await people.GetOpenCallDispatchesForUserAsync(ReleaseDepartmentId, UserId)).Select(x => x.CallId).Should().BeEquivalentTo(new[] { StillOnCallId });
 			(await people.GetOpenCallDispatchesForUserAsync(ReleaseDepartmentId, OtherUserId)).Select(x => x.CallId).Should().BeEquivalentTo(new[] { ReleasedCallId });
+		}
+
+		// The calls the Dispatch page and the home dashboard highlight for a member, and the "calls I'm on" badge count.
+		[Test]
+		public async Task a_member_is_on_the_calls_that_reached_them_by_name_group_role_or_unit_seat()
+		{
+			const int MemberDepartmentId = 11, SeatUnitId = 77;
+			const string Member = "user-9";
+			var now = DateTime.UtcNow;
+			var f = IsPostgres ? "false" : "0";
+			await using (var database = Connect(_connection))
+			{
+				// 40 by name, 41 by group, 42 by role, 43 by unit seat, 44 someone else's, 45 released from, 46 unit released, 47 scheduled for later.
+				await database.ExecuteAsync($@"INSERT INTO Calls (CallId, DepartmentId, State, DispatchOn, HasBeenDispatched, IsDeleted) VALUES
+							(40, @Dept, 0, NULL, NULL, {f}), (41, @Dept, 0, NULL, NULL, {f}), (42, @Dept, 0, NULL, NULL, {f}), (43, @Dept, 0, NULL, NULL, {f}),
+							(44, @Dept, 0, NULL, NULL, {f}), (45, @Dept, 0, NULL, NULL, {f}), (46, @Dept, 0, NULL, NULL, {f}), (47, @Dept, 0, @Later, NULL, {f});
+						INSERT INTO CallDispatches (CallId, UserId, DispatchedOn) VALUES (40, @Member, @Now), (44, 'someone-else', @Now), (45, @Member, @Now), (47, @Member, @Now);
+						INSERT INTO CallDispatchGroups (CallId, DepartmentGroupId, DispatchedOn) VALUES (40, 61, @Now), (41, 61, @Now);
+						INSERT INTO DepartmentGroupMembers (DepartmentGroupId, UserId, DepartmentId) VALUES (61, @Member, @Dept);
+						INSERT INTO CallDispatchRoles (CallId, RoleId, DispatchedOn) VALUES (42, 62, @Now);
+						INSERT INTO PersonnelRoleUsers (PersonnelRoleId, UserId, DepartmentId) VALUES (62, @Member, @Dept);
+						INSERT INTO CallDispatchUnits (CallId, UnitId, DispatchedOn, ReleasedOn) VALUES (43, @Unit, @Now, NULL), (46, @Unit, @Now, @Now);
+						INSERT INTO UnitActiveRoles (UnitId, UserId) VALUES (@Unit, @Member);
+						INSERT INTO CallPersonnelReleases (CallPersonnelReleaseId, DepartmentId, CallId, UserId, ReleasedOn) VALUES (@ReleaseId, @Dept, 45, @Member, @Now);",
+					new { Dept = MemberDepartmentId, Member, Unit = SeatUnitId, Now = now, Later = now.AddHours(1), ReleaseId = Guid.NewGuid().ToString("D") });
+			}
+
+			var calls = CallsRepository();
+
+			(await calls.GetActiveCallIdsDispatchedToUserAsync(MemberDepartmentId, Member, 0)).Should().BeEquivalentTo(new[] { 40, 41, 42, 43 }, "each once, however many ways it reached them");
+			(await calls.GetActiveCallsCountDispatchedToUserAsync(MemberDepartmentId, Member, 0)).Should().Be(4, "the badge counts the calls the lists highlight");
+			(await calls.GetActiveCallIdsDispatchedToUserAsync(DepartmentId, Member, 0)).Should().BeEmpty("another department's calls are not theirs");
+
+			// Their status is committed to a call nobody dispatched them to.
+			(await calls.GetActiveCallIdsDispatchedToUserAsync(MemberDepartmentId, Member, 44)).Should().BeEquivalentTo(new[] { 40, 41, 42, 43, 44 });
+			(await calls.GetActiveCallsCountDispatchedToUserAsync(MemberDepartmentId, Member, 44)).Should().Be(5);
+			(await calls.GetActiveCallsCountDispatchedToUserAsync(MemberDepartmentId, Member, 40)).Should().Be(4, "a call they are dispatched to and responding to counts once");
+			(await calls.GetActiveCallIdsDispatchedToUserAsync(MemberDepartmentId, Member, 45)).Should().NotContain(45, "a release wins over the status");
+			(await calls.GetActiveCallIdsDispatchedToUserAsync(DepartmentId, Member, 44)).Should().BeEmpty("the call is another department's");
 		}
 
 		// Write-time attribution compares these times with the person's last clear (PR #546 follow-up).

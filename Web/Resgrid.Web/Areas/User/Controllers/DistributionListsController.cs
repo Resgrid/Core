@@ -257,7 +257,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var personnelJson = new List<PersonnelForJson>();
 			var list = await _distributionListsService.GetDistributionListByIdAsync(id);
 
-			if (list.DepartmentId != DepartmentId)
+			if (list == null || list.DepartmentId != DepartmentId)
 				return Unauthorized();
 
 			var members = await _distributionListsService.GetAllListMembersByListIdAsync(id);

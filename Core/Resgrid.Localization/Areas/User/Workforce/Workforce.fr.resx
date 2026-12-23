@@ -718,4 +718,7 @@
   <data name="ScopeMember" xml:space="preserve"><value>Membre (Workforce Pro)</value></data>
   <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>Ce service utilise temps et paie de Workforce Pro : les taux des membres y sont saisis (Temps et paie → Membres) et repris ici pour les coûts et les offres, sans double saisie.</value></data>
   <data name="workforce_member_required" xml:space="preserve"><value>Un membre est requis pour un taux de membre.</value></data>
+  <data name="workforce_call_not_found" xml:space="preserve">
+    <value>L'appel est introuvable.</value>
+  </data>
 </root>

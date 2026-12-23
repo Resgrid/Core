@@ -16,6 +16,8 @@ export interface CallsActiveWidgetRow {
   UnitCount: number;
   PersonnelCount: number;
   HasIncidentCommand: boolean;
+  /** The viewer is on this call (dispatched by name, group, role or unit seat, or responding to it). */
+  IsViewerOnCall: boolean;
   Url?: string | null;
 }
 
@@ -58,6 +60,7 @@ export default function CallsActiveWidget({ data, size, t, ctx, definition }: Wi
             key: String(call.CallId),
             accentColor: call.Priority?.Color || undefined,
             isNew: fresh.has(String(call.CallId)),
+            highlighted: call.IsViewerOnCall,
             title: (
               <>
                 <PriorityLabel priority={call.Priority} /> {call.Name || call.Type || t(`${k}Untitled`)}
@@ -67,6 +70,11 @@ export default function CallsActiveWidget({ data, size, t, ctx, definition }: Wi
             href: call.Url ?? undefined,
             meta: (
               <>
+                {call.IsViewerOnCall ? (
+                  <span className="rg-tag rg-tag-mine">
+                    <i className="fa fa-user" aria-hidden="true" /> {t(`${k}OnCall`)}
+                  </span>
+                ) : null}
                 {!compact && call.Type && call.Name ? <span>{call.Type} · </span> : null}
                 {call.Address ? (
                   <>

@@ -53,6 +53,7 @@ namespace Resgrid.Services
 		private readonly Lazy<IShiftOutreachService> _outreach;
 		private readonly Lazy<ICommunicationService> _communication;
 		private readonly Lazy<ICallbackListService> _hiring;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
 
 		public VacancyService(IStaffingVacanciesRepository vacancyRows, IVacancyCampaignsRepository campaignRows, IVacancyOffersRepository offerRows,
 			IVacancyOfferEventsRepository log, IVacancyOfferChainCheckpointsRepository checkpoints, ITimeOffRequestsRepository timeOff,
@@ -61,7 +62,8 @@ namespace Resgrid.Services
 			IMemberLeaveService leave, IUserProfileService profiles, IEventAggregator events, Lazy<IRosterService> roster,
 			Lazy<IShiftPositionsService> positions, Lazy<IMemberAvailabilityService> availability, Lazy<ILaborRulesService> labor,
 			Lazy<IShiftCoverageService> coverage, Lazy<ICertificationService> certifications, Lazy<IShiftOutreachService> outreach,
-			Lazy<ICommunicationService> communication, Lazy<ICallbackListService> hiring, IShiftAdmissionService admission)
+			Lazy<ICommunicationService> communication, Lazy<ICallbackListService> hiring, IShiftAdmissionService admission,
+			IDepartmentAbuseLimiter abuseLimiter)
 		{
 			_admission = admission;
 			_vacancyRows = vacancyRows;
@@ -90,6 +92,7 @@ namespace Resgrid.Services
 			_outreach = outreach;
 			_communication = communication;
 			_hiring = hiring;
+			_abuseLimiter = abuseLimiter;
 		}
 
 		#region Flag and access

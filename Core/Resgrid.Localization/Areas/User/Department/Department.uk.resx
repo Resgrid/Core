@@ -60,7 +60,7 @@
   </resheader>
 
   <data name="DeleteDepartmentSettingsInfo" xml:space="preserve">
-    <value>Request deletion of your department. This is a permanent and non-reversable operation that takes 25 days to complete and needs to run after hours. During the wait period you can cancel the request if you choose.</value>
+    <value>Request deletion of your department. This is a permanent and non-reversible operation that takes 25 days to complete and needs to run after hours. During the wait period you can cancel the request if you choose.</value>
   </data>
   <data name="RequestDepartmentDeletion" xml:space="preserve">
     <value>Request Department Deletion</value>
@@ -372,13 +372,13 @@
     <value>Delete Department</value>
   </data>
   <data name="DeleteDepartmentInfo" xml:space="preserve">
-    <value>Here you can request deletion of your department. Only the Account Owner can request the deletion of the department. All users and data associated with your department will be removed from the Resgrid system after the process is complete. This process is not reversable! At any time before the process is complete you can cancel the request and keep your data retained. Your department will be deleted 25 days after it’s been requested.</value>
+    <value>Here you can request deletion of your department. Only the Account Owner can request the deletion of the department. All users and data associated with your department will be removed from the Resgrid system after the process is complete. This process is not reversible! At any time before the process is complete you can cancel the request and keep your data retained. Your department will be deleted 25 days after it’s been requested.</value>
   </data>
   <data name="RequestDeletion" xml:space="preserve">
     <value>Request Deletion</value>
   </data>
   <data name="CheckToDelete" xml:space="preserve">
-    <value>Check the box below to confim your deletion request</value>
+    <value>Check the box below to confirm your deletion request</value>
   </data>
   <data name="ConfirmDelete" xml:space="preserve">
     <value>I Understand and agree to the deletion process</value>

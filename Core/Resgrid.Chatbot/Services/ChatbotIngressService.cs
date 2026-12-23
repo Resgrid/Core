@@ -245,10 +245,10 @@ namespace Resgrid.Chatbot.Services
 				// messages (mayday, etc.) get a far more generous allowance so a real human in distress is
 				// never throttled at any plausible texting speed, but they are NOT fully exempt: a fully-open
 				// bypass lets a compromised/abusive account flood the pipeline (each message can trigger a
-				// paid cloud NLU call) just by including an emergency keyword. A configured limit of 0 means
-				// "unlimited", so emergencies stay unlimited in that case too.
-				var perUserLimit = deptConfig?.MessagesPerUserPerMinute ?? ChatbotConfig.MessagesPerUserPerMinute;
-				var perDeptLimit = deptConfig?.MessagesPerDepartmentPerMinute ?? ChatbotConfig.MessagesPerDepartmentPerMinute;
+				// paid cloud NLU call) just by including an emergency keyword. A department can only lower the
+				// operator's limits; an operator limit of 0 means "unlimited", so emergencies stay unlimited in that case too.
+				var perUserLimit = Resgrid.Model.ChatbotDepartmentConfig.EffectiveRateLimit(deptConfig?.MessagesPerUserPerMinute, ChatbotConfig.MessagesPerUserPerMinute);
+				var perDeptLimit = Resgrid.Model.ChatbotDepartmentConfig.EffectiveRateLimit(deptConfig?.MessagesPerDepartmentPerMinute, ChatbotConfig.MessagesPerDepartmentPerMinute);
 				if (IsEmergencyText(message.Text))
 				{
 					const int emergencyMultiplier = 10;

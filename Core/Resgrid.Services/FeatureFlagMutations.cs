@@ -49,7 +49,7 @@ namespace Resgrid.Services
 				foreach (var audit in _committedAudits) audit();
 				return result;
 			}
-			finally { _mutationActive = false; _invalidateFlags = false; _invalidateOverrides.Clear(); _committedAudits.Clear(); }
+			finally { _mutationActive = false; _held.Clear(); _invalidateFlags = false; _invalidateOverrides.Clear(); _committedAudits.Clear(); }
 		}
 	}
 }

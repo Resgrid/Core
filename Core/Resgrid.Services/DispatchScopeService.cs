@@ -28,6 +28,12 @@ namespace Resgrid.Services
 			public List<DepartmentGroup> Groups { get; set; }
 
 			public List<Unit> Units { get; set; }
+
+			/// <summary>The roles the scope's user holds.</summary>
+			public HashSet<int> UserRoleIds { get; set; }
+
+			/// <summary>The units the scope's user is crew of right now.</summary>
+			public HashSet<int> CrewUnitIds { get; set; }
 		}
 
 		public DispatchScopeService(IDepartmentSettingsService departmentSettingsService, IDepartmentsService departmentsService,
@@ -123,9 +129,13 @@ namespace Resgrid.Services
 				&& GeoMath.IsPointInPolygon(point.Value.Latitude, point.Value.Longitude, GeoMath.ParseGeofence(g.Geofence))))
 				return true;
 
-			await _callsService.PopulateCallData(call, true, false, false, true, true, false, false, false, false);
+			await _callsService.PopulateCallData(call, true, false, false, true, true, true, false, false, false);
 
 			if (call.Dispatches != null && call.Dispatches.Any(d => string.Equals(d.UserId, scope.UserId, StringComparison.OrdinalIgnoreCase)))
+				return true;
+
+			// Also on the call: paged through one of their roles, or riding a unit that was dispatched (it can be another station's).
+			if (await IsDispatchedThroughRoleOrUnitAsync(scope, call, data))
 				return true;
 
 			if (scope.GroupIds.Count == 0)
@@ -152,6 +162,34 @@ namespace Resgrid.Services
 					.Select(m => m.UserId), StringComparer.OrdinalIgnoreCase);
 
 				if (call.Dispatches.Any(d => d.UserId != null && scopedMemberIds.Contains(d.UserId)))
+					return true;
+			}
+
+			return false;
+		}
+
+		private async Task<bool> IsDispatchedThroughRoleOrUnitAsync(DispatchScope scope, Call call, ScopeData data)
+		{
+			if (string.IsNullOrWhiteSpace(scope.UserId))
+				return false;
+
+			if (call.RoleDispatches != null && call.RoleDispatches.Any())
+			{
+				if (data.UserRoleIds == null)
+					data.UserRoleIds = (await _personnelRolesService.GetRolesForUserAsync(scope.UserId, scope.DepartmentId) ?? new List<PersonnelRole>())
+						.Where(r => r != null).Select(r => r.PersonnelRoleId).ToHashSet();
+
+				if (call.RoleDispatches.Any(d => data.UserRoleIds.Contains(d.RoleId)))
+					return true;
+			}
+
+			if (call.UnitDispatches != null && call.UnitDispatches.Any())
+			{
+				if (data.CrewUnitIds == null)
+					data.CrewUnitIds = (await _unitsService.GetAllActiveRolesForUnitsByDepartmentIdAsync(scope.DepartmentId) ?? new List<UnitActiveRole>())
+						.Where(r => r != null && string.Equals(r.UserId, scope.UserId, StringComparison.OrdinalIgnoreCase)).Select(r => r.UnitId).ToHashSet();
+
+				if (call.UnitDispatches.Any(d => data.CrewUnitIds.Contains(d.UnitId)))
 					return true;
 			}
 

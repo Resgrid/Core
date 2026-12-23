@@ -48,6 +48,8 @@ namespace Resgrid.Services
 			/// <summary>Filled vacancies with no rostered occurrence to convert (the fill window is the line).</summary>
 			public List<(StaffingVacancy Vacancy, DateTime Start, DateTime End)> Fills { get; } = new List<(StaffingVacancy, DateTime, DateTime)>();
 			public List<WorkforceRecallCallback> Recalls { get; } = new List<WorkforceRecallCallback>();
+			/// <summary>Windows (UTC) of the member's occurrences that start outside the period: the card of the period they start in pays them.</summary>
+			public List<(DateTime Start, DateTime End)> PaidElsewhere { get; } = new List<(DateTime Start, DateTime End)>();
 		}
 
 		private static DateTime Utc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);
@@ -113,13 +115,17 @@ namespace Resgrid.Services
 		/// names (the member's line in the adjustment's group, else their first line that day), as the SM4 resolver does; a filled vacancy turns
 		/// the supervisor-assigned occurrence it filled into a Callback line clipped to the vacancy, and a fill with no such occurrence (and no
 		/// rostered time over it, which already pays it) becomes its own Callback line; holdover and early relief are collected for their own
-		/// lines.
+		/// lines. <paramref name="neighbours"/> (occurrences that start just outside the period) take part in the matching, so a fact on a tour that
+		/// crosses the period's edge resolves the same way on both cards, but never become lines here.
 		/// </summary>
-		private static (List<OnShiftHoursEntry> Roster, CardFacts Facts) ApplyFacts(Book book, string userId, List<OnShiftHoursEntry> roster, PeriodFacts period)
+		private static (List<OnShiftHoursEntry> Roster, CardFacts Facts) ApplyFacts(Book book, string userId, List<OnShiftHoursEntry> roster,
+			List<OnShiftHoursEntry> neighbours, PeriodFacts period)
 		{
 			var facts = new CardFacts();
 			var mine = roster.Select(Copy).ToList();
 			if (period == null) return (mine, facts);
+			var near = new HashSet<OnShiftHoursEntry>(neighbours.Select(Copy), ReferenceEqualityComparer.Instance);
+			mine.AddRange(near);
 			OnShiftHoursEntry Own(int shiftDayId, int? groupId, Func<OnShiftHoursEntry, bool> also = null)
 			{
 				var day = mine.Where(e => e.Staffing?.ShiftDayId == shiftDayId && (also == null || also(e))).ToList();
@@ -153,6 +159,11 @@ namespace Resgrid.Services
 					var (entryStart, entryEnd) = RosterInstants(book, entry);
 					return Overlap(entryStart, entryEnd, start, end) > 0;
 				}
+				bool Covers(OnShiftHoursEntry entry)
+				{
+					var (entryStart, entryEnd) = RosterInstants(book, entry);
+					return entryStart <= start && entryEnd >= end;
+				}
 				var assigned = vacancy.ShiftDayId.HasValue
 					? Own(vacancy.ShiftDayId.Value, vacancy.DepartmentGroupId, e => e.RosterSource == ShiftRosterSources.SupervisorAssigned && !e.IsTrade && !facts.Callbacks.Contains(e)
 						&& Overlaps(e))
@@ -163,13 +174,16 @@ namespace Resgrid.Services
 					facts.Callbacks.Add(assigned);
 					continue;
 				}
-				// Rostered time already over the fill pays it (the member was on duty); only uncovered fills get their own line.
-				if (mine.Any(Overlaps)) continue;
+				// Rostered time already over the fill pays it (the member was on duty); only uncovered fills get their own line. A tour of the period
+				// next to this one only pays the part it covers, so it takes the fill's place only when it covers all of it.
+				if (mine.Any(e => near.Contains(e) ? Covers(e) : Overlaps(e))) continue;
 				facts.Fills.Add((vacancy, book.ToLocal(start), book.ToLocal(end)));
 			}
 
 			foreach (var recall in period.Recalls.Where(r => r != null && Same(r.UserId, userId)).GroupBy(r => r.RecallId).Select(g => g.OrderBy(r => r.RespondedOnUtc).First()))
 				facts.Recalls.Add(recall);
+			facts.PaidElsewhere.AddRange(mine.Where(near.Contains).Select(e => RosterInstants(book, e)).Where(w => w.End > w.Start).Select(w => (w.Start, w.End)));
+			mine.RemoveAll(near.Contains);
 			return (mine, facts);
 		}
 
@@ -185,9 +199,14 @@ namespace Resgrid.Services
 			var holdoverCode = SystemCodeId(book.Setup, "holdover");
 			foreach (var extension in facts.Extensions.OrderBy(e => e.Start))
 			{
-				if (!period.Contains(extension.WorkDate)) continue;
 				var startUtc = Utc(extension.Adjustment.StartsOnUtc);
 				var endUtc = Utc(extension.Adjustment.EndsOnUtc);
+				// An extension of a tour in the next or previous period is that card's line, but punched time on it is not paid here either.
+				if (!period.Contains(extension.WorkDate))
+				{
+					cover.Add((startUtc, endUtc));
+					continue;
+				}
 				var hours = Round((decimal)(endUtc - startUtc).TotalHours);
 				if (hours <= 0m) continue;
 				desired.Add(new WorkforceTimeEntry
@@ -200,9 +219,13 @@ namespace Resgrid.Services
 			}
 			foreach (var fill in facts.Fills.OrderBy(f => f.Start))
 			{
-				if (!period.Contains(fill.Start)) continue;
 				var startUtc = Utc(fill.Vacancy.StartsOnUtc);
 				var endUtc = Utc(fill.Vacancy.EndsOnUtc);
+				if (!period.Contains(fill.Start))
+				{
+					cover.Add((startUtc, endUtc));
+					continue;
+				}
 				var hours = Round((decimal)(endUtc - startUtc).TotalHours);
 				if (hours <= 0m) continue;
 				desired.Add(new WorkforceTimeEntry

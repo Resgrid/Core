@@ -84,7 +84,7 @@ namespace Resgrid.Tests.Services
 			records.Setup(r => r.GetByIdAsync(It.IsAny<object>())).ReturnsAsync((object id) => _records.FirstOrDefault(c => c.PersonnelCertificationId == (int)id));
 			records.Setup(r => r.GetForDepartmentAsync(Dept, It.IsAny<IEnumerable<string>>())).ReturnsAsync((int _, IEnumerable<string> users) => _records.Where(c => !c.IsDeleted && (users == null || users.Contains(c.UserId))).ToList());
 			records.Setup(r => r.GetByTypeIdsAsync(Dept, It.IsAny<IEnumerable<int>>())).ReturnsAsync((int _, IEnumerable<int> ids) => _records.Where(c => !c.IsDeleted && c.DepartmentCertificationTypeId.HasValue && ids.Contains(c.DepartmentCertificationTypeId.Value)).ToList());
-			records.Setup(r => r.GetExpiringAsync(Dept, It.IsAny<DateTime>())).ReturnsAsync((int _, DateTime on) => _records.Where(c => !c.IsDeleted && c.ExpiresOn.HasValue && c.ExpiresOn <= on).ToList());
+			records.Setup(r => r.GetExpiringAsync(Dept, It.IsAny<DateTime>())).ReturnsAsync((int _, DateTime on) => _records.Where(c => !c.IsDeleted && c.ExpiresOn.HasValue && c.ExpiresOn <= on).Select(WithoutFile).ToList());
 			records.Setup(r => r.CountByTypeIdAsync(It.IsAny<int>())).ReturnsAsync((int id) => _records.Count(c => !c.IsDeleted && c.DepartmentCertificationTypeId == id));
 			records.Setup(r => r.GetDepartmentIdsWithTypedRecordsAsync()).ReturnsAsync(() => _records.Where(c => c.IsTyped).Select(c => c.DepartmentId).Distinct().ToList());
 			records.Setup(r => r.SaveOrUpdateAsync(It.IsAny<PersonnelCertification>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync((PersonnelCertification c, CancellationToken _, bool __) =>
@@ -429,6 +429,61 @@ namespace Resgrid.Tests.Services
 			var again = await _service.RunExpirySweepAsync(Dept, Today);
 			again.Expired.Should().Be(0); again.UnitsExpired.Should().Be(0); again.ExpiringNotified.Should().Be(1, "the same local day repeats the lead-day match; the worker's day claim is what prevents a second run");
 			(await _service.RunExpirySweepAsync(Dept, Today.AddDays(1))).ExpiringNotified.Should().Be(1, "only the record due in 8 days reaches its 7-day lead tomorrow");
+		}
+
+		/// <summary>What the repository's list reads return: a copy of the row without the stored file.</summary>
+		private static PersonnelCertification WithoutFile(PersonnelCertification record)
+		{
+			var copy = (PersonnelCertification)typeof(object).GetMethod("MemberwiseClone", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(record, null);
+			copy.Data = null;
+			return copy;
+		}
+
+		[Test]
+		public async Task Sweep_keeps_the_stored_certificate_file_of_a_record_it_expires()
+		{
+			var lapsed = AddRecord(1, Today.AddDays(-1), "u1");
+			lapsed.Data = new byte[] { 1, 2, 3 };
+			lapsed.Filetype = "application/pdf";
+
+			(await _service.RunExpirySweepAsync(Dept, Today)).Expired.Should().Be(1);
+
+			var stored = _records.Single();
+			stored.Status.Should().Be((int)PersonnelCertificationStatuses.Expired);
+			stored.Data.Should().Equal(1, 2, 3);
+			_published.OfType<CertificationExpiredEvent>().Single().Certification.Data.Should().BeNull("the event never carries the file");
+		}
+
+		[Test]
+		public async Task Sweep_leaves_a_record_alone_that_was_renewed_after_it_was_listed()
+		{
+			var first = AddRecord(1, Today.AddDays(-1), "u1");
+			var second = AddRecord(1, Today.AddDays(-1), "u2");
+			// The second record is renewed while the first one is being saved.
+			_protectedWrite.Setup(p => p.PrepareCertificationWriteAsync(It.IsAny<int>(), It.IsAny<PersonnelCertification>(), It.IsAny<PersonnelCertification>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.Callback(() => second.ExpiresOn = Today.AddYears(2))
+				.ReturnsAsync(new ProtectedWriteResult { Success = true, Changed = false });
+
+			(await _service.RunExpirySweepAsync(Dept, Today)).Expired.Should().Be(1);
+
+			first.Status.Should().Be((int)PersonnelCertificationStatuses.Expired);
+			second.Status.Should().Be((int)PersonnelCertificationStatuses.Active);
+			second.ExpiresOn.Should().Be(Today.AddYears(2));
+		}
+
+		[Test]
+		public async Task Sweep_skips_a_record_that_cannot_be_saved_and_finishes_the_others()
+		{
+			AddRecord(1, Today.AddDays(-1), "u1");
+			AddRecord(1, Today.AddDays(-1), "u2");
+			var calls = 0;
+			_protectedWrite.Setup(p => p.PrepareCertificationWriteAsync(It.IsAny<int>(), It.IsAny<PersonnelCertification>(), It.IsAny<PersonnelCertification>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.Returns(() => ++calls == 1 ? throw new TimeoutException("key service") : Task.FromResult(new ProtectedWriteResult { Success = true, Changed = false }));
+
+			var result = await _service.RunExpirySweepAsync(Dept, Today);
+
+			calls.Should().Be(2);
+			result.Expired.Should().Be(1, "the failing record waits for tomorrow; the sweep is not run again with every notice repeated");
 		}
 
 		private (string Title, string Message) Notice(string userId) => _notices.Where(n => n.UserId == userId).Select(n => (n.Title, n.Message)).Single();

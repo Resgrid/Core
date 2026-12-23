@@ -77,6 +77,7 @@ var resgrid;
                             $.ajax({
                                 url: resgrid.absoluteBaseUrl + '/User/Messages/DeleteMessages?messageIds=' + values,
                                 type: 'DELETE',
+                                headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                                 success: function () {
                                     resgrid.showProgress('#inboxMailList', false);
                                     window.location.assign(resgrid.absoluteBaseUrl + '/User/Messages/Inbox');
@@ -104,6 +105,7 @@ var resgrid;
                             $.ajax({
                                 url: resgrid.absoluteBaseUrl + '/User/Messages/MarkMessagesAsRead?messageIds=' + values,
                                 type: 'PUT',
+                                headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
                                 success: function () {
                                     resgrid.showProgress('#inboxMailList', false);
                                     window.location.assign(resgrid.absoluteBaseUrl + '/User/Messages/Inbox');

@@ -38,7 +38,7 @@ namespace Resgrid.Tests.Rms
 			var draft = await _h.Records.CreateDraftAsync(Dept, Author, new RecordDraftInput
 			{
 				DefinitionKey = "shift-log",
-				Values = new List<RecordValueInput> { Value("shift", "site", "Depot 4"), new RecordValueInput { SectionKey = "shift", FieldKey = "hours", Value = "2", UnitCode = "h" }, Value("shift", "status", "open"), Value("shift", "secret", "SSN") }
+				Values = new List<RecordValueInput> { Value("shift", "site", "Depot 4"), new RecordValueInput { SectionKey = "shift", FieldKey = "hours", Value = "2", UnitCode = "h" }, Value("shift", "status", "open"), Value("shift", "secret", "HIDDEN-VALUE") }
 			});
 			draft.Record.RecordType.Should().BeNull();
 			draft.Record.DefinitionVersion.Should().Be(1);
@@ -48,7 +48,7 @@ namespace Resgrid.Tests.Rms
 			draft.DefinitionVersionRow.Version.Should().Be(1);
 			draft.Values.Scalar("hours").CanonicalNumber.Should().Be(120m);
 			draft.Values.Scalar("status").Display.Should().Be("Open");
-			_h.Store.Projections.Single().SearchText.Should().Contain("Depot 4").And.NotContain("SSN");
+			_h.Store.Projections.Single().SearchText.Should().Contain("Depot 4").And.NotContain("HIDDEN-VALUE");
 
 			var second = await _h.Records.CreateDraftAsync(Dept, Author, new RecordDraftInput { DefinitionKey = "shift-log", Values = new List<RecordValueInput> { Value("shift", "site", "Depot 5") } });
 			second.Record.RecordNumber.Should().Be("SL-" + DateTime.UtcNow.Year + "-002");

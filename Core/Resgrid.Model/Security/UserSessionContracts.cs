@@ -126,6 +126,11 @@ namespace Resgrid.Model.Security
 		public string Browser { get; set; }
 		public string ApplicationVersion { get; set; }
 		public UserSessionAuthenticationMethod AuthenticationMethod { get; set; }
+
+		/// <summary>The provider configuration a single sign-on session came through. Server-side only: never sent to a client.</summary>
+		[Newtonsoft.Json.JsonIgnore]
+		[System.Text.Json.Serialization.JsonIgnore]
+		public string DepartmentSsoConfigId { get; set; }
 		public DateTime CreatedOn { get; set; }
 		public DateTime LastActiveOn { get; set; }
 		public DateTime ExpiresOn { get; set; }

@@ -52,7 +52,7 @@ namespace Resgrid.Services
 			if (data.Length > MaxBytes)
 				throw new TypeIconRejectedException(TypeIconRejections.TooManyBytes, $"The icon must be {MaxBytes / 1024} KB or smaller.");
 
-			var decoderOptions = new DecoderOptions { MaxFrames = 1 };
+			var decoderOptions = SafeImages.Options();
 
 			ImageInfo info;
 			try

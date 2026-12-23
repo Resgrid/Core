@@ -666,6 +666,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			// Always a new type: a posted id would make the save update that row, whichever department owns it.
 			modal.Type.PoiTypeId = 0;
+			// The form has no POI rows either; posted ones would be saved by their own key.
+			modal.Type.Pois = null;
 			modal.Type.DepartmentId = DepartmentId;
 			modal.Type.Marker = modal.MarkerType;
 
@@ -1548,7 +1550,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 						MapMakerInfo info = new MapMakerInfo();
 						info.ImagePath = "Station";
 						info.Title = station.Name;
-						info.InfoWindowContent = station.Name;
+						// Popups render this as HTML.
+						info.InfoWindowContent = System.Net.WebUtility.HtmlEncode(station.Name);
 
 						if (station.Address != null)
 						{
@@ -1594,7 +1597,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					MapMakerInfo info = new MapMakerInfo();
 					info.ImagePath = "Call";
 					info.Title = ProtectedDataEnvelope.SafeDisplay(call.Name);
-					info.InfoWindowContent = ProtectedDataEnvelope.HasEnvelopePrefix(call.NatureOfCall) ? null : call.NatureOfCall;
+					// Popups render this as HTML, and anyone who can email or text the dispatch address writes it.
+					info.InfoWindowContent = ProtectedDataEnvelope.HasEnvelopePrefix(call.NatureOfCall) ? null : StringHelpers.SanitizeHtmlForDisplay(call.NatureOfCall);
 
 					if (!String.IsNullOrEmpty(call.GeoLocationData) && call.GeoLocationData.Length > 1)
 					{
@@ -1817,7 +1821,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (call == null)
 				return NotFound();
 
-			if (call.DepartmentId != DepartmentId)
+			if (call.DepartmentId != DepartmentId || !await _dispatchScopeService.CanUserAccessCallAsync(DepartmentId, UserId, call))
 				return Unauthorized();
 
 			var liveCoordinates = await TryResolveCallCoordinatesAsync(call);
@@ -1871,7 +1875,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (call == null)
 				return NotFound();
 
-			if (call.DepartmentId != DepartmentId)
+			if (call.DepartmentId != DepartmentId || !await _dispatchScopeService.CanUserAccessCallAsync(DepartmentId, UserId, call))
 				return Unauthorized();
 
 			string startLat = "";

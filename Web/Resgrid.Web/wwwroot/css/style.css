@@ -10110,3 +10110,26 @@ body.body-small.mini-navbar .module-navigation #side-menu > li > a > span {
     display: none;
   }
 }
+/* Calls the signed-in member is on, in the call grids (resgrid.myCallRow / myCallBadge). The cells are painted, not the row,
+   so the tint shows over the striped and hover row colors. */
+table.table > tbody > tr.rg-my-call > td {
+  background-color: #e3f1fb;
+}
+table.table.table-hover > tbody > tr.rg-my-call:hover > td {
+  background-color: #d3e8f8;
+}
+table.table > tbody > tr.rg-my-call > td:first-child {
+  border-inline-start: 4px solid #1c84c6;
+  font-weight: 600;
+}
+.rg-my-call-badge {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  background-color: #245b7c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}

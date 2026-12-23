@@ -109,7 +109,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var activeCalls = await _callsService.GetActiveCallsByDepartmentAsync(DepartmentId);
 			var stations = await _departmentGroupsService.GetAllStationGroupsForDepartmentAsync(DepartmentId);
-			var pois = await _mappingService.GetPOIsForDepartmentAsync(DepartmentId);
+			var pois = await _mappingService.GetPOIsByIdsAsync(DepartmentId, new[] { action?.DestinationId });
 
 			if (action != null)
 			{

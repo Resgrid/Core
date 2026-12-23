@@ -690,4 +690,7 @@
     <value>Tillgänglighetsförfrågan för insatsen är stängd. Tack för ditt svar.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Din avdelning har startat för många inkallningar eller skickat för många meddelanden på kort tid. Försök igen senare.</value>
+  </data>
 </root>

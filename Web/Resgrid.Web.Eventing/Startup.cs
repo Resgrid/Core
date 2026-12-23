@@ -125,7 +125,8 @@ namespace Resgrid.Web.Eventing
 
 			var signalr = services.AddSignalR(hubOptions =>
 			{
-				hubOptions.EnableDetailedErrors = true;
+				// A HubException's message always reaches the caller; any other exception's text only in development.
+				hubOptions.EnableDetailedErrors = _environment.IsDevelopment();
 				hubOptions.KeepAliveInterval = TimeSpan.FromSeconds(10);
 				hubOptions.HandshakeTimeout = TimeSpan.FromSeconds(5);
 				hubOptions.AddFilter<Resgrid.Web.Eventing.Middleware.SessionValidationHubFilter>();

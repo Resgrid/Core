@@ -1358,4 +1358,7 @@
     <value>Intentar de nuevo</value>
   </data>
   <data name="RouteUnitMiles" xml:space="preserve"><value>mi</value></data>
+  <data name="YouAreOnThisCall" xml:space="preserve">
+    <value>Está en esta llamada</value>
+  </data>
 </root>

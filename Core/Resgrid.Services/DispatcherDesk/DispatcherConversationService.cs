@@ -292,6 +292,27 @@ namespace Resgrid.Services
 				: await _abuseLimiter.TryAcquireExternalTextAsync(department, 1, cancellationToken);
 		}
 
+		/// <summary>
+		/// The fixed first line of an emailed reply: it leaves from Resgrid's own address, so it always says which department wrote it.
+		/// First, not last, so nothing in the reply's text can push it out of sight.
+		/// </summary>
+		private async Task<string> ReplyNoticeAsync(int departmentId)
+		{
+			string name = null;
+			try
+			{
+				if (_departmentsService != null)
+					name = (await _departmentsService.GetDepartmentByIdAsync(departmentId, false))?.Name;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Dispatcher desk: the name of department {departmentId} could not be read for an email reply.");
+			}
+
+			name = string.IsNullOrWhiteSpace(name) ? "a department that uses Resgrid" : Truncate(string.Join(" ", name.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)), 200);
+			return $"This is a reply from the dispatch desk of {name}, about an email received from this address. The text below was written by that department, not by Resgrid.";
+		}
+
 		private async Task<DispatcherConversationMessage> SendAsync(DispatcherQueueItem item, string body, string userId, CancellationToken cancellationToken)
 		{
 			var message = new DispatcherConversationMessage
@@ -324,7 +345,7 @@ namespace Resgrid.Services
 					{
 						From = Config.OutboundEmailServerConfig.FromMail,
 						Subject = Truncate(string.IsNullOrWhiteSpace(item.Subject) ? "Your message to dispatch" : "Re: " + item.Subject, 200),
-						TextBody = body
+						TextBody = await ReplyNoticeAsync(item.DepartmentId) + "\n\n" + body
 					};
 					email.To.Add(item.SourceAddress);
 					sent = await _emailSender.Send(email);

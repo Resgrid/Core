@@ -409,7 +409,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var text = value ?? string.Empty;
 			// A cell a spreadsheet would run as a formula is kept as text.
-			if (text.Length > 0 && "=+-@".IndexOf(text[0]) >= 0)
+			if (text.Length > 0 && "=+-@\t\r".IndexOf(text[0]) >= 0)
 				text = "'" + text;
 			return "\"" + text.Replace("\"", "\"\"") + "\"";
 		}

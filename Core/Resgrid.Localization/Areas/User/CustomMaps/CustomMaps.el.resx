@@ -216,6 +216,9 @@
   <data name="LayerImage" xml:space="preserve">
     <value>Εικόνα Επιπέδου</value>
   </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η χρήση της εικόνας. Ανεβάστε εικόνα PNG, JPEG, GIF, BMP ή WebP έως 150 megapixel.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve">
     <value>Εικόνες μεγαλύτερες από 2048px θα χωριστούν αυτόματα σε πλακίδια.</value>
   </data>

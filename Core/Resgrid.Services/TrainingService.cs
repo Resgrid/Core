@@ -173,11 +173,12 @@ namespace Resgrid.Services
 			if (!isNew)
 				training.UpdatedOn = now;
 
-			// One simple repeat: the first run is one interval after the start (or creation); clearing the interval stops it.
+			// One simple repeat: the first run is one interval after the start (or creation), or the next interval still to come when
+			// that is already past (a repeat turned on for an old training must not reset it at once); clearing the interval stops it.
 			if (!training.RepeatMonths.HasValue)
 				training.NextRepeatOn = null;
 			else if (!training.NextRepeatOn.HasValue)
-				training.NextRepeatOn = TrainingDueDates.NextRepeatOn(training.RepeatMonths, training.StartsOn ?? (isNew ? now : training.CreatedOn));
+				training.NextRepeatOn = TrainingDueDates.FirstRepeatAfter(training.RepeatMonths, training.StartsOn ?? (isNew ? now : training.CreatedOn), now);
 
 			// Questions are saved separately from the training row, so on an update reconcile them with what is stored
 			// before writing anything (#180): posted questions that carry their id are updated in place, removed ones are

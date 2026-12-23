@@ -21,7 +21,7 @@ namespace Resgrid.Services
 			{
 				if (contentType.StartsWith("image/", StringComparison.Ordinal))
 				{
-					var info = SixLabors.ImageSharp.Image.Identify(data);
+					var info = SafeImages.Identify(data);
 					if (info == null || (long)info.Width * info.Height > RecordAttachmentHygiene.MaxPixels) throw new WorkOrderException(400, "InvalidFile");
 				}
 				else if (data.Length < 5 || System.Text.Encoding.ASCII.GetString(data, 0, 5) != "%PDF-") throw new WorkOrderException(400, "InvalidFile");

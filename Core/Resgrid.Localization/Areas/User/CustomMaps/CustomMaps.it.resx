@@ -216,6 +216,9 @@
   <data name="LayerImage" xml:space="preserve">
     <value>Immagine del livello</value>
   </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>Impossibile utilizzare l’immagine. Carica un’immagine PNG, JPEG, GIF, BMP o WebP di massimo 150 megapixel.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve">
     <value>Le immagini più grandi di 2048 px verranno suddivise automaticamente in riquadri.</value>
   </data>

@@ -580,4 +580,7 @@
   <data name="UnitMapNotFound" xml:space="preserve">
     <value>No se encontró esta unidad o no tiene permiso para verla.</value>
   </data>
+  <data name="UnitLimitReached" xml:space="preserve">
+    <value>No se puede añadir una unidad: su departamento ha alcanzado el límite de su plan o no se pudo comprobar el plan. En algunos planes, los miembros y las unidades comparten un mismo límite. Sus unidades actuales no se ven afectadas. Elimine una unidad que ya no use, o mejore el plan, y vuelva a intentarlo.</value>
+  </data>
 </root>

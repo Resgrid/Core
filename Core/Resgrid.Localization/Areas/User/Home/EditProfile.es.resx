@@ -465,4 +465,10 @@
   <data name="DepartmentActivationContinue" xml:space="preserve">
     <value>Una vez verificado, continúe a su panel.</value>
   </data>
+  <data name="SharedAccountProfileInfo" xml:space="preserve">
+    <value>Esta persona también usa esta cuenta en otro departamento. El nombre, el correo, los teléfonos, el idioma y las notificaciones pertenecen a la persona y solo ella puede cambiarlos. Todo lo que guarda su departamento (número de identificación, grupo, roles, direcciones, campos personalizados y ajustes del departamento) se puede editar aquí.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Introduzca solo la dirección de correo electrónico, por ejemplo nombre@example.com.</value>
+  </data>
 </root>

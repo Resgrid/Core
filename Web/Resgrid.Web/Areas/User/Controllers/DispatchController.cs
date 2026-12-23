@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Resgrid.Services;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -99,6 +100,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly ICompositeViewEngine _viewEngine;
 		private readonly IWebHostEnvironment _hostEnvironment;
 		private readonly ICallPrintDirectionsService _callPrintDirections;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
 
 		/// <summary>Station printout renders running at once on this server; each one is a wkhtmltopdf process.</summary>
 		private static readonly SemaphoreSlim CallExportPdfRenders = new SemaphoreSlim(2, 2);
@@ -123,8 +125,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IOutstandingRequirementsService outstandingRequirementsService, ICallResourceReleaseService callResourceReleaseService,
 			ICallBroadcastOutboxService callBroadcastOutboxService, ICallRoutesService callRoutesService, IRouteService routeService,
 			IPublicFormRateLimiter formLimits, ICompositeViewEngine viewEngine, IWebHostEnvironment hostEnvironment,
-			ICallPrintDirectionsService callPrintDirections)
+			ICallPrintDirectionsService callPrintDirections, IDepartmentAbuseLimiter abuseLimiter)
 		{
+			_abuseLimiter = abuseLimiter;
 			_callPrintDirections = callPrintDirections;
 			_viewEngine = viewEngine;
 			_hostEnvironment = hostEnvironment;
@@ -731,32 +734,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				List<int> dispatchingUnitIds = new List<int>();
 				List<int> dispatchingRoleIds = new List<int>();
 
-				foreach (var key in collection.Keys)
-				{
-					if (key.ToString().StartsWith("dispatchUser_"))
-					{
-						string userId = key.ToString().Replace("dispatchUser_", "");
-						dispatchingUserIds.Add(userId);
-					}
-					else if (key.ToString().StartsWith("dispatchGroup_"))
-					{
-						var groupId = int.Parse(key.ToString().Replace("dispatchGroup_", ""));
-						dispatchingGroupIds.Add(groupId);
-					}
-					else if (key.ToString().StartsWith("dispatchUnit_"))
-					{
-						var unitId = int.Parse(key.ToString().Replace("dispatchUnit_", ""));
-
-						// Only a unit the form offered: a current (non-deleted) unit of this department the editor can see.
-						if (model.Units != null && model.Units.Any(u => u.UnitId == unitId))
-							dispatchingUnitIds.Add(unitId);
-					}
-					else if (key.ToString().StartsWith("dispatchRole_"))
-					{
-						var roleId = int.Parse(key.ToString().Replace("dispatchRole_", ""));
-						dispatchingRoleIds.Add(roleId);
-					}
-				}
+				var postedSelection = PostedDispatchSelection.FromForm(collection);
+				dispatchingUserIds.AddRange(postedSelection.UserIds);
+				// Only a unit the form offered: a current (non-deleted) unit of this department the editor can see.
+				dispatchingUnitIds.AddRange(postedSelection.UnitIds.Where(id => model.Units != null && model.Units.Any(u => u.UnitId == id)));
+				dispatchingGroupIds.AddRange(await KeepDepartmentGroupIdsAsync(postedSelection.GroupIds));
+				dispatchingRoleIds.AddRange(await KeepDepartmentRoleIdsAsync(postedSelection.RoleIds));
 
 				// All Call: offered only when the department hides every recipient list. Left off, the call pages nobody.
 				var allCallUserIds = model.AllCall && model.OffersAllCall
@@ -866,8 +849,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				var shouldDispatchNow = !model.SaveAsPending && (!model.Call.DispatchOn.HasValue || model.Call.DispatchOn.Value <= DateTime.UtcNow);
 
+				// Only contacts the form offered (this department's, and only with Security > View Contacts).
+				var offeredContacts = model.Contacts ?? new List<Contact>();
 				model.Call.Contacts = new List<CallContact>();
-				if (!String.IsNullOrWhiteSpace(model.PrimaryContact))
+				if (!String.IsNullOrWhiteSpace(model.PrimaryContact) && offeredContacts.Any(x => x.ContactId == model.PrimaryContact))
 				{
 					CallContact contact = new CallContact();
 					contact.DepartmentId = DepartmentId;
@@ -881,7 +866,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					foreach (var additionalContact in model.AdditionalContacts)
 					{
-						if (!String.IsNullOrWhiteSpace(additionalContact))
+						if (!String.IsNullOrWhiteSpace(additionalContact) && offeredContacts.Any(x => x.ContactId == additionalContact))
 						{
 							CallContact contact = new CallContact();
 							contact.DepartmentId = DepartmentId;
@@ -1417,8 +1402,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// The form does not post the department. A re-rendered form (a validation error) needs the stored call's, or the panels
 			// keyed on it (the intake conversation, the destination advice) look in department 0 and vanish.
 			var storedCall = await _callsService.GetCallByIdAsync(model.Call.CallId);
-			if (storedCall != null)
-				model.Call.DepartmentId = storedCall.DepartmentId;
+			if (storedCall == null || storedCall.DepartmentId != DepartmentId)
+				return Unauthorized();
+
+			model.Call.DepartmentId = storedCall.DepartmentId;
 
 			// The custom fields' markup comes only from the renderer, and the page writes it out raw. UpdateCallView's property
 			// is model-bound and the fill below leaves it alone when the department has no custom fields, so a value posted
@@ -1684,32 +1671,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				List<int> dispatchingUnitIds = new List<int>();
 				List<int> dispatchingRoleIds = new List<int>();
 
-				foreach (var key in collection.Keys)
-				{
-					if (key.ToString().StartsWith("dispatchUser_"))
-					{
-						string userId = key.ToString().Replace("dispatchUser_", "");
-						dispatchingUserIds.Add(userId);
-					}
-					else if (key.ToString().StartsWith("dispatchGroup_"))
-					{
-						var groupId = int.Parse(key.ToString().Replace("dispatchGroup_", ""));
-						dispatchingGroupIds.Add(groupId);
-					}
-					else if (key.ToString().StartsWith("dispatchUnit_"))
-					{
-						var unitId = int.Parse(key.ToString().Replace("dispatchUnit_", ""));
-
-						// Only a unit the form offered: a current (non-deleted) unit of this department the editor can see.
-						if (model.Units != null && model.Units.Any(u => u.UnitId == unitId))
-							dispatchingUnitIds.Add(unitId);
-					}
-					else if (key.ToString().StartsWith("dispatchRole_"))
-					{
-						var roleId = int.Parse(key.ToString().Replace("dispatchRole_", ""));
-						dispatchingRoleIds.Add(roleId);
-					}
-				}
+				var postedSelection = PostedDispatchSelection.FromForm(collection);
+				dispatchingUserIds.AddRange(postedSelection.UserIds);
+				// Only a unit the form offered: a current (non-deleted) unit of this department the editor can see.
+				dispatchingUnitIds.AddRange(postedSelection.UnitIds.Where(id => model.Units != null && model.Units.Any(u => u.UnitId == id)));
+				dispatchingGroupIds.AddRange(await KeepDepartmentGroupIdsAsync(postedSelection.GroupIds, existingGroupDispatches.Select(x => x.DepartmentGroupId)));
+				dispatchingRoleIds.AddRange(await KeepDepartmentRoleIdsAsync(postedSelection.RoleIds, existingRoleDispatches.Select(x => x.RoleId)));
 
 				//await _callsService.DeleteDispatchesAsync(call.Dispatches.ToList(), cancellationToken);
 				//await _callsService.DeleteGroupDispatchesAsync(call.GroupDispatches.ToList(), cancellationToken);
@@ -1877,8 +1844,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 					? model.AdditionalContacts ?? new List<string>()
 					: (call.Contacts ?? Enumerable.Empty<CallContact>()).Where(x => x.CallContactType == 1).Select(x => x.ContactId).ToList();
 
+				// Only this department's contacts, or ones the call already has (a contact can be deleted later).
+				var allowedContactIds = (model.Contacts ?? new List<Contact>()).Select(x => x.ContactId)
+					.Concat((call.Contacts ?? Enumerable.Empty<CallContact>()).Select(x => x.ContactId)).ToHashSet();
+
 				var contacts = new List<CallContact>();
-				if (!String.IsNullOrWhiteSpace(primaryContactId))
+				if (!String.IsNullOrWhiteSpace(primaryContactId) && allowedContactIds.Contains(primaryContactId))
 				{
 					CallContact contact = new CallContact();
 					contact.DepartmentId = DepartmentId;
@@ -1890,7 +1861,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				foreach (var additionalContact in additionalContactIds)
 				{
-					if (!String.IsNullOrWhiteSpace(additionalContact))
+					if (!String.IsNullOrWhiteSpace(additionalContact) && allowedContactIds.Contains(additionalContact))
 					{
 						CallContact contact = new CallContact();
 						contact.DepartmentId = DepartmentId;
@@ -2340,6 +2311,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var model = new ViewCallView();
 			model.Call = await _callsService.GetCallByIdAsync(callId);
+			if (model.Call == null || model.Call.DepartmentId != DepartmentId)
+				return Unauthorized();
+
 			// Who was released from the call (Released labels and buttons on the unit and personnel lists).
 			model.Call = await _callsService.PopulateCallData(model.Call, true, false, false, true, true, true, false, false, false) ?? model.Call;
 			model = await FillViewCallView(model);
@@ -2655,32 +2629,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				List<int> dispatchingUnitIds = new List<int>();
 				List<int> dispatchingRoleIds = new List<int>();
 
-				foreach (var key in collection.Keys)
-				{
-					if (key.ToString().StartsWith("dispatchUser_"))
-					{
-						string userId = key.ToString().Replace("dispatchUser_", "");
-						dispatchingUserIds.Add(userId);
-					}
-					else if (key.ToString().StartsWith("dispatchGroup_"))
-					{
-						var groupId = int.Parse(key.ToString().Replace("dispatchGroup_", ""));
-						dispatchingGroupIds.Add(groupId);
-					}
-					else if (key.ToString().StartsWith("dispatchUnit_"))
-					{
-						var unitId = int.Parse(key.ToString().Replace("dispatchUnit_", ""));
-
-						// Only a unit the form offered: a current (non-deleted) unit of this department the editor can see.
-						if (model.Units != null && model.Units.Any(u => u.UnitId == unitId))
-							dispatchingUnitIds.Add(unitId);
-					}
-					else if (key.ToString().StartsWith("dispatchRole_"))
-					{
-						var roleId = int.Parse(key.ToString().Replace("dispatchRole_", ""));
-						dispatchingRoleIds.Add(roleId);
-					}
-				}
+				var postedSelection = PostedDispatchSelection.FromForm(collection);
+				dispatchingUserIds.AddRange(postedSelection.UserIds);
+				// Only a unit the form offered: a current (non-deleted) unit of this department the editor can see.
+				dispatchingUnitIds.AddRange(postedSelection.UnitIds.Where(id => model.Units != null && model.Units.Any(u => u.UnitId == id)));
+				dispatchingGroupIds.AddRange(await KeepDepartmentGroupIdsAsync(postedSelection.GroupIds));
+				dispatchingRoleIds.AddRange(await KeepDepartmentRoleIdsAsync(postedSelection.RoleIds));
 
 				// Add all users dispatch's
 				if (dispatchingUserIds.Any())
@@ -2794,6 +2748,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var model = new ViewCallView();
 			model.Call = await _callsService.GetCallByIdAsync(callId);
+			if (model.Call == null || model.Call.DepartmentId != DepartmentId)
+				return Unauthorized();
+
 			model.CallPriority = (CallPriority)model.Call.Priority;
 			model = await FillViewCallView(model);
 			model.Call = (await _protectedReadService.ResolveForReadAsync(DepartmentId, model.Call, null, UserId)).Call;
@@ -2909,7 +2866,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var call = await _callsService.GetCallByIdAsync(callId);
 
-			if (call == null)
+			if (call == null || call.DepartmentId != DepartmentId)
 				return Unauthorized();
 
 			call = await _callsService.PopulateCallData(call, false, false, true, false, false, false, false, false, false);
@@ -2935,12 +2892,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.FlagNote = ownReport?.Note;
 			model.ModerationStatus = moderationRequest?.Status;
 			model.ModerationAdminNote = moderationRequest?.AdminNote;
-			model.AddedOn = note.Timestamp.FormatForDepartment(department);
+			model.AddedOn = note.Timestamp.TimeConverter(department).FormatForDepartment(department);
 			model.AddedBy = names.FirstOrDefault(x => x.UserId == note.UserId)?.Name;
 
 			if (ownReport != null)
 			{
-				model.FlaggedOn = ownReport.ReportedOn.FormatForDepartment(department);
+				model.FlaggedOn = ownReport.ReportedOn.TimeConverter(department).FormatForDepartment(department);
 				model.FlaggedBy = names.FirstOrDefault(x => x.UserId == ownReport.ReportedByUserId)?.Name;
 			}
 
@@ -2957,7 +2914,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var call = await _callsService.GetCallByIdAsync(model.CallId);
 
-			if (call == null)
+			if (call == null || call.DepartmentId != DepartmentId)
 				return Unauthorized();
 
 			call = await _callsService.PopulateCallData(call, false, false, true, false, false, false, false, false, false);
@@ -2993,7 +2950,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var call = await _callsService.GetCallByIdAsync(callId);
 
-			if (call == null)
+			if (call == null || call.DepartmentId != DepartmentId)
 				return Unauthorized();
 
 			call = await _callsService.PopulateCallData(call, false, true, false, false, false, false, false, false, false);
@@ -3021,13 +2978,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.ModerationStatus = moderationRequest?.Status;
 			model.ModerationAdminNote = moderationRequest?.AdminNote;
 			model.AddedOn = attachment.Timestamp.HasValue
-				? attachment.Timestamp.Value.FormatForDepartment(department)
+				? attachment.Timestamp.Value.TimeConverter(department).FormatForDepartment(department)
 				: string.Empty;
 			model.AddedBy = names.FirstOrDefault(x => x.UserId == attachment.UserId)?.Name;
 
 			if (ownReport != null)
 			{
-				model.FlaggedOn = ownReport.ReportedOn.FormatForDepartment(department);
+				model.FlaggedOn = ownReport.ReportedOn.TimeConverter(department).FormatForDepartment(department);
 				model.FlaggedBy = names.FirstOrDefault(x => x.UserId == ownReport.ReportedByUserId)?.Name;
 			}
 
@@ -3044,7 +3001,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var call = await _callsService.GetCallByIdAsync(model.CallId);
 
-			if (call == null)
+			if (call == null || call.DepartmentId != DepartmentId)
 				return Unauthorized();
 
 			call = await _callsService.PopulateCallData(call, false, true, false, false, false, false, false, false, false);
@@ -3078,7 +3035,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var call = await _callsService.GetCallByIdAsync(callId);
 
-			if (call == null)
+			if (call == null || call.DepartmentId != DepartmentId)
 				return Unauthorized();
 
 			call = await _callsService.PopulateCallData(call, false, true, false, false, false, false, false, false, false);
@@ -3102,14 +3059,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.IsFlagged = attachment.IsFlagged;
 			model.FlagNote = attachment.FlaggedReason;
 			model.AddedOn = attachment.Timestamp.HasValue
-				? attachment.Timestamp.Value.FormatForDepartment(department)
+				? attachment.Timestamp.Value.TimeConverter(department).FormatForDepartment(department)
 				: string.Empty;
 			model.AddedBy = names.FirstOrDefault(x => x.UserId == attachment.UserId)?.Name;
 
 			if (attachment.IsFlagged)
 			{
 				model.FlaggedOn = attachment.FlaggedOn.HasValue
-					? attachment.FlaggedOn.Value.FormatForDepartment(department)
+					? attachment.FlaggedOn.Value.TimeConverter(department).FormatForDepartment(department)
 					: string.Empty;
 				model.FlaggedBy = names.FirstOrDefault(x => x.UserId == attachment.FlaggedByUserId)?.Name;
 			}
@@ -3127,7 +3084,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var call = await _callsService.GetCallByIdAsync(model.CallId);
 
-			if (call == null)
+			if (call == null || call.DepartmentId != DepartmentId)
 				return Unauthorized();
 
 			call = await _callsService.PopulateCallData(call, false, true, false, false, false, false, false, false, false);
@@ -3206,6 +3163,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpGet]
+		[Authorize(Policy = ResgridResources.Call_View)]
 		public async Task<IActionResult> GetCallNotes(int callId)
 		{
 			var call = await _callsService.GetCallByIdAsync(callId);
@@ -3213,7 +3171,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (call == null)
 				return new StatusCodeResult((int)HttpStatusCode.NotFound);
 
-			if (call.DepartmentId != DepartmentId)
+			if (call.DepartmentId != DepartmentId || !await _authorizationService.CanUserViewCallAsync(UserId, callId))
 				return Unauthorized();
 
 			call.Department = await _departmentsService.GetDepartmentByIdAsync(call.DepartmentId);
@@ -3271,11 +3229,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpGet]
+		[Authorize(Policy = ResgridResources.Call_View)]
 		public async Task<IActionResult> GetCheckInTimerStatuses(int callId)
 		{
 			var call = await _callsService.GetCallByIdAsync(callId);
 			if (call == null || call.DepartmentId != DepartmentId)
 				return NotFound();
+
+			if (!await _authorizationService.CanUserViewCallAsync(UserId, callId))
+				return Unauthorized();
 
 			var statuses = await _checkInTimerService.GetActiveTimerStatusesForCallAsync(call);
 
@@ -3336,11 +3298,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpGet]
+		[Authorize(Policy = ResgridResources.Call_View)]
 		public async Task<IActionResult> GetCheckInHistory(int callId)
 		{
 			var call = await _callsService.GetCallByIdAsync(callId);
 			if (call == null || call.DepartmentId != DepartmentId)
 				return NotFound();
+
+			if (!await _authorizationService.CanUserViewCallAsync(UserId, callId))
+				return Unauthorized();
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			var personnelNames = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId);
@@ -3375,6 +3341,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Call_View)]
 		public async Task<IActionResult> PerformCheckIn([FromBody] PerformCheckInInput input, CancellationToken cancellationToken)
 		{
 			if (input == null || input.CallId <= 0)
@@ -3384,7 +3351,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (call == null || call.DepartmentId != DepartmentId)
 				return NotFound();
 
+			if (!await _authorizationService.CanUserViewCallAsync(UserId, input.CallId))
+				return Unauthorized();
+
 			if (!call.CheckInTimersEnabled || call.State != (int)CallStates.Active)
+				return BadRequest();
+
+			if (input.UnitId > 0 && (await _unitsService.GetUnitByIdAsync(input.UnitId.Value))?.DepartmentId != DepartmentId)
 				return BadRequest();
 
 			var record = new CheckInRecord
@@ -3412,6 +3385,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var model = new CallExportView();
 			model.Call = await _callsService.GetCallByIdAsync(callId);
+			if (model.Call == null || model.Call.DepartmentId != DepartmentId)
+				return Unauthorized();
+
 			model.CallLogs = await _workLogsService.GetCallLogsForCallAsync(callId);
 
 			// calllogs.narrative is cataloged; without this the export renders rgdp ciphertext for a
@@ -3544,7 +3520,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			// Contacts View (Security > Permissions) governs the contact block for a member, as on CallExport and the call page; a
 			// printout has no user and keeps it.
-			if (!forPrint && !ClaimsAuthorizationHelper.CanViewContacts())
+			// The claim speaks for the member's active department only, so another of their departments' calls shows no contacts.
+			if (!forPrint && (!ClaimsAuthorizationHelper.CanViewContacts() || call.DepartmentId != DepartmentId))
 			{
 				model.Contacts = new List<Contact>();
 				model.Call.Contacts = null;
@@ -3797,11 +3774,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			var call = await _callsService.GetCallByIdAsync(callId);
-			call = await _callsService.PopulateCallData(call, false, true, false, false, false, false, false, false, false);
+			if (call == null || call.DepartmentId != DepartmentId)
+				return Unauthorized();
 
-			if (call.Attachments != null && call.Attachments.Count > 0)
+			call = await _callsService.PopulateCallData(call, false, true, false, false, false, false, false, false, false);
+			var dispatchAudio = call.Attachments?.FirstOrDefault(x => x.CallAttachmentType == (int)CallAttachmentTypes.DispatchAudio && !x.IsDeleted);
+
+			if (dispatchAudio != null)
 			{
-				var audio = call.Attachments.First().Data;
+				var audio = dispatchAudio.Data;
 
 				// An enveloped payload (protected department) is ciphertext, not audio.
 				if (audio != null && !Resgrid.Services.ProtectedReadService.IsBinaryEnveloped(audio))
@@ -3829,6 +3810,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			};
 			calls.Add(genericCall);
 
+			var userCallIds = await _callsService.GetActiveCallIdsDispatchedToUserAsync(DepartmentId, UserId) ?? new HashSet<int>();
+
 			foreach (var call in activeCalls)
 			{
 				var jsonCall = new CallJson();
@@ -3836,6 +3819,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				jsonCall.DispatchTime = call.LoggedOn;
 				jsonCall.Priority = await DispatchDisplayHelper.GetLocalizedCallPriorityAsync(DepartmentId, call.Priority, _dispatchLocalizer);
 				jsonCall.Name = ProtectedDataEnvelope.SafeDisplay(call.Name);
+				jsonCall.IsCurrentUserOnCall = userCallIds.Contains(call.CallId);
 
 				calls.Add(jsonCall);
 			}
@@ -3849,7 +3833,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var calls = new List<CallJson>();
 
-			var activeCalls = (await _callsService.GetAllCallsByDepartmentAsync(DepartmentId)).OrderBy(x => x.LoggedOn);
+			var activeCalls = (await _dispatchScopeService.FilterCallsForUserAsync(DepartmentId, UserId, await _callsService.GetAllCallsByDepartmentAsync(DepartmentId)))
+				.OrderBy(x => x.LoggedOn);
 
 			foreach (var call in activeCalls)
 			{
@@ -3890,6 +3875,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var call = new CallJson();
 			var savedCall = await _callsService.GetCallByIdAsync(callId);
+			if (savedCall == null || savedCall.DepartmentId != DepartmentId)
+				return Unauthorized();
+
 			savedCall.Department = await _departmentsService.GetDepartmentByIdAsync(savedCall.DepartmentId);
 
 			call.CallId = savedCall.CallId;
@@ -3914,12 +3902,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			List<CallPersonnelForJson> personnelJson = new List<CallPersonnelForJson>();
-			var users = await _departmentsService.GetAllUsersForDepartmentUnlimitedMinusDisabledAsync(DepartmentId);
 			var call = await _callsService.GetCallByIdAsync(callId);
+			if (call == null || call.DepartmentId != DepartmentId)
+				return Unauthorized();
+
+			var users = await _departmentsService.GetAllUsersForDepartmentUnlimitedMinusDisabledAsync(DepartmentId);
 			call = await _callsService.PopulateCallData(call, true, false, false, true, false, true, false, false, false) ?? call;
 
 			// Security > View Personnel: only the people the member may see, as on the personnel list.
 			var viewableUserIds = await _authorizationService.GetViewablePersonIdsAsync(UserId, users.Select(x => x.UserId), DepartmentId);
+
+			var groupsByUser = await _departmentGroupsService.GetAllDepartmentGroupsForDepartmentAsync(DepartmentId);
+			var rolesByUser = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(DepartmentId);
 
 			foreach (var user in users)
 			{
@@ -3929,16 +3923,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				CallPersonnelForJson person = new CallPersonnelForJson();
 				person.UserId = user.UserId;
 
-				var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, DepartmentId);
-				if (group != null)
+				if (groupsByUser != null && groupsByUser.TryGetValue(user.UserId, out var group) && group != null)
 					person.Group = group.Name;
 
-				var roles = await _personnelRolesService.GetRolesForUserAsync(user.UserId, DepartmentId);
-				person.Roles = new List<string>();
-				foreach (var role in roles)
-				{
-					person.Roles.Add(role.Name);
-				}
+				person.Roles = rolesByUser != null && rolesByUser.TryGetValue(user.UserId, out var roles)
+					? roles.Where(x => x != null).Select(x => x.Name).ToList()
+					: new List<string>();
 
 				// A member released from the call is not ticked: saving the form ticked would send them back.
 				person.Dispatched = call.HasUserBeenDispatched(user.UserId) && !call.IsUserReleased(user.UserId);
@@ -3961,9 +3951,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			List<CallDispatchJson> dispatchJson = new List<CallDispatchJson>();
-			var users = await _departmentsService.GetAllUsersForDepartmentUnlimitedMinusDisabledAsync(DepartmentId);
 			var call = await _callsService.GetCallByIdAsync(callId);
-			call = await _callsService.PopulateCallData(call, true, true, true, true, true, true, true, true, true);
+			if (call == null || call.DepartmentId != DepartmentId)
+				return Unauthorized();
+
+			call = await _callsService.PopulateCallData(call, true, false, false, true, true, true, false, false, false);
 
 			// A member released from the call is not ticked on the edit form: saving it ticked would send them back.
 			foreach (var userDispatch in call.Dispatches.Where(x => !call.IsUserReleased(x.UserId)))
@@ -4023,6 +4015,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			};
 
 			var call = await _callsService.GetCallByIdAsync(callId);
+			if (call == null || call.DepartmentId != DepartmentId)
+				return Unauthorized();
+
 			var coordiantes = await _departmentSettingsService.GetMapCenterCoordinatesAsync(await _departmentsService.GetDepartmentByIdAsync(DepartmentId));
 			var model = new BigBoardMapModel();
 			model.CenterLat = coordiantes.Latitude.Value;
@@ -4154,16 +4149,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var calls = (await _dispatchScopeService.FilterCallsForUserAsync(DepartmentId, UserId, await _callsService.GetActiveCallsByDepartmentAsync(DepartmentId)))
 				.Where(x => !x.DispatchOn.HasValue || x.DispatchOn.Value <= DateTime.UtcNow || x.HasBeenDispatched == true)
-				.OrderByDescending(x => x.LoggedOn);
+				.OrderByDescending(x => x.LoggedOn).ToList();
+			var rights = await _authorizationService.GetCallDeleteAndCloseRightsAsync(UserId, DepartmentId, calls);
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var callTypes = await _callsService.GetCallTypesForDepartmentAsync(DepartmentId);
 			var numberSort = await CallNumberSortKeysAsync(DepartmentId);
+			var userCallIds = await _callsService.GetActiveCallIdsDispatchedToUserAsync(DepartmentId, UserId) ?? new HashSet<int>();
 
 			foreach (var call in calls)
 			{
 				var callJson = new CallListJson();
 				callJson.TypeIconUrl = TypeIconHtml.Url(CallTypeLink.Find(call, callTypes));
 				callJson.CallId = call.CallId;
+				callJson.IsCurrentUserOnCall = userCallIds.Contains(call.CallId);
 				callJson.Number = call.Number;
 				callJson.NumberSort = numberSort(call.Number);
 				callJson.Name = ProtectedDataEnvelope.SafeDisplay(call.Name);
@@ -4173,8 +4171,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				callJson.LoggedOn = new DateTimeOffset(DateTime.SpecifyKind(call.LoggedOn, DateTimeKind.Utc)).ToUnixTimeSeconds();
 				callJson.Priority = await DispatchDisplayHelper.GetLocalizedCallPriorityAsync(DepartmentId, call.Priority, _dispatchLocalizer);
 				callJson.Color = await _callsService.CallPriorityToColorAsync(call.Priority, DepartmentId);
-				callJson.CanDeleteCall = await _authorizationService.CanUserDeleteCallAsync(UserId, call.CallId, DepartmentId);
-				callJson.CanCloseCall = await _authorizationService.CanUserCloseCallAsync(UserId, call.CallId, DepartmentId);
+				var callRights = rights.GetValueOrDefault(call.CallId);
+				callJson.CanDeleteCall = callRights.CanDelete;
+				callJson.CanCloseCall = callRights.CanClose;
 
 				if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin() || call.ReportingUserId == UserId)
 					callJson.CanUpdateCall = true;
@@ -4199,6 +4198,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				calls = await _callsService.GetClosedCallsByDepartmentAsync(DepartmentId);
 			else
 				calls = await _callsService.GetClosedCallsByDepartmentYearAsync(DepartmentId, normalizedYear);
+
+			calls = await _dispatchScopeService.FilterCallsForUserAsync(DepartmentId, UserId, calls);
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var callTypes = await _callsService.GetCallTypesForDepartmentAsync(DepartmentId);
@@ -4238,7 +4239,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// Scheduled calls are active calls, so group-scoped dispatch trims them as it does the active list.
 			var calls = (await _dispatchScopeService.FilterCallsForUserAsync(DepartmentId, UserId,
 				await _callsService.GetAllNonDispatchedScheduledCallsByDepartmentIdAsync(DepartmentId)))
-				.OrderBy(x => x.DispatchOn);
+				.OrderBy(x => x.DispatchOn).ToList();
+			var rights = await _authorizationService.GetCallDeleteAndCloseRightsAsync(UserId, DepartmentId, calls);
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var numberSort = await CallNumberSortKeysAsync(DepartmentId);
@@ -4257,8 +4259,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				callJson.DispatchOn = call.DispatchOn.HasValue ? new DateTimeOffset(DateTime.SpecifyKind(call.DispatchOn.Value, DateTimeKind.Utc)).ToUnixTimeSeconds() : 0;
 				callJson.Priority = await DispatchDisplayHelper.GetLocalizedCallPriorityAsync(DepartmentId, call.Priority, _dispatchLocalizer);
 				callJson.Color = await _callsService.CallPriorityToColorAsync(call.Priority, DepartmentId);
-				callJson.CanDeleteCall = await _authorizationService.CanUserDeleteCallAsync(UserId, call.CallId, DepartmentId);
-				callJson.CanCloseCall = await _authorizationService.CanUserCloseCallAsync(UserId, call.CallId, DepartmentId);
+				var callRights = rights.GetValueOrDefault(call.CallId);
+				callJson.CanDeleteCall = callRights.CanDelete;
+				callJson.CanCloseCall = callRights.CanClose;
 
 				if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin() || call.ReportingUserId == UserId)
 					callJson.CanUpdateCall = true;
@@ -4279,6 +4282,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var calls = await _dispatchScopeService.FilterCallsForUserAsync(DepartmentId, UserId,
 				await _callsService.GetPendingCallsByDepartmentIdAsync(DepartmentId));
+			var rights = await _authorizationService.GetCallDeleteAndCloseRightsAsync(UserId, DepartmentId, calls);
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var numberSort = await CallNumberSortKeysAsync(DepartmentId);
@@ -4297,8 +4301,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				callJson.LoggedOn = new DateTimeOffset(DateTime.SpecifyKind(call.LoggedOn, DateTimeKind.Utc)).ToUnixTimeSeconds();
 				callJson.Priority = await DispatchDisplayHelper.GetLocalizedCallPriorityAsync(DepartmentId, call.Priority, _dispatchLocalizer);
 				callJson.Color = await _callsService.CallPriorityToColorAsync(call.Priority, DepartmentId);
-				callJson.CanDeleteCall = await _authorizationService.CanUserDeleteCallAsync(UserId, call.CallId, DepartmentId);
-				callJson.CanCloseCall = await _authorizationService.CanUserCloseCallAsync(UserId, call.CallId, DepartmentId);
+				var callRights = rights.GetValueOrDefault(call.CallId);
+				callJson.CanDeleteCall = callRights.CanDelete;
+				callJson.CanCloseCall = callRights.CanClose;
 				callJson.CanUpdateCall = await _authorizationService.CanUserEditCallAsync(UserId, call.CallId);
 
 				callsJson.Add(callJson);
@@ -4385,7 +4390,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (attachment?.Call == null || attachment.IsRestrictedVoiceFile || attachment.IsDeleted || attachment.Data == null)
 				return NotFound();
 
-			if (attachment.Call.DepartmentId != DepartmentId)
+			if (attachment.Call.DepartmentId != DepartmentId || !await _authorizationService.CanUserViewCallAsync(UserId, attachment.CallId))
 				return Unauthorized();
 
 			// ADP: an enveloped payload/name is ciphertext — the MVC surface has no per-download
@@ -4404,6 +4409,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Call_View)]
 		public async Task<IActionResult> GetCoordinatesFromW3W(string words)
 		{
+			// Each new lookup is paid. Without words, or past the department's day, the answer is the one an unknown address gives.
+			if (string.IsNullOrWhiteSpace(words) || words.Length > 200 || !await _abuseLimiter.TryAcquireInteractiveLookupAsync(DepartmentId, isFreePlan: false))
+				return Json(new Coordinates());
+
 			var result = await _geoLocationProvider.GetCoordinatesFromW3W(words) ?? new Coordinates();
 
 			return Json(result);
@@ -4465,11 +4474,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				callAttachment.IsRestrictedVoiceFile || callAttachment.IsDeleted || callAttachment.Data == null)
 				return NotFound();
 
-			// Authorized when the caller is an authenticated member of the call's department,
+			// Authorized when the caller is a signed-in member who may view the call,
 			// or when presenting a valid per-image capability token (used by anonymous CallExportEx pages).
 			var isAuthorized = false;
 
-			if (User?.Identity != null && User.Identity.IsAuthenticated && callAttachment.Call.DepartmentId == DepartmentId)
+			if (User?.Identity != null && User.Identity.IsAuthenticated && callAttachment.Call.DepartmentId == DepartmentId &&
+				await _authorizationService.CanUserViewCallAsync(UserId, callId))
 				isAuthorized = true;
 			else if (IsValidCallImageToken(callId, attachmentId, token))
 				isAuthorized = true;
@@ -4497,33 +4507,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private static bool IsValidCallImageToken(int callId, int attachmentId, string token)
 		{
-			if (String.IsNullOrWhiteSpace(token))
-				return false;
-
-			try
-			{
-				var decoded = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token)).Trim();
-				var decrypted = SymmetricEncryption.Decrypt(decoded, Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
-				var parts = decrypted.Split('|');
-
-				if (parts.Length != 3)
-					return false;
-
-				if (!Int32.TryParse(parts[0], out var tokenCallId) || tokenCallId != callId)
-					return false;
-
-				if (!Int32.TryParse(parts[1], out var tokenAttachmentId) || tokenAttachmentId != attachmentId)
-					return false;
-
-				if (!Int64.TryParse(parts[2], out var expiryEpoch) || expiryEpoch < DateTimeOffset.UtcNow.ToUnixTimeSeconds())
-					return false;
-
-				return true;
-			}
-			catch
-			{
-				return false;
-			}
+			return SignedLinkTokens.TryReadIds(SignedLinkTokens.CallImage, token, out var tokenCallId, out var tokenAttachmentId)
+				&& tokenCallId == callId && tokenAttachmentId == attachmentId;
 		}
 
 		[HttpGet]
@@ -4578,7 +4563,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 							json.ContactId = contactId;
 							json.Note = StringHelpers.SanitizeHtmlForDisplay(ProtectedDataEnvelope.SafeDisplay(note.Note));
 							json.ShouldAlert = note.ShouldAlert;
-							json.AddedOn = note.AddedOn.FormatForDepartment(department, true);
+							json.AddedOn = note.AddedOn.TimeConverter(department).FormatForDepartment(department, true);
 							json.AddedBy = await UserHelper.GetFullNameForUser(note.AddedByUserId);
 
 							if (!string.IsNullOrWhiteSpace(note.ContactNoteTypeId))
@@ -4609,7 +4594,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					if (!string.IsNullOrWhiteSpace(hazard.LocationDescription))
 						json.Note += $" ({hazard.LocationDescription})";
 					json.ShouldAlert = true;
-					json.AddedOn = hazard.AddedOn.FormatForDepartment(department, true);
+					json.AddedOn = hazard.AddedOn.TimeConverter(department).FormatForDepartment(department, true);
 					json.AddedBy = string.IsNullOrWhiteSpace(hazard.AddedByUserId) ? "" : await UserHelper.GetFullNameForUser(hazard.AddedByUserId);
 					json.TypeName = $"{_dispatchLocalizer["PremiseHazard"].Value} - {(ContactPreplanHazardSeverities)hazard.Severity}";
 					json.TypeColor = ContactsController.HazardSeverityColor(hazard.Severity);
@@ -4650,7 +4635,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			CallSelectListJson callSelectJson = new CallSelectListJson();
 			callSelectJson.results = new List<CallSelectListJsonResult>();
 
-			var calls = await _callsService.GetAllCallsByDepartmentDateRangeAsync(DepartmentId, DateTime.UtcNow.AddDays(-14), DateTime.UtcNow);
+			var calls = await _dispatchScopeService.FilterCallsForUserAsync(DepartmentId, UserId,
+				await _callsService.GetAllCallsByDepartmentDateRangeAsync(DepartmentId, DateTime.UtcNow.AddDays(-14), DateTime.UtcNow));
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			calls = calls.OrderByDescending(x => x.LoggedOn).ToList();
 
@@ -4673,7 +4659,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		#region Private Helpers
 		/// <summary>How a call is named in the linked-call picker, and in the linked-calls table a refused form lists again.</summary>
 		private string LinkedCallText(Resgrid.Model.Call call, Department department) =>
-			$"{call.Number} - {DispatchDisplayHelper.GetLocalizedCallState(call.State, _dispatchLocalizer, _commonLocalizer)} - {call.LoggedOn.FormatForDepartment(department ?? new Department())} - {call.Name}";
+			$"{call.Number} - {DispatchDisplayHelper.GetLocalizedCallState(call.State, _dispatchLocalizer, _commonLocalizer)} - {call.LoggedOn.TimeConverterToString(department)} - {call.Name}";
 
 		/// <summary>
 		/// The linked calls a form posted (linkedCall_{id}, with the note typed for each), kept only when the id names a call of
@@ -4714,6 +4700,43 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return linked;
 		}
 
+		/// <summary>
+		/// The posted groups that are this department's: a dispatched group's station printer prints the call, so another
+		/// department's must never get on. Ones the call already has are kept.
+		/// </summary>
+		private async Task<List<int>> KeepDepartmentGroupIdsAsync(List<int> groupIds, IEnumerable<int> alreadyOnCall = null)
+		{
+			var kept = new List<int>();
+			var onCall = alreadyOnCall?.ToHashSet() ?? new HashSet<int>();
+
+			foreach (var groupId in groupIds)
+			{
+				if (onCall.Contains(groupId) || (await _departmentGroupsService.GetGroupByIdAsync(groupId))?.DepartmentId == DepartmentId)
+					kept.Add(groupId);
+				else
+					Logging.LogError($"Group {groupId} was left off a call posted in department {DepartmentId}: it is not one of the department's groups.");
+			}
+
+			return kept;
+		}
+
+		/// <summary>The posted roles that are this department's, plus the ones the call already has.</summary>
+		private async Task<List<int>> KeepDepartmentRoleIdsAsync(List<int> roleIds, IEnumerable<int> alreadyOnCall = null)
+		{
+			var kept = new List<int>();
+			var onCall = alreadyOnCall?.ToHashSet() ?? new HashSet<int>();
+
+			foreach (var roleId in roleIds)
+			{
+				if (onCall.Contains(roleId) || (await _personnelRolesService.GetRoleByIdAsync(roleId))?.DepartmentId == DepartmentId)
+					kept.Add(roleId);
+				else
+					Logging.LogError($"Role {roleId} was left off a call posted in department {DepartmentId}: it is not one of the department's roles.");
+			}
+
+			return kept;
+		}
+
 		/// <summary>Security &gt; View Units: the units the member may see, the same filter the units list and v4 dispatch data apply.</summary>
 		private async Task<List<Unit>> GetViewableUnitsAsync(List<Unit> units)
 		{
@@ -4739,7 +4762,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private async Task<NewCallView> FillNewCallView(NewCallView model)
 		{
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			model.User = _usersService.GetUserById(UserId);
 			model.CenterCoordinates = await _departmentSettingsService.GetMapCenterCoordinatesAsync(model.Department);
 			model.Groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(model.Department.DepartmentId);
@@ -4829,7 +4852,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private async Task<UpdateCallView> FillUpdateCallView(UpdateCallView model)
 		{
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			model.User = _usersService.GetUserById(UserId);
 			model.CenterCoordinates = await _departmentSettingsService.GetMapCenterCoordinatesAsync(model.Department);
 			model.Groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(model.Department.DepartmentId);
@@ -4943,7 +4966,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private async Task<ViewCallView> FillViewCallView(ViewCallView model)
 		{
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			model.User = _usersService.GetUserById(UserId);
 
 			model.Groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(model.Department.DepartmentId);
@@ -5379,7 +5402,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private async Task<CloseCallView> FillCloseCallView(CloseCallView model)
 		{
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			model.User = _usersService.GetUserById(UserId);
 
 			model.CallStates = model.CallState.ToSelectList();

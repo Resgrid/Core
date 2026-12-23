@@ -375,4 +375,7 @@
   <data name="TimeSourceUnitStatusHelp" xml:space="preserve"><value>The unit linked its On Scene status, and the status that ended it, to this call itself.</value></data>
   <data name="invoicing_approval_required" xml:space="preserve"><value>This invoice needs its approval before it is sent. Submit it for approval, or send it once approved.</value></data>
   <data name="invoicing_send_limit_reached" xml:space="preserve"><value>Your department has reached its sending limit for now, so this invoice was not sent. Try again later, or contact Resgrid support if you need to send more.</value></data>
+  <data name="invoicing_recipient_invalid" xml:space="preserve">
+    <value>Enter one valid e-mail address. To send to more people, send it once to each address.</value>
+  </data>
 </root>

@@ -145,7 +145,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				foreach (var n in notes)
 				{
-					if ((!n.StartsOn.HasValue || n.StartsOn.Value >= DateTime.UtcNow) && (!n.ExpiresOn.HasValue || n.ExpiresOn.Value <= DateTime.UtcNow))
+					if ((!n.StartsOn.HasValue || n.StartsOn.Value <= DateTime.UtcNow) && (!n.ExpiresOn.HasValue || n.ExpiresOn.Value >= DateTime.UtcNow))
 					{
 						if (!String.IsNullOrWhiteSpace(category) && !String.IsNullOrWhiteSpace(n.Category) && n.Category.Trim().Equals(category, StringComparison.InvariantCultureIgnoreCase))
 						{
@@ -192,7 +192,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			if (note != null)
 			{
-				if (note.DepartmentId != DepartmentId)
+				// Admin-only notes are left out of the lists, so one is not readable by its id either.
+				if (note.DepartmentId != DepartmentId || (note.IsAdminOnly && !department.IsUserAnAdmin(UserId)))
 					return Unauthorized();
 
 				result.Data = ConvertNoteData(note, department);

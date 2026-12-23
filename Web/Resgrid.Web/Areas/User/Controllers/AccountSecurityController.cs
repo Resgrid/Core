@@ -71,7 +71,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		// for it. It cannot switch accounts, does not extend the session, and a refresh or remembered browser never counts.
 
 		[HttpGet]
-		public async Task<IActionResult> Reauthenticate(string returnUrl, CancellationToken cancellationToken, bool resubmit = false, string stepUpArea = null)
+		public async Task<IActionResult> Reauthenticate(string returnUrl, CancellationToken cancellationToken, bool resubmit = false, string stepUpArea = null, int? entry = null)
 		{
 			var user = await _userManager.FindByIdAsync(UserId);
 			if (user == null)
@@ -82,7 +82,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				StepUpArea = Resgrid.Model.Security.StepUpAreas.TryParse(stepUpArea, out var area) ? Resgrid.Model.Security.StepUpAreas.Name(area) : null,
 				ReturnUrl = SafeReturnUrl(returnUrl),
 				SubmissionNotHeld = resubmit,
-				PasswordNotAllowed = !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken),
+				EntryDepartmentId = entry,
+				PasswordNotAllowed = !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken, entry),
 				SsoAvailable = await SsoReauthenticationAvailableAsync(cancellationToken)
 			});
 		}
@@ -96,7 +97,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 
 			model.ReturnUrl = SafeReturnUrl(model.ReturnUrl);
-			model.PasswordNotAllowed = !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken);
+			model.PasswordNotAllowed = !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken, model.EntryDepartmentId);
 			model.SsoAvailable = await SsoReauthenticationAvailableAsync(cancellationToken);
 			if (model.PasswordNotAllowed)
 			{
@@ -321,21 +322,20 @@ namespace Resgrid.Web.Areas.User.Controllers
 				: sessionId.Substring(sessionId.Length - 8);
 
 		// Mirrors AccountController.IsPasswordLoginAllowedAsync: if a password could not sign this account in, it cannot
-		// reauthenticate it either.
-		private async Task<bool> IsPasswordReauthenticationAllowedAsync(IdentityUser user, CancellationToken cancellationToken)
+		// reauthenticate it either. A member confirming the password to enter another of their departments is judged by that one's rules.
+		private async Task<bool> IsPasswordReauthenticationAllowedAsync(IdentityUser user, CancellationToken cancellationToken, int? entry = null)
 		{
-			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, cancellationToken))
+			var departmentId = entry is int target && target > 0 && await _departmentsService.IsMemberOfDepartmentAsync(target, user.Id)
+				? target
+				: (await _departmentsService.GetDepartmentForUserAsync(user.UserName))?.DepartmentId;
+			if (departmentId == null)
+				return await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, cancellationToken);
+
+			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, departmentId.Value, cancellationToken))
 				return false;
 
-			var department = await _departmentsService.GetDepartmentForUserAsync(user.UserName);
-			if (department == null)
-				return true;
-
-			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, department.DepartmentId, cancellationToken))
-				return false;
-
-			var requiresSso = await _departmentSsoService.IsRequireSsoPolicyActiveAsync(department.DepartmentId, cancellationToken);
-			return !requiresSso || !await _departmentSsoService.IsSsoEnabledForDepartmentAsync(department.DepartmentId, cancellationToken);
+			var requiresSso = await _departmentSsoService.IsRequireSsoPolicyActiveAsync(departmentId.Value, cancellationToken);
+			return !requiresSso || !await _departmentSsoService.IsSsoEnabledForDepartmentAsync(departmentId.Value, cancellationToken);
 		}
 
 		private string SafeReturnUrl(string returnUrl)

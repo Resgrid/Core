@@ -396,15 +396,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (!ModelState.IsValid) return View(model);
 
+			// Codes here share the account lockout with sign-in and step-up: the password alone must not buy unlimited guesses.
+			if (await _userManager.IsLockedOutAsync(user))
+			{
+				ModelState.AddModelError(nameof(model.Code), _localizer["CodeLockedOutError"]);
+				return View(model);
+			}
+
 			var verificationCode = model.Code.Replace(" ", string.Empty).Replace("-", string.Empty);
 			var isValid = await _userManager.VerifyTwoFactorTokenAsync(user,
 				_userManager.Options.Tokens.AuthenticatorTokenProvider, verificationCode);
 
 			if (!isValid)
 			{
+				await _userManager.AccessFailedAsync(user);
 				ModelState.AddModelError(nameof(model.Code), _localizer["InvalidCodeError"]);
 				return View(model);
 			}
+
+			await _userManager.ResetAccessFailedCountAsync(user);
 
 			// Turning MFA off advances the authentication generation, discards the seed and recovery codes, forgets
 			// remembered browsers and ends every session established under the old factor (plan section 7.5 rule 7).

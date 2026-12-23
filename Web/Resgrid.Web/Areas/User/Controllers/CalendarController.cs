@@ -144,6 +144,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			// A new entry is always a new row: a posted id would make the save update another row by key.
 			model.Item.CalendarItemId = 0;
+			// The form has no attendee rows either; posted ones would be saved by their own key.
+			model.Item.Attendees = null;
 
 			if (model.Item.Start > model.Item.End)
 			{
@@ -378,6 +380,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!String.IsNullOrWhiteSpace(department.TimeZone))
 					timeZone = DateTimeHelpers.WindowsToIana(department.TimeZone);
 
+				var stored = item.CalendarItemId != 0 ? await _calendarService.GetCalendarItemByIdAsync(item.CalendarItemId) : null;
+
 				CalendarItem calendarItem = new CalendarItem();
 				calendarItem.DepartmentId = DepartmentId;
 				calendarItem.CalendarItemId = item.CalendarItemId;
@@ -426,7 +430,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				calendarItem.RequiredAttendes = item.RequiredAttendes;
 				calendarItem.OptionalAttendes = item.OptionalAttendes;
 				calendarItem.Public = item.Public;
-				calendarItem.CreatorUserId = UserId;
+				// Editing does not transfer ownership, as in Edit.
+				calendarItem.CreatorUserId = !string.IsNullOrWhiteSpace(stored?.CreatorUserId) ? stored.CreatorUserId : UserId;
 
 				calendarItem.StartTimezone = DateTimeHelpers.WindowsToIana(department.TimeZone);
 				calendarItem.EndTimezone = DateTimeHelpers.WindowsToIana(department.TimeZone);
@@ -1067,7 +1072,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var calendarItem = await _calendarService.GetCalendarItemByIdAsync(calendarItemId);
 
-			if (calendarItem.DepartmentId == DepartmentId && !String.IsNullOrWhiteSpace(calendarItem.Location))
+			if (calendarItem != null && calendarItem.DepartmentId == DepartmentId && !String.IsNullOrWhiteSpace(calendarItem.Location))
 			{
 				string locationResult = null;
 				try

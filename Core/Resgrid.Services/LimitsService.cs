@@ -9,7 +9,12 @@ namespace Resgrid.Services
 {
 	public class LimitsService : ILimitsService
 	{
-		private static string PlanLimitsForDepartmentCacheKey = "DepartmentPlanLimits_{0}";
+		// V2: entries under the old key can hold the free-plan stand-in a Billing API failure used to leave behind for 14 days.
+		private static string PlanLimitsForDepartmentCacheKey = "DepartmentPlanLimitsV2_{0}";
+		private static string PlanLimitsUnknownCacheKey = "DepartmentPlanLimitsUnknown_{0}";
+		private static string PlanLimitsRecentCacheKey = "DepartmentPlanLimitsRecent_{0}";
+		private static TimeSpan UnknownLimitsRetryAfter = TimeSpan.FromMinutes(1);
+		private static TimeSpan RecentLimitsLength = TimeSpan.FromMinutes(10);
 		private static TimeSpan CacheLength = TimeSpan.FromDays(14);
 
 		private readonly ISubscriptionsService _subscriptionsService;
@@ -82,17 +87,14 @@ namespace Resgrid.Services
 
 		public async Task<bool> CanDepartmentAddNewUnit(int departmentId)
 		{
-			var departmentCount = await _subscriptionsService.GetPlanCountsForDepartmentAsync(departmentId);
+			// Fresh, as for a member. Without counts (Billing API unavailable) the limits read as full, so the add is refused.
+			var limits = await GetLimitsForEntityPlanWithFallbackAsync(departmentId, true);
 
-			// GetPlanCountsForDepartmentAsync can return null (e.g. Billing API unavailable). Deny the add
-			// rather than failing open, so missing billing data can't be used to exceed plan caps.
-			if (departmentCount == null)
-				return false;
+			// On an entity plan members and units share one total.
+			if (limits.EntityTotal != 0)
+				return limits.GetCurrentEntityTotal() < limits.EntityTotal;
 
-			if (departmentCount.UnitsCount >= await GetUnitsLimitForDepartmentAsync(departmentId))
-				return false;
-
-			return true;
+			return limits.UnitsCount < limits.UnitsLimit;
 		}
 
 		public async Task<int> GetPersonnelLimitForDepartmentAsync(int departmentId, Plan plan = null)
@@ -215,28 +217,29 @@ namespace Resgrid.Services
 
 		public async Task<DepartmentLimits> GetLimitsForEntityPlanWithFallbackAsync(int departmentId, bool bypassCache = false)
 		{
+			DepartmentPlanCount unknownCounts = null;
+
+			// Null when billing did not answer: a null is never cached, so a paying department is not held to the stand-in below.
 			async Task<DepartmentLimits> getCurrentPlanForDepartmentAsync()
 			{
-				var limits = new DepartmentLimits();
-				var plan = await _subscriptionsService.GetCurrentPlanForDepartmentAsync(departmentId, bypassCache);
-				var departmentCount = await _subscriptionsService.GetPlanCountsForDepartmentAsync(departmentId);
+				if (!bypassCache && await IsRecentlyUnknownAsync(departmentId))
+					return null;
 
-				// No usage data (e.g. Billing API unavailable): default to free-plan limits with usage assumed
-				// at the cap, so we never hand out capacity we can't verify (protect from abuse) — and so we
-				// don't throw a NullReferenceException dereferencing the counts below.
-				if (departmentCount == null)
+				var limits = new DepartmentLimits();
+				var departmentCount = await _subscriptionsService.GetPlanCountsForDepartmentAsync(departmentId);
+				var plan = departmentCount == null ? null : await _subscriptionsService.GetCurrentPlanForDepartmentIfKnownAsync(departmentId);
+
+				if (plan == null)
 				{
-					limits.PersonnelLimit = 10;
-					limits.UnitsLimit = 10;
-					limits.PersonnelCount = 10;
-					limits.UnitsCount = 10;
-					return limits;
+					unknownCounts = departmentCount;
+					await RememberUnknownAsync(departmentId);
+					return null;
 				}
 
 				limits.PersonnelCount = departmentCount.UsersCount;
 				limits.UnitsCount = departmentCount.UnitsCount;
 
-				if (plan != null && plan.PlanId >= 36)
+				if (plan.PlanId >= 36)
 				{
 					limits.EntityTotal = plan.GetLimitForTypeAsInt(PlanLimitTypes.Entities);
 					limits.IsEntityPlan = true;
@@ -264,20 +267,6 @@ namespace Resgrid.Services
 						return limits;
 					}
 				}
-				else if (plan != null && (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey)) && plan.PlanId == 1)
-				{
-					limits.PersonnelLimit = plan.GetLimitForTypeAsInt(PlanLimitTypes.Personnel);
-					limits.UnitsLimit = plan.GetLimitForTypeAsInt(PlanLimitTypes.Units);
-
-					return limits;
-				}
-				else if (plan == null)
-				{
-					limits.PersonnelLimit = 10;
-					limits.UnitsLimit = 10;
-
-					return limits;
-				}
 
 				limits.PersonnelLimit = plan.GetLimitForTypeAsInt(PlanLimitTypes.Personnel);
 				limits.UnitsLimit = plan.GetLimitForTypeAsInt(PlanLimitTypes.Units);
@@ -285,14 +274,50 @@ namespace Resgrid.Services
 				return limits;
 			}
 
+			DepartmentLimits known;
 			if (!bypassCache && Config.SystemBehaviorConfig.CacheEnabled)
-				return await _cacheProvider.RetrieveAsync<DepartmentLimits>(string.Format(PlanLimitsForDepartmentCacheKey, departmentId), getCurrentPlanForDepartmentAsync, CacheLength);
+			{
+				// Limits that cut the department's lists short are kept for minutes only: the Billing API also answers the free plan when its
+				// own payment lookup fails, and an upgrade must show without waiting out the long cache.
+				DepartmentLimits overLimit = null;
+				known = await _cacheProvider.RetrieveAsync<DepartmentLimits>(string.Format(PlanLimitsForDepartmentCacheKey, departmentId), async () =>
+				{
+					var recent = await _cacheProvider.RetrieveAsync<DepartmentLimits>(string.Format(PlanLimitsRecentCacheKey, departmentId), getCurrentPlanForDepartmentAsync, RecentLimitsLength);
+					if (recent == null || !recent.IsOverLimit())
+						return recent;
+
+					overLimit = recent;
+					return null;
+				}, CacheLength) ?? overLimit;
+			}
 			else
-				return await getCurrentPlanForDepartmentAsync();
+				known = await getCurrentPlanForDepartmentAsync();
+
+			// Without billing data: the free-plan limits, with usage assumed at the cap when that is unknown too, so an add is never
+			// allowed on capacity that cannot be verified.
+			return known ?? new DepartmentLimits
+			{
+				PersonnelLimit = 10,
+				UnitsLimit = 10,
+				PersonnelCount = unknownCounts?.UsersCount ?? 10,
+				UnitsCount = unknownCounts?.UnitsCount ?? 10,
+				IsUnknown = true
+			};
+		}
+
+		/// <summary>True for a minute after billing failed to answer, so each page during an outage does not wait on it again.</summary>
+		private async Task<bool> IsRecentlyUnknownAsync(int departmentId) =>
+			Config.SystemBehaviorConfig.CacheEnabled && !String.IsNullOrEmpty(await _cacheProvider.GetStringAsync(string.Format(PlanLimitsUnknownCacheKey, departmentId)));
+
+		private async Task RememberUnknownAsync(int departmentId)
+		{
+			if (Config.SystemBehaviorConfig.CacheEnabled)
+				await _cacheProvider.SetStringAsync(string.Format(PlanLimitsUnknownCacheKey, departmentId), "1", UnknownLimitsRetryAfter);
 		}
 
 		public async Task<bool> InvalidateDepartmentsEntityLimitsCache(int departmentId)
 		{
+			await _cacheProvider.RemoveAsync(string.Format(PlanLimitsRecentCacheKey, departmentId));
 			return await _cacheProvider.RemoveAsync(string.Format(PlanLimitsForDepartmentCacheKey, departmentId));
 		}
 	}

@@ -224,13 +224,13 @@ namespace Resgrid.Services
 							{
 								if (setting.Everyone) // Add Everyone
 								{
-									notification.Users =
-										(await _departmentsService.GetAllUsersForDepartment(notification.DepartmentId, true)).Select(x => x.UserId).ToList();
+									AddUsers(notification,
+										(await _departmentsService.GetAllUsersForDepartment(notification.DepartmentId, true)).Select(x => x.UserId));
 								}
 								else if (setting.DepartmentAdmins) // Add Only Department Admins
 								{
-									notification.Users =
-										(await _departmentsService.GetAllAdminsForDepartmentAsync(notification.DepartmentId)).Select(x => x.UserId).ToList();
+									AddUsers(notification,
+										(await _departmentsService.GetAllAdminsForDepartmentAsync(notification.DepartmentId)).Select(x => x.UserId));
 								}
 								else if (setting.LockToGroup && EventOptions.GroupEvents.Contains(notification.Type))
 								// We are locked to the source group
@@ -255,7 +255,8 @@ namespace Resgrid.Services
 										{
 											var usersInGroup = (await _departmentGroupsService.GetAllMembersForGroupAsync(group.DepartmentGroupId))
 												.Select(x => x.UserId);
-											var roles = setting.RolesToNotify.Split(char.Parse(","));
+											// No role picked: nobody, rather than an error that also costs the other rules their recipients.
+											var roles = (setting.RolesToNotify ?? String.Empty).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
 
 											foreach (var roleId in roles)
 											{
@@ -446,6 +447,35 @@ namespace Resgrid.Services
 			return processNotifications;
 		}
 
+		/// <summary>Adds to the recipients the event already has: every matching rule counts, not only the last one.</summary>
+		private static void AddUsers(ProcessedNotification notification, IEnumerable<string> userIds)
+		{
+			var known = new HashSet<string>(notification.Users.Where(x => x != null), StringComparer.OrdinalIgnoreCase);
+
+			foreach (var userId in userIds)
+			{
+				if (!String.IsNullOrWhiteSpace(userId) && known.Add(userId))
+					notification.Users.Add(userId);
+			}
+		}
+
+		/// <summary>
+		/// The unit type a rule is about, by name (units carry the name). The form stores the type's id; a value that is not one of the
+		/// department's types is taken as the name itself.
+		/// </summary>
+		private async Task<string> GetRuleUnitTypeNameAsync(DepartmentNotification setting)
+		{
+			if (int.TryParse(setting.Data, out var unitTypeId))
+			{
+				var unitType = await _unitsService.GetUnitTypeByIdAsync(unitTypeId);
+
+				if (unitType != null && unitType.DepartmentId == setting.DepartmentId && !String.IsNullOrWhiteSpace(unitType.Type))
+					return unitType.Type;
+			}
+
+			return setting.Data;
+		}
+
 		public async Task<DepartmentGroup> GetGroupForEventAsync(ProcessedNotification notification)
 		{
 			//NotificationItem dynamicData = (NotificationItem)JsonConvert.DeserializeObject(data);
@@ -462,7 +492,16 @@ namespace Resgrid.Services
 						return await _departmentGroupsService.GetGroupByIdAsync(unitEvent.Unit.StationGroupId.GetValueOrDefault());
 					}
 				}
-				else if (notification.Type == EventTypes.PersonnelStaffingChanged)
+				else if (notification.Type == EventTypes.UnitTypesInGroupAvailabilityAlert)
+				{
+					// The station of the unit whose change raised the alert, as the rule's own check reads it.
+					var unitState = await _unitsService.GetUnitStateByIdAsync(dynamicData.StateId);
+					var changedUnit = unitState != null ? await _unitsService.GetUnitByIdAsync(unitState.UnitId) : null;
+
+					if (changedUnit?.StationGroupId > 0)
+						return await _departmentGroupsService.GetGroupByIdAsync(changedUnit.StationGroupId.Value);
+				}
+				else if (notification.Type == EventTypes.PersonnelStaffingChanged || notification.Type == EventTypes.RolesInGroupAvailabilityAlert)
 				{
 					var userStaffing = await _userStateService.GetUserStateByIdAsync(dynamicData.StateId);
 
@@ -669,6 +708,8 @@ namespace Resgrid.Services
 							if (count <= setting.LowerLimit)
 							{
 								notification.PersonnelRoleTargeted = int.Parse(setting.Data);
+								if (!notification.PersonnelRolesTargeted.Contains(notification.PersonnelRoleTargeted))
+									notification.PersonnelRolesTargeted.Add(notification.PersonnelRoleTargeted);
 								return true;
 							}
 						}
@@ -708,6 +749,8 @@ namespace Resgrid.Services
 							if (count <= setting.LowerLimit)
 							{
 								notification.PersonnelRoleTargeted = int.Parse(setting.Data);
+								if (!notification.PersonnelRolesTargeted.Contains(notification.PersonnelRoleTargeted))
+									notification.PersonnelRolesTargeted.Add(notification.PersonnelRoleTargeted);
 								return true;
 							}
 						}
@@ -726,7 +769,8 @@ namespace Resgrid.Services
 					{
 						int count = 0;
 						var currentUnitState = await _unitsService.GetUnitStateByIdAsync((int)dynamicData.StateId);
-						var unitsForType = await _unitsService.GetAllUnitsForTypeAsync(setting.DepartmentId, setting.Data);
+						var unitTypeName = await GetRuleUnitTypeNameAsync(setting);
+						var unitsForType = await _unitsService.GetAllUnitsForTypeAsync(setting.DepartmentId, unitTypeName);
 						var unitForEvent = await _unitsService.GetUnitByIdAsync(currentUnitState.UnitId);
 
 						if (unitForEvent?.StationGroupId == null)
@@ -736,6 +780,10 @@ namespace Resgrid.Services
 						var unitsInGroup = await _unitsService.GetAllUnitsForGroupAsync(unitForEvent.StationGroupId.Value);
 
 						if (unitsForType != null && !unitsForType.Any())
+							return false;
+
+						// A change of some other type's unit cannot have lowered this count: without this every such change repeats the alert.
+						if (dynamicData.UnitId > 0 && !unitsForType.Any(x => x.UnitId == dynamicData.UnitId))
 							return false;
 
 						var staffingLevels = await _unitsService.GetAllLatestStatusForUnitsByDepartmentIdAsync(setting.DepartmentId);
@@ -751,7 +799,9 @@ namespace Resgrid.Services
 
 						if (count <= setting.LowerLimit)
 						{
-							notification.UnitTypeTargeted = setting.Data;
+							notification.UnitTypeTargeted = unitTypeName;
+							if (!notification.UnitTypesTargeted.Contains(unitTypeName))
+								notification.UnitTypesTargeted.Add(unitTypeName);
 							return true;
 						}
 					}
@@ -764,10 +814,15 @@ namespace Resgrid.Services
 					if (!String.IsNullOrWhiteSpace(setting.CurrentData) && !String.IsNullOrWhiteSpace(setting.Data))
 					{
 						int count = 0;
-						var unitsForType = await _unitsService.GetAllUnitsForTypeAsync(setting.DepartmentId, setting.Data);
+						var unitTypeName = await GetRuleUnitTypeNameAsync(setting);
+						var unitsForType = await _unitsService.GetAllUnitsForTypeAsync(setting.DepartmentId, unitTypeName);
 						var acceptableUnitStates = setting.CurrentData.Split(char.Parse(","));
 
 						if (unitsForType != null && !unitsForType.Any())
+							return false;
+
+						// A change of some other type's unit cannot have lowered this count: without this every such change repeats the alert.
+						if (dynamicData.UnitId > 0 && !unitsForType.Any(x => x.UnitId == dynamicData.UnitId))
 							return false;
 
 						var staffingLevels = await _unitsService.GetAllLatestStatusForUnitsByDepartmentIdAsync(setting.DepartmentId);
@@ -783,7 +838,9 @@ namespace Resgrid.Services
 
 						if (count <= setting.LowerLimit)
 						{
-							notification.UnitTypeTargeted = setting.Data;
+							notification.UnitTypeTargeted = unitTypeName;
+							if (!notification.UnitTypesTargeted.Contains(unitTypeName))
+								notification.UnitTypesTargeted.Add(unitTypeName);
 							return true;
 						}
 					}
@@ -826,6 +883,23 @@ namespace Resgrid.Services
 				default:
 					return true;
 			}
+		}
+
+		/// <summary>The names of the roles whose rules matched, or null when none can be read.</summary>
+		private async Task<string> GetTargetedRoleNamesAsync(ProcessedNotification notification)
+		{
+			var roleIds = notification.PersonnelRolesTargeted.Any() ? notification.PersonnelRolesTargeted : new List<int> { notification.PersonnelRoleTargeted };
+			var names = new List<string>();
+
+			foreach (var roleId in roleIds)
+			{
+				var role = await _personnelRolesService.GetRoleByIdAsync(roleId);
+
+				if (role != null)
+					names.Add(role.Name);
+			}
+
+			return names.Any() ? String.Join(", ", names) : null;
 		}
 
 		public async Task<string> GetMessageForTypeAsync(ProcessedNotification notification)
@@ -946,20 +1020,20 @@ namespace Resgrid.Services
 					case EventTypes.RolesInGroupAvailabilityAlert:
 
 						var userStateChanged = await _userStateService.GetUserStateByIdAsync(int.Parse(notification.Value));
-						var roleForGroup = await _personnelRolesService.GetRoleByIdAsync(notification.PersonnelRoleTargeted);
+						var roleForGroup = await GetTargetedRoleNamesAsync(notification);
 						var groupForRole = await _departmentGroupsService.GetGroupForUserAsync(userStateChanged.UserId, notification.DepartmentId);
 						// TODO: Check this
 						if (roleForGroup != null && groupForRole != null)
-							return String.Format("Availability for role {0} in group {1} is at or below the lower limit", roleForGroup.Name, groupForRole.Name);
+							return String.Format("Availability for role {0} in group {1} is at or below the lower limit", roleForGroup, groupForRole.Name);
 
 						return "Availability for a role is at or below the lower limit";
 					case EventTypes.RolesInDepartmentAvailabilityAlert:
 						if (notification != null)
 						{
-							var roleForDep = await _personnelRolesService.GetRoleByIdAsync(notification.PersonnelRoleTargeted);
+							var roleForDep = await GetTargetedRoleNamesAsync(notification);
 
 							if (roleForDep != null)
-								return String.Format("Availability for role {0} for the department is at or below the lower limit", roleForDep.Name);
+								return String.Format("Availability for role {0} for the department is at or below the lower limit", roleForDep);
 						}
 						break;
 					case EventTypes.UnitTypesInGroupAvailabilityAlert:
@@ -972,12 +1046,13 @@ namespace Resgrid.Services
 								var groupForUnit = await _departmentGroupsService.GetGroupByIdAsync(unitForGroup.StationGroupId.Value);
 
 								return String.Format("Availability for unit type {0} in group {1} is at or below the lower limit",
-									unitForGroup.Type, groupForUnit.Name);
+									notification.UnitTypesTargeted.Any() ? String.Join(", ", notification.UnitTypesTargeted) : unitForGroup.Type, groupForUnit.Name);
 							}
 						}
 						return String.Empty;
 					case EventTypes.UnitTypesInDepartmentAvailabilityAlert:
-						return String.Format("Availability for unit type {0} for the department is at or below the lower limit", notification.UnitTypeTargeted);
+						return String.Format("Availability for unit type {0} for the department is at or below the lower limit",
+							notification.UnitTypesTargeted.Any() ? String.Join(", ", notification.UnitTypesTargeted) : notification.UnitTypeTargeted);
 					case EventTypes.CalendarEventAdded:
 						var calEvent = await _calendarService.GetCalendarItemByIdAsync(notification.ItemId);
 						var department = await _departmentsService.GetDepartmentByIdAsync(calEvent.DepartmentId);

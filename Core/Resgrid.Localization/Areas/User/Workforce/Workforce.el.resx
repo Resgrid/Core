@@ -718,4 +718,7 @@
   <data name="ScopeMember" xml:space="preserve"><value>Μέλος (Workforce Pro)</value></data>
   <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>Αυτό το τμήμα χρησιμοποιεί χρόνο και αμοιβές του Workforce Pro: οι αμοιβές των μελών ορίζονται εκεί (Χρόνος και αμοιβές → Μέλη) και χρησιμοποιούνται εδώ για κοστολόγηση και προσφορές, χωρίς διπλή καταχώριση.</value></data>
   <data name="workforce_member_required" xml:space="preserve"><value>Για αμοιβή μέλους απαιτείται μέλος.</value></data>
+  <data name="workforce_call_not_found" xml:space="preserve">
+    <value>Η κλήση δεν βρέθηκε.</value>
+  </data>
 </root>

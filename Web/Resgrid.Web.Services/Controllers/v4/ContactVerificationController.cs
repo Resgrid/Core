@@ -56,14 +56,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 					break;
 
 				case ContactVerificationType.MobileNumber:
-					var mobileDepNumber = model.DepartmentNumber
-						?? await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
+					// Always the department's own number: DepartmentNumber stays in the contract for released apps but is not used, so a
+					// code can never be sent from a number the caller picked.
+					var mobileDepNumber = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
 					sendStatus = await _contactVerificationService.SendMobileVerificationCodeAsync(UserId, DepartmentId, mobileDepNumber, cancellationToken);
 					break;
 
 				case ContactVerificationType.HomeNumber:
-					var homeDepNumber = model.DepartmentNumber
-						?? await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
+					var homeDepNumber = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
 					sendStatus = await _contactVerificationService.SendHomeVerificationCodeAsync(UserId, DepartmentId, homeDepNumber, cancellationToken);
 					break;
 

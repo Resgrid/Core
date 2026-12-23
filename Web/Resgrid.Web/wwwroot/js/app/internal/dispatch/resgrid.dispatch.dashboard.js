@@ -20,6 +20,10 @@ var resgrid;
                     ? resgrid.dispatch.getText(key, fallback)
                     : fallback;
             }
+            function callNameCell(name, type, row) {
+                var cell = typeIconNameCell(name, type, row);
+                return type === 'display' ? cell + resgrid.myCallBadge(row, getText('youAreOnThisCall', "You're on this call")) : cell;
+            }
             $(document).ready(function () {
                 resgrid.common.analytics.track('Dispatch Index');
                 resgrid.common.signalr.init(refreshCalls, refreshPersonnel, refreshPersonnel, refreshUnits);
@@ -28,9 +32,10 @@ var resgrid;
                     ajax: { url: resgrid.absoluteBaseUrl + '/User/Dispatch/GetActiveCallsList', dataSrc: '' },
                     pageLength: 50,
                     order: [[3, 'desc']],
+                    createdRow: resgrid.myCallRow,
                     columns: [
                         { data: 'Number', title: getText('number', 'Number'), type: 'string', render: resgrid.callNumberCell },
-                        { data: 'Name', title: getText('name', 'Name'), render: typeIconNameCell },
+                        { data: 'Name', title: getText('name', 'Name'), render: callNameCell },
                         {
                             data: 'Priority', title: getText('priority', 'Priority'),
                             render: function (data, type, row) {

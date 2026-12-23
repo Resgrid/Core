@@ -323,6 +323,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> NewUnit()
 		{
 			var model = new NewUnitView();
+			model.UnitLimitReached = !await _limitsService.CanDepartmentAddNewUnit(DepartmentId);
 			model.Unit = new Unit();
 			model.Types = await _unitsService.GetUnitTypesForDepartmentAsync(DepartmentId);
 			model.VehicleSize = VehicleSizeInput.From(model.Unit, VehicleSizeInput.DefaultMetric());
@@ -391,7 +392,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			//if (!model.Unit.StationGroupId.HasValue || model.Unit.StationGroupId.Value == 0)
 			//	ModelState.AddModelError("", "You must select a Station Group to assign this unit to.");
 
-			if (ModelState.IsValid)
+			model.UnitLimitReached = !await _limitsService.CanDepartmentAddNewUnit(DepartmentId);
+
+			if (ModelState.IsValid && !model.UnitLimitReached)
 			{
 				// Always a new unit: a posted id would make the save update that row, whichever department owns it.
 				model.Unit.UnitId = 0;
@@ -484,6 +487,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				return RedirectToAction("Index");
 			}
+
+			model.PersonnelRoles = await _personnelRolesService.GetAllRolesForDepartmentAsync(DepartmentId);
 
 			var udfDefinition = await _userDefinedFieldsService.GetActiveDefinitionAsync(DepartmentId, (int)UdfEntityType.Unit);
 			if (udfDefinition != null)
@@ -1553,9 +1558,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var customState = await CustomStatesHelper.GetCustomUnitState(state);
 
 					unitJson.StateId = state.State;
-					unitJson.State = customState.ButtonText;
-					unitJson.StateColor = customState.ButtonColor;
-					unitJson.TextColor = customState.TextColor;
+					unitJson.State = customState?.ButtonText ?? "Unknown";
+					unitJson.StateColor = customState?.ButtonColor ?? "#d1dade";
+					unitJson.TextColor = customState?.TextColor ?? "#5E5E5E";
 					unitJson.Timestamp = state.Timestamp.TimeConverterToString(department);
 
 

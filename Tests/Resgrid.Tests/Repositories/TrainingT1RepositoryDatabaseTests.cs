@@ -186,7 +186,7 @@ namespace Resgrid.Tests.Repositories
 			var version = IsPostgres ? "\"VersionInfo\"" : "[VersionInfo]";
 			var versionColumn = IsPostgres ? "\"Version\"" : "[Version]";
 			await using (var database = Connect(_connection))
-				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= 338");
+				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= 338 AND {versionColumn} < 468");
 
 			// Up a second time over the existing schema: every guard holds.
 			using (var runner = Runner())

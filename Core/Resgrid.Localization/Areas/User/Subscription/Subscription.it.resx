@@ -410,4 +410,7 @@
   <data name="ManageYourSubscription" xml:space="preserve">
     <value>Manage Your Subscription</value>
   </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>Non abbiamo trovato l'abbonamento del vostro dipartimento presso il fornitore dei pagamenti, quindi non è stato annullato nulla. Contattate l'assistenza per annullare l'abbonamento.</value>
+  </data>
 </root>

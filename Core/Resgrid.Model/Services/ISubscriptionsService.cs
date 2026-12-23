@@ -43,6 +43,13 @@ namespace Resgrid.Model.Services
 		/// <returns>Task&lt;Payment&gt;.</returns>
 		Task<Payment> GetCurrentPaymentForDepartmentAsync(int departmentId, bool byPassCache = true);
 
+		/// <summary>
+		/// Whether the department's plan includes text messages and phone calls. Billing that could not be reached is
+		/// <see cref="TextAndVoiceAccess.Unknown"/>, never "not included". Remembered for a few minutes per process, so a broadcast
+		/// asks the Billing API once and not once per recipient.
+		/// </summary>
+		Task<TextAndVoiceAccess> GetTextAndVoiceAccessAsync(int departmentId);
+
 
 		/// <summary>
 		/// Gets the previous non free payment for department asynchronous.

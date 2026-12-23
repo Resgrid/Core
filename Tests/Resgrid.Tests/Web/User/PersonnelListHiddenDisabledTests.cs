@@ -92,10 +92,9 @@ namespace Resgrid.Tests.Web.User
 			departments.Setup(x => x.GetAllMembersForDepartmentUnlimitedAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(members);
 
 			var groups = new Mock<IDepartmentGroupsService>();
-			foreach (var groupMember in stationOne.Members)
-				groups.Setup(x => x.GetGroupForUserAsync(groupMember.UserId, DepartmentId)).ReturnsAsync(stationOne);
-			foreach (var groupMember in stationTwo.Members)
-				groups.Setup(x => x.GetGroupForUserAsync(groupMember.UserId, DepartmentId)).ReturnsAsync(stationTwo);
+			groups.Setup(x => x.GetAllGroupsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentGroup> { stationOne, stationTwo });
+			groups.Setup(x => x.GetGroupIdsForAllUsersInDepartmentAsync(DepartmentId)).ReturnsAsync(stationOne.Members.Concat(stationTwo.Members)
+				.ToDictionary(x => x.UserId, x => x.DepartmentGroupId));
 
 			// Security > View Group Users lets everyone see everyone, so only the hidden/disabled rule narrows the list.
 			var authorization = new Mock<Resgrid.Model.Services.IAuthorizationService>();
@@ -107,7 +106,7 @@ namespace Resgrid.Tests.Web.User
 			users.Setup(x => x.GetUserGroupAndRolesByDepartmentIdInLimitAsync(DepartmentId, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.ReturnsAsync(new List<UserGroupRole>());
 			var externalIdentity = new Mock<IExternalIdentityLinkService>();
-			externalIdentity.Setup(x => x.GetSsoManagementStateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(new SsoManagementState());
+			externalIdentity.Setup(x => x.GetSsoManagedUserIdsAsync(DepartmentId)).ReturnsAsync(new HashSet<string> { StationOneMember });
 
 			var known = new Dictionary<Type, object>
 			{
@@ -170,6 +169,18 @@ namespace Resgrid.Tests.Web.User
 			listed[HiddenInStationOne].Should().Be("Normal, Hidden");
 			listed[DisabledInStationTwo].Should().Be("Normal, Disabled");
 			listed[StationOneMember].Should().Be("Normal");
+		}
+
+		[Test]
+		public async Task Each_person_keeps_their_own_group_and_sso_flag_when_both_are_read_for_the_whole_department()
+		{
+			var result = (JsonResult)await Build(DepartmentAdmin).GetPersonnelList();
+			var listed = ((IEnumerable<PersonnelForListJson>)result.Value).ToDictionary(p => p.UserId);
+
+			listed[StationOneMember].Group.Should().Be("Station 1");
+			listed[DisabledInStationTwo].Group.Should().Be("Station 2");
+			listed[HiddenUngrouped].Group.Should().BeNullOrEmpty();
+			listed.Values.Where(p => p.IsSsoManaged).Select(p => p.UserId).Should().Equal(StationOneMember);
 		}
 	}
 }

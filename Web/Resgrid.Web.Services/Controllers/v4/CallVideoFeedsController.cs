@@ -123,7 +123,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!ModelState.IsValid)
 				return BadRequest();
 
-			if (!int.TryParse(input.CallId, out var parsedCallId))
+			if (!int.TryParse(input.CallId, out var parsedCallId) || !IsFeedUrl(input.Url))
 				return BadRequest();
 
 			var call = await _callsService.GetCallByIdAsync(parsedCallId);
@@ -175,6 +175,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return CreatedAtAction(nameof(GetCallVideoFeeds), new { callId = saved.CallId }, result);
 		}
 
+		/// <summary>Every member who opens the call gets this link: camera and stream addresses only, nothing a browser would run or read locally.</summary>
+		private static bool IsFeedUrl(string url) =>
+			Uri.TryCreate(url?.Trim(), UriKind.RelativeOrAbsolute, out var uri) &&
+			(!uri.IsAbsoluteUri || uri.Scheme is not ("javascript" or "vbscript" or "data" or "file" or "blob" or "about"));
+
 		/// <summary>
 		/// Updates an existing video feed
 		/// </summary>
@@ -201,6 +206,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			if (!await CanChangeFeedAsync(feed.CallId))
 				return Unauthorized();
+
+			if (!IsFeedUrl(input.Url))
+				return BadRequest();
 
 			var result = new SaveCallVideoFeedResult();
 

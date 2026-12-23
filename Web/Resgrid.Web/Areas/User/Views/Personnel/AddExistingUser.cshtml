@@ -3,7 +3,7 @@
 @model Resgrid.Web.Areas.User.Models.Personnel.ViewPersonView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Personnel.Person> localizer
 @{
-    var header = Model.ConfirmationPending ? localizer["AddExistingUserConfirmHeader"] : localizer["AddExistingUserHeader"];
+    var header = localizer["JoinInviteHeader"];
     ViewBag.Title = "Resgrid | " + header;
 }
 
@@ -41,9 +41,7 @@
                     <div class="col-md-4 col-lg-4" align="center">
                         @if (Model.ConfirmationPending)
                         {
-                            <p>
-                                @localizer["ExistingUserHelp1"] (@Model.Profile.FullName.AsFirstNameLastName)@localizer["ExistingUserConfirmText"]
-                            </p>
+                            <p>@localizer["JoinInviteText", Model.Department?.Name]</p>
                             @if (Model.PersonnelLimitReached)
                             {
                                 <div class="alert alert-danger">@localizer["PersonnelLimitReached"]</div>
@@ -51,51 +49,35 @@
                             }
                             else
                             {
+                                if (Model.JoinInvite == Resgrid.Model.Services.JoinInviteResult.LimitReached)
+                                {
+                                    <div class="alert alert-danger">@localizer["JoinInviteLimit"]</div>
+                                }
                                 <form method="post" asp-controller="Personnel" asp-action="AddExistingUser" asp-route-area="User" asp-route-id="@Model.User.Id">
                                     @Html.AntiForgeryToken()
                                     <a class="btn btn-white" asp-controller="Personnel" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
-                                    <button type="submit" class="btn btn-primary">@localizer["AddExistingUserButton"]</button>
+                                    <button type="submit" class="btn btn-primary">@localizer["JoinInviteButton"]</button>
                                 </form>
                             }
                         }
+                        else if (Model.JoinInvite == Resgrid.Model.Services.JoinInviteResult.AlreadyPending)
+                        {
+                            <div class="alert alert-warning">@localizer["JoinInvitePending"]</div>
+                        }
                         else
                         {
-                            <p>
-                                @localizer["ExistingUserHelp1"] (@Model.Profile.FullName.AsFirstNameLastName)@localizer["ExistingUserHelp2"]
-                            </p>
+                            <div class="alert alert-success">@localizer["JoinInviteSent"]</div>
                         }
                     </div>
                     <div class=" col-md-8 col-lg-8">
                         <table class="table table-user-information">
                             <tbody>
-                                <tr>
-                                    <td>@localizer["User"]:</td>
-                                    <td>@Model.Profile.FullName.AsFirstNameLastName</td>
-                                </tr>
                                 @if (ClaimsAuthorizationHelper.CanViewPII())
                                 {
                                     <tr>
                                         <td>@localizer["Email"]:</td>
-                                        <td><a href="mailto:@Model.User.Email">@Model.User.Email</a></td>
+                                        <td>@Model.User.Email</td>
                                     </tr>
-                                    @* The phone numbers of someone not yet in the department are not shown before they join. *@
-                                    @if (!Model.ConfirmationPending)
-                                    {
-                                    <tr>
-                                        <td>@localizer["PhoneNumbers"]:</td>
-                                        <td>
-                                            @if (!String.IsNullOrWhiteSpace(Model.Profile.HomeNumber))
-                                            {
-                                                <span>@Model.Profile.HomeNumber (@localizer["Home"])</span>
-                                                <br />
-                                            }
-                                            @if (!String.IsNullOrWhiteSpace(Model.Profile.MobileNumber))
-                                            {
-                                                <span>@Model.Profile.MobileNumber (@localizer["Mobile"])</span>
-                                            }
-                                        </td>
-                                    </tr>
-                                    }
                                 }
                             </tbody>
                         </table>

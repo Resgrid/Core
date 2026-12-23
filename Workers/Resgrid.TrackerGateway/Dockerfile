@@ -20,7 +20,7 @@ ADD --checksum=sha256:ee99d71745598152583a8d0431dc85c6a6ec4252273b2751440a992497
 FROM loclx-${TARGETARCH} AS loclx
 
 ## Pinned to the multi-arch index digest (linux/amd64 + linux/arm64) of the tag.
-FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:0a6e8b0922f074cfadd25a53975e9e34f2a499487e3eb06e9343ae035d4ea77f AS base
+FROM dhi.io/aspnetcore:9.0.23-debian13@sha256:01fbaf2715636f7617c6cdc475b3b34d5fc86d96c2295d81b2f400987ba9c844 AS base
 ARG BUILD_VERSION
 WORKDIR /app
 EXPOSE 8080/tcp
@@ -31,7 +31,7 @@ EXPOSE 5027/tcp 5027/udp
 ## The SDK stages run on the build host's platform (BUILDPLATFORM) even for an arm64 image, so
 ## restore and publish never run under QEMU. The publish output is portable IL (no RID, no
 ## apphost) that runs on either architecture; only dash (below) is taken from the target platform.
-FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS build
+FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS build
 ARG BUILD_VERSION
 WORKDIR /src
 ## Root MSBuild files must be present for the restore layer, otherwise the
@@ -85,7 +85,7 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update \
 
 ## dash runs the entrypoint script in the final image, so it must be the TARGET platform's binary:
 ## install it from the same SDK image on the target platform (under QEMU when cross-building).
-FROM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS dash
+FROM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS dash
 RUN DEBIAN_FRONTEND=noninteractive apt-get update \
     && apt-get install -y --reinstall --no-install-recommends dash \
     && test -f /usr/bin/dash \

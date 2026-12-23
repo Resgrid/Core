@@ -69,7 +69,10 @@
                             }
 
                             @Html.Raw($"<td>{Html.Encode(message.SentOn.TimeConverterToString(Model.Department))}</td>")
-                            @Html.Raw($"<td><a href='{@Url.Action("ViewMessage", "Messages", new { area = "User" })}?messageId={message.MessageId}' class='btn btn-primary btn-xs' title='View Message'>{Html.Encode(commonLocalizer["View"].Value)}</a>&nbsp;<a href='{@Url.Action("DeleteMessage", "Messages", new { area = "User" })}?messageId={message.MessageId}' class='btn btn-danger btn-xs' title='Delete Message' data-confirm='{Html.Encode(localizer["DeleteMessageWarning"].Value)} {Html.Encode(message.Subject)}?' rel='nofollow'>{Html.Encode(commonLocalizer["Delete"].Value)}</a></td>")
+                            <td>
+                                <a href="@Url.Action("ViewMessage", "Messages", new { area = "User", messageId = message.MessageId })" class="btn btn-primary btn-xs" title="View Message">@commonLocalizer["View"]</a>
+                                <form asp-controller="Messages" asp-action="DeleteMessage" asp-route-area="User" asp-route-messageId="@message.MessageId" method="post" style="display: inline;"><button type="submit" class="btn btn-danger btn-xs" title="Delete Message" data-confirm="@localizer["DeleteMessageWarning"] @(message.Subject)?">@commonLocalizer["Delete"]</button></form>
+                            </td>
 
                             @Html.Raw("</tr>")
                         }

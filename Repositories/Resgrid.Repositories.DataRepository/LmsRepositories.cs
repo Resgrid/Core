@@ -581,12 +581,13 @@ namespace Resgrid.Repositories.DataRepository
 			return (await QueryAsync<LmsEnrollment>(sql, new { AfterId = afterId, Take = take }, cancellationToken)).ToList();
 		}
 
-		public async Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int take)
+		public async Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int afterId, int take)
 		{
 			return (await QueryAsync<LmsEnrollment>(
 				$"SELECT * FROM {Tbl("LmsEnrollments")} WHERE {Col("Status")} = {(int)LmsEnrollmentStatuses.InProgress} AND {Open} AND {Col("LastActivityOn")} < {P}IdleBefore " +
-				$"AND ({Col("ReminderSentOn")} IS NULL OR {Col("ReminderSentOn")} < {Col("LastActivityOn")}) ORDER BY {Col("LastActivityOn")} {Take()}",
-				new { IdleBefore = DatabaseTimestamp(idleBeforeUtc), Take = take })).ToList();
+				$"AND ({Col("ReminderSentOn")} IS NULL OR {Col("ReminderSentOn")} < {Col("LastActivityOn")}) " +
+				$"AND {Col("LmsEnrollmentId")} > {P}AfterId ORDER BY {Col("LmsEnrollmentId")} {Take()}",
+				new { IdleBefore = DatabaseTimestamp(idleBeforeUtc), AfterId = afterId, Take = take })).ToList();
 		}
 
 		public async Task<bool> ClaimReminderAsync(int departmentId, int lmsEnrollmentId, DateTime? previousReminderOn, DateTime utcNow, CancellationToken cancellationToken = default)

@@ -345,6 +345,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		// ── Monitoring & Audit ────────────────────────────────────────────────────────
 
+		private const int MaximumRunsPageSize = 200;
+
 		/// <summary>Gets paginated workflow runs for the department.</summary>
 		[HttpGet("GetRuns")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
@@ -353,7 +355,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			if (!await CanUserViewWorkflowRunsAsync()) return Forbid();
 
-			var runs = await _workflowService.GetRunsByDepartmentIdAsync(DepartmentId, page, pageSize, ct);
+			var runs = await _workflowService.GetRunsByDepartmentIdAsync(DepartmentId, Math.Max(page, 1), Math.Clamp(pageSize, 1, MaximumRunsPageSize), ct);
 			return Ok(new GetWorkflowRunsResult { Data = runs.Select(MapRun).ToList() });
 		}
 
@@ -368,7 +370,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			if (!await CanUserViewWorkflowRunsAsync()) return Forbid();
 
-			var runs = await _workflowService.GetRunsByWorkflowIdAsync(workflowId, page, pageSize, ct);
+			var runs = await _workflowService.GetRunsByWorkflowIdAsync(workflowId, Math.Max(page, 1), Math.Clamp(pageSize, 1, MaximumRunsPageSize), ct);
 			return Ok(new GetWorkflowRunsResult { Data = runs.Select(MapRun).ToList() });
 		}
 

@@ -91,9 +91,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (rawBody == null)
 				return StatusCode(StatusCodes.Status413PayloadTooLarge, new IntakeWebhookResult { Status = "TooLarge" });
 
-			var signature = Request.Headers[IntakeWebhookSignature.HeaderName].ToString();
-			var check = IntakeWebhookSignature.Verify(signature, _channels.GetWebhookSecret(channel), rawBody, DateTime.UtcNow,
-				IntakeConfig.WebhookTimestampToleranceSeconds);
+			var check = IntakeWebhookSignature.Verify(Request.Headers[IntakeWebhookSignature.HeaderName].ToString(), _channels.GetWebhookSecret(channel), rawBody, DateTime.UtcNow,
+				IntakeConfig.WebhookTimestampToleranceSeconds, out var signature);
 			if (check != IntakeWebhookSignatureResults.Valid)
 				return Unauthorized(new IntakeWebhookResult { Status = check == IntakeWebhookSignatureResults.Stale ? "StaleSignature" : "InvalidSignature" });
 
@@ -111,7 +110,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				IntakeChannelId = channel.IntakeChannelId,
 				ChannelAddress = address,
 				// A signed request without its own id is identified by its signature (one per timestamp and body).
-				ProviderMessageId = !string.IsNullOrWhiteSpace(request.ExternalId) ? "ext:" + request.ExternalId.Trim() : "sig:" + FirstSignature(signature),
+				ProviderMessageId = !string.IsNullOrWhiteSpace(request.ExternalId) ? "ext:" + request.ExternalId.Trim() : "sig:" + signature,
 				Sender = string.IsNullOrWhiteSpace(request.Sender) ? "webhook" : request.Sender.Trim(),
 				SenderName = string.IsNullOrWhiteSpace(request.Sender) ? null : request.Sender.Trim(),
 				Subject = request.Subject,
@@ -225,10 +224,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return null;
 			}
 		}
-
-		private static string FirstSignature(string header) =>
-			(header ?? string.Empty).Split(',').Select(p => p.Trim()).Where(p => p.StartsWith("v1=", StringComparison.Ordinal))
-				.Select(p => p.Substring(3)).FirstOrDefault() ?? Guid.NewGuid().ToString("N");
 	}
 
 	/// <summary>The webhook intake body.</summary>

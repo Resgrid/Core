@@ -253,7 +253,7 @@
     <value>استغرق الدخول الموحد وقتًا طويلاً. ابدأ من جديد.</value>
   </data>
   <data name="SsoAccessDenied" xml:space="preserve">
-    <value>لا يمكن لهذا الحساب تسجيل الدخول هنا بالدخول الموحد.</value>
+    <value>لا يمكن لهذا الحساب تسجيل الدخول هنا بالدخول الموحد. إذا كنت تنتمي إلى أكثر من قسم، فسجّل الدخول بكلمة مرور Resgrid، وافتح «أقسامك» واسمح بالدخول الموحد لهذا القسم أولاً.</value>
   </data>
   <data name="SsoAccountMismatch" xml:space="preserve">
     <value>سجّل موفر الهوية الدخول لحساب مختلف. ابدأ من جديد بالحساب الذي تستخدمه هنا.</value>
@@ -493,5 +493,11 @@
   <data name="StepUpReauthenticateIntro" xml:space="preserve">
     <value>حرصًا على أمانك، أكّد هويتك للمتابعة: أدخل كلمة المرور أو سجّل الدخول مرة أخرى عبر موفر الهوية لدى مؤسستك. لا يؤدي ذلك إلى تسجيل خروجك ولا إلى تمديد جلستك.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ReauthenticateEntryIntro" xml:space="preserve">
+    <value>سجّلت الدخول عبر الدخول الموحد لقسم آخر. أكّد كلمة مرور Resgrid للانتقال إلى هذا القسم.</value>
+  </data>
+  <data name="CodeLockedOutError" xml:space="preserve">
+    <value>محاولات فاشلة كثيرة جدًا. انتظر بضع دقائق ثم حاول مرة أخرى.</value>
   </data>
 </root>

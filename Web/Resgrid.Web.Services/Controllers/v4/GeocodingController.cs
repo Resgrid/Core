@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resgrid.Model;
 using Resgrid.Model.Providers;
+using Resgrid.Framework;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
 using Resgrid.Web.Services.Helpers;
@@ -26,12 +27,40 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IGeoLocationProvider _geoLocationProvider;
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IDepartmentSettingsService _departmentSettingsService;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
+		private readonly ISubscriptionsService _subscriptionsService;
 
-		public GeocodingController(IGeoLocationProvider geoLocationProvider, IDepartmentsService departmentsService, IDepartmentSettingsService departmentSettingsService)
+		public GeocodingController(IGeoLocationProvider geoLocationProvider, IDepartmentsService departmentsService, IDepartmentSettingsService departmentSettingsService,
+			IDepartmentAbuseLimiter abuseLimiter, ISubscriptionsService subscriptionsService)
 		{
+			_abuseLimiter = abuseLimiter;
+			_subscriptionsService = subscriptionsService;
 			_geoLocationProvider = geoLocationProvider;
 			_departmentsService = departmentsService;
 			_departmentSettingsService = departmentSettingsService;
+		}
+
+		/// <summary>
+		/// Counts one lookup (each is paid unless cached) against the department's day. Past the cap the answer is the one a failed
+		/// provider gives (LookupSucceeded false), so a call can still be saved without coordinates.
+		/// </summary>
+		private async Task<bool> MayLookUpAsync()
+		{
+			// A self-hosted installation runs on the free plan and pays its own providers.
+			var isFreePlan = false;
+			if (Config.InfoConfig.IsResgridOperated())
+			{
+				try
+				{
+					isFreePlan = (await _subscriptionsService.GetCurrentPlanForDepartmentAsync(DepartmentId, byPassCache: false))?.IsFree ?? false;
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Department {DepartmentId}'s plan could not be read; the paid lookup budget applies.");
+				}
+			}
+
+			return await _abuseLimiter.TryAcquireInteractiveLookupAsync(DepartmentId, isFreePlan);
 		}
 
 		/// <summary>
@@ -52,8 +81,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			try
 			{
-				var coordinates = await _geoLocationProvider.GetLatLonFromAddress(address);
-				result.Data.LookupSucceeded = true;
+				var mayLookUp = await MayLookUpAsync();
+				var coordinates = mayLookUp ? await _geoLocationProvider.GetLatLonFromAddress(address) : null;
+				result.Data.LookupSucceeded = mayLookUp;
 
 				if (!string.IsNullOrEmpty(coordinates))
 				{
@@ -97,8 +127,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			try
 			{
-				var coordinates = await _geoLocationProvider.GetCoordinatesFromW3WAsync(normalizedWords);
-				result.Data.LookupSucceeded = true;
+				var mayLookUp = await MayLookUpAsync();
+				var coordinates = mayLookUp ? await _geoLocationProvider.GetCoordinatesFromW3WAsync(normalizedWords) : null;
+				result.Data.LookupSucceeded = mayLookUp;
 
 				if (coordinates != null && coordinates.Latitude.HasValue && coordinates.Longitude.HasValue)
 				{
@@ -182,9 +213,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			try
 			{
-				var address = await _geoLocationProvider.GetAddressFromLatLong(lat, lon);
+				var mayLookUp = await MayLookUpAsync();
+				var address = mayLookUp ? await _geoLocationProvider.GetAddressFromLatLong(lat, lon) : null;
 				result.Data.Address = address ?? string.Empty;
-				result.Data.LookupSucceeded = true;
+				result.Data.LookupSucceeded = mayLookUp;
 			}
 			catch { /* provider errors are non-fatal */ }
 

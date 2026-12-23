@@ -97,7 +97,7 @@ namespace Resgrid.Services
 			byte[] rendered;
 			try
 			{
-				using var image = Image.Load<Rgba32>(iconPng);
+				using var image = SafeImages.Load<Rgba32>(iconPng);
 				image.Mutate(x => x.Resize(new ResizeOptions { Size = new Size(TypeIcons.MapSize, TypeIcons.MapSize), Mode = ResizeMode.Pad, PadColor = Color.Transparent }));
 				rendered = EncodePng(image);
 			}
@@ -159,7 +159,7 @@ namespace Resgrid.Services
 
 		private static byte[] DrawBadge(byte[] iconPng, string style)
 		{
-			using var image = Image.Load<Rgba32>(iconPng);
+			using var image = SafeImages.Load<Rgba32>(iconPng);
 
 			if (image.Width != image.Height || image.Width != TypeIcons.StoredSize)
 				image.Mutate(x => x.Resize(new ResizeOptions { Size = new Size(TypeIcons.StoredSize, TypeIcons.StoredSize), Mode = ResizeMode.Pad, PadColor = Color.Transparent }));

@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Memory;
 using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Services;
@@ -20,13 +21,19 @@ namespace Resgrid.Services
 	{
 		private const int TileSize = 256;
 		private const int MaxSide = 1280;
+		private static readonly TimeSpan RenderedLifetime = TimeSpan.FromMinutes(10);
 		private static readonly HttpClient Http = CreateClient();
 
-		private readonly IMapStyleService _mapStyleService;
+		/// <summary>Recently rendered images (64 MB at most): a list of calls asks for the same few again and again.</summary>
+		private static readonly MemoryCache Rendered = new MemoryCache(new MemoryCacheOptions { SizeLimit = 64L * 1024 * 1024 });
 
-		public StaticMapService(IMapStyleService mapStyleService)
+		private readonly IMapStyleService _mapStyleService;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
+
+		public StaticMapService(IMapStyleService mapStyleService, IDepartmentAbuseLimiter abuseLimiter)
 		{
 			_mapStyleService = mapStyleService;
+			_abuseLimiter = abuseLimiter;
 		}
 
 		private static HttpClient CreateClient()
@@ -51,34 +58,64 @@ namespace Resgrid.Services
 			width = Math.Clamp(width, 32, MaxSide);
 			height = Math.Clamp(height, 32, MaxSide);
 			scale = scale >= 2 ? 2 : 1;
-			zoom = Math.Clamp(zoom, 0, 20);
+			zoom = Math.Round(Math.Clamp(zoom, 0, 20), 2);
+			latitude = Math.Round(latitude, 5);
+			longitude = Math.Round(longitude, 5);
 
 			var info = await _mapStyleService.ResolveAsync(departmentId, appKey);
 			var source = night ? info.NightStyleSource : info.DayStyleSource;
 
-			var image = info.TileProvider == MappingConfig.MapboxMapProvider
-				? await MapboxStaticAsync(source, info.AccessToken, latitude, longitude, zoom, width, height, scale, marker, cancellationToken)
-				: await TileServerStaticAsync(source, latitude, longitude, zoom, width, height, scale, marker, cancellationToken);
+			return await RenderAsync(departmentId, FormattableString.Invariant($"{info.TileProvider}|{source}|{info.RasterTileUrl}|{latitude}|{longitude}|{zoom}|{width}|{height}|{scale}|{marker}"), async () =>
+			{
+				var image = info.TileProvider == MappingConfig.MapboxMapProvider
+					? await MapboxStaticAsync(source, info.AccessToken, latitude, longitude, zoom, width, height, scale, marker, cancellationToken)
+					: await TileServerStaticAsync(source, latitude, longitude, zoom, width, height, scale, marker, cancellationToken);
 
-			return image ?? await StitchRasterAsync(info.RasterTileUrl, latitude, longitude, zoom, width, height, scale, marker, cancellationToken);
+				return image ?? await StitchRasterAsync(info.RasterTileUrl, latitude, longitude, zoom, width, height, scale, marker, cancellationToken);
+			}, cancellationToken);
 		}
 
-		public async Task<StaticMapImage> GetStylePreviewAsync(MapStyleTypes style, bool night, double latitude, double longitude, double zoom, int width, int height,
+		/// <summary>
+		/// The image from memory, or rendered and counted against the department's daily images; null past the cap. The signed link
+		/// covers the department only, so whoever holds it chooses the position and size, and every render costs a map provider call.
+		/// </summary>
+		private async Task<StaticMapImage> RenderAsync(int departmentId, string imageKey, Func<Task<StaticMapImage>> render, CancellationToken cancellationToken)
+		{
+			var key = $"{departmentId}|{imageKey}";
+			if (Rendered.TryGetValue(key, out StaticMapImage kept))
+				return kept;
+
+			if (!await _abuseLimiter.TryAcquireStaticMapAsync(departmentId, cancellationToken))
+				return null;
+
+			var image = await render();
+			if (image?.Bytes != null)
+				Rendered.Set(key, image, new MemoryCacheEntryOptions { Size = image.Bytes.Length, AbsoluteExpirationRelativeToNow = RenderedLifetime });
+
+			return image;
+		}
+
+		public async Task<StaticMapImage> GetStylePreviewAsync(int departmentId, MapStyleTypes style, bool night, double latitude, double longitude, double zoom, int width, int height,
 			int scale, CancellationToken cancellationToken = default)
 		{
 			width = Math.Clamp(width, 32, MaxSide);
 			height = Math.Clamp(height, 32, MaxSide);
 			scale = scale >= 2 ? 2 : 1;
-			zoom = Math.Clamp(zoom, 0, 20);
+			zoom = Math.Round(Math.Clamp(zoom, 0, 20), 2);
+			latitude = Math.Round(latitude, 5);
+			longitude = Math.Round(longitude, 5);
 
 			// The preset as the install renders it, whatever the department has saved or overridden (the page previews a choice).
 			var source = _mapStyleService.GetPresetSource(MapStylePresets.Normalize(style), night);
 
-			var image = _mapStyleService.GetPresetTileProvider() == MappingConfig.MapboxMapProvider
-				? await MapboxStaticAsync(source, MappingConfig.GetWebsiteMapboxPublicAccessToken(), latitude, longitude, zoom, width, height, scale, false, cancellationToken)
-				: await TileServerStaticAsync(source, latitude, longitude, zoom, width, height, scale, false, cancellationToken);
+			return await RenderAsync(departmentId, FormattableString.Invariant($"preset|{source}|{latitude}|{longitude}|{zoom}|{width}|{height}|{scale}"), async () =>
+			{
+				var image = _mapStyleService.GetPresetTileProvider() == MappingConfig.MapboxMapProvider
+					? await MapboxStaticAsync(source, MappingConfig.GetWebsiteMapboxPublicAccessToken(), latitude, longitude, zoom, width, height, scale, false, cancellationToken)
+					: await TileServerStaticAsync(source, latitude, longitude, zoom, width, height, scale, false, cancellationToken);
 
-			return image ?? await StitchRasterAsync(MappingConfig.GetSelfHostedRasterTileUrl(InfoConfig.WebsiteKey), latitude, longitude, zoom, width, height, scale, false, cancellationToken);
+				return image ?? await StitchRasterAsync(MappingConfig.GetSelfHostedRasterTileUrl(InfoConfig.WebsiteKey), latitude, longitude, zoom, width, height, scale, false, cancellationToken);
+			}, cancellationToken);
 		}
 
 		/// <summary>Mapbox Static Images for a mapbox:// style; null when the style is not one or the request fails.</summary>
@@ -133,7 +170,7 @@ namespace Resgrid.Services
 				if (!marker)
 					return new StaticMapImage { Bytes = bytes, ContentType = response.Content.Headers.ContentType?.MediaType ?? "image/png" };
 
-				using var image = Image.Load<Rgba32>(bytes);
+				using var image = SafeImages.Load<Rgba32>(bytes);
 				DrawMarker(image, image.Width / 2, image.Height / 2, 7 * scale);
 				using var output = new MemoryStream();
 				await image.SaveAsPngAsync(output, cancellationToken);
@@ -230,7 +267,7 @@ namespace Resgrid.Services
 			{
 				try
 				{
-					using var tile = Image.Load<Rgba32>(bytes);
+					using var tile = SafeImages.Load<Rgba32>(bytes);
 					var offsetX = (int)Math.Round(x * TileSize - left);
 					var offsetY = (int)Math.Round(y * TileSize - top);
 					canvas.Mutate(context => context.DrawImage(tile, new Point(offsetX, offsetY), 1f));

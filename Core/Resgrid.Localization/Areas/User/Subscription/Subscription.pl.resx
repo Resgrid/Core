@@ -410,4 +410,7 @@
   <data name="ManageYourSubscription" xml:space="preserve">
     <value>Manage Your Subscription</value>
   </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>Nie znaleziono subskrypcji planu Twojej jednostki u operatora płatności, więc nic nie zostało anulowane. Skontaktuj się z pomocą techniczną, aby anulować subskrypcję.</value>
+  </data>
 </root>

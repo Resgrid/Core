@@ -181,11 +181,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
 			List<string> emails = new List<string>();
-			string[] rawEmails = model.EmailAddresses.Split(char.Parse(","));
+			string[] rawEmails = (model.EmailAddresses ?? String.Empty).Split(char.Parse(","));
 
 			foreach (var s in rawEmails)
 			{
-				if (!String.IsNullOrEmpty(s.Trim()))
+				if (!String.IsNullOrEmpty(s.Trim()) && !emails.Contains(s.Trim(), StringComparer.OrdinalIgnoreCase))
 					emails.Add(s.Trim());
 			}
 
@@ -199,7 +199,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			foreach (var email in emails)
 			{
-				if (!StringHelpers.ValidateEmail(email))
+				if (!StringHelpers.ValidateEmail(email) || !StringHelpers.IsPlainEmailAddress(email))
 				{
 					ModelState.AddModelError("EmailAddresses", string.Format("{0} does not appear to be valid. Check the address and try again.", email));
 				}
@@ -1166,9 +1166,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await IsMemberOfThisDepartmentAsync(userId))
 				return Unauthorized();
 
-			var departmentId = (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId;
-			await _actionLogsService.SetUserActionAsync(userId, departmentId,
-				await _customStateService.ResolvePersonnelStatusAsync(departmentId, ActionBaseTypes.Responding) ?? (int)ActionTypes.Responding);
+			await _actionLogsService.SetUserActionAsync(userId, DepartmentId,
+				await _customStateService.ResolvePersonnelStatusAsync(DepartmentId, ActionBaseTypes.Responding) ?? (int)ActionTypes.Responding);
 
 			return RedirectToAction("Index", "Personnel", new { area = "User" });
 		}
@@ -1181,9 +1180,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await IsMemberOfThisDepartmentAsync(userId))
 				return Unauthorized();
 
-			var departmentId = (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId;
-			await _actionLogsService.SetUserActionAsync(userId, departmentId,
-				await _customStateService.ResolvePersonnelStatusAsync(departmentId, ActionBaseTypes.NotResponding) ?? (int)ActionTypes.NotResponding);
+			await _actionLogsService.SetUserActionAsync(userId, DepartmentId,
+				await _customStateService.ResolvePersonnelStatusAsync(DepartmentId, ActionBaseTypes.NotResponding) ?? (int)ActionTypes.NotResponding);
 
 			return RedirectToAction("Index", "Personnel", new { area = "User" });
 		}
@@ -1196,9 +1194,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await IsMemberOfThisDepartmentAsync(userId))
 				return Unauthorized();
 
-			var departmentId = (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId;
-			await _actionLogsService.SetUserActionAsync(userId, departmentId,
-				await _customStateService.ResolvePersonnelStatusAsync(departmentId, ActionBaseTypes.Available) ?? (int)ActionTypes.StandingBy);
+			await _actionLogsService.SetUserActionAsync(userId, DepartmentId,
+				await _customStateService.ResolvePersonnelStatusAsync(DepartmentId, ActionBaseTypes.Available) ?? (int)ActionTypes.StandingBy);
 
 			return RedirectToAction("Index", "Personnel", new { area = "User" });
 		}
@@ -1211,9 +1208,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await IsMemberOfThisDepartmentAsync(userId))
 				return Unauthorized();
 
-			var departmentId = (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId;
-			await _actionLogsService.SetUserActionAsync(userId, departmentId,
-				await _customStateService.ResolvePersonnelStatusAsync(departmentId, ActionBaseTypes.OnScene) ?? (int)ActionTypes.OnScene);
+			await _actionLogsService.SetUserActionAsync(userId, DepartmentId,
+				await _customStateService.ResolvePersonnelStatusAsync(DepartmentId, ActionBaseTypes.OnScene) ?? (int)ActionTypes.OnScene);
 
 			return RedirectToAction("Index", "Personnel", new { area = "User" });
 		}

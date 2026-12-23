@@ -423,8 +423,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// Group-scoped dispatch (off by default) trims this to the caller's area and the calls they are on.
 			var calls = (await ScopeCallsAsync(await _callsService.GetActiveCallsByDepartmentAsync(DepartmentId)))
 				.OrderByDescending(x => x.LoggedOn).ToList();
-			var destinationPois = await _mappingService.GetPOIsForDepartmentAsync(DepartmentId);
-			var destinationPoiLookup = destinationPois.ToDictionary(x => x.PoiId);
+			var destinationPoiLookup = await GetCallPoisAsync(calls);
 			var routePlanNames = await GetRoutePlanNamesAsync(DepartmentId, calls);
 
 			if (calls != null && calls.Any())
@@ -433,10 +432,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// REDACTED), never envelopes.
 				var protectedReads = await ResolveProtectedReadsAsync(calls);
 				var contactPairs = new List<KeyValuePair<Call, CallResultData>>();
+				var contentCounts = await _callsService.GetCallContentCountsAsync(DepartmentId, calls.Select(x => x.CallId));
 
 				foreach (var c in calls)
 				{
-					var callWithData = await _callsService.PopulateCallData(c, false, true, true, false, false, false, true, true, true);
+					// Only the contacts: the apps poll this list, and the attachments would bring every file's bytes along.
+					var callWithData = await _callsService.PopulateCallData(c, false, false, false, false, false, false, false, false, true);
 
 					string address = "";
 					if (String.IsNullOrWhiteSpace(c.Address) && c.HasValidGeolocationData())
@@ -452,6 +453,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					destinationPoiLookup.TryGetValue(callWithData.DestinationPoiId.GetValueOrDefault(), out var destinationPoi);
 					var callData = ConvertCall(callWithData, null, address, TimeZone, destinationPoi, callTypes, LookupPoi(destinationPoiLookup, callWithData.LocationPoiId),
 						RoutePlanName(routePlanNames, callWithData));
+					ApplyContentCounts(callData, callWithData.CallId, contentCounts);
 					if (protectedReads.TryGetValue(callWithData.CallId, out var protectedRead))
 						ApplyProtectedReadMetadata(callData, protectedRead);
 					contactPairs.Add(new KeyValuePair<Call, CallResultData>(callWithData, callData));
@@ -510,9 +512,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// The call's own department, which a system API key may have named through departmentId.
 			var callTypes = await _callsService.GetCallTypesForDepartmentAsync(effectiveDepartmentId);
 
-			c = await _callsService.PopulateCallData(c, false, true, true, false, false, false, true, true, true);
+			// Without the attachments: only their number is returned, and loading them reads every file's bytes.
+			c = await _callsService.PopulateCallData(c, false, false, true, false, false, false, true, true, true);
 
-			// Attended protected read (plan 7.1), AFTER populate so loaded notes/attachments resolve
+			// Attended protected read (plan 7.1), AFTER populate so loaded notes resolve
 			// in the same batch, and BEFORE geocoding, protocols and conversion. A system API key
 			// carries no grant, so protected values stay REDACTED for it by construction (plan 3.4).
 			var protectedRead = await _protectedCallReadService.ResolveForReadAsync(effectiveDepartmentId, c,
@@ -536,6 +539,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var callLocationPoi = c.LocationPoiId.HasValue ? await _callRoutesService.GetLocationPoiAsync(effectiveDepartmentId, c.LocationPoiId.Value) : null;
 			var callRouteNames = await GetRoutePlanNamesAsync(effectiveDepartmentId, new[] { c });
 			result.Data = ConvertCall(c, null, address, TimeZone, destinationPoi, callTypes, callLocationPoi, RoutePlanName(callRouteNames, c));
+			ApplyContentCounts(result.Data, c.CallId, await _callsService.GetCallContentCountsAsync(effectiveDepartmentId, new[] { c.CallId }));
 			foreach (var citation in history.Where(x => x.Definition.DepartmentId == c.DepartmentId))
 				result.Data.Protocols.Add(CallProtocolsController.ConvertCitation(citation, false));
 			ApplyProtectedReadMetadata(result.Data, protectedRead);
@@ -3298,7 +3302,25 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (call.HasBeenDispatched.HasValue && call.HasBeenDispatched.Value)
 				return BadRequest();
 
-			call.DispatchOn = DateTimeHelpers.ConvertToUtc(input.Date, department.TimeZone);
+			var isPending = call.State == (int)CallStates.Pending;
+
+			// A closed call never goes out, and a time on a call that is already live would page everyone on it again.
+			if (!isPending && (call.State != (int)CallStates.Active || !call.DispatchOn.HasValue ||
+				(!call.HasBeenDispatched.HasValue && call.DispatchOn.Value <= DateTime.UtcNow)))
+				return BadRequest("This call is not waiting to be dispatched: it is not pending, or it has already been dispatched or closed.");
+
+			var dispatchOn = DateTimeHelpers.ConvertToUtc(input.Date, department.TimeZone);
+
+			if (isPending)
+			{
+				if (dispatchOn <= DateTime.UtcNow)
+					return BadRequest("A pending call needs a dispatch time in the future.");
+
+				// Now a scheduled call, as in EditCall: the scheduled-calls worker skips calls that are still pending.
+				call.State = (int)CallStates.Active;
+			}
+
+			call.DispatchOn = dispatchOn;
 			call.HasBeenDispatched = false;
 
 			var savedCall = await _callsService.SaveCallAsync(call);
@@ -3431,10 +3453,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new DeleteCallResult();
 
-			if (String.IsNullOrWhiteSpace(callId))
+			if (!int.TryParse(callId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedCallId))
 				return BadRequest();
 
-			var call = await _callsService.GetCallByIdAsync(int.Parse(callId));
+			var call = await _callsService.GetCallByIdAsync(parsedCallId);
 
 			if (call == null)
 			{
@@ -3442,7 +3464,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return Ok(result);
 			}
 
-			var canDoOperation = await _authorizationService.CanUserDeleteCallAsync(UserId, int.Parse(callId), DepartmentId);
+			var canDoOperation = await _authorizationService.CanUserDeleteCallAsync(UserId, parsedCallId, DepartmentId);
 
 			if (!canDoOperation)
 				return Unauthorized();
@@ -3454,6 +3476,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return BadRequest();
 
 			call.IsDeleted = true;
+			call.DeletedOn = DateTime.UtcNow;
+			call.DeletedByUserId = UserId;
 			var savedCall = await _callsService.SaveCallAsync(call);
 
 			_eventAggregator.SendMessage<CallUpdatedEvent>(new CallUpdatedEvent() { DepartmentId = DepartmentId, Call = savedCall });
@@ -3704,8 +3728,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var calls = (await ScopeCallsAsync(await _callsService.GetAllNonDispatchedScheduledCallsByDepartmentIdAsync(DepartmentId)))
 				.OrderBy(x => x.DispatchOn).ToList();
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
-			var destinationPois = await _mappingService.GetPOIsForDepartmentAsync(DepartmentId);
-			var destinationPoiLookup = destinationPois.ToDictionary(x => x.PoiId);
+			var destinationPoiLookup = await GetCallPoisAsync(calls);
 			var routePlanNames = await GetRoutePlanNamesAsync(DepartmentId, calls);
 
 			if (calls != null && calls.Any())
@@ -3764,8 +3787,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var calls = (await ScopeCallsAsync(await _callsService.GetPendingCallsByDepartmentIdAsync(DepartmentId)))
 				.OrderBy(x => x.LoggedOn).ToList();
-			var destinationPois = await _mappingService.GetPOIsForDepartmentAsync(DepartmentId);
-			var destinationPoiLookup = destinationPois.ToDictionary(x => x.PoiId);
+			var destinationPoiLookup = await GetCallPoisAsync(calls);
 			var routePlanNames = await GetRoutePlanNamesAsync(DepartmentId, calls);
 
 			if (calls.Any())
@@ -3864,7 +3886,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 				var archiveTimeZone = department?.TimeZone;
 				var callTypes = await _callsService.GetCallTypesForDepartmentAsync(DepartmentId);
-				var destinationPois = (await _mappingService.GetPOIsForDepartmentAsync(DepartmentId)).ToDictionary(poi => poi.PoiId);
+				var destinationPois = await GetCallPoisAsync(pageCalls);
 				var protectedReads = await ResolveProtectedReadsAsync(pageCalls);
 				// The page's note and attachment counts in one query: loading the rows for ConvertCall to count would load every
 				// attachment's file.
@@ -3876,13 +3898,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					var callData = ConvertCall(call, null, call.Address, archiveTimeZone, destinationPoi, callTypes, LookupPoi(destinationPois, call.LocationPoiId));
 					if (protectedReads.TryGetValue(call.CallId, out var protectedRead))
 						ApplyProtectedReadMetadata(callData, protectedRead);
-					if (contentCounts.TryGetValue(call.CallId, out var counts))
-					{
-						callData.NotesCount = counts.NoteCount;
-						callData.AudioCount = counts.AudioCount;
-						callData.ImgagesCount = counts.ImageCount;
-						callData.FileCount = counts.FileCount;
-					}
+					ApplyContentCounts(callData, call.CallId, contentCounts);
 					result.Data.Add(callData);
 				}
 
@@ -4282,18 +4298,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// Group-scoped dispatch (off by default) trims this to the caller's area and the calls they are on, as GetCall does.
 			var calls = (await ScopeCallsAsync(await _callsService.GetAllCallsByDepartmentDateRangeAsync(DepartmentId, startDate, endDate)))
 				.OrderByDescending(x => x.LoggedOn).ToList();
-			var destinationPois = await _mappingService.GetPOIsForDepartmentAsync(DepartmentId);
-			var destinationPoiLookup = destinationPois.ToDictionary(x => x.PoiId);
+			var destinationPoiLookup = await GetCallPoisAsync(calls);
 			var routePlanNames = await GetRoutePlanNamesAsync(DepartmentId, calls);
 
 			if (calls != null && calls.Any())
 			{
 				var protectedReads = await ResolveProtectedReadsAsync(calls);
+				var contentCounts = await _callsService.GetCallContentCountsAsync(DepartmentId, calls.Select(x => x.CallId));
 
 				foreach (var c in calls)
 				{
-					var callWithData = await _callsService.PopulateCallData(c, false, true, true, false, false, false, true, true, true);
-
 					string address = "";
 					if (String.IsNullOrWhiteSpace(c.Address) && c.HasValidGeolocationData())
 					{
@@ -4311,10 +4325,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 					else
 						address = c.Address;
 
-					destinationPoiLookup.TryGetValue(callWithData.DestinationPoiId.GetValueOrDefault(), out var destinationPoi);
-					var callData = ConvertCall(callWithData, null, address, TimeZone, destinationPoi, callTypes, LookupPoi(destinationPoiLookup, callWithData.LocationPoiId),
-						RoutePlanName(routePlanNames, callWithData));
-					if (protectedReads.TryGetValue(callWithData.CallId, out var protectedRead))
+					destinationPoiLookup.TryGetValue(c.DestinationPoiId.GetValueOrDefault(), out var destinationPoi);
+					var callData = ConvertCall(c, null, address, TimeZone, destinationPoi, callTypes, LookupPoi(destinationPoiLookup, c.LocationPoiId),
+						RoutePlanName(routePlanNames, c));
+					ApplyContentCounts(callData, c.CallId, contentCounts);
+					if (protectedReads.TryGetValue(c.CallId, out var protectedRead))
 						ApplyProtectedReadMetadata(callData, protectedRead);
 					result.Data.Add(callData);
 				}
@@ -4382,6 +4397,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 				.ToHashSet();
 
 			return all.Where(chosen.Contains).ToList();
+		}
+
+		/// <summary>The note and attachment counts from the grouped query, for calls converted without loading either.</summary>
+		private static void ApplyContentCounts(CallResultData callData, int callId, Dictionary<int, CallContentCounts> contentCounts)
+		{
+			if (contentCounts == null || !contentCounts.TryGetValue(callId, out var counts))
+				return;
+
+			callData.NotesCount = counts.NoteCount;
+			callData.AudioCount = counts.AudioCount;
+			callData.ImgagesCount = counts.ImageCount;
+			callData.FileCount = counts.FileCount;
 		}
 
 		public static CallResultData ConvertCall(Call call, List<DispatchProtocol> protocol, string geoLocationAddress, string timeZone, Poi destinationPoi = null,
@@ -4739,6 +4766,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private static string RoutePlanName(Dictionary<string, string> names, Call call)
 		{
 			return call != null && !string.IsNullOrWhiteSpace(call.RoutePlanId) && names != null && names.TryGetValue(call.RoutePlanId, out var name) ? name : null;
+		}
+
+		/// <summary>The POIs these calls point at (destination and location), by id. A department can hold very many POIs.</summary>
+		private async Task<Dictionary<int, Poi>> GetCallPoisAsync(IEnumerable<Call> calls)
+		{
+			var pois = await _mappingService.GetPOIsByIdsAsync(DepartmentId, calls.SelectMany(x => new[] { x.DestinationPoiId, x.LocationPoiId }));
+
+			return (pois ?? new List<Poi>()).ToDictionary(x => x.PoiId);
 		}
 
 		private static Poi LookupPoi(IDictionary<int, Poi> lookup, int? poiId)

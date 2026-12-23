@@ -1410,4 +1410,7 @@
     <value>Mes listes</value>
   </data>
   <data name="Error.RetryAdmission" xml:space="preserve"><value>La liste du personnel de garde est en cours de mise à jour. Réessayez dans un instant.</value></data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Votre service a envoyé trop de messages en peu de temps. Réessayez plus tard.</value>
+  </data>
 </root>

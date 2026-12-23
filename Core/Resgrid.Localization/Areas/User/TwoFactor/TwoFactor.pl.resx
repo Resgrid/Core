@@ -423,7 +423,7 @@
     <value>Logowanie jednokrotne trwało zbyt długo. Zacznij od nowa.</value>
   </data>
   <data name="SsoAccessDenied" xml:space="preserve">
-    <value>To konto nie może się tu zalogować przez logowanie jednokrotne.</value>
+    <value>To konto nie może się tu zalogować przez logowanie jednokrotne. Jeśli należysz do kilku jednostek, zaloguj się hasłem Resgrid, otwórz stronę Twoje jednostki i najpierw zezwól na logowanie jednokrotne dla tej jednostki.</value>
   </data>
   <data name="SsoAccountMismatch" xml:space="preserve">
     <value>Dostawca tożsamości zalogował inne konto. Zacznij od nowa z kontem, którego tu używasz.</value>
@@ -663,5 +663,11 @@
   <data name="StepUpReauthenticateIntro" xml:space="preserve">
     <value>Dla bezpieczeństwa potwierdź, że to Ty, aby kontynuować: wpisz hasło lub zaloguj się ponownie u dostawcy tożsamości organizacji. Nie spowoduje to wylogowania ani przedłużenia sesji.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ReauthenticateEntryIntro" xml:space="preserve">
+    <value>Zalogowano przez logowanie jednokrotne innej jednostki. Potwierdź hasło Resgrid, aby przełączyć się na tę jednostkę.</value>
+  </data>
+  <data name="CodeLockedOutError" xml:space="preserve">
+    <value>Zbyt wiele nieudanych prób. Odczekaj kilka minut i spróbuj ponownie.</value>
   </data>
 </root>

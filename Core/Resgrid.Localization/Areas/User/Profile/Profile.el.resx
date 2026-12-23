@@ -309,4 +309,25 @@
   <data name="ScheduleMutationFailed" xml:space="preserve">
     <value>Δεν ήταν δυνατή η ενημέρωση του προγράμματος. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.</value>
   </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>Το αναγνωριστικό ή ο κωδικός του τμήματος δεν είναι σωστά. Ζητήστε τις τρέχουσες τιμές από διαχειριστή του τμήματος στο οποίο θέλετε να ενταχθείτε.</value>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>Πάρα πολλές προσπάθειες ένταξης σε τμήμα. Περιμένετε λίγο και δοκιμάστε ξανά με τον κωδικό που σας έδωσε ένας διαχειριστής.</value>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>Αυτό το άτομο χρησιμοποιεί τον λογαριασμό και σε άλλο τμήμα, οπότε ένας διαχειριστής εδώ δεν μπορεί να ορίσει τον κωδικό πρόσβασης. Μπορείτε να στείλετε σύνδεσμο επαναφοράς και το άτομο θα επιλέξει τον νέο κωδικό.</value>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>Να επιτρέπεται η ενιαία σύνδεση</value>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>Ο πάροχος σύνδεσης αυτού του τμήματος θα μπορεί να συνδέεται στον λογαριασμό σας για αυτό το τμήμα. Τα άλλα τμήματά σας δεν επηρεάζονται. Συνέχεια;</value>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>Έγινε. Αποσυνδεθείτε και συνδεθείτε μέσω της ενιαίας σύνδεσης αυτού του τμήματος μέσα σε 30 λεπτά για να ολοκληρωθεί η σύνδεση του λογαριασμού σας.</value>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αποθήκευση αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγα λεπτά.</value>
+  </data>
 </root>

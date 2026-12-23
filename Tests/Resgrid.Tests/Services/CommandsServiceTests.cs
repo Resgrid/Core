@@ -104,7 +104,7 @@ namespace Resgrid.Tests.Services
 				}
 			};
 
-			_definitions.Setup(x => x.SaveOrUpdateAsync(command, It.IsAny<CancellationToken>(), false))
+			_definitions.Setup(x => x.SaveOrUpdateAsync(command, It.IsAny<CancellationToken>(), true))
 				.ReturnsAsync(command);
 
 			// Row 50 stays (updated), row 51 was removed by the caller and must be deleted.
@@ -114,14 +114,14 @@ namespace Resgrid.Tests.Services
 				new CommandDefinitionRole { CommandDefinitionRoleId = 51, CommandDefinitionId = 5, Name = "Old Lane" }
 			});
 
-			_roles.Setup(x => x.SaveOrUpdateAsync(It.IsAny<CommandDefinitionRole>(), It.IsAny<CancellationToken>(), false))
+			_roles.Setup(x => x.SaveOrUpdateAsync(It.IsAny<CommandDefinitionRole>(), It.IsAny<CancellationToken>(), true))
 				.ReturnsAsync((CommandDefinitionRole r, CancellationToken _, bool __) => r);
 
 			var saved = await _service.Save(command, CancellationToken.None);
 
 			_roles.Verify(x => x.DeleteAsync(It.Is<CommandDefinitionRole>(r => r.CommandDefinitionRoleId == 51), It.IsAny<CancellationToken>()), Times.Once);
-			_roles.Verify(x => x.SaveOrUpdateAsync(It.Is<CommandDefinitionRole>(r => r.CommandDefinitionRoleId == 50 && r.CommandDefinitionId == 5), It.IsAny<CancellationToken>(), false), Times.Once);
-			_roles.Verify(x => x.SaveOrUpdateAsync(It.Is<CommandDefinitionRole>(r => r.Name == "Staging" && r.CommandDefinitionId == 5), It.IsAny<CancellationToken>(), false), Times.Once);
+			_roles.Verify(x => x.SaveOrUpdateAsync(It.Is<CommandDefinitionRole>(r => r.CommandDefinitionRoleId == 50 && r.CommandDefinitionId == 5), It.IsAny<CancellationToken>(), true), Times.Once);
+			_roles.Verify(x => x.SaveOrUpdateAsync(It.Is<CommandDefinitionRole>(r => r.Name == "Staging" && r.CommandDefinitionId == 5), It.IsAny<CancellationToken>(), true), Times.Once);
 			saved.Assignments.Should().HaveCount(2);
 		}
 
@@ -139,15 +139,15 @@ namespace Resgrid.Tests.Services
 				}
 			};
 
-			_definitions.Setup(x => x.SaveOrUpdateAsync(command, It.IsAny<CancellationToken>(), false))
+			_definitions.Setup(x => x.SaveOrUpdateAsync(command, It.IsAny<CancellationToken>(), true))
 				.ReturnsAsync(command);
 			_roles.Setup(x => x.GetRolesByCommandDefinitionIdAsync(5)).ReturnsAsync(new List<CommandDefinitionRole>());
-			_roles.Setup(x => x.SaveOrUpdateAsync(It.IsAny<CommandDefinitionRole>(), It.IsAny<CancellationToken>(), false))
+			_roles.Setup(x => x.SaveOrUpdateAsync(It.IsAny<CommandDefinitionRole>(), It.IsAny<CancellationToken>(), true))
 				.ReturnsAsync((CommandDefinitionRole r, CancellationToken _, bool __) => r);
 
 			await _service.Save(command, CancellationToken.None);
 
-			_roles.Verify(x => x.SaveOrUpdateAsync(It.Is<CommandDefinitionRole>(r => r.CommandDefinitionRoleId == 0 && r.Name == "Sneaky"), It.IsAny<CancellationToken>(), false), Times.Once);
+			_roles.Verify(x => x.SaveOrUpdateAsync(It.Is<CommandDefinitionRole>(r => r.CommandDefinitionRoleId == 0 && r.Name == "Sneaky"), It.IsAny<CancellationToken>(), true), Times.Once);
 		}
 
 		[Test]
@@ -155,7 +155,7 @@ namespace Resgrid.Tests.Services
 		{
 			var command = new CommandDefinition { CommandDefinitionId = 5, DepartmentId = Dept, Assignments = null };
 
-			_definitions.Setup(x => x.SaveOrUpdateAsync(command, It.IsAny<CancellationToken>(), false))
+			_definitions.Setup(x => x.SaveOrUpdateAsync(command, It.IsAny<CancellationToken>(), true))
 				.ReturnsAsync(command);
 
 			await _service.Save(command, CancellationToken.None);
@@ -191,13 +191,13 @@ namespace Resgrid.Tests.Services
 				}
 			};
 
-			_definitions.Setup(x => x.SaveOrUpdateAsync(command, It.IsAny<CancellationToken>(), false))
+			_definitions.Setup(x => x.SaveOrUpdateAsync(command, It.IsAny<CancellationToken>(), true))
 				.ReturnsAsync(command);
 			_roles.Setup(x => x.GetRolesByCommandDefinitionIdAsync(5)).ReturnsAsync(new List<CommandDefinitionRole>
 			{
 				new CommandDefinitionRole { CommandDefinitionRoleId = 50, CommandDefinitionId = 5, Name = "RIT" }
 			});
-			_roles.Setup(x => x.SaveOrUpdateAsync(It.IsAny<CommandDefinitionRole>(), It.IsAny<CancellationToken>(), false))
+			_roles.Setup(x => x.SaveOrUpdateAsync(It.IsAny<CommandDefinitionRole>(), It.IsAny<CancellationToken>(), true))
 				.ReturnsAsync((CommandDefinitionRole r, CancellationToken _, bool __) => r);
 
 			// A stale requirement row exists and must be replaced.

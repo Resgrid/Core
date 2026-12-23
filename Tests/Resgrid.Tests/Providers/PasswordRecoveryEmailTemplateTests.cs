@@ -135,6 +135,20 @@ namespace Resgrid.Tests.Providers
 		}
 
 		[Test]
+		public async Task Account_and_billing_mail_encodes_names_exactly_once()
+		{
+			var bodies = new System.Collections.Generic.List<string>();
+			var senderMock = new Mock<IEmailSender>();
+			senderMock.Setup(sender => sender.Send(It.IsAny<Email>())).Callback<Email>(email => bodies.Add(email.HtmlBody)).ReturnsAsync(true);
+			var provider = new PostmarkTemplateProvider(senderMock.Object);
+
+			await provider.SendPasswordChangedByAdministratorMail("Ann O'Brien", "ann", "ann@example.com", "Fire & <Rescue>");
+
+			var body = bodies.Should().ContainSingle().Subject;
+			body.Should().Contain("Fire &amp; &lt;Rescue&gt;").And.NotContain("&amp;amp;").And.NotContain("&amp;#39;").And.NotContain("<Rescue>");
+		}
+
+		[Test]
 		public async Task SendPasswordRecoveryMail_WithSpecialCharacters_EncodesTemplateValuesExactlyOnce()
 		{
 			// Arrange

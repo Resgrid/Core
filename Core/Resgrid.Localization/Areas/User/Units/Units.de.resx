@@ -522,4 +522,7 @@
   <data name="UnitMapNotFound" xml:space="preserve">
     <value>Diese Einheit wurde nicht gefunden, oder Sie dürfen sie nicht anzeigen.</value>
   </data>
+  <data name="UnitLimitReached" xml:space="preserve">
+    <value>Es kann keine Einheit hinzugefügt werden: Ihre Abteilung hat das Limit ihres Tarifs erreicht, oder der Tarif konnte nicht geprüft werden. In manchen Tarifen teilen sich Mitglieder und Einheiten ein gemeinsames Limit. Ihre vorhandenen Einheiten sind nicht betroffen. Löschen Sie eine nicht mehr genutzte Einheit oder wechseln Sie in einen größeren Tarif und versuchen Sie es erneut.</value>
+  </data>
 </root>

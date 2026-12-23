@@ -216,6 +216,9 @@
   <data name="LayerImage" xml:space="preserve">
     <value>Зображення шару</value>
   </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>Не вдалося використати зображення. Завантажте зображення PNG, JPEG, GIF, BMP або WebP розміром до 150 мегапікселів.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve">
     <value>Зображення, більші за 2048 пікс., буде автоматично розбито на тайли.</value>
   </data>

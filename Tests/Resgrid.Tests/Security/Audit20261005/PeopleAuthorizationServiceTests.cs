@@ -250,5 +250,19 @@ namespace Resgrid.Tests.Security.Audit20261005
 		}
 
 		#endregion 3.6 Matrix fallback
+
+		/// <summary>Someone in two departments is viewable in both, whichever is active for them; a removed or unknown person is not.</summary>
+		[TestCase(false, true)]
+		[TestCase(true, false)]
+		[TestCase(null, false)]
+		public async Task A_member_whose_active_department_is_another_one_can_be_viewed(bool? removed, bool expected)
+		{
+			_departments.Setup(x => x.GetDepartmentByUserIdAsync(DeptAdmin, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId });
+			_departments.Setup(x => x.GetDepartmentByUserIdAsync("shared", It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId + 1 });
+			_departments.Setup(x => x.GetDepartmentMemberAsync("shared", DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(removed == null ? null : new DepartmentMember { DepartmentId = DepartmentId, UserId = "shared", IsDeleted = removed.Value });
+
+			(await _service.CanUserViewUserAsync(DeptAdmin, "shared")).Should().Be(expected);
+		}
 	}
 }

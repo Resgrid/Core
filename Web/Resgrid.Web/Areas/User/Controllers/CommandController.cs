@@ -87,6 +87,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.Command == null)
 				model.Command = new CommandDefinition();
 
+			// Always a new row: a posted id would make the save take over that board, whoever owns it.
+			model.Command.CommandDefinitionId = 0;
 			model.Command.Assignments = ParseAssignmentsFromForm(form);
 
 			if (string.IsNullOrWhiteSpace(model.Command?.Name))

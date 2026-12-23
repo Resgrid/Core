@@ -318,6 +318,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 		[Test]
 		public async Task NewUnit_always_inserts_whatever_unit_id_is_posted()
 		{
+			M<ILimitsService>().Setup(x => x.CanDepartmentAddNewUnit(DepartmentId)).ReturnsAsync(true);
 			var model = new NewUnitView { Unit = new Unit { UnitId = 4242, DepartmentId = OtherDepartmentId, Name = "Ladder 9" } };
 
 			var result = await Build<UnitsController>().NewUnit(model, Form(), CancellationToken.None);
@@ -327,8 +328,21 @@ namespace Resgrid.Tests.Security.Audit20261005
 		}
 
 		[Test]
+		public async Task NewUnit_is_refused_when_the_plan_has_no_room_for_it()
+		{
+			M<ILimitsService>().Setup(x => x.CanDepartmentAddNewUnit(DepartmentId)).ReturnsAsync(false);
+			var model = new NewUnitView { Unit = new Unit { Name = "Ladder 9" } };
+
+			var result = await Build<UnitsController>().NewUnit(model, Form(), CancellationToken.None);
+
+			result.Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<NewUnitView>().Which.UnitLimitReached.Should().BeTrue();
+			M<IUnitsService>().Verify(x => x.SaveUnitAsync(It.IsAny<Unit>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
 		public async Task NewUnit_refuses_another_departments_station()
 		{
+			M<ILimitsService>().Setup(x => x.CanDepartmentAddNewUnit(DepartmentId)).ReturnsAsync(true);
 			M<IDepartmentGroupsService>().Setup(x => x.GetGroupByIdAsync(300, It.IsAny<bool>())).ReturnsAsync(new DepartmentGroup { DepartmentGroupId = 300, DepartmentId = OtherDepartmentId });
 			var model = new NewUnitView { Unit = new Unit { Name = "Ladder 9", StationGroupId = 300 } };
 
@@ -491,6 +505,17 @@ namespace Resgrid.Tests.Security.Audit20261005
 		#endregion Units (1.4, 1.6, 1.10, 3.3, 3.5)
 
 		#region Dispatch (1.9, 2.4, 3.5, 3.9)
+
+		[TestCase(true)]
+		[TestCase(false)]
+		public async Task Word_lookups_stop_at_the_departments_daily_cap(bool allowed)
+		{
+			M<IDepartmentAbuseLimiter>().Setup(x => x.TryAcquireInteractiveLookupAsync(DepartmentId, It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(allowed);
+
+			(await Build<DispatchController>().GetCoordinatesFromW3W("filled.count.soap")).Should().BeOfType<JsonResult>();
+
+			M<IGeoLocationProvider>().Verify(x => x.GetCoordinatesFromW3W("filled.count.soap"), allowed ? Times.Once() : Times.Never());
+		}
 
 		[Test]
 		public async Task ReOpenCall_is_refused_without_the_close_call_rule()

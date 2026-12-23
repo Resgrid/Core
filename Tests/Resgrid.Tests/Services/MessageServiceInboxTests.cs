@@ -45,7 +45,7 @@ namespace Resgrid.Tests.Services
 			repository
 				.Setup(x => x.SaveOrUpdateAsync(It.IsAny<Message>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 				.ReturnsAsync((Message savedMessage, CancellationToken _, bool _) => savedMessage);
-			var service = new MessageService(repository.Object, null, null, null, null, null, AllowedWrites());
+			var service = new MessageService(repository.Object, null, null, null, null, null, AllowedWrites(), null);
 			var message = new Message
 			{
 				Subject = new string('s', Message.MaximumSubjectLength + 1),
@@ -79,7 +79,7 @@ namespace Resgrid.Tests.Services
 				.ReturnsAsync(messages);
 			repository.Setup(x => x.GetUnreadMessageCountAsync("user-1"))
 				.ReturnsAsync(2);
-			var service = new MessageService(repository.Object, null, null, null, null, null, AllowedWrites());
+			var service = new MessageService(repository.Object, null, null, null, null, null, AllowedWrites(), null);
 
 			var inbox = await service.GetInboxMessagesByUserIdAsync("user-1");
 			var unreadCount = await service.GetUnreadMessagesCountByUserIdAsync("user-1");

@@ -73,9 +73,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IMfaEvidenceService mfaEvidenceService,
 			IMfaLoginTransactionService loginTransactions,
 			ISsoBrokerService ssoBroker,
-			ILoginThrottleService loginThrottle
+			ILoginThrottleService loginThrottle,
+			IDepartmentActivationService departmentActivation
 			)
 		{
+			_departmentActivation = departmentActivation;
 			_loginThrottle = loginThrottle;
 			_usersService = usersService;
 			_userProfileService = userProfileService;
@@ -96,6 +98,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		private readonly ISsoBrokerService _ssoBroker;
 		private readonly ILoginThrottleService _loginThrottle;
+		private readonly IDepartmentActivationService _departmentActivation;
 
 		private readonly IMfaPolicyService _mfaPolicyService;
 		private readonly IMfaEvidenceService _mfaEvidenceService;
@@ -106,6 +109,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		private const string MfaEnrollmentRequiredDescription =
 			"Your department requires multi-factor authentication. Set up an authenticator app in Resgrid on the web (Account, Two-Factor Authentication), then sign in again.";
+
+		/// <summary>
+		/// client_credentials tokens belong to no user session, so nothing ends one early after its secret is changed: they are
+		/// short, and the caller asks for the next with its secret.
+		/// </summary>
+		private static TimeSpan ServiceTokenLifetime =>
+			TimeSpan.FromMinutes(Math.Max(1, Math.Min(OidcConfig.ServiceAccessTokenExpiryMinutes, OidcConfig.AccessTokenExpiryMinutes)));
 
 		/// <summary>
 		/// Generates a token that is then used for subsquent requests to the API.
@@ -556,6 +566,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 					return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
 				}
 
+				// Guessed secrets count against the caller's address like guessed passwords.
+				if (await _loginThrottle.IsThrottledAsync(audit.IpAddress))
+				{
+					audit.Data += " (throttled)";
+					await _systemAuditsService.SaveSystemAuditAsync(audit);
+					return InvalidGrant($"Too many failed sign-in attempts have come from your network. Wait up to {_loginThrottle.Window.TotalMinutes:0} minutes, then try again.");
+				}
+
 				// First, check system-level credentials (timing-safe comparison)
 			if (Config.SecurityConfig.SystemLoginCredentials.ContainsKey(request.ClientId) &&
 				FixedTimeSecretEquals(Config.SecurityConfig.SystemLoginCredentials[request.ClientId], request.ClientSecret))
@@ -597,7 +615,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					Scopes.Profile
 				}.Intersect(request.GetScopes()));
 
-				principal.SetAccessTokenLifetime(TimeSpan.FromMinutes(OidcConfig.AccessTokenExpiryMinutes));
+				principal.SetAccessTokenLifetime(ServiceTokenLifetime);
 
 				return SignIn(principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
 			}
@@ -608,6 +626,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (department == null)
 				{
 					await _systemAuditsService.SaveSystemAuditAsync(audit);
+					await _loginThrottle.RecordFailureAsync(audit.IpAddress, request.ClientId);
 
 					var properties = new AuthenticationProperties(new Dictionary<string, string>
 					{
@@ -623,6 +642,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					!FixedTimeSecretEquals(department.SharedSecret, request.ClientSecret))
 				{
 					await _systemAuditsService.SaveSystemAuditAsync(audit);
+					await _loginThrottle.RecordFailureAsync(audit.IpAddress, request.ClientId);
 
 					var properties = new AuthenticationProperties(new Dictionary<string, string>
 					{
@@ -668,14 +688,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					Scopes.Profile
 				}.Intersect(request.GetScopes()));
 
-				if (request.GetScopes() != null && request.GetScopes().Contains("mobile"))
-				{
-					deptPrincipal.SetAccessTokenLifetime(TimeSpan.FromMinutes(OidcConfig.AccessTokenExpiryMinutes));
-				}
-				else
-				{
-					deptPrincipal.SetAccessTokenLifetime(TimeSpan.FromMinutes(OidcConfig.AccessTokenExpiryMinutes));
-				}
+				deptPrincipal.SetAccessTokenLifetime(ServiceTokenLifetime);
 
 				return SignIn(deptPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
 			}
@@ -922,8 +935,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// </summary>
 		private async Task<bool> IsLocalLoginAllowedAsync(string userId, int departmentId)
 		{
-			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(userId, CancellationToken.None))
-				return false;
+			// Only the department being entered decides: a link in another department must not lock the account out of this one.
 			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(userId, departmentId, CancellationToken.None))
 				return false;
 
@@ -1101,15 +1113,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var user = await _userManager.FindByNameAsync(username)
 				?? await _userManager.FindByEmailAsync(username);
 
-			if (user == null)
+			// One "no SSO" answer for an unknown account, an account outside the named department and a member of a department
+			// without SSO, so none of them can be told apart.
+			ActionResult<GetDepartmentSsoConfigResult> NoSso()
 			{
-				// Return a "no SSO" response without leaking whether the account exists
 				result.Status = ResponseHelper.Success;
 				result.PageSize = 1;
 				result.Data.SsoEnabled = false;
 				result.Data.AllowLocalLogin = true;
 				return Ok(result);
 			}
+
+			if (user == null)
+				return NoSso();
 
 			Model.Department department;
 
@@ -1130,28 +1146,20 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 
 			if (department == null)
-			{
-				ResponseHelper.PopulateV4ResponseNotFound(result);
-				return NotFound(result);
-			}
+				return NoSso();
 
 			// Load SSO configs and security policy — reuse same logic as GetSsoConfig
 			var ssoConfigs = await _departmentSsoService.GetSsoConfigsForDepartmentAsync(department.DepartmentId, cancellationToken);
 			var activeConfig = ssoConfigs?.FirstOrDefault(c => c.IsEnabled);
+
+			// The apps use the department's identity and token only to start a single sign-on.
+			if (activeConfig == null)
+				return NoSso();
+
 			var policy = await _departmentSsoService.GetSecurityPolicyForDepartmentAsync(department.DepartmentId, cancellationToken);
 
 			result.Status = ResponseHelper.Success;
 			result.PageSize = 1;
-
-			if (activeConfig == null)
-			{
-				result.Data.SsoEnabled = false;
-				result.Data.AllowLocalLogin = true;
-				result.Data.RequireSso = false;
-				result.Data.RequireMfa = policy?.RequireMfa ?? false;
-				AddDepartmentIdentity(result.Data, department, null);
-				return Ok(result);
-			}
 
 			var providerType = (SsoProviderType)activeConfig.SsoProviderType;
 
@@ -1323,6 +1331,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// policy's RequireMfa flag — it applies to every user with 2FA enabled.
 			var resgridTwoFactorEnabled = await _userManager.GetTwoFactorEnabledAsync(user);
 			bool mfaCompleted = false;
+
+			// A locked account is refused with or without an authenticator (the code check below covers the first).
+			if (!resgridTwoFactorEnabled && await _userManager.IsLockedOutAsync(user))
+			{
+				audit.UserId = user.Id;
+				audit.Type = (int)SystemAuditTypes.SsoLoginFailed;
+				audit.Data += $" ({LoginErrors.AccountLockedOut})";
+				await _systemAuditsService.SaveSystemAuditAsync(audit);
+				return Unauthorized(new { error = "invalid_grant", error_description = "This account is locked. Wait a few minutes and try again, or contact your administrator." });
+			}
 
 			if (resgridTwoFactorEnabled)
 			{
@@ -1514,7 +1532,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return SsoCallbackResponse(await _ssoBroker.CompleteSamlCallbackAsync(RelayState, SAMLResponse,
 					IpAddressHelper.GetRequestIP(Request, true), cancellationToken));
 
-			if (string.IsNullOrWhiteSpace(SAMLResponse) || SAMLResponse.Length > 2_800_000)
+			if (string.IsNullOrWhiteSpace(SAMLResponse) || SAMLResponse.Length > MaxRelayedSamlResponseLength)
 				return BadRequest(new { error = "invalid_request", error_description = "SAMLResponse is required and must be within the supported size limit." });
 
 			if (string.IsNullOrWhiteSpace(departmentToken) && string.IsNullOrWhiteSpace(departmentCode))
@@ -1523,6 +1541,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var department = await ResolveDepartmentAsync(departmentToken, departmentCode);
 			if (department == null)
 				return BadRequest(new { error = "invalid_request", error_description = "Unknown or invalid department token." });
+
+			// Anyone can post here, and what they post is stored: only for a department that uses SAML, and only so many a minute.
+			var samlConfig = await _departmentSsoService.GetSsoConfigForDepartmentAsync(department.DepartmentId, SsoProviderType.Saml2, cancellationToken);
+			if (samlConfig?.IsEnabled != true)
+				return BadRequest(new { error = "sso_unavailable", error_description = "Single sign-on is not available for this department." });
+			if (!await TryAcquireSamlRelayAsync(department.DepartmentId))
+				return StatusCode(StatusCodes.Status503ServiceUnavailable,
+					new { error = "temporarily_unavailable", error_description = "Too many single sign-ons are arriving for this department. Wait a minute and try again." });
 
 			// Keep the assertion out of the custom-scheme URL. Store it encrypted for five minutes
 			// and hand the app a single-use, cryptographically random relay value instead.
@@ -1541,6 +1567,26 @@ namespace Resgrid.Web.Services.Controllers.v4
 			Response.Headers.CacheControl = "no-store";
 			Response.Headers.Pragma = "no-cache";
 			return Redirect(LegacySamlRelay.DeepLink(appReturn, $"{SamlRelayTokenPrefix}{relayId}", callbackToken));
+		}
+
+		/// <summary>The largest SAMLResponse (Base64 characters) the relay keeps; a response with hundreds of group claims is far below it.</summary>
+		private const int MaxRelayedSamlResponseLength = 500_000;
+
+		/// <summary>Counts a relayed response against the department's minute, shared by every server; a cache fault lets it through.</summary>
+		private async Task<bool> TryAcquireSamlRelayAsync(int departmentId)
+		{
+			if (SsoConfig.SamlRelaysPerDepartmentPerMinute <= 0)
+				return true;
+
+			try
+			{
+				return await _cacheProvider.IncrementAsync($"Sso:SamlRelayRate:{departmentId}", TimeSpan.FromMinutes(1)) <= SsoConfig.SamlRelaysPerDepartmentPerMinute;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "The SAML relay limit could not be read; the sign-in continues.");
+				return true;
+			}
 		}
 
 		/// <summary>
@@ -1599,7 +1645,32 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (signIn == null)
 				return BadRequest(new { error = "sso_unavailable", error_description = "Single sign-on is not available for this department." });
 
-			return Redirect(signIn);
+			// The department chooses this address, and this link carries our name. A department whose registering email is not
+			// verified sends nobody anywhere, and a new one has its destination shown before the browser goes there.
+			if (await _departmentActivation.IsPendingAsync(department.DepartmentId, cancellationToken))
+				return BadRequest(new { error = "sso_unavailable", error_description = "Single sign-on is not available for this department." });
+
+			return Resgrid.Services.DepartmentAbuseLimiter.IsNewDepartment(department, DateTime.UtcNow)
+				? LeavingForProviderPage(department, signIn)
+				: Redirect(signIn);
+		}
+
+		private ContentResult LeavingForProviderPage(Model.Department department, string signInUrl)
+		{
+			string Html(string value) => System.Net.WebUtility.HtmlEncode(value ?? string.Empty);
+			var host = Uri.TryCreate(signInUrl, UriKind.Absolute, out var destination) ? destination.Host : signInUrl;
+
+			Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'";
+			return new ContentResult
+			{
+				ContentType = "text/html; charset=utf-8",
+				StatusCode = StatusCodes.Status200OK,
+				Content = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+					"<title>Continue to sign in</title></head><body style=\"font-family:sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;line-height:1.5\">" +
+					$"<h2>You are leaving Resgrid</h2><p>{Html(department.Name)} signs its members in at <strong>{Html(host)}</strong>, a site Resgrid does not run.</p>" +
+					"<p>Continue only if you started this sign-in in a Resgrid app and recognize that address. Never enter your Resgrid password there.</p>" +
+					$"<p><a rel=\"noreferrer\" href=\"{Html(signInUrl)}\">Continue to {Html(host)}</a></p></body></html>"
+			};
 		}
 
 		/// <summary>How long ago the provider may have authenticated a shared installation's member (the reauthentication window).</summary>

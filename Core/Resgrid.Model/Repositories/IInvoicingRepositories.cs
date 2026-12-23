@@ -72,8 +72,13 @@ namespace Resgrid.Model.Repositories
 		Task<int> CountForDepartmentAsync(int departmentId, InvoiceListFilter filter);
 		Task<IEnumerable<Invoice>> GetByContactIdAsync(string contactId, int departmentId);
 		Task<IEnumerable<Invoice>> GetInvoicesByStatusAsync(int departmentId, int status);
-		/// <summary>Sent or PartiallyPaid invoices, in any department, whose DueOn is before <paramref name="asOfUtc"/> (the worker's overdue sweep).</summary>
-		Task<IEnumerable<Invoice>> GetOverdueCandidatesAsync(DateTime asOfUtc, int take);
+		/// <summary>One page of Sent or PartiallyPaid invoices, in any department, whose DueOn is before <paramref name="asOfUtc"/> (the worker's overdue sweep), in a stable order.</summary>
+		Task<IEnumerable<Invoice>> GetOverdueCandidatesAsync(DateTime asOfUtc, int skip, int take);
+		/// <summary>
+		/// Moves one invoice to Overdue when it still is Sent or PartiallyPaid and due before <paramref name="dueBefore"/>. Writes only the
+		/// status and EditedOn, so a payment recorded since the invoice was read keeps its amounts. False when the row no longer qualifies.
+		/// </summary>
+		Task<bool> MarkOverdueAsync(string invoiceId, int departmentId, DateTime dueBefore, DateTime editedOnUtc, CancellationToken cancellationToken = default);
 		/// <summary>Open (Sent / PartiallyPaid / Overdue) invoices of a department with their balances.</summary>
 		Task<IEnumerable<InvoiceAgingRow>> GetAgingDataAsync(int departmentId);
 		/// <summary>True when the contact has any invoice that is not Void and not deleted (contact delete guard, plan risk 6).</summary>

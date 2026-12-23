@@ -54,6 +54,8 @@ namespace Resgrid.Tests.Shifts
 		private Mock<IFeatureToggleService> _flags;
 		private Mock<IDepartmentSettingsService> _settings;
 		private Mock<IEventAggregator> _events;
+		private Mock<IDepartmentAbuseLimiter> _limiter;
+		private Mock<ICallsService> _calls;
 		private RecallService _service;
 		private Mock<IUnitOfWork> _unitOfWork;
 
@@ -132,6 +134,10 @@ namespace Resgrid.Tests.Shifts
 			_flags = new Mock<IFeatureToggleService>();
 			_settings = new Mock<IDepartmentSettingsService>();
 			_events = new Mock<IEventAggregator>();
+			_calls = new Mock<ICallsService>();
+			_limiter = new Mock<IDepartmentAbuseLimiter>();
+			_limiter.Setup(l => l.TryAcquireMessageSendAsync(It.IsAny<Department>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			_limiter.Setup(l => l.TryAcquireEmergencyRecallAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
 			_recallRows.Setup(r => r.InsertAsync(It.IsAny<Recall>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 				.ReturnsAsync((Recall r, CancellationToken c, bool f) => { r.RecallId = ++_nextRecallId; _recalls.Add(r); return r; });
@@ -247,7 +253,7 @@ namespace Resgrid.Tests.Shifts
 			_service = new RecallService(_recallRows.Object, _responses, _holdRows.Object, _vacancyRows.Object,
 				new Lazy<IShiftOutreachService>(() => _outreach.Object), new Lazy<IVacancyService>(() => _vacancies.Object), new Lazy<IRosterService>(() => _roster.Object),
 				_leave.Object, _deployments.Object, _departments.Object, _groups.Object, _roles.Object, _permissions.Object, _flags.Object, _settings.Object,
-				Mock.Of<IUserProfileService>(), new Lazy<ICommunicationService>(() => Mock.Of<ICommunicationService>()), _events.Object, _unitOfWork.Object);
+				Mock.Of<IUserProfileService>(), new Lazy<ICommunicationService>(() => Mock.Of<ICommunicationService>()), _events.Object, _limiter.Object, new Lazy<ICallsService>(() => _calls.Object), _unitOfWork.Object);
 		}
 
 		private static PersonnelRole Role(int id) => new PersonnelRole { PersonnelRoleId = id, DepartmentId = Dept, Name = "R" + id };
@@ -268,6 +274,49 @@ namespace Resgrid.Tests.Shifts
 		};
 
 		private List<string> SentTo() => _sent.Select(s => s.UserId).OrderBy(u => u, StringComparer.Ordinal).ToList();
+
+		// ---------------------------------------------------------------- abuse caps
+
+		[Test]
+		public async Task ordinary_message_use_never_blocks_an_emergency_recall()
+		{
+			_limiter.Setup(l => l.TryAcquireMessageSendAsync(It.IsAny<Department>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			(await _service.StartRecallAsync(Request(), Actor())).Success.Should().BeTrue();
+
+			_limiter.Verify(l => l.TryAcquireEmergencyRecallAsync(Dept, It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task an_emergency_recall_past_its_own_cap_is_refused_and_pages_nobody()
+		{
+			_limiter.Setup(l => l.TryAcquireEmergencyRecallAsync(Dept, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			(await _service.StartRecallAsync(Request(), Actor())).Error.Should().Be(RecallErrors.TooMany);
+
+			_responses.All.Should().BeEmpty();
+			SentTo().Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task a_refused_start_uses_nothing_of_the_cap()
+		{
+			(await _service.StartRecallAsync(Request(r => r.Message = ""), Actor())).Error.Should().Be(RecallErrors.InvalidMessage);
+
+			_limiter.Verify(l => l.TryAcquireEmergencyRecallAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[TestCase(Dept, 77)]
+		[TestCase(Dept + 1, null)]
+		public async Task a_call_of_another_department_is_left_off_the_recall(int callDepartment, int? stored)
+		{
+			_calls.Setup(c => c.GetCallByIdAsync(77, It.IsAny<bool>())).ReturnsAsync(new Call { CallId = 77, DepartmentId = callDepartment });
+
+			var outcome = await _service.StartRecallAsync(Request(r => r.CallId = 77), Actor());
+
+			outcome.Success.Should().BeTrue();
+			outcome.Recall.CallId.Should().Be(stored);
+		}
 
 		// ---------------------------------------------------------------- recipients
 

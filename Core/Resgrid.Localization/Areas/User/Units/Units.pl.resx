@@ -522,4 +522,7 @@
   <data name="UnitMapNotFound" xml:space="preserve">
     <value>Nie znaleziono tej jednostki lub nie masz uprawnień do jej wyświetlania.</value>
   </data>
+  <data name="UnitLimitReached" xml:space="preserve">
+    <value>Nie można dodać jednostki: oddział osiągnął limit swojego planu albo nie można było sprawdzić planu. W niektórych planach członkowie i jednostki mają wspólny limit. Istniejące jednostki pozostają bez zmian. Usuń nieużywaną jednostkę albo zmień plan na wyższy, a następnie spróbuj ponownie.</value>
+  </data>
 </root>

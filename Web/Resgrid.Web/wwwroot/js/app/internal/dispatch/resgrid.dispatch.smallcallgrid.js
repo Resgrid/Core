@@ -17,10 +17,17 @@ var resgrid;
                         dataSrc: ''
                     },
                     pageLength: 6,
+                    createdRow: resgrid.myCallRow,
                     columns: [
                         { data: 'Priority', title: getText('priority', 'Priority'), render: resgrid.textCell },
                         { data: 'DispatchTime', title: getText('dispatchTime', 'Dispatch Time') },
-                        { data: 'Name', title: getText('name', 'Name'), render: resgrid.textCell },
+                        {
+                            data: 'Name', title: getText('name', 'Name'),
+                            render: function (data, type, row) {
+                                var cell = resgrid.textCell(data, type);
+                                return type === 'display' ? cell + resgrid.myCallBadge(row, getText('youAreOnThisCall', "You're on this call")) : cell;
+                            }
+                        },
                         {
                             data: 'CallId',
                             title: getText('actions', 'Actions'),
@@ -48,6 +55,8 @@ var resgrid;
                     var event = { callId: callId };
                     $('.respondToACallWindow').trigger(resgrid.dispatch.smallcallgrid.respondToCallButton, event);
                     resgrid.showProgress('#smallActiveCallsGrid', false);
+                    // They are on that call now: the popup keeps this grid, so its highlight is read again.
+                    refreshGrid();
                 });
             }
             smallcallgrid.respondToCall = respondToCall;

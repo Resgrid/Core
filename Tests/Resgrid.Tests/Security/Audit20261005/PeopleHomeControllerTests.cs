@@ -235,6 +235,50 @@ namespace Resgrid.Tests.Security.Audit20261005
 
 		#endregion 3.1 Contact details on the profile page
 
+		#region Accounts other departments use too, and the managing member
+
+		[Test]
+		public async Task An_admin_editing_a_shared_account_changes_nothing_that_belongs_to_the_person()
+		{
+			_departments.Setup(x => x.IsAccountSharedOutsideDepartmentAsync(DepartmentId, Target)).ReturnsAsync(true);
+			var posted = Post(Target, "attacker@example.com", mobile: "+15550009999", home: "+15550008888");
+			posted.IsHidden = true;
+
+			// Email changes need the cap and the user manager; with neither here, an attempted change would fail the test.
+			var result = await Build(DepartmentAdminClaim, PersonalInfoClaim).EditUserProfile(posted, new FormCollection(new Dictionary<string, StringValues>()), CancellationToken.None);
+
+			result.Should().BeOfType<RedirectToActionResult>("the department's own fields are still saved");
+			_savedProfile.Should().BeNull();
+			_profiles.Verify(x => x.ResetEmailVerificationAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_departments.Verify(x => x.SaveDepartmentMemberAsync(It.Is<DepartmentMember>(m => m.UserId == Target && m.IsHidden == true), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task The_owner_of_a_shared_account_still_edits_their_own_profile()
+		{
+			_departments.Setup(x => x.IsAccountSharedOutsideDepartmentAsync(DepartmentId, Caller)).ReturnsAsync(true);
+
+			await Build().EditUserProfile(Post(Caller, Caller + "@example.com", mobile: "+15550001111"), new FormCollection(new Dictionary<string, StringValues>()), CancellationToken.None);
+
+			_savedProfile.MobileNumber.Should().Be("+15550001111");
+			_savedProfile.FirstName.Should().Be("Pat");
+		}
+
+		[Test]
+		public async Task The_managing_members_flags_are_never_changed_from_the_profile_page()
+		{
+			_departments.Setup(x => x.GetDepartmentMemberAsync("owner", DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new DepartmentMember { DepartmentId = DepartmentId, UserId = "owner", IsAdmin = true });
+			var posted = Post("owner", "owner@example.com");
+			posted.IsDisabled = true;
+
+			await Build(DepartmentAdminClaim, PersonalInfoClaim).EditUserProfile(posted, new FormCollection(new Dictionary<string, StringValues>()), CancellationToken.None);
+
+			_departments.Verify(x => x.SaveDepartmentMemberAsync(It.Is<DepartmentMember>(m => m.IsAdmin == true && m.IsDisabled != true), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		#endregion Accounts other departments use too, and the managing member
+
 		#region SetStateForUser
 
 		[Test]

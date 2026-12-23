@@ -348,8 +348,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					RequireConfirmationForStatusChange = request.RequireConfirmationForStatusChange,
 					RequireLinkingConfirmation = request.RequireLinkingConfirmation,
 					ProactiveNotificationsEnabled = request.ProactiveNotificationsEnabled,
-					MessagesPerUserPerMinute = request.MessagesPerUserPerMinute,
-					MessagesPerDepartmentPerMinute = request.MessagesPerDepartmentPerMinute,
+					MessagesPerUserPerMinute = request.MessagesPerUserPerMinute.HasValue ? ChatbotDepartmentConfig.EffectiveRateLimit(request.MessagesPerUserPerMinute, ChatbotConfig.MessagesPerUserPerMinute) : (int?)null,
+					MessagesPerDepartmentPerMinute = request.MessagesPerDepartmentPerMinute.HasValue ? ChatbotDepartmentConfig.EffectiveRateLimit(request.MessagesPerDepartmentPerMinute, ChatbotConfig.MessagesPerDepartmentPerMinute) : (int?)null,
 					LlmApiEndpoint = request.LlmApiEndpoint,
 					LlmModelName = request.LlmModelName
 				};

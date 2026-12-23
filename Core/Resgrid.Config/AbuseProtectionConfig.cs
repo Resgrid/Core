@@ -29,6 +29,12 @@ namespace Resgrid.Config
 		/// </summary>
 		public static int DepartmentMessagesPerDay = 0;
 
+		/// <summary>
+		/// Emergency recalls any department may start per day. Recalls are not counted as messages, so ordinary message use never
+		/// blocks one; this only stops a department repeating them without end (each may send texts and voice calls past the caps).
+		/// </summary>
+		public static int DepartmentEmergencyRecallsPerDay = 50;
+
 		// ── Inbound mail turned into member mail (group message addresses, distribution lists) ──
 
 		/// <summary>
@@ -43,6 +49,7 @@ namespace Resgrid.Config
 		/// <summary>
 		/// Emails a new department may send per day to addresses that are not its members' verified addresses: invitations,
 		/// new-member welcome mail, e-sign links, records packets, learner invitations, invoices and bids. One per recipient.
+		/// A department on the free plan keeps this cap whatever its age.
 		/// </summary>
 		public static int NewDepartmentExternalEmailsPerDay = 50;
 
@@ -69,6 +76,12 @@ namespace Resgrid.Config
 		/// </summary>
 		public static int VerificationSendsPerDestinationPerDay = 6;
 
+		/// <summary>Learner portal account emails (confirm address, reset password, sign-in reminder) one address may receive per day.</summary>
+		public static int LearnerAccountEmailsPerDestinationPerDay = 6;
+
+		/// <summary>The same, for all addresses of one department's portal together.</summary>
+		public static int DepartmentLearnerAccountEmailsPerDay = 500;
+
 		// ── Automatic replies ─────────────────────────────────────────────────────────────────
 
 		/// <summary>
@@ -92,5 +105,20 @@ namespace Resgrid.Config
 
 		/// <summary>The same for a department on the free plan.</summary>
 		public static int FreePlanGeocodeLookupsPerDay = 500;
+
+		/// <summary>
+		/// Address and what3words lookups a department's members and apps may make by hand per day (dispatch forms, map searches), counted
+		/// apart from the import budget above. 0 turns the cap off.
+		/// </summary>
+		public static int DepartmentInteractiveLookupsPerDay = 10000;
+
+		/// <summary>The same for a department on the free plan.</summary>
+		public static int FreePlanInteractiveLookupsPerDay = 1000;
+
+		/// <summary>
+		/// Static map images (each one a paid render or several tiles) a department's signed map links may render per day. A call list shows
+		/// several at once and the same picture is served from memory for a while, so this is far above normal use. 0 turns the cap off.
+		/// </summary>
+		public static int DepartmentStaticMapsPerDay = 20000;
 	}
 }

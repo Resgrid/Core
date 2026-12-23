@@ -162,8 +162,16 @@ namespace Resgrid.Model
 		public static string Header(string secret, long timestamp, string rawBody) =>
 			"t=" + timestamp.ToString(CultureInfo.InvariantCulture) + ",v1=" + Compute(secret, timestamp, rawBody);
 
-		public static IntakeWebhookSignatureResults Verify(string header, string secret, string rawBody, DateTime nowUtc, int toleranceSeconds)
+		public static IntakeWebhookSignatureResults Verify(string header, string secret, string rawBody, DateTime nowUtc, int toleranceSeconds) =>
+			Verify(header, secret, rawBody, nowUtc, toleranceSeconds, out _);
+
+		/// <param name="signature">
+		/// The signature this server computed, when valid (null otherwise): the request's identity. The header is not one, since it can
+		/// carry other values, or other letter case, beside the matching one.
+		/// </param>
+		public static IntakeWebhookSignatureResults Verify(string header, string secret, string rawBody, DateTime nowUtc, int toleranceSeconds, out string signature)
 		{
+			signature = null;
 			if (string.IsNullOrWhiteSpace(header))
 				return IntakeWebhookSignatureResults.Missing;
 			if (string.IsNullOrEmpty(secret))
@@ -200,10 +208,13 @@ namespace Resgrid.Model
 			if (Math.Abs(now - timestamp.Value) > Math.Max(1, toleranceSeconds))
 				return IntakeWebhookSignatureResults.Stale;
 
-			var expected = Encoding.ASCII.GetBytes(Compute(secret, timestamp.Value, rawBody));
-			return signatures.Any(s => CryptographicOperations.FixedTimeEquals(expected, Encoding.ASCII.GetBytes(s)))
-				? IntakeWebhookSignatureResults.Valid
-				: IntakeWebhookSignatureResults.Invalid;
+			var computed = Compute(secret, timestamp.Value, rawBody);
+			var expected = Encoding.ASCII.GetBytes(computed);
+			if (!signatures.Any(s => CryptographicOperations.FixedTimeEquals(expected, Encoding.ASCII.GetBytes(s))))
+				return IntakeWebhookSignatureResults.Invalid;
+
+			signature = computed;
+			return IntakeWebhookSignatureResults.Valid;
 		}
 	}
 

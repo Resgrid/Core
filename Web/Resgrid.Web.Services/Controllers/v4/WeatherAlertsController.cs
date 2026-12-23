@@ -82,8 +82,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(result);
 		}
 
+		private static readonly TimeSpan MaximumHistoryRange = TimeSpan.FromDays(366);
+
 		/// <summary>
-		/// Gets historical weather alerts for a date range
+		/// Gets historical weather alerts for a date range, a year at most
 		/// </summary>
 		[HttpGet("GetAlertHistory")]
 		[Authorize(Policy = ResgridResources.WeatherAlert_View)]
@@ -92,6 +94,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			if (startDate > endDate)
 				return BadRequest();
+
+			// A year at most: a wider range answers its latest year.
+			if (endDate - startDate > MaximumHistoryRange)
+				startDate = endDate - MaximumHistoryRange;
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var alerts = await _weatherAlertService.GetAlertHistoryAsync(DepartmentId, startDate, endDate);
@@ -186,11 +192,21 @@ namespace Resgrid.Web.Services.Controllers.v4
 				};
 			}
 
+			var customEndpoint = ValidateCustomEndpoint(input.CustomEndpoint, input.SourceType);
+			if (customEndpoint == null && !string.IsNullOrWhiteSpace(input.CustomEndpoint))
+			{
+				ModelState.AddModelError("CustomEndpoint", "The custom endpoint must be an https address of the selected weather service.");
+				return ValidationProblem(ModelState);
+			}
+
+			// The key is never sent to a client, so a blank one means "not changed"; it does not follow the source to another service.
+			if (!string.IsNullOrWhiteSpace(input.ApiKey) || source.SourceType != input.SourceType)
+				source.ApiKey = input.ApiKey;
+
 			source.Name = input.Name;
 			source.SourceType = input.SourceType;
 			source.AreaFilter = NormalizeAreaFilter(input.AreaFilter);
-			source.ApiKey = input.ApiKey;
-			source.CustomEndpoint = ValidateCustomEndpoint(input.CustomEndpoint, input.SourceType);
+			source.CustomEndpoint = customEndpoint;
 			source.PollIntervalMinutes = Math.Max(input.PollIntervalMinutes, 15);
 			source.Active = input.Active;
 

@@ -1,7 +1,7 @@
+using Resgrid.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Sockets;
 using System.Threading.Tasks;
 using Autofac;
 using Newtonsoft.Json;
@@ -84,6 +84,7 @@ namespace Resgrid.Workers.Framework.Logic
 				// Everyone this broadcast reached, for dispatch re-notification (a no-op unless the department turned it on).
 				var broadcastStartedUtc = DateTime.UtcNow;
 				var renotifyRecipients = new List<DispatchRenotifyRecipient>();
+				var steps = new BroadcastSteps($"Call {cqi.Call.CallId} broadcast");
 
 				var _departmentsService = scope.Resolve<IDepartmentsService>();
 
@@ -112,14 +113,13 @@ namespace Resgrid.Workers.Framework.Logic
 							continue;
 						}
 
-						try
+						// SendCallAsync guards each channel itself, so it only throws before it sent anything: running it again pages nobody twice.
+						await steps.RunAsync($"member {userId}", async () =>
 						{
 							var profile = cqi.Profiles.FirstOrDefault(x => x.UserId == userId);
 							if (await _communicationService.SendCallAsync(cqi.Call, new CallDispatch { UserId = userId }, cqi.DepartmentTextNumber, cqi.Call.DepartmentId, profile, cqi.Address))
 								renotifyRecipients.Add(DispatchRenotifyRecipient.ForUser(userId, RenotifySourceFor(route.Kind), renotifySourceId ?? route.SourceId));
-						}
-						catch (SocketException) { }
-						catch (Exception ex) { Logging.LogException(ex); }
+						});
 					}
 				}
 
@@ -146,8 +146,11 @@ namespace Resgrid.Workers.Framework.Logic
 								var profile = cqi.Profiles.FirstOrDefault(x => x.UserId == userId);
 								if (profile != null)
 								{
-									if (await _communicationService.SendCallAsync(cqi.Call, dispatch, cqi.DepartmentTextNumber, cqi.Call.DepartmentId, profile, cqi.Address))
-										renotifyRecipients.Add(DispatchRenotifyRecipient.ForUser(userId, DispatchRenotifySourceTypes.User, userId));
+									await steps.RunAsync($"member {userId}", async () =>
+									{
+										if (await _communicationService.SendCallAsync(cqi.Call, dispatch, cqi.DepartmentTextNumber, cqi.Call.DepartmentId, profile, cqi.Address))
+											renotifyRecipients.Add(DispatchRenotifyRecipient.ForUser(userId, DispatchRenotifySourceTypes.User, userId));
+									});
 								}
 								else DispatchTraceTelemetry.Observe(DispatchTraceStage.Skipped, reason: DispatchTraceReason.ProfileMissing, recipientId: userId);
 							}
@@ -160,21 +163,38 @@ namespace Resgrid.Workers.Framework.Logic
 				if (cqi.Call.GroupDispatches != null && cqi.Call.GroupDispatches.Any())
 				{
 					var _shiftsService = scope.Resolve<IShiftsService>();
-					var useShift = await _departmentSettingsService.GetDispatchShiftInsteadOfGroupAsync(cqi.Call.DepartmentId);
-					routingTimeUtc = DateTime.UtcNow;
-					var onDuty = useShift
-						? await _shiftsService.GetOnDutyUserIdsForGroupsAsync(cqi.Call.DepartmentId, cqi.Call.GroupDispatches.Select(x => x.DepartmentGroupId), routingTimeUtc)
-						: null;
-					onDuty ??= new Dictionary<int, List<string>>();
+					bool? useShift = null;
+					Dictionary<int, List<string>> onDuty = null;
 					foreach (var dispatch in cqi.Call.GroupDispatches)
 					{
 						if (!groupIds.Contains(dispatch.DepartmentGroupId)) groupIds.Add(dispatch.DepartmentGroupId);
-						onDuty.TryGetValue(dispatch.DepartmentGroupId, out var roster);
-						roster ??= new List<string>();
-						// Do not add a new group-members read when the resolved roster is sufficient.
-						var members = useShift && roster.Count > 0 ? Array.Empty<string>() :
-							(await _departmentGroupsService.GetAllMembersForGroupAsync(dispatch.DepartmentGroupId)).Select(x => x.UserId).ToArray();
-						await SendExpandedAsync(new DispatchRoute(DispatchRouteKind.Group, dispatch.DepartmentGroupId.ToString(), members, useShift, roster));
+						await steps.RunAsync($"group {dispatch.DepartmentGroupId}", async () =>
+						{
+							useShift ??= await _departmentSettingsService.GetDispatchShiftInsteadOfGroupAsync(cqi.Call.DepartmentId);
+							if (useShift.Value && onDuty == null)
+							{
+								routingTimeUtc = DateTime.UtcNow;
+								try
+								{
+									onDuty = await _shiftsService.GetOnDutyUserIdsForGroupsAsync(cqi.Call.DepartmentId, cqi.Call.GroupDispatches.Select(x => x.DepartmentGroupId), routingTimeUtc)
+										?? new Dictionary<int, List<string>>();
+								}
+								catch (Exception ex) when (steps.IsLastPass)
+								{
+									// Nobody is known to be on duty: page the whole group, as for an empty shift, rather than no one.
+									Logging.LogException(ex, $"Call {cqi.Call.CallId} broadcast: the on-duty roster could not be read; paging whole groups.");
+									onDuty = new Dictionary<int, List<string>>();
+								}
+							}
+
+							List<string> roster = null;
+							onDuty?.TryGetValue(dispatch.DepartmentGroupId, out roster);
+							roster ??= new List<string>();
+							// Do not add a new group-members read when the resolved roster is sufficient.
+							var members = useShift.Value && roster.Count > 0 ? Array.Empty<string>() :
+								(await _departmentGroupsService.GetAllMembersForGroupAsync(dispatch.DepartmentGroupId)).Select(x => x.UserId).ToArray();
+							await SendExpandedAsync(new DispatchRoute(DispatchRouteKind.Group, dispatch.DepartmentGroupId.ToString(), members, useShift.Value, roster));
+						});
 					}
 				}
 
@@ -195,25 +215,39 @@ namespace Resgrid.Workers.Framework.Logic
 				if (liveUnitDispatches.Any())
 				{
 					var _unitsService = scope.Resolve<IUnitsService>();
-					var crew = await _departmentSettingsService.GetUnitDispatchAlsoDispatchToAssignedPersonnelAsync(cqi.Call.DepartmentId);
-					var group = await _departmentSettingsService.GetUnitDispatchAlsoDispatchToGroupAsync(cqi.Call.DepartmentId);
+					bool? crew = null;
+					bool? group = null;
 					foreach (var dispatch in liveUnitDispatches)
 					{
-						var unit = await _unitsService.GetUnitByIdAsync(dispatch.UnitId);
-						if (unit?.StationGroupId != null && !groupIds.Contains(unit.StationGroupId.Value)) groupIds.Add(unit.StationGroupId.Value);
-						if (await _communicationService.SendUnitCallAsync(cqi.Call, dispatch, cqi.DepartmentTextNumber, cqi.Address))
-							renotifyRecipients.Add(DispatchRenotifyRecipient.ForUnit(dispatch.UnitId));
-						if (crew)
+						// Separate steps: the unit's own page does not wait on, or fail with, what is read for its crew and station.
+						await steps.RunAsync($"unit {dispatch.UnitId}", async () =>
 						{
+							if (await _communicationService.SendUnitCallAsync(cqi.Call, dispatch, cqi.DepartmentTextNumber, cqi.Address))
+								renotifyRecipients.Add(DispatchRenotifyRecipient.ForUnit(dispatch.UnitId));
+						});
+
+						await steps.RunAsync($"crew of unit {dispatch.UnitId}", async () =>
+						{
+							crew ??= await _departmentSettingsService.GetUnitDispatchAlsoDispatchToAssignedPersonnelAsync(cqi.Call.DepartmentId);
+							if (!crew.Value) return;
+
 							var members = await _unitsService.GetCurrentRolesForUnitAsync(dispatch.UnitId);
 							if (members != null) await SendExpandedAsync(new DispatchRoute(DispatchRouteKind.UnitCrew, dispatch.UnitId.ToString(), members.Select(x => x.UserId).ToArray()));
-						}
-						if (group && unit?.StationGroupId != null)
+						});
+
+						await steps.RunAsync($"station of unit {dispatch.UnitId}", async () =>
 						{
+							var unit = await _unitsService.GetUnitByIdAsync(dispatch.UnitId);
+							if (unit?.StationGroupId == null) return;
+							if (!groupIds.Contains(unit.StationGroupId.Value)) groupIds.Add(unit.StationGroupId.Value);
+
+							group ??= await _departmentSettingsService.GetUnitDispatchAlsoDispatchToGroupAsync(cqi.Call.DepartmentId);
+							if (!group.Value) return;
+
 							var members = await _departmentGroupsService.GetAllMembersForGroupAsync(unit.StationGroupId.Value);
 							await SendExpandedAsync(new DispatchRoute(DispatchRouteKind.UnitGroup, unit.StationGroupId.Value.ToString(), members.Select(x => x.UserId).ToArray()),
 									dispatch.UnitId.ToString());
-						}
+						});
 					}
 				}
 
@@ -222,10 +256,17 @@ namespace Resgrid.Workers.Framework.Logic
 					var _rolesService = scope.Resolve<IPersonnelRolesService>();
 					foreach (var dispatch in cqi.Call.RoleDispatches)
 					{
-						var members = await _rolesService.GetAllMembersOfRoleAsync(dispatch.RoleId);
-						await SendExpandedAsync(new DispatchRoute(DispatchRouteKind.Role, dispatch.RoleId.ToString(), members.Select(x => x.UserId).ToArray()));
+						await steps.RunAsync($"role {dispatch.RoleId}", async () =>
+						{
+							var members = await _rolesService.GetAllMembersOfRoleAsync(dispatch.RoleId);
+							await SendExpandedAsync(new DispatchRoute(DispatchRouteKind.Role, dispatch.RoleId.ToString(), members.Select(x => x.UserId).ToArray()));
+						});
 					}
 				}
+
+				// Only a broadcast that reached nobody may go back to the queue: there is no one it could page twice.
+				if (await steps.RetryFailedAsync() > 0 && renotifyRecipients.Count == 0)
+					throw new InvalidOperationException($"Call {cqi.Call.CallId} broadcast reached nobody and had failed steps; the queue will try it again.");
 
 				await RegisterRenotificationsAsync(scope, cqi, renotifyRecipients, broadcastStartedUtc);
 
@@ -237,7 +278,10 @@ namespace Resgrid.Workers.Framework.Logic
 				{
 					foreach (var d in cqi.Call.Dispatches)
 					{
-						var group = await _departmentGroupsService.GetGroupForUserAsync(d.UserId, cqi.Call.DepartmentId);
+						DepartmentGroup group = null;
+						// Everyone has been paged by now: a read that fails here costs a print, never a second page to them all.
+						try { group = await _departmentGroupsService.GetGroupForUserAsync(d.UserId, cqi.Call.DepartmentId); }
+						catch (Exception ex) { Logging.LogException(ex, $"Call {cqi.Call.CallId} broadcast: the station of member {d.UserId} could not be read for printing."); }
 
 						if (group != null)
 						{
@@ -261,10 +305,14 @@ namespace Resgrid.Workers.Framework.Logic
 						else
 							group = await _departmentGroupsService.GetGroupByIdAsync(groupId);
 
+						// A group that is gone, or another department's (group ids come with the call), has no printer here.
+						if (group == null || group.DepartmentId != cqi.Call.DepartmentId)
+							continue;
+
 						if (!String.IsNullOrWhiteSpace(group.PrinterData) && group.DispatchToPrinter)
 						{
 							var printerData = JsonConvert.DeserializeObject<DepartmentGroupPrinter>(group.PrinterData);
-							var apiKey = SymmetricEncryption.Decrypt(printerData.ApiKey, Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
+							var apiKey = PrinterKeyProtection.Unprotect(printerData.ApiKey);
 							// The signed link goes to the print service as it is: a shortener would only add one more service holding it.
 							var callUrl = _callsService.GetCallPdfUrl(cqi.Call.CallId, true, groupId);
 

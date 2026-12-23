@@ -46,12 +46,27 @@ namespace Resgrid.Tests.Repositories
 
 				query.Should().Contain("select count(*) from");
 				query.Should().Contain("c.state = 0");
+				query.Should().Contain("c.callid = @statuscallid");
 				query.Should().Contain("calldispatches d where d.callid = c.callid and d.userid = @userid");
 				query.Should().Contain("calldispatchgroups g inner join");
 				query.Should().Contain("departmentgroupmembers m on m.departmentgroupid = g.departmentgroupid");
 				query.Should().Contain("personnelroleusers u on u.personnelroleid = r.roleid");
 				query.Should().Contain("unitactiveroles ar on ar.unitid = du.unitid");
 				query.Should().NotContain("%");
+			}
+		}
+
+		/// <summary>The calls the lists highlight are exactly the calls the badge counts: one rule, read two ways.</summary>
+		[Test]
+		public void The_ids_of_calls_dispatched_to_a_member_follow_the_counts_rule_in_both_dialects()
+		{
+			foreach (SqlConfiguration configuration in new SqlConfiguration[] { new SqlServerConfiguration(), new PostgreSqlConfiguration() })
+			{
+				var count = new SelectActiveCallsCountDispatchedToUserQuery(configuration).GetQuery().Replace("[", string.Empty).Replace("]", string.Empty);
+				var ids = new SelectActiveCallIdsDispatchedToUserQuery(configuration).GetQuery().Replace("[", string.Empty).Replace("]", string.Empty);
+
+				ids.Trim().Should().StartWith("SELECT c.CallId FROM");
+				ids.Should().Be(count.Replace("SELECT COUNT(*)", "SELECT c.CallId"));
 			}
 		}
 

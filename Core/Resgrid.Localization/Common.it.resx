@@ -885,4 +885,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>Il tuo dipartimento ha raggiunto per ora il limite di invio, quindi l'e-mail di benvenuto non può essere inviata e questa persona non è stata aggiunta. Riprova più tardi o aggiungila senza inviare l'e-mail di benvenuto.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Il vostro dipartimento ha già un collegamento a questo dipartimento.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Inserisci solo l'indirizzo email, ad esempio nome@example.com.</value>
+  </data>
 </root>

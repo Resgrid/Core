@@ -362,4 +362,22 @@
   <data name="OutstandingRecordsNote" xml:space="preserve">
     <value>Dieses Mitglied besitzt noch {0} unfertige Datensätze. Öffnen Sie jeden und weisen Sie ihn vor dem Löschen einem anderen Mitglied zu, sonst bleibt er im Besitz eines gelöschten Mitglieds.</value>
   </data>
+  <data name="JoinInviteHeader" xml:space="preserve">
+    <value>Vorhandenes Konto einladen</value>
+  </data>
+  <data name="JoinInviteText" xml:space="preserve">
+    <value>Zu dieser E-Mail-Adresse gibt es bereits ein Resgrid-Konto. Das Konto gehört der Person, deshalb können Sie sie einladen, aber nicht selbst hinzufügen. Wir senden ihr per E-Mail eine Einladung, {0} beizutreten. Sie wird Mitglied, sobald sie sich bei diesem Konto anmeldet und annimmt. Bis dahin bleiben Name, Telefonnummern und weitere Profildaten privat.</value>
+  </data>
+  <data name="JoinInviteButton" xml:space="preserve">
+    <value>Einladung senden</value>
+  </data>
+  <data name="JoinInviteSent" xml:space="preserve">
+    <value>Die Einladung wurde gesendet. Die Person erscheint in Ihrer Personalliste, sobald sie sich anmeldet und annimmt.</value>
+  </data>
+  <data name="JoinInvitePending" xml:space="preserve">
+    <value>Diese Person hat bereits eine Einladung in Ihre Abteilung und hat noch nicht geantwortet, daher wurde keine neue gesendet. Ein Abteilungsadministrator kann sie auf der Seite Einladungen erneut senden oder löschen.</value>
+  </data>
+  <data name="JoinInviteLimit" xml:space="preserve">
+    <value>Die Einladung wurde nicht gesendet: Ihre Abteilung hat ihr Versandlimit vorerst erreicht. Versuchen Sie es später erneut.</value>
+  </data>
 </root>

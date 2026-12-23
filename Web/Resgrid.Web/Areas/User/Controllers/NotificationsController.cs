@@ -104,6 +104,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 						foreach (var userId in users)
 						{
 							var user = _usersService.GetUserById(userId);
+							if (user == null)
+								continue;
 
 							if (sb.Length > 0)
 								sb.Append("," + await UserHelper.GetFullNameForUser(user.UserId));

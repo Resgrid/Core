@@ -41,11 +41,11 @@
 
                             <dl>
                                 <dt>Requested On</dt>
-                                <dd>@Model.CurrentDeleteRequest.QueuedOn.FormatForDepartment(Model.Department)</dd>
+                                <dd>@Model.CurrentDeleteRequest.QueuedOn.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</dd>
                                 <dt>Requested By</dt>
                                 <dd>@Model.Profile.FullName.AsFirstNameLastName</dd>
                                 <dt>To be Completed After</dt>
-                                <dd>@Model.CurrentDeleteRequest.ToBeCompletedOn.Value.FormatForDepartment(Model.Department)</dd>
+                                <dd>@Model.CurrentDeleteRequest.ToBeCompletedOn.Value.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</dd>
                             </dl>
 
                             <fieldset class="form-actions">

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -32,6 +33,7 @@ namespace Resgrid.Tests.Services
 		private Mock<IQueueService> _queueService;
 		private Mock<IUserProfileService> _userProfileService;
 		private Mock<IProtectedWriteService> _protectedWriteService;
+		private Mock<IDepartmentMembersRepository> _departmentMembersRepository;
 		private MessageService _service;
 
 		[SetUp]
@@ -53,6 +55,10 @@ namespace Resgrid.Tests.Services
 			_userProfileService.Setup(x => x.GetSelectedUserProfilesAsync(It.IsAny<List<string>>()))
 				.ReturnsAsync(new List<UserProfile>());
 
+			_departmentMembersRepository = new Mock<IDepartmentMembersRepository>();
+			_departmentMembersRepository.Setup(x => x.GetAllDepartmentMembersUnlimitedAsync(DeptId))
+				.ReturnsAsync(new List<DepartmentMember> { new DepartmentMember { DepartmentId = DeptId, UserId = "user-1" }, new DepartmentMember { DepartmentId = DeptId, UserId = "user-2" } });
+
 			_protectedWriteService = new Mock<IProtectedWriteService>();
 			_protectedWriteService.Setup(x => x.PrepareMessageWriteAsync(It.IsAny<int>(), It.IsAny<Message>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
@@ -63,7 +69,7 @@ namespace Resgrid.Tests.Services
 
 			_service = new MessageService(_messageRepository.Object, null, null, _queueService.Object,
 				_userProfileService.Object, _recipientRepository.Object,
-				new Lazy<IProtectedWriteService>(() => _protectedWriteService.Object));
+				new Lazy<IProtectedWriteService>(() => _protectedWriteService.Object), _departmentMembersRepository.Object);
 		}
 
 		[Test]
@@ -123,6 +129,33 @@ namespace Resgrid.Tests.Services
 			await _service.SaveMessageAsync(message);
 
 			message.MessageRecipients.Should().OnlyContain(r => r.DepartmentId == DeptId);
+		}
+
+		[Test]
+		public async Task A_new_message_drops_recipients_of_another_department()
+		{
+			var message = new Message { DepartmentId = DeptId, Subject = "s", Body = "b", SentOn = DateTime.UtcNow };
+			message.AddRecipient("USER-1");
+			message.AddRecipient("other-department-user");
+
+			await _service.SaveMessageAsync(message);
+
+			message.MessageRecipients.Select(r => r.UserId).Should().Equal("USER-1");
+		}
+
+		[Test]
+		public async Task System_messages_and_saved_messages_keep_their_recipients()
+		{
+			var prompt = new Message { DepartmentId = DeptId, SystemGenerated = true, Subject = "s", Body = "b", SentOn = DateTime.UtcNow };
+			prompt.AddRecipient("other-department-user");
+			var stored = new Message { MessageId = 7, DepartmentId = DeptId, Subject = "s", Body = "b", SentOn = DateTime.UtcNow };
+			stored.AddRecipient("former-member");
+
+			await _service.SaveMessageAsync(prompt);
+			await _service.SaveMessageAsync(stored);
+
+			prompt.MessageRecipients.Should().ContainSingle();
+			stored.MessageRecipients.Should().ContainSingle();
 		}
 
 		[Test]

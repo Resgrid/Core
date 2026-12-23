@@ -65,7 +65,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var model = new RouteNewView();
 			model.Units = (await _unitsService.GetUnitsForDepartmentAsync(DepartmentId)).ToList();
-			model.Contacts = (await _contactsService.GetAllContactsForDepartmentAsync(DepartmentId)).ToList();
+			model.Contacts = await GetStopContactsAsync();
 			model.Editor = await BuildEditorContextAsync(model.Units);
 			return View(model);
 		}
@@ -92,6 +92,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (ModelState.IsValid)
 			{
+				// Always a new plan: a posted id would make the save take over that plan, whoever owns it.
+				model.Plan.RoutePlanId = null;
 				model.Plan.DepartmentId = DepartmentId;
 				model.Plan.AddedById = UserId;
 				model.Plan.AddedOn = DateTime.UtcNow;
@@ -158,7 +160,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			model.Units = (await _unitsService.GetUnitsForDepartmentAsync(DepartmentId)).ToList();
-			model.Contacts = (await _contactsService.GetAllContactsForDepartmentAsync(DepartmentId)).ToList();
+			model.Contacts = await GetStopContactsAsync();
 			model.Editor = await BuildEditorContextAsync(model.Units);
 			return View(model);
 		}
@@ -178,7 +180,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Stops = await _routeService.GetRouteStopsForPlanAsync(id);
 			model.Schedules = await _routeService.GetSchedulesForPlanAsync(id);
 			model.Units = (await _unitsService.GetUnitsForDepartmentAsync(DepartmentId)).ToList();
-			model.Contacts = (await _contactsService.GetAllContactsForDepartmentAsync(DepartmentId)).ToList();
+			model.Contacts = await GetStopContactsAsync();
 			model.Editor = await BuildEditorContextAsync(model.Units);
 			return View(model);
 		}
@@ -229,7 +231,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Stops = await _routeService.GetRouteStopsForPlanAsync(stored.RoutePlanId);
 			model.Schedules = await _routeService.GetSchedulesForPlanAsync(stored.RoutePlanId);
 			model.Units = (await _unitsService.GetUnitsForDepartmentAsync(DepartmentId)).ToList();
-			model.Contacts = (await _contactsService.GetAllContactsForDepartmentAsync(DepartmentId)).ToList();
+			model.Contacts = await GetStopContactsAsync();
 			model.Editor = await BuildEditorContextAsync(model.Units);
 			return View(model);
 		}
@@ -345,8 +347,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (plan == null || plan.DepartmentId != DepartmentId)
 				return RedirectToAction("Index");
 
-			var instances = await _routeService.GetInstancesForDepartmentAsync(DepartmentId);
-			var filtered = instances.Where(i => i.RoutePlanId == routePlanId).ToList();
+			var filtered = await _routeService.GetInstancesForPlanAsync(DepartmentId, routePlanId);
 
 			var model = new RouteInstancesView();
 			model.Plan = plan;
@@ -384,8 +385,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return Json(all);
 		}
 
+		/// <summary>The contacts the stop editor offers: none for a member whose department withholds the Contacts view from them.</summary>
+		private async Task<List<Contact>> GetStopContactsAsync()
+		{
+			if (!User.HasClaim(ResgridClaimTypes.Resources.Contacts, ResgridClaimTypes.Actions.View))
+				return new List<Contact>();
+
+			return (await _contactsService.GetAllContactsForDepartmentAsync(DepartmentId))?.ToList() ?? new List<Contact>();
+		}
+
 		[HttpGet]
 		[Authorize(Policy = ResgridResources.Route_View)]
+		[Authorize(Policy = ResgridResources.Contacts_View)]
 		public async Task<IActionResult> GetContactsForStop()
 		{
 			var contacts = await _contactsService.GetAllContactsForDepartmentAsync(DepartmentId);

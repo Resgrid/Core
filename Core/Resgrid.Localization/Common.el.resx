@@ -943,4 +943,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>Το τμήμα σας έχει φτάσει προς το παρόν το όριο αποστολής, οπότε το email καλωσορίσματος δεν μπορεί να σταλεί και αυτό το άτομο δεν προστέθηκε. Δοκιμάστε ξανά αργότερα ή προσθέστε το χωρίς να στείλετε το email καλωσορίσματος.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Η υπηρεσία σας έχει ήδη σύνδεση με αυτή την υπηρεσία.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Εισαγάγετε μόνο τη διεύθυνση email, για παράδειγμα name@example.com.</value>
+  </data>
 </root>

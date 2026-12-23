@@ -63,6 +63,12 @@ namespace Resgrid.Model.Services
 
 		Task<List<FeatureFlagOverride>> GetOverridesForDepartmentAsync(int departmentId, bool bypassCache = false);
 
+		/// <summary>
+		/// The department's live override for a flag when an operator wrote it (from outside the department), otherwise null. A department's
+		/// own admins may not undo one.
+		/// </summary>
+		Task<FeatureFlagOverride> GetOperatorOverrideAsync(string key, int departmentId);
+
 		/// <summary>Creates or updates a department's override for a flag. Audited against the department.</summary>
 		Task<FeatureFlagOverride> SetDepartmentOverrideAsync(string key, int departmentId, bool isEnabled, string value, string reason, DateTime? expiresOn, string userId, CancellationToken cancellationToken = default(CancellationToken));
 

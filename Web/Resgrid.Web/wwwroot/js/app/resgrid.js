@@ -109,6 +109,22 @@ var resgrid;
         return data == null ? '' : data;
     }
     resgrid.textCell = textCell;
+
+    /**
+     * Marks the calls the signed-in member is on in a call grid: createdRow tints the row, and the badge (which carries the
+     * meaning without the color) goes after the call's name. Both read the row's IsCurrentUserOnCall. Styles: .rg-my-call in
+     * style.css.
+     */
+    function myCallRow(row, data) {
+        if (data && data.IsCurrentUserOnCall) { $(row).addClass('rg-my-call'); }
+    }
+    resgrid.myCallRow = myCallRow;
+
+    function myCallBadge(row, label) {
+        if (!row || !row.IsCurrentUserOnCall) { return ''; }
+        return ' <span class="rg-my-call-badge"><i class="fa fa-user" aria-hidden="true"></i> ' + escapeHtml(label) + '</span>';
+    }
+    resgrid.myCallBadge = myCallBadge;
 })(resgrid || (resgrid = {}));
 (function (resgrid) {
     var helpers;

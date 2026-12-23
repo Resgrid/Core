@@ -266,7 +266,8 @@ namespace Resgrid.Web.ServicesCore
 
 			var signalr = services.AddSignalR(hubOptions =>
 			{
-				hubOptions.EnableDetailedErrors = true;
+				// A HubException's message always reaches the caller; any other exception's text only in development.
+				hubOptions.EnableDetailedErrors = _environment.IsDevelopment();
 				hubOptions.AddFilter<Resgrid.Web.Services.Middleware.SessionValidationHubFilter>();
 			});
 			Resgrid.Web.Helpers.SignalRRedisBackplaneExtensions.AddResilientStackExchangeRedis(
@@ -931,6 +932,7 @@ namespace Resgrid.Web.ServicesCore
 			// Passkeys fail closed on a bad relying-party configuration; say so at startup (plan section 10.3).
 			Resgrid.Services.PasskeyReadinessReporter.Report(app.ApplicationServices.GetService(typeof(Resgrid.Model.Services.IRelyingPartyRegistry)) as Resgrid.Model.Services.IRelyingPartyRegistry);
 			Resgrid.Repositories.DataRepository.Stores.AuthenticatorSeedProtector.ReportReadiness();
+			Resgrid.Services.EncryptionReadinessReporter.Report(_environment.IsDevelopment());
 
 			// Caller IP: X-Forwarded-For through the trusted KnownNetworks configured through DI, then the trusted client IP
 			// headers (CF-Connecting-IP) while the address is still a proxy's. Reports once if no client address is found.
@@ -955,6 +957,7 @@ namespace Resgrid.Web.ServicesCore
 			{
 				context.Response.Headers.Add("Strict-Transport-Security", "max-age=31536000");
 				context.Request.Scheme = "https";
+				context.Request.Path = Resgrid.Web.Services.Middleware.ApiVersionPath.Normalize(context.Request.Path.Value);
 				await next.Invoke();
 			});
 
@@ -966,7 +969,8 @@ namespace Resgrid.Web.ServicesCore
 			app.UseRouting();
 			app.UseCors();
 			app.UseStaticFiles();
-			app.UseIpRateLimiting();
+			app.UseWhen(context => !Resgrid.Web.Services.Middleware.InternalCallerRateLimitExemption.Applies(context.Request),
+				limitedApp => limitedApp.UseIpRateLimiting());
 
 			static bool IsAnonymousOrMachineReleaseNotesPath(PathString path) =>
 				path.StartsWithSegments("/api/v4/ReleaseNotes/Public", StringComparison.OrdinalIgnoreCase) ||

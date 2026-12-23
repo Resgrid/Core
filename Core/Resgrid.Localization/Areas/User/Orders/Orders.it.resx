@@ -385,4 +385,7 @@
   <data name="NotSuppliedLabel" xml:space="preserve">
     <value>Non Fornito</value>
   </data>
+  <data name="OrderNeedsItems" xml:space="preserve">
+    <value>Aggiungi almeno una risorsa all'ordine.</value>
+  </data>
 </root>

@@ -21,5 +21,8 @@ namespace Resgrid.Web.Areas.User.Models.Units
 		public VehicleSizeInput VehicleSize { get; set; }
 
 		public TravelModeInput TravelMode { get; set; }
+
+		/// <summary>The plan has no room for another unit (or could not be checked). Set by the controller, never read from the form.</summary>
+		public bool UnitLimitReached { get; set; }
 	}
 }

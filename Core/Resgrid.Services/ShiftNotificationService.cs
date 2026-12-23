@@ -532,9 +532,10 @@ namespace Resgrid.Services
 			if (due.Count == 0)
 				return 0;
 
-			// One read of the process log for the pass (there is no keyed lookup), only when a day this process has not started is due.
-			var logged = new HashSet<string>(((await _processLogs.GetAllAsync()) ?? Enumerable.Empty<ProcessLog>())
-				.Where(x => x != null && x.Type == (int)ProcessLogTypes.ShiftDayStarting)
+			// One read of the process log for the pass, only when a day this process has not started is due.
+			var logged = new HashSet<string>(((await _processLogs.GetByTypeAndSourcesAsync(ProcessLogTypes.ShiftDayStarting,
+					due.Select(x => x.Day.ShiftDayId), cancellationToken)) ?? Enumerable.Empty<ProcessLog>())
+				.Where(x => x != null)
 				.Select(x => StartedKey(x.SourceId, x.TargetRunTime)));
 
 			var handled = 0;

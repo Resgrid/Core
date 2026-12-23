@@ -13,10 +13,12 @@ namespace Resgrid.Web.Models.AccountViewModels
 		public string SiteKey { get; set; }
 
 		[Required]
+		[StringLength(50)]
 		[Display(Name = "FirstName")]
 		public string FirstName { get; set; }
 
 		[Required]
+		[StringLength(50)]
 		[Display(Name = "LastName")]
 		public string LastName { get; set; }
 

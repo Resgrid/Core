@@ -64,12 +64,12 @@ namespace Resgrid.Tests.AdminAssist
 			try
 			{
 				var subscription = new Mock<ISubscriptionsService>();
-				subscription.Setup(s => s.GetCurrentPlanForDepartmentAsync(7, true)).ReturnsAsync(new Plan { PlanId = 36, PlanLimits = new List<PlanLimit> { new() { LimitType = (int)PlanLimitTypes.Entities, LimitValue = 25 } } });
+				subscription.Setup(s => s.GetCurrentPlanForDepartmentIfKnownAsync(7)).ReturnsAsync(new Plan { PlanId = 36, PlanLimits = new List<PlanLimit> { new() { LimitType = (int)PlanLimitTypes.Entities, LimitValue = 25 } } });
 				subscription.Setup(s => s.GetPlanCountsForDepartmentAsync(7)).ReturnsAsync(new DepartmentPlanCount { UsersCount = 10, UnitsCount = 3 });
 				var service = new LimitsService(subscription.Object, Mock.Of<ICacheProvider>());
 				var limits = await service.GetLimitsForEntityPlanWithFallbackAsync(7, true);
 				Assert.That(limits.EntityTotal, Is.EqualTo(25));
-				subscription.Verify(s => s.GetCurrentPlanForDepartmentAsync(7, true), Times.Once);
+				subscription.Verify(s => s.GetCurrentPlanForDepartmentIfKnownAsync(7), Times.Once);
 				subscription.Verify(s => s.GetCurrentPlanForDepartmentAsync(7, false), Times.Never);
 			}
 			finally { Resgrid.Config.SystemBehaviorConfig.RedirectHomeToLogin = previous; }

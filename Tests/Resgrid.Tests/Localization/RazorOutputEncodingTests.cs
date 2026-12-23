@@ -431,5 +431,61 @@ namespace Resgrid.Tests.Localization
 			javaScript.Should().NotContainAny("'", "\"", "<", ">", "&", "\n", "\r");
 			JsonSerializer.Deserialize<string>("\"" + javaScript + "\"").Should().Be(text, "the JS string literal must decode back to the original text");
 		}
+
+		private static readonly Regex TypedStringLocalizer = new Regex(@"@inject\s+IStringLocalizer<Resgrid\.Localization\.([\w.]+)>\s+(\w+)", RegexOptions.Compiled);
+		private static readonly Regex MarkupInText = new Regex(@"</?(?:a|b|br|code|em|i|kbd|li|ol|p|strong|u|ul)\b[^>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+		private static readonly Regex HtmlRawInFormat = new Regex(@"@string\.Format\([^;<]*?Html\.Raw\(", RegexOptions.Compiled);
+
+		/// <summary>
+		/// A resource value that holds markup ("already has &lt;b&gt;an account&lt;/b&gt;") shows its tags as text when a view writes it
+		/// with <c>@localizer["X"]</c>: IStringLocalizer returns a string, which Razor encodes. The same happens to
+		/// <c>Html.Raw</c> arguments of <c>@string.Format(...)</c>, whose result is a string again. The registration, buy now,
+		/// reactivate and two-factor setup pages all showed raw tags this way.
+		/// </summary>
+		[Test]
+		public void Localized_markup_should_not_be_shown_as_text()
+		{
+			var webRoot = WebRoot();
+			var localizationRoot = Path.Combine(Directory.GetParent(webRoot)!.FullName, "Core", "Resgrid.Localization");
+			var keysWithMarkup = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+			var offenders = new List<string>();
+			var checkedKeys = 0;
+
+			HashSet<string> MarkupKeys(string resource)
+			{
+				if (keysWithMarkup.TryGetValue(resource, out var known))
+					return known;
+
+				var file = Path.Combine(localizationRoot, resource.Replace('.', Path.DirectorySeparatorChar) + ".en.resx");
+				var keys = File.Exists(file)
+					? System.Xml.Linq.XDocument.Load(file).Root!.Elements("data")
+						.Where(d => MarkupInText.IsMatch(d.Element("value")?.Value ?? string.Empty))
+						.Select(d => d.Attribute("name")!.Value).ToHashSet(StringComparer.Ordinal)
+					: new HashSet<string>(StringComparer.Ordinal);
+				return keysWithMarkup[resource] = keys;
+			}
+
+			foreach (var view in Views(webRoot))
+			{
+				var text = File.ReadAllText(view);
+				var name = Path.GetRelativePath(webRoot, view);
+
+				foreach (Match match in HtmlRawInFormat.Matches(text))
+					offenders.Add($"{name}:{text.Take(match.Index).Count(c => c == '\n') + 1} string.Format encodes its Html.Raw arguments");
+
+				foreach (Match inject in TypedStringLocalizer.Matches(text))
+				{
+					foreach (var key in MarkupKeys(inject.Groups[1].Value))
+					{
+						checkedKeys++;
+						foreach (Match use in Regex.Matches(text, "@" + Regex.Escape(inject.Groups[2].Value) + @"\[""" + Regex.Escape(key) + @"""\]"))
+							offenders.Add($"{name}:{text.Take(use.Index).Count(c => c == '\n') + 1} {key}");
+					}
+				}
+			}
+
+			checkedKeys.Should().BeGreaterThan(0, "the views and their resources should have been found");
+			offenders.Should().BeEmpty("markup from a resource needs @Html.Raw(localizer[...].Value), and Html.Raw belongs around string.Format, not inside it");
+		}
 	}
 }

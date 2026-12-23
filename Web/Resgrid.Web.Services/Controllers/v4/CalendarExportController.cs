@@ -57,6 +57,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[Authorize(Policy = ResgridResources.Schedule_View)]
 		public async Task<IActionResult> ExportICalFile(int calendarItemId)
 		{
+			// Ids are sequential across departments; another department's event is not found here.
+			var item = await _calendarService.GetCalendarItemByIdAsync(calendarItemId);
+			if (item == null || item.DepartmentId != DepartmentId)
+				return NotFound();
+
 			var icsContent = await _calendarExportService.GenerateICalForItemAsync(calendarItemId);
 			if (icsContent == null)
 				return NotFound();

@@ -40,6 +40,11 @@ namespace Resgrid.Tests.Services
 		private Mock<IEventAggregator> _eventAggregator;
 		private IncidentCommandService _service;
 
+		private Mock<IDepartmentsService> _departments;
+		private Mock<IDepartmentLinksService> _links;
+		private readonly HashSet<string> _foreignUsers = new HashSet<string>();
+		private readonly List<DepartmentLink> _linkRows = new List<DepartmentLink>();
+
 		[SetUp]
 		public void SetUp()
 		{
@@ -76,6 +81,14 @@ namespace Resgrid.Tests.Services
 			_commandRepo.Setup(x => x.SaveOrUpdateAsync(It.IsAny<IncidentCommand>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 				.ReturnsAsync((IncidentCommand e, CancellationToken ct, bool b) => e);
 
+			_departments = new Mock<IDepartmentsService>();
+			_departments.Setup(x => x.GetDepartmentMemberAsync(It.IsAny<string>(), Dept, It.IsAny<bool>()))
+				.ReturnsAsync((string userId, int departmentId, bool bypass) => _foreignUsers.Contains(userId) ? null : new DepartmentMember { UserId = userId, DepartmentId = departmentId });
+			_links = new Mock<IDepartmentLinksService>();
+			_links.Setup(x => x.GetAllLinksForDepartmentAsync(Dept)).ReturnsAsync(() => _linkRows);
+			_foreignUsers.Clear();
+			_linkRows.Clear();
+
 			_service = new IncidentCommandService(_commandRepo.Object, _nodeRepo.Object, _assignmentRepo.Object,
 				_objectiveRepo.Object, new Mock<IIncidentTimerRepository>().Object, new Mock<IIncidentMapAnnotationRepository>().Object,
 				_logRepo.Object, new Mock<ICommandTransferRepository>().Object,
@@ -89,7 +102,8 @@ namespace Resgrid.Tests.Services
 				new Mock<IIncidentAdHocUnitRepository>().Object, new Mock<IIncidentAdHocPersonnelRepository>().Object,
 				_needUpdateRepo.Object,
 				new Mock<IIncidentMapRepository>().Object,
-				new Mock<IIncidentNeedEntityRepository>().Object, new Mock<ICallDispatchStatusService>().Object, new Mock<IQueueService>().Object);
+				new Mock<IIncidentNeedEntityRepository>().Object, new Mock<ICallDispatchStatusService>().Object, new Mock<IQueueService>().Object,
+				departmentsService: new Lazy<IDepartmentsService>(() => _departments.Object), departmentLinksService: new Lazy<IDepartmentLinksService>(() => _links.Object));
 		}
 
 		private static IncidentCommand OwnedCommand() => new IncidentCommand

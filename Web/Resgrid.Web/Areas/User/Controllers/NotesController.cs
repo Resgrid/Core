@@ -116,7 +116,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var note = await _notesService.GetNoteByIdAsync(noteId);
 
-			if (note.DepartmentId != DepartmentId)
+			// Admin-only notes are hidden from the list, so one is not readable by its id either.
+			if (note == null || note.DepartmentId != DepartmentId || (note.IsAdminOnly && !ClaimsAuthorizationHelper.IsUserDepartmentAdmin()))
 				return Unauthorized();
 
 			model.Note = note;

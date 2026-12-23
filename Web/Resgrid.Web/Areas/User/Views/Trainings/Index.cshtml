@@ -111,7 +111,7 @@
                                             <small class="rgw-sub"><i class="fa fa-thumb-tack" aria-hidden="true"></i> @localizer["PinnedLabel"]</small>
                                         }
                                     </td>
-                                    <td>@(TrainingStatePresentation.LocalDate(certification.ExpiresOn, Model.Department) ?? localizer["NoExpiry"].Value)</td>
+                                    <td>@(certification.ExpiresOn?.ToString("d") ?? localizer["NoExpiry"].Value)</td>
                                     <td>
                                         @if (certification.IsExpired)
                                         {

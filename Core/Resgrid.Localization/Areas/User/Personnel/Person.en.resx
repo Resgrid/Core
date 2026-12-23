@@ -420,4 +420,22 @@
   <data name="OutstandingRecordsNote" xml:space="preserve">
     <value>This member still owns {0} unfinished Record(s). Open each one and reassign it to another member before deleting, or it stays owned by a deleted member.</value>
   </data>
+  <data name="JoinInviteHeader" xml:space="preserve">
+    <value>Invite an Existing Account</value>
+  </data>
+  <data name="JoinInviteText" xml:space="preserve">
+    <value>This email address already has a Resgrid account. That account belongs to the person, so you can invite them but not add them yourself. We will email them an invitation to join {0}. They become a member once they sign in to that account and accept it. Until then their name, phone numbers and other profile details stay private.</value>
+  </data>
+  <data name="JoinInviteButton" xml:space="preserve">
+    <value>Send Invitation</value>
+  </data>
+  <data name="JoinInviteSent" xml:space="preserve">
+    <value>The invitation was sent. This person will appear in your personnel list once they sign in and accept it.</value>
+  </data>
+  <data name="JoinInvitePending" xml:space="preserve">
+    <value>This person already has an invitation to your department and has not answered it yet, so no new one was sent. A department administrator can send it again or delete it on the Invites page.</value>
+  </data>
+  <data name="JoinInviteLimit" xml:space="preserve">
+    <value>The invitation was not sent: your department has reached its sending limit for now. Try again later.</value>
+  </data>
 </root>

@@ -104,9 +104,13 @@ namespace Resgrid.Model.Repositories
 		/// <summary>
 		/// Counts a department's active calls dispatched to <paramref name="userId"/>: directly, to their group, to a role they
 		/// hold or to a unit they have a seat on (one COUNT with EXISTS per dispatch kind). A call scheduled for later counts
-		/// once it dispatches.
+		/// once it dispatches. <paramref name="statusCallId"/> is a call their current status is committed to (0 for none): it
+		/// counts too, dispatched to them or not. A call they were released from never counts.
 		/// </summary>
-		Task<int> GetActiveCallsCountDispatchedToUserAsync(int departmentId, string userId);
+		Task<int> GetActiveCallsCountDispatchedToUserAsync(int departmentId, string userId, int statusCallId);
+
+		/// <summary>The ids of the calls <see cref="GetActiveCallsCountDispatchedToUserAsync"/> counts.</summary>
+		Task<IEnumerable<int>> GetActiveCallIdsDispatchedToUserAsync(int departmentId, string userId, int statusCallId);
 
 		/// <summary>
 		/// Gets all active calls for a department that have check-in timers enabled
@@ -117,6 +121,9 @@ namespace Resgrid.Model.Repositories
 		/// <param name="departmentId">The department identifier (used to scope the result).</param>
 		/// <returns>Active calls with check-in timers that the user is dispatched on.</returns>
 		Task<IEnumerable<Call>> GetActiveCallsWithCheckInTimersForUserAsync(string userId, int departmentId);
+
+		/// <summary>Every department's open calls with check-in timers on, ids only: the PAR sweep's work list.</summary>
+		Task<IEnumerable<(int DepartmentId, int CallId)>> GetOpenCallIdsWithCheckInTimersAsync(CancellationToken cancellationToken);
 
 		/// <summary>
 		/// Sets Calls.SubjectIdentifiers only when the stored value is still <paramref name="expectedValue"/> (null matches

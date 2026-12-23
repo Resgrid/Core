@@ -312,6 +312,11 @@ namespace Resgrid.Tests.Services
 				var deptForUser5 = CreateDepartmentWithAdmins(5, TestData.Users.TestUser5Id);
 				_departmentsServiceMock.Setup(m => m.GetDepartmentByUserIdAsync(TestData.Users.TestUser5Id, It.IsAny<bool>())).ReturnsAsync(deptForUser5);
 
+				// The check asks about the call's own department, not the user's active one.
+				_departmentsServiceMock.Setup(m => m.GetDepartmentByIdAsync(1, It.IsAny<bool>())).ReturnsAsync(dept1);
+				_departmentsServiceMock.Setup(m => m.GetDepartmentMemberAsync(TestData.Users.TestUser3Id, 1, It.IsAny<bool>()))
+					.ReturnsAsync(new DepartmentMember { UserId = TestData.Users.TestUser3Id, DepartmentId = 1 });
+
 				// Call 1 belongs to department 1; TestUser1Id is the reporting user
 				_callsServiceMock.Setup(m => m.GetCallByIdAsync(1, false))
 					.ReturnsAsync(new Call { CallId = 1, DepartmentId = 1, ReportingUserId = TestData.Users.TestUser1Id });

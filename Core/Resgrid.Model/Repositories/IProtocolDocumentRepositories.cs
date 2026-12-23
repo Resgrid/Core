@@ -118,8 +118,8 @@ namespace Resgrid.Model.Repositories
 		/// <summary>Records the stage sent, only if the row is still open below that stage (a second run never sends it twice).</summary>
 		Task<bool> MarkReminderAsync(int departmentId, int protocolAcknowledgmentId, int stage, DateTime utcNow, CancellationToken cancellationToken = default);
 
-		/// <summary>Departments with rows waiting for a quiz pass (worker 86), and the rows.</summary>
-		Task<List<ProtocolAcknowledgment>> GetAwaitingQuizAsync(int take);
+		/// <summary>The rows waiting for a quiz pass (worker 86) with an ID above <paramref name="afterId"/>, in ID order.</summary>
+		Task<List<ProtocolAcknowledgment>> GetAwaitingQuizAsync(int afterId, int take);
 
 		/// <summary>The member's open or signed bulletin rows whose bulletin is in force (the must-read card).</summary>
 		Task<List<ProtocolAcknowledgment>> GetOpenBulletinsForUserAsync(int departmentId, string userId);

@@ -438,4 +438,7 @@
   <data name="MealCodeDuplicate" xml:space="preserve"><value>Κάθε κωδικός γεύματος μπορεί να έχει μόνο έναν κανόνα δικαιώματος.</value></data>
   <data name="MealTimeInvalid" xml:space="preserve"><value>Εισαγάγετε έγκυρη ώρα από 00:00 έως 23:59.</value></data>
   <data name="bids_send_limit_reached" xml:space="preserve"><value>Το τμήμα σας έχει φτάσει προς το παρόν το όριο αποστολής, οπότε αυτή η προσφορά δεν στάλθηκε. Δοκιμάστε ξανά αργότερα ή επικοινωνήστε με την υποστήριξη του Resgrid αν χρειάζεται να στείλετε περισσότερα.</value></data>
+  <data name="bids_recipient_invalid" xml:space="preserve">
+    <value>Εισαγάγετε μία έγκυρη διεύθυνση e-mail. Για αποστολή σε περισσότερα άτομα, στείλτε μία φορά σε κάθε διεύθυνση.</value>
+  </data>
 </root>

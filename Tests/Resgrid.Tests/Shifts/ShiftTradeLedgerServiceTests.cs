@@ -246,6 +246,71 @@ namespace Resgrid.Tests.Shifts
 			(await f.Service.GetHoursOwedAsync(Dept, Requester)).Should().Be(24m);
 		}
 
+		/// <summary>The trade's shift, now 24 hours, was 12 hours (07:00-19:00) when the side was recorded.</summary>
+		private static ShiftTradeLedgerEntry RecordedAtTwelveHours(Fixture f, ShiftSignupTrade trade)
+		{
+			var day = trade.SourceShiftSignup.ShiftDay;
+			var row = f.Debt(Requester, Taker, 12m);
+			row.ShiftSignupTradeId = trade.ShiftSignupTradeId;
+			row.ShiftSignupId = trade.SourceShiftSignupId;
+			row.WorkDate = day.Date;
+			row.StartsOnUtc = day.Date.AddHours(7);
+			row.EndsOnUtc = day.Date.AddHours(19);
+			return row;
+		}
+
+		[Test]
+		public async Task Sync_AFinishedDay_KeepsItsRecordedHours_WhenTheShiftsTimesChange()
+		{
+			var f = new Fixture();
+			var trade = f.Trade(41, Taker);
+			trade.SourceShiftSignup.ShiftDay = DateTime.UtcNow.Date.AddDays(-3);
+			RecordedAtTwelveHours(f, trade);
+
+			(await f.Service.SyncTradeAsync(Dept, 41, null)).Should().Be(0);
+
+			f.Rows.Should().ContainSingle().Which.Hours.Should().Be(12m);
+
+			// Another taker is a different trade of the day: that still reverses and records.
+			f.Trade(41, Other).SourceShiftSignup.ShiftDay = DateTime.UtcNow.Date.AddDays(-3);
+			(await f.Service.SyncTradeAsync(Dept, 41, null)).Should().Be(2);
+		}
+
+		[Test]
+		public async Task Sync_AnUpcomingDay_FollowsTheShiftsNewTimes()
+		{
+			var f = new Fixture();
+			var trade = f.Trade(41, Taker);
+			trade.SourceShiftSignup.ShiftDay = DateTime.UtcNow.Date.AddDays(5);
+			RecordedAtTwelveHours(f, trade);
+
+			(await f.Service.SyncTradeAsync(Dept, 41, null)).Should().Be(2);
+
+			f.Rows.Last().Hours.Should().Be(24m);
+			(await f.Service.GetHoursOwedAsync(Dept, Requester)).Should().Be(24m);
+		}
+
+		[Test]
+		public async Task Sync_RecordsTheDaysOwnHours_NotTheShiftsCurrentOnes()
+		{
+			var f = new Fixture();
+			var trade = f.Trade(41, Taker);
+			var day = trade.SourceShiftSignup.ShiftDay;
+			f.Shifts.Setup(s => s.GetShiftByIdAsync(3)).ReturnsAsync(new Shift
+			{
+				ShiftId = 3, DepartmentId = Dept, StartTime = "07:00", EndTime = "07:00", Hours = 24,
+				Days = new List<ShiftDay> { new ShiftDay { ShiftDayId = 9, ShiftId = 3, Day = day, StartsOnUtc = day.AddHours(7), EndsOnUtc = day.AddHours(19) } }
+			});
+
+			await f.Service.SyncTradeAsync(Dept, 41, null);
+			f.Rows.Should().ContainSingle().Which.Hours.Should().Be(12m);
+
+			// Assigned only the last four hours of the day: that is what was traded.
+			trade.SourceShiftSignup.AssignedStartsOnUtc = day.AddHours(15);
+			trade.SourceShiftSignup.AssignedEndsOnUtc = day.AddHours(19);
+			(await f.Service.GetTradeLegsAsync(trade)).Single().Hours.Should().Be(4m);
+		}
+
 		[Test]
 		public async Task Sync_TradeGone_ReversesItsRows()
 		{

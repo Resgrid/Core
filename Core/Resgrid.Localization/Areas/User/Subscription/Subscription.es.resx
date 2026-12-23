@@ -184,7 +184,7 @@
     <value>País de facturación</value>
   </data>
   <data name="SSLInfo" xml:space="preserve">
-    <value>La información de pago se asegura con el cifrado SSL. &lt;b&gt; regrid no almacena ninguna información de pago. &lt;/b&gt;</value>
+    <value>La información de pago se asegura con el cifrado SSL. &lt;b&gt;Resgrid no almacena ninguna información de pago. &lt;/b&gt;</value>
   </data>
   <data name="FirstNameCard" xml:space="preserve">
     <value>Nombre en la tarjeta</value>
@@ -467,5 +467,8 @@
   </data>
   <data name="BuyPTTAddonInfo2" xml:space="preserve">
     <value>En el cuadro numérico de abajo, indique la cantidad de paquetes de 10 usuarios simultáneos de Push-To-Talk que desea comprar mensualmente. Si aumenta la cantidad, se le facturará de inmediato; si la reduce, su renovación será por la cantidad reducida. Si la establece en cero, no se le facturará (PTT no se renovará). Para esta suscripción del complemento PTT se usará la tarjeta registrada de su suscripción estándar de Resgrid. </value>
+  </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>No encontramos la suscripción del plan de su departamento en el procesador de pagos, por lo que no se canceló nada. Póngase en contacto con el soporte para cancelar su suscripción.</value>
   </data>
 </root>

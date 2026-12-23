@@ -62,6 +62,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Voice_Create)]
 		public async Task<IActionResult> New(NewChannelModel model, CancellationToken cancellationToken)
 		{
@@ -112,6 +113,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 		
 		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Voice_Create)]
 		public async Task<IActionResult> Edit(NewChannelModel model, CancellationToken cancellationToken)
 		{
@@ -141,7 +143,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(model);
 		}
 
-		[HttpGet]
+		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Voice_Create)]
 		public async Task<IActionResult> Resync()
 		{
@@ -155,7 +158,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return RedirectToAction("Index");
 		}
 
-		[HttpGet]
+		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Voice_Delete)]
 		public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
 		{
@@ -184,6 +188,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Voice_Create)]
 		public async Task<IActionResult> NewAudio(NewAudioStreamModel model, CancellationToken cancellationToken)
 		{
@@ -232,6 +237,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Voice_Create)]
 		public async Task<IActionResult> EditAudio(NewAudioStreamModel model, CancellationToken cancellationToken)
 		{
@@ -256,7 +262,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(model);
 		}
 
-		[HttpGet]
+		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Voice_Delete)]
 		public async Task<IActionResult> DeleteAudio(string id, CancellationToken cancellationToken)
 		{

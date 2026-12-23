@@ -39,10 +39,10 @@
                     <p>@localizer["SetupInstructions"]</p>
                     <ol>
                         <li>
-                            @string.Format(localizer["SetupStep1"].Value,
-                                Html.Raw("<a href=\"https://support.google.com/accounts/answer/1066447\" target=\"_blank\" rel=\"noopener\">Google Authenticator</a>"),
-                                Html.Raw("<a href=\"https://www.microsoft.com/en-us/security/mobile-authenticator-app\" target=\"_blank\" rel=\"noopener\">Microsoft Authenticator</a>"),
-                                Html.Raw("<a href=\"https://authy.com/\" target=\"_blank\" rel=\"noopener\">Authy</a>"))
+                            @Html.Raw(string.Format(localizer["SetupStep1"].Value,
+                                "<a href=\"https://support.google.com/accounts/answer/1066447\" target=\"_blank\" rel=\"noopener\">Google Authenticator</a>",
+                                "<a href=\"https://www.microsoft.com/en-us/security/mobile-authenticator-app\" target=\"_blank\" rel=\"noopener\">Microsoft Authenticator</a>",
+                                "<a href=\"https://authy.com/\" target=\"_blank\" rel=\"noopener\">Authy</a>"))
                         </li>
                         <li>
                             @localizer["SetupStep2QR"]

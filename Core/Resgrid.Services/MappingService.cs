@@ -103,6 +103,13 @@ namespace Resgrid.Services
 			return pois;
 		}
 
+		public async Task<List<Poi>> GetPOIsByIdsAsync(int departmentId, IEnumerable<int?> poiIds)
+		{
+			var ids = (poiIds ?? Enumerable.Empty<int?>()).Where(id => id > 0).Select(id => id.Value).Distinct().ToList();
+
+			return ids.Count == 0 ? new List<Poi>() : await _poisRepository.GetByIdsAsync(departmentId, ids);
+		}
+
 		public async Task<List<Poi>> GetDestinationPOIsForDepartmentAsync(int departmentId)
 		{
 			var poiTypes = await GetPOITypesForDepartmentAsync(departmentId);

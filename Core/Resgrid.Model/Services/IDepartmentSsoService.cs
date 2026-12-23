@@ -181,6 +181,12 @@ namespace Resgrid.Model.Services
 		/// Should be called whenever a user's password is successfully changed or reset.
 		/// </summary>
 		Task RecordPasswordChangedAsync(int departmentId, string userId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// The signed-in owner of an account other departments use too lets this department's provider link to it at the next
+		/// sign-in, within 30 minutes. False when it could not be stored; without it such an account is never linked by email.
+		/// </summary>
+		Task<bool> AllowSharedAccountLinkAsync(int departmentId, string userId, CancellationToken cancellationToken = default);
 	}
 }
 

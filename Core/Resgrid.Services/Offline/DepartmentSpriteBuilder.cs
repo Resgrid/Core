@@ -33,7 +33,7 @@ namespace Resgrid.Services.Offline
 
 					try
 					{
-						decoded.Add((name, Image.Load<Rgba32>(bytes)));
+						decoded.Add((name, SafeImages.Load<Rgba32>(bytes)));
 					}
 					catch (Exception)
 					{

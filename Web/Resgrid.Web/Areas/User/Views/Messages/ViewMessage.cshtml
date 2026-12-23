@@ -54,7 +54,7 @@
       <div class="mail-box-header">
         <div class="pull-right tooltip-demo">
           <button href="#" class="btn btn-white btn-sm" data-toggle="tooltip" data-placement="top" title="@commonLocalizer["Print"]" onclick="$('#mailMessage').printThis();"><i class="fa fa-print"></i> </button>
-          <a title="" asp-controller="Messages" asp-action="DeleteMessage" asp-route-area="User" asp-route-messageId="@Model.Message.MessageId" class="btn btn-white btn-sm" data-toggle="tooltip" data-placement="top" title="@commonLocalizer["Delete"]"><i class="fa fa-trash-o"></i> </a>
+          <form asp-controller="Messages" asp-action="DeleteMessage" asp-route-area="User" asp-route-messageId="@Model.Message.MessageId" method="post" style="display: inline;"><button type="submit" class="btn btn-white btn-sm" data-toggle="tooltip" data-confirm="@localizer["DeleteMessageWarning"] @(Model.Message.Subject)?" data-placement="top" title="@commonLocalizer["Delete"]"><i class="fa fa-trash-o"></i> </button></form>
         </div>
         <h2>
           @localizer["ViewMessageHeader"]
@@ -391,7 +391,7 @@
         </div>
         <div class="mail-body text-right tooltip-demo">
           <button title="" data-placement="top" data-toggle="tooltip" type="button" data-original-title="@commonLocalizer["Print"]" class="btn btn-sm btn-white" onclick="$('#mailMessage').printThis();"><i class="fa fa-print"></i> @commonLocalizer["Print"]</button>
-          <a title="" asp-controller="Messages" asp-action="DeleteMessage" asp-route-area="User" asp-route-messageId="@Model.Message.MessageId" data-placement="top" data-toggle="tooltip" data-original-title="@commonLocalizer["Delete"]" class="btn btn-sm btn-white"><i class="fa fa-trash-o"></i> @commonLocalizer["Delete"]</a>
+          <form asp-controller="Messages" asp-action="DeleteMessage" asp-route-area="User" asp-route-messageId="@Model.Message.MessageId" method="post" style="display: inline;"><button type="submit" title="" data-placement="top" data-toggle="tooltip" data-confirm="@localizer["DeleteMessageWarning"] @(Model.Message.Subject)?" data-original-title="@commonLocalizer["Delete"]" class="btn btn-sm btn-white"><i class="fa fa-trash-o"></i> @commonLocalizer["Delete"]</button></form>
         </div>
         <div class="clearfix"></div>
 

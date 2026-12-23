@@ -407,4 +407,10 @@
   <data name="DepartmentActivationContinue" xml:space="preserve">
     <value>Une fois vérifiée, continuez vers votre tableau de bord.</value>
   </data>
+  <data name="SharedAccountProfileInfo" xml:space="preserve">
+    <value>Cette personne utilise aussi ce compte dans un autre service. Le nom, l'e-mail, les numéros de téléphone, la langue et les notifications lui appartiennent et elle seule peut les modifier. Tout ce que votre service conserve (numéro d'identification, groupe, rôles, adresses, champs personnalisés et paramètres du service) peut être modifié ici.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Saisissez uniquement l'adresse e-mail, par exemple nom@example.com.</value>
+  </data>
 </root>

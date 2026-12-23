@@ -31,6 +31,9 @@ namespace Resgrid.Web.Areas.User.Models.Security
 		/// <summary>The department step-up area this confirmation serves (a wording hint only; the area guard decides).</summary>
 		public string StepUpArea { get; set; }
 
+		/// <summary>The department the member is switching to: its own rules decide whether a password may confirm the account.</summary>
+		public int? EntryDepartmentId { get; set; }
+
 		[Required, DataType(DataType.Password)]
 		[Display(Name = "Password")]
 		public string Password { get; set; }

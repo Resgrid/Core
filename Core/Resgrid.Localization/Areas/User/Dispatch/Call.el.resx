@@ -1212,4 +1212,7 @@
     <value>Δοκιμάστε ξανά</value>
   </data>
   <data name="RouteUnitMiles" xml:space="preserve"><value>μίλ.</value></data>
+  <data name="YouAreOnThisCall" xml:space="preserve">
+    <value>Είστε σε αυτή την κλήση</value>
+  </data>
 </root>

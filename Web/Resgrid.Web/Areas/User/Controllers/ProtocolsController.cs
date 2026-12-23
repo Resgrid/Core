@@ -544,7 +544,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			var protocol = await _protocolsService.GetProtocolByIdAsync(id);
-			if (protocol == null)
+			if (protocol == null || protocol.DepartmentId != DepartmentId)
 				return NotFound();
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
@@ -1774,6 +1774,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			var before = await _protocolsService.GetProtocolHeaderByIdAsync(id);
+			if (before != null && before.DepartmentId != DepartmentId)
+				return NotFound();
+
 			var beforeSnapshot = Snapshot(before);
 			var wasDisabled = before?.IsDisabled ?? false;
 

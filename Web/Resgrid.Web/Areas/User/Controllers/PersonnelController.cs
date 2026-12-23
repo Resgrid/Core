@@ -72,6 +72,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Icons.IconUpload> _iconLocalizer;
 		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 		private readonly ISubscriptionsService _subscriptionsService;
+		private readonly IInvitesService _invitesService;
 
 		public PersonnelController(IDepartmentsService departmentsService, IUsersService usersService, IActionLogsService actionLogsService,
 			IEmailService emailService, IUserProfileService userProfileService, IDeleteService deleteService, Model.Services.IAuthorizationService authorizationService,
@@ -85,8 +86,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IDispatchScopeService dispatchScopeService, IDepartmentAbuseLimiter departmentAbuseLimiter, ISubscriptionsService subscriptionsService,
 			IStringLocalizer<Resgrid.Localization.Areas.User.Certifications.Certifications> certificationLocalizer = null,
 			IMemberProvisioningService memberProvisioning = null, ITypeIconsService typeIconsService = null,
-			IStringLocalizer<Resgrid.Localization.Areas.User.Icons.IconUpload> iconLocalizer = null)
+			IStringLocalizer<Resgrid.Localization.Areas.User.Icons.IconUpload> iconLocalizer = null, IInvitesService invitesService = null)
 		{
+			_invitesService = invitesService;
 			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_subscriptionsService = subscriptionsService;
 			_memberProvisioning = memberProvisioning;
@@ -182,13 +184,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// No status inside the auto-available hour reads as the department's Available status (built-in Standing By is 0).
 			var defaultStatusId = (await _customStateService.GetDefaultPersonnelStatusAsync(DepartmentId))?.CustomStateDetailId ?? (int)ActionTypes.StandingBy;
 
+			var groupsByUser = await GetGroupsByUserAsync();
+			var ssoManagedUserIds = await _externalIdentityLinkService.GetSsoManagedUserIdsAsync(DepartmentId);
+
 			foreach (var user in users)
 			{
 				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(user.UserId, UserId, DepartmentId))
 					continue;
 
 				var member = departmentMembers.FirstOrDefault(x => x.UserId == user.UserId);
-				var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, DepartmentId);
+				groupsByUser.TryGetValue(user.UserId, out var group);
 
 				// Hidden and disabled people: department admins, and the admins of their group, only (GitHub #311).
 				if (!PersonnelListVisibilityHelper.CanViewMember(member, department, group, UserId))
@@ -197,8 +202,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var person = new PersonnelForListJson();
 				person.UserId = user.UserId.ToString();
 
-				var externalState = await _externalIdentityLinkService.GetSsoManagementStateAsync(user.UserId);
-				person.IsSsoManaged = externalState.IsSsoManaged ||
+				person.IsSsoManaged = ssoManagedUserIds.Contains(user.UserId) ||
 					(member != null && (!string.IsNullOrWhiteSpace(member.ExternalSsoId) || member.SsoLinkedOn.HasValue));
 
 				var actionLog = actionLogs.FirstOrDefault(x => x.UserId == user.UserId);
@@ -350,7 +354,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			var model = new AddPersonModel();
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			model.User = _usersService.GetUserById(UserId);
 			model.Profile = new UserProfile();
 			model.SendAccountCreationNotification = true;
@@ -539,7 +543,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			ModelState.Remove("Profile.UserId");
 
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			model.User = _usersService.GetUserById(UserId);
 
 			var groups = new List<DepartmentGroup>();
@@ -603,6 +607,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// Server-side phone backstop: validate + normalize to E.164 so the saved number is Twilio-sendable
 			// (mirrors EditUserProfile). AddPerson has no country field, so the validator uses its default region.
 			model.Profile.MobileNumber = PhoneValidationHelper.ValidateAndNormalize(_phoneNumberProcesser, ModelState, "Profile.MobileNumber", "mobile number", model.Profile.MobileNumber, null);
+
+			if (!String.IsNullOrWhiteSpace(model.Email) && !StringHelpers.IsPlainEmailAddress(model.Email))
+				ModelState.AddModelError("Email", _localizer["InvalidEmailAddress"].Value);
 
 			var deletedUserId = await _departmentsService.GetUserIdForDeletedUserInDepartmentAsync(DepartmentId, model.Email);
 			if (deletedUserId != null)
@@ -792,7 +799,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			DeletePersonModel model = new DeletePersonModel();
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			model.User = _usersService.GetUserById(userId);
 			model.UserId = userId;
 
@@ -822,7 +829,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await _authorizationService.CanUserDeleteUserAsync(DepartmentId, UserId, model.UserId))
 				return Unauthorized();
 
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			model.User = _usersService.GetUserById(model.UserId);
 
 			if (model.Department.ManagingUserId == model.UserId)
@@ -936,6 +943,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var personnelSortOrder = await _departmentSettingsService.GetDepartmentPersonnelSortOrderAsync(DepartmentId);
 			var personnelStatusSortOrder = await _departmentSettingsService.GetDepartmentPersonnelListStatusSortOrderAsync(DepartmentId);
+			var groupsByUser = await GetGroupsByUserAsync();
+			var rolesByUser = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(DepartmentId) ?? new Dictionary<string, List<PersonnelRole>>();
 
 			foreach (var user in users)
 			{
@@ -946,16 +955,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				person.UserId = user.UserId;
 				person.Name = await UserHelper.GetFullNameForUser(personnelNames, user.UserName, user.UserId);
 
-				var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, DepartmentId);
-				if (group != null)
+				if (groupsByUser.TryGetValue(user.UserId, out var group))
 					person.Group = group.Name;
 
-				var roles = await _personnelRolesService.GetRolesForUserAsync(user.UserId, DepartmentId);
-				person.Roles = new List<string>();
-				foreach (var role in roles)
-				{
-					person.Roles.Add(role.Name);
-				}
+				person.Roles = rolesByUser.TryGetValue(user.UserId, out var roles) ? roles.Where(x => x != null).Select(x => x.Name).ToList() : new List<string>();
 
 				var currentStaffing = userStates.FirstOrDefault(x => x.UserId == user.UserId);
 				if (currentStaffing != null)
@@ -1055,9 +1058,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetPersonnelForGridWithFilter(bool filterSelf = false)
 		{
 			List<PersonnelForJson> personnelJson = new List<PersonnelForJson>();
-			var dep = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			var dep = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			var users = await _departmentsService.GetAllUsersForDepartmentUnlimitedMinusDisabledAsync(dep.DepartmentId);
 			var personnelNames = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId);
+			var groupsByUser = await GetGroupsByUserAsync();
+			var rolesByUser = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(DepartmentId) ?? new Dictionary<string, List<PersonnelRole>>();
 
 			foreach (var user in users)
 			{
@@ -1072,16 +1077,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				person.UserId = user.UserId;
 				person.Name = await UserHelper.GetFullNameForUser(personnelNames, user.UserName, user.UserId);
 
-				var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, DepartmentId);
-				if (group != null)
+				if (groupsByUser.TryGetValue(user.UserId, out var group))
 					person.Group = group.Name;
 
-				var roles = await _personnelRolesService.GetRolesForUserAsync(user.UserId, DepartmentId);
-				person.Roles = new List<string>();
-				foreach (var role in roles)
-				{
-					person.Roles.Add(role.Name);
-				}
+				person.Roles = rolesByUser.TryGetValue(user.UserId, out var roles) ? roles.Where(x => x != null).Select(x => x.Name).ToList() : new List<string>();
 
 				personnelJson.Add(person);
 			}
@@ -1106,6 +1105,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var sortOrder = await _departmentSettingsService.GetDepartmentPersonnelSortOrderAsync(DepartmentId);
 
+			var groupsByUser = await GetGroupsByUserAsync();
+			var ssoManagedUserIds = await _externalIdentityLinkService.GetSsoManagedUserIdsAsync(DepartmentId);
+
 			foreach (var user in users)
 			{
 				// The people the personnel list shows (Security > View Group Users).
@@ -1113,7 +1115,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					continue;
 
 				var member = departmentMembers.FirstOrDefault(x => x.UserId == user.UserId);
-				var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, DepartmentId);
+				groupsByUser.TryGetValue(user.UserId, out var group);
 
 				// Hidden and disabled people: department admins, and the admins of their group, only (GitHub #311).
 				if (!PersonnelListVisibilityHelper.CanViewMember(member, department, group, UserId))
@@ -1121,8 +1123,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				var person = new PersonnelForListJson();
 				person.UserId = user.UserId.ToString();
-				var externalState = await _externalIdentityLinkService.GetSsoManagementStateAsync(user.UserId);
-				person.IsSsoManaged = externalState.IsSsoManaged ||
+				person.IsSsoManaged = ssoManagedUserIds.Contains(user.UserId) ||
 					(member != null && (!string.IsNullOrWhiteSpace(member.ExternalSsoId) || member.SsoLinkedOn.HasValue));
 
 				//var actionLog = actionLogs.FirstOrDefault(x => x.UserId == user.UserId);
@@ -1256,6 +1257,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var sortOrder = await _departmentSettingsService.GetDepartmentPersonnelSortOrderAsync(DepartmentId);
 
+			var groupsByUser = await GetGroupsByUserAsync();
+			var ssoManagedUserIds = await _externalIdentityLinkService.GetSsoManagedUserIdsAsync(DepartmentId);
+
 			foreach (var user in users)
 			{
 				// The people the personnel list shows (Security > View Group Users).
@@ -1263,7 +1267,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					continue;
 
 				var member = departmentMembers.FirstOrDefault(x => x.UserId == user.UserId);
-				var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, DepartmentId);
+				groupsByUser.TryGetValue(user.UserId, out var group);
 
 				// Hidden and disabled people: department admins, and the admins of their group, only (GitHub #311).
 				if (!PersonnelListVisibilityHelper.CanViewMember(member, department, group, UserId))
@@ -1271,8 +1275,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				var person = new PersonnelForListJson();
 				person.UserId = user.UserId.ToString();
-				var externalState = await _externalIdentityLinkService.GetSsoManagementStateAsync(user.UserId);
-				person.IsSsoManaged = externalState.IsSsoManaged ||
+				person.IsSsoManaged = ssoManagedUserIds.Contains(user.UserId) ||
 					(member != null && (!string.IsNullOrWhiteSpace(member.ExternalSsoId) || member.SsoLinkedOn.HasValue));
 
 				//var actionLog = actionLogs.FirstOrDefault(x => x.UserId == user.UserId);
@@ -1386,6 +1389,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 									 .Take(perPage).ToList();
 
 			return Json(result);
+		}
+
+		/// <summary>Each member's group for the lists, in two reads: the group GetGroupForUserAsync gives for one member.</summary>
+		private async Task<Dictionary<string, DepartmentGroup>> GetGroupsByUserAsync()
+		{
+			var groups = (await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId) ?? new List<DepartmentGroup>()).ToDictionary(x => x.DepartmentGroupId);
+			var groupsByUser = new Dictionary<string, DepartmentGroup>(StringComparer.OrdinalIgnoreCase);
+
+			foreach (var groupId in await _departmentGroupsService.GetGroupIdsForAllUsersInDepartmentAsync(DepartmentId) ?? new Dictionary<string, int>())
+			{
+				if (groups.TryGetValue(groupId.Value, out var group))
+					groupsByUser.TryAdd(groupId.Key, group);
+			}
+
+			return groupsByUser;
 		}
 
 		/// <summary>
@@ -1515,12 +1533,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return Content(buttonHtml);
 		}
 
+		/// <summary>Statuses and staffing are set for this department's own people, never for another department's user by id.</summary>
+		private async Task<bool> IsMemberOfThisDepartmentAsync(string userId)
+		{
+			if (String.IsNullOrWhiteSpace(userId))
+				return false;
+
+			var member = await _departmentsService.GetDepartmentMemberAsync(userId, DepartmentId);
+			return member != null && !member.IsDeleted;
+		}
+
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Personnel_View)]
 		public async Task<IActionResult> SetActionForUser(string userId, int actionType, int destination, int type, string note, CancellationToken cancellationToken)
 		{
-			if (!await _authorizationService.CanUserViewPersonAsync(UserId, userId, DepartmentId))
+			if (!await IsMemberOfThisDepartmentAsync(userId) || !await _authorizationService.CanUserViewPersonAsync(UserId, userId, DepartmentId))
 				return Unauthorized();
 
 			try
@@ -1556,6 +1584,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				foreach (var userId in userIds.Split(char.Parse("|")))
 				{
+					// Someone removed since the page loaded, or another department's person, is left out.
+					if (!await IsMemberOfThisDepartmentAsync(userId))
+						continue;
+
 					if (!await _authorizationService.CanUserViewPersonAsync(UserId, userId, DepartmentId))
 						return Unauthorized();
 
@@ -1590,7 +1622,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Personnel_View)]
 		public async Task<IActionResult> SetStaffingForUser(string userId, int staffing, string note, CancellationToken cancellationToken)
 		{
-			if (!await _authorizationService.CanUserViewPersonAsync(UserId, userId, DepartmentId))
+			if (!await IsMemberOfThisDepartmentAsync(userId) || !await _authorizationService.CanUserViewPersonAsync(UserId, userId, DepartmentId))
 				return Unauthorized();
 
 			string staffingNote = String.Empty;
@@ -1622,6 +1654,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				foreach (var userId in userIds.Split(char.Parse("|")))
 				{
+					// Someone removed since the page loaded, or another department's person, is left out.
+					if (!await IsMemberOfThisDepartmentAsync(userId))
+						continue;
+
 					if (!await _authorizationService.CanUserViewPersonAsync(UserId, userId, DepartmentId))
 						return Unauthorized();
 
@@ -1645,7 +1681,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetPersonnelGroupStatusForGridCombined()
 		{
 			List<GroupStatusJson> personnelGroupJson = new List<GroupStatusJson>();
-			var dep = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			var dep = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			var groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(dep.DepartmentId);
 			var lastUserActionlogs = await _actionLogsService.GetAllActionLogsForDepartmentAsync(dep.DepartmentId);
 			var allUsers = await _departmentsService.GetAllUsersForDepartmentAsync(dep.DepartmentId);
@@ -1719,7 +1755,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetPersonnelGroupStatusForGrid()
 		{
 			List<GroupStatusJson> personnelGroupJson = new List<GroupStatusJson>();
-			var dep = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			var dep = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			var groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(dep.DepartmentId);
 
 			foreach (var departmentGroup in groups)
@@ -1748,7 +1784,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetPersonnelGroupMemberStatusForGrid(int groupId)
 		{
 			List<PersonnelStatusJson> personnel = new List<PersonnelStatusJson>();
-			var dep = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			var dep = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			var lastUserActionlogs = await _actionLogsService.GetAllActionLogsForDepartmentAsync(dep.DepartmentId);
 			var personnelNames = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId);
 
@@ -1804,6 +1840,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			else
 			{
 				var depGroup = await _departmentGroupsService.GetGroupByIdAsync(groupId);
+				if (depGroup?.Members == null || depGroup.DepartmentId != DepartmentId)
+					return Json(personnel);
 
 				var sortedUsers = from u in depGroup.Members
 													join pn in personnelNames on u.UserId equals pn.UserId
@@ -1878,7 +1916,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (member == null || member.DepartmentId != DepartmentId)
 				return NotFound();
 
-			var justReactivated = string.Equals(TempData[ReactivatedUserTempDataKey] as string, id, StringComparison.OrdinalIgnoreCase);
+			// ToString, not "as string": the TempData cookie reads an id back as a Guid.
+			var justReactivated = string.Equals(TempData[ReactivatedUserTempDataKey]?.ToString(), id, StringComparison.OrdinalIgnoreCase);
 			if (!member.IsDeleted && !justReactivated)
 				return RedirectToAction("ViewPerson", "Personnel", new { area = "User", userId = id });
 
@@ -1932,7 +1971,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		private const string ReactivatedUserTempDataKey = "ReactivatedUserId";
-		private const string AddedExistingUserTempDataKey = "AddedExistingUserId";
+		private const string JoinInviteTempDataKey = "JoinInviteResult";
 
 		/// <summary>
 		/// Where a person brought in by reactivation or by adding an existing account lands, by the rule AddPerson applies:
@@ -1966,8 +2005,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		/// <summary>
-		/// Confirmation page for adding an account that already exists in another department (AddPerson lands here when
-		/// the e-mail matches one). It changes nothing: the add is the POST below. After that POST it shows the result once.
+		/// Confirmation page for inviting an account that already exists in another department (AddPerson lands here when
+		/// the e-mail matches one). It changes nothing: the POST below sends the invitation. After that POST it shows the result once.
 		/// </summary>
 		[HttpGet]
 		[Authorize(Policy = ResgridResources.Personnel_Create)]
@@ -1984,20 +2023,32 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (member != null)
 			{
 				// A removed member comes back through reactivation, never as a second membership row.
-				if (member.IsDeleted)
-					return RedirectToAction("ReactivateUser", "Personnel", new { area = "User", id });
-
-				var justAdded = string.Equals(TempData[AddedExistingUserTempDataKey] as string, id, StringComparison.OrdinalIgnoreCase);
-				if (!justAdded)
-					return RedirectToAction("ViewPerson", "Personnel", new { area = "User", userId = id });
+				return member.IsDeleted
+					? RedirectToAction("ReactivateUser", "Personnel", new { area = "User", id })
+					: RedirectToAction("ViewPerson", "Personnel", new { area = "User", userId = id });
 			}
 
-			var model = await BuildMemberConfirmationViewAsync(id, member);
-			model.ConfirmationPending = member == null;
+			// Only the email address the administrator typed is shown: the rest of the profile is the person's until they join.
+			var model = new ViewPersonView
+			{
+				User = _usersService.GetUserById(id),
+				Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId),
+				JoinInvite = ReadJoinInviteResult(id)
+			};
+			model.ConfirmationPending = model.JoinInvite == null || model.JoinInvite == JoinInviteResult.LimitReached;
 			if (model.ConfirmationPending)
 				model.PersonnelLimitReached = !await _limitsService.CanDepartmentAddNewUserAsync(DepartmentId, true);
 
 			return View(model);
+		}
+
+		/// <summary>What the POST below did for this account, once; null when it has not run.</summary>
+		private JoinInviteResult? ReadJoinInviteResult(string id)
+		{
+			var parts = (TempData[JoinInviteTempDataKey] as string)?.Split('|');
+			return parts?.Length == 2 && string.Equals(parts[0], id, StringComparison.OrdinalIgnoreCase) && Enum.TryParse<JoinInviteResult>(parts[1], out var result)
+				? result
+				: null;
 		}
 
 		[HttpPost]
@@ -2010,51 +2061,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await _authorizationService.CanUserAddNewUserAsync(DepartmentId, UserId))
 				return Unauthorized();
 
+			// A group admin brings people into their own group only; the acceptance puts the person there.
 			var addScope = await GetAddPersonnelGroupScopeAsync();
 			if (!addScope.Allowed)
 				return Unauthorized();
 
-			if (string.IsNullOrWhiteSpace(id) || _usersService.GetUserById(id) == null)
+			var account = string.IsNullOrWhiteSpace(id) ? null : _usersService.GetUserById(id);
+			if (account == null || string.IsNullOrWhiteSpace(account.Email))
 				return NotFound();
 
-			var member = await _departmentsService.GetDepartmentMemberAsync(id, DepartmentId);
-			if (member != null && member.IsDeleted)
-				return RedirectToAction("ReactivateUser", "Personnel", new { area = "User", id });
-
-			// A second submit (double click, back button) finds the member already in and changes nothing.
-			if (member == null)
+			// A member (or a removed one) is sent on by the page itself, and so is a department at its personnel limit.
+			if (await _departmentsService.GetDepartmentMemberAsync(id, DepartmentId) == null &&
+			    await _limitsService.CanDepartmentAddNewUserAsync(DepartmentId, true))
 			{
-				// At the plan's personnel limit the confirmation page says so instead.
-				if (!await _limitsService.CanDepartmentAddNewUserAsync(DepartmentId, true))
-					return RedirectToAction("AddExistingUser", "Personnel", new { area = "User", id });
-
-				var added = await _departmentsService.AddExistingUserAsync(DepartmentId, id, cancellationToken);
-
-				if (added != null && addScope.GroupId.HasValue)
-					await _departmentGroupsService.MoveUserIntoGroupAsync(id, addScope.GroupId.Value, false, DepartmentId, cancellationToken);
-
-				if (added != null)
-				{
-					var auditEvent = new AuditEvent();
-					auditEvent.DepartmentId = DepartmentId;
-					auditEvent.UserId = UserId;
-					auditEvent.Type = AuditLogTypes.UserAdded;
-					auditEvent.After = added.CloneJsonToString();
-					auditEvent.Successful = true;
-					auditEvent.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
-					auditEvent.ServerName = Environment.MachineName;
-					auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
-					_eventAggregator.SendMessage<AuditEvent>(auditEvent);
-				}
-
-				_userProfileService.ClearAllUserProfilesFromCache(DepartmentId);
-				_departmentsService.InvalidateDepartmentUsersInCache(DepartmentId);
-				_departmentsService.InvalidatePersonnelNamesInCache(DepartmentId);
-				_departmentsService.InvalidateDepartmentMembers();
-				_usersService.ClearCacheForDepartment(DepartmentId);
+				// The account belongs to the person, not to this department: they join by accepting, never by being added.
+				var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
+				var result = await _invitesService.CreateJoinInviteAsync(department, UserId, account.Email, cancellationToken);
+				TempData[JoinInviteTempDataKey] = $"{id}|{result}";
 			}
 
-			TempData[AddedExistingUserTempDataKey] = id;
 			return RedirectToAction("AddExistingUser", "Personnel", new { area = "User", id });
 		}
 
@@ -2184,6 +2209,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> AddRole(AddRoleModel model, CancellationToken cancellationToken)
 		{
 			model.Role.DepartmentId = DepartmentId;
+			// A posted id or member list would overwrite (and move here) another department's role on save.
+			model.Role.PersonnelRoleId = 0;
+			model.Role.Users = null;
 
 			if (await _personnelRolesService.GetRoleByDepartmentAndNameAsync(model.Role.DepartmentId, model.Role.Name) != null)
 				ModelState.AddModelError("Role.Name", "Role with that name already exists in the department.");

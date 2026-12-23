@@ -410,4 +410,7 @@
   <data name="ManageYourSubscription" xml:space="preserve">
     <value>Manage Your Subscription</value>
   </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>Vi hittade inte er organisations planprenumeration hos betalningsleverantören, så inget har avslutats. Kontakta supporten för att avsluta prenumerationen.</value>
+  </data>
 </root>

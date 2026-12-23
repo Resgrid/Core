@@ -321,7 +321,7 @@ namespace Resgrid.Workers.Console
 				_logger.Log(LogLevel.Information, "Scheduling Calendar Notifications");
 				await Client.ScheduleAsync("Calendar Notifications",
 					new CalendarNotificationCommand(1),
-					Cron.MinuteIntervals(20),
+					Cron.MinuteIntervals(5),
 					stoppingToken);
 
 				//System.Console.WriteLine("Scheduling Calendar Notifications");
@@ -341,13 +341,15 @@ namespace Resgrid.Workers.Console
 				_logger.Log(LogLevel.Information, "Scheduling Report Delivery");
 				await Client.ScheduleAsync("Report Delivery",
 					new ReportDeliveryTaskCommand(5),
-					Cron.MinuteIntervals(14),
+					Cron.MinuteIntervals(5),
 					stoppingToken);
 
 				_logger.Log(LogLevel.Information, "Scheduling Shift Notifier");
 				await Client.ScheduleAsync("Shift Notifier",
 					new ShiftNotiferCommand(6),
-					Cron.MinuteIntervals(720),
+					// Hourly, which is also what the former 720 gave (a minute step past 59 fires on the hour). The task depends on it: a
+					// failed reminder is tried again on the next run, and a day already reminded is skipped.
+					Cron.MinuteIntervals(60),
 					stoppingToken);
 
 				_logger.Log(LogLevel.Information, "Scheduling Staffing Schedule");

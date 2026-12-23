@@ -251,7 +251,7 @@
     <value>El inicio de sesión único tardó demasiado. Empiece de nuevo.</value>
   </data>
   <data name="SsoAccessDenied" xml:space="preserve">
-    <value>Esta cuenta no puede iniciar sesión aquí con inicio de sesión único.</value>
+    <value>Esta cuenta no puede iniciar sesión aquí con inicio de sesión único. Si pertenece a más de un departamento, inicie sesión con su contraseña de Resgrid, abra Sus departamentos y permita primero el inicio de sesión único para este departamento.</value>
   </data>
   <data name="SsoAccountMismatch" xml:space="preserve">
     <value>Su proveedor de identidad inició sesión con otra cuenta. Empiece de nuevo con la cuenta que usa aquí.</value>
@@ -497,6 +497,12 @@
   <data name="StepUpReauthenticateIntro" xml:space="preserve">
     <value>Por su seguridad, confirme que es usted para continuar: introduzca su contraseña o vuelva a iniciar sesión con el proveedor de identidad de su organización. Esto no cierra su sesión ni la prolonga.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ReauthenticateEntryIntro" xml:space="preserve">
+    <value>Inició sesión con el inicio de sesión único de otro departamento. Confirme su contraseña de Resgrid para cambiar a este departamento.</value>
+  </data>
+  <data name="CodeLockedOutError" xml:space="preserve">
+    <value>Demasiados intentos fallidos. Espere unos minutos e inténtelo de nuevo.</value>
   </data>
 </root>
 

@@ -1410,4 +1410,7 @@
     <value>قوائمي</value>
   </data>
   <data name="Error.RetryAdmission" xml:space="preserve"><value>قائمة المناوبة مشغولة. أعد المحاولة بعد قليل.</value></data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>أرسل قسمك عددًا كبيرًا جدًا من الرسائل خلال وقت قصير. حاول مرة أخرى لاحقًا.</value>
+  </data>
 </root>

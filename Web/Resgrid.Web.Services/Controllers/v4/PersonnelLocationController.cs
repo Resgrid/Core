@@ -7,6 +7,7 @@ using Resgrid.Web.Services.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Web.Services.Models.v4.UnitLocation;
 using Resgrid.Model;
+using Resgrid.Model.Helpers;
 using System;
 using System.Net.Mime;
 using Microsoft.AspNetCore.Authorization;
@@ -85,10 +86,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// never match the person's marker.
 				location.UserId = user.UserId;
 
-				if (locationInput.Timestamp.HasValue)
-					location.Timestamp = locationInput.Timestamp.Value;
-				else
-					location.Timestamp = DateTime.UtcNow;
+				location.Timestamp = StatusTimestampHelper.ResolveLocationTime(locationInput.Timestamp, DateTime.UtcNow);
 
 				if (!String.IsNullOrWhiteSpace(locationInput.Latitude) && locationInput.Latitude != "NaN" && !String.IsNullOrWhiteSpace(locationInput.Longitude) && locationInput.Longitude != "NaN")
 				{

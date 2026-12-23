@@ -18,7 +18,7 @@ var resgrid;
                         { data: 'IsActive', title: 'Active' },
                         { data: 'SpecifcDate', title: 'Date' },
                         { data: 'DaysOfWeek', title: 'Days Of Week' },
-                        { data: 'Data', title: 'Staffing To' },
+                        { data: 'Data', title: 'Staffing To', render: resgrid.textCell },
                         {
                             data: null,
                             title: 'Actions',

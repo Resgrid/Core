@@ -1671,7 +1671,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var members = await _departmentsService.GetAllMembersForDepartmentAsync(DepartmentId) ?? new List<DepartmentMember>();
 			var onDay = new HashSet<string>(schedule.Roster.Select(x => x.UserId), StringComparer.OrdinalIgnoreCase);
 
-			foreach (var member in members.Where(x => x != null && !x.IsDeleted && !String.IsNullOrWhiteSpace(x.UserId)))
+			foreach (var member in members.Where(x => x != null && !x.IsDeleted && !x.IsDisabled.GetValueOrDefault() && !String.IsNullOrWhiteSpace(x.UserId)))
 			{
 				if (onDay.Contains(member.UserId) || options.Any(x => SameUser(x.UserId, member.UserId)))
 					continue;

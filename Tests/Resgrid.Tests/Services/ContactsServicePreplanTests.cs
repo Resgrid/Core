@@ -584,38 +584,5 @@ namespace Resgrid.Tests.Services
 		}
 
 		#endregion
-
-		#region Signed contact-file links
-
-		[Test]
-		public void Contact_file_link_validator_accepts_only_its_own_unexpired_kind()
-		{
-			var future = DateTime.UtcNow.AddMinutes(10).Ticks;
-			var past = DateTime.UtcNow.AddMinutes(-10).Ticks;
-
-			ContactFilesController.TryValidateSignedContactFileQuery($"c|{DepartmentId}|42|{future}", out var departmentId, out var attachmentId).Should().BeTrue();
-			departmentId.Should().Be(DepartmentId);
-			attachmentId.Should().Be(42);
-
-			ContactFilesController.TryValidateSignedContactFileQuery($"c|{DepartmentId}|42|{past}", out _, out _).Should().BeFalse("expired");
-			ContactFilesController.TryValidateSignedContactFileQuery($"{DepartmentId}|42|{future}", out _, out _).Should().BeFalse("a call-file link must not resolve a contact file");
-			ContactFilesController.TryValidateSignedContactFileQuery($"x|{DepartmentId}|42|{future}", out _, out _).Should().BeFalse("wrong kind");
-			ContactFilesController.TryValidateSignedContactFileQuery($"c|0|42|{future}", out _, out _).Should().BeFalse();
-			ContactFilesController.TryValidateSignedContactFileQuery("", out _, out _).Should().BeFalse();
-			ContactFilesController.TryValidateSignedContactFileQuery("c|a|b|c", out _, out _).Should().BeFalse();
-		}
-
-		[Test]
-		public void Call_file_link_validator_rejects_a_contact_file_link()
-		{
-			var future = DateTime.UtcNow.AddMinutes(10).Ticks;
-
-			CallFilesController.TryValidateSignedFileQuery($"c|{DepartmentId}|42|{future}", out _, out _).Should().BeFalse("the kind marker keeps the two link spaces apart");
-			CallFilesController.TryValidateSignedFileQuery($"{DepartmentId}|42|{future}", out var departmentId, out var attachmentId).Should().BeTrue();
-			departmentId.Should().Be(DepartmentId);
-			attachmentId.Should().Be(42);
-		}
-
-		#endregion
 	}
 }

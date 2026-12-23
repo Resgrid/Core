@@ -81,6 +81,7 @@ namespace Resgrid.Web.Tts.Configuration
 			options.PermitLimit = TtsConfig.RateLimitPermitLimit;
 			options.QueueLimit = TtsConfig.RateLimitQueueLimit;
 			options.WindowSeconds = TtsConfig.RateLimitWindowSeconds;
+			options.MaxBatchItems = TtsConfig.MaxBatchItems;
 		}
 
 		private static List<string> ParsePrompts(string rawPrompts)

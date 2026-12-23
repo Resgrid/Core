@@ -522,4 +522,7 @@
   <data name="UnitMapNotFound" xml:space="preserve">
     <value>Cette unité est introuvable ou vous n'êtes pas autorisé à la voir.</value>
   </data>
+  <data name="UnitLimitReached" xml:space="preserve">
+    <value>Impossible d'ajouter une unité : votre département a atteint la limite de son forfait, ou le forfait n'a pas pu être vérifié. Dans certains forfaits, les membres et les unités partagent une même limite. Vos unités existantes ne sont pas concernées. Supprimez une unité que vous n'utilisez plus, ou passez à un forfait supérieur, puis réessayez.</value>
+  </data>
 </root>

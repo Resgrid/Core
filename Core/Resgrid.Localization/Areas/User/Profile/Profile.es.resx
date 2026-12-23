@@ -309,4 +309,25 @@
   <data name="ScheduleMutationFailed" xml:space="preserve">
     <value>No se pudo actualizar la programación. Actualice la página e inténtelo de nuevo.</value>
   </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>El identificador o el código del departamento no es correcto. Pida los valores actuales a un administrador del departamento al que quiere unirse.</value>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>Demasiados intentos de unirse a un departamento. Espere un tiempo y vuelva a intentarlo con el código que le dio un administrador.</value>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>Esta persona también usa esta cuenta en otro departamento, por lo que un administrador de aquí no puede establecer su contraseña. En su lugar puede enviarle un enlace de restablecimiento; la persona elige la nueva contraseña.</value>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>Permitir inicio de sesión único</value>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>El proveedor de inicio de sesión de este departamento podrá iniciar sesión en su cuenta para este departamento. Sus otros departamentos no se ven afectados. ¿Continuar?</value>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>Listo. Cierre sesión e inicie sesión con el inicio de sesión único de este departamento antes de 30 minutos para terminar de vincular su cuenta.</value>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>No se pudo guardar en este momento. Vuelva a intentarlo en unos minutos.</value>
+  </data>
 </root>

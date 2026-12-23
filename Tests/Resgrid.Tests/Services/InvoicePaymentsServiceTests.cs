@@ -369,7 +369,8 @@ namespace Resgrid.Tests.Services
 
 			Connected(); OpenInvoice(); OpenRequest();
 			_invoicing.Setup(i => i.RecordPaymentAsync(It.IsAny<InvoicePayment>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync((InvoicePayment p, string _, string __, string ___, CancellationToken ____) => { p.InvoicePaymentId = "pay-1"; return p; });
-			_events.Setup(r => r.GetByExternalEventIdAsync((int)PaymentProviders.Stripe, "evt_1")).ReturnsAsync(new PaymentConnectEvent { ExternalEventId = "evt_1", Outcome = (int)PaymentEventOutcomes.Failed });
+			_events.Setup(r => r.GetByExternalEventIdAsync((int)PaymentProviders.Stripe, "evt_1")).ReturnsAsync(new PaymentConnectEvent { PaymentConnectEventId = "row-1", ExternalEventId = "evt_1", Outcome = (int)PaymentEventOutcomes.Failed });
+			_events.Setup(r => r.TryReclaimAsync("row-1", It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 			(await Build().ApplyProviderEventAsync(Envelope(PaymentEventKinds.PaymentSucceeded), "{}")).Should().Be(PaymentEventOutcomes.Applied);
 		}
 
@@ -498,6 +499,39 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task An_event_whose_attempt_died_is_applied_by_a_redelivery_and_never_answered_as_handled_before()
+		{
+			Connected(); OpenInvoice(); OpenRequest();
+			_invoicing.Setup(i => i.RecordPaymentAsync(It.IsAny<InvoicePayment>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync((InvoicePayment p, string _, string __, string ___, CancellationToken ____) => { p.InvoicePaymentId = "pay-1"; return p; });
+			// Stored before it was applied, then the process stopped: no outcome was ever written.
+			var row = new PaymentConnectEvent { PaymentConnectEventId = "row-1", ExternalEventId = "evt_1", Outcome = (int)PaymentEventOutcomes.Ignored, ReceivedOn = DateTime.UtcNow.AddMinutes(-2) };
+			_events.Setup(r => r.GetByExternalEventIdAsync((int)PaymentProviders.Stripe, "evt_1")).ReturnsAsync(row);
+			_events.Setup(r => r.TryReclaimAsync("row-1", It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((string _, DateTime __, DateTime startedBefore, CancellationToken ___) => row.ReceivedOn < startedBefore);
+
+			// It may still be running elsewhere: not applied twice, and not acknowledged either, so the provider tries again.
+			(await Build().ApplyProviderEventAsync(Envelope(PaymentEventKinds.PaymentSucceeded), "{}")).Should().Be(PaymentEventOutcomes.Failed);
+			_invoicing.Verify(i => i.RecordPaymentAsync(It.IsAny<InvoicePayment>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+
+			row.ReceivedOn = DateTime.UtcNow.AddHours(-1);
+			(await Build().ApplyProviderEventAsync(Envelope(PaymentEventKinds.PaymentSucceeded), "{}")).Should().Be(PaymentEventOutcomes.Applied);
+			row.ProcessedOn.Should().NotBeNull();
+			(await Build().ApplyProviderEventAsync(Envelope(PaymentEventKinds.PaymentSucceeded), "{}")).Should().Be(PaymentEventOutcomes.Duplicate);
+			_invoicing.Verify(i => i.RecordPaymentAsync(It.IsAny<InvoicePayment>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task An_event_that_cannot_be_stored_is_a_duplicate_only_when_the_other_delivery_finished_it()
+		{
+			_events.Setup(r => r.SaveOrUpdateAsync(It.IsAny<PaymentConnectEvent>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ThrowsAsync(new InvalidOperationException("store down"));
+			(await Build().ApplyProviderEventAsync(Envelope(PaymentEventKinds.PaymentSucceeded), "{}")).Should().Be(PaymentEventOutcomes.Failed);
+
+			_events.SetupSequence(r => r.GetByExternalEventIdAsync((int)PaymentProviders.Stripe, "evt_1")).ReturnsAsync((PaymentConnectEvent)null)
+				.ReturnsAsync(new PaymentConnectEvent { ExternalEventId = "evt_1", Outcome = (int)PaymentEventOutcomes.Applied, ProcessedOn = DateTime.UtcNow });
+			(await Build().ApplyProviderEventAsync(Envelope(PaymentEventKinds.PaymentSucceeded), "{}")).Should().Be(PaymentEventOutcomes.Duplicate);
+		}
+
+		[Test]
 		public async Task A_throwing_apply_records_a_failed_outcome_and_the_receipt_is_not_accepted()
 		{
 			Connected(); OpenInvoice(); OpenRequest();
@@ -528,6 +562,22 @@ namespace Resgrid.Tests.Services
 			_savedEvents.Single().PayloadJson.Should().BeNull("an unverified body is never stored");
 			var audit = _audits.Should().ContainSingle(a => a.Type == AuditLogTypes.PaymentWebhookRejected).Which;
 			audit.Successful.Should().BeFalse(); audit.After.Should().Contain("BodySha256").And.NotContain("body\"");
+		}
+
+		[Test]
+		public async Task Refused_webhooks_from_one_address_are_recorded_up_to_the_hourly_cap()
+		{
+			PaymentConnectConfig.Enabled = true;
+			_provider.Setup(p => p.TryParseWebhook("body", "bad", out It.Ref<PaymentProviderEventEnvelope>.IsAny, out It.Ref<string>.IsAny))
+				.Returns((string _, string __, out PaymentProviderEventEnvelope env, out string err) => { env = null; err = "signature_invalid"; return false; });
+			var count = PaymentConnectConfig.RejectedWebhooksRecordedPerAddressPerHour - 1L;
+			_cache.Setup(c => c.IncrementAsync(It.Is<string>(k => k.EndsWith("1.2.3.4")), It.IsAny<TimeSpan>())).ReturnsAsync(() => ++count);
+
+			for (var i = 0; i < 3; i++)
+				(await Build().ReceiveWebhookAsync((int)PaymentProviders.Stripe, "bad", "body", "1.2.3.4")).Outcome.Should().Be(PaymentEventOutcomes.Rejected);
+
+			_savedEvents.Should().ContainSingle("the cap was reached with the first of the three");
+			_audits.Should().ContainSingle(a => a.Type == AuditLogTypes.PaymentWebhookRejected);
 		}
 
 		// ---- reconciliation ---------------------------------------------------------------------------------------

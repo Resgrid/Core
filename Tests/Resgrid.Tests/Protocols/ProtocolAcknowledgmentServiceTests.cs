@@ -313,6 +313,30 @@ namespace Resgrid.Tests.Protocols
 		#region Quiz-gated acknowledgment
 
 		[Test]
+		public async Task A_passed_quiz_is_completed_even_behind_a_full_batch_of_members_who_have_not_passed()
+		{
+			var (protocol, version) = _h.Published(1, 101);
+			_h.Versions[101].QuizTrainingId = 77;
+			await _h.Service.AssignVersionAsync(protocol, Copy(_h.Versions[101]), DateTime.UtcNow);
+			_h.TrainingUsers.Add(new TrainingUser { TrainingId = 77, UserId = Alice, Complete = true, Passed = false });
+			(await SignAsync(Alice, 101)).Outcome.Should().Be(ProtocolAcknowledgeOutcomes.AwaitingQuiz);
+			var passed = _h.Row(101, Alice);
+			for (var i = 1; i <= Resgrid.Services.ProtocolAcknowledgmentService.QuizBatch; i++)
+			{
+				var waiting = Copy(passed);
+				waiting.ProtocolAcknowledgmentId = 10_000 + i;
+				waiting.UserId = "waiting-" + i;
+				_h.Acks.Add(waiting);
+			}
+			passed.ProtocolAcknowledgmentId = 20_000;
+			_h.TrainingUsers.Single().Passed = true;
+
+			(await _h.Service.CompletePassedQuizzesAsync(DateTime.UtcNow)).Should().Be(1);
+
+			_h.Row(101, Alice).Status.Should().Be((int)ProtocolAcknowledgmentStatuses.Acknowledged);
+		}
+
+		[Test]
 		public async Task A_quiz_gated_acknowledgment_completes_only_when_the_training_is_passed_not_merely_complete()
 		{
 			var (protocol, version) = _h.Published(1, 101);

@@ -19,8 +19,8 @@ namespace Resgrid.Repositories.DataRepository.Queries.Calls
 				.ReplaceQueryParameters(_sqlConfiguration, _sqlConfiguration.SchemaName,
 					_sqlConfiguration.CallsTable,
 					_sqlConfiguration.ParameterNotation,
-					new string[] { "%DID%", "%YEAR%" },
-					new string[] { "DepartmentId", "Year" });
+					new string[] { "%DID%", "%YEARSTART%", "%YEAREND%" },
+					new string[] { "DepartmentId", "YearStart", "YearEnd" });
 
 			return query;
 		}

@@ -385,4 +385,7 @@
   <data name="NotSuppliedLabel" xml:space="preserve">
     <value>غير محدد</value>
   </data>
+  <data name="OrderNeedsItems" xml:space="preserve">
+    <value>أضف موردًا واحدًا على الأقل إلى الطلب.</value>
+  </data>
 </root>

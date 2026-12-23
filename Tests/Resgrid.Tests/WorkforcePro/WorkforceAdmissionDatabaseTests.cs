@@ -38,6 +38,11 @@ namespace Resgrid.Tests.WorkforcePro
 			var previous = DataConfig.DatabaseType;
 			await using var db = Connect();
 			await db.OpenAsync();
+			if (db is NpgsqlConnection npgsql)
+			{
+				await db.ExecuteAsync("CREATE EXTENSION IF NOT EXISTS citext");
+				await npgsql.ReloadTypesAsync();
+			}
 			await db.ExecuteAsync($"CREATE SCHEMA {schema}");
 			try
 			{

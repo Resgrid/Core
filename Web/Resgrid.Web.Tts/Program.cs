@@ -117,10 +117,16 @@ builder.Services.AddSingleton<ICacheService, CacheService>();
 builder.Services.AddSingleton<IAudioProcessingService, AudioProcessingService>();
 builder.Services.AddSingleton<ITtsPlaybackUrlService, TtsPlaybackUrlService>();
 builder.Services.AddSingleton<ITtsService, TtsService>();
+builder.Services.AddSingleton<TtsBatchLimiter>();
 builder.Services.AddHostedService<PromptWarmupHostedService>();
 builder.Services.AddHostedService<TempDirectorySweepHostedService>();
 
 var app = builder.Build();
+
+if (string.IsNullOrWhiteSpace(TtsConfig.ServiceKey))
+{
+	app.Logger.LogWarning("TtsConfig.ServiceKey is blank: anyone who can reach this service can generate speech with it.");
+}
 
 app.UseExceptionHandler();
 

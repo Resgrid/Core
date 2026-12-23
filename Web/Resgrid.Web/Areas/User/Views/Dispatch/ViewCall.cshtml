@@ -947,7 +947,7 @@
                                                                 <span>@linkedCalls.TargetCall.Name</span>
                                                             </td>
                                                             <td>
-                                                                <span>@linkedCalls.TargetCall.LoggedOn.FormatForDepartment(Model.Department)</span>
+                                                                <span>@linkedCalls.TargetCall.LoggedOn.TimeConverterToString(Model.Department)</span>
                                                             </td>
                                                             <td>
                                                                 @linkedCalls.Note
@@ -978,7 +978,7 @@
                                                                 <span>@linkedCalls.SourceCall.Name</span>
                                                             </td>
                                                             <td>
-                                                                <span>@linkedCalls.SourceCall.LoggedOn.FormatForDepartment(Model.Department)</span>
+                                                                <span>@linkedCalls.SourceCall.LoggedOn.TimeConverterToString(Model.Department)</span>
                                                             </td>
                                                             <td>
                                                                 @linkedCalls.Note
@@ -1134,7 +1134,16 @@
                                                         {
                                                             <tr>
                                                                 <td>@feed.Name</td>
-                                                                <td><a href="@feed.Url" target="_blank" rel="noopener noreferrer">@feed.Url</a></td>
+                                                                <td>
+                                                                    @if (feed.Url != null && (feed.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || feed.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+                                                                    {
+                                                                        <a href="@feed.Url" target="_blank" rel="noopener noreferrer">@feed.Url</a>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @feed.Url
+                                                                    }
+                                                                </td>
                                                                 <td>
                                                                     @if (feed.FeedType.HasValue)
                                                                     {

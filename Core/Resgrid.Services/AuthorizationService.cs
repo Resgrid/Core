@@ -139,20 +139,33 @@ namespace Resgrid.Services
 
 		public async Task<bool> CanUserViewCallAsync(string userId, int callId)
 		{
-			var department = await _departmentsService.GetDepartmentByUserIdAsync(userId);
 			var call = await _callsService.GetCallByIdAsync(callId, false);
 
-			if (department == null || call == null)
-				return false;
-
-			if (call.DepartmentId != department.DepartmentId)
+			if (call == null || !await IsCurrentMemberOrManagingUserAsync(userId, call.DepartmentId))
 				return false;
 
 			// Group-scoped dispatch (off by default): outside the user's area and not on the call means no access.
-			if (!await _dispatchScopeService.CanUserAccessCallAsync(department.DepartmentId, userId, call))
+			if (!await _dispatchScopeService.CanUserAccessCallAsync(call.DepartmentId, userId, call))
 				return false;
 
 			return true;
+		}
+
+		/// <summary>
+		/// Whether the user belongs to the department that owns the record. Not GetDepartmentByUserIdAsync: that answers the
+		/// user's one active department, which is not the one being worked in for a member of several.
+		/// </summary>
+		private async Task<bool> IsCurrentMemberOrManagingUserAsync(string userId, int departmentId)
+		{
+			if (string.IsNullOrWhiteSpace(userId) || departmentId <= 0)
+				return false;
+
+			var member = await _departmentsService.GetDepartmentMemberAsync(userId, departmentId);
+			if (member != null)
+				return DepartmentMemberStateHelper.IsCurrentMember(member, departmentId);
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId);
+			return string.Equals(department?.ManagingUserId, userId, StringComparison.OrdinalIgnoreCase);
 		}
 
 		public async Task<HashSet<int>> GetViewableCallIdsAsync(string userId, int departmentId, IEnumerable<int> callIds, CancellationToken cancellationToken)
@@ -178,13 +191,14 @@ namespace Resgrid.Services
 
 		public async Task<bool> CanUserEditCallAsync(string userId, int callId)
 		{
-			var department = await _departmentsService.GetDepartmentByUserIdAsync(userId);
 			var call = await _callsService.GetCallByIdAsync(callId, false);
 
-			if (department == null || call == null)
+			if (call == null || !await IsCurrentMemberOrManagingUserAsync(userId, call.DepartmentId))
 				return false;
 
-			if (call.DepartmentId != department.DepartmentId)
+			var department = await _departmentsService.GetDepartmentByIdAsync(call.DepartmentId);
+
+			if (department == null)
 				return false;
 
 			if (department.IsUserAnAdmin(userId))
@@ -424,7 +438,13 @@ namespace Resgrid.Services
 			// If we resolved both departments via member records, do a direct comparison
 			if (department != null && department1 != null)
 			{
-				return department.DepartmentId == department1.DepartmentId;
+				if (department.DepartmentId == department1.DepartmentId)
+					return true;
+
+				// A person can belong to several departments, and the lookup above answers with the one active now. Someone
+				// working in another department is still a member of this one.
+				var membership = await _departmentsService.GetDepartmentMemberAsync(targetUserId, department.DepartmentId);
+				return membership != null && !membership.IsDeleted;
 			}
 
 			// Fall back: one or both users may be a department managing user without an active
@@ -612,18 +632,19 @@ namespace Resgrid.Services
 
 		public async Task<bool> CanUserModifyProtocolAsync(string userId, int protocolId)
 		{
-			var department = await _departmentsService.GetDepartmentByUserIdAsync(userId);
 			// The row alone: a permission check never loads the protocol's children or its attachments (D20).
 			var protocol = await _protocolsService.GetProtocolHeaderByIdAsync(protocolId);
 
-			if (department == null || protocol == null)
-				return false;
-
-			if (protocol.DepartmentId != department.DepartmentId)
+			if (protocol == null || !await IsCurrentMemberOrManagingUserAsync(userId, protocol.DepartmentId))
 				return false;
 
 			// A deleted protocol is kept only for the calls that cite it; it is not edited or deleted again.
 			if (protocol.IsDeleted)
+				return false;
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(protocol.DepartmentId);
+
+			if (department == null)
 				return false;
 
 			if (department.IsUserAnAdmin(userId))
@@ -631,27 +652,23 @@ namespace Resgrid.Services
 
 			// P1: whoever holds Author Protocols (128) edits the department's protocols.
 			if (_protocolAccess?.Value != null)
-				return (await _protocolAccess.Value.GetReaderAsync(department.DepartmentId, userId)).MayAuthor;
+				return (await _protocolAccess.Value.GetReaderAsync(protocol.DepartmentId, userId)).MayAuthor;
 
 			return false;
 		}
 
 		public async Task<bool> CanUserViewProtocolAsync(string userId, int protocolId)
 		{
-			var department = await _departmentsService.GetDepartmentByUserIdAsync(userId);
 			// The row alone (D20): this check also runs once per protocol hit in Unified Search.
 			var protocol = await _protocolsService.GetProtocolHeaderByIdAsync(protocolId);
 
-			if (department == null || protocol == null)
-				return false;
-
-			if (protocol.DepartmentId != department.DepartmentId)
+			if (protocol == null || !await IsCurrentMemberOrManagingUserAsync(userId, protocol.DepartmentId))
 				return false;
 
 			// P1 (R-P4): the protocol read rule (published, in its audience, or a Dispatch protocol for dispatchers; drafts and
 			// reviews for authors and approvers). Unified Search checks every protocol hit through here.
 			return _protocolAccess?.Value != null &&
-				await _protocolAccess.Value.CanReadAsync(await _protocolAccess.Value.GetReaderAsync(department.DepartmentId, userId), protocol);
+				await _protocolAccess.Value.CanReadAsync(await _protocolAccess.Value.GetReaderAsync(protocol.DepartmentId, userId), protocol);
 		}
 
 		public async Task<TrainingManagementScope> GetTrainingManagementScopeAsync(string userId, int departmentId)
@@ -1089,130 +1106,104 @@ namespace Resgrid.Services
 			return false;
 		}
 
-		public async Task<bool> CanUserDeleteCallAsync(string userId, int callId, int departmentId)
+		public Task<bool> CanUserDeleteCallAsync(string userId, int callId, int departmentId)
+			=> CanUserActOnCallAsync(userId, callId, departmentId, PermissionTypes.DeleteCall);
+
+		public Task<bool> CanUserCloseCallAsync(string userId, int callId, int departmentId)
+			=> CanUserActOnCallAsync(userId, callId, departmentId, PermissionTypes.CloseCall);
+
+		public Task<bool> CanUserAddCallDataAsync(string userId, int callId, int departmentId)
+			=> CanUserActOnCallAsync(userId, callId, departmentId, PermissionTypes.AddCallData);
+
+		public async Task<Dictionary<int, (bool CanDelete, bool CanClose)>> GetCallDeleteAndCloseRightsAsync(string userId, int departmentId, IEnumerable<Call> calls)
 		{
-			var permission = await _permissionsService.GetPermissionByDepartmentTypeAsync(departmentId, PermissionTypes.DeleteCall);
-			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId);
+			var rights = new Dictionary<int, (bool CanDelete, bool CanClose)>();
+			var rows = (calls ?? Enumerable.Empty<Call>()).Where(c => c != null && c.DepartmentId == departmentId).ToList();
 
-			if (department == null || !department.IsUserInDepartment(userId))
-				return false;
+			if (rows.Count == 0)
+				return rights;
 
-			bool isGroupAdmin = false;
-			bool isUserGroupInDispatch = false;
-			int userGroupId = 0;
-			int callGroupId = -1;
-			var group = await _departmentGroupsService.GetGroupForUserAsync(userId, departmentId);
-			var roles = await _personnelRolesService.GetRolesForUserAsync(userId, departmentId);
+			var actor = await GetCallActorAsync(userId, departmentId);
 
-			if (group != null)
+			if (actor == null)
+				return rights;
+
+			var deletePermission = await _permissionsService.GetPermissionByDepartmentTypeAsync(departmentId, PermissionTypes.DeleteCall);
+			var closePermission = await _permissionsService.GetPermissionByDepartmentTypeAsync(departmentId, PermissionTypes.CloseCall);
+
+			foreach (var call in await _dispatchScopeService.FilterCallsForUserAsync(departmentId, userId, rows))
 			{
-				isGroupAdmin = group.IsUserGroupAdmin(userId);
-				userGroupId = group.DepartmentGroupId;
+				await PopulateGroupDispatchesAsync(actor, call, deletePermission, closePermission);
+				rights[call.CallId] = (IsCallActionAllowed(actor, deletePermission, call), IsCallActionAllowed(actor, closePermission, call));
 			}
 
-			var call = await _callsService.GetCallByIdAsync(callId);
-
-			if (call == null || call.DepartmentId != departmentId)
-				return false;
-
-			call = await _callsService.PopulateCallData(call, false, false, false, true, false, false, false, false, false);
-
-			if (group != null)
-			{
-				isUserGroupInDispatch = call.HasGroupBeenDispatched(group.DepartmentGroupId);
-
-				if (isUserGroupInDispatch)
-					callGroupId = userGroupId;
-			}
-
-			if (!await _dispatchScopeService.CanUserAccessCallAsync(departmentId, userId, call))
-				return false;
-
-			return _permissionsService.IsUserAllowed(permission, departmentId, callGroupId, userGroupId, department.IsUserAnAdmin(userId), isGroupAdmin, roles);
+			return rights;
 		}
 
-		public async Task<bool> CanUserCloseCallAsync(string userId, int callId, int departmentId)
+		/// <summary>Who asks about a call, loaded once however many calls are asked about.</summary>
+		private sealed class CallActor
 		{
-			var permission = await _permissionsService.GetPermissionByDepartmentTypeAsync(departmentId, PermissionTypes.CloseCall);
-			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId);
+			public string UserId { get; set; }
 
-			if (department == null || !department.IsUserInDepartment(userId))
-				return false;
+			public Department Department { get; set; }
 
-			bool isGroupAdmin = false;
-			bool isUserGroupInDispatch = false;
-			int userGroupId = 0;
-			int callGroupId = -1;
-			var group = await _departmentGroupsService.GetGroupForUserAsync(userId, departmentId);
-			var roles = await _personnelRolesService.GetRolesForUserAsync(userId, departmentId);
+			public DepartmentGroup Group { get; set; }
 
-			if (group != null)
-			{
-				isGroupAdmin = group.IsUserGroupAdmin(userId);
-				userGroupId = group.DepartmentGroupId;
-			}
-
-			var call = await _callsService.GetCallByIdAsync(callId);
-
-			if (call == null || call.DepartmentId != departmentId)
-				return false;
-
-			call = await _callsService.PopulateCallData(call, false, false, false, true, false, false, false, false, false);
-
-			if (group != null)
-			{
-				isUserGroupInDispatch = call.HasGroupBeenDispatched(group.DepartmentGroupId);
-
-				if (isUserGroupInDispatch)
-					callGroupId = userGroupId;
-			}
-
-			if (!await _dispatchScopeService.CanUserAccessCallAsync(departmentId, userId, call))
-				return false;
-
-			return _permissionsService.IsUserAllowed(permission, departmentId, callGroupId, userGroupId, department.IsUserAnAdmin(userId), isGroupAdmin, roles);
+			public List<PersonnelRole> Roles { get; set; }
 		}
 
-		public async Task<bool> CanUserAddCallDataAsync(string userId, int callId, int departmentId)
+		private async Task<CallActor> GetCallActorAsync(string userId, int departmentId)
 		{
-			var permission = await _permissionsService.GetPermissionByDepartmentTypeAsync(departmentId, PermissionTypes.AddCallData);
 			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId);
 
 			if (department == null || !department.IsUserInDepartment(userId))
-				return false;
+				return null;
 
-			bool isGroupAdmin = false;
-			bool isUserGroupInDispatch = false;
-			int userGroupId = 0;
-			int callGroupId = -1;
-			var group = await _departmentGroupsService.GetGroupForUserAsync(userId, departmentId);
-			var roles = await _personnelRolesService.GetRolesForUserAsync(userId, departmentId);
-
-			if (group != null)
+			return new CallActor
 			{
-				isGroupAdmin = group.IsUserGroupAdmin(userId);
-				userGroupId = group.DepartmentGroupId;
-			}
+				UserId = userId,
+				Department = department,
+				Group = await _departmentGroupsService.GetGroupForUserAsync(userId, departmentId),
+				Roles = await _personnelRolesService.GetRolesForUserAsync(userId, departmentId)
+			};
+		}
+
+		private async Task<bool> CanUserActOnCallAsync(string userId, int callId, int departmentId, PermissionTypes type)
+		{
+			var permission = await _permissionsService.GetPermissionByDepartmentTypeAsync(departmentId, type);
+			var actor = await GetCallActorAsync(userId, departmentId);
+
+			if (actor == null)
+				return false;
 
 			var call = await _callsService.GetCallByIdAsync(callId);
 
 			if (call == null || call.DepartmentId != departmentId)
 				return false;
 
-			call = await _callsService.PopulateCallData(call, false, false, false, true, false, false, false, false, false);
-
-			if (group != null)
-			{
-				isUserGroupInDispatch = call.HasGroupBeenDispatched(group.DepartmentGroupId);
-
-				if (isUserGroupInDispatch)
-					callGroupId = userGroupId;
-			}
+			await PopulateGroupDispatchesAsync(actor, call, permission);
 
 			if (!await _dispatchScopeService.CanUserAccessCallAsync(departmentId, userId, call))
 				return false;
 
-			return _permissionsService.IsUserAllowed(permission, departmentId, callGroupId, userGroupId, department.IsUserAnAdmin(userId), isGroupAdmin, roles);
+			return IsCallActionAllowed(actor, permission, call);
+		}
+
+		/// <summary>The groups on the call decide only a permission locked to the group, so nothing else reads them.</summary>
+		private async Task PopulateGroupDispatchesAsync(CallActor actor, Call call, params Permission[] permissions)
+		{
+			if (actor.Group != null && permissions.Any(p => p != null && p.LockToGroup))
+				await _callsService.PopulateCallData(call, false, false, false, true, false, false, false, false, false);
+		}
+
+		/// <summary>The one rule behind every delete, close and add-data answer, for one call and for a list.</summary>
+		private bool IsCallActionAllowed(CallActor actor, Permission permission, Call call)
+		{
+			var userGroupId = actor.Group?.DepartmentGroupId ?? 0;
+			var callGroupId = actor.Group != null && call.HasGroupBeenDispatched(actor.Group.DepartmentGroupId) ? userGroupId : -1;
+
+			return _permissionsService.IsUserAllowed(permission, actor.Department.DepartmentId, callGroupId, userGroupId,
+				actor.Department.IsUserAnAdmin(actor.UserId), actor.Group != null && actor.Group.IsUserGroupAdmin(actor.UserId), actor.Roles);
 		}
 
 		public async Task<bool> CanUserDeleteDepartmentAsync(string userId, int departmentId)
@@ -1527,7 +1518,7 @@ namespace Resgrid.Services
 			if (userToView == userId)
 				return true;
 
-			var matrix = await _cacheProvider.GetAsync<VisibilityPayloadUsers>(string.Format(WhoCanViewPersonnelCacheKey, departmentId));
+			var matrix = await GetMatrixAsync<VisibilityPayloadUsers>(string.Format(WhoCanViewPersonnelCacheKey, departmentId));
 
 			if (matrix != null && matrix.EveryoneNoGroupLock)
 				return true;
@@ -1546,7 +1537,7 @@ namespace Resgrid.Services
 			if (userToView == userId)
 				return true;
 
-			var matrix = await _cacheProvider.GetAsync<VisibilityPayloadUsers>(string.Format(WhoCanViewPersonnelLocationsCacheKey, departmentId));
+			var matrix = await GetMatrixAsync<VisibilityPayloadUsers>(string.Format(WhoCanViewPersonnelLocationsCacheKey, departmentId));
 
 			if (matrix != null && matrix.EveryoneNoGroupLock)
 				return true;
@@ -1560,7 +1551,7 @@ namespace Resgrid.Services
 
 		public async Task<bool> CanUserViewUnitViaMatrixAsync(int unitToView, string userId, int departmentId)
 		{
-			var matrix = await _cacheProvider.GetAsync<VisibilityPayloadUnits>(string.Format(WhoCanViewUnitsCacheKey, departmentId));
+			var matrix = await GetMatrixAsync<VisibilityPayloadUnits>(string.Format(WhoCanViewUnitsCacheKey, departmentId));
 
 			if (matrix != null && matrix.EveryoneNoGroupLock)
 				return true;
@@ -1574,7 +1565,7 @@ namespace Resgrid.Services
 
 		public async Task<bool> CanUserViewUnitLocationViaMatrixAsync(int unitToView, string userId, int departmentId)
 		{
-			var matrix = await _cacheProvider.GetAsync<VisibilityPayloadUnits>(string.Format(WhoCanViewUnitLocationsCacheKey, departmentId));
+			var matrix = await GetMatrixAsync<VisibilityPayloadUnits>(string.Format(WhoCanViewUnitLocationsCacheKey, departmentId));
 
 			if (matrix != null && matrix.EveryoneNoGroupLock)
 				return true;
@@ -1652,6 +1643,32 @@ namespace Resgrid.Services
 
 		private static readonly TimeSpan LiveViewerLifetime = TimeSpan.FromSeconds(30);
 		private readonly ConcurrentDictionary<string, LiveViewer> _liveViewers = new ConcurrentDictionary<string, LiveViewer>(StringComparer.Ordinal);
+
+		/// <summary>How long one matrix read is reused, so a list does not fetch the whole payload again for every row.</summary>
+		private static readonly TimeSpan MatrixLifetime = TimeSpan.FromSeconds(3);
+		private readonly ConcurrentDictionary<string, (object Payload, DateTime LoadedOn)> _matrices = new ConcurrentDictionary<string, (object Payload, DateTime LoadedOn)>(StringComparer.Ordinal);
+
+		/// <summary>
+		/// The matrix as cached. The worker rebuilds it in another process, so the short lifetime is what lets a permission
+		/// change through. A missing matrix is never held: the refresh request and the live answer work as before.
+		/// </summary>
+		private async Task<T> GetMatrixAsync<T>(string cacheKey) where T : class
+		{
+			if (_matrices.TryGetValue(cacheKey, out var held) && DateTime.UtcNow - held.LoadedOn < MatrixLifetime)
+				return (T)held.Payload;
+
+			var loadedOn = DateTime.UtcNow;
+			var matrix = await _cacheProvider.GetAsync<T>(cacheKey);
+
+			// An instance resolved from the root container lives as long as the process; it must not collect old payloads.
+			foreach (var expired in _matrices.Where(m => loadedOn - m.Value.LoadedOn >= MatrixLifetime))
+				_matrices.TryRemove(expired);
+
+			if (matrix != null)
+				_matrices[cacheKey] = (matrix, loadedOn);
+
+			return matrix;
+		}
 
 		/// <summary>
 		/// A missing matrix is rebuilt only when there is a cache to rebuild it into; one that does not list the entity is

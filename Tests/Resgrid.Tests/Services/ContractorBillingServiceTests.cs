@@ -304,7 +304,12 @@ namespace Resgrid.Tests.Services
 			_published.Clear();
 			var sweepDay = Day.AddYears(1).AddDays(new Random().Next(0, 300));
 			lapsed.EndOn = sweepDay.AddDays(-1); ending.EndOn = sweepDay.AddDays(10);
-			await _contractService.RunExpirySweepAsync(sweepDay, null);
+			// 02:00 UTC is still the evening before in the department (Pacific): a contract runs through its last day there.
+			ending.EndOn = sweepDay.AddDays(-1); lapsed.EndOn = sweepDay.AddDays(-1);
+			await _contractService.RunExpirySweepAsync(sweepDay.AddHours(2), null);
+			_contracts.Should().OnlyContain(c => c.Status == (int)ServiceContractStatuses.Active);
+			ending.EndOn = sweepDay.AddDays(10);
+			await _contractService.RunExpirySweepAsync(sweepDay.AddHours(12), null);
 			_contracts.Single(c => c.ServiceContractId == lapsed.ServiceContractId).Status.Should().Be((int)ServiceContractStatuses.Expired);
 			_published.Should().ContainSingle(e => e.Trigger == WorkflowTriggerEventType.ContractStatusChanged && e.AggregateId == lapsed.ServiceContractId);
 			var expiring = _published.Single(e => e.Trigger == WorkflowTriggerEventType.ContractExpiring);
@@ -312,7 +317,7 @@ namespace Resgrid.Tests.Services
 			JObject.FromObject(expiring.Payload)["DaysUntilEnd"].Value<int>().Should().Be(10);
 
 			_published.Clear();
-			await _contractService.RunExpirySweepAsync(sweepDay.AddHours(2), null);
+			await _contractService.RunExpirySweepAsync(sweepDay.AddHours(14), null);
 			_published.Should().NotContain(e => e.Trigger == WorkflowTriggerEventType.ContractExpiring, "one announcement per contract per day");
 
 			_published.Clear();
@@ -379,6 +384,16 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task A_bid_goes_to_one_address_only()
+		{
+			var (bid, _) = await SeedBidAsync();
+			await _bidsService.SaveBidLineItemsAsync(bid.BidId, DeptId, new List<BidLineItem> { new BidLineItem { Description = "Engine", Quantity = 1, UnitRate = 1000, EstimatedDays = 3 } }, User, null, null);
+
+			(await FluentActions.Awaiting(() => _bidsService.SendBidAsync(bid.BidId, DeptId, "ap@province.example,victim@example.org", User, null, null)).Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Be("bids_recipient_invalid");
+			_email.Verify(e => e.SendInvoiceAsync(It.IsAny<EmailNotification>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+		}
+
+		[Test]
 		public async Task Lifecycle_sends_the_pdf_publishes_75_to_78_and_locks_after_acceptance()
 		{
 			var (bid, schedule) = await SeedBidAsync();
@@ -417,8 +432,9 @@ namespace Resgrid.Tests.Services
 			await _bidsService.SaveBidLineItemsAsync(bid.BidId, DeptId, new List<BidLineItem> { new BidLineItem { Description = "Line", Quantity = 1, UnitRate = 1 } }, User, null, null);
 			await _bidsService.SubmitBidAsync(bid.BidId, DeptId, User, null, null);
 			_bids.Single().ValidUntil = Day.AddDays(-1);
-			(await _bidsService.RunExpirySweepAsync(Day, _ => Task.FromResult(false))).Should().Be(0);
-			(await _bidsService.RunExpirySweepAsync(Day, null)).Should().Be(1);
+			(await _bidsService.RunExpirySweepAsync(Day.AddHours(12), _ => Task.FromResult(false))).Should().Be(0);
+			(await _bidsService.RunExpirySweepAsync(Day.AddHours(2), null)).Should().Be(0, "it is still the bid's last day where the department is");
+			(await _bidsService.RunExpirySweepAsync(Day.AddHours(12), null)).Should().Be(1);
 			_bids.Single().Status.Should().Be((int)BidStatuses.Expired);
 			_published.Should().ContainSingle(e => e.Trigger == WorkflowTriggerEventType.BidExpired);
 			(await _bidsService.SubmitBidAsync(bid.BidId, DeptId, User, null, null)).Status.Should().Be((int)BidStatuses.Submitted, "an expired bid can be re-submitted");

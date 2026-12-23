@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Resgrid.Chatbot.Interfaces;
 using Resgrid.Chatbot.NLU;
+using Resgrid.Config;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Providers.Claims;
@@ -39,8 +40,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				RequireConfirmationForStatusChange = config?.RequireConfirmationForStatusChange ?? false,
 				RequireLinkingConfirmation = config?.RequireLinkingConfirmation ?? true,
 				ProactiveNotificationsEnabled = config?.ProactiveNotificationsEnabled ?? false,
-				MessagesPerUserPerMinute = config?.MessagesPerUserPerMinute,
-				MessagesPerDepartmentPerMinute = config?.MessagesPerDepartmentPerMinute,
+				MessagesPerUserPerMinute = config?.MessagesPerUserPerMinute == null ? null : ChatbotDepartmentConfig.EffectiveRateLimit(config.MessagesPerUserPerMinute, ChatbotConfig.MessagesPerUserPerMinute),
+				MessagesPerDepartmentPerMinute = config?.MessagesPerDepartmentPerMinute == null ? null : ChatbotDepartmentConfig.EffectiveRateLimit(config.MessagesPerDepartmentPerMinute, ChatbotConfig.MessagesPerDepartmentPerMinute),
 				LlmApiEndpoint = config?.LlmApiEndpoint,
 				LlmModelName = config?.LlmModelName,
 				HasLlmApiKey = !string.IsNullOrWhiteSpace(config?.LlmApiKey),
@@ -108,8 +109,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					RequireConfirmationForStatusChange = model.RequireConfirmationForStatusChange,
 					RequireLinkingConfirmation = model.RequireLinkingConfirmation,
 					ProactiveNotificationsEnabled = model.ProactiveNotificationsEnabled,
-					MessagesPerUserPerMinute = model.MessagesPerUserPerMinute,
-					MessagesPerDepartmentPerMinute = model.MessagesPerDepartmentPerMinute,
+					MessagesPerUserPerMinute = model.MessagesPerUserPerMinute.HasValue ? ChatbotDepartmentConfig.EffectiveRateLimit(model.MessagesPerUserPerMinute, ChatbotConfig.MessagesPerUserPerMinute) : (int?)null,
+					MessagesPerDepartmentPerMinute = model.MessagesPerDepartmentPerMinute.HasValue ? ChatbotDepartmentConfig.EffectiveRateLimit(model.MessagesPerDepartmentPerMinute, ChatbotConfig.MessagesPerDepartmentPerMinute) : (int?)null,
 					LlmApiEndpoint = string.IsNullOrWhiteSpace(llmEndpoint) ? null : llmEndpoint.Trim(),
 					LlmModelName = string.IsNullOrWhiteSpace(llmModel) ? null : llmModel.Trim()
 				};
@@ -121,6 +122,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ModelState.Remove(nameof(model.LlmModelName));
 				ModelState.Remove(nameof(model.RemoveLlmProvider));
 				ModelState.Remove(nameof(model.ProviderId));
+				ModelState.Remove(nameof(model.MessagesPerUserPerMinute));
+				ModelState.Remove(nameof(model.MessagesPerDepartmentPerMinute));
+				model.MessagesPerUserPerMinute = config.MessagesPerUserPerMinute;
+				model.MessagesPerDepartmentPerMinute = config.MessagesPerDepartmentPerMinute;
 				model.LlmApiEndpoint = config.LlmApiEndpoint;
 				model.LlmModelName = config.LlmModelName;
 				model.RemoveLlmProvider = false;

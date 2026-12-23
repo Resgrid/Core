@@ -270,7 +270,7 @@
     <value>Single sign-on took too long. Start again.</value>
   </data>
   <data name="SsoAccessDenied" xml:space="preserve">
-    <value>This account cannot sign in here with single sign-on.</value>
+    <value>This account cannot sign in here with single sign-on. If you belong to more than one department, sign in with your Resgrid password, open Your Departments and allow single sign-on for this department first.</value>
   </data>
   <data name="SsoAccountMismatch" xml:space="preserve">
     <value>Your identity provider signed in a different account. Start again with the account you are using here.</value>
@@ -508,6 +508,12 @@
   </data>
   <data name="StepUpReauthenticateIntro" xml:space="preserve">
     <value>For your security, confirm it is you to continue: enter your password, or sign in again with your organization's identity provider. This does not sign you out or extend your session.</value>
+  </data>
+  <data name="ReauthenticateEntryIntro" xml:space="preserve">
+    <value>You signed in through another department's single sign-on. Confirm your Resgrid password to switch to this department.</value>
+  </data>
+  <data name="CodeLockedOutError" xml:space="preserve">
+    <value>Too many failed attempts. Wait a few minutes and try again.</value>
   </data>
 </root>
 

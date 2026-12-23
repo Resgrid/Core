@@ -147,7 +147,7 @@ namespace Resgrid.Services
 			// One effective day for the labor check and the roster change (rechecked under the lock if the department's date moved on).
 			var applyDay = ApplyDay(ctx, round);
 			if (round.Kind == (int)ShiftBidRoundKinds.ShiftAssignment)
-				laborWarnings = await LaborCheckAsync(ctx.DepartmentId, option, applyDay, userId);
+				laborWarnings = await LaborCheckAsync(ctx.DepartmentId, options, option, applyDay, userId);
 			if (round.Kind == (int)ShiftBidRoundKinds.Position && !(await EligibleSeatsAsync(ctx.DepartmentId, round, new[] { option }, userId)).Contains(option.Id))
 				throw Fail(409, ShiftBidCodes.NotEligible);
 
@@ -181,7 +181,7 @@ namespace Resgrid.Services
 						CheckPlaces(option, live);
 						var day = ApplyDay(ctx, current);
 						if (day != applyDay)
-							laborWarnings = await LaborCheckAsync(ctx.DepartmentId, option, day, userId);
+							laborWarnings = await LaborCheckAsync(ctx.DepartmentId, options, option, day, userId);
 						await ApplyShiftAsync(ctx, current, options, option, bidder, row, day);
 						break;
 					case ShiftBidRoundKinds.Position:
@@ -428,7 +428,7 @@ namespace Resgrid.Services
 		/// override reason, refuses the pick (a manager sets the roster by hand to override). Warnings are counted, never block. A check that
 		/// cannot run never blocks.
 		/// </summary>
-		private async Task<int> LaborCheckAsync(int departmentId, WorkforceBidOption option, DateTime applyDay, string userId)
+		private async Task<int> LaborCheckAsync(int departmentId, IReadOnlyList<WorkforceBidOption> options, WorkforceBidOption option, DateTime applyDay, string userId)
 		{
 			if (option?.ShiftId == null) return 0;
 			var warnings = 0;
@@ -437,10 +437,14 @@ namespace Resgrid.Services
 				if (!await _labor.Value.IsEnabledAsync(departmentId)) return 0;
 				var shift = await _shifts.Value.GetShiftByIdAsync(option.ShiftId.Value);
 				var from = applyDay.Date;
+				// The pick takes the member off the round's other shifts (ApplyShiftAsync), so that work is not counted against it.
+				var leaves = options.Where(o => o.ShiftId.HasValue && o.ShiftId != option.ShiftId).Select(o => o.ShiftId.Value).Distinct().ToList();
 				foreach (var day in (shift?.Days ?? new List<ShiftDay>()).Where(d => d.Day.Date >= from).OrderBy(d => d.Day).Take(LaborCheckDays))
 				{
 					var input = await _labor.Value.BuildShiftDayInputAsync(departmentId, day.ShiftDayId, userId, LaborRulePoints.Assign);
 					if (input == null) continue;
+					input.LeavesStandingShiftIds = leaves;
+					input.LeavesFromLocalDate = from;
 					var check = await _labor.Value.CheckAsync(input);
 					if (check == null) continue;
 					if (check.IsBlocked || check.NeedsReason) throw Fail(409, ShiftBidCodes.LaborRuleBlocked);

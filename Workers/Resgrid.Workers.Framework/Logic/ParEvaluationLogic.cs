@@ -22,36 +22,24 @@ namespace Resgrid.Workers.Framework.Logic
 			{
 				// Own scope per sweep: root-scope services would share the process-wide root unit of work.
 				using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
-				var departmentsService = scope.Resolve<IDepartmentsService>();
 				var callsService = scope.Resolve<ICallsService>();
 				var incidentCommandService = scope.Resolve<IIncidentCommandService>();
-
-				var departments = await departmentsService.GetAllAsync();
-				if (departments == null)
-					return new Tuple<bool, string>(true, "No departments to sweep.");
 
 				int callsSwept = 0;
 				int membersFlagged = 0;
 
-				foreach (var department in departments)
+				// One query over all departments: this runs every minute and nearly all of them have nothing to sweep.
+				foreach (var (departmentId, callId) in await callsService.GetOpenCallIdsWithCheckInTimersAsync(cancellationToken))
 				{
 					if (cancellationToken.IsCancellationRequested)
 						break;
 
-					var activeCalls = await callsService.GetActiveCallsByDepartmentAsync(department.DepartmentId);
-					if (activeCalls == null)
-						continue;
+					// EvaluateCriticalParAsync no-ops cheaply when the call has no active incident command,
+					// so we can sweep every check-in-enabled active call without pre-filtering by command.
+					var flagged = await incidentCommandService.EvaluateCriticalParAsync(departmentId, callId, cancellationToken);
 
-					foreach (var call in activeCalls.Where(c => c.CheckInTimersEnabled))
-					{
-						// EvaluateCriticalParAsync no-ops cheaply when the call has no active incident command,
-						// so we can sweep every check-in-enabled active call without pre-filtering by command.
-						var flagged = await incidentCommandService.EvaluateCriticalParAsync(
-							department.DepartmentId, call.CallId, cancellationToken);
-
-						callsSwept++;
-						membersFlagged += flagged?.Count ?? 0;
-					}
+					callsSwept++;
+					membersFlagged += flagged?.Count ?? 0;
 				}
 
 				return new Tuple<bool, string>(true, $"Swept {callsSwept} call(s); flagged {membersFlagged} member(s) critical.");

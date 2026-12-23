@@ -194,6 +194,38 @@ namespace Resgrid.Tests.TrainingT4
 		}
 
 		[Test]
+		public async Task Two_people_enrolling_at_once_never_both_take_the_last_seat()
+		{
+			var h = new Harness("a", "b");
+			var session = h.Add(capacity: 1);
+			var gate = new SemaphoreSlim(1, 1);
+			h.SessionRepo.Setup(r => r.AcquireSeatLockAsync(Dept, session.LmsClassSessionId, It.IsAny<CancellationToken>())).Returns(async (int _, int _, CancellationToken _) =>
+			{
+				await gate.WaitAsync();
+				return (IAsyncDisposable)new Release(gate);
+			});
+			// The roster read takes a moment, so both would count the seat as free.
+			h.EnrollmentRepo.Setup(r => r.GetForSessionAsync(It.IsAny<int>(), It.IsAny<int>())).Returns(async (int _, int _) =>
+			{
+				var rows = h.Enrollments.Rows.ToList();
+				await Task.Delay(100);
+				return rows;
+			});
+
+			var both = await Task.WhenAll(h.Service.EnrollSelfAsync(Dept, session.LmsClassSessionId, "a", DateTime.UtcNow), h.Service.EnrollSelfAsync(Dept, session.LmsClassSessionId, "b", DateTime.UtcNow));
+
+			both.Select(e => e.Status).Should().BeEquivalentTo(new[] { (int)LmsClassEnrollmentStatuses.Enrolled, (int)LmsClassEnrollmentStatuses.Waitlisted });
+			gate.CurrentCount.Should().Be(1, "the lock is given back");
+		}
+
+		private sealed class Release : IAsyncDisposable
+		{
+			private readonly SemaphoreSlim _gate;
+			public Release(SemaphoreSlim gate) => _gate = gate;
+			public ValueTask DisposeAsync() { _gate.Release(); return default; }
+		}
+
+		[Test]
 		public async Task A_full_class_waitlists_and_a_withdrawal_promotes_the_next_active_member()
 		{
 			var h = new Harness("a", "b", "c", "gone");

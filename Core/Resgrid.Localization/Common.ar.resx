@@ -459,4 +459,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>وصل قسمك إلى حد الإرسال في الوقت الحالي، لذلك لا يمكن إرسال بريد الترحيب ولم تتم إضافة هذا الشخص. حاول مرة أخرى لاحقًا، أو أضفه دون إرسال بريد الترحيب.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>لدى إدارتك رابط بالفعل مع هذه الإدارة.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>أدخل عنوان البريد الإلكتروني فقط، مثل name@example.com.</value>
+  </data>
 </root>

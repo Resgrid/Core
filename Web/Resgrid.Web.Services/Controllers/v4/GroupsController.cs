@@ -41,14 +41,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new GroupResult();
 
-			if (String.IsNullOrWhiteSpace(groupId))
+			if (!int.TryParse(groupId, out var parsedGroupId))
 			{
 				ResponseHelper.PopulateV4ResponseNotFound(result);
 
 				return result;
 			}
 
-			var group = await _departmentGroupsService.GetGroupByIdAsync(int.Parse(groupId));
+			var group = await _departmentGroupsService.GetGroupByIdAsync(parsedGroupId);
 
 			if (group == null)
 			{

@@ -118,6 +118,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 				return Unauthorized();
 
+			// Always a new test: a posted id would make the save take over that test, whoever owns it.
+			model.Test.CommunicationTestId = Guid.Empty;
+
 			if (string.IsNullOrWhiteSpace(model.Test.Name))
 			{
 				ModelState.AddModelError("Test.Name", CommunicationTestResources.GetCurrent("NameRequired"));

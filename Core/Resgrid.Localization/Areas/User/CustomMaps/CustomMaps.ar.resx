@@ -65,6 +65,9 @@
   <data name="LayerTypeDataLayer" xml:space="preserve"><value>طبقة بيانات</value></data>
   <data name="LayerTypeInfrastructure" xml:space="preserve"><value>بنية تحتية</value></data>
   <data name="LayerImage" xml:space="preserve"><value>صورة الطبقة</value></data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>تعذّر استخدام الصورة. حمّل صورة بتنسيق PNG أو JPEG أو GIF أو BMP أو WebP لا تتجاوز 150 ميغابكسل.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve"><value>سيتم تجزئة الصور الأكبر من 2048 بكسل تلقائياً.</value></data>
   <data name="AddLayerButton" xml:space="preserve"><value>إضافة طبقة</value></data>
   <data name="HasImage" xml:space="preserve"><value>يحتوي على صورة</value></data>

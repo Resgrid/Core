@@ -75,11 +75,5 @@ namespace Resgrid.Config
 		/// </summary>
 		public static int SignedFileLinkTtlMinutes = 1440;
 
-		/// <summary>
-		/// Accept legacy signed file links that carry no expiry (issued before expiring links
-		/// shipped). Leave true through a deployment transition, then flip false so every
-		/// anonymous file link has a bounded lifetime.
-		/// </summary>
-		public static bool AllowLegacySignedFileLinks = true;
 	}
 }

@@ -305,6 +305,12 @@ namespace Resgrid.Model.Services
 
 		Task<bool> CanUserAddCallDataAsync(string userId, int callId, int departmentId);
 
+		/// <summary>
+		/// CanUserDeleteCallAsync and CanUserCloseCallAsync for a list of the department's calls, reading the user and the
+		/// permissions once. A call missing from the answer (another department's, or outside the user's dispatch scope) allows neither.
+		/// </summary>
+		Task<Dictionary<int, (bool CanDelete, bool CanClose)>> GetCallDeleteAndCloseRightsAsync(string userId, int departmentId, IEnumerable<Call> calls);
+
 		Task<bool> CanUserDeleteDepartmentAsync(string userId, int departmentId);
 
 		Task<bool> CanUserModifyCustomStatusAsync(string userId, int customStatusId);

@@ -734,11 +734,18 @@ namespace Resgrid.Web
 			Resgrid.Web.Helpers.ResgridForwardedHeadersExtensions.UseResgridForwardedHeaders(app, WebConfig.IngressProxyNetwork,
 				WebConfig.IngressProxyNetworkCidr, WebConfig.TrustedClientIpHeaders, Resgrid.Framework.Logging.LogError);
 
-			if (env.IsDevelopment())
+			app.Use(async (context, next) =>
 			{
-				app.UseDeveloperExceptionPage();
-			}
-			else if (env.IsStaging())
+				context.Response.OnStarting(() =>
+				{
+					context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+					return Task.CompletedTask;
+				});
+				await next.Invoke();
+			});
+
+			// Development only: a staging host is reachable too, and the page shows source and stack traces.
+			if (env.IsDevelopment())
 			{
 				app.UseDeveloperExceptionPage();
 			}
@@ -812,7 +819,7 @@ namespace Resgrid.Web
 				});
 
 			app.UseWebOptimizer();
-			app.UseStaticFiles();
+			app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = Resgrid.Web.Helpers.VersionedStaticFiles.OnPrepareResponse });
 			app.UseRouting();
 
 			app.UseAuthentication();

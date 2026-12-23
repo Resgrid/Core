@@ -690,4 +690,7 @@
     <value>Die Verfügbarkeitsumfrage für den Einsatz ist geschlossen. Danke für Ihre Antwort.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Ihre Abteilung hat in kurzer Zeit zu viele Nachalarmierungen gestartet oder zu viele Nachrichten gesendet. Versuchen Sie es später erneut.</value>
+  </data>
 </root>

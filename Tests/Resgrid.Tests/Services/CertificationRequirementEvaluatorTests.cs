@@ -55,6 +55,16 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public void A_failed_or_group_keeps_the_latest_grace_of_its_members()
+		{
+			// The EMT lapsed yesterday; the paramedic card, the other way to satisfy the set, was never held and its own grace is long over.
+			var evaluation = Eval(new[] { Req(1, group: 1, added: Today.AddYears(-2)), Req(3, group: 1, added: Today.AddYears(-2)) }, new[] { Record(1, Today.AddDays(-1)) });
+
+			evaluation.Qualified.Should().BeFalse();
+			evaluation.RemovalDueOn.Should().Be(Today.AddDays(29), "the member has the whole grace from the day the set stopped being met");
+		}
+
+		[Test]
 		public void Trainee_and_pending_verification_records_count_only_when_allowed()
 		{
 			Eval(new[] { Req(1) }, new[] { Record(1, Today.AddYears(1), PersonnelCertificationStatuses.Trainee) }).Qualified.Should().BeFalse();

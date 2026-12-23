@@ -547,6 +547,25 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task A_verified_self_service_link_shows_lodging_only_in_the_browser_that_entered_the_code()
+		{
+			var (service, _, links, _, _) = SelfService();
+			links.Setup(l => l.GetForDepartmentAsync(DepartmentId, "link-1", false, It.IsAny<CancellationToken>())).ReturnsAsync(() => new IncidentSelfServiceLink
+			{
+				IncidentSelfServiceLinkId = "link-1", DepartmentId = DepartmentId, IncidentActivationId = ActivationId, SubjectType = (int)IncidentSelfServiceSubjects.Participant,
+				SubjectId = "p-1", Purposes = (int)(IncidentSelfServicePurposes.View | IncidentSelfServicePurposes.Lodging), ExpiresOn = DateTime.UtcNow.AddDays(1), RowVersion = 1,
+				VerifiedOn = DateTime.UtcNow
+			});
+
+			var forwarded = await service.GetPageAsync(SelfServiceToken);
+			forwarded.LodgingAllowed.Should().BeFalse();
+			forwarded.LodgingNeedsCode.Should().BeTrue();
+			forwarded.CanSendCode.Should().BeTrue("the other browser can ask for its own code");
+
+			(await service.GetPageAsync(SelfServiceToken, codeVerifiedHere: true)).LodgingAllowed.Should().BeTrue();
+		}
+
+		[Test]
 		public async Task Codes_per_self_service_link_are_limited_so_a_new_code_cannot_reset_the_guess_budget()
 		{
 			var (service, _, links, cache, routing) = SelfService();

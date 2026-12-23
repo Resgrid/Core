@@ -73,7 +73,9 @@
                                             @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
                                             {
                                                 <a href="@Url.Action("EditAudio", "Voice", new { area = "User", id = c.DepartmentAudioId })" class='btn btn-xs btn-info'>@commonLocalizer["Edit"]</a>
-                                                <a href="@Url.Action("DeleteAudio", "Voice", new { area = "User", id = c.DepartmentAudioId })" class='btn btn-xs btn-danger' data-confirm="WARNING: This will permanently delete this audio stream. Are you sure you want to delete the audio stream @c.Name ?" rel="nofollow">@commonLocalizer["Delete"]</a>
+                                                <form asp-controller="Voice" asp-action="DeleteAudio" asp-route-area="User" asp-route-id="@c.DepartmentAudioId" method="post" style="display:inline;">
+                                                    <button type="submit" class='btn btn-xs btn-danger' data-confirm="WARNING: This will permanently delete this audio stream. Are you sure you want to delete the audio stream @c.Name ?">@commonLocalizer["Delete"]</button>
+                                                </form>
                                             }
                                         </td>
                                     </tr>
@@ -151,7 +153,9 @@
                                             @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
                                             {
                                                 <a href="@Url.Action("Edit", "Voice", new { area = "User", id = c.DepartmentVoiceChannelId })" class='btn btn-xs btn-info'>@commonLocalizer["Edit"]</a>
-                                                <a href="@Url.Action("Delete", "Voice", new { area = "User", id = c.DepartmentVoiceChannelId })" class='btn btn-xs btn-danger' data-confirm="WARNING: This will permanently delete this channel. Are you sure you want to delete the channel @c.Name ?" rel="nofollow">@commonLocalizer["Delete"]</a>
+                                                <form asp-controller="Voice" asp-action="Delete" asp-route-area="User" asp-route-id="@c.DepartmentVoiceChannelId" method="post" style="display:inline;">
+                                                    <button type="submit" class='btn btn-xs btn-danger' data-confirm="WARNING: This will permanently delete this channel. Are you sure you want to delete the channel @c.Name ?">@commonLocalizer["Delete"]</button>
+                                                </form>
                                             }
                                         </td>
                                     </tr>

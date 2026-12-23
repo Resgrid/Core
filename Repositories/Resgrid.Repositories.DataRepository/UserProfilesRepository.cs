@@ -269,25 +269,24 @@ namespace Resgrid.Repositories.DataRepository
 			{
 				var selectFunction = new Func<DbConnection, Task<IEnumerable<UserProfile>>>(async x =>
 				{
-					var dynamicParameters = new DynamicParametersExtension();
-
-					var usersToQuery = String.Join(",", userIds.Select(p => $"'{p.ToString()}'").ToArray());
-					dynamicParameters.Add("UserIds", usersToQuery);
-
 					var query = _queryFactory.GetQuery<SelectProfilesByIdsQuery>();
-					query = query.Replace("@UserIds", usersToQuery, StringComparison.InvariantCultureIgnoreCase);
-
 					var dictionary = new Dictionary<int, UserProfile>();
-					var result = await x.QueryAsync<UserProfile, IdentityUser, UserProfile>(sql: query,
-						param: dynamicParameters,
-						transaction: _unitOfWork.Transaction,
-						map: UserProfileMapping(dictionary)/*,
-						splitOn: "Id"*/);
 
-					if (dictionary.Count > 0)
-						return dictionary.Select(y => y.Value);
+					// The ids are always parameters, never text in the statement: some are values a caller sent and only stored.
+					// Chunked because SQL Server takes at most 2,100 parameters.
+					foreach (var chunk in userIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().Chunk(1000))
+					{
+						var dynamicParameters = new DynamicParametersExtension();
+						dynamicParameters.Add("UserIds", chunk);
 
-					return result;
+						await x.QueryAsync<UserProfile, IdentityUser, UserProfile>(sql: query,
+							param: dynamicParameters,
+							transaction: _unitOfWork.Transaction,
+							map: UserProfileMapping(dictionary)/*,
+							splitOn: "Id"*/);
+					}
+
+					return dictionary.Values.ToList();
 				});
 
 				DbConnection conn = null;

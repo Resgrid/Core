@@ -1338,8 +1338,8 @@ namespace Resgrid.Services
 			if (string.IsNullOrEmpty(value))
 				return string.Empty;
 
-			// Spreadsheet formula injection: a leading =, +, - or @ is neutralized with a quote.
-			if ("=+-@".IndexOf(value[0]) >= 0)
+			// Spreadsheet formula injection: a leading =, +, -, @, tab or return is neutralized with a quote.
+			if ("=+-@\t\r".IndexOf(value[0]) >= 0)
 				value = "'" + value;
 
 			return value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0

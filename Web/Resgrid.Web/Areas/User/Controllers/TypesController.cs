@@ -1219,7 +1219,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (String.IsNullOrEmpty(model.Name))
 				ModelState.AddModelError("Name", "You Must specify the new contact note type name.");
 
-			if (await _contactsService.DoesContactNoteTypeAlreadyExistAsync(DepartmentId, model.Name))
+			if (!String.IsNullOrEmpty(model.Name) && await _contactsService.DoesContactNoteTypeAlreadyExistAsync(DepartmentId, model.Name))
 				ModelState.AddModelError("Name", "Supplied new Contact Note Type already exists, please change the type name and try again.");
 
 			if (ModelState.IsValid)
@@ -1229,7 +1229,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				type.AddedByUserId = UserId;
 				type.AddedOn = DateTime.UtcNow;
 				type.Name = model.Name.Trim();
-				type.Color = model.Color.Trim();
+				type.Color = model.Color?.Trim();
 
 				var auditEvent = new AuditEvent();
 				auditEvent.DepartmentId = DepartmentId;
@@ -1310,7 +1310,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (String.IsNullOrEmpty(model.Name))
 				ModelState.AddModelError("Name", "You Must specify the new contact note type name.");
 
-			if (await _contactsService.DoesContactNoteTypeAlreadyExistAsync(DepartmentId, model.Name))
+			// The edited type is left out of the check, so its colour can change while its name stays.
+			var noteTypes = await _contactsService.GetContactNoteTypesByDepartmentIdAsync(DepartmentId);
+			if (!String.IsNullOrEmpty(model.Name) && noteTypes != null && noteTypes.Any(x => x.ContactNoteTypeId != model.TypeId && x.Name == model.Name.Trim()))
 				ModelState.AddModelError("Name", "Supplied new Contact Note Type already exists, please change the type name and try again.");
 
 			if (ModelState.IsValid)
@@ -1320,7 +1322,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				type.EditedByUserId = UserId;
 				type.EditedOn = DateTime.UtcNow;
 				type.Name = model.Name.Trim();
-				type.Color = model.Color.Trim();
+				type.Color = model.Color?.Trim();
 
 				var auditEvent = new AuditEvent();
 				auditEvent.DepartmentId = DepartmentId;

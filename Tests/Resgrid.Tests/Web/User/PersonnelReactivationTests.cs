@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -120,6 +121,22 @@ namespace Resgrid.Tests.Web.User
 			var model = shown.Should().BeOfType<ViewResult>().Subject.Model.Should().BeOfType<ViewPersonView>().Subject;
 			model.ConfirmationPending.Should().BeFalse();
 			model.State.Should().StartWith("Normal", "a returning member never comes back as the admin they once were");
+		}
+
+		/// <summary>The TempData cookie turns a string that looks like a GUID into a Guid on the next request, and real user ids are GUIDs.</summary>
+		[Test]
+		public async Task the_result_is_shown_when_tempdata_reads_the_id_back_as_a_guid()
+		{
+			const string id = "88b16e75-a5ca-4489-8b38-eba1e4cdcba0";
+			_member = new DepartmentMember { DepartmentId = DepartmentId, UserId = id };
+			_departments.Setup(x => x.GetDepartmentMemberAsync(id, DepartmentId, true)).ReturnsAsync(_member);
+			_profiles.Setup(x => x.GetProfileByUserIdAsync(id, It.IsAny<bool>())).ReturnsAsync(new UserProfile { UserId = id, FirstName = "A", LastName = "B" });
+			_users.Setup(x => x.GetUserById(id, It.IsAny<bool>())).Returns(new Resgrid.Model.Identity.IdentityUser { Id = id });
+			_controller.TempData["ReactivatedUserId"] = Guid.Parse(id);
+
+			var shown = await _controller.ReactivateUser(id, CancellationToken.None);
+
+			shown.Should().BeOfType<ViewResult>().Subject.Model.Should().BeOfType<ViewPersonView>().Subject.ConfirmationPending.Should().BeFalse();
 		}
 
 		[Test]

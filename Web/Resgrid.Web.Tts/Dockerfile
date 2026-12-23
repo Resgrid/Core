@@ -9,7 +9,7 @@ FROM mwader/static-ffmpeg:7.1@sha256:a8090df5f5608daef387e1b2e93b98aaacb4d92153a
 
 #FROM mcr.microsoft.com/dotnet/runtime:9.0.3-noble-amd64 AS base
 ## Pinned to the multi-arch index digest (linux/amd64 + linux/arm64) of the tag.
-FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:0a6e8b0922f074cfadd25a53975e9e34f2a499487e3eb06e9343ae035d4ea77f AS base
+FROM dhi.io/aspnetcore:9.0.23-debian13@sha256:01fbaf2715636f7617c6cdc475b3b34d5fc86d96c2295d81b2f400987ba9c844 AS base
 ARG BUILD_VERSION
 WORKDIR /app
 EXPOSE 8080
@@ -18,7 +18,7 @@ EXPOSE 8080
 ## The SDK build stage runs on the build host's platform (BUILDPLATFORM) even for an arm64 image,
 ## so restore and publish never run under QEMU. The publish output is portable IL (no RID, no
 ## apphost) that runs on either architecture; the native TTS tools are installed in "publish" below.
-FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS build
+FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS build
 ARG BUILD_VERSION
 WORKDIR /src
 
@@ -37,7 +37,7 @@ RUN dotnet publish "Resgrid.Web.Tts.csproj" -c Release -o /app/publish /p:UseApp
 
 ## Piper voice models are architecture-independent data, so they are also fetched on the build
 ## platform instead of through QEMU when cross-building.
-FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS voices
+FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS voices
 ARG PIPER_VOICES_REVISION=e21c7de8d4eab79b902f0d61e662b3f21664b8d2
 RUN set -eu; \
 	apt-get update \
@@ -68,7 +68,7 @@ RUN set -eu; \
 ## Everything below is native (libespeak-ng, piper, the ffmpeg checks, the ldd capture), so this
 ## stage runs on the TARGET platform (under QEMU when cross-building), from the same SDK image as the
 ## build. TARGETARCH (amd64/arm64) matches the architecture in the Piper release asset names.
-FROM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS publish
+FROM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS publish
 ARG TARGETARCH
 ARG PIPER_VERSION=v1.2.0
 COPY --from=base /etc/passwd /tmp/base-passwd

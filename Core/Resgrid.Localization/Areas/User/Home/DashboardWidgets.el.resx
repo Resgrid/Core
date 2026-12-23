@@ -4265,4 +4265,7 @@
   <data name="W.tasks.overdue.OpenCount" xml:space="preserve">
     <value>{0} ανοιχτές συνολικά</value>
   </data>
+  <data name="W.calls.active.OnCall" xml:space="preserve">
+    <value>Είστε σε αυτή την κλήση</value>
+  </data>
 </root>

@@ -157,6 +157,18 @@ namespace Resgrid.Repositories.DataRepository
 				new { Provider = provider, EventId = externalEventId });
 		}
 
+		public async Task<bool> TryReclaimAsync(string paymentConnectEventId, DateTime nowUtc, DateTime startedBeforeUtc, CancellationToken cancellationToken = default)
+		{
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("PaymentConnectEvents")} SET {Col("Outcome")} = {P}Pending, {Col("ProcessedOn")} = NULL, {Col("Error")} = NULL, {Col("ReceivedOn")} = {P}Now " +
+				$"WHERE {Col("PaymentConnectEventId")} = {P}Id AND ({Col("Outcome")} = {P}Failed OR ({Col("Outcome")} = {P}Pending AND {Col("ProcessedOn")} IS NULL AND {Col("ReceivedOn")} < {P}StartedBefore))",
+				new
+				{
+					Id = paymentConnectEventId, Pending = (int)PaymentEventOutcomes.Ignored, Failed = (int)PaymentEventOutcomes.Failed,
+					Now = DatabaseTimestamp(nowUtc), StartedBefore = DatabaseTimestamp(startedBeforeUtc)
+				}, cancellationToken) == 1;
+		}
+
 		public Task<DateTime?> GetNewestReceivedOnAsync()
 		{
 			return ScalarAsync<DateTime?>($"SELECT MAX({Col("ReceivedOn")}) FROM {Tbl("PaymentConnectEvents")}", new { });

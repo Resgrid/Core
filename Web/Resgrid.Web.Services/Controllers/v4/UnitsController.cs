@@ -175,7 +175,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 				filter = HttpUtility.UrlDecode(activeFilter);
 				activeFilters = filter.Split(char.Parse("|"));
 			}
-			var filters = await GetFilterOptions();
 
 			if (units != null && units.Any())
 			{
@@ -185,6 +184,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// reported can still be on one dispatched call).
 				var workingCalls = await _callStatusAttributionService.GetWorkingCallIdsForUnitsAsync(DepartmentId,
 					units.Select(u => unitStatuses.FirstOrDefault(x => x.UnitId == u.UnitId) ?? new UnitState { UnitId = u.UnitId }).ToList());
+
+				// One read for the whole department instead of one per unit.
+				var activeRoles = (await _unitsService.GetAllActiveRolesForUnitsByDepartmentIdAsync(DepartmentId) ?? new List<UnitActiveRole>()).ToLookup(x => x.UnitId);
 
 				foreach (var unit in units)
 				{
@@ -214,7 +216,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 							{
 								if (unit != null && unit.StationGroupId != null && afilter.Replace("G:", "").Trim() == unit.StationGroupId.Value.ToString())
 								{
-									var roles = await _unitsService.GetActiveRolesForUnitAsync(unit.UnitId);
+									var roles = activeRoles[unit.UnitId].ToList();
 									result.Data.Add(WithActiveCall(ConvertUnitsInfoResultData(unit, unitState, customState, type, TimeZone, canViewLocation, roles, personnelNames), workingCalls, unit.UnitId));
 									break;
 								}
@@ -223,7 +225,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					}
 					else
 					{
-						var roles = await _unitsService.GetActiveRolesForUnitAsync(unit.UnitId);
+						var roles = activeRoles[unit.UnitId].ToList();
 						result.Data.Add(WithActiveCall(ConvertUnitsInfoResultData(unit, unitState, customState, type, TimeZone, canViewLocation, roles, personnelNames), workingCalls, unit.UnitId));
 					}
 				}

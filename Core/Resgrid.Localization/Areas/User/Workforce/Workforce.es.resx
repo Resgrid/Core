@@ -718,4 +718,7 @@
   <data name="ScopeMember" xml:space="preserve"><value>Miembro (Workforce Pro)</value></data>
   <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>Este departamento usa tiempo y pago de Workforce Pro: las tarifas de los miembros se fijan allí (Tiempo y pago → Miembros) y se usan aquí para costes y ofertas, sin introducirlas dos veces.</value></data>
   <data name="workforce_member_required" xml:space="preserve"><value>Se requiere un miembro para una tarifa de miembro.</value></data>
+  <data name="workforce_call_not_found" xml:space="preserve">
+    <value>No se encontró la llamada.</value>
+  </data>
 </root>

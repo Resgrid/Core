@@ -19,6 +19,10 @@ namespace Resgrid.Workers.Console.Tasks
 		public int Priority => 1;
 		public ILogger _logger;
 
+		// One pass at a time in this process: an event is marked as notified after its last recipient, so an overlapping pass would
+		// remind the first ones twice.
+		private static int _passRunning;
+
 		public CalendarNotificationTask(ILogger logger)
 		{
 			_logger = logger;
@@ -26,6 +30,12 @@ namespace Resgrid.Workers.Console.Tasks
 
 		public async Task ProcessAsync(CalendarNotificationCommand command, IQuidjiboProgress progress, CancellationToken cancellationToken)
 		{
+			if (Interlocked.CompareExchange(ref _passRunning, 1, 0) != 0)
+			{
+				_logger.LogInformation("CalendarNotification::Previous pass still running; this pass is skipped.");
+				return;
+			}
+
 			try
 			{
 				progress.Report(1, $"Starting the {Name} Task");
@@ -49,7 +59,17 @@ namespace Resgrid.Workers.Console.Tasks
 
 						_logger.LogInformation("CalendarNotification::Processing Notification for CalendarId:" + qi.CalendarItem.CalendarItemId);
 
-						var result = await logic.Process(qi);
+						Tuple<bool, string> result;
+						try
+						{
+							result = await logic.Process(qi);
+						}
+						catch (Exception ex)
+						{
+							// One event that cannot be processed must not keep the other departments' reminders from going out.
+							Resgrid.Framework.Logging.LogException(ex, $"Calendar notification failed for calendar item {qi.CalendarItem.CalendarItemId}.");
+							continue;
+						}
 
 						if (result.Item1)
 						{
@@ -73,6 +93,10 @@ namespace Resgrid.Workers.Console.Tasks
 			{
 				Resgrid.Framework.Logging.LogException(ex);
 				_logger.LogError(ex.ToString());
+			}
+			finally
+			{
+				Interlocked.Exchange(ref _passRunning, 0);
 			}
 		}
 	}

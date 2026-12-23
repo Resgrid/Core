@@ -27,6 +27,7 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IEncryptionService> _encryptionService;
 		private Mock<ICacheProvider> _cacheProvider;
 		private Mock<ISsoBrokerService> _broker;
+		private Mock<IDepartmentActivationService> _activation;
 		private ConnectController _controller;
 
 		[SetUp]
@@ -43,6 +44,7 @@ namespace Resgrid.Tests.Web.Services
 			_encryptionService = new Mock<IEncryptionService>();
 			_cacheProvider = new Mock<ICacheProvider>();
 			_broker = new Mock<ISsoBrokerService>();
+			_activation = new Mock<IDepartmentActivationService>();
 
 			var httpContext = new DefaultHttpContext();
 			httpContext.Connection.RemoteIpAddress = IPAddress.Loopback;
@@ -60,7 +62,7 @@ namespace Resgrid.Tests.Web.Services
 				Mock.Of<IUserSessionService>(),
 				Mock.Of<IExternalIdentityLinkService>(),
 				Mock.Of<IMfaPolicyService>(),
-				Mock.Of<IMfaEvidenceService>(), Mock.Of<IMfaLoginTransactionService>(), _broker.Object, Mock.Of<ILoginThrottleService>())
+				Mock.Of<IMfaEvidenceService>(), Mock.Of<IMfaLoginTransactionService>(), _broker.Object, Mock.Of<ILoginThrottleService>(), _activation.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = httpContext }
 			};
@@ -70,6 +72,7 @@ namespace Resgrid.Tests.Web.Services
 		public async Task SamlMobileCallback_StoresAssertionAndRedirectsWithRelayInsteadOfAssertion()
 		{
 			// Arrange
+			StartableSaml();
 			_encryptionService.Setup(x => x.Encrypt("raw-saml-response")).Returns("encrypted-saml-response");
 			_encryptionService.Setup(x => x.Encrypt("42:DEPT")).Returns("encrypted-department-token");
 			_cacheProvider
@@ -308,8 +311,57 @@ namespace Resgrid.Tests.Web.Services
 			saml.OidcAppRedirectUris.Should().BeNull();
 		}
 
+		[Test]
+		public async Task SamlMobileCallback_StoresNothingForADepartmentWithoutEnabledSaml()
+		{
+			SetUpRelayStorage();
+			StartableSaml().IsEnabled = false;
+
+			var result = await _controller.SamlMobileCallback(null, "DEPT", "raw-saml-response", null, CancellationToken.None);
+
+			result.Should().BeOfType<BadRequestObjectResult>();
+			_cacheProvider.Verify(x => x.SetStringAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never);
+		}
+
+		[Test]
+		public async Task SamlMobileCallback_LimitsHowManyResponsesAreStored()
+		{
+			SetUpRelayStorage();
+			_cacheProvider.Setup(x => x.IncrementAsync("Sso:SamlRelayRate:42", It.IsAny<TimeSpan>())).ReturnsAsync(Resgrid.Config.SsoConfig.SamlRelaysPerDepartmentPerMinute + 1);
+
+			(await _controller.SamlMobileCallback(null, "DEPT", "raw-saml-response", null, CancellationToken.None))
+				.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
+			(await _controller.SamlMobileCallback(null, "DEPT", new string('a', 500_001), null, CancellationToken.None)).Should().BeOfType<BadRequestObjectResult>();
+
+			_cacheProvider.Verify(x => x.SetStringAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never);
+		}
+
+		[Test]
+		public async Task SamlMobileLogin_ADepartmentStillWaitingForVerificationSendsNobodyAnywhere()
+		{
+			var config = StartableSaml();
+			_broker.Setup(b => b.LegacySamlSignInUrl(config, "DEPT", AppRelayState, false)).Returns("https://idp.example.test/sso");
+			_activation.Setup(a => a.IsPendingAsync(42, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+			(await _controller.SamlMobileLogin(null, "DEPT", AppRelayState, CancellationToken.None)).Should().BeOfType<BadRequestObjectResult>();
+		}
+
+		[Test]
+		public async Task SamlMobileLogin_ANewDepartmentsDestinationIsShownFirst()
+		{
+			var config = StartableSaml();
+			_departmentsService.Setup(x => x.GetDepartmentByNameAsync("DEPT"))
+				.ReturnsAsync(new Department { DepartmentId = 42, Code = "DEPT", Name = "<b>Fire</b>", CreatedOn = DateTime.UtcNow.AddHours(-1) });
+			_broker.Setup(b => b.LegacySamlSignInUrl(config, "DEPT", AppRelayState, false)).Returns("https://idp.example.test/sso?a=1&b=\"2");
+
+			var page = (await _controller.SamlMobileLogin(null, "DEPT", AppRelayState, CancellationToken.None)).Should().BeOfType<ContentResult>().Subject;
+
+			page.Content.Should().Contain("<strong>idp.example.test</strong>").And.Contain("&lt;b&gt;Fire").And.NotContain("<b>Fire").And.NotContain("b=\"2");
+		}
+
 		private void SetUpRelayStorage()
 		{
+			StartableSaml(); // the relay stores responses only for a department that uses SAML
 			_encryptionService.Setup(x => x.Encrypt("raw-saml-response")).Returns("encrypted-saml-response");
 			_encryptionService.Setup(x => x.Encrypt("42:DEPT")).Returns("encrypted-department-token");
 			_cacheProvider

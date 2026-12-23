@@ -43,22 +43,33 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 			#region Action Logs
 
 			ActionLogsTable = "ActionLogs";
+			// Only each member's newest status: with auto-available off the window is a year of rows.
 			SelectLastActionLogsForDepartmentQuery = @"
 							SELECT al.*, u.*
-							FROM %SCHEMA%.%ACTIONLOGSTABLE% al
-							INNER JOIN %SCHEMA%.%ASPNETUSERSTABLE% u ON u.[Id] = al.[UserId]
-							INNER JOIN %SCHEMA%.%DEPARTMENTMEMBERSTABLE% dm ON dm.[UserId] = al.[UserId] AND dm.[DepartmentId] = al.[DepartmentId]
-							WHERE al.DepartmentId = %DID% AND dm.IsDeleted = 0 AND
-							(%DAA% = 1 OR al.Timestamp >= %TS%) AND
-							dm.IsDisabled = 0 AND dm.IsHidden = 0 AND al.Timestamp >= %LTS%";
+							FROM (
+								SELECT MAX(l.[ActionLogId]) AS LatestId
+								FROM %SCHEMA%.%ACTIONLOGSTABLE% l
+								INNER JOIN %SCHEMA%.%DEPARTMENTMEMBERSTABLE% dm ON dm.[UserId] = l.[UserId] AND dm.[DepartmentId] = l.[DepartmentId]
+								WHERE l.DepartmentId = %DID% AND dm.IsDeleted = 0 AND
+								(%DAA% = 1 OR l.Timestamp >= %TS%) AND
+								dm.IsDisabled = 0 AND dm.IsHidden = 0 AND l.Timestamp >= %LTS%
+								GROUP BY l.[UserId]
+							) latest
+							INNER JOIN %SCHEMA%.%ACTIONLOGSTABLE% al ON al.[ActionLogId] = latest.LatestId
+							INNER JOIN %SCHEMA%.%ASPNETUSERSTABLE% u ON u.[Id] = al.[UserId]";
 			SelectLastActionLogsForDepartmentIncHiddenQuery = @"
 							SELECT al.*, u.*
-							FROM %SCHEMA%.%ACTIONLOGSTABLE% al
-							INNER JOIN %SCHEMA%.%ASPNETUSERSTABLE% u ON u.[Id] = al.[UserId]
-							INNER JOIN %SCHEMA%.%DEPARTMENTMEMBERSTABLE% dm ON dm.[UserId] = al.[UserId] AND dm.[DepartmentId] = al.[DepartmentId]
-							WHERE al.DepartmentId = %DID% AND dm.IsDeleted = 0 AND
-							(%DAA% = 1 OR al.Timestamp >= %TS%) AND
-							al.Timestamp >= %LTS%";
+							FROM (
+								SELECT MAX(l.[ActionLogId]) AS LatestId
+								FROM %SCHEMA%.%ACTIONLOGSTABLE% l
+								INNER JOIN %SCHEMA%.%DEPARTMENTMEMBERSTABLE% dm ON dm.[UserId] = l.[UserId] AND dm.[DepartmentId] = l.[DepartmentId]
+								WHERE l.DepartmentId = %DID% AND dm.IsDeleted = 0 AND
+								(%DAA% = 1 OR l.Timestamp >= %TS%) AND
+								l.Timestamp >= %LTS%
+								GROUP BY l.[UserId]
+							) latest
+							INNER JOIN %SCHEMA%.%ACTIONLOGSTABLE% al ON al.[ActionLogId] = latest.LatestId
+							INNER JOIN %SCHEMA%.%ASPNETUSERSTABLE% u ON u.[Id] = al.[UserId]";
 			SelectActionLogsByUserIdQuery = @"
 					SELECT %SCHEMA%.%ACTIONLOGSTABLE%.*, %SCHEMA%.%ASPNETUSERSTABLE%.*
 					FROM %SCHEMA%.%ACTIONLOGSTABLE%
@@ -192,7 +203,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 
 			QueueItemsTable = "QueueItems";
 			SelectQueueItemByTypeQuery =
-				"SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [QueueType] = %TYPE% AND PickedUp IS NULL && CompletedOn IS NULL";
+				"SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [QueueType] = %TYPE% AND PickedUp IS NULL AND CompletedOn IS NULL";
 
 			#endregion Queues
 
@@ -270,17 +281,21 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 						FROM %SCHEMA%.%DEPARTMENTSTABLE%
 						LEFT JOIN %SCHEMA%.%DEPARTMENTMEMBERSTABLE% ON %SCHEMA%.%DEPARTMENTMEMBERSTABLE%.[DepartmentId] =  %SCHEMA%.%DEPARTMENTSTABLE%.[DepartmentId]
 					WHERE [Name] = %NAME%";
+			// dm1 is the user's own membership and decides the department: active first, then default, then any they still hold
+			// (as GetActiveSmsDepartmentForUserAsync). dm fills Department.Members.
 			SelectDepartmentByUsernameQuery = @"SELECT d.*, dm.*
 							FROM AspNetUsers u
 							INNER JOIN DepartmentMembers dm1 ON dm1.UserId = u.Id
 							INNER JOIN Departments d ON d.DepartmentId = dm1.DepartmentId
 							INNER JOIN DepartmentMembers dm ON dm.DepartmentId = d.DepartmentId
-							WHERE u.UserName = %USERNAME% AND d.DepartmentId = dm.DepartmentId AND dm.IsDeleted = 0 AND (dm.IsActive = 1 OR dm.IsDefault = 1)";
+							WHERE u.UserName = %USERNAME% AND dm1.IsDeleted = 0
+							AND dm.IsDeleted = 0 AND (dm.IsActive = 1 OR dm.IsDefault = 1)
+							ORDER BY dm1.IsActive DESC, dm1.IsDefault DESC, dm1.DepartmentMemberId";
 			SelectDepartmentByUserIdQuery =@"SELECT d.*, dm.*
-							FROM DepartmentMembers dm1
-							INNER JOIN Departments d ON d.DepartmentId = dm1.DepartmentId
-							INNER JOIN DepartmentMembers dm ON dm.DepartmentId = d.DepartmentId
-							WHERE dm.UserId = %USERID% AND d.DepartmentId = dm.DepartmentId AND dm.IsDeleted = 0 AND (dm.IsActive = 1 OR dm.IsDefault = 1)";
+							FROM DepartmentMembers dm
+							INNER JOIN Departments d ON d.DepartmentId = dm.DepartmentId
+							WHERE dm.UserId = %USERID% AND dm.IsDeleted = 0 AND (dm.IsActive = 1 OR dm.IsDefault = 1)
+							ORDER BY dm.IsActive DESC, dm.IsDefault DESC, dm.DepartmentMemberId";
 			SelectValidDepartmentByUsernameQuery =
 				@"SELECT dm.UserId as 'UserId', dm.IsDisabled as 'IsDisabled', dm.IsDeleted as 'IsDeleted', d.DepartmentId as 'DepartmentId', d.Code as 'Code'
 							FROM AspNetUsers u
@@ -428,7 +443,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 			GetRolesByUserIdQuery =
 				"SELECT [Name] FROM %SCHEMA%.%ROLETABLE%, %SCHEMA%.%USERROLETABLE% WHERE [UserId] = %ID% AND %SCHEMA%.%ROLETABLE%.[Id] = %SCHEMA%.%USERROLETABLE%.[RoleId]";
 			GetUserLoginInfoByIdQuery =
-				"SELECT [LoginProvider], [Name], [ProviderKey] FROM %SCHEMA%.%TABLENAME% WHERE [UserId] = %ID%";
+				"SELECT [LoginProvider], [LoginProvider] AS [Name], [ProviderKey] FROM %SCHEMA%.%TABLENAME% WHERE [UserId] = %ID%";
 			GetUsersByClaimQuery =
 				"SELECT %USERFILTER% FROM %SCHEMA%.%USERTABLE%, %SCHEMA%.%USERCLAIMTABLE% WHERE [ClaimValue] = %CLAIMVALUE% AND [ClaimType] = %CLAIMTYPE%";
 			GetUsersInRoleQuery =
@@ -472,7 +487,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 			SelectItemsByResourceOrderIdQuery = @"
 					SELECT roi.*, rof.*
 					FROM %SCHEMA%.%RESOURCEORDERITEMSTABLE% roi
-					INNER JOIN %SCHEMA%.%RESOURCEORDERFILLSTABLE% rof ON roi.[ResourceOrderItemId] = rof.[ResourceOrderItemId]
+					LEFT JOIN %SCHEMA%.%RESOURCEORDERFILLSTABLE% rof ON roi.[ResourceOrderItemId] = rof.[ResourceOrderItemId]
 					WHERE roi.[ResourceOrderId] = %RESOURCEORDERID%";
 			SelectOrderFillUnitsByFillIdQuery = @"
 					SELECT rofu.*, u.*
@@ -589,7 +604,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 					SELECT %SCHEMA%.%USERPROFILESTABLE%.*, %SCHEMA%.%ASPNETUSERSTABLE%.Email as 'MembershipEmail', %SCHEMA%.%ASPNETUSERSTABLE%.*
 					FROM %SCHEMA%.%USERPROFILESTABLE%
 					INNER JOIN %SCHEMA%.%ASPNETUSERSTABLE% ON %SCHEMA%.%ASPNETUSERSTABLE%.Id = %SCHEMA%.%USERPROFILESTABLE%.UserId
-					WHERE [UserId] IN (%USERIDS%)";
+					WHERE [UserId] IN %USERIDS%";
 			SelectAllProfilesByDIdQuery = @"
 					SELECT %SCHEMA%.%USERPROFILESTABLE%.*, %SCHEMA%.%ASPNETUSERSTABLE%.Email as 'MembershipEmail', %SCHEMA%.%ASPNETUSERSTABLE%.*
 					FROM %SCHEMA%.%USERPROFILESTABLE%
@@ -637,6 +652,9 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 			LogUnitsTable = "LogUnits";
 			CallLogsTable = "CallLogs";
 			LogAttachmentsTable = "LogAttachments";
+			// Without the file bytes: the pages that list attachments only link to them.
+			SelectLogAttachmentByLogIdQuery = "SELECT [LogAttachmentId], [LogId], [FileName], [Type], [UserId], [Timestamp], [Size] FROM %SCHEMA%.%TABLENAME% WHERE [LogId] = %LOGID% ORDER BY [LogAttachmentId]";
+			SelectLogUsersByUserIdQuery = "SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [UserId] = %USERID%";
 			SelectLogsByUserIdQuery = "SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [LoggedByUserId] = %USERID%";
 			SelectCallLogsByUserIdQuery = "SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [LoggedByUserId] = %USERID%";
 			SelectLogsByCallIdQuery = "SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [CallId] = %CALLID%";
@@ -675,17 +693,17 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 					INNER JOIN %SCHEMA%.%UNITSTABLE% u ON u.[UnitId] = us.[UnitId]
 					WHERE us.[UnitId] = %UNITID%";
 			SelectLastUnitStateByUnitIdQuery = @"
-					SELECT us.*, u.*
+					SELECT TOP 1 us.*, u.*
 					FROM %SCHEMA%.%UNITSTATESTABLE% us
 					INNER JOIN %SCHEMA%.%UNITSTABLE% u ON u.[UnitId] = us.[UnitId]
 					WHERE us.[UnitId] = %UNITID%
-					ORDER BY UnitStateId DESC";
+					ORDER BY us.[UnitStateId] DESC";
 			SelectLastUnitStateByUnitIdTimeQuery = @"
-					SELECT us.*, u.*
+					SELECT TOP 1 us.*, u.*
 					FROM %SCHEMA%.%UNITSTATESTABLE% us
 					INNER JOIN %SCHEMA%.%UNITSTABLE% u ON u.[UnitId] = us.[UnitId]
-					WHERE us.[UnitId] = %UNITID% AND us.[UnitStateId] > %UNITSTATEID%
-					ORDER BY Timestamp DESC";
+					WHERE us.[UnitId] = %UNITID% AND us.[UnitStateId] < %UNITSTATEID%
+					ORDER BY us.[UnitStateId] DESC";
 			SelectUnitByDIdNameQuery = @"
 					SELECT * FROM %SCHEMA%.%TABLENAME%
 					WHERE [DepartmentId] = %DID% AND [Name] = %UNITNAME% AND [IsDeleted] = 0";
@@ -722,13 +740,15 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 			SelectUnitByDIdTypeQuery =
 				"SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [DepartmentId] = %DID% AND [Type] = %TYPE% AND [IsDeleted] = 0";
 			SelectLastUnitStatesByDidQuery = @"
-					SELECT  q.*, u.*
-					FROM    (
-							SELECT *, ROW_NUMBER() OVER (PARTITION BY UnitId ORDER BY UnitStateId DESC) us
-							FROM UnitStates
-							) q
-					INNER JOIN Units u ON u.UnitId = q.UnitId
-					WHERE u.DepartmentId = %DID% AND u.IsDeleted = 0 AND us = 1";
+					SELECT us.*, u.*
+					FROM %SCHEMA%.%UNITSTABLE% u
+					CROSS APPLY (
+							SELECT TOP 1 *
+							FROM %SCHEMA%.%UNITSTATESTABLE% s
+							WHERE s.[UnitId] = u.[UnitId]
+							ORDER BY s.[UnitStateId] DESC
+							) us
+					WHERE u.[DepartmentId] = %DID% AND u.[IsDeleted] = 0";
 			SelectUnitStateByUnitStateIdQuery = @"
 					SELECT us.*, u.*
 					FROM %SCHEMA%.%UNITSTATESTABLE% us
@@ -937,11 +957,6 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 				WHERE EXISTS (SELECT 1 FROM [dbo].[ShiftDays] sd WHERE sd.[ShiftId] = sh.[ShiftId] AND sd.[Day] >= %STARTDATE% AND sd.[Day] < %ENDDATE%)
 				FOR JSON PATH) AS 'JsonResult'";
 			SelectShiftSignupByUserIdQuery = "SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [UserId] = %USERID%";
-			SelectShiftSignupTradeByUserIdQuery = @"
-					SELECT %SCHEMA%.%SHIFTSIGNUPTRADESTABLE%.*, %SCHEMA%.%SHIFTSIGNUPTRADEUSERSTABLE%.*
-					FROM %SCHEMA%.%SHIFTSIGNUPTRADESTABLE%
-					LEFT JOIN %SCHEMA%.%SHIFTSIGNUPTRADEUSERSTABLE% ON %SCHEMA%.%SHIFTSIGNUPTRADEUSERSTABLE%.[ShiftSignupTradeId] =  %SCHEMA%.%SHIFTSIGNUPTRADESTABLE%.[ShiftSignupTradeId]
-					WHERE [UserId] = %USERID%";
 			// Trades the user has been asked to take, whose source shift day is not long over. The user's own
 			// ShiftSignupTradeUsers row is what makes them a participant; sst.UserId is only set once a taker is picked.
 			SelectOpenShiftSignupTradesByUserIdQuery = @"
@@ -1196,15 +1211,18 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 				"SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [DepartmentId] = %DID% AND [IsDeleted] = 0 AND [State] = 0";
 			SelectActiveCallsCountByDidQuery =
 				"SELECT COUNT(*) FROM %SCHEMA%.%TABLENAME% WHERE [DepartmentId] = %DID% AND [IsDeleted] = 0 AND [State] = 0";
-			SelectActiveCallsCountDispatchedToUserQuery = @"
-					SELECT COUNT(*) FROM %SCHEMA%.%TABLENAME% c
+			// The "calls I'm on" rule, once: read as a count (the badge) and as ids (the highlight on the call lists).
+			const string activeCallsDispatchedToUser = @"FROM %SCHEMA%.%TABLENAME% c
 					WHERE c.[DepartmentId] = %DID% AND c.[IsDeleted] = 0 AND c.[State] = 0
 						AND (c.[HasBeenDispatched] = 1 OR c.[DispatchOn] IS NULL OR c.[DispatchOn] <= %NOW%) AND (
-						EXISTS (SELECT 1 FROM %SCHEMA%.%CALLDISPATCHESTABLE% d WHERE d.[CallId] = c.[CallId] AND d.[UserId] = %USERID%)
+						c.[CallId] = %STATUSCALLID%
+						OR EXISTS (SELECT 1 FROM %SCHEMA%.%CALLDISPATCHESTABLE% d WHERE d.[CallId] = c.[CallId] AND d.[UserId] = %USERID%)
 						OR EXISTS (SELECT 1 FROM %SCHEMA%.%CALLDISPATCHGROUPSTABLE% g INNER JOIN %SCHEMA%.%GROUPMEMBERSTABLE% m ON m.[DepartmentGroupId] = g.[DepartmentGroupId] WHERE g.[CallId] = c.[CallId] AND m.[UserId] = %USERID% AND m.[DepartmentId] = %DID%)
 						OR EXISTS (SELECT 1 FROM %SCHEMA%.%CALLDISPATCHROLESTABLE% r INNER JOIN %SCHEMA%.%ROLEUSERSTABLE% u ON u.[PersonnelRoleId] = r.[RoleId] WHERE r.[CallId] = c.[CallId] AND u.[UserId] = %USERID% AND u.[DepartmentId] = %DID%)
 						OR EXISTS (SELECT 1 FROM %SCHEMA%.%CALLDISPATCHUNITSTABLE% du INNER JOIN %SCHEMA%.%UNITACTIVEROLESTABLE% ar ON ar.[UnitId] = du.[UnitId] WHERE du.[CallId] = c.[CallId] AND du.[ReleasedOn] IS NULL AND ar.[UserId] = %USERID%))
 						AND NOT EXISTS (SELECT 1 FROM %SCHEMA%.CallPersonnelReleases pr WHERE pr.[CallId] = c.[CallId] AND pr.[UserId] = %USERID%)";
+			SelectActiveCallsCountDispatchedToUserQuery = "SELECT COUNT(*) " + activeCallsDispatchedToUser;
+			SelectActiveCallIdsDispatchedToUserQuery = "SELECT c.[CallId] " + activeCallsDispatchedToUser;
 			SelectAllCallsByDidLoggedOnQuery =
 				"SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [DepartmentId] = %DID% AND [LoggedOn] >= %DATE%";
 
@@ -1366,7 +1384,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 					ORDER BY 1 DESC";
 			SelectAllClosedCallsByDidYearQuery = @"
 					SELECT * FROM %SCHEMA%.%TABLENAME%
-					WHERE [DepartmentId] = %DID% AND [IsDeleted] = 0 AND [State] > 0 AND [State] <> 8 AND year(LoggedOn) = %YEAR%
+					WHERE [DepartmentId] = %DID% AND [IsDeleted] = 0 AND [State] > 0 AND [State] <> 8 AND [LoggedOn] >= %YEARSTART% AND [LoggedOn] < %YEAREND%
 					ORDER BY LoggedOn DESC";
 			SelectNonDispatchedScheduledCallsByDateQuery = @"
 					SELECT *
@@ -1498,7 +1516,12 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 
 			UserStatesTable = "UserStates";
 			SelectLatestUserStatesByDidQuery =
-				"SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [DepartmentId] = %DID% AND [Timestamp] >= %TIMESTAMP%";
+				@"SELECT us.* FROM %SCHEMA%.%TABLENAME% us
+				INNER JOIN (
+					SELECT MAX([UserStateId]) AS LatestId FROM %SCHEMA%.%TABLENAME%
+					WHERE [DepartmentId] = %DID% AND [Timestamp] >= %TIMESTAMP%
+					GROUP BY [UserId]
+				) latest ON latest.LatestId = us.[UserStateId]";
 			SelectUserStatesByUserIdQuery = "SELECT * FROM %SCHEMA%.%TABLENAME% WHERE [UserId] = %USERID%";
 			SelectLastUserStatesByUserIdQuery =
 				"SELECT TOP 1 * FROM %SCHEMA%.%TABLENAME% WHERE [UserId] = %USERID% ORDER BY UserStateId DESC";
@@ -1663,7 +1686,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 					FROM %SCHEMA%.%SCHEDULEDTASKSTABLE% st
 					INNER JOIN %SCHEMA%.%DEPARTMENTSTABLE% d ON st.DepartmentId = d.DepartmentId
 					INNER JOIN %SCHEMA%.%ASPNETUSERSTABLE% u ON st.UserId = u.Id
-					WHERE st.[Active] = 1 AND st.[TaskType] = 3 AND (st.[SpecifcDate] IS NULL OR st.[SpecifcDate] > %DATETIME%) AND st.[DepartmentId] != 0
+					WHERE st.[Active] = 1 AND st.[TaskType] = 3 AND (st.[ScheduleType] <> 1 OR st.[SpecifcDate] > %DATETIME%) AND st.[DepartmentId] != 0
 			";
 
 			#endregion Scheduled Tasks

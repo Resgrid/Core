@@ -123,6 +123,32 @@ namespace Resgrid.Tests.Dashboard.Widgets
 		}
 
 		[Test]
+		public async Task Active_marks_the_calls_the_viewer_is_on()
+		{
+			var calls = Calls(new List<Call> { Call(1), Call(2), Call(3) });
+			calls.Setup(c => c.GetActiveCallIdsDispatchedToUserAsync(Dept, Viewer)).ReturnsAsync(new HashSet<int> { 2 });
+
+			var data = (CallsActiveWidgetData)await ActiveProvider(calls, DepartmentWideScope()).GetDataAsync(Context("calls.active"), CancellationToken.None);
+
+			data.Calls.Select(c => c.CallId).Should().Equal(1, 2, 3);
+			data.Calls.Where(c => c.IsViewerOnCall).Select(c => c.CallId).Should().Equal(2);
+		}
+
+		[Test]
+		public async Task Active_keeps_a_row_for_the_viewers_call_when_newer_calls_fill_the_widget()
+		{
+			// Call(n) was logged n minutes ago, so call 5 is the oldest.
+			var calls = Calls(new List<Call> { Call(1), Call(2), Call(3), Call(4), Call(5) });
+			calls.Setup(c => c.GetActiveCallIdsDispatchedToUserAsync(Dept, Viewer)).ReturnsAsync(new HashSet<int> { 5 });
+
+			var data = (CallsActiveWidgetData)await ActiveProvider(calls, DepartmentWideScope())
+				.GetDataAsync(Context("calls.active", settings: new Dictionary<string, object> { ["maxRows"] = 2 }), CancellationToken.None);
+
+			data.Calls.Select(c => c.CallId).Should().Equal(new[] { 1, 5 }, "the list stays newest first");
+			data.TotalCount.Should().Be(5);
+		}
+
+		[Test]
 		public async Task Active_with_no_calls_reads_no_counts_and_offers_new_call_to_dispatchers()
 		{
 			var calls = new Mock<ICallsService>(MockBehavior.Strict);

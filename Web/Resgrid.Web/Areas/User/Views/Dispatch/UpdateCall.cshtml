@@ -405,7 +405,7 @@
                                             var linkedCallStateText = DispatchDisplayHelper.GetLocalizedCallState(callReference.TargetCall.State, localizer, commonLocalizer);
                                             <tr>
                                                 <td style='max-width: 215px;'>
-                                                    @callReference.TargetCall.Number - @linkedCallStateText - @callReference.TargetCall.LoggedOn.FormatForDepartment(Model.Department) - @callReference.TargetCall.Name
+                                                    @callReference.TargetCall.Number - @linkedCallStateText - @callReference.TargetCall.LoggedOn.TimeConverterToString(Model.Department) - @callReference.TargetCall.Name
                                                     <input type='hidden' id='linkedCall_@callReference.TargetCallId' name='linkedCall_@callReference.TargetCallId' value='@callReference.TargetCallId' />
                                                     <input type='hidden' id='linkedCallRef_@callReference.TargetCallId' name='linkedCallRef_@callReference.TargetCallId' value='@callReference.CallReferenceId' />
                                                 </td>

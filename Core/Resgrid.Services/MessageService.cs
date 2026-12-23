@@ -21,6 +21,7 @@ namespace Resgrid.Services
 		private readonly IUserProfileService _userProfileService;
 		private readonly IMessageRecipientRepository _messageRecipientRepository;
 		private readonly Lazy<IProtectedWriteService> _protectedWriteService;
+		private readonly IDepartmentMembersRepository _departmentMembersRepository;
 
 		private readonly Lazy<ISearchProjectionService> _searchProjections;
 
@@ -28,7 +29,8 @@ namespace Resgrid.Services
 			ICommunicationService communicationService,
 			IQueueService queueService, IUserProfileService userProfileService,
 			IMessageRecipientRepository messageRecipientRepository,
-			Lazy<IProtectedWriteService> protectedWriteService, Lazy<ISearchProjectionService> searchProjections = null)
+			Lazy<IProtectedWriteService> protectedWriteService, IDepartmentMembersRepository departmentMembersRepository,
+			Lazy<ISearchProjectionService> searchProjections = null)
 		{
 			_messageRepository = messageRepository;
 			_pushService = pushService;
@@ -37,6 +39,7 @@ namespace Resgrid.Services
 			_userProfileService = userProfileService;
 			_messageRecipientRepository = messageRecipientRepository;
 			_protectedWriteService = protectedWriteService;
+			_departmentMembersRepository = departmentMembersRepository;
 			_searchProjections = searchProjections;
 		}
 
@@ -50,6 +53,8 @@ namespace Resgrid.Services
 			message.Subject = message.Subject?.Truncate(Message.MaximumSubjectLength);
 			message.Body = message.Body?.Truncate(Message.MaximumBodyLength);
 			message.SentOn = message.SentOn.ToUniversalTime();
+
+			await DropRecipientsOutsideDepartmentAsync(message);
 
 			// Recipients are cascade-saved with their parent, so they take the parent's owner here
 			// rather than each caller remembering to set it (M0137). Only rows that do not already
@@ -96,6 +101,28 @@ namespace Resgrid.Services
 
 			if (_searchProjections != null) await _searchProjections.Value.ProjectMessageAsync(saved, cancellationToken);
 			return saved;
+		}
+
+		/// <summary>
+		/// The inbox is read by user id alone, so a recipient of another department would see the message there. Every producer
+		/// resolves its own recipients; this is the net under them for a new message a person sent. System messages (calendar
+		/// prompts, moderation outcomes) are addressed by the server and are left alone.
+		/// </summary>
+		private async Task DropRecipientsOutsideDepartmentAsync(Message message)
+		{
+			if (message.MessageId != 0 || message.SystemGenerated || !(message.DepartmentId > 0) || message.MessageRecipients == null || message.MessageRecipients.Count == 0)
+				return;
+
+			var members = await _departmentMembersRepository.GetAllDepartmentMembersUnlimitedAsync(message.DepartmentId.Value);
+			var memberIds = new HashSet<string>((members ?? Enumerable.Empty<DepartmentMember>()).Where(x => x != null && !x.IsDeleted && x.UserId != null).Select(x => x.UserId),
+				StringComparer.OrdinalIgnoreCase);
+			var kept = message.MessageRecipients.Where(x => x?.UserId != null && memberIds.Contains(x.UserId)).ToList();
+
+			if (kept.Count == message.MessageRecipients.Count)
+				return;
+
+			Logging.LogError($"Message save: {message.MessageRecipients.Count - kept.Count} recipient(s) are not members of department {message.DepartmentId} and were dropped.");
+			message.MessageRecipients = kept;
 		}
 
 		public async Task<List<Message>> GetInboxMessagesByUserIdAsync(string userId)
@@ -205,6 +232,18 @@ namespace Resgrid.Services
 		public async Task<MessageRecipient> MarkMessageRecipientAsDeletedAsync(int messageId, string userId, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			var message = await GetMessageRecipientByMessageAndUserAsync(messageId, userId);
+
+			// Addressed through ReceivingUserId alone (moderation notices): there is no recipient row, so the message itself is
+			// marked. Anyone else has nothing to delete.
+			if (message == null)
+			{
+				var direct = await GetMessageByIdAsync(messageId);
+				if (direct != null && direct.ReceivingUserId == userId)
+					await MarkMessageAsDeletedAsync(messageId, cancellationToken);
+
+				return null;
+			}
+
 			message.IsDeleted = true;
 
 			var saved = await SaveMessageRecipientAsync(message, cancellationToken);

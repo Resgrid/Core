@@ -216,6 +216,9 @@
   <data name="LayerImage" xml:space="preserve">
     <value>Imagen de la capa</value>
   </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>No se pudo usar la imagen. Suba una imagen PNG, JPEG, GIF, BMP o WebP de hasta 150 megapíxeles.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve">
     <value>Las imágenes de más de 2048 px se dividirán automáticamente en mosaicos.</value>
   </data>

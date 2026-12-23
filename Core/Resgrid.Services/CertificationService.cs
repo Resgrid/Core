@@ -9,6 +9,7 @@ using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Certifications;
 using Resgrid.Model.Events;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
@@ -874,7 +875,7 @@ namespace Resgrid.Services
 		{
 			var (requirements, types, settings) = await LoadEvaluationContextAsync(departmentId, roleId);
 			var members = (await _roles.Value.GetAllMembersOfRoleAsync(roleId))?.Select(m => m.UserId).Distinct().ToList() ?? new List<string>();
-			var date = onDate ?? DateTime.UtcNow;
+			var date = onDate ?? await DepartmentTodayAsync(departmentId);
 			if (requirements.Count == 0)
 				return members.Select(m => new RoleCertificationEvaluation { PersonnelRoleId = roleId, UserId = m, Qualified = true }).ToList();
 			var records = members.Count == 0 ? new List<PersonnelCertification>() : await GetCertificationsForDepartmentAsync(departmentId, members);
@@ -888,7 +889,7 @@ namespace Resgrid.Services
 			if (requirements.Count == 0)
 				return new RoleCertificationEvaluation { PersonnelRoleId = roleId, UserId = userId, Qualified = true };
 			var records = await GetCertificationsForDepartmentAsync(departmentId, new[] { userId });
-			return CertificationRequirementEvaluator.Evaluate(roleId, userId, requirements, records, types, settings, onDate ?? DateTime.UtcNow);
+			return CertificationRequirementEvaluator.Evaluate(roleId, userId, requirements, records, types, settings, onDate ?? await DepartmentTodayAsync(departmentId));
 		}
 
 		public async Task<List<string>> GetQualifiedPersonnelForRoleAsync(int departmentId, int roleId)
@@ -904,7 +905,7 @@ namespace Resgrid.Services
 				return new List<string>();
 			var settings = await GetCertificationSettingsAsync(departmentId);
 			var records = (await _personnelCertificationRepository.GetByTypeIdsAsync(departmentId, types.Select(t => t.DepartmentCertificationTypeId)))?.ToList() ?? new List<PersonnelCertification>();
-			var today = DateTime.UtcNow;
+			var today = await DepartmentTodayAsync(departmentId);
 			var byType = types.ToDictionary(t => t.DepartmentCertificationTypeId);
 			var valid = records.Where(r => byType.TryGetValue(r.DepartmentCertificationTypeId ?? 0, out var t) && CertificationRequirementEvaluator.IsRecordValid(r, t, today, false, settings.TreatPendingVerificationAsValid))
 				.GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => g.Select(r => r.DepartmentCertificationTypeId.Value).Distinct().Count());
@@ -913,7 +914,7 @@ namespace Resgrid.Services
 
 		public async Task<CertificationExpiryDashboard> GetExpiryDashboardAsync(int departmentId, DateTime? onDate = null)
 		{
-			var today = (onDate ?? DateTime.UtcNow).Date;
+			var today = (onDate ?? await DepartmentTodayAsync(departmentId)).Date;
 			var types = (await GetAllCertificationTypesByDepartmentAsync(departmentId)).Where(t => !t.IsDeleted).ToList();
 			var byType = types.ToDictionary(t => t.DepartmentCertificationTypeId);
 			var dashboard = new CertificationExpiryDashboard
@@ -1038,6 +1039,10 @@ namespace Resgrid.Services
 			var ids = await _departments.Value.GetActiveMemberUserIdsAsync(departmentId);
 			return ids == null ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
 		}
+
+		/// <summary>The department's own calendar day: expiry dates are local dates, so a card stays valid through its last evening west of UTC.</summary>
+		private async Task<DateTime> DepartmentTodayAsync(int departmentId)
+			=> DateTime.UtcNow.TimeConverter(await _departments.Value.GetDepartmentByIdAsync(departmentId, false)).Date;
 
 		private async Task<string> DisplayNameAsync(string userId)
 		{

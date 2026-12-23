@@ -23,6 +23,15 @@ namespace Resgrid.Model
 		[ProtoMember(6)]
 		public bool IsEntityPlan { get; set; }
 
+		/// <summary>
+		/// Billing did not answer, so the limits are a stand-in: good for refusing an add, never for cutting a list of members or units
+		/// short. Not serialized, because limits like these must never be cached.
+		/// </summary>
+		public bool IsUnknown { get; set; }
+
+		/// <summary>True when the department has more members or units than its plan allows, so lists held to the limits are cut short.</summary>
+		public bool IsOverLimit() => !IsUnknown && (PersonnelCount > PersonnelLimit || UnitsCount > UnitsLimit);
+
 		public int GetCurrentEntityTotal()
 		{
 			return PersonnelCount + UnitsCount;

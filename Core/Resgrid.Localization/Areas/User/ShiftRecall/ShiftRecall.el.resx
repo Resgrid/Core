@@ -690,4 +690,7 @@
     <value>Η δημοσκόπηση διαθεσιμότητας αποστολής έκλεισε. Ευχαριστούμε για την απάντησή σας.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Το τμήμα σας ξεκίνησε πάρα πολλές ανακλήσεις ή έστειλε πάρα πολλά μηνύματα σε σύντομο χρόνο. Δοκιμάστε ξανά αργότερα.</value>
+  </data>
 </root>

@@ -19,7 +19,11 @@ namespace Resgrid.Model.Services
 		Task RevokeAsync(IncidentActor actor, string linkId, CancellationToken cancellationToken = default);
 
 		/// <summary>The page for a token, or an unavailable page (unknown, revoked or expired token, module off) — never an error that says which.</summary>
-		Task<IncidentSelfServicePage> GetPageAsync(string token, CancellationToken cancellationToken = default);
+		/// <param name="codeVerifiedHere">
+		/// Whether this browser entered the one-time code (<see cref="VerifyCodeAsync"/>). A forwarded link opened elsewhere asks for its own
+		/// code before it shows lodging.
+		/// </param>
+		Task<IncidentSelfServicePage> GetPageAsync(string token, bool codeVerifiedHere = false, CancellationToken cancellationToken = default);
 
 		/// <summary>Sends a one-time code to the participant's own member account; false when there is nowhere to send it.</summary>
 		Task<bool> SendCodeAsync(string token, CancellationToken cancellationToken = default);

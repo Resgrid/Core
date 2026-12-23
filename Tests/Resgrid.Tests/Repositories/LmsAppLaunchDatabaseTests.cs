@@ -148,7 +148,7 @@ namespace Resgrid.Tests.Repositories
 			var columns = await ScalarAsync(Columns());
 			var version = IsPostgres ? "\"VersionInfo\"" : "[VersionInfo]";
 			var versionColumn = IsPostgres ? "\"Version\"" : "[Version]";
-			await ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= {Version}");
+			await ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= {Version} AND {versionColumn} < 468");
 
 			using (var runner = Runner())
 			using (var scope = runner.CreateScope())

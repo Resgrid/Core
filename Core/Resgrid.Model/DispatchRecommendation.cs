@@ -164,7 +164,8 @@ namespace Resgrid.Model
 				Notes = call.Notes,
 				LocationPoiId = call.LocationPoiId,
 				CallSource = call.CallSource,
-				LoggedOnUtc = call.LoggedOn > DateTime.MinValue.AddDays(1) ? call.LoggedOn : (DateTime?)null,
+				// A scheduled call goes out at its dispatch time: that, not when it was typed in, is what card schedules are matched on.
+				LoggedOnUtc = call.DispatchOn ?? (call.LoggedOn > DateTime.MinValue.AddDays(1) ? call.LoggedOn : (DateTime?)null),
 				TargetAlarmLevel = targetLevel,
 				// A unit released (stood down) from the call neither covers a requirement nor is kept from being recommended again.
 				AlreadyDispatchedUnitIds = CallDispatchUnitReleases.ActiveUnitIds(call.UnitDispatches).ToList(),

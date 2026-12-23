@@ -20,6 +20,18 @@ namespace Resgrid.Providers.Messaging
 		private const int MaxLoggedErrorBodyLength = 500;
 
 		/// <summary>
+		/// The connections are shared; the clients are not. Each operation sets its own key on its own client, and a large
+		/// dispatch no longer opens one connection per push. The lifetime lets a DNS change be seen.
+		/// </summary>
+		private static readonly SocketsHttpHandler SharedConnections = new SocketsHttpHandler
+		{
+			PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+			UseCookies = false
+		};
+
+		private static HttpClient CreateClient() => new HttpClient(SharedConnections, disposeHandler: false);
+
+		/// <summary>
 		/// Anything long and opaque enough to be a credential rather than prose. Device tokens are the
 		/// reason this exists: a rejected credential write echoes the token back inside its validation
 		/// message, and FCM/APNS tokens are well over this length.
@@ -186,7 +198,7 @@ namespace Resgrid.Providers.Messaging
 		{
 			try
 			{
-				using (var httpClient = new HttpClient())
+				using (var httpClient = CreateClient())
 				{
 					var requestUrl = $"{ChatConfig.NovuBackendUrl}/v2/subscribers";
 					httpClient.DefaultRequestHeaders.Add("idempotency-key", Guid.NewGuid().ToString());
@@ -312,7 +324,7 @@ namespace Resgrid.Providers.Messaging
 
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					client.DefaultRequestHeaders.Add("Accept", "application/json");
 					client.DefaultRequestHeaders.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
@@ -371,7 +383,7 @@ namespace Resgrid.Providers.Messaging
 
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					client.DefaultRequestHeaders.Add("Accept", "application/json");
 					client.DefaultRequestHeaders.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
@@ -457,7 +469,7 @@ namespace Resgrid.Providers.Messaging
 		{
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					// Opening an inbox session creates the subscriber when it doesn't exist, so check first: a delete
 					// must not leave an IC subscriber behind for a user who never installed the IC app.
@@ -765,7 +777,7 @@ namespace Resgrid.Providers.Messaging
 
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					client.DefaultRequestHeaders.Add("Accept", "application/json");
 					client.DefaultRequestHeaders.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
@@ -911,7 +923,7 @@ namespace Resgrid.Providers.Messaging
 
 			try
 			{
-				using (var httpClient = new HttpClient())
+				using (var httpClient = CreateClient())
 				{
 					// Set base URL and headers
 					httpClient.BaseAddress = new Uri(ChatConfig.NovuBackendUrl);
@@ -1235,7 +1247,7 @@ namespace Resgrid.Providers.Messaging
 
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					var lookup = await SendWithRetryAsync(() =>
 						{

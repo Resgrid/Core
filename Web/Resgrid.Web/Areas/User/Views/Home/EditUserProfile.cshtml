@@ -109,6 +109,15 @@
         </div>
     }
 
+    @if (Model.IsSharedAccount)
+    {
+        <div class="row">
+            <div class="col-lg-12" style="padding: 15px 30px 0 30px;">
+                <div class="alert alert-info" id="shared-account-info"><i class="fa fa-info-circle" aria-hidden="true"></i> @localizer["SharedAccountProfileInfo"]</div>
+            </div>
+        </div>
+    }
+
     @if (Model.IsProtectedProfile)
     {
         <div class="row">
@@ -1055,4 +1064,14 @@
         var cropContainerModal = new Croppic('avatar', croppicContainerModalOptions);
     </script>
     <script src="~/js/app/internal/home/resgrid.home.edituserprofile.js" type="text/javascript"></script>
+    @if (Model.IsSharedAccount)
+    {
+        <script>
+            // The server keeps these as stored for an account other departments use too; show them as read-only.
+            $(function () {
+                $('#edit_user').find('[name^="Profile."], [name="FirstName"], [name="LastName"], [name="Email"], [name="Carrier"]')
+                    .not('[name="Profile.IdentificationNumber"], [type="hidden"]').prop('disabled', true);
+            });
+        </script>
+    }
 }

@@ -284,6 +284,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				case RecallErrors.DeploymentClosed: return "deployment_closed";
 				case RecallErrors.AlreadyClosed: return "already_closed";
 				case RecallErrors.InvalidEta: return "invalid_eta";
+				case RecallErrors.TooMany: return "too_many";
 				default: return "invalid_request";
 			}
 		}

@@ -251,4 +251,25 @@
   <data name="ScheduleMutationFailed" xml:space="preserve">
     <value>Schemat kunde inte uppdateras. Uppdatera sidan och försök igen.</value>
   </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>Avdelningens id eller kod stämmer inte. Be en administratör för avdelningen du vill gå med i om de aktuella uppgifterna.</value>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>För många försök att gå med i en avdelning. Vänta en stund och försök sedan igen med koden du fått av en administratör.</value>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>Personen använder kontot även i en annan avdelning, så en administratör här kan inte ange dess lösenord. Du kan i stället skicka en återställningslänk; personen väljer själv det nya lösenordet.</value>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>Tillåt enkel inloggning</value>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>Avdelningens inloggningsleverantör kommer att kunna logga in på ditt konto för den här avdelningen. Dina andra avdelningar påverkas inte. Vill du fortsätta?</value>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>Klart. Logga ut och logga in med avdelningens enkla inloggning inom 30 minuter för att slutföra länkningen av kontot.</value>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>Det gick inte att spara just nu. Försök igen om några minuter.</value>
+  </data>
 </root>

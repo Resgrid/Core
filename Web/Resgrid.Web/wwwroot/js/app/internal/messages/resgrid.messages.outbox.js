@@ -46,11 +46,22 @@ var resgrid;
             function deleteMessages() {
                 var values = $("input[name=message]:checked").map(function () { return this.value; }).get().join(",");
                 if (values && values.length > 0) {
-                    $.ajax({
-                        url: resgrid.absoluteBaseUrl + '/User/Messages/DeleteOutboxMessages?messageIds=' + values,
-                        type: 'DELETE',
-                        success: function () {
-                            window.location.assign(resgrid.absoluteBaseUrl + '/User/Messages/Outbox');
+                    swal({
+                        title: "Are you sure?",
+                        text: "Do you want to permanently delete the selected messages.",
+                        icon: "warning",
+                        buttons: true,
+                        dangerMode: true
+                    }).then((willDelete) => {
+                        if (willDelete) {
+                            $.ajax({
+                                url: resgrid.absoluteBaseUrl + '/User/Messages/DeleteOutboxMessages?messageIds=' + values,
+                                type: 'DELETE',
+                                headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
+                                success: function () {
+                                    window.location.assign(resgrid.absoluteBaseUrl + '/User/Messages/Outbox');
+                                }
+                            });
                         }
                     });
                 } else {

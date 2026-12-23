@@ -88,7 +88,11 @@
     <PackageReference Include="GeoCoordinate.NetCore" Version="1.0.0.1" />
     <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="9.0.0" />
     <PackageReference Include="GeoJSON.Net" Version="1.4.1" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.15" />
+    <!-- Identity 2.3.15 still asks for Identity.Core 2.3.14, which carries GHSA-fq9x-gv3c-8fxr. -->
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="2.3.15" />
+    <!-- Same package family: resolves to 2.3.11 without this, which carries GHSA-6527-9fp8-r4x6. -->
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.15" />
     <PackageReference Include="MimeKit" Version="4.16.0" />
     <PackageReference Include="MongoDB.Driver" Version="3.11.0" />
     <PackageReference Include="protobuf-net" Version="3.2.46" />

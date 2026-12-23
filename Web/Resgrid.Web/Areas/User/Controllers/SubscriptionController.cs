@@ -880,7 +880,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			CancelView model = new CancelView();
-			model.Payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync((await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId);
+			model.Payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(DepartmentId);
 			// GetCurrentPaymentForDepartmentAsync returns null when the Billing API is unavailable; without a
 			// current payment there is nothing to cancel and model.Payment.PlanId would NRE.
 			if (model.Payment == null)
@@ -905,6 +905,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.SessionId = sessionId;
 
 			return View(model);
+		}
+
+		/// <summary>
+		/// The customer's open plan subscription: the one on the current payment, else the one the Billing API names. Null when neither
+		/// is open, because the customer's other subscriptions are add-ons that a plan cancellation must not end.
+		/// </summary>
+		public static Subscription PickPlanSubscription(IEnumerable<Subscription> subscriptions, params string[] planSubscriptionIds)
+		{
+			var open = (subscriptions ?? Enumerable.Empty<Subscription>()).Where(sub => !sub.EndedAt.HasValue).ToList();
+
+			return planSubscriptionIds.Where(id => !String.IsNullOrWhiteSpace(id))
+				.Select(id => open.FirstOrDefault(sub => sub.Id == id))
+				.FirstOrDefault(sub => sub != null);
 		}
 
 		[HttpPost]
@@ -963,26 +976,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					var stripeCustomerId = await _departmentSettingsService.GetStripeCustomerIdForDepartmentAsync(DepartmentId);
 
-					if (String.IsNullOrWhiteSpace(stripeCustomerId))
-					{
-						var user = _usersService.GetUserById(UserId);
-						var cusService = new CustomerService();
-						var options = new CustomerListOptions
-						{
-							Email = user.Email
-						};
-
-						var customerList = await cusService.ListAsync(options, cancellationToken: cancellationToken);
-
-						if (customerList != null && customerList.Any())
-							stripeCustomerId = customerList.First().Id;
-					}
-
+					// Only the department's own stored customer: an e-mail address can belong to several Stripe customers.
 					if (!String.IsNullOrWhiteSpace(stripeCustomerId))
 					{
 						var subscriptionService = new SubscriptionService();
-						var subs = await subscriptionService.ListAsync(new SubscriptionListOptions { Customer = stripeCustomerId }, cancellationToken: cancellationToken);
-						Subscription subscription = subs.First(sub => !sub.EndedAt.HasValue);
+						var subs = await subscriptionService.ListAsync(new SubscriptionListOptions { Customer = stripeCustomerId, Limit = 100 }, cancellationToken: cancellationToken);
+						var activePlan = await _subscriptionsService.GetActiveStripeSubscriptionAsync(stripeCustomerId);
+						var subscription = PickPlanSubscription(subs, payment.SubscriptionId, activePlan?.SubscriptionId);
+
+						if (subscription == null)
+							return RedirectToAction("CancelFailure", "Subscription", new { Area = "User", contactSupport = true });
 
 						var cancelledSub = await subscriptionService.CancelAsync(subscription.Id, new SubscriptionCancelOptions { }, cancellationToken: cancellationToken);
 
@@ -1009,13 +1012,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 					}
 					else
 					{
-						return RedirectToAction("CancelFailure", "Subscription", new { Area = "User" });
+						return RedirectToAction("CancelFailure", "Subscription", new { Area = "User", contactSupport = true });
 					}
 
 				}
 			}
 
-			model.Payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync((await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId);
+			model.Payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(DepartmentId);
 			// GetCurrentPaymentForDepartmentAsync returns null when the Billing API is unavailable; without a
 			// current payment there is nothing to cancel and model.Payment.PlanId would NRE.
 			if (model.Payment == null)
@@ -1414,8 +1417,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		//[AuthorizeUpdate]
-		public async Task<IActionResult> CancelFailure()
+		public async Task<IActionResult> CancelFailure(bool contactSupport = false)
 		{
+			ViewBag.ContactSupport = contactSupport;
+
 			return View();
 		}
 

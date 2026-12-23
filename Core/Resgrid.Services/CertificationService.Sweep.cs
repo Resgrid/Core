@@ -67,155 +67,175 @@ namespace Resgrid.Services
 				// A long holder list would exceed the parameter limit of an IN list: read the department's records instead.
 				: (await GetCertificationsForDepartmentAsync(departmentId, holders.Count <= 500 ? holders : null) ?? new List<PersonnelCertification>())
 					.Where(r => r?.UserId != null).GroupBy(r => r.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+			// Everything the later passes read is read before the first notice goes out: a read that fails here fails the sweep while a retry still
+			// repeats nothing.
+			var unitRecords = (await _unitRecords.GetExpiringAsync(departmentId, horizon.AddDays(1)))?.Where(u => types.ContainsKey(u.DepartmentCertificationTypeId)).ToList() ?? new List<UnitCertification>();
+			var mode = (CertificationEnforcementModes)settings.EnforcementMode;
+			var requirements = mode == CertificationEnforcementModes.Off ? new List<PersonnelRoleCertificationRequirement>() : await GetAllRoleRequirementsAsync(departmentId);
+
 			foreach (var record in records)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				var type = types[record.DepartmentCertificationTypeId.Value];
-				if (type.NeverExpires || !record.ExpiresOn.HasValue) continue;
-				var live = record.Status is (int)PersonnelCertificationStatuses.Active or (int)PersonnelCertificationStatuses.Trainee or (int)PersonnelCertificationStatuses.PendingVerification;
-				if (!live) continue;
-				var days = (int)(record.ExpiresOn.Value.Date - today).TotalDays;
-				var superseded = CertificationCycleRules.IsSupersededByLaterCycle(record, cycles.TryGetValue(record.UserId, out var memberCycles) ? memberCycles : null);
+				// One record that cannot be saved or announced is logged and skipped. Letting it end the sweep would give the day's claim back and
+				// send every notice above it again on the next tick. The expire pass picks the record up again tomorrow.
+				try
+				{
+					var type = types[record.DepartmentCertificationTypeId.Value];
+					if (type.NeverExpires || !record.ExpiresOn.HasValue) continue;
+					if (!IsLive(record.Status)) continue;
+					var days = (int)(record.ExpiresOn.Value.Date - today).TotalDays;
+					var superseded = CertificationCycleRules.IsSupersededByLaterCycle(record, cycles.TryGetValue(record.UserId, out var memberCycles) ? memberCycles : null);
 
-				if (days < 0 && superseded)
-				{
-					var before = Snapshot(record);
-					record.Status = (int)PersonnelCertificationStatuses.Expired;
-					record.StatusChangedOn = DateTime.UtcNow;
-					record.StatusChangedByUserId = SystemUserId;
-					record.StatusReason = "expired";
-					await ProtectRecordBeforeSaveAsync(record, departmentId, cancellationToken);
-					await _personnelCertificationRepository.SaveOrUpdateAsync(record, cancellationToken);
-					Audit(departmentId, SystemUserId, AuditLogTypes.CertificationStatusChanged, before, Snapshot(record));
-				}
-				else if (superseded)
-				{
-					continue;
-				}
-				else if (days < 0)
-				{
-					var before = Snapshot(record);
-					record.Status = (int)PersonnelCertificationStatuses.Expired;
-					record.StatusChangedOn = DateTime.UtcNow;
-					record.StatusChangedByUserId = SystemUserId;
-					record.StatusReason = "expired";
-					await ProtectRecordBeforeSaveAsync(record, departmentId, cancellationToken);
-					await _personnelCertificationRepository.SaveOrUpdateAsync(record, cancellationToken);
-					Audit(departmentId, SystemUserId, AuditLogTypes.CertificationStatusChanged, before, Snapshot(record));
-					_eventAggregator.SendMessage(new CertificationExpiredEvent { DepartmentId = departmentId, Certification = record, TypeCode = type.Code, TypeName = type.Type });
-					result.Expired++;
-					result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Expired, SubjectName = await Name(record.UserId), TypeName = type.Type });
-				}
-				else if (leadDays.Contains(days))
-				{
-					_eventAggregator.SendMessage(new CertificationExpiringEvent { DepartmentId = departmentId, Certification = record, DaysUntilExpiry = days, TypeCode = type.Code, TypeName = type.Type });
-					if (settings.NotifyCertificationHolder)
+					if (days < 0)
 					{
-						var expiresOn = record.ExpiresOn.Value;
-						await notifier.NotifyAsync(record.UserId, culture => CertificationSweepNotices.Expiring(culture, type.Type, days, expiresOn));
+						if (!await ExpireListedAsync(record, departmentId, today, cancellationToken) || superseded) continue;
+						_eventAggregator.SendMessage(new CertificationExpiredEvent { DepartmentId = departmentId, Certification = record, TypeCode = type.Code, TypeName = type.Type });
+						result.Expired++;
+						result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Expired, SubjectName = await Name(record.UserId), TypeName = type.Type });
 					}
-					result.ExpiringNotified++;
-					result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Expiring, SubjectName = await Name(record.UserId), TypeName = type.Type, DaysUntilExpiry = days });
+					else if (!superseded && leadDays.Contains(days))
+					{
+						_eventAggregator.SendMessage(new CertificationExpiringEvent { DepartmentId = departmentId, Certification = record, DaysUntilExpiry = days, TypeCode = type.Code, TypeName = type.Type });
+						if (settings.NotifyCertificationHolder)
+						{
+							var expiresOn = record.ExpiresOn.Value;
+							await notifier.NotifyAsync(record.UserId, culture => CertificationSweepNotices.Expiring(culture, type.Type, days, expiresOn));
+						}
+						result.ExpiringNotified++;
+						result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Expiring, SubjectName = await Name(record.UserId), TypeName = type.Type, DaysUntilExpiry = days });
+					}
+				}
+				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Certification sweep: record {record.PersonnelCertificationId} of department {departmentId} was skipped.");
 				}
 			}
 
 			// ---- Pass 2b: unit records ------------------------------------------------------------------------------
-			var unitRecords = (await _unitRecords.GetExpiringAsync(departmentId, horizon.AddDays(1)))?.Where(u => types.ContainsKey(u.DepartmentCertificationTypeId)).ToList() ?? new List<UnitCertification>();
 			// The unit's own name (null when it cannot be read: the digest then names it by id in the reader's language).
 			var unitNames = new Dictionary<int, string>();
 			foreach (var record in unitRecords)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				var type = types[record.DepartmentCertificationTypeId];
-				if (type.NeverExpires || !record.ExpiresOn.HasValue || record.Status != (int)UnitCertificationStatuses.Active) continue;
-				var days = (int)(record.ExpiresOn.Value.Date - today).TotalDays;
-				if (!unitNames.TryGetValue(record.UnitId, out var knownUnitName))
+				try
 				{
-					var unit = await _units.Value.GetUnitByIdAsync(record.UnitId);
-					unitNames[record.UnitId] = knownUnitName = unit?.Name;
-				}
-				var unitName = knownUnitName ?? $"Unit {record.UnitId}";
+					var type = types[record.DepartmentCertificationTypeId];
+					if (type.NeverExpires || !record.ExpiresOn.HasValue || record.Status != (int)UnitCertificationStatuses.Active) continue;
+					var days = (int)(record.ExpiresOn.Value.Date - today).TotalDays;
+					if (!unitNames.TryGetValue(record.UnitId, out var knownUnitName))
+					{
+						var unit = await _units.Value.GetUnitByIdAsync(record.UnitId);
+						unitNames[record.UnitId] = knownUnitName = unit?.Name;
+					}
+					var unitName = knownUnitName ?? $"Unit {record.UnitId}";
 
-				if (days < 0)
-				{
-					var before = Snapshot(record);
-					record.Status = (int)UnitCertificationStatuses.Expired;
-					record.StatusChangedOn = DateTime.UtcNow;
-					record.StatusChangedByUserId = SystemUserId;
-					record.StatusReason = "expired";
-					// The meta read carries no bytes; the update must not null the stored file.
-					var full = await _unitRecords.GetByIdWithDataAsync(record.UnitCertificationId);
-					if (full != null) record.Data = full.Data;
-					await SaveProtectedAsync(_unitRecords, record, full, u => u.UnitCertificationId.ToString(), CertificationProtectedFields.Unit, MarkProtected, departmentId, cancellationToken);
-					record.Data = null;
-					Audit(departmentId, SystemUserId, AuditLogTypes.UnitCertificationStatusChanged, before, Snapshot(record));
-					_eventAggregator.SendMessage(new UnitCertificationExpiredEvent { DepartmentId = departmentId, Certification = record, UnitName = unitName, TypeCode = type.Code, TypeName = type.Type });
-					result.UnitsExpired++;
-					result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Expired, SubjectName = knownUnitName, UnitId = record.UnitId, TypeName = type.Type });
+					if (days < 0)
+					{
+						var before = Snapshot(record);
+						record.Status = (int)UnitCertificationStatuses.Expired;
+						record.StatusChangedOn = DateTime.UtcNow;
+						record.StatusChangedByUserId = SystemUserId;
+						record.StatusReason = "expired";
+						// The meta read carries no bytes; the update must not null the stored file.
+						var full = await _unitRecords.GetByIdWithDataAsync(record.UnitCertificationId);
+						if (full != null) record.Data = full.Data;
+						await SaveProtectedAsync(_unitRecords, record, full, u => u.UnitCertificationId.ToString(), CertificationProtectedFields.Unit, MarkProtected, departmentId, cancellationToken);
+						record.Data = null;
+						Audit(departmentId, SystemUserId, AuditLogTypes.UnitCertificationStatusChanged, before, Snapshot(record));
+						_eventAggregator.SendMessage(new UnitCertificationExpiredEvent { DepartmentId = departmentId, Certification = record, UnitName = unitName, TypeCode = type.Code, TypeName = type.Type });
+						result.UnitsExpired++;
+						result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Expired, SubjectName = knownUnitName, UnitId = record.UnitId, TypeName = type.Type });
+					}
+					else if (leadDays.Contains(days))
+					{
+						_eventAggregator.SendMessage(new UnitCertificationExpiringEvent { DepartmentId = departmentId, Certification = record, UnitName = unitName, TypeCode = type.Code, TypeName = type.Type, DaysUntilExpiry = days });
+						result.UnitsExpiringNotified++;
+						result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Expiring, SubjectName = knownUnitName, UnitId = record.UnitId, TypeName = type.Type, DaysUntilExpiry = days });
+					}
 				}
-				else if (leadDays.Contains(days))
+				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+				catch (Exception ex)
 				{
-					_eventAggregator.SendMessage(new UnitCertificationExpiringEvent { DepartmentId = departmentId, Certification = record, UnitName = unitName, TypeCode = type.Code, TypeName = type.Type, DaysUntilExpiry = days });
-					result.UnitsExpiringNotified++;
-					result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Expiring, SubjectName = knownUnitName, UnitId = record.UnitId, TypeName = type.Type, DaysUntilExpiry = days });
+					Logging.LogException(ex, $"Certification sweep: unit record {record.UnitCertificationId} of department {departmentId} was skipped.");
 				}
 			}
 
 			// ---- Pass 3: enforcement -------------------------------------------------------------------------------
-			var mode = (CertificationEnforcementModes)settings.EnforcementMode;
 			if (mode != CertificationEnforcementModes.Off)
 			{
-				var requirements = await GetAllRoleRequirementsAsync(departmentId);
 				foreach (var roleId in requirements.Where(r => r.IsMandatory).Select(r => r.PersonnelRoleId).Distinct())
 				{
 					cancellationToken.ThrowIfCancellationRequested();
-					var role = await _roles.Value.GetRoleByIdAsync(roleId);
-					if (role == null || role.DepartmentId != departmentId) continue;
-					var members = (await _roles.Value.GetAllMembersOfRoleAsync(roleId))?.Where(m => m?.UserId != null && activeMembers.Contains(m.UserId)).ToList() ?? new List<PersonnelRoleUser>();
-					if (members.Count == 0) continue;
-					var roleRequirements = requirements.Where(r => r.PersonnelRoleId == roleId).ToList();
-					var memberIds = members.Select(m => m.UserId).Distinct().ToList();
-					var memberRecords = (await GetCertificationsForDepartmentAsync(departmentId, memberIds)).GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => (IReadOnlyList<PersonnelCertification>)g.ToList());
-
-					foreach (var member in members.GroupBy(m => m.UserId).Select(g => g.First()))
+					try
 					{
-						var evaluation = CertificationRequirementEvaluator.Evaluate(roleId, member.UserId, roleRequirements, memberRecords.TryGetValue(member.UserId, out var mine) ? mine : Array.Empty<PersonnelCertification>(), types, settings, today);
-						if (evaluation.Qualified) continue;
-						var failing = evaluation.Violations.Where(v => v.IsMandatory).OrderBy(v => v.ViolationStartedOn ?? DateTime.MaxValue).First();
-						var name = await Name(member.UserId);
+						var role = await _roles.Value.GetRoleByIdAsync(roleId);
+						if (role == null || role.DepartmentId != departmentId) continue;
+						var members = (await _roles.Value.GetAllMembersOfRoleAsync(roleId))?.Where(m => m?.UserId != null && activeMembers.Contains(m.UserId)).ToList() ?? new List<PersonnelRoleUser>();
+						if (members.Count == 0) continue;
+						var roleRequirements = requirements.Where(r => r.PersonnelRoleId == roleId).ToList();
+						var memberIds = members.Select(m => m.UserId).Distinct().ToList();
+						var memberRecords = (await GetCertificationsForDepartmentAsync(departmentId, memberIds)).GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => (IReadOnlyList<PersonnelCertification>)g.ToList());
 
-						if (mode == CertificationEnforcementModes.Enforce && CertificationRequirementEvaluator.IsPastGrace(evaluation.RemovalDueOn, today))
+						async Task EnforceAsync(PersonnelRoleUser member)
 						{
-							var membershipRows = members.Where(m => m.UserId == member.UserId).ToList();
-							await _roles.Value.DeleteRoleUsersAsync(membershipRows, cancellationToken);
-							Audit(departmentId, SystemUserId, AuditLogTypes.RoleMemberRemovedByCertification,
-								JsonConvert.SerializeObject(new { membership = membershipRows.Select(m => new { m.PersonnelRoleUserId, m.PersonnelRoleId, m.UserId }), requirement = failing }),
-								JsonConvert.SerializeObject(new { roleId, role.Name, member.UserId, removedOn = today, evaluation.RemovalDueOn }));
-							_eventAggregator.SendMessage(new CertificationRoleRemovedEvent
+							var evaluation = CertificationRequirementEvaluator.Evaluate(roleId, member.UserId, roleRequirements, memberRecords.TryGetValue(member.UserId, out var mine) ? mine : Array.Empty<PersonnelCertification>(), types, settings, today);
+							if (evaluation.Qualified) return;
+							// The requirement whose deadline decides: in an OR-set that is not always the one missing longest.
+							var failing = evaluation.Violations.Where(v => v.IsMandatory)
+								.OrderByDescending(v => evaluation.RemovalDueOn.HasValue && CertificationRequirementEvaluator.GraceDeadline(v) == evaluation.RemovalDueOn)
+								.ThenBy(v => v.ViolationStartedOn ?? DateTime.MaxValue).First();
+							var name = await Name(member.UserId);
+
+							if (mode == CertificationEnforcementModes.Enforce && CertificationRequirementEvaluator.IsPastGrace(evaluation.RemovalDueOn, today))
 							{
-								DepartmentId = departmentId, UserId = member.UserId, PersonnelRoleId = roleId, RoleName = role.Name, DepartmentCertificationTypeId = failing.DepartmentCertificationTypeId,
-								TypeCode = failing.TypeCode, TypeName = failing.TypeName, ExpiresOn = failing.ViolationStartedOn, GraceDeadline = evaluation.RemovalDueOn
-							});
-							if (settings.NotifyCertificationHolder)
-								await notifier.NotifyAsync(member.UserId, culture => CertificationSweepNotices.RoleRemoved(culture, role.Name, failing.TypeName));
-							result.Removed++;
-							result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Removed, SubjectName = name, RoleName = role.Name, TypeName = failing.TypeName });
-						}
-						else
-						{
-							result.InGrace++;
-							result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.InGrace, SubjectName = name, RoleName = role.Name, TypeName = failing.TypeName, Until = evaluation.RemovalDueOn });
-							// "Removal pending" once per lead-day schedule, and only when the department will actually remove.
-							if (mode == CertificationEnforcementModes.Enforce && settings.NotifyCertificationHolder && evaluation.RemovalDueOn.HasValue)
-							{
-								var daysLeft = (int)(evaluation.RemovalDueOn.Value.Date - today).TotalDays + 1;
-								if (leadDays.Contains(daysLeft))
+								var membershipRows = members.Where(m => m.UserId == member.UserId).ToList();
+								await _roles.Value.DeleteRoleUsersAsync(membershipRows, cancellationToken);
+								Audit(departmentId, SystemUserId, AuditLogTypes.RoleMemberRemovedByCertification,
+									JsonConvert.SerializeObject(new { membership = membershipRows.Select(m => new { m.PersonnelRoleUserId, m.PersonnelRoleId, m.UserId }), requirement = failing }),
+									JsonConvert.SerializeObject(new { roleId, role.Name, member.UserId, removedOn = today, evaluation.RemovalDueOn }));
+								_eventAggregator.SendMessage(new CertificationRoleRemovedEvent
 								{
-									var endsOn = evaluation.RemovalDueOn.Value.AddDays(1);
-									await notifier.NotifyAsync(member.UserId, culture => CertificationSweepNotices.RemovalPending(culture, role.Name, endsOn, failing.TypeName));
+									DepartmentId = departmentId, UserId = member.UserId, PersonnelRoleId = roleId, RoleName = role.Name, DepartmentCertificationTypeId = failing.DepartmentCertificationTypeId,
+									TypeCode = failing.TypeCode, TypeName = failing.TypeName, ExpiresOn = failing.ViolationStartedOn, GraceDeadline = evaluation.RemovalDueOn
+								});
+								if (settings.NotifyCertificationHolder)
+									await notifier.NotifyAsync(member.UserId, culture => CertificationSweepNotices.RoleRemoved(culture, role.Name, failing.TypeName));
+								result.Removed++;
+								result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.Removed, SubjectName = name, RoleName = role.Name, TypeName = failing.TypeName });
+							}
+							else
+							{
+								result.InGrace++;
+								result.Entries.Add(new CertificationSweepEntry { Kind = CertificationSweepEntryKinds.InGrace, SubjectName = name, RoleName = role.Name, TypeName = failing.TypeName, Until = evaluation.RemovalDueOn });
+								// "Removal pending" once per lead-day schedule, and only when the department will actually remove.
+								if (mode == CertificationEnforcementModes.Enforce && settings.NotifyCertificationHolder && evaluation.RemovalDueOn.HasValue)
+								{
+									var daysLeft = (int)(evaluation.RemovalDueOn.Value.Date - today).TotalDays + 1;
+									if (leadDays.Contains(daysLeft))
+									{
+										var endsOn = evaluation.RemovalDueOn.Value.AddDays(1);
+										await notifier.NotifyAsync(member.UserId, culture => CertificationSweepNotices.RemovalPending(culture, role.Name, endsOn, failing.TypeName));
+									}
 								}
 							}
 						}
+
+						foreach (var member in members.GroupBy(m => m.UserId).Select(g => g.First()))
+						{
+							cancellationToken.ThrowIfCancellationRequested();
+							try { await EnforceAsync(member); }
+							catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+							catch (Exception ex)
+							{
+								Logging.LogException(ex, $"Certification sweep: member {member.UserId} of role {roleId} in department {departmentId} was not evaluated.");
+							}
+						}
+					}
+					catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+					catch (Exception ex)
+					{
+						Logging.LogException(ex, $"Certification sweep: the requirements of role {roleId} in department {departmentId} were not evaluated.");
 					}
 				}
 			}
@@ -244,6 +264,37 @@ namespace Resgrid.Services
 			}
 
 			return result;
+		}
+
+		private static bool IsLive(int status) =>
+			status is (int)PersonnelCertificationStatuses.Active or (int)PersonnelCertificationStatuses.Trainee or (int)PersonnelCertificationStatuses.PendingVerification;
+
+		/// <summary>
+		/// Expires one listed record. The sweep lists metadata only and a save writes the whole row, so the full row is read again and saved: saving
+		/// the listed one would erase the stored certificate file. False when the record was renewed, changed or removed since it was listed.
+		/// </summary>
+		private async Task<bool> ExpireListedAsync(PersonnelCertification listed, int departmentId, DateTime today, CancellationToken cancellationToken)
+		{
+			var stored = await _personnelCertificationRepository.GetByIdAsync(listed.PersonnelCertificationId);
+			if (stored == null || stored.IsDeleted || stored.DepartmentId != departmentId || !IsLive(stored.Status) || !stored.ExpiresOn.HasValue || stored.ExpiresOn.Value.Date >= today)
+				return false;
+
+			var before = Snapshot(stored);
+			stored.Status = (int)PersonnelCertificationStatuses.Expired;
+			stored.StatusChangedOn = DateTime.UtcNow;
+			stored.StatusChangedByUserId = SystemUserId;
+			stored.StatusReason = "expired";
+			await ProtectRecordBeforeSaveAsync(stored, departmentId, cancellationToken);
+			await _personnelCertificationRepository.SaveOrUpdateAsync(stored, cancellationToken);
+			Audit(departmentId, SystemUserId, AuditLogTypes.CertificationStatusChanged, before, Snapshot(stored));
+
+			// The event carries the listed row, without the file.
+			listed.Status = stored.Status;
+			listed.StatusChangedOn = stored.StatusChangedOn;
+			listed.StatusChangedByUserId = stored.StatusChangedByUserId;
+			listed.StatusReason = stored.StatusReason;
+			listed.IsProtected = stored.IsProtected;
+			return true;
 		}
 
 		/// <summary>

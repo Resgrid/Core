@@ -885,4 +885,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>Din avdelning har nått sin sändningsgräns för tillfället, så välkomstmejlet kan inte skickas och personen lades inte till. Försök igen senare eller lägg till personen utan att skicka välkomstmejlet.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Er organisation har redan en länk till den här organisationen.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Ange bara e-postadressen, till exempel namn@example.com.</value>
+  </data>
 </root>

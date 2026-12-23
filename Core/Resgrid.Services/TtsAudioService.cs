@@ -13,6 +13,7 @@ namespace Resgrid.Services
 	public class TtsAudioService : ITtsAudioService
 	{
 		private const string AdminKeyHeaderName = "X-Resgrid-Admin-Key";
+		private const string ServiceKeyHeaderName = "X-Resgrid-Tts-Key";
 		// Retries are bounded (worst case ~1.2s of delay) so Twilio voice webhooks that
 		// generate audio inline still respond well within Twilio's timeout.
 		private const int MaxTransientRetries = 2;
@@ -36,6 +37,9 @@ namespace Resgrid.Services
 			var restClient = _restClientFactory();
 
 			var request = new RestRequest("tts", Method.Post);
+			if (!string.IsNullOrWhiteSpace(TtsConfig.ServiceKey))
+				request.AddHeader(ServiceKeyHeaderName, TtsConfig.ServiceKey);
+
 			request.AddJsonBody(new GenerateSpeechRequest
 			{
 				Text = text,

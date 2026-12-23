@@ -36,6 +36,10 @@
 							<div class="col-md-8 col-md-offset-1">
 								@Html.AntiForgeryToken()
 								<div asp-validation-summary="All" class="text-danger"></div>
+								@if (Model.UnitLimitReached)
+								{
+									<div class="alert alert-danger">@localizer["UnitLimitReached"]</div>
+								}
 							</div>
 						</div>
 

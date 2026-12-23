@@ -1015,7 +1015,7 @@ namespace Resgrid.Services
 
 			// Native zoom: where one tile pixel matches one image pixel; four levels above it for context.
 			var imageWidth = layer.ImageData != null && layer.ImageData.Length > 0
-				? SixLabors.ImageSharp.Image.Identify(layer.ImageData)?.Width ?? 1024
+				? SafeImages.Identify(layer.ImageData)?.Width ?? 1024
 				: (1 << Math.Clamp(layer.TileMaxZoom ?? 2, 0, 6)) * 256;
 			var spanX = Math.Max(1e-9, bounds.East - bounds.West);
 			var nativeZoom = Math.Clamp((int)Math.Ceiling(Math.Log2(imageWidth / (spanX * 256))), 1, 22);

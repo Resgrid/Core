@@ -59,6 +59,8 @@ namespace Resgrid.Services
 			/// <summary>Traded slots by the member they were traded away from (SM4 trade ledger): the scheduled member's trade credits.</summary>
 			public Dictionary<PayPeriod, Dictionary<string, List<OnShiftHoursEntry>>> TradedAway { get; } = new Dictionary<PayPeriod, Dictionary<string, List<OnShiftHoursEntry>>>();
 			public Dictionary<PayPeriod, List<TimeOffRequest>> TimeOff { get; } = new Dictionary<PayPeriod, List<TimeOffRequest>>();
+			/// <summary>Occurrences that start outside the period but near its edges, by member: another card pays them (see <see cref="RosterAsync"/>).</summary>
+			public Dictionary<PayPeriod, Dictionary<string, List<OnShiftHoursEntry>>> Neighbours { get; } = new Dictionary<PayPeriod, Dictionary<string, List<OnShiftHoursEntry>>>();
 			/// <summary>Segment adjustments, filled vacancies, recall answers and call activity by period (<see cref="FactsAsync"/>).</summary>
 			public Dictionary<PayPeriod, PeriodFacts> Facts { get; } = new Dictionary<PayPeriod, PeriodFacts>();
 			public int DepartmentId => Department.DepartmentId;
@@ -123,6 +125,7 @@ namespace Resgrid.Services
 			{
 				byUser = new Dictionary<string, List<OnShiftHoursEntry>>(StringComparer.OrdinalIgnoreCase);
 				var tradedAway = new Dictionary<string, List<OnShiftHoursEntry>>(StringComparer.OrdinalIgnoreCase);
+				var neighbours = new Dictionary<string, List<OnShiftHoursEntry>>(StringComparer.OrdinalIgnoreCase);
 				OnShiftHoursReport report;
 				try { report = await _staffing.GetOnShiftHoursAsync(book.DepartmentId, period.Start.AddDays(-1), period.EndExclusive.AddDays(2)); }
 				catch (Exception ex)
@@ -134,7 +137,13 @@ namespace Resgrid.Services
 					foreach (var entry in person?.Entries ?? new List<OnShiftHoursEntry>())
 					{
 						var uid = entry.UserId ?? person.UserId;
-						if (string.IsNullOrWhiteSpace(uid) || !period.Contains(entry.Staffing?.Start ?? entry.Start)) continue;
+						if (string.IsNullOrWhiteSpace(uid)) continue;
+						if (!period.Contains(entry.Staffing?.Start ?? entry.Start))
+						{
+							if (!neighbours.TryGetValue(uid, out var near)) neighbours[uid] = near = new List<OnShiftHoursEntry>();
+							near.Add(entry);
+							continue;
+						}
 						if (!byUser.TryGetValue(uid, out var list)) byUser[uid] = list = new List<OnShiftHoursEntry>();
 						list.Add(entry);
 						if (entry.IsTrade && !string.Equals(entry.TradedFromUserId, uid, StringComparison.OrdinalIgnoreCase))
@@ -145,6 +154,7 @@ namespace Resgrid.Services
 					}
 				book.Roster[period] = byUser;
 				book.TradedAway[period] = tradedAway;
+				book.Neighbours[period] = neighbours;
 			}
 			return byUser.TryGetValue(userId, out var entries) ? entries : new List<OnShiftHoursEntry>();
 		}
@@ -154,6 +164,14 @@ namespace Resgrid.Services
 		{
 			await RosterAsync(book, period, userId);
 			return book.TradedAway.TryGetValue(period, out var byUser) && userId != null && byUser.TryGetValue(userId, out var entries)
+				? entries : new List<OnShiftHoursEntry>();
+		}
+
+		/// <summary>The member's occurrences around the period's edges that another period's card pays: only used to date and cover the facts next to them.</summary>
+		private async Task<List<OnShiftHoursEntry>> NeighboursAsync(Book book, PayPeriod period, string userId)
+		{
+			await RosterAsync(book, period, userId);
+			return book.Neighbours.TryGetValue(period, out var byUser) && userId != null && byUser.TryGetValue(userId, out var entries)
 				? entries : new List<OnShiftHoursEntry>();
 		}
 
@@ -346,7 +364,9 @@ namespace Resgrid.Services
 					Key = $"{MissingPunch}:{stale.Id}", Code = MissingPunch, Severity = (int)PayRuleSeverities.Warn, Date = book.ToLocal(stale.PunchedOn).Date,
 					RuleSetVersion = ruleSet?.Version ?? 0, Label = "Clocked in without clocking out"
 				});
-			var coveredUtc = slots.Select(s => (Start: s.StartUtc, End: s.EndUtc)).Concat(cover).ToList();
+			// A tour that starts in the period before or after is paid on that card: its hours are neither unrostered punched time nor a recall here.
+			var elsewhere = mode == TimeClockModes.PunchesOnly || facts == null ? new List<(DateTime Start, DateTime End)>() : facts.PaidElsewhere;
+			var coveredUtc = slots.Select(s => (Start: s.StartUtc, End: s.EndUtc)).Concat(cover).Concat(elsewhere).ToList();
 			var onDuty = coveredUtc.Concat(tradeSlots.Select(s => (s.Start, s.End))).ToList();
 			var punched = mode == TimeClockModes.RosterOnly ? new List<(DateTime Start, DateTime End)>() : pairs.Select(p => (p.Start, p.End)).ToList();
 			RecallEntries(book, period, ruleSet, rules, facts, onDuty, punched, desired, notes);
@@ -632,7 +652,8 @@ namespace Resgrid.Services
 				var punches = await PunchesAsync(book, card.UserId, period.Start.AddDays(-1), period.EndExclusive.AddDays(1));
 				var perCall = PerCallRule(rules);
 				var facts = await FactsAsync(book, period, perCall != null);
-				var (roster, cardFacts) = ApplyFacts(book, card.UserId, await RosterAsync(book, period, card.UserId), facts);
+				var (roster, cardFacts) = ApplyFacts(book, card.UserId, await RosterAsync(book, period, card.UserId),
+					await NeighboursAsync(book, period, card.UserId), facts);
 				var desired = DesiredEntries(book, card, period, ruleSet, rules, roster, await TimeOffAsync(book, period), punches, notes,
 					await TradedAwayAsync(book, period, card.UserId), cardFacts);
 				desired.AddRange(PerCallEntries(book, card, period, perCall, facts, entries));
@@ -662,6 +683,7 @@ namespace Resgrid.Services
 			var earlier = await EarlierEntriesAsync(departmentId, card, LookbackStart(rules, anchor, ruleSet.WorkPeriodDays, period));
 			var compRule = rules.FirstOrDefault(r => r.Enabled && r.Kind == (int)PayRuleKinds.CompTime);
 			var compBank = compRule == null ? null : book.Setup.Banks.FirstOrDefault(b => Same(b.Id, compRule.BankId));
+			var pendingComp = compBank?.MaxBalanceHours == null || card.CompElectionHours <= 0 ? 0m : await PendingCompAsync(card, compBank, compRule.Multiplier);
 			var overridden = previous.Where(f => f.Overridden && f.Key != null).GroupBy(f => f.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 			var input = new PayEngineInput
 			{
@@ -677,7 +699,7 @@ namespace Resgrid.Services
 				CompElectionHours = card.CompElectionHours,
 				// As of the period's end, the date the comp it earns takes effect: a later-dated entry is not part of the balance yet.
 				CompBalanceHours = compBank == null ? 0m : AccrualCalculator.Balance((await LedgerAsync(departmentId, card.UserId))
-					.Where(e => Same(e.BankId, compBank.Id) && e.EffectiveOn.Date <= card.PeriodEnd.Date)),
+					.Where(e => Same(e.BankId, compBank.Id) && e.EffectiveOn.Date <= card.PeriodEnd.Date)) + pendingComp,
 				CompCapHours = compBank?.MaxBalanceHours, OverriddenFindingKeys = new HashSet<string>(overridden.Keys, StringComparer.Ordinal)
 			};
 			var result = TimecardPayEngine.Calculate(input);

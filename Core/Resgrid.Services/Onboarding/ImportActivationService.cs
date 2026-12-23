@@ -46,6 +46,7 @@ namespace Resgrid.Services.Onboarding
 		private readonly ImportEffectsRunner _effects;
 		private readonly IImportRunQueue _queue;
 		private readonly IDepartmentAbuseLimiter _abuseLimiter;
+		private readonly IDepartmentGroupsService _groups;
 
 		/// <summary>How long an invitation waits when its department's external email cap refused it (the cap's window is a day).</summary>
 		public static readonly TimeSpan SendCapRetry = TimeSpan.FromHours(1);
@@ -54,8 +55,9 @@ namespace Resgrid.Services.Onboarding
 			IImportExternalIdsRepository externalIds, IImportReconciliationsRepository reconciliations, IImportStagedRowsRepository rows, IImportInvitesRepository invites,
 			IImportValidationService validation, IDepartmentsService departments, IUserProfileService profiles, IMemberAccountService accounts, IEmailService email,
 			IUsersService users, ILimitsService limits, IDepartmentImportAccessService access, IDepartmentSettingsService settings, IImportTimelineService timeline,
-			ImportEffectsRunner effects, IImportRunQueue queue, IDepartmentAbuseLimiter abuseLimiter)
+			ImportEffectsRunner effects, IImportRunQueue queue, IDepartmentAbuseLimiter abuseLimiter, IDepartmentGroupsService groups)
 		{
+			_groups = groups;
 			_queue = queue;
 			_abuseLimiter = abuseLimiter;
 			_workspaces = workspaces;
@@ -550,18 +552,43 @@ namespace Resgrid.Services.Onboarding
 					await _departments.AddExistingUserAsync(invite.DepartmentId, account.Id, cancellationToken);
 				else
 					await _departments.ReactivateUserAsync(invite.DepartmentId, account.Id, invite.SendingUserId, cancellationToken);
+
+				await MoveIntoSendersGroupAsync(invite, account.Id, cancellationToken);
 			}
 
 			invite.CompletedOn = DateTime.UtcNow;
 			invite.CompletedUserId = account.Id;
 			await _invites.SaveOrUpdateAsync(invite, cancellationToken);
 			_departments.InvalidateDepartmentUsersInCache(invite.DepartmentId);
-			await _timeline.RecordAsync(invite.DepartmentId, invite.WorkspaceId, ImportActorKind.System, "invitation", "PersonJoined", new { inviteId = invite.InviteId }, null,
-				cancellationToken);
+			_departments.InvalidatePersonnelNamesInCache(invite.DepartmentId);
+			_departments.InvalidateDepartmentMembers();
+			_departments.InvalidateDepartmentMemberInCache(account.Id, invite.DepartmentId);
+			_profiles.ClearAllUserProfilesFromCache(invite.DepartmentId);
+			_users.ClearCacheForDepartment(invite.DepartmentId);
+
+			// An invitation sent from Add Person belongs to no import, so it has no timeline.
+			if (!string.IsNullOrWhiteSpace(invite.WorkspaceId))
+				await _timeline.RecordAsync(invite.DepartmentId, invite.WorkspaceId, ImportActorKind.System, "invitation", "PersonJoined", new { inviteId = invite.InviteId }, null,
+					cancellationToken);
 
 			result.Succeeded = true;
 			result.UserId = account.Id;
 			return result;
+		}
+
+		/// <summary>A group admin can only bring people into their own group, so an invitation they sent from Add Person ends there.</summary>
+		private async Task MoveIntoSendersGroupAsync(Invite invite, string userId, CancellationToken cancellationToken)
+		{
+			if (!string.IsNullOrWhiteSpace(invite.WorkspaceId))
+				return;
+
+			var department = await _departments.GetDepartmentByIdAsync(invite.DepartmentId);
+			if (department == null || department.IsUserAnAdmin(invite.SendingUserId))
+				return;
+
+			var group = await _groups.GetGroupForUserAsync(invite.SendingUserId, invite.DepartmentId);
+			if (group != null && group.IsUserGroupAdmin(invite.SendingUserId))
+				await _groups.MoveUserIntoGroupAsync(userId, group.DepartmentGroupId, false, invite.DepartmentId, cancellationToken);
 		}
 
 		private static ImportInvitationAcceptance Fail(ImportInvitationAcceptance result, string code)

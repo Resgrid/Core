@@ -60,7 +60,7 @@
                         else
                         {
                             <p>
-                                @localizer["ReactivatePersonText1"] (@Model.Profile.FullName.AsFirstNameLastName), @localizer["ReactivatePersonText2"] @Model.Department.Name @localizer["ReactivatePersonText3"]
+                                @localizer["ReactivatePersonText1"] (@Model.Profile.FullName.AsFirstNameLastName), @localizer["ReactivatePersonText2"] @Model.Department.Name @Html.Raw(localizer["ReactivatePersonText3"].Value)
                             </p>
                         }
                     </div>

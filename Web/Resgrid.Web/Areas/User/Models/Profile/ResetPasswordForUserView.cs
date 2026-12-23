@@ -15,6 +15,9 @@ namespace Resgrid.Web.Areas.User.Models.Profile
 		public bool IsSsoManaged { get; set; }
 		public bool UseEmailResetLink { get; set; }
 
+		/// <summary>Other departments use this account too, or it is a system account: an administrator here cannot set its password.</summary>
+		public bool IsSharedAccount { get; set; }
+
 		/// <summary>Effective minimum password length from the department policy (≥ 8). Shown as a hint in the view.</summary>
 		public int MinPasswordLength { get; set; } = 8;
 

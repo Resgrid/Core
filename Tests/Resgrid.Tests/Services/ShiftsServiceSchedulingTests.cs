@@ -580,6 +580,7 @@ namespace Resgrid.Tests.Services
 			var source = new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = CrisisTeam };
 			_signups.Add(source);
 			var trade = new ShiftSignupTrade { ShiftSignupTradeId = 50, SourceShiftSignupId = 5 };
+			SetupMembers("alice", "bob");
 			SetupTrade(trade, new ShiftSignupTradeUser { ShiftSignupTradeId = 50, UserId = "bob", Offered = true });
 
 			var result = await _service.FinishTradeAsync(50, "alice", "bob", null);
@@ -755,6 +756,7 @@ namespace Resgrid.Tests.Services
 			_shift.RequireApproval = true;
 			_signups.Add(new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = CrisisTeam });
 			var trade = new ShiftSignupTrade { ShiftSignupTradeId = 50, SourceShiftSignupId = 5, IsOpen = true };
+			SetupMembers("alice", "bob");
 			SetupTrade(trade, new ShiftSignupTradeUser { ShiftSignupTradeId = 50, UserId = "bob", Offered = true });
 
 			var result = await _service.PickTradeOfferAsync(50, "captain", true, "bob", null);
@@ -777,10 +779,12 @@ namespace Resgrid.Tests.Services
 				_shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object, _shiftSignupTradeUserRepository.Object,
 				_shiftSignupTradeUserShiftsRepository.Object, new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object,
 				_departmentsService.Object, _departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
-				_eventAggregator.Object, _departmentSettingsService.Object, Mock.Of<IShiftAdmissionService>(), tradeLedger: new Lazy<IShiftTradeLedgerService>(() => ledger.Object));
+				_eventAggregator.Object, _departmentSettingsService.Object, Mock.Of<IShiftAdmissionService>(), roster: new Lazy<IRosterService>(() => BuildRoster(null)),
+				tradeLedger: new Lazy<IShiftTradeLedgerService>(() => ledger.Object));
 			_shift.RequireApproval = false;
 			_signups.Add(new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = CrisisTeam });
 			var trade = new ShiftSignupTrade { ShiftSignupTradeId = 50, SourceShiftSignupId = 5, IsOpen = true };
+			SetupMembers("alice", "bob");
 			SetupTrade(trade, new ShiftSignupTradeUser { ShiftSignupTradeId = 50, UserId = "bob", Offered = true });
 
 			var result = await service.PickTradeOfferAsync(50, "alice", false, "bob", null);
@@ -789,6 +793,87 @@ namespace Resgrid.Tests.Services
 			trade.UserId.Should().Be("bob");
 			trade.ApprovalPending.Should().BeTrue("a rule that cannot be read sends the pick to an approver, never past them");
 			_eventAggregator.Verify(x => x.SendMessage(It.IsAny<ShiftTradeFilledEvent>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_trade_of_a_day_its_owner_was_taken_off_takes_no_offers_and_no_pick()
+		{
+			var source = new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = PeerTeam, Denied = true };
+			_signups.Add(source);
+			SetupMembers("alice", "bob", "carol");
+			// Closed by the removal: denied, with nobody picked.
+			var trade = new ShiftSignupTrade { ShiftSignupTradeId = 50, SourceShiftSignupId = 5, IsOpen = true, Denied = true };
+			SetupTrade(trade, new ShiftSignupTradeUser { ShiftSignupTradeId = 50, UserId = "bob", Offered = true });
+			_trades.Add(trade);
+
+			(await _service.RespondToTradeAsync(50, "carol", true, null, null)).Error.Should().Be(ShiftActionErrors.InvalidRequest);
+			(await _service.PickTradeOfferAsync(50, "alice", false, "bob", null)).Error.Should().Be(ShiftActionErrors.InvalidRequest);
+			(await _service.PickTradeOfferAsync(50, "captain", true, "bob", null)).Error.Should().Be(ShiftActionErrors.InvalidRequest);
+			(await _service.GetOpenTradesAsync(DepartmentId)).Should().BeEmpty();
+			_shiftSignupTradeRepository.Verify(x => x.SaveOrUpdateAsync(It.IsAny<ShiftSignupTrade>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+
+			// A pick a supervisor denied, with the owner still on the day, stays open.
+			source.Denied = false;
+			(await _service.PickTradeOfferAsync(50, "captain", true, "bob", null)).Success.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task A_swap_back_day_pays_for_one_trade_only()
+		{
+			_signups.Add(new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = PeerTeam });
+			var saturday = new ShiftSignup { ShiftSignupId = 6, ShiftId = ShiftId, UserId = "bob", ShiftDay = _day.Day.AddDays(2), DepartmentGroupId = CrisisTeam };
+			SetupMembers("alice", "bob");
+			_shiftSignupRepository.Setup(x => x.GetByIdAsync(6)).ReturnsAsync(saturday);
+			_shift.Days = new List<ShiftDay> { _day, new ShiftDay { ShiftDayId = 56, ShiftId = ShiftId, Day = saturday.ShiftDay } };
+			var trade = new ShiftSignupTrade { ShiftSignupTradeId = 50, SourceShiftSignupId = 5, IsOpen = true };
+			var offer = new ShiftSignupTradeUser { ShiftSignupTradeUserId = 3, ShiftSignupTradeId = 50, UserId = "bob", Offered = true };
+			offer.Shifts = new List<ShiftSignupTradeUserShift> { new ShiftSignupTradeUserShift { ShiftSignupTradeUserId = 3, ShiftSignupId = 6 } };
+			SetupTrade(trade, offer);
+			var other = new ShiftSignupTrade { ShiftSignupTradeId = 49, SourceShiftSignupId = 4, TargetShiftSignupId = 6 };
+			_shiftSignupTradeRepository.Setup(x => x.GetShiftSignupTradeByTargetShiftSignupIdAsync(6)).ReturnsAsync(() => other);
+
+			(await _service.RespondToTradeAsync(50, "bob", true, null, new List<int> { 6 })).Error.Should().Be(ShiftActionErrors.InvalidOffer);
+			(await _service.PickTradeOfferAsync(50, "alice", false, null, 6)).Error.Should().Be(ShiftActionErrors.InvalidOffer);
+			_shiftSignupTradeRepository.Verify(x => x.SaveOrUpdateAsync(It.IsAny<ShiftSignupTrade>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+
+			// A supervisor denied the other trade: the day is free again.
+			other.Denied = true;
+			(await _service.PickTradeOfferAsync(50, "alice", false, null, 6)).Success.Should().BeTrue();
+			trade.TargetShiftSignupId.Should().Be(6);
+		}
+
+		[Test]
+		public async Task A_day_that_is_over_cannot_be_offered_back()
+		{
+			_signups.Add(new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = PeerTeam });
+			SetupMembers("alice", "bob");
+			_shiftSignupRepository.Setup(x => x.GetByIdAsync(6))
+				.ReturnsAsync(new ShiftSignup { ShiftSignupId = 6, ShiftId = ShiftId, UserId = "bob", ShiftDay = _day.Day.AddDays(-10) });
+			SetupTrade(new ShiftSignupTrade { ShiftSignupTradeId = 50, SourceShiftSignupId = 5 }, new ShiftSignupTradeUser { ShiftSignupTradeId = 50, UserId = "bob" });
+
+			(await _service.RespondToTradeAsync(50, "bob", true, null, new List<int> { 6 })).Error.Should().Be(ShiftActionErrors.InvalidOffer);
+		}
+
+		[Test]
+		public async Task A_pick_checks_the_taker_again()
+		{
+			_signups.Add(new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "clinician", ShiftDay = _day.Day, DepartmentGroupId = CrisisTeam });
+			SetupMembers("clinician", "bob", "busy");
+			_signups.Add(new ShiftSignup { ShiftSignupId = 7, ShiftId = ShiftId, UserId = "busy", ShiftDay = _day.Day, DepartmentGroupId = PeerTeam });
+			var trade = new ShiftSignupTrade { ShiftSignupTradeId = 50, SourceShiftSignupId = 5, IsOpen = true };
+			SetupTrade(trade,
+				new ShiftSignupTradeUser { ShiftSignupTradeId = 50, UserId = "bob", Offered = true },
+				new ShiftSignupTradeUser { ShiftSignupTradeId = 50, UserId = "busy", Offered = true },
+				new ShiftSignupTradeUser { ShiftSignupTradeId = 50, UserId = "gone", Offered = true });
+
+			(await _service.PickTradeOfferAsync(50, "captain", true, "busy", null)).Error.Should().Be(ShiftActionErrors.AlreadyOnRoster);
+			(await _service.PickTradeOfferAsync(50, "captain", true, "gone", null)).Error.Should().Be(ShiftActionErrors.NotAllowed);
+			(await _service.PickTradeOfferAsync(50, "captain", true, "bob", null)).Error.Should().Be(ShiftActionErrors.NotEligible, "bob no longer holds the slot's role");
+			_shiftSignupTradeRepository.Verify(x => x.SaveOrUpdateAsync(It.IsAny<ShiftSignupTrade>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+
+			// Someone the requester asked by name was never held to the slot's roles.
+			trade.IsOpen = false;
+			(await _service.PickTradeOfferAsync(50, "clinician", false, "bob", null)).Success.Should().BeTrue();
 		}
 
 		[Test]

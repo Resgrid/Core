@@ -32,6 +32,7 @@ namespace Resgrid.Model
 		public const string NoStatusSelection = "No status selection made. Returning to the main menu.";
 		public const string InvalidStaffingSelection = "Invalid staffing selection. Returning to the main menu.";
 		public const string NoStaffingSelection = "No staffing selection made. Returning to the main menu.";
+		public const string UnverifiedNumberCannotSet = "The number you are calling from is not verified. To set your status or staffing by phone, verify it in your Resgrid profile.";
 		public const string CommunicationTestRecorded = "Thank you. Your response has been recorded.";
 		public const string CommunicationTestGreeting = "This is a Resgrid communication test. This is only a test. There is no emergency.";
 		public const string CommunicationTestPressOne = "Press 1 to confirm you received this call.";
@@ -117,6 +118,7 @@ namespace Resgrid.Model
 				NoStatusSelection,
 				InvalidStaffingSelection,
 				NoStaffingSelection,
+				UnverifiedNumberCannotSet,
 				CommunicationTestRecorded,
 				CommunicationTestGreeting,
 				CommunicationTestPressOne,

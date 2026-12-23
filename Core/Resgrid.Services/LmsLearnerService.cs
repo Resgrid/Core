@@ -1625,7 +1625,18 @@ namespace Resgrid.Services
 		{
 			var sent = 0;
 			var idle = utcNow.AddDays(-Math.Max(1, Config.LmsConfig.InProgressReminderIdleDays));
-			var due = await _enrollments.GetReminderDueAsync(idle, ReminderBatch) ?? new List<LmsEnrollment>();
+			// Every due row, a page at a time: rows skipped below (no seat, a lapsed department, a member who left) stay due, and a page full of
+			// them must not hide the ones that can be reminded.
+			var due = new List<LmsEnrollment>();
+			while (true)
+			{
+				var page = await _enrollments.GetReminderDueAsync(idle, due.Count == 0 ? 0 : due[^1].LmsEnrollmentId, ReminderBatch) ?? new List<LmsEnrollment>();
+				due.AddRange(page);
+				if (page.Count < ReminderBatch)
+					break;
+			}
+
+			var claimed = 0;
 			foreach (var department in due.GroupBy(e => e.DepartmentId))
 			{
 				try
@@ -1643,6 +1654,9 @@ namespace Resgrid.Services
 
 					foreach (var enrollment in department)
 					{
+						// One run sends at most one batch, as before; the rest goes with the next run.
+						if (claimed >= ReminderBatch)
+							return sent;
 						if (!courses.TryGetValue(enrollment.LmsCourseId, out var course) || !active.Contains(enrollment.UserId) ||
 							!LmsLapseRules.CanRun(gate.For(course.LmsCourseId), course.IsSystem, enrollment, utcNow))
 							continue;
@@ -1656,6 +1670,7 @@ namespace Resgrid.Services
 						// Claim first: a second worker run never sends the same reminder twice.
 						if (!await _enrollments.ClaimReminderAsync(department.Key, enrollment.LmsEnrollmentId, enrollment.ReminderSentOn, utcNow, cancellationToken))
 							continue;
+						claimed++;
 						if (!canTransmit)
 							continue;
 

@@ -387,7 +387,7 @@
     <value>Regenerate Call Numbers</value>
   </data>
   <data name="RegenerateCallWarning" xml:space="preserve">
-    <value>WARNING: This process will update ALL the Resgrid call numbers (i.e. 16-55) based on date. This process is not reversable.</value>
+    <value>WARNING: This process will update ALL the Resgrid call numbers (i.e. 16-55) based on date. This process is not reversible.</value>
   </data>
   <data name="ReopenCall" xml:space="preserve">
     <value>Re-Open Call</value>
@@ -1300,4 +1300,7 @@
     <value>Riprova</value>
   </data>
   <data name="RouteUnitMiles" xml:space="preserve"><value>mi</value></data>
+  <data name="YouAreOnThisCall" xml:space="preserve">
+    <value>Sei su questa chiamata</value>
+  </data>
 </root>

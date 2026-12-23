@@ -470,6 +470,17 @@ namespace Resgrid.Framework
 			return regex.IsMatch(email);
 		}
 
+		/// <summary>
+		/// True when the text is one bare address and nothing else. Mail code reads "x &lt;victim@example.com&gt;" as victim@example.com,
+		/// so a display name would let one inbox be entered as any number of different account addresses.
+		/// </summary>
+		public static bool IsPlainEmailAddress(string email)
+		{
+			var value = email?.Trim();
+			return !string.IsNullOrEmpty(value) && value.IndexOf('"') < 0 && System.Net.Mail.MailAddress.TryCreate(value, out var parsed) &&
+				string.Equals(parsed.Address, value, StringComparison.OrdinalIgnoreCase);
+		}
+
 		public static string GetDescription(this Enum value)
 		{
 			Type type = value.GetType();

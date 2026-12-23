@@ -28,6 +28,64 @@ namespace Resgrid.Repositories.DataRepository
 				$"SELECT * FROM {Tbl("LmsClassSessions")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LmsClassSessionId")} = {P}Id",
 				new { DepartmentId = departmentId, Id = lmsClassSessionId });
 
+		/// <summary>pg_try_advisory_xact_lock key space for class seats (two-int form: space, session id).</summary>
+		private const int SeatLockSpace = 47_378;
+		private const int SeatLockTimeoutMs = 15_000;
+
+		public async Task<IAsyncDisposable> AcquireSeatLockAsync(int departmentId, int lmsClassSessionId, CancellationToken cancellationToken = default)
+		{
+			var connection = ConnectionProvider.Create();
+			try
+			{
+				await connection.OpenAsync(cancellationToken);
+				var transaction = await connection.BeginTransactionAsync(cancellationToken);
+				bool held;
+				if (IsPostgres)
+				{
+					var waited = System.Diagnostics.Stopwatch.StartNew();
+					while (!(held = await connection.ExecuteScalarAsync<bool>(new Dapper.CommandDefinition("SELECT pg_try_advisory_xact_lock(@Space, @SessionId)",
+						       new { Space = SeatLockSpace, SessionId = lmsClassSessionId }, transaction, cancellationToken: cancellationToken))) && waited.ElapsedMilliseconds < SeatLockTimeoutMs)
+						await Task.Delay(100, cancellationToken);
+				}
+				else
+				{
+					// sp_getapplock answers 0 or 1 when granted and a negative code on timeout, cancellation or deadlock.
+					held = await connection.ExecuteScalarAsync<int>(new Dapper.CommandDefinition(
+						"DECLARE @Result int; EXEC @Result = sp_getapplock @Resource = @Resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @TimeoutMs; SELECT @Result;",
+						new { Resource = $"Resgrid.LmsClassSeats.{departmentId}.{lmsClassSessionId}", TimeoutMs = SeatLockTimeoutMs }, transaction, cancellationToken: cancellationToken)) >= 0;
+				}
+				if (held)
+					return new SeatLock(connection, transaction);
+
+				await connection.DisposeAsync();
+				return null;
+			}
+			catch
+			{
+				await connection.DisposeAsync();
+				throw;
+			}
+		}
+
+		/// <summary>The held lock lives as long as its (otherwise empty) transaction.</summary>
+		private sealed class SeatLock : IAsyncDisposable
+		{
+			private readonly DbConnection _connection;
+			private readonly DbTransaction _transaction;
+
+			public SeatLock(DbConnection connection, DbTransaction transaction)
+			{
+				_connection = connection;
+				_transaction = transaction;
+			}
+
+			public async ValueTask DisposeAsync()
+			{
+				try { await _transaction.DisposeAsync(); }
+				finally { await _connection.DisposeAsync(); }
+			}
+		}
+
 		public async Task<List<LmsClassSession>> GetForDepartmentAsync(int departmentId, DateTime? fromUtc, DateTime? toUtc, bool includeDeleted = false)
 		{
 			var parameters = new DynamicParameters();

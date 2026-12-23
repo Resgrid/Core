@@ -1,3 +1,5 @@
+using Newtonsoft.Json.Linq;
+using Resgrid.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -243,12 +245,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (model.NewGroup.ParentDepartmentGroupId <= 0)
 					model.NewGroup.ParentDepartmentGroupId = null;
 
-				if (!String.IsNullOrWhiteSpace(model.PrinterApiKey) && !String.IsNullOrWhiteSpace(model.PrinterId))
+				if (!String.IsNullOrWhiteSpace(model.PrinterApiKey) && int.TryParse(model.PrinterId, out var printerId))
 				{
 					var printer = new DepartmentGroupPrinter();
-					printer.PrinterId = int.Parse(model.PrinterId);
+					printer.PrinterId = printerId;
 					printer.PrinterName = model.PrinterName;
-					printer.ApiKey = SymmetricEncryption.Encrypt(model.PrinterApiKey, Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
+					printer.ApiKey = PrinterKeyProtection.Protect(model.PrinterApiKey);
 
 					model.NewGroup.DispatchToPrinter = true;
 					model.NewGroup.PrinterData = JsonConvert.SerializeObject(printer);
@@ -275,7 +277,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				auditEvent.DepartmentId = DepartmentId;
 				auditEvent.UserId = UserId;
 				auditEvent.Type = AuditLogTypes.GroupAdded;
-				auditEvent.After = model.NewGroup.CloneJsonToString();
+				auditEvent.After = AuditJson(model.NewGroup);
 				auditEvent.Successful = true;
 				auditEvent.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
 				auditEvent.ServerName = Environment.MachineName;
@@ -386,7 +388,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				auditEvent.DepartmentId = DepartmentId;
 				auditEvent.UserId = UserId;
 				auditEvent.Type = AuditLogTypes.GroupRemoved;
-				auditEvent.Before = group.CloneJsonToString();
+				auditEvent.Before = AuditJson(group);
 				auditEvent.Successful = true;
 				auditEvent.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
 				auditEvent.ServerName = Environment.MachineName;
@@ -443,6 +445,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(model);
 		}
 
+		/// <summary>The group for an audit entry, without the stored printer key: audit entries are shown and exported.</summary>
+		private static string AuditJson(DepartmentGroup group)
+		{
+			var json = JObject.Parse(group.CloneJsonToString());
+			if (!String.IsNullOrWhiteSpace(group.PrinterData))
+			{
+				var printer = JsonConvert.DeserializeObject<DepartmentGroupPrinter>(group.PrinterData);
+				json[nameof(DepartmentGroup.PrinterData)] = JsonConvert.SerializeObject(new { printer?.PrinterId, printer?.PrinterName });
+			}
+
+			return json.ToString(Formatting.None);
+		}
+
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.GenericGroup_Update)]
@@ -480,7 +495,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			auditEvent.DepartmentId = DepartmentId;
 			auditEvent.UserId = UserId;
 			auditEvent.Type = AuditLogTypes.GroupChanged;
-			auditEvent.Before = group.CloneJsonToString();
+			auditEvent.Before = AuditJson(group);
 			auditEvent.Successful = true;
 			auditEvent.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
 			auditEvent.ServerName = Environment.MachineName;
@@ -606,12 +621,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else
 					group.ParentDepartmentGroupId = model.EditGroup.ParentDepartmentGroupId;
 
-				if (!String.IsNullOrWhiteSpace(model.PrinterApiKey) && !String.IsNullOrWhiteSpace(model.PrinterId))
+				if (!String.IsNullOrWhiteSpace(model.PrinterApiKey) && int.TryParse(model.PrinterId, out var printerId))
 				{
 					var printer = new DepartmentGroupPrinter();
-					printer.PrinterId = int.Parse(model.PrinterId);
+					printer.PrinterId = printerId;
 					printer.PrinterName = model.PrinterName;
-					printer.ApiKey = SymmetricEncryption.Encrypt(model.PrinterApiKey, Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
+					printer.ApiKey = PrinterKeyProtection.Protect(model.PrinterApiKey);
 
 					group.PrinterData = JsonConvert.SerializeObject(printer);
 				}
@@ -631,7 +646,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else if (isStation && model.RemoveCustomIcon)
 					await _typeIconsService.RemoveIconAsync(DepartmentId, TypeIconKinds.Station, group.DepartmentGroupId, cancellationToken);
 
-				auditEvent.After = group.CloneJsonToString();
+				auditEvent.After = AuditJson(group);
 				_eventAggregator.SendMessage<AuditEvent>(auditEvent);
 
 				return RedirectToAction("Index", "Groups", new { Area = "User" });

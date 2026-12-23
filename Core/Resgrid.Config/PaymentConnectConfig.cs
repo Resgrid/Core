@@ -51,6 +51,12 @@ namespace Resgrid.Config
 		/// <summary>Hours without any webhook event, while there was payment activity in the last seven days, before the health check reports the webhook as stale.</summary>
 		public static int WebhookStaleAfterHours = 24;
 
+		/// <summary>
+		/// Refused webhook posts recorded (an event row and an audit entry each) per sending address per hour; further ones are refused
+		/// without a record. 0 records every one.
+		/// </summary>
+		public static int RejectedWebhooksRecordedPerAddressPerHour = 20;
+
 		/// <summary>Whether the health check may ask Stripe whether an enabled webhook endpoint exists at this cluster's webhook URL (one call per process per fifteen minutes).</summary>
 		public static bool WebhookEndpointProbeEnabled = true;
 

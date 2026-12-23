@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
+using System.Threading;
 using System.Text;
 using Resgrid.Config;
 using Resgrid.Model.Services;
@@ -173,9 +175,7 @@ namespace Resgrid.Services
 		/// </summary>
 		private static byte[] DeriveKey(string password, string salt)
 		{
-			var saltBytes = Encoding.UTF8.GetBytes(salt);
-			using var pbkdf2 = new Rfc2898DeriveBytes(password, saltBytes, SecurityConfig.Pbkdf2Iterations, HashAlgorithmName.SHA256);
-			return pbkdf2.GetBytes(KeySize);
+			return DeriveCached(password, salt);
 		}
 
 		/// <summary>
@@ -187,9 +187,38 @@ namespace Resgrid.Services
 		private static byte[] DeriveDepartmentKey(int departmentId, string departmentCode)
 		{
 			var combinedPassword = $"{SecurityConfig.EncryptionKey}:{departmentId}:{departmentCode ?? string.Empty}";
-			var saltBytes = Encoding.UTF8.GetBytes(SecurityConfig.EncryptionSaltValue);
-			using var pbkdf2 = new Rfc2898DeriveBytes(combinedPassword, saltBytes, SecurityConfig.Pbkdf2Iterations, HashAlgorithmName.SHA256);
-			return pbkdf2.GetBytes(KeySize);
+			return DeriveCached(combinedPassword, SecurityConfig.EncryptionSaltValue);
+		}
+
+		private const int MaxCachedKeys = 4096;
+		private static readonly ConcurrentDictionary<string, Lazy<byte[]>> DerivedKeys = new ConcurrentDictionary<string, Lazy<byte[]>>();
+		private static int _derivations;
+
+		/// <summary>How many derivations have run in this process (tests).</summary>
+		internal static int Derivations => Volatile.Read(ref _derivations);
+
+		/// <summary>
+		/// The same password, salt and iteration count always give the same key, and a derivation is deliberately slow, so each is
+		/// done once per process: some callers are anonymous, and others run it on every request. The entry's name is a hash of the inputs.
+		/// </summary>
+		private static byte[] DeriveCached(string password, string salt)
+		{
+			ArgumentNullException.ThrowIfNull(password);
+			var saltBytes = Encoding.UTF8.GetBytes(salt);
+			var iterations = SecurityConfig.Pbkdf2Iterations;
+			var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{iterations}|{salt.Length}|{salt}|{password}")));
+
+			if (DerivedKeys.TryGetValue(name, out var cached))
+				return cached.Value;
+
+			if (DerivedKeys.Count >= MaxCachedKeys)
+				DerivedKeys.Clear();
+
+			return DerivedKeys.GetOrAdd(name, _ => new Lazy<byte[]>(() =>
+			{
+				Interlocked.Increment(ref _derivations);
+				return Rfc2898DeriveBytes.Pbkdf2(password, saltBytes, iterations, HashAlgorithmName.SHA256, KeySize);
+			})).Value;
 		}
 	}
 }

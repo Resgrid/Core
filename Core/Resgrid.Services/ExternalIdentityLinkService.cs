@@ -65,6 +65,9 @@ namespace Resgrid.Services
 			};
 		}
 
+		public async Task<System.Collections.Generic.HashSet<string>> GetSsoManagedUserIdsAsync(int departmentId) =>
+			new System.Collections.Generic.HashSet<string>(await _linksRepository.GetSsoManagedUserIdsAsync(departmentId), StringComparer.OrdinalIgnoreCase);
+
 		public async Task<bool> IsLocalLoginAllowedAsync(string userId, int departmentId,
 			CancellationToken cancellationToken = default)
 		{

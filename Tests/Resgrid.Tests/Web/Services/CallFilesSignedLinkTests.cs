@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
@@ -9,53 +10,30 @@ using Resgrid.Model.Services;
 using FluentAssertions;
 using NUnit.Framework;
 using Resgrid.Config;
+using Resgrid.Services;
 using Resgrid.Web.Services.Controllers.v4;
 
 namespace Resgrid.Tests.Web.Services
 {
 	/// <summary>
-	/// Signed anonymous file-link validation (CallFiles/GetFile): expiring three-part links are
-	/// enforced, legacy two-part links survive only while the transition flag allows them, and
-	/// malformed payloads always read as invalid.
+	/// Signed anonymous file links (CallFiles/GetFile): only an unexpired token signed for a call file opens one, and the
+	/// encrypted queries used before tokens were signed no longer do.
 	/// </summary>
 	[TestFixture]
+	[NonParallelizable]
 	public class CallFilesSignedLinkTests
 	{
-		private bool _originalAllowLegacy;
+		private string _originalPassphrase;
 
 		[SetUp]
-		public void SetUp() => _originalAllowLegacy = SecurityConfig.AllowLegacySignedFileLinks;
+		public void SetUp()
+		{
+			_originalPassphrase = SystemBehaviorConfig.ExternalLinkUrlParamPassphrase;
+			SystemBehaviorConfig.ExternalLinkUrlParamPassphrase = "a private test passphrase";
+		}
 
 		[TearDown]
-		public void TearDown() => SecurityConfig.AllowLegacySignedFileLinks = _originalAllowLegacy;
-
-		[Test]
-		public void Unexpired_three_part_link_is_valid()
-		{
-			var payload = $"42|17|{DateTime.UtcNow.AddHours(1).Ticks}";
-
-			CallFilesController.TryValidateSignedFileQuery(payload, out var dept, out var attachment).Should().BeTrue();
-			dept.Should().Be(42);
-			attachment.Should().Be(17);
-		}
-
-		[Test]
-		public void Expired_link_is_refused()
-		{
-			var payload = $"42|17|{DateTime.UtcNow.AddMinutes(-1).Ticks}";
-
-			CallFilesController.TryValidateSignedFileQuery(payload, out _, out _).Should().BeFalse();
-		}
-
-		[Test]
-		public void Legacy_two_part_link_honors_the_transition_flag()
-		{
-			SecurityConfig.AllowLegacySignedFileLinks = true;
-			CallFilesController.TryValidateSignedFileQuery("42|17", out _, out _).Should().BeTrue();
-
-			SecurityConfig.AllowLegacySignedFileLinks = false;
-			CallFilesController.TryValidateSignedFileQuery("42|17", out _, out _).Should().BeFalse();
-		}
+		public void TearDown() => SystemBehaviorConfig.ExternalLinkUrlParamPassphrase = _originalPassphrase;
 
 		[TestCase(true, false)]
 		[TestCase(false, true)]
@@ -68,8 +46,7 @@ namespace Resgrid.Tests.Web.Services
 				IsPrivateVoiceRecording = verified, IsUnverifiedVoiceRecording = unverified
 			});
 			var controller = new CallFilesController(calls.Object, null, null, null, null, null);
-			var query = Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt(
-				$"42|17|{DateTime.UtcNow.AddHours(1).Ticks}", SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)));
+			var query = SignedLinkTokens.CreateForIds(SignedLinkTokens.CallFile, 42, 17, DateTime.UtcNow.AddHours(1));
 
 			(await controller.GetFile(query)).Should().BeOfType<NotFoundResult>();
 			(await controller.GetFileHead(query)).Should().BeOfType<NotFoundResult>();
@@ -118,22 +95,46 @@ namespace Resgrid.Tests.Web.Services
 			{
 				ControllerContext = new ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() }
 			};
-			var query = Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt(
-				$"42|17|{DateTime.UtcNow.AddHours(1).Ticks}", SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)));
+			var query = SignedLinkTokens.CreateForIds(SignedLinkTokens.CallFile, 42, 17, DateTime.UtcNow.AddHours(1));
 
 			return controller.GetFile(query);
 		}
 
-		[TestCase(null)]
-		[TestCase("")]
-		[TestCase("42")]
-		[TestCase("0|17")]
-		[TestCase("abc|17")]
-		[TestCase("42|abc")]
-		[TestCase("42|17|not-ticks")]
-		public void Malformed_payloads_are_refused(string payload)
+		private static IEnumerable<string> RefusedQueries()
 		{
-			CallFilesController.TryValidateSignedFileQuery(payload, out _, out _).Should().BeFalse();
+			yield return null;
+			yield return "";
+			yield return "not a token";
+			yield return "a.b.c";
+			// Another purpose, expired, wrong shape.
+			yield return "contact";
+			yield return "expired";
+			yield return "shape";
+			// The old encrypted query, with and without an expiry.
+			yield return "legacy";
+			yield return "legacy-no-expiry";
+		}
+
+		[TestCaseSource(nameof(RefusedQueries))]
+		public async Task Anything_but_a_live_call_file_token_is_not_found(string query)
+		{
+			var inAnHour = DateTime.UtcNow.AddHours(1);
+			string Legacy(string payload) => Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt(payload, SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)));
+
+			query = query switch
+			{
+				"contact" => SignedLinkTokens.CreateForIds(SignedLinkTokens.ContactFile, 42, 17, inAnHour),
+				"expired" => SignedLinkTokens.CreateForIds(SignedLinkTokens.CallFile, 42, 17, DateTime.UtcNow.AddMinutes(-1)),
+				"shape" => SignedLinkTokens.Create(SignedLinkTokens.CallFile, "42|17|9", inAnHour),
+				"legacy" => Legacy($"42|17|{inAnHour.Ticks}"),
+				"legacy-no-expiry" => Legacy("42|17"),
+				_ => query
+			};
+			// Strict: a refused query must not reach the file at all.
+			var controller = new CallFilesController(new Mock<ICallsService>(MockBehavior.Strict).Object, null, null, null, null, null);
+
+			(await controller.GetFile(query)).Should().BeOfType<NotFoundResult>();
+			(await controller.GetFileHead(query)).Should().BeOfType<NotFoundResult>();
 		}
 	}
 }

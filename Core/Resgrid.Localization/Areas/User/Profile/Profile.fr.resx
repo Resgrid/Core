@@ -251,4 +251,25 @@
   <data name="ScheduleMutationFailed" xml:space="preserve">
     <value>Le planning n’a pas pu être mis à jour. Actualisez la page et réessayez.</value>
   </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>L'identifiant ou le code du service est incorrect. Demandez les valeurs actuelles à un administrateur du service que vous souhaitez rejoindre.</value>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>Trop de tentatives pour rejoindre un service. Patientez, puis réessayez avec le code fourni par un administrateur.</value>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>Cette personne utilise aussi ce compte dans un autre service : un administrateur d'ici ne peut donc pas définir son mot de passe. Vous pouvez lui envoyer un lien de réinitialisation ; elle choisira le nouveau mot de passe.</value>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>Autoriser l'authentification unique</value>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>Le fournisseur de connexion de ce service pourra se connecter à votre compte pour ce service. Vos autres services ne sont pas concernés. Continuer ?</value>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>C'est fait. Déconnectez-vous puis connectez-vous avec l'authentification unique de ce service dans les 30 minutes pour terminer l'association de votre compte.</value>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>Impossible d'enregistrer pour le moment. Réessayez dans quelques minutes.</value>
+  </data>
 </root>

@@ -462,7 +462,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpGet]
-		[Authorize(Policy = ResgridResources.Contacts_Create)]
+		[Authorize(Policy = ResgridResources.Contacts_Update)]
 		public async Task<IActionResult> Edit(string contactId)
 		{
 			if (String.IsNullOrWhiteSpace(contactId))
@@ -531,6 +531,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.MailingCountry = address.Country;
 				model.MailingPostalCode = address.PostalCode;
 				model.MailingState = address.State;
+				model.MailingAddressSameAsPhysical = model.Contact.MailingAddressId == model.Contact.PhysicalAddressId;
 			}
 
 			ViewBag.Countries = new SelectList(Countries.CountryNames);
@@ -557,7 +558,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		[Authorize(Policy = ResgridResources.Contacts_Create)]
+		[Authorize(Policy = ResgridResources.Contacts_Update)]
 		public async Task<IActionResult> Edit(EditContactView model, CancellationToken cancellationToken)
 		{
 			if (model.Contact.ContactType == 0 && (string.IsNullOrWhiteSpace(model.Contact.FirstName) || string.IsNullOrWhiteSpace(model.Contact.LastName)))
@@ -645,6 +646,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var contact = await _contactsService.GetContactByIdAsync(model.Contact.ContactId);
 
+				if (contact == null || contact.IsDeleted || contact.DepartmentId != DepartmentId)
+					return Unauthorized();
+
 				var auditEvent = new AuditEvent();
 				auditEvent.DepartmentId = DepartmentId;
 				auditEvent.UserId = UserId;
@@ -731,7 +735,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					var mailingAddress = new Address();
 
-					if (contact.MailingAddressId.HasValue)
+					// A contact saved as "same as physical" shares one address row: writing the mailing address into it would
+					// replace the physical address, so it gets a row of its own.
+					if (contact.MailingAddressId.HasValue && contact.MailingAddressId != contact.PhysicalAddressId)
 						mailingAddress = await _addressService.GetAddressByIdAsync(contact.MailingAddressId.Value);
 
 					mailingAddress.Address1 = model.MailingAddress1;
@@ -828,7 +834,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		[Authorize(Policy = ResgridResources.Connect_Create)]
+		[Authorize(Policy = ResgridResources.Contacts_Update)]
 		public async Task<IActionResult> AddNote(AddContactNoteView model, CancellationToken cancellationToken)
 		{
 			if (ModelState.IsValid)
@@ -898,6 +904,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				auditEvent.ServerName = Environment.MachineName;
 				auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
 
+				// Always a new row: a posted id would save over the category it names, another department's included.
+				model.Category.ContactCategoryId = null;
 				model.Category.DepartmentId = DepartmentId;
 				model.Category.AddedByUserId = UserId;
 				model.Category.AddedOn = DateTime.UtcNow;
@@ -937,7 +945,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpGet]
-		[Authorize(Policy = ResgridResources.Contacts_Create)]
+		[Authorize(Policy = ResgridResources.Contacts_Update)]
 		public async Task<IActionResult> EditCategory(string categoryId)
 		{
 			if (String.IsNullOrWhiteSpace(categoryId))
@@ -958,7 +966,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		[Authorize(Policy = ResgridResources.Contacts_Create)]
+		[Authorize(Policy = ResgridResources.Contacts_Update)]
 		public async Task<IActionResult> EditCategory(AddCategoryView model, CancellationToken cancellationToken)
 		{
 			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
@@ -1120,7 +1128,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					if (note.ExpiresOn.HasValue)
 						noteJson.ExpiresOn = note.ExpiresOn.Value.FormatForDepartment(department);
 
-					noteJson.CreatedOn = note.AddedOn.FormatForDepartment(department);
+					noteJson.CreatedOn = note.AddedOn.TimeConverterToString(department);
 					noteJson.CreatedBy = await UserHelper.GetFullNameForUser(note.AddedByUserId);
 					noteJson.ShouldAlert = note.ShouldAlert;
 
@@ -1172,7 +1180,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					callJson.CallNumber = call.Number;
 					callJson.CallName = ProtectedDataEnvelope.SafeDisplay(call.Name);
 					callJson.CallNature = ProtectedDataEnvelope.SafeDisplay(call.NatureOfCall);
-					callJson.LoggedOn = call.LoggedOn.FormatForDepartment(department);
+					callJson.LoggedOn = call.LoggedOn.TimeConverterToString(department);
 					callJson.Priority = call.Priority;
 
 					var priority = await _callsService.GetCallPrioritiesByIdAsync(DepartmentId, call.Priority);
@@ -1694,7 +1702,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			json.LocationDescription = ProtectedDataEnvelope.SafeDisplay(hazard.LocationDescription);
 			json.GpsCoordinates = ProtectedDataEnvelope.SafeDisplay(hazard.GpsCoordinates);
 			json.ShouldAlert = hazard.ShouldAlert;
-			json.AddedOn = hazard.AddedOn.FormatForDepartment(department);
+			json.AddedOn = hazard.AddedOn.TimeConverterToString(department);
 			json.AddedBy = string.IsNullOrWhiteSpace(hazard.AddedByUserId) ? "" : await UserHelper.GetFullNameForUser(hazard.AddedByUserId);
 
 			return json;
@@ -1725,7 +1733,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			json.FileName = ProtectedDataEnvelope.SafeDisplay(attachment.FileName);
 			json.Mime = attachment.FileType;
 			json.Size = attachment.Size;
-			json.AddedOn = attachment.AddedOn.FormatForDepartment(department);
+			json.AddedOn = attachment.AddedOn.TimeConverterToString(department);
 			json.AddedBy = string.IsNullOrWhiteSpace(attachment.AddedByUserId) ? "" : await UserHelper.GetFullNameForUser(attachment.AddedByUserId);
 			json.Url = Url.Action("GetContactAttachment", "Contacts", new { Area = "User", contactAttachmentId = attachment.ContactAttachmentId });
 

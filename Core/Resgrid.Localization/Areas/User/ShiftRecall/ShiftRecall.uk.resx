@@ -690,4 +690,7 @@
     <value>Опитування про готовність до відрядження закрито. Дякуємо за відповідь.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Ваш підрозділ розпочав забагато викликів або надіслав забагато повідомлень за короткий час. Спробуйте пізніше.</value>
+  </data>
 </root>

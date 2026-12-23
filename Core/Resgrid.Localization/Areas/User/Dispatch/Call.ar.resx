@@ -742,4 +742,7 @@
     <value>حاول مرة أخرى</value>
   </data>
   <data name="RouteUnitMiles" xml:space="preserve"><value>ميل</value></data>
+  <data name="YouAreOnThisCall" xml:space="preserve">
+    <value>أنت على هذا البلاغ</value>
+  </data>
 </root>

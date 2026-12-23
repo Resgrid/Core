@@ -435,7 +435,7 @@
                                     <span>@linkedCalls.TargetCall.Name</span>
                                 </td>
                                 <td>
-                                    <span>@linkedCalls.TargetCall.LoggedOn.FormatForDepartment(Model.Department)</span>
+                                    <span>@linkedCalls.TargetCall.LoggedOn.TimeConverterToString(Model.Department)</span>
                                 </td>
                                 <td>
                                     @linkedCalls.Note
@@ -466,7 +466,7 @@
                                     <span>@linkedCalls.SourceCall.Name</span>
                                 </td>
                                 <td>
-                                    <span>@linkedCalls.SourceCall.LoggedOn.FormatForDepartment(Model.Department)</span>
+                                    <span>@linkedCalls.SourceCall.LoggedOn.TimeConverterToString(Model.Department)</span>
                                 </td>
                                 <td>
                                     @linkedCalls.Note

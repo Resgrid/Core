@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
@@ -27,7 +28,7 @@ namespace Resgrid.Services
 		private static string PersonnelNamesCacheKey = "DepartmentPersonnelNames_{0}";
 		private static string DepartmentMemberCacheKey = "DepartmentMember_{0}_{1}";
 		private static string ValidateUserInfoCacheKey = "ValidateUserInfo_{0}";
-		private static string DepartmentUsersCacheKey = "DepartmentUsers_{0}_{1}";
+		private static string DepartmentUsersCacheKey = "DepartmentUsersV2_{0}_{1}";
 		private static string AllDepartmentMembersCacheKey = "AllDepartmentMembers";
 		private static TimeSpan CacheLength = TimeSpan.FromDays(14);
 
@@ -417,6 +418,11 @@ namespace Resgrid.Services
 						return department;
 				}
 
+				// Someone who was in this department before comes back on their own row; a second row would leave the removed one
+				// to be found by the member lookups.
+				if (await GetDepartmentMemberAsync(userId, departmentId, true) is { IsDeleted: true })
+					return await ReactivateUserAsync(departmentId, userId, userId, cancellationToken);
+
 				var dm = new DepartmentMember();
 				dm.DepartmentId = departmentId;
 				dm.UserId = userId;
@@ -434,6 +440,7 @@ namespace Resgrid.Services
 				});
 
 				InvalidateDepartmentUsersInCache(d.DepartmentId);
+				InvalidateDepartmentMemberInCache(userId, d.DepartmentId);
 				SendMembershipVisibilityRefresh(d.DepartmentId);
 
 				return saved;
@@ -476,6 +483,18 @@ namespace Resgrid.Services
 
 			InvalidateDepartmentUserInCache(userId, user);
 			return true;
+		}
+
+		public async Task<bool> IsAccountSharedOutsideDepartmentAsync(int departmentId, string userId)
+		{
+			if (string.IsNullOrWhiteSpace(userId))
+				return true;
+
+			if ((await GetAllDepartmentsForUserAsync(userId)).Any(membership => membership.DepartmentId != departmentId))
+				return true;
+
+			return _usersService.IsUserInRole(userId, _usersService.AdminRoleId) ||
+				_usersService.IsUserInRole(userId, _usersService.AffiliateRoleId);
 		}
 
 		public async Task<bool> IsMemberOfDepartmentAsync(int departmentId, string userId)
@@ -648,48 +667,56 @@ namespace Resgrid.Services
 		/// <returns></returns>
 		public async Task<List<IdentityUser>> GetAllUsersForDepartment(int departmentId, bool retrieveHidden = false, bool bypassCache = false)
 		{
+			// A list built without the department's real limits, or cut short by them, is returned but not cached: a billing outage must
+			// not decide who can be dispatched for the rest of the day.
+			List<IdentityUser> uncached = null;
+
 			async Task<List<IdentityUser>> getUsersForDepartment()
 			{
 				var users = _identityRepository.GetAllUsersForDepartmentWithinLimits(departmentId, retrieveHidden);
 
 				var limit = await _limitsService.GetLimitsForEntityPlanWithFallbackAsync(departmentId);
 
-				if (users != null && users.Any())
+				if (users != null && (limit.IsUnknown || users.Count > limit.PersonnelLimit))
 				{
-					if (users.Count() > limit.PersonnelLimit)
-						users = users.Take(limit.PersonnelLimit).ToList();
+					uncached = limit.IsUnknown ? users : users.Take(limit.PersonnelLimit).ToList();
+					return null;
 				}
 
 				return users;
 			}
 
 			if (!bypassCache && Config.SystemBehaviorConfig.CacheEnabled)
-				return await _cacheProvider.RetrieveAsync<List<IdentityUser>>(string.Format(DepartmentUsersCacheKey, departmentId, retrieveHidden), getUsersForDepartment, CacheLength);
+				return await _cacheProvider.RetrieveAsync<List<IdentityUser>>(string.Format(DepartmentUsersCacheKey, departmentId, retrieveHidden), getUsersForDepartment, CacheLength) ?? uncached;
 			else
-				return await getUsersForDepartment();
+				return await getUsersForDepartment() ?? uncached;
 		}
 
 		public async Task<List<IdentityUser>> GetAllUsersForDepartmentAsync(int departmentId, bool retrieveHidden = false, bool bypassCache = false)
 		{
+			// A list built without the department's real limits, or cut short by them, is returned but not cached: a billing outage must
+			// not decide who can be dispatched for the rest of the day.
+			List<IdentityUser> uncached = null;
+
 			async Task<List<IdentityUser>> getUsersForDepartment()
 			{
 				var users = await _identityRepository.GetAllUsersForDepartmentWithinLimitsAsync(departmentId, retrieveHidden);
 
 				var limit = await _limitsService.GetLimitsForEntityPlanWithFallbackAsync(departmentId);
 
-				if (users != null && users.Any())
+				if (users != null && (limit.IsUnknown || users.Count > limit.PersonnelLimit))
 				{
-					if (users.Count() > limit.PersonnelLimit)
-						users = users.Take(limit.PersonnelLimit).ToList();
+					uncached = limit.IsUnknown ? users : users.Take(limit.PersonnelLimit).ToList();
+					return null;
 				}
 
 				return users;
 			}
 
 			if (!bypassCache && Config.SystemBehaviorConfig.CacheEnabled)
-				return await _cacheProvider.RetrieveAsync<List<IdentityUser>>(string.Format(DepartmentUsersCacheKey, departmentId, retrieveHidden), getUsersForDepartment, CacheLength);
+				return await _cacheProvider.RetrieveAsync<List<IdentityUser>>(string.Format(DepartmentUsersCacheKey, departmentId, retrieveHidden), getUsersForDepartment, CacheLength) ?? uncached;
 			else
-				return await getUsersForDepartment();
+				return await getUsersForDepartment() ?? uncached;
 		}
 
 		public async Task<List<PersonName>> GetAllPersonnelNamesForDepartmentAsync(int departmentId)
@@ -745,7 +772,8 @@ namespace Resgrid.Services
 
 			if (members != null && members.Any())
 			{
-				if (members.Count() > limit.PersonnelLimit)
+				// Unknown limits (billing did not answer) refuse adds, not members who are already here.
+				if (!limit.IsUnknown && members.Count() > limit.PersonnelLimit)
 					members = members.Take(limit.PersonnelLimit).ToList();
 
 				foreach (var member in members)
@@ -1190,11 +1218,10 @@ namespace Resgrid.Services
 		{
 			string allowedChars = "ABCDEFGHJKLMNOPQRSTUVWXYZ0123456789";
 			char[] chars = new char[passwordLength];
-			Random rd = new Random();
 
 			for (int i = 0; i < passwordLength; i++)
 			{
-				chars[i] = allowedChars[rd.Next(0, allowedChars.Length)];
+				chars[i] = allowedChars[RandomNumberGenerator.GetInt32(allowedChars.Length)];
 			}
 
 			return new string(chars);

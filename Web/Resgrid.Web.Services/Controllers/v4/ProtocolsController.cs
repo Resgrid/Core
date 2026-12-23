@@ -353,6 +353,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return Unauthorized();
 
 			var before = await _protocolsService.GetProtocolHeaderByIdAsync(input.ProtocolId);
+			if (before != null && before.DepartmentId != DepartmentId)
+				return NotFound();
+
 			var beforeSnapshot = Snapshot(before);
 			var wasDisabled = before?.IsDisabled ?? false;
 

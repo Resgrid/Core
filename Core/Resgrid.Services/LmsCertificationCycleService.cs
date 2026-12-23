@@ -208,11 +208,11 @@ namespace Resgrid.Services
 					var hours = credited.TryGetValue(record.PersonnelCertificationId, out var h) ? h : 0m;
 
 					// ---- Auto-renew: the next cycle, created once per cycle -------------------------------------------------
-					if (LmsCertificationCycleMath.ShouldAutoRenew(rule, type, record, hours, mine, today) &&
-					    await _alerts.TryClaimAsync(Claim(departmentId, record, LmsCertificationAlertKinds.AutoRenewClaim, "next"), cancellationToken))
+					var renewClaim = Claim(departmentId, record, LmsCertificationAlertKinds.AutoRenewClaim, "next");
+					if (LmsCertificationCycleMath.ShouldAutoRenew(rule, type, record, hours, mine, today) && await _alerts.TryClaimAsync(renewClaim, cancellationToken))
 					{
 						var (start, end) = LmsCertificationCycleMath.NextCycle(record, type);
-						var next = await _certifications.SaveCertificationAsync(new PersonnelCertification
+						var next = await SaveNextCycleAsync(renewClaim, new PersonnelCertification
 						{
 							DepartmentId = departmentId,
 							UserId = record.UserId,
@@ -271,6 +271,28 @@ namespace Resgrid.Services
 			}
 
 			return result;
+		}
+
+		/// <summary>
+		/// Saves the claimed next cycle. A save that fails gives the claim back, so the next sweep tries again; without that the member's
+		/// certification would never renew. If the row was written after all, the next sweep sees the later cycle and does not add another.
+		/// </summary>
+		private async Task<PersonnelCertification> SaveNextCycleAsync(LmsCertificationAlert claim, PersonnelCertification next, CancellationToken cancellationToken)
+		{
+			PersonnelCertification saved = null;
+			try
+			{
+				saved = await _certifications.SaveCertificationAsync(next, cancellationToken);
+				return saved;
+			}
+			finally
+			{
+				if (saved == null)
+				{
+					try { await _alerts.DeleteAsync(claim, CancellationToken.None); }
+					catch (Exception ex) { Logging.LogException(ex, $"The renewal claim of certification {claim.PersonnelCertificationId} could not be released."); }
+				}
+			}
 		}
 
 		/// <summary>

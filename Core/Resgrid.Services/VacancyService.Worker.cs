@@ -414,7 +414,10 @@ namespace Resgrid.Services
 			foreach (var alert in pending)
 			{
 				var mine = await _vacancyRows.GetBySourceAsync(departmentId, (int)VacancySources.Analyzer, Id(alert.ShiftCoverageAlertId)) ?? new List<StaffingVacancy>();
-				var others = sameDays.Count(v => v.IsOpen && v.Source != (int)VacancySources.Analyzer && v.ShiftDayId == alert.ShiftDayId && SameSeat(v, alert));
+				// Another source's vacancy counts while it is open, and once filled until the analyzer has looked again: the alert's shortfall
+				// is as of LastSeenOn and still includes that seat.
+				var others = sameDays.Count(v => v.Source != (int)VacancySources.Analyzer && v.ShiftDayId == alert.ShiftDayId && SameSeat(v, alert) &&
+					(v.IsOpen || (v.Status == (int)VacancyStatuses.Filled && v.FilledOn > alert.LastSeenOn)));
 				var need = VacancyCampaignRules.AnalyzerNeed(alert.Shortfall, alert.LastSeenOn, mine) - others;
 				var index = mine.Select(v => VacancyCampaignRules.AnalyzerKeyIndex(v.DedupeKey)).DefaultIfEmpty(0).Max();
 				for (var i = 0; i < need; i++)

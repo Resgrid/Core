@@ -82,7 +82,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 							channel.ConferenceNumber = chan.ConferenceNumber;
 
 							if (Config.SystemBehaviorConfig.VoipProviderType == Config.VoipProviderTypes.LiveKit)
-								channel.Token = liveKitProvder.GetTokenForRoom(userInfo.FullName.AsFirstNameLastName.Replace(" ", ""), chan.DepartmentVoiceChannelId);
+								channel.Token = liveKitProvder.GetTokenForRoom((userInfo?.FullName.AsFirstNameLastName ?? result.Data.CallerIdName ?? UserId).Replace(" ", ""), chan.DepartmentVoiceChannelId);
 
 
 							result.Data.Channels.Add(channel);
@@ -120,7 +120,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			if (Config.SystemBehaviorConfig.VoipProviderType == Config.VoipProviderTypes.OpenVidu)
 			{
-				var token = await _voiceService.GetOpenViduSessionToken(sessionId);
+				// The session is a voice channel of the caller's own department.
+				var voice = await _voiceService.GetVoiceSettingsForDepartmentAsync(DepartmentId);
+				var token = !string.IsNullOrWhiteSpace(sessionId) && voice?.Channels != null && voice.Channels.Any(x => x.DepartmentVoiceChannelId == sessionId)
+					? await _voiceService.GetOpenViduSessionToken(sessionId)
+					: null;
 
 				if (token != null)
 				{
@@ -160,13 +164,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 			catch { }
 
-			if (string.IsNullOrWhiteSpace(depId))
+			if (!int.TryParse(depId, out var tokenDepartmentId))
 				return result;
 
 			// Disabling for now, as there is some conversion between 
 			//if (Config.SystemBehaviorConfig.VoipProviderType == Config.VoipProviderTypes.LiveKit)
 			//{
-				var info = await _voiceService.GetCurrentUtilizationForLiveKit(int.Parse(depId));
+				var info = await _voiceService.GetCurrentUtilizationForLiveKit(tokenDepartmentId);
 
 				if (info != null)
 				{

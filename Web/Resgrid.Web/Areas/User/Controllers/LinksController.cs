@@ -47,15 +47,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IMutualAidCountersignService _countersign;
 		private readonly IRecordDeploymentPartnerService _deploymentPartners;
 		private readonly ISignatureService _signatures;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public LinksController(IDepartmentLinksService departmentLinksService, IDepartmentsService departmentsService, IEmailService emailService,
 			ICallsService callsService, IUnitsService unitsService, IActionLogsService actionLogsService, IDepartmentGroupsService departmentGroupsService,
 			IUserStateService userStateService, IPersonnelRolesService personnelRolesService, ILimitsService limitsService, IMappingService mappingService,
 			IDepartmentSettingsService departmentSettingsService, IStringLocalizer<Resgrid.Localization.Common> localizer, ILinkedProtocolService linkedProtocols,
-			IMutualAidCountersignService countersign, IRecordDeploymentPartnerService deploymentPartners, ISignatureService signatures)
+			IMutualAidCountersignService countersign, IRecordDeploymentPartnerService deploymentPartners, ISignatureService signatures,
+			IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
 			_deploymentPartners = deploymentPartners;
 			_signatures = signatures;
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_linkedProtocols = linkedProtocols;
 			_countersign = countersign;
 			_departmentLinksService = departmentLinksService;
@@ -130,6 +133,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return View(model);
 			}
 
+			var existingLinks = await _departmentLinksService.GetAllLinksForDepartmentAsync(DepartmentId);
+			if (existingLinks != null && existingLinks.Any(l => l.DepartmentId == DepartmentId && l.LinkedDepartmentId == linkedDepartment.DepartmentId))
+			{
+				model.Message = _localizer["DepartmentLinkAlreadyExists"];
+				return View(model);
+			}
+
 			// Build the link from the fields the creator may choose: what IT shares and its color. The posted row id and
 			// the linked department's share flags are never bound from the form — a posted id would overwrite another
 			// department's link, and posted LinkedDepartmentShare* flags would grant the creator the other side's data.
@@ -150,7 +160,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			};
 
 			await _departmentLinksService.SaveAsync(link, cancellationToken);
-			await _emailService.SendNewDepartmentLinkMailAsync(link);
+
+			// The link stands without its notice, so a department past its message cap only loses the email.
+			if (await _departmentAbuseLimiter.TryAcquireMessageSendAsync(await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false), cancellationToken))
+				await _emailService.SendNewDepartmentLinkMailAsync(link);
 
 			return RedirectToAction("Index");
 		}

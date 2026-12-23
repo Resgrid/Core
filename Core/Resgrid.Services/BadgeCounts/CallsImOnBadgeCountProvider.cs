@@ -6,10 +6,11 @@ using Resgrid.Model.Services;
 namespace Resgrid.Services.BadgeCounts
 {
 	/// <summary>
-	/// Active calls dispatched to the member — to them, their group, a role they hold or a unit they have a seat on (the
-	/// Responder home's "calls I'm on" card). One COUNT; cached per member on the department's calls version, so a new or
-	/// changed call counts at once. A call scheduled for later counts once it dispatches (the dispatch saves the call,
-	/// which rolls the version). A member always keeps the calls they are dispatched on, whatever the dispatch scope.
+	/// Active calls the member is on — dispatched to them, their group, a role they hold or a unit they have a seat on, or the
+	/// call their status is committed to (the Responder home's "calls I'm on" card). Cached per member on the department's calls
+	/// version, so a new or changed call counts at once, and dropped when their status moves on or off a call. A call
+	/// scheduled for later counts once it dispatches (the dispatch saves the call, which rolls the version). A member always
+	/// keeps the calls they are dispatched on, whatever the dispatch scope.
 	/// </summary>
 	public class CallsImOnBadgeCountProvider : IBadgeCountProvider
 	{

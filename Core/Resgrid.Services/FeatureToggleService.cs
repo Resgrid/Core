@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -117,13 +118,43 @@ namespace Resgrid.Services
 			return ComputeStateHash(evaluations);
 		}
 
+		/// <summary>
+		/// How long one read of the flag lists serves the next evaluations. A page asks about some forty flags, and each one
+		/// would otherwise fetch every list again. A change made on another node is seen that much later.
+		/// </summary>
+		private static readonly TimeSpan HeldLifetime = TimeSpan.FromSeconds(5);
+		private readonly ConcurrentDictionary<string, (object List, DateTime LoadedOn)> _held = new ConcurrentDictionary<string, (object List, DateTime LoadedOn)>(StringComparer.Ordinal);
+
+		/// <summary>
+		/// For evaluation only, which never changes what it reads; the public getters hand out rows callers may edit. Fresh
+		/// evaluations and everything inside a management write neither read nor fill it.
+		/// </summary>
+		private async Task<List<T>> HeldAsync<T>(string key, bool bypassCache, Func<Task<List<T>>> load)
+		{
+			if (bypassCache || _mutationActive)
+				return await load();
+
+			if (_held.TryGetValue(key, out var held) && DateTime.UtcNow - held.LoadedOn < HeldLifetime)
+				return (List<T>)held.List;
+
+			var loadedOn = DateTime.UtcNow;
+			var list = await load();
+
+			// An instance resolved from the root container lives as long as the process; it must not collect old lists.
+			foreach (var expired in _held.Where(h => loadedOn - h.Value.LoadedOn >= HeldLifetime))
+				_held.TryRemove(expired);
+
+			_held[key] = (list, loadedOn);
+			return list;
+		}
+
 		private async Task<FeatureFlagEvaluation> EvaluateInternalAsync(string key, int departmentId, IDictionary<string, string> context, bool defaultValue, HashSet<int> visited, bool bypassCache = false)
 		{
 			// 0) Subsystem master switch.
 			if (!FeatureFlagsConfig.FeatureFlagsEnabled)
 				return BuildDefault(key, defaultValue, FeatureFlagEvaluationSource.SubsystemDisabled);
 
-			var flags = await GetAllFlagsAsync(includeArchived: true, bypassCache: bypassCache || _mutationActive);
+			var flags = await HeldAsync(AllFlagsCacheKey, bypassCache, () => GetAllFlagsAsync(includeArchived: true, bypassCache: bypassCache || _mutationActive));
 			var flag = flags.FirstOrDefault(f => string.Equals(f.FlagKey, key, StringComparison.OrdinalIgnoreCase));
 
 			// 1) Unknown flag -> caller/code default.
@@ -151,7 +182,7 @@ namespace Resgrid.Services
 					return evaluation = Build(flag, false, flag.OffValue, FeatureFlagEvaluationSource.Schedule);
 
 				// 5) Prerequisites.
-				var prerequisites = (await GetAllPrerequisitesAsync(bypassCache)).Where(p => p.FeatureFlagId == flag.FeatureFlagId).ToList();
+				var prerequisites = (await HeldAsync(AllPrereqsCacheKey, bypassCache, () => GetAllPrerequisitesAsync(bypassCache))).Where(p => p.FeatureFlagId == flag.FeatureFlagId).ToList();
 				foreach (var prerequisite in prerequisites)
 				{
 					var required = flags.FirstOrDefault(f => f.FeatureFlagId == prerequisite.RequiredFeatureFlagId);
@@ -168,7 +199,7 @@ namespace Resgrid.Services
 				}
 
 				// 6) Per-department override (explicit, non-expired) wins over rollout/targeting.
-				var overrides = await GetOverridesForDepartmentAsync(departmentId, bypassCache || _mutationActive);
+				var overrides = await HeldAsync(string.Format(DepartmentOverridesCacheKey, departmentId), bypassCache, () => GetOverridesForDepartmentAsync(departmentId, bypassCache || _mutationActive));
 				var departmentOverride = overrides.FirstOrDefault(o => o.FeatureFlagId == flag.FeatureFlagId);
 				if (departmentOverride != null && (!departmentOverride.ExpiresOn.HasValue || departmentOverride.ExpiresOn.Value > now))
 				{
@@ -193,7 +224,7 @@ namespace Resgrid.Services
 				}
 
 				// 8) Targeting rules (first match by priority).
-				var rules = (await GetAllTargetingRulesAsync(bypassCache)).Where(r => r.FeatureFlagId == flag.FeatureFlagId).OrderBy(r => r.Priority).ToList();
+				var rules = (await HeldAsync(AllRulesCacheKey, bypassCache, () => GetAllTargetingRulesAsync(bypassCache))).Where(r => r.FeatureFlagId == flag.FeatureFlagId).OrderBy(r => r.Priority).ToList();
 				foreach (var rule in rules)
 				{
 					if (!await RuleMatchesAsync(rule, departmentId, context))
@@ -657,6 +688,19 @@ namespace Resgrid.Services
 			return all?.Where(o => o.FeatureFlagId == flag.FeatureFlagId).ToList() ?? new List<FeatureFlagOverride>();
 		}
 
+		public async Task<FeatureFlagOverride> GetOperatorOverrideAsync(string key, int departmentId)
+		{
+			var flag = await GetFlagByKeyAsync(key, bypassCache: true);
+			if (flag == null)
+				return null;
+
+			var existing = (await GetOverridesForDepartmentAsync(departmentId, bypassCache: true)).FirstOrDefault(o => o.FeatureFlagId == flag.FeatureFlagId);
+			if (existing == null || (existing.ExpiresOn.HasValue && existing.ExpiresOn.Value <= DateTime.UtcNow))
+				return null;
+
+			return await IsSelfServiceOverrideAsync(existing, departmentId) ? null : existing;
+		}
+
 		public Task<FeatureFlagOverride> SetDepartmentOverrideAsync(string key, int departmentId, bool isEnabled, string value, string reason, DateTime? expiresOn, string userId, CancellationToken cancellationToken = default(CancellationToken)) => MutateFlagAsync(() => SetDepartmentOverrideAsyncCore(key, departmentId, isEnabled, value, reason, expiresOn, userId, cancellationToken), cancellationToken);
 		private async Task<FeatureFlagOverride> SetDepartmentOverrideAsyncCore(string key, int departmentId, bool isEnabled, string value, string reason, DateTime? expiresOn, string userId, CancellationToken cancellationToken = default(CancellationToken))
 		{
@@ -950,6 +994,7 @@ namespace Resgrid.Services
 
 		public async Task InvalidateFlagCacheAsync()
 		{
+			_held.Clear();
 			if (_mutationActive) { _invalidateFlags = true; return; }
 			await _cacheProvider.RemoveAsync(AllFlagsCacheKey);
 			await _cacheProvider.RemoveAsync(AllRulesCacheKey);
@@ -958,6 +1003,7 @@ namespace Resgrid.Services
 
 		public async Task InvalidateDepartmentOverrideCacheAsync(int departmentId)
 		{
+			_held.Clear();
 			if (_mutationActive) { _invalidateOverrides.Add(departmentId); return; }
 			await _cacheProvider.RemoveAsync(string.Format(DepartmentOverridesCacheKey, departmentId));
 		}

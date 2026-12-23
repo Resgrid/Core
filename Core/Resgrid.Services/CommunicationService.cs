@@ -84,8 +84,7 @@ namespace Resgrid.Services
 				{
 					try
 					{
-						var payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(departmentId);
-						await _smsService.SendMessageAsync(smsMessage, departmentNumber, departmentId, profile, payment);
+						await _smsService.SendMessageAsync(smsMessage, departmentNumber, departmentId, profile);
 					}
 					catch (Exception ex)
 					{
@@ -143,13 +142,20 @@ namespace Resgrid.Services
 				}
 
 
-				if (!String.IsNullOrWhiteSpace(message.ReceivingUserId))
+				try
 				{
-					await _pushService.PushMessage(spm, message.ReceivingUserId, profile);
+					if (!String.IsNullOrWhiteSpace(message.ReceivingUserId))
+					{
+						await _pushService.PushMessage(spm, message.ReceivingUserId, profile);
+					}
+					else
+					{
+						await _pushService.PushMessage(spm, String.Empty, profile);
+					}
 				}
-				else
+				catch (Exception ex)
 				{
-					await _pushService.PushMessage(spm, String.Empty, profile);
+					Logging.LogException(ex);
 				}
 
 			}
@@ -259,7 +265,8 @@ namespace Resgrid.Services
 			{
 				if (profile != null && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending())
 				{
-					var payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(departmentId);
+					// The plan is checked by SmsService, which remembers it: asking the Billing API here again for every recipient held up
+					// everyone paged after them.
 					// Caller-resolved address wins for an unsanitized channel (same precedence as the
 					// cancellation path); a sanitized channel gets no address at all.
 					var pinDelivered = false;
@@ -269,12 +276,22 @@ namespace Resgrid.Services
 							profile?.MobileNumber, ProtectedDataEgressChannel.Sms);
 						if (challenge != null)
 							pinDelivered = await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Sms, dispatch.UserId, () => _smsService.SendProtectedDispatchChallengeAsync(profile, departmentId, departmentNumber,
-								Resgrid.Localization.Areas.User.SystemMessages.SystemMessagesResources.Get("AdpPinSmsChallenge", profile?.Language, challenge), payment));
+								Resgrid.Localization.Areas.User.SystemMessages.SystemMessagesResources.Get("AdpPinSmsChallenge", profile?.Language, challenge)));
 					}
 					catch (Exception ex) { Logging.LogException(ex, $"ADP PIN challenge unavailable for department {departmentId}, call {call.CallId}; sending the safe dispatch notice."); }
 					if (!pinDelivered)
-						await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Sms, dispatch.UserId, () => _smsService.SendCallAsync(smsCall, dispatch, departmentNumber, departmentId, profile,
-							ReferenceEquals(smsCall, call) ? (address ?? smsCall.Address) : null, payment));
+					{
+						// Each channel stands alone: a failed text must not cost the member their email and phone call.
+						try
+						{
+							await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Sms, dispatch.UserId, () => _smsService.SendCallAsync(smsCall, dispatch, departmentNumber, departmentId, profile,
+								ReferenceEquals(smsCall, call) ? (address ?? smsCall.Address) : null));
+						}
+						catch (Exception ex)
+						{
+							Logging.LogException(ex);
+						}
+					}
 				}
 			}
 
@@ -283,7 +300,14 @@ namespace Resgrid.Services
 			{
 				if (profile != null && profile.EmailVerified.IsContactMethodAllowedForSending())
 				{
-					await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Email, dispatch.UserId, () => _emailService.SendCallAsync(emailCall, dispatch, profile));
+					try
+					{
+						await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Email, dispatch.UserId, () => _emailService.SendCallAsync(emailCall, dispatch, profile));
+					}
+					catch (Exception ex)
+					{
+						Logging.LogException(ex);
+					}
 				}
 			}
 
@@ -300,7 +324,8 @@ namespace Resgrid.Services
 					try
 					{
 
-						if (!Config.SystemBehaviorConfig.DoNotBroadcast || Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
+						if ((!Config.SystemBehaviorConfig.DoNotBroadcast || Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
+							&& await DoesPlanIncludeCallsAsync(departmentId))
 							await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Voice, dispatch.UserId, () => _outboundVoiceProvider.CommunicateCallAsync(departmentNumber, profile, voiceCall));
 					}
 					catch (Exception ex)
@@ -452,20 +477,19 @@ namespace Resgrid.Services
 				return false;
 
 			var departmentId = call.DepartmentId;
-			var payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(departmentId);
 			var smsCall = await _protectedProjectionService.BuildNotificationSafeCallAsync(departmentId, call, ProtectedDataEgressChannel.Sms, profile?.Language);
 
 			try
 			{
 				var challenge = await _adpRelease.Value.CreateChallengeAsync(departmentId, call.CallId, userId, profile?.MobileNumber, ProtectedDataEgressChannel.Sms);
 				if (challenge != null && await _smsService.SendProtectedDispatchChallengeAsync(profile, departmentId, departmentNumber,
-						Resgrid.Localization.Areas.User.SystemMessages.SystemMessagesResources.Get("AdpPinSmsChallenge", profile?.Language, challenge), payment))
+						Resgrid.Localization.Areas.User.SystemMessages.SystemMessagesResources.Get("AdpPinSmsChallenge", profile?.Language, challenge)))
 					return true;
 			}
 			catch (Exception ex) { Logging.LogException(ex, $"ADP PIN challenge unavailable for department {departmentId}, call {call.CallId}; sending the safe re-notification."); }
 
 			return await _smsService.SendCallAsync(RenotifyCopy(smsCall, attempt, maxAttempts, profile?.Language), new CallDispatch { CallId = call.CallId, UserId = userId },
-				departmentNumber, departmentId, profile, ReferenceEquals(smsCall, call) ? (address ?? smsCall.Address) : null, payment);
+				departmentNumber, departmentId, profile, ReferenceEquals(smsCall, call) ? (address ?? smsCall.Address) : null);
 		}
 
 		/// <summary>The dispatch's email again, its subject naming the reminder. The member's email preference and a verified address apply.</summary>
@@ -490,7 +514,7 @@ namespace Resgrid.Services
 
 			var voiceAllowed = profile != null &&
 				(profile.VoiceCallMobile ? profile.MobileNumberVerified.IsPhoneNumberAllowedForSending() : profile.HomeNumberVerified.IsPhoneNumberAllowedForSending());
-			if (!voiceAllowed)
+			if (!voiceAllowed || !await DoesPlanIncludeCallsAsync(call.DepartmentId))
 				return false;
 
 			var voiceCall = await _protectedProjectionService.BuildNotificationSafeCallAsync(call.DepartmentId, call, ProtectedDataEgressChannel.Voice, profile?.Language);
@@ -816,9 +840,8 @@ namespace Resgrid.Services
 				{
 					try
 					{
-						var payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(departmentId);
 						await _smsService.SendCancelCallAsync(smsCall, dispatch, departmentNumber, departmentId, profile,
-							ReferenceEquals(smsCall, call) ? (address ?? smsCall.Address) : null, payment);
+							ReferenceEquals(smsCall, call) ? (address ?? smsCall.Address) : null);
 					}
 					catch (Exception ex)
 					{
@@ -1454,6 +1477,13 @@ namespace Resgrid.Services
 				return false;
 			}
 		}
+
+		/// <summary>
+		/// Whether the dispatching department's plan pays for phone calls. The member's own voice flag cannot answer it (SmsService has
+		/// the same rule for texts). Billing that cannot be reached never holds back a page.
+		/// </summary>
+		private async Task<bool> DoesPlanIncludeCallsAsync(int departmentId) =>
+			await _subscriptionsService.GetTextAndVoiceAccessAsync(departmentId) != TextAndVoiceAccess.NotIncluded;
 
 		private async Task<bool> CanSendToUser(string userId, int departmentId, bool honourStaffingSuppression = true)
 		{

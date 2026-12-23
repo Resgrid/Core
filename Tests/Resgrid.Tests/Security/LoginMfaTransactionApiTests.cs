@@ -322,6 +322,7 @@ namespace Resgrid.Tests.Security
 			encryption.Setup(e => e.Decrypt(It.IsAny<string>())).Returns((string value) => value.StartsWith("enc:") ? value[4..] : throw new CryptographicException());
 			builder.Services.AddSingleton(encryption.Object);
 			builder.Services.AddSingleton(Mock.Of<ICacheProvider>());
+			builder.Services.AddSingleton(Mock.Of<IDepartmentActivationService>());
 			builder.Services.AddSingleton<ILoginThrottleService>(new RecordingLoginThrottle(
 				new LoginThrottleService(new Resgrid.Tests.Security.Live.InMemoryCacheProvider()), _throttleFailures));
 			builder.Services.AddSingleton(_sessions.Object);

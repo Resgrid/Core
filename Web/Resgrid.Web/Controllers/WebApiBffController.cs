@@ -302,10 +302,15 @@ namespace Resgrid.Web.Controllers
 			var tokenUri = new Uri(new Uri(SystemBehaviorConfig.ResgridApiBaseUrl.TrimEnd('/') + "/"),
 				"api/v4/connect/token");
 
+			// As on the proxied calls: the API's audit rows and per-address rules see the person, not this host.
+			var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+
 			HttpRequestMessage CreateExchange()
 			{
 				var message = new HttpRequestMessage(HttpMethod.Post, tokenUri);
 				message.Headers.TryAddWithoutValidation("X-Resgrid-Internal-Key", ApiConfig.BackendInternalApikey);
+				if (!string.IsNullOrWhiteSpace(clientIp))
+					message.Headers.TryAddWithoutValidation("X-Forwarded-For", clientIp);
 				message.Content = new FormUrlEncodedContent(new Dictionary<string, string>
 				{
 					["grant_type"] = "web_session",

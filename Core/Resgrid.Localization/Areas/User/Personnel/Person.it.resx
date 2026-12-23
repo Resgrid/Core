@@ -362,4 +362,22 @@
   <data name="OutstandingRecordsNote" xml:space="preserve">
     <value>Questo membro possiede ancora {0} record non finalizzati. Aprire ciascuno e riassegnarlo a un altro membro prima di eliminare, altrimenti resterà di proprietà di un membro eliminato.</value>
   </data>
+  <data name="JoinInviteHeader" xml:space="preserve">
+    <value>Invita un account esistente</value>
+  </data>
+  <data name="JoinInviteText" xml:space="preserve">
+    <value>Questo indirizzo email ha già un account Resgrid. L'account appartiene alla persona, quindi puoi invitarla ma non aggiungerla direttamente. Le invieremo per email un invito a unirsi a {0}. Diventerà membro quando accederà a quell'account e accetterà. Fino ad allora nome, numeri di telefono e altri dati del profilo restano privati.</value>
+  </data>
+  <data name="JoinInviteButton" xml:space="preserve">
+    <value>Invia invito</value>
+  </data>
+  <data name="JoinInviteSent" xml:space="preserve">
+    <value>L'invito è stato inviato. La persona comparirà nell'elenco del personale quando accederà e lo accetterà.</value>
+  </data>
+  <data name="JoinInvitePending" xml:space="preserve">
+    <value>Questa persona ha già un invito al tuo dipartimento e non ha ancora risposto, quindi non ne è stato inviato un altro. Un amministratore del dipartimento può inviarlo di nuovo o eliminarlo nella pagina Inviti.</value>
+  </data>
+  <data name="JoinInviteLimit" xml:space="preserve">
+    <value>L'invito non è stato inviato: il dipartimento ha raggiunto per ora il limite di invio. Riprova più tardi.</value>
+  </data>
 </root>

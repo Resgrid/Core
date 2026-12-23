@@ -301,7 +301,7 @@ namespace Resgrid.Tests.ShiftPacks
 				externalIdentityLinkService: null, userSessionService: null, systemAuditsService: null,
 				departmentGroupsService: null, departmentSettingsService: null, passwordRecoveryService: null,
 				eventAggregator: null, protectedReadService: null, businessOperationsAccess: Mock.Of<IBusinessOperationsAccessService>(),
-				limitsService: null, profileLocalizer: null, mfaPolicyService: null, mfaEvidenceService: null, ssoBroker: null, ssoReturnTargets: null,
+				limitsService: null, profileLocalizer: null, mfaPolicyService: null, mfaEvidenceService: null, ssoBroker: null, ssoReturnTargets: null, joinCodeThrottle: null,
 				uslaStatistics: new Mock<IUslaStatisticsService>().Object, laborReports: new Mock<IWorkforceLaborScheduledReportService>().Object, packReports: _packReports.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = http }

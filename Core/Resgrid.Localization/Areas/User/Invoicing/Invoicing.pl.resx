@@ -377,4 +377,7 @@
   <data name="invoicing_send_limit_reached" xml:space="preserve">
     <value>Twoja jednostka osiągnęła na razie limit wysyłania, więc ta faktura nie została wysłana. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną Resgrid, jeśli musisz wysłać więcej.</value>
   </data>
+  <data name="invoicing_recipient_invalid" xml:space="preserve">
+    <value>Podaj jeden prawidłowy adres e-mail. Aby wysłać do większej liczby osób, wyślij osobno na każdy adres.</value>
+  </data>
 </root>

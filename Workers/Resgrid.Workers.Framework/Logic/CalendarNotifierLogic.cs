@@ -59,6 +59,9 @@ namespace Resgrid.Workers.Framework.Logic
 							await SendCalendarReminderAsync(communicationService, textResponsePromptService, item.CalendarItem, person.UserId, message, departmentNumber, department, title, profile);
 						}
 					}
+
+					// Marked once everyone had their turn. A fault before that (nothing went out yet) leaves it for the next run.
+					await calendarService.MarkAsNotifiedAsync(item.CalendarItem.CalendarItemId);
 				}
 				catch (Exception ex)
 				{
@@ -67,8 +70,6 @@ namespace Resgrid.Workers.Framework.Logic
 
 					Logging.LogException(ex);
 				}
-
-				await calendarService.MarkAsNotifiedAsync(item.CalendarItem.CalendarItemId);
 			}
 			else if (!String.IsNullOrWhiteSpace(item?.CalendarItem?.Entities))
 			{
@@ -132,13 +133,23 @@ namespace Resgrid.Workers.Framework.Logic
 			return new Tuple<bool, string>(success, result);
 		}
 
+		/// <summary>Never throws: one member's fault must not cost the rest their reminder, or repeat it to those before them on the next run.</summary>
 		private static async Task SendCalendarReminderAsync(ICommunicationService communicationService, ITextResponsePromptService textResponsePromptService,
 			CalendarItem calendarItem, string userId, string message, string departmentNumber, Department department, string title, UserProfile profile)
 		{
-			var sent = calendarItem.SignupType == (int)CalendarItemSignupTypes.RSVP
-				? await communicationService.SendCalendarRsvpNotificationAsync(calendarItem, userId, message, departmentNumber, department, title, profile)
-				: await communicationService.SendNotificationAsync(userId, calendarItem.DepartmentId, message,
-					departmentNumber, department, title, profile);
+			bool sent;
+			try
+			{
+				sent = calendarItem.SignupType == (int)CalendarItemSignupTypes.RSVP
+					? await communicationService.SendCalendarRsvpNotificationAsync(calendarItem, userId, message, departmentNumber, department, title, profile)
+					: await communicationService.SendNotificationAsync(userId, calendarItem.DepartmentId, message,
+						departmentNumber, department, title, profile);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Calendar item {calendarItem.CalendarItemId}: the reminder for {userId} failed.");
+				return;
+			}
 
 			if (sent && calendarItem.SignupType == (int)CalendarItemSignupTypes.RSVP)
 			{

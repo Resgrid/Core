@@ -4,6 +4,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Resgrid.Config;
@@ -26,16 +28,21 @@ namespace Resgrid.Web.Controllers
 	[Filters.AllowDuringDepartmentLock]
 	public class IncidentSelfServiceController : Controller
 	{
+		public const string VerifiedCookie = "rg-incident-self-service";
+		private static readonly TimeSpan VerifiedLifetime = TimeSpan.FromDays(7);
 		private const string RateLimitCachePrefix = "incident-self-service:rate:";
 		private static readonly PayPageRateLimiter Limiter = new PayPageRateLimiter();
 
 		private readonly IIncidentSelfServiceService _selfService;
 		private readonly ICacheProvider _cacheProvider;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.IncidentBackOffice.IncidentBackOffice> _strings;
+		private readonly ITimeLimitedDataProtector _verified;
 
 		public IncidentSelfServiceController(IIncidentSelfServiceService selfService, ICacheProvider cacheProvider,
-			IStringLocalizer<Resgrid.Localization.Areas.User.IncidentBackOffice.IncidentBackOffice> strings)
+			IStringLocalizer<Resgrid.Localization.Areas.User.IncidentBackOffice.IncidentBackOffice> strings,
+			IDataProtectionProvider dataProtection)
 		{
+			_verified = dataProtection.CreateProtector("Resgrid.IncidentSelfService.Verified.v1").ToTimeLimitedDataProtector();
 			_selfService = selfService;
 			_cacheProvider = cacheProvider;
 			_strings = strings;
@@ -47,7 +54,7 @@ namespace Resgrid.Web.Controllers
 			if (await ThrottledAsync()) return TooMany();
 			ViewData["SelfServiceToken"] = token;
 			if (TempData["SelfServiceMessage"] is string message) ViewData["SelfServiceMessage"] = message;
-			return View("Index", await _selfService.GetPageAsync(token, cancellationToken));
+			return View("Index", await _selfService.GetPageAsync(token, IsVerifiedHere(token), cancellationToken));
 		}
 
 		[HttpPost("{token}/code")]
@@ -64,9 +71,38 @@ namespace Resgrid.Web.Controllers
 		public async Task<IActionResult> Verify(string token, string code, CancellationToken cancellationToken)
 		{
 			if (await ThrottledAsync()) return TooMany();
-			if (!await _selfService.VerifyCodeAsync(token, code, cancellationToken))
+			var page = Url.Action(nameof(Index), new { token });
+			if (await _selfService.VerifyCodeAsync(token, code, cancellationToken))
+				// Lax, not Strict: the page is normally opened from the link in a message.
+				Response.Cookies.Append(VerifiedCookie, _verified.Protect(Hash(token), VerifiedLifetime), new CookieOptions
+				{
+					HttpOnly = true,
+					Secure = Request.IsHttps,
+					SameSite = SameSiteMode.Lax,
+					Path = page,
+					IsEssential = true,
+					MaxAge = VerifiedLifetime
+				});
+			else
 				TempData["SelfServiceMessage"] = _strings["SelfServiceCodeInvalid"].Value;
-			return Redirect(Url.Action(nameof(Index), new { token }));
+			return Redirect(page);
+		}
+
+		/// <summary>Whether this browser entered this link's code: the link itself can be forwarded, the cookie cannot.</summary>
+		private bool IsVerifiedHere(string token)
+		{
+			if (!Request.Cookies.TryGetValue(VerifiedCookie, out var value) || string.IsNullOrWhiteSpace(value))
+				return false;
+
+			try
+			{
+				return string.Equals(_verified.Unprotect(value), Hash(token), StringComparison.Ordinal);
+			}
+			catch (CryptographicException)
+			{
+				// Expired, altered, or protected with a retired key: the code is asked for again.
+				return false;
+			}
 		}
 
 		private async Task<bool> ThrottledAsync()

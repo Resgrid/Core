@@ -289,14 +289,14 @@ namespace Resgrid.Tests.Repositories
 			(await enrollments.InsertOpenAsync(New(UserA))).Created.Should().BeTrue("a closed enrollment frees the key");
 			(await enrollments.GetOpenForCourseAnyDepartmentAsync(_course.LmsCourseId)).Should().ContainSingle();
 
-			var due = await enrollments.GetReminderDueAsync(now.AddDays(-7), 10);
+			var due = await enrollments.GetReminderDueAsync(now.AddDays(-7), 0, 10);
 			var reminder = due.Should().ContainSingle().Subject;
 			(await enrollments.ClaimReminderAsync(_department, reminder.LmsEnrollmentId, null, now)).Should().BeTrue("the IS NULL shape");
 			(await enrollments.ClaimReminderAsync(_department, reminder.LmsEnrollmentId, null, now)).Should().BeFalse("claimed once");
 			var stamped = await enrollments.GetByIdForDepartmentAsync(_department, reminder.LmsEnrollmentId);
 			stamped.ReminderSentOn.Should().NotBeNull();
 			(await enrollments.ClaimReminderAsync(_department, reminder.LmsEnrollmentId, stamped.ReminderSentOn, now.AddMinutes(1))).Should().BeTrue("the previous-value shape");
-			(await enrollments.GetReminderDueAsync(now.AddDays(-7), 10)).Should().BeEmpty("no activity since the reminder");
+			(await enrollments.GetReminderDueAsync(now.AddDays(-7), 0, 10)).Should().BeEmpty("no activity since the reminder");
 		}
 
 		[Test, Order(5)]

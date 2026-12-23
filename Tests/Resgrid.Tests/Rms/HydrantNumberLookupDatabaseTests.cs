@@ -74,6 +74,13 @@ namespace Resgrid.Tests.Rms
 			// The M0186 column types for the columns the lookup touches: AsString(64) is nvarchar(64) / varchar(64) with the
 			// database's default collation.
 			await using var db = Connect(_connection);
+			await db.OpenAsync();
+			if (db is NpgsqlConnection npgsql)
+			{
+				// The batch lookup compares as citext, which M0001 installs in a real database.
+				await db.ExecuteAsync("CREATE EXTENSION IF NOT EXISTS citext");
+				await npgsql.ReloadTypesAsync();
+			}
 			await db.ExecuteAsync(_type == DatabaseTypes.Postgres
 				? "CREATE TABLE public.rmshydrants (rmshydrantid varchar(128) NOT NULL PRIMARY KEY, departmentid integer NOT NULL, hydrantnumber varchar(64) NOT NULL, latitude decimal(9,6) NOT NULL, longitude decimal(9,6) NOT NULL, rowversion bigint NOT NULL, deletedon timestamp NULL)"
 				: "CREATE TABLE [dbo].[RmsHydrants] ([RmsHydrantId] nvarchar(128) NOT NULL PRIMARY KEY, [DepartmentId] int NOT NULL, [HydrantNumber] nvarchar(64) NOT NULL, [Latitude] decimal(9,6) NOT NULL, [Longitude] decimal(9,6) NOT NULL, [RowVersion] bigint NOT NULL, [DeletedOn] datetime2 NULL)");

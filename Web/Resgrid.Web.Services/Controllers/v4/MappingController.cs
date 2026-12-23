@@ -198,7 +198,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					info.ImagePath = stationIcon.ImagePath;
 					info.IconUrl = TypeIcons.ApiIconUrl(Config.SystemBehaviorConfig.ResgridApiBaseUrl, stationIcon.IconKey);
 					info.Title = station.Name;
-					info.InfoWindowContent = station.Name;
+					// Popups render this as HTML.
+					info.InfoWindowContent = System.Net.WebUtility.HtmlEncode(station.Name);
 					info.Type = 2;
 
 					try
@@ -252,7 +253,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					MapMakerInfoData info = new MapMakerInfoData();
 					info.Id = $"c{call.CallId}";
 					info.Title = ProtectedDataEnvelope.SafeDisplay(call.Name);
-					info.InfoWindowContent = natureIsRedacted ? null : call.NatureOfCall;
+					// Popups render this as HTML, and anyone who can email or text the dispatch address writes it.
+					info.InfoWindowContent = natureIsRedacted ? null : StringHelpers.SanitizeHtmlForDisplay(call.NatureOfCall);
 					info.Type = 0;
 					info.IsLinkedCall = call.LinkedCallId.HasValue;
 
@@ -1558,7 +1560,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (floor.ImageData == null || floor.ImageData.Length == 0)
 				return NotFound();
 
-			return File(floor.ImageData, floor.ImageContentType ?? "image/png");
+			return File(floor.ImageData, SafeImages.ServedContentType(floor.ImageContentType));
 		}
 
 		/// <summary>
@@ -1863,7 +1865,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (layer.ImageData == null || layer.ImageData.Length == 0)
 				return NotFound();
 
-			return File(layer.ImageData, layer.ImageContentType ?? "image/png");
+			return File(layer.ImageData, SafeImages.ServedContentType(layer.ImageContentType));
 		}
 
 		/// <summary>
@@ -2225,15 +2227,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (departmentId == null)
 				return Unauthorized();
 
-			if (lat < -85 || lat > 85 || lon < -180 || lon > 180 || width <= 0 || height <= 0)
+			if (!double.IsFinite(lat) || !double.IsFinite(lon) || !double.IsFinite(zoom) || lat < -85 || lat > 85 || lon < -180 || lon > 180 || width <= 0 || height <= 0)
 				return BadRequest();
 
 			var night = string.Equals(scheme, "night", StringComparison.OrdinalIgnoreCase);
 
 			// style: a preset preview (Mapping Settings) instead of the department's own style; additive, Omni never sends it.
 			var image = style.HasValue && Enum.IsDefined(typeof(MapStyleTypes), style.Value)
-				? await _staticMapService.GetStylePreviewAsync((MapStyleTypes)style.Value, night, lat, lon, zoom <= 0 ? 15 : zoom, width, height, scale, cancellationToken)
+				? await _staticMapService.GetStylePreviewAsync(departmentId.Value, (MapStyleTypes)style.Value, night, lat, lon, zoom <= 0 ? 15 : zoom, width, height, scale, cancellationToken)
 				: await _staticMapService.GetStaticMapAsync(departmentId.Value, key, lat, lon, zoom <= 0 ? 15 : zoom, width, height, scale, night, marker != 0, cancellationToken);
+
+			if (image == null)
+				return StatusCode(StatusCodes.Status429TooManyRequests);
 
 			Response.Headers["Cache-Control"] = "private, max-age=86400";
 			return File(image.Bytes, image.ContentType);

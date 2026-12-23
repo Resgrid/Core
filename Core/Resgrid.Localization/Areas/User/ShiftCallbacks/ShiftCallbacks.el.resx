@@ -1410,4 +1410,7 @@
     <value>Οι λίστες μου</value>
   </data>
   <data name="Error.RetryAdmission" xml:space="preserve"><value>Το πρόγραμμα της βάρδιας είναι απασχολημένο. Δοκιμάστε ξανά σε λίγο.</value></data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Το τμήμα σας έστειλε πάρα πολλά μηνύματα σε σύντομο χρόνο. Δοκιμάστε ξανά αργότερα.</value>
+  </data>
 </root>

@@ -82,8 +82,10 @@ namespace Resgrid.Services
 				await _scheduledTaskRepository.DeleteAsync(task, cancellationToken);
 			}
 
+			// Old rows carry no department and are found by the managing user. A row that names another department is that department's
+			// own job, even when the same person manages both.
 			var tasks2 = (from st in await _scheduledTaskRepository.GetAllAsync()
-						  where st.UserId == department.ManagingUserId && st.TaskType == (int)TaskTypes.DepartmentStaffingReset
+						  where st.UserId == department.ManagingUserId && st.DepartmentId == 0 && st.TaskType == (int)TaskTypes.DepartmentStaffingReset
 						 select st).ToList();
 
 			//var tasks = GetScheduledTasksByUserType(department.ManagingUserId, (int)TaskTypes.DepartmentStaffingReset);
@@ -117,8 +119,10 @@ namespace Resgrid.Services
 				await _scheduledTaskRepository.DeleteAsync(task, cancellationToken);
 			}
 
+			// Old rows carry no department and are found by the managing user. A row that names another department is that department's
+			// own job, even when the same person manages both.
 			var tasks2 = (from st in await _scheduledTaskRepository.GetAllAsync()
-						  where st.UserId == department.ManagingUserId && st.TaskType == (int)TaskTypes.DepartmentStatusReset
+						  where st.UserId == department.ManagingUserId && st.DepartmentId == 0 && st.TaskType == (int)TaskTypes.DepartmentStatusReset
 						  select st).ToList();
 
 			//var tasks = GetScheduledTasksByUserType(department.ManagingUserId, (int)TaskTypes.DepartmentStaffingReset);
@@ -239,12 +243,13 @@ namespace Resgrid.Services
 		{
 			var items = await _scheduledTaskRepository.GetAllUpcomingOrRecurringReportDeliveryTasksAsync();
 
-			if (items != null && items.Any())
-			{
-				return items.ToList();
-			}
+			// An empty list stays empty here (GetUpcomingScheduledTasksAsync reads every task for one).
+			var list = items?.Where(t => t != null).ToList() ?? new List<ScheduledTask>();
+			if (list.Count == 0)
+				return list;
 
-			return new List<ScheduledTask>();
+			// Without the ones already delivered on their department's local day, as for the staffing and status schedules.
+			return await GetUpcomingScheduledTasksAsync(DateTime.UtcNow, list);
 		}
 
 		public async Task<bool> DeleteAllTasksForUserAsync(string userId, CancellationToken cancellationToken = default(CancellationToken))

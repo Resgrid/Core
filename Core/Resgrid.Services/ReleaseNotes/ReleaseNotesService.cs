@@ -191,6 +191,9 @@ public sealed class ReleaseNotesService(IReleaseNotesRepository repository, IAca
 		return true;
 	}
 
+	// The page's footer and menu both read the catalog; the parsed copy is held for this request's instance, by its cache key.
+	private (string Key, ReleaseNoteEdition Edition) _held;
+
 	private async Task<ReleaseNoteEdition> ReadCatalogAsync(CancellationToken cancellationToken)
 	{
 		if (!SystemBehaviorConfig.CacheEnabled)
@@ -201,11 +204,18 @@ public sealed class ReleaseNotesService(IReleaseNotesRepository repository, IAca
 			// Cache serialized reader records. The generation comes from the database and changes in the same transaction.
 			var source = ReleaseNotesConfig.FeedSource ?? "";
 			var scope = ReleaseNotesConfig.FeedScope ?? "public";
-			var json = await cache.RetrieveAsync($"ReleaseNotes_All:{source}:{scope}:{ReleaseNotesConfig.Mode}:{generation}",
+			var key = $"ReleaseNotes_All:{source}:{scope}:{ReleaseNotesConfig.Mode}:{generation}";
+			var held = _held;
+			if (held.Key == key)
+				return held.Edition;
+			var json = await cache.RetrieveAsync(key,
 				async () => JsonSerializer.Serialize(await repository.ReadAsync(false, cancellationToken)), TimeSpan.FromHours(1));
 			var edition = string.IsNullOrWhiteSpace(json) ? null : JsonSerializer.Deserialize<ReleaseNoteEdition>(json);
 			if (edition?.Releases != null && edition.Generation == generation)
+			{
+				_held = (key, edition);
 				return edition;
+			}
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{

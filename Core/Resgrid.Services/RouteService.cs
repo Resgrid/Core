@@ -136,6 +136,15 @@ namespace Resgrid.Services
 			return stops?.Where(x => !x.IsDeleted).OrderBy(x => x.StopOrder).ToList() ?? new List<RouteStop>();
 		}
 
+		public async Task<Dictionary<string, int>> GetRouteStopCountsForDepartmentAsync(int departmentId)
+		{
+			var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+			foreach (var (routePlanId, stops) in await _routeStopsRepository.GetStopCountsByDepartmentIdAsync(departmentId) ?? Enumerable.Empty<(string, int)>())
+				counts[routePlanId] = stops;
+
+			return counts;
+		}
+
 		public async Task<List<RouteStop>> GetRouteStopsForContactAsync(string contactId, int departmentId)
 		{
 			var stops = await _routeStopsRepository.GetStopsByContactIdAsync(contactId);
@@ -206,6 +215,12 @@ namespace Resgrid.Services
 		public async Task<List<RouteSchedule>> GetSchedulesForPlanAsync(string routePlanId)
 		{
 			var schedules = await _routeSchedulesRepository.GetSchedulesByRoutePlanIdAsync(routePlanId);
+			return schedules?.ToList() ?? new List<RouteSchedule>();
+		}
+
+		public async Task<List<RouteSchedule>> GetSchedulesForDepartmentAsync(int departmentId)
+		{
+			var schedules = await _routeSchedulesRepository.GetSchedulesByDepartmentIdAsync(departmentId);
 			return schedules?.ToList() ?? new List<RouteSchedule>();
 		}
 
@@ -514,6 +529,12 @@ namespace Resgrid.Services
 		public async Task<List<RouteInstance>> GetActiveInstancesForDepartmentAsync(int departmentId)
 		{
 			var instances = await _routeInstancesRepository.GetActiveInstancesByDepartmentIdAsync(departmentId);
+			return instances?.Where(i => i != null && i.DepartmentId == departmentId).ToList() ?? new List<RouteInstance>();
+		}
+
+		public async Task<List<RouteInstance>> GetInstancesForPlanAsync(int departmentId, string routePlanId)
+		{
+			var instances = await _routeInstancesRepository.GetInstancesByRoutePlanIdAsync(routePlanId);
 			return instances?.Where(i => i != null && i.DepartmentId == departmentId).ToList() ?? new List<RouteInstance>();
 		}
 

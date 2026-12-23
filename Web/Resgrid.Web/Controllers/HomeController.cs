@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
@@ -62,7 +62,7 @@ namespace Resgrid.Web.Controllers
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> Contact(ContactView model)
 		{
-			CaptchaResponse response = ValidateCaptcha(Request.Form["g-recaptcha-response"]);
+			CaptchaResponse response = await ValidateCaptchaAsync(Request.Form["g-recaptcha-response"]);
 
 			if (response.Success && ModelState.IsValid)
 			{
@@ -93,11 +93,27 @@ namespace Resgrid.Web.Controllers
 			return View(model);
 		}
 
-		public static CaptchaResponse ValidateCaptcha(string response)
+		private static readonly HttpClient CaptchaClient = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+
+		private static async Task<CaptchaResponse> ValidateCaptchaAsync(string response)
 		{
-			var client = new WebClient();
-			var jsonResult = client.DownloadString(string.Format("https://www.google.com/recaptcha/api/siteverify?secret={0}&response={1}", Resgrid.Config.WebConfig.RecaptchaPrivateKey, response));
-			return JsonConvert.DeserializeObject<CaptchaResponse>(jsonResult.ToString());
+			// A form keeps the secret out of the address and the answer from adding parameters of its own.
+			using var content = new FormUrlEncodedContent(new Dictionary<string, string>
+			{
+				["secret"] = Resgrid.Config.WebConfig.RecaptchaPrivateKey,
+				["response"] = response ?? string.Empty
+			});
+
+			try
+			{
+				using var result = await CaptchaClient.PostAsync("https://www.google.com/recaptcha/api/siteverify", content);
+				return JsonConvert.DeserializeObject<CaptchaResponse>(await result.Content.ReadAsStringAsync()) ?? new CaptchaResponse();
+			}
+			catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException || ex is JsonException)
+			{
+				Resgrid.Framework.Logging.LogException(ex);
+				return new CaptchaResponse();
+			}
 		}
 
 		public IActionResult Pricing()

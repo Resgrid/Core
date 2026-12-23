@@ -67,7 +67,7 @@ namespace Resgrid.Tests.Web.User
 				externalIdentityLinkService: null, userSessionService: null, systemAuditsService: null,
 				departmentGroupsService: null, departmentSettingsService: null, passwordRecoveryService: null,
 				eventAggregator: null, protectedReadService: null, businessOperationsAccess: Mock.Of<IBusinessOperationsAccessService>(),
-				limitsService: null, profileLocalizer: null, mfaPolicyService: null, mfaEvidenceService: null, ssoBroker: null, ssoReturnTargets: null,
+				limitsService: null, profileLocalizer: null, mfaPolicyService: null, mfaEvidenceService: null, ssoBroker: null, ssoReturnTargets: null, joinCodeThrottle: null,
 				uslaStatistics: _usla.Object, laborReports: _labor.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = http }
@@ -473,6 +473,37 @@ namespace Resgrid.Tests.Web.User
 			ExpectMutation(nameof(ProfileController.ActivateScheduledReport), schedule, CancellationToken.None);
 			(await _controller.ActivateScheduledReport(ScheduleId, CancellationToken.None)).Should().BeOfType<EmptyResult>();
 			_tasks.Verify(s => s.EnableScheduledTaskByIdAsync(ScheduleId, CancellationToken.None), Times.Once);
+		}
+
+		[Test]
+		public async Task A_one_time_schedule_is_stored_as_typed_in_department_time()
+		{
+			var typed = new DateTime(2027, 3, 4, 7, 30, 0);
+			var saved = new List<ScheduledTask>();
+			_tasks.Setup(s => s.SaveScheduledTaskAsync(It.IsAny<ScheduledTask>(), It.IsAny<CancellationToken>())).ReturnsAsync((ScheduledTask t, CancellationToken _) => { saved.Add(t); return t; });
+			_tasks.Setup(s => s.GetScheduledTaskByIdAsync(ScheduleId)).ReturnsAsync(OwnedReport());
+
+			await _controller.AddNewScheduledReport(new NewScheduledReportView { ReportType = ReportTypes.Staffing, SpecificDatetime = true, SpecifcDate = typed.ToString() }, CancellationToken.None);
+			await _controller.EditScheduledReport(new EditScheduledReportView { ScheduleId = ScheduleId, ReportType = ReportTypes.Staffing, SpecificDatetime = true, SpecifcDate = typed.ToString() }, CancellationToken.None);
+			await _controller.AddNewStaffingSchedule(new NewStaffingLevelView { UserId = UserId, StaffingLevel = 1, SpecificDatetime = true, SpecifcDate = typed.ToString() }, CancellationToken.None);
+
+			// Whatever zone the web server runs in: the worker compares the date with the department's own clock.
+			saved.Should().HaveCount(3).And.OnlyContain(t => t.SpecifcDate == typed && t.SpecifcDate.Value.Kind == DateTimeKind.Unspecified);
+		}
+
+		[Test]
+		public async Task Changing_a_one_time_schedule_to_weekly_drops_its_date()
+		{
+			var schedule = OwnedReport();
+			schedule.ScheduleType = (int)ScheduleTypes.SpecifcDateTime;
+			schedule.SpecifcDate = new DateTime(2026, 1, 2, 3, 4, 0);
+			_tasks.Setup(s => s.GetScheduledTaskByIdAsync(ScheduleId)).ReturnsAsync(schedule);
+			_tasks.Setup(s => s.SaveScheduledTaskAsync(schedule, It.IsAny<CancellationToken>())).ReturnsAsync(schedule);
+
+			await _controller.EditScheduledReport(new EditScheduledReportView { ScheduleId = ScheduleId, ReportType = ReportTypes.Staffing, Time = "08:00", Monday = true }, CancellationToken.None);
+
+			schedule.ScheduleType.Should().Be((int)ScheduleTypes.Weekly);
+			schedule.SpecifcDate.Should().BeNull("a date in the past would keep the weekly report from ever being picked up");
 		}
 
 		private const string EditStaffingGet = "EditStaffingSchedule(GET)";

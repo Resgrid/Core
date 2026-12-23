@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.Common;
 using System.Threading.Tasks;
 using Dapper;
+using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Connection;
@@ -94,6 +95,31 @@ namespace Resgrid.Repositories.DataRepository
 				{
 					conn = _unitOfWork.CreateOrGetConnection();
 					return await selectFunction(conn);
+				}
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex);
+				throw;
+			}
+		}
+
+		public async Task<IEnumerable<RouteSchedule>> GetSchedulesByDepartmentIdAsync(int departmentId)
+		{
+			var schema = _sqlConfiguration.SchemaName;
+			var sql = DataConfig.DatabaseType == DatabaseTypes.Postgres
+				? $"SELECT s.* FROM {schema}.routeschedules s INNER JOIN {schema}.routeplans p ON p.routeplanid = s.routeplanid WHERE p.departmentid = @DepartmentId AND p.isdeleted = FALSE"
+				: $"SELECT s.* FROM {schema}.[RouteSchedules] s INNER JOIN {schema}.[RoutePlans] p ON p.[RoutePlanId] = s.[RoutePlanId] WHERE p.[DepartmentId] = @DepartmentId AND p.[IsDeleted] = 0";
+
+			try
+			{
+				if (_unitOfWork?.Connection != null)
+					return await _unitOfWork.CreateOrGetConnection().QueryAsync<RouteSchedule>(sql, new { DepartmentId = departmentId }, _unitOfWork.Transaction);
+
+				using (var conn = _connectionProvider.Create())
+				{
+					await conn.OpenAsync();
+					return await conn.QueryAsync<RouteSchedule>(sql, new { DepartmentId = departmentId });
 				}
 			}
 			catch (Exception ex)

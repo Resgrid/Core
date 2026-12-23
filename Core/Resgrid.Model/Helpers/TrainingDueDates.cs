@@ -174,11 +174,23 @@ namespace Resgrid.Model.Helpers
 		}
 
 		/// <summary>The first repeat after <paramref name="fromUtc"/>.</summary>
-		public static DateTime? NextRepeatOn(int? repeatMonths, DateTime fromUtc)
+		public static DateTime? NextRepeatOn(int? repeatMonths, DateTime fromUtc) => RepeatOn(repeatMonths, fromUtc, 1);
+
+		/// <summary>The first repeat that is still to come: whole intervals counted from <paramref name="fromUtc"/> (so the day of the month stays put). Null when the training does not repeat.</summary>
+		public static DateTime? FirstRepeatAfter(int? repeatMonths, DateTime fromUtc, DateTime utcNow)
+		{
+			var intervals = 1;
+			var next = RepeatOn(repeatMonths, fromUtc, intervals);
+			while (next.HasValue && next.Value <= utcNow)
+				next = RepeatOn(repeatMonths, fromUtc, ++intervals);
+			return next;
+		}
+
+		private static DateTime? RepeatOn(int? repeatMonths, DateTime fromUtc, int intervals)
 		{
 			if (!repeatMonths.HasValue || repeatMonths.Value <= 0)
 				return null;
-			return fromUtc.AddMonths(repeatMonths.Value);
+			return fromUtc.AddMonths(repeatMonths.Value * intervals);
 		}
 	}
 }

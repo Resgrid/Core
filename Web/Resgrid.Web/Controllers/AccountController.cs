@@ -496,6 +496,9 @@ namespace Resgrid.Web.Controllers
 			else
 				ModelState.AddModelError(nameof(model.DepartmentType), "Choose an organization type from the list.");
 
+			if (!string.IsNullOrWhiteSpace(model.Email) && !StringHelpers.IsPlainEmailAddress(model.Email))
+				ModelState.AddModelError(nameof(model.Email), "Enter just the email address, for example name@example.com.");
+
 			// One registration per username at a time. A second post of this form (a double click, Enter pressed again, a resend)
 			// is told the first is under way, instead of racing it into "username is already taken" or a reCAPTCHA failure (its
 			// token was spent by the first post), either of which reads as if the registration had failed.
@@ -2016,13 +2019,11 @@ namespace Resgrid.Web.Controllers
 
 		private async Task<bool> IsPasswordLoginAllowedAsync(IdentityUser user, CancellationToken cancellationToken)
 		{
-			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, cancellationToken))
-				return false;
-
 			var department = await _departmentsService.GetDepartmentForUserAsync(user.UserName);
 			if (department == null)
-				return true;
+				return await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, cancellationToken);
 
+			// Only the department being entered decides: a link in another department must not lock the account out of this one.
 			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(
 					user.Id, department.DepartmentId, cancellationToken))
 				return false;
@@ -2148,7 +2149,7 @@ namespace Resgrid.Web.Controllers
 				return View(model);
 			}
 
-			if (!StringHelpers.ValidateEmail(model.Email))
+			if (!StringHelpers.ValidateEmail(model.Email) || !StringHelpers.IsPlainEmailAddress(model.Email))
 			{
 				ModelState.AddModelError("EmailAddresses", string.Format("{0} does not appear to be valid. Check the address and try again.", model.Email));
 			}
@@ -2311,6 +2312,18 @@ namespace Resgrid.Web.Controllers
 					model.ImportError = joined.ErrorCode;
 					return View(model);
 				}
+
+				// Add Person's invitation: the department's audit shows who brought the person in (an import records its own timeline).
+				if (string.IsNullOrWhiteSpace(model.Invite.WorkspaceId))
+					_eventAggregator.SendMessage<AuditEvent>(new AuditEvent
+					{
+						DepartmentId = model.Invite.DepartmentId,
+						UserId = model.Invite.SendingUserId,
+						Type = AuditLogTypes.UserAdded,
+						After = new { joined.UserId, model.Invite.InviteId, AcceptedInvitation = true }.CloneJsonToString(),
+						Successful = true,
+						ServerName = Environment.MachineName
+					});
 
 				return RedirectToAction("Dashboard", "Home", new { area = "User" });
 			}

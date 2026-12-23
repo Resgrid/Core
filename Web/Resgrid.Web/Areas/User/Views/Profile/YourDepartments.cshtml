@@ -38,6 +38,15 @@
   </div>
 }
 
+@if (TempData["YourDepartmentsMessage"] is string yourDepartmentsMessage)
+{
+  <div class="row">
+    <div class="col-xs-12">
+      <div class="alert alert-success" style="margin-top:15px;">@yourDepartmentsMessage</div>
+    </div>
+  </div>
+}
+
 <div class="row">
   <div class="col-xs-12">
     <div class="wrapper wrapper-content">
@@ -106,6 +115,15 @@
 							@Html.AntiForgeryToken()
 							<input type="hidden" name="departmentId" value="@m.DepartmentId" />
 							<button type="submit" class="btn btn-xs btn-info" data-confirm="@localizer["SetAsDefaultWarning"]">@localizer["SetAsDefault"]</button>
+						</form>
+					  }
+
+                      @if (Model.SsoLinkableDepartmentIds.Contains(m.DepartmentId))
+					  {
+						<form asp-controller="Profile" asp-action="AllowSingleSignOn" asp-route-area="User" method="post" style="display:inline">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="departmentId" value="@m.DepartmentId" />
+							<button type="submit" class="btn btn-xs btn-default" data-confirm="@localizer["AllowSsoWarning"]">@localizer["AllowSso"]</button>
 						</form>
 					  }
 

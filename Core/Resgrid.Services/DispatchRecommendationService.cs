@@ -245,7 +245,8 @@ namespace Resgrid.Services
 				Notes = call.Notes,
 				LocationPoiId = call.LocationPoiId,
 				CallSource = call.CallSource,
-				LoggedOnUtc = call.LoggedOn > DateTime.MinValue.AddDays(1) ? call.LoggedOn : (DateTime?)null
+				// A scheduled call goes out at its dispatch time: that, not when it was typed in, is what card schedules are matched on.
+				LoggedOnUtc = call.DispatchOn ?? (call.LoggedOn > DateTime.MinValue.AddDays(1) ? call.LoggedOn : (DateTime?)null)
 			};
 
 			var result = await GetRecommendationAsync(request, cancellationToken);
@@ -542,6 +543,22 @@ namespace Resgrid.Services
 			}
 		}
 
+		/// <summary>The department's active members (not deleted, disabled or hidden), or null when that cannot be read.</summary>
+		private async Task<HashSet<string>> GetActiveMembersAsync(int departmentId)
+		{
+			try
+			{
+				var active = await _departmentsService.GetActiveMemberUserIdsAsync(departmentId);
+
+				return active == null || active.Count == 0 ? null : new HashSet<string>(active, StringComparer.OrdinalIgnoreCase);
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, $"Active members of department {departmentId} could not be read for a dispatch recommendation.");
+				return null;
+			}
+		}
+
 		private async Task BuildPersonnelCandidatesAsync(RecommendationContext context)
 		{
 			var departmentId = context.Request.DepartmentId;
@@ -581,6 +598,10 @@ namespace Resgrid.Services
 			var alreadyDispatched = new HashSet<string>(context.Request.AlreadyDispatchedUserIds ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 			var excluded = new HashSet<string>(context.Request.ExcludedUserIds ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 
+			// Disabled and hidden members keep their roles and station but are never paged, so one must not fill a requirement. Null (it could
+			// not be read) leaves the roster as it is: a run card must still pick someone.
+			var activeMembers = await GetActiveMembersAsync(departmentId);
+
 			foreach (var pair in rolesByUser)
 			{
 				var userId = pair.Key;
@@ -594,6 +615,9 @@ namespace Resgrid.Services
 
 					continue;
 				}
+
+				if (activeMembers != null && !activeMembers.Contains(userId))
+					continue;
 
 				logByUser.TryGetValue(userId, out var lastLog);
 				stateByUser.TryGetValue(userId, out var lastState);

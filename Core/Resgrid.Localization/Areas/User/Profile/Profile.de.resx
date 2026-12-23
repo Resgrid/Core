@@ -251,4 +251,25 @@
   <data name="ScheduleMutationFailed" xml:space="preserve">
     <value>Der Zeitplan konnte nicht aktualisiert werden. Laden Sie die Seite neu und versuchen Sie es erneut.</value>
   </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>Die Abteilungs-ID oder der Code ist nicht korrekt. Fragen Sie einen Administrator der Abteilung, der Sie beitreten möchten, nach den aktuellen Werten.</value>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>Zu viele Versuche, einer Abteilung beizutreten. Warten Sie eine Weile und versuchen Sie es dann mit dem Code erneut, den Sie von einem Administrator erhalten haben.</value>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>Diese Person nutzt das Konto auch in einer anderen Abteilung, daher kann ein Administrator hier das Passwort nicht festlegen. Sie können der Person stattdessen einen Link zum Zurücksetzen senden; das neue Passwort wählt sie selbst.</value>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>Single Sign-On erlauben</value>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>Der Anmeldeanbieter dieser Abteilung kann sich dann für diese Abteilung bei Ihrem Konto anmelden. Ihre anderen Abteilungen sind nicht betroffen. Fortfahren?</value>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>Erledigt. Melden Sie sich ab und innerhalb von 30 Minuten über das Single Sign-On dieser Abteilung wieder an, um die Verknüpfung Ihres Kontos abzuschließen.</value>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>Das konnte gerade nicht gespeichert werden. Versuchen Sie es in einigen Minuten erneut.</value>
+  </data>
 </root>

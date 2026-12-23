@@ -522,4 +522,7 @@
   <data name="UnitMapNotFound" xml:space="preserve">
     <value>Enheten hittades inte, eller så har du inte behörighet att visa den.</value>
   </data>
+  <data name="UnitLimitReached" xml:space="preserve">
+    <value>Det går inte att lägga till en enhet: avdelningen har nått gränsen för sin plan, eller så gick det inte att kontrollera planen. I vissa planer delar medlemmar och enheter på en gemensam gräns. Dina befintliga enheter påverkas inte. Ta bort en enhet som inte längre används, eller uppgradera planen, och försök sedan igen.</value>
+  </data>
 </root>

@@ -251,4 +251,25 @@
   <data name="ScheduleMutationFailed" xml:space="preserve">
     <value>Не вдалося оновити розклад. Оновіть сторінку та спробуйте ще раз.</value>
   </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>Ідентифікатор або код підрозділу неправильний. Попросіть в адміністратора підрозділу, до якого хочете приєднатися, актуальні дані.</value>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>Забагато спроб приєднатися до підрозділу. Зачекайте деякий час і спробуйте ще раз із кодом, який надав адміністратор.</value>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>Ця особа користується цим обліковим записом також в іншому підрозділі, тому місцевий адміністратор не може встановити його пароль. Натомість ви можете надіслати посилання для скидання; новий пароль особа обере сама.</value>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>Дозволити єдиний вхід</value>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>Постачальник входу цього підрозділу зможе входити у ваш обліковий запис для цього підрозділу. На інші ваші підрозділи це не впливає. Продовжити?</value>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>Готово. Вийдіть і протягом 30 хвилин увійдіть через єдиний вхід цього підрозділу, щоб завершити прив'язування облікового запису.</value>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>Зараз не вдалося зберегти. Спробуйте ще раз за кілька хвилин.</value>
+  </data>
 </root>

@@ -171,9 +171,27 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.Log.Cause = System.Net.WebUtility.HtmlDecode(model.Log.Cause);
 				model.Log.InitialReport = System.Net.WebUtility.HtmlDecode(model.Log.InitialReport);
 				model.Log.LogType = (int)model.LogType;
+				// Set below for the types that link a call, after the call was checked.
+				model.Log.CallId = null;
 
 				if (model.Log.StationGroupId == 0)
 					model.Log.StationGroupId = null;
+
+				// Ids come off the form: another department's station, units and people are left out of the log.
+				if (model.Log.StationGroupId.HasValue && (await _departmentGroupsService.GetGroupByIdAsync(model.Log.StationGroupId.Value))?.DepartmentId != DepartmentId)
+					model.Log.StationGroupId = null;
+
+				var ownUnitIds = new HashSet<int>((await _unitsService.GetUnitsForDepartmentIncludingDeletedAsync(DepartmentId) ?? new List<Unit>()).Select(u => u.UnitId));
+				var ownUserIds = new HashSet<string>((await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId) ?? new List<PersonName>()).Select(p => p.UserId), StringComparer.OrdinalIgnoreCase);
+				ownUserIds.UnionWith(model.Users.Keys);
+				ownUserIds.Remove(String.Empty);
+				unitsInReport.RemoveAll(unitId => !ownUnitIds.Contains(unitId));
+
+				if (!String.IsNullOrWhiteSpace(model.Log.OfficerUserId) && !ownUserIds.Contains(model.Log.OfficerUserId))
+					model.Log.OfficerUserId = null;
+
+				if (!String.IsNullOrWhiteSpace(model.Log.InvestigatedByUserId) && !ownUserIds.Contains(model.Log.InvestigatedByUserId))
+					model.Log.InvestigatedByUserId = null;
 
 				model.Log.Units = new Collection<LogUnit>();
 				model.Log.Users = new Collection<LogUser>();
@@ -291,9 +309,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 						if (callbackCall == null || callbackCall.DepartmentId != DepartmentId)
 							return Unauthorized();
-					}
 
-					model.Log.CallId = model.CallId;
+						model.Log.CallId = model.CallId;
+					}
 				}
 
 				foreach (var i in unitsInReport)
@@ -322,7 +340,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					{
 						var personnelIds = form["unit_personnel_" + i].ToString().Split(char.Parse(","));
 
-						foreach (var personnelId in personnelIds)
+						foreach (var personnelId in personnelIds.Where(ownUserIds.Contains))
 						{
 							var logUser = new LogUser();
 							logUser.UserId = personnelId;
@@ -337,7 +355,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					var personnelIds = form["nonUnitPersonnel"].ToString().Split(char.Parse(","));
 
-					foreach (var personnelId in personnelIds)
+					foreach (var personnelId in personnelIds.Where(ownUserIds.Contains))
 					{
 						var logUser = new LogUser();
 						logUser.UserId = personnelId;
@@ -749,7 +767,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private async Task<NewLogView> PopulateLogViewModel(NewLogView model)
 		{
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			model.User = _usersService.GetUserById(UserId);
 			// Values stay the enum names the form binds; the text is the department's own name for each type (setting 118).
 			var logTypes = new List<SelectListItem>();

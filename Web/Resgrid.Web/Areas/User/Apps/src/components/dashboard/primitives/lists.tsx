@@ -48,6 +48,8 @@ export interface ListItem {
   accentColor?: string;
   /** Briefly highlights the row (a new call arriving). */
   isNew?: boolean;
+  /** Keeps the row tinted (a call the viewer is on). Say why in the title or meta too: color alone is not enough. */
+  highlighted?: boolean;
 }
 
 export function ItemList({ items, className }: { items: ListItem[]; className?: string }) {
@@ -56,7 +58,7 @@ export function ItemList({ items, className }: { items: ListItem[]; className?: 
       {items.map((item, index) => {
         const iconClass = item.icon ?? (item.tone ? TONE_ICON[item.tone] : undefined);
         const style = item.accentColor ? ({ '--pri': item.accentColor } as CSSProperties) : undefined;
-        const classes = [item.accentColor ? 'rg-call' : '', item.isNew ? 'rg-row-new' : ''].filter(Boolean).join(' ');
+        const classes = [item.accentColor ? 'rg-call' : '', item.isNew ? 'rg-row-new' : '', item.highlighted ? 'rg-row-mine' : ''].filter(Boolean).join(' ');
         return (
           <li key={item.key ?? index} className={classes || undefined} style={style}>
             {iconClass ? (

@@ -320,6 +320,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Names = await NamesAsync(),
 				IsAdmin = IsAdmin,
 				CurrentUserId = UserId,
+				Time = new DepartmentTime(await _departments.GetDepartmentByIdAsync(DepartmentId, false)),
 				Message = TempData["ApprovalMessage"] as string
 			});
 		}
@@ -329,7 +330,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> SaveDelegate(string userId, string delegateUserId, DateTime? startsOn, DateTime? endsOn, CancellationToken cancellationToken)
 		{
 			var forUser = IsAdmin && !string.IsNullOrWhiteSpace(userId) ? userId : UserId;
-			var saved = await _approvals.SaveDelegateAsync(DepartmentId, forUser, delegateUserId, startsOn?.ToUniversalTime(), endsOn?.ToUniversalTime(), UserId, cancellationToken);
+			var time = new DepartmentTime(await _departments.GetDepartmentByIdAsync(DepartmentId, false));
+			var saved = await _approvals.SaveDelegateAsync(DepartmentId, forUser, delegateUserId, time.ToUtc(startsOn), time.ToUtc(endsOn), UserId, cancellationToken);
 			TempData["ApprovalMessage"] = saved != null ? _text["DelegateSavedMessage"].Value : _text["DelegateInvalidMessage"].Value;
 			return RedirectToAction("Delegates");
 		}

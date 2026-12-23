@@ -170,6 +170,20 @@ namespace Resgrid.Tests.Intake
 		}
 
 		[Test]
+		public async Task a_replay_with_an_altered_header_keeps_the_same_identity()
+		{
+			var body = "{\"message\":\"Alarm zone 4\"}";
+			var t = Unix(DateTime.UtcNow);
+			var real = IntakeWebhookSignature.Compute(Secret, t, body);
+
+			await Controller(body, $"t={t},v1={new string('a', 64)},v1={real}").Webhook(Token, CancellationToken.None);
+			_received.ProviderMessageId.Should().Be("sig:" + real);
+
+			await Controller(body, $"t={t},v1={real.ToUpperInvariant()}").Webhook(Token, CancellationToken.None);
+			_received.ProviderMessageId.Should().Be("sig:" + real);
+		}
+
+		[Test]
 		public async Task an_unsigned_or_wrongly_signed_request_is_unauthorized_and_reaches_nothing()
 		{
 			var body = "{\"message\":\"x\"}";

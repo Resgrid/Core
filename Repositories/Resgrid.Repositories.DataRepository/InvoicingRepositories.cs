@@ -214,16 +214,30 @@ namespace Resgrid.Repositories.DataRepository
 				new { DepartmentId = departmentId, Status = status });
 		}
 
-		public Task<IEnumerable<Invoice>> GetOverdueCandidatesAsync(DateTime asOfUtc, int take)
+		public Task<IEnumerable<Invoice>> GetOverdueCandidatesAsync(DateTime asOfUtc, int skip, int take)
 		{
 			var parameters = new DynamicParameters();
 			parameters.Add("AsOf", asOfUtc);
 			parameters.Add("Statuses", new[] { (int)InvoiceStatus.Sent, (int)InvoiceStatus.PartiallyPaid });
-			parameters.Add("Skip", 0);
+			parameters.Add("Skip", Math.Max(0, skip));
 			parameters.Add("Take", Math.Clamp(take, 1, 5000));
 			return QueryAsync<Invoice>(
-				$"SELECT * FROM {Tbl("Invoices")} WHERE {InList("Status", "Statuses")} AND {Col("DueOn")} IS NOT NULL AND {Col("DueOn")} < {P}AsOf AND {Col("IsDeleted")} = {False} ORDER BY {Col("DueOn")} {Paging()}",
+				$"SELECT * FROM {Tbl("Invoices")} WHERE {InList("Status", "Statuses")} AND {Col("DueOn")} IS NOT NULL AND {Col("DueOn")} < {P}AsOf AND {Col("IsDeleted")} = {False} ORDER BY {Col("DueOn")}, {Col("InvoiceId")} {Paging()}",
 				parameters);
+		}
+
+		public async Task<bool> MarkOverdueAsync(string invoiceId, int departmentId, DateTime dueBefore, DateTime editedOnUtc, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("InvoiceId", invoiceId);
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Overdue", (int)InvoiceStatus.Overdue);
+			parameters.Add("Statuses", new[] { (int)InvoiceStatus.Sent, (int)InvoiceStatus.PartiallyPaid });
+			parameters.Add("DueBefore", DatabaseTimestamp(dueBefore));
+			parameters.Add("EditedOn", DatabaseTimestamp(editedOnUtc));
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("Invoices")} SET {Col("Status")} = {P}Overdue, {Col("EditedOn")} = {P}EditedOn WHERE {Col("InvoiceId")} = {P}InvoiceId AND {Col("DepartmentId")} = {P}DepartmentId AND {InList("Status", "Statuses")} AND {Col("DueOn")} < {P}DueBefore AND {Col("IsDeleted")} = {False}",
+				parameters, cancellationToken) == 1;
 		}
 
 		public Task<IEnumerable<InvoiceAgingRow>> GetAgingDataAsync(int departmentId)

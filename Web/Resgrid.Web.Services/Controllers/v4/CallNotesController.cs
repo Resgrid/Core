@@ -10,6 +10,7 @@ using Resgrid.Model;
 using Resgrid.Web.Helpers;
 using Resgrid.Web.Services.Models.v4.CallNotes;
 using System;
+using System.Globalization;
 using Resgrid.Model.Helpers;
 using static Resgrid.Web.Services.Models.v4.CallNotes.CallNotesResult;
 using System.Net.Mime;
@@ -59,12 +60,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[Authorize(Policy = ResgridResources.Call_View)]
 		public async Task<ActionResult<CallNotesResult>> GetCallNotes(string callId)
 		{
-			if (String.IsNullOrWhiteSpace(callId))
+			if (!int.TryParse(callId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedCallId))
 				return BadRequest();
 
 			var result = new CallNotesResult();
 
-			var call = await _callsService.GetCallByIdAsync(int.Parse(callId));
+			var call = await _callsService.GetCallByIdAsync(parsedCallId);
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
 			if (call == null)
@@ -74,6 +75,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 
 			if (call.DepartmentId != DepartmentId)
+				return Unauthorized();
+
+			// Group-scoped dispatch, as GetCall applies it.
+			if (!await _authorizationService.CanUserViewCallAsync(UserId, call.CallId))
 				return Unauthorized();
 
 			call = await _callsService.PopulateCallData(call, false, false, true, false, false, false, false, false, false);
@@ -123,10 +128,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[Authorize(Policy = ResgridResources.Call_View)]
 		public async Task<ActionResult<SaveCallNoteResult>> SaveCallNote(SaveCallNoteInput input, CancellationToken cancellationToken)
 		{
-			if (!ModelState.IsValid)
+			if (!ModelState.IsValid || !int.TryParse(input.CallId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedCallId))
 				return BadRequest();
 
-			var call = await _callsService.GetCallByIdAsync(int.Parse(input.CallId));
+			var call = await _callsService.GetCallByIdAsync(parsedCallId);
 
 			if (call == null)
 				return BadRequest();
@@ -141,17 +146,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var result = new SaveCallNoteResult();
 
 			var note = new CallNote();
-			note.CallId = int.Parse(input.CallId);
+			note.CallId = call.CallId;
 			note.Timestamp = DateTime.UtcNow;
 			note.Note = input.Note;
 			// The author is the authenticated caller; input.UserId is accepted for compatibility but never trusted.
 			note.UserId = UserId;
 			note.Source = (int)CallNoteSources.Mobile;
 
-			if (!String.IsNullOrWhiteSpace(input.Latitude) && !String.IsNullOrWhiteSpace(input.Longitude))
+			// Read the same whatever the request culture; a point that cannot be read is left out rather than losing the note.
+			if (decimal.TryParse(input.Latitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var latitude) &&
+				decimal.TryParse(input.Longitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var longitude))
 			{
-				note.Latitude = decimal.Parse(input.Latitude);
-				note.Longitude = decimal.Parse(input.Longitude);
+				note.Latitude = latitude;
+				note.Longitude = longitude;
 			}
 
 			// ADP write preflight (plan 3.3): refuse BEFORE inserting the transient plaintext row.

@@ -89,7 +89,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				var unitStates = await _unitsService.GetAllLatestStatusForUnitsByDepartmentIdAsync(DepartmentId);
 				var activeCalls = await _callsService.GetActiveCallsByDepartmentAsync(DepartmentId);
 				var groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId);
-				var pois = await _mappingService.GetPOIsForDepartmentAsync(DepartmentId);
+				var pois = await _mappingService.GetPOIsByIdsAsync(DepartmentId, unitStates?.Select(x => x.DestinationId));
 				var unitTypes = await _unitsService.GetUnitTypesForDepartmentAsync(DepartmentId);
 
 				var sortedUnits = from u in units
@@ -150,10 +150,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new UnitStatusResult();
 
-			if (String.IsNullOrWhiteSpace(unitId))
+			if (!int.TryParse(unitId, out var parsedUnitId))
 				return BadRequest();
 
-			var unit = await _unitsService.GetUnitByIdAsync(int.Parse(unitId));
+			var unit = await _unitsService.GetUnitByIdAsync(parsedUnitId);
 
 			if (unit == null)
 			{
@@ -173,8 +173,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var activeCalls = await _callsService.GetActiveCallsByDepartmentAsync(DepartmentId);
 			var groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId);
-			var pois = await _mappingService.GetPOIsForDepartmentAsync(DepartmentId);
-			var status = await _unitsService.GetLastUnitStateByUnitIdAsync(int.Parse(unitId));
+			var status = await _unitsService.GetLastUnitStateByUnitIdAsync(parsedUnitId);
+			var pois = await _mappingService.GetPOIsByIdsAsync(DepartmentId, new[] { status?.DestinationId });
 			var unitType = string.IsNullOrWhiteSpace(unit.Type) ? null : await _unitsService.GetUnitTypeByNameAsync(DepartmentId, unit.Type);
 
 			DepartmentGroup group = null;
@@ -285,10 +285,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 					state.State = stateType;
 
-					if (stateInput.Timestamp.HasValue)
-						state.Timestamp = stateInput.Timestamp.Value;
-					else
-						state.Timestamp = DateTime.UtcNow;
+					// Timestamp is the device's local time and TimestampUtc the UTC one, as on the personnel status path.
+					state.Timestamp = StatusTimestampHelper.ResolveStatusTimeUtc(stateInput.TimestampUtc, stateInput.Timestamp, DateTime.UtcNow);
 
 					state.Note = stateInput.Note;
 

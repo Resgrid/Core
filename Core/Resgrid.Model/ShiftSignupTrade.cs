@@ -128,10 +128,14 @@ namespace Resgrid.Model
 		}
 
 		/// <summary>
-		/// Still taking offers: nobody has been picked yet, or a supervisor denied the pick so another one can be made.
+		/// Still taking offers: nobody has been picked yet, or a supervisor denied the pick so another one can be made. A day its owner no
+		/// longer holds (taken off it, so the source signup is not active) cannot be given away.
 		/// </summary>
 		public bool IsOpenForOffers()
 		{
+			if (SourceShiftSignup != null && !SourceShiftSignup.IsActive())
+				return false;
+
 			return !HasSelection() || Denied;
 		}
 

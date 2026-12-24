@@ -265,7 +265,7 @@
     <value>External resources</value>
   </data>
   <data name="IsExternalHint" xml:space="preserve">
-    <value>The units and people in this group, and in every group under it, belong to another organization (mutual aid, an emergency centre). Dispatch and BigBoard leave them out of their lists, maps and counts unless someone chooses to show them. Run cards can still pick them, and they show on any call they are sent to. They are never sent to a waiting call automatically.</value>
+    <value>The units and people in this group, and in every group under it, belong to another organization (mutual aid, an emergency centre). Dispatch and BigBoard leave them out of their lists, maps and counts unless someone chooses to show them. Run cards can still pick them, and they show on any call they are sent to. They are never sent to a waiting call automatically. They are not paged about calls unless Page external resources is on in Dispatch Settings.</value>
   </data>
   <data name="ExternalBadge" xml:space="preserve">
     <value>External</value>

@@ -2567,6 +2567,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.ShiftClearStatus = await _departmentSettingsService.GetShiftCallReleasePersonnelStatusToSetAsync(DepartmentId);
 			model.UnitDispatchAlsoDispatchToAssignedPersonnel = await _departmentSettingsService.GetUnitDispatchAlsoDispatchToAssignedPersonnelAsync(DepartmentId);
 			model.UnitDispatchAlsoDispatchToGroup = await _departmentSettingsService.GetUnitDispatchAlsoDispatchToGroupAsync(DepartmentId);
+			model.PageExternalResources = await _departmentSettingsService.GetPageExternalResourcesAsync(DepartmentId, true);
 			model.UnitDispatchStatus = (await _departmentSettingsService.GetUnitCallDispatchStatusTargetAsync(DepartmentId)).ToStoredValue();
 			model.UnitClearStatus = (await _departmentSettingsService.GetUnitCallReleaseStatusTargetAsync(DepartmentId)).ToStoredValue();
 			model.PersonnelOnUnitSetUnitStatus = await _departmentSettingsService.GetPersonnelOnUnitSetUnitStatusAsync(DepartmentId);
@@ -2642,6 +2643,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					DepartmentSettingTypes.UnitDispatchAlsoDispatchToAssignedPersonnel, cancellationToken);
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.UnitDispatchAlsoDispatchToGroup.ToString(),
 					DepartmentSettingTypes.UnitDispatchAlsoDispatchToGroup, cancellationToken);
+				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.PageExternalResources.ToString(),
+					DepartmentSettingTypes.PageExternalResources, cancellationToken);
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.UnitDispatchStatus.ToString(),
 					DepartmentSettingTypes.UnitCallDispatchStatusToSet, cancellationToken);
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.UnitClearStatus.ToString(),

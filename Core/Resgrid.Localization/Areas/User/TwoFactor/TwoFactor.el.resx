@@ -67,13 +67,13 @@
 
   <!-- Recovery Code Login -->
   <data name="RecoveryCodeLoginHeader" xml:space="preserve"><value>Σύνδεση με Κωδικό Ανάκτησης</value></data>
-  <data name="RecoveryCodeLoginDescription" xml:space="preserve"><value>Έχετε χάσει την πρόσβαση στην εφαρμογή ελέγχου ταυτότητάς σας. Εισαγάγετε έναν από τους κωδικούς ανάκτησής σας παρακάτω. Κάθε κωδικός ανάκτησης μπορεί να χρησιμοποιηθεί μόνο μία φορά.</value></data>
+  <data name="RecoveryCodeLoginDescription" xml:space="preserve"><value>Εισαγάγετε έναν από τους κωδικούς ανάκτησης που σας έδειξε το Resgrid όταν ενεργοποιήσατε τον έλεγχο ταυτότητας δύο παραγόντων. Έχουν τη μορφή XXXXX-XXXXX, δεν προέρχονται από την εφαρμογή ελέγχου ταυτότητας και ο καθένας ισχύει μία φορά.</value></data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve"><value>Κωδικός Ανάκτησης</value></data>
-  <data name="RecoveryCodePlaceholder" xml:space="preserve"><value>xxxx-xxxx-xxxx</value></data>
+  <data name="RecoveryCodePlaceholder" xml:space="preserve"><value>XXXXX-XXXXX</value></data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve"><value>Σύνδεση με Κωδικό Ανάκτησης</value></data>
   <data name="UseAuthenticatorAppLink" xml:space="preserve"><value>Χρήση εφαρμογής ελέγχου ταυτότητας αντ' αυτού</value></data>
-  <data name="InvalidCodeLogin" xml:space="preserve"><value>Μη έγκυρος κωδικός ελέγχου ταυτότητας.</value></data>
-  <data name="InvalidRecoveryCode" xml:space="preserve"><value>Μη έγκυρος κωδικός ανάκτησης.</value></data>
+  <data name="InvalidCodeLogin" xml:space="preserve"><value>Αυτός ο κωδικός δεν είναι έγκυρος ή έχει ήδη χρησιμοποιηθεί. Περιμένετε να εμφανίσει νέο κωδικό η εφαρμογή ελέγχου ταυτότητας και δοκιμάστε ξανά.</value></data>
+  <data name="InvalidRecoveryCode" xml:space="preserve"><value>Αυτός ο κωδικός ανάκτησης δεν είναι έγκυρος ή έχει ήδη χρησιμοποιηθεί. Η δημιουργία νέων κωδικών ακυρώνει όλους τους παλαιότερους, οπότε χρησιμοποιήστε το πιο πρόσφατο σύνολο.</value></data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve"><value>Replace Authenticator</value></data>
   <data name="ReplaceHeader" xml:space="preserve"><value>Replace Your Authenticator App</value></data>
   <data name="ReplaceInstructions" xml:space="preserve"><value>Scan this new key with the authenticator app you want to use, then enter a code from it. When you confirm, your old authenticator stops working, new recovery codes are issued, and every device is signed out.</value></data>

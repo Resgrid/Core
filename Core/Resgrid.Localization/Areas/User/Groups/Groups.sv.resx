@@ -258,7 +258,7 @@
     <value>Externa resurser</value>
   </data>
   <data name="IsExternalHint" xml:space="preserve">
-    <value>Enheterna och personerna i den här gruppen, och i alla grupper under den, tillhör en annan organisation (ömsesidig hjälp, en larmcentral). Dispatch och BigBoard utelämnar dem från listor, kartor och antal om ingen väljer att visa dem. Larmplaner kan fortfarande välja dem, och de visas på varje larm de skickas till. De skickas aldrig automatiskt till ett väntande larm.</value>
+    <value>Enheterna och personerna i den här gruppen, och i alla grupper under den, tillhör en annan organisation (ömsesidig hjälp, en larmcentral). Dispatch och BigBoard utelämnar dem från listor, kartor och antal om ingen väljer att visa dem. Larmplaner kan fortfarande välja dem, och de visas på varje larm de skickas till. De skickas aldrig automatiskt till ett väntande larm. De larmas inte om larm om inte Larma externa resurser är på i utlarmningsinställningarna.</value>
   </data>
   <data name="ExternalBadge" xml:space="preserve">
     <value>Extern</value>

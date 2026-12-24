@@ -195,13 +195,13 @@
     <value>Recovery Code Login</value>
   </data>
   <data name="RecoveryCodeLoginDescription" xml:space="preserve">
-    <value>You have lost access to your authenticator app. Enter one of your recovery codes below. Each recovery code can only be used once.</value>
+    <value>Введіть один із кодів відновлення, які Resgrid показав під час увімкнення двофакторної автентифікації. Вони мають вигляд XXXXX-XXXXX, не беруться з програми автентифікації, і кожен діє один раз.</value>
   </data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve">
     <value>Recovery Code</value>
   </data>
   <data name="RecoveryCodePlaceholder" xml:space="preserve">
-    <value>xxxx-xxxx-xxxx</value>
+    <value>XXXXX-XXXXX</value>
   </data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve">
     <value>Log In with Recovery Code</value>
@@ -210,10 +210,10 @@
     <value>Use authenticator app instead</value>
   </data>
   <data name="InvalidCodeLogin" xml:space="preserve">
-    <value>Invalid authenticator code.</value>
+    <value>Цей код недійсний або вже використаний. Зачекайте, доки програма автентифікації покаже новий код, і спробуйте ще раз.</value>
   </data>
   <data name="InvalidRecoveryCode" xml:space="preserve">
-    <value>Invalid recovery code.</value>
+    <value>Цей код відновлення недійсний або вже використаний. Створення нових кодів скасовує всі попередні, тому використовуйте найновіший набір.</value>
   </data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve">
     <value>Replace Authenticator</value>

@@ -1,26 +1,24 @@
 @model Resgrid.Model.HostedSmsEvidencePage
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["SmsEvidence.Title"];
 	var afterKey = Context.Request.Query["afterKey"].ToString();
 	var afterRevision = Context.Request.Query["afterRevision"].ToString();
 }
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8"><h2>@localizer["SmsEvidence.Title"]</h2></div>
-</div>
-<div class="wrapper wrapper-content">
-	@if (ViewBag.Feedback is string feedback)
-	{
-		<p class="alert alert-info" role="status">@localizer["SmsEvidence." + feedback]</p>
-	}
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["SmsEvidence.Title"].Value, CallId = Model.CallId, Feedback = ViewBag.Feedback as string, FeedbackPrefix = "SmsEvidence." })" />
+<div class="wrapper wrapper-content rgw-page">
 	@if (Model.Entries.Count == 0)
 	{
-		<p>@localizer["SmsEvidence.Empty"]</p>
+		<div class="ibox"><div class="ibox-content text-center" role="status">
+			<i class="fa fa-comments-o fa-3x text-muted m-t-lg" aria-hidden="true"></i>
+			<h4 class="m-t-sm m-b-lg">@localizer["SmsEvidence.Empty"]</h4>
+		</div></div>
 	}
 	else
 	{
-		<p><a asp-action="ExportSmsEvidence" asp-route-callId="@Model.CallId" asp-route-threadId="@Model.ThreadId"
-			asp-route-afterKey="@afterKey" asp-route-afterRevision="@afterRevision">@localizer["SmsEvidence.ExportPage"]</a></p>
+		<div class="rgw-toolbar"><a class="btn btn-white" asp-action="ExportSmsEvidence" asp-route-callId="@Model.CallId" asp-route-threadId="@Model.ThreadId"
+			asp-route-afterKey="@afterKey" asp-route-afterRevision="@afterRevision"><i class="fa fa-download" aria-hidden="true"></i> @localizer["SmsEvidence.ExportPage"]</a></div>
 		@foreach (var entry in Model.Entries)
 		{
 			var eventType = entry.Kind switch
@@ -30,12 +28,13 @@
 					"ReplyDraft" or "ReplyPreview" or "ReplyApproved" or "ReplyAccepted" or "ReplyRefused" or "ReplyUnconfirmed" => "Reply",
 				_ => "Consent"
 			};
-			<section class="ibox"><div class="ibox-content">
-				<h3>@localizer["SmsEvidence." + eventType] <small>@entry.Kind</small></h3>
-				<time datetime="@entry.RecordedOnUtc.ToString("O")">@entry.RecordedOnUtc.ToString("u")</time>
+			<section class="ibox"><div class="ibox-title">
+				<h5>@localizer["SmsEvidence." + eventType] <small>@entry.Kind</small></h5>
+				<time class="pull-right text-muted" datetime="@entry.RecordedOnUtc.ToString("O")">@entry.RecordedOnUtc.ToString("u")</time>
+			</div><div class="ibox-content">
 				@if (entry.Delivery.HasValue)
 				{
-					<p>@localizer["SmsEvidence.Delivery." + entry.Delivery.Value]</p>
+					<p><span class="label label-default">@localizer["SmsEvidence.Delivery." + entry.Delivery.Value]</span></p>
 				}
 				@if (entry.Original != null)
 				{
@@ -43,15 +42,15 @@
 				}
 				@if (entry.Kind == "Source" && entry.Original != null)
 				{
-					<details class="m-t-sm">
+					<details class="rgw-disclosure">
 						<summary>@localizer["SmsEvidence.LinkOriginal"]</summary>
-						<form asp-action="LinkSmsOriginal" method="post">
+						<form asp-action="LinkSmsOriginal" method="post" class="rgw-disclosure-body">
 							<input type="hidden" name="callId" value="@Model.CallId" />
 							<input type="hidden" name="threadId" value="@Model.ThreadId" />
 							<input type="hidden" name="sourceKey" value="@entry.SubjectKey" />
-							<p><label>@localizer["SmsEvidence.TargetCall"] <input class="form-control" name="targetCallId" type="number" min="1" required /></label></p>
-							<p><label>@localizer["CaptionArchive.CorrectionReason"] <input class="form-control" name="reason" maxlength="300" required /></label></p>
-							<p><label><input type="checkbox" name="reporterConfirmed" value="true" required /> @localizer["SmsEvidence.ReporterConfirmed"]</label></p>
+							<div class="rgw-grid"><div class="form-group"><label class="rgw-field">@localizer["SmsEvidence.TargetCall"] <input class="form-control" name="targetCallId" type="number" min="1" required /></label></div>
+							<div class="form-group"><label class="rgw-field">@localizer["CaptionArchive.CorrectionReason"] <input class="form-control" name="reason" maxlength="300" required /></label></div></div>
+							<div class="checkbox"><label><input type="checkbox" name="reporterConfirmed" value="true" required /> @localizer["SmsEvidence.ReporterConfirmed"]</label></div>
 							<button type="submit" class="btn btn-white">@localizer["SmsEvidence.LinkOriginal"]</button>
 						</form>
 					</details>
@@ -68,7 +67,7 @@
 		}
 		@if (Model.AfterKey != null)
 		{
-			<a asp-action="SmsEvidence" asp-route-callId="@Model.CallId" asp-route-threadId="@Model.ThreadId"
+			<a class="btn btn-white" asp-action="SmsEvidence" asp-route-callId="@Model.CallId" asp-route-threadId="@Model.ThreadId"
 				asp-route-afterKey="@Model.AfterKey" asp-route-afterRevision="@Model.AfterRevision">@localizer["SmsEvidence.Next"]</a>
 		}
 	}

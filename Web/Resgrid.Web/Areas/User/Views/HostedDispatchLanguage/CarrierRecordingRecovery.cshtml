@@ -1,40 +1,43 @@
 @model IReadOnlyList<Resgrid.Model.Repositories.VoiceCarrierRecordingLeg>
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["VoiceEvidence.CarrierRecovery"];
 }
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8">
-		<h2>@localizer["VoiceEvidence.CarrierRecovery"]</h2>
-		<p><a asp-action="Index">@localizer["LanguagesAndIntake"]</a></p>
-	</div>
-</div>
-<div class="wrapper wrapper-content">
-	@if (Model.Count == 0)
-	{
-		<p>@localizer["VoiceEvidence.CarrierRecoveryEmpty"]</p>
-	}
-	else
-	{
-		<table class="table">
-			<thead>
-				<tr><th scope="col">@localizer["VoiceEvidence.Original"]</th><th scope="col">@localizer["VoiceEvidence.CarrierExpiry"]</th><th scope="col">@localizer["VoiceEvidence.Title"]</th></tr>
-			</thead>
-			<tbody>
-				@foreach (var recording in Model)
-				{
-					<tr>
-						<td>@recording.HostedRecordingSid</td>
-						<td><time datetime="@recording.CarrierExpiryOnUtc?.ToString("O")">@recording.CarrierExpiryOnUtc?.ToString("u")</time></td>
-						<td>
-							@if (recording.CallId is int callId)
-							{
-								<a asp-action="VoiceEvidence" asp-route-callId="@callId">@localizer["VoiceEvidence.Title"]</a>
-							}
-						</td>
-					</tr>
-				}
-			</tbody>
-		</table>
-	}
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["VoiceEvidence.CarrierRecovery"].Value, Section = "CarrierRecordingRecovery" })" />
+<div class="wrapper wrapper-content rgw-page">
+	<div class="ibox"><div class="ibox-content">
+		@if (Model.Count == 0)
+		{
+			<div class="text-center m-t-lg m-b-lg" role="status">
+				<i class="fa fa-life-ring fa-3x text-muted" aria-hidden="true"></i>
+				<h4 class="m-t-sm">@localizer["VoiceEvidence.CarrierRecoveryEmpty"]</h4>
+			</div>
+		}
+		else
+		{
+			<div class="table-responsive">
+				<table class="table table-striped rgw-table">
+					<thead>
+						<tr><th scope="col">@localizer["VoiceEvidence.Original"]</th><th scope="col">@localizer["VoiceEvidence.CarrierExpiry"]</th><th scope="col">@localizer["VoiceEvidence.Title"]</th></tr>
+					</thead>
+					<tbody>
+						@foreach (var recording in Model)
+						{
+							<tr>
+								<td>@recording.HostedRecordingSid</td>
+								<td><time datetime="@recording.CarrierExpiryOnUtc?.ToString("O")">@recording.CarrierExpiryOnUtc?.ToString("u")</time></td>
+								<td>
+									@if (recording.CallId is int callId)
+									{
+										<a class="btn btn-xs btn-info" asp-action="VoiceEvidence" asp-route-callId="@callId">@localizer["VoiceEvidence.Title"]</a>
+									}
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		}
+	</div></div>
 </div>

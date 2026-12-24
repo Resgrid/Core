@@ -258,7 +258,7 @@
     <value>Zasoby zewnętrzne</value>
   </data>
   <data name="IsExternalHint" xml:space="preserve">
-    <value>Jednostki i osoby z tej grupy oraz ze wszystkich grup podrzędnych należą do innej organizacji (pomoc wzajemna, centrum ratunkowe). Dispatch i BigBoard pomijają je na listach, mapach i w licznikach, chyba że ktoś wybierze ich pokazanie. Karty zadysponowania nadal mogą je wybierać i są widoczne przy każdym wezwaniu, do którego je wysłano. Nigdy nie są wysyłane automatycznie do oczekującego wezwania.</value>
+    <value>Jednostki i osoby z tej grupy oraz ze wszystkich grup podrzędnych należą do innej organizacji (pomoc wzajemna, centrum ratunkowe). Dispatch i BigBoard pomijają je na listach, mapach i w licznikach, chyba że ktoś wybierze ich pokazanie. Karty zadysponowania nadal mogą je wybierać i są widoczne przy każdym wezwaniu, do którego je wysłano. Nigdy nie są wysyłane automatycznie do oczekującego wezwania. Nie są powiadamiane o wezwaniach, chyba że w ustawieniach dysponowania włączono opcję Powiadamiaj zasoby zewnętrzne.</value>
   </data>
   <data name="ExternalBadge" xml:space="preserve">
     <value>Zewnętrzna</value>

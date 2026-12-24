@@ -2235,6 +2235,13 @@ Close Call When Last Unit Clears. An active call closes on its own when the last
 
 Default: false. Source: DepartmentSettingTypes.CloseCallWhenUnitsClear.
 
+<a id="setting-pageexternalresources"></a>
+## Page External Resources
+
+Page External Resources. Whether units and people in external groups are paged about calls like everyone else. Off by default: they can be put on a call, which shows and records them, but nothing about it is sent to them or to their station printer, and a dispatcher requests them from their organization. Run cards still propose them; automatic dispatch leaves them off the call, counts them as a shortfall and adds a call note naming them.
+
+Default: false. Source: DepartmentSettingTypes.PageExternalResources.
+
 <a id="setting-transportdestinationchecks"></a>
 ## Transport Destination Checks
 
@@ -5355,12 +5362,12 @@ Incident Back Office The Incident Back Office add-on: activation, planning, logi
 <a id="dedicated-number"></a>
 ## Department number and intake
 
-Department number and intake Choose and provision your department's number, choose whether texts and voice calls to it create pending calls, and release it when you no longer need it. Give the public, partner agencies and members one local number to text or call, and every report waits in Pending Calls for a dispatcher instead of on someone's personal phone. A rural district prints its new local number on its non-emergency reporting flyers, and a text about a tree down across a road arrives as a pending call that a dispatcher checks and sends. Once the add-on is active, open the department menu, then Private Inbound Dispatch Number. Search by country, area code or digits, provision the number you want, turn on Create pending calls from texts and save. Then send the number a test text and check Pending Calls.
+Department number and intake Choose and provision your department's number, choose whether texts and voice calls to it create pending calls, and release it when you no longer need it. Give the public, partner agencies and members one local number to text or call, and every report waits in Pending Calls for a dispatcher instead of on someone's personal phone. A rural district prints its new local number on its non-emergency reporting flyers, and a text about a tree down across a road arrives as a pending call that a dispatcher checks and sends. Once the add-on is active, open the department menu, then Call Settings, then Private Inbound Dispatch Number. Search by country, area code or digits, provision the number you want, turn on Create pending calls from texts and save. Then send the number a test text and check Pending Calls.
 
 <a id="intake-channels"></a>
 ## Intake channels
 
-Intake channels Turn texts to the department's number, mail to an intake email address, posts in a linked Slack, Teams, WhatsApp, Telegram, Discord or Google Chat channel, and signed webhook requests into pending calls. Requests that arrive outside the radio and CAD land in one queue for a dispatcher to review; intake never dispatches anyone by itself. A hospital transfer desk posts requests in a shared Teams channel, and each post becomes a pending call with the channel's default call type and priority. Open the department menu, then Intake Channels, and add a channel for each source. Choose Call template or Enhanced AI processing, limit Allowed senders, set a default priority and call type, then send a test message and check Pending Calls.
+Intake channels Turn texts to the department's number, mail to an intake email address, posts in a linked Slack, Teams, WhatsApp, Telegram, Discord or Google Chat channel, and signed webhook requests into pending calls. Requests that arrive outside the radio and CAD land in one queue for a dispatcher to review; intake never dispatches anyone by itself. A hospital transfer desk posts requests in a shared Teams channel, and each post becomes a pending call with the channel's default call type and priority. Open the department menu, then Call Settings, then Intake Channels, and add a channel for each source. Choose Call template or Enhanced AI processing, limit Allowed senders, set a default priority and call type, then send a test message and check Pending Calls.
 
 <a id="intake-spam-screening"></a>
 ## Intake spam screening

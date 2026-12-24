@@ -258,7 +258,7 @@
     <value>Risorse esterne</value>
   </data>
   <data name="IsExternalHint" xml:space="preserve">
-    <value>Le unità e le persone di questo gruppo, e di tutti i gruppi sottostanti, appartengono a un'altra organizzazione (mutuo soccorso, una centrale di emergenza). Dispatch e BigBoard le escludono da elenchi, mappe e conteggi, a meno che qualcuno scelga di mostrarle. Le schede di risposta possono comunque sceglierle, e compaiono su ogni chiamata a cui vengono inviate. Non vengono mai inviate automaticamente a una chiamata in attesa.</value>
+    <value>Le unità e le persone di questo gruppo, e di tutti i gruppi sottostanti, appartengono a un'altra organizzazione (mutuo soccorso, una centrale di emergenza). Dispatch e BigBoard le escludono da elenchi, mappe e conteggi, a meno che qualcuno scelga di mostrarle. Le schede di risposta possono comunque sceglierle, e compaiono su ogni chiamata a cui vengono inviate. Non vengono mai inviate automaticamente a una chiamata in attesa. Non vengono allertate per le chiamate, a meno che Allerta le risorse esterne sia attivo nelle impostazioni di invio.</value>
   </data>
   <data name="ExternalBadge" xml:space="preserve">
     <value>Esterno</value>

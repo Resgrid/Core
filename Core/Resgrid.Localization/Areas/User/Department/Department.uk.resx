@@ -116,6 +116,12 @@
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Also Dispatch To Entire Group</value>
   </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Сповіщати зовнішні ресурси</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>Коли вимкнено, підрозділи та людей із зовнішніх груп можна додати до виклику, який їх показує й фіксує, але Resgrid нічого їм не надсилає: диспетчер запитує їх у їхньої організації. Картки реагування й далі їх пропонують; автоматична диспетчеризація не додає їх до виклику й залишає примітку із запитом. Увімкніть, якщо ці організації теж користуються Resgrid і очікують на сповіщення.</value>
+  </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shift Settings</value>
   </data>

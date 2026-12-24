@@ -116,6 +116,12 @@
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Also Dispatch To Entire Group</value>
   </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Externe Einsatzmittel alarmieren</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>Ist dies aus, können Einheiten und Personen aus externen Gruppen einem Einsatz zugeordnet werden und werden dort angezeigt und dokumentiert, aber Resgrid sendet ihnen nichts dazu: Ein Disponent fordert sie bei ihrer Organisation an. Einsatzkarten schlagen sie weiterhin vor; die automatische Alarmierung nimmt sie nicht in den Einsatz auf und fügt eine Einsatznotiz hinzu, die darauf hinweist. Einschalten, wenn diese Organisationen ebenfalls Resgrid nutzen und alarmiert werden wollen.</value>
+  </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shift Settings</value>
   </data>

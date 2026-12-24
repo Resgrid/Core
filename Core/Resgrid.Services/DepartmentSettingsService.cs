@@ -26,6 +26,7 @@ namespace Resgrid.Services
 		private static string StatusHoldToConfirmCacheKey = "DSetStatusHoldToConfirm_{0}";
 		private static string CloseCallWhenUnitsClearCacheKey = "DSetCloseCallWhenUnitsClear_{0}";
 		private static string TransportDestinationChecksCacheKey = "DSetTransportDestinationChecks_{0}";
+		private static string PageExternalResourcesCacheKey = "DSetPageExternalResources_{0}";
 		private static string DestinationSuggestionsCacheKey = "DSetDestinationSuggestions_{0}";
 		private static string EmailCallUpdatesCacheKey = "DSetEmailCallUpdates_{0}";
 		private static string EmailLabeledFieldsCacheKey = "DSetEmailLabeledFields_{0}";
@@ -1903,6 +1904,22 @@ namespace Resgrid.Services
 			return bool.TryParse(value, out var enabled) && enabled;
 		}
 
+		public async Task<bool> GetPageExternalResourcesAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var s = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.PageExternalResources);
+				return s?.Setting ?? "false";
+			}
+
+			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(PageExternalResourcesCacheKey, departmentId), getSetting, LongCacheLength)
+				: await getSetting();
+
+			// A blank cached entry or a hand-edited row reads as the default.
+			return bool.TryParse(value, out var enabled) && enabled;
+		}
+
 		public async Task<DestinationSuggestionConfig> GetDestinationSuggestionConfigAsync(int departmentId, bool bypassCache = false)
 		{
 			async Task<string> getSetting()
@@ -2501,6 +2518,9 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.TransportDestinationChecks:
 					cacheKey = string.Format(TransportDestinationChecksCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.PageExternalResources:
+					cacheKey = string.Format(PageExternalResourcesCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.DestinationSuggestions:
 					cacheKey = string.Format(DestinationSuggestionsCacheKey, departmentId);

@@ -1,12 +1,20 @@
 @model IReadOnlyList<Resgrid.Model.Services.HostedDispatchSmsRecoveryCode>
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{ ViewBag.Title = "Resgrid | " + localizer["SmsRecovery.Title"]; }
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8"><h2>@localizer["SmsRecovery.Title"]</h2></div>
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+	<div class="col-sm-12">
+		<h2>@localizer["SmsRecovery.Title"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+			<li class="active"><strong>@localizer["SmsRecovery.Title"]</strong></li>
+		</ol>
+		<small class="text-muted">@localizer["SmsRecovery.Help"]</small>
+	</div>
 </div>
-<div class="wrapper wrapper-content">
+<div class="wrapper wrapper-content rgw-page">
 	<div class="ibox"><div class="ibox-content">
-		<p>@localizer["SmsRecovery.Help"]</p>
 		<form asp-action="Index" method="post" class="form-inline">
 			<label for="sender">@localizer["SmsRecovery.Sender"]</label>
 			<input class="form-control" id="sender" name="sender" type="tel" maxlength="32" autocomplete="off" required />
@@ -14,11 +22,11 @@
 		</form>
 		@if (Context.Response.StatusCode == 400)
 		{
-			<p class="alert alert-warning" role="status">@localizer["SmsRecovery.Unavailable"]</p>
+			<p class="alert alert-warning m-t-md" role="status">@localizer["SmsRecovery.Unavailable"]</p>
 		}
 		else if (Model is { Count: 0 })
 		{
-			<p role="status">@localizer["SmsRecovery.Empty"]</p>
+			<p class="alert alert-info m-t-md" role="status">@localizer["SmsRecovery.Empty"]</p>
 		}
 		else if (Model is { Count: > 0 })
 		{

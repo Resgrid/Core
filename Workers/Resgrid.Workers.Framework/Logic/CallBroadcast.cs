@@ -294,7 +294,12 @@ namespace Resgrid.Workers.Framework.Logic
 					}
 				}
 
-				foreach (var groupId in groupIds)
+				// An external station's printer is one more way of paging another organization; empty when they are paged.
+				var heldBackGroupIds = groupIds.Any()
+					? await scope.Resolve<IExternalResourcePagingService>().GetHeldBackGroupIdsAsync(cqi.Call.DepartmentId)
+					: new HashSet<int>();
+
+				foreach (var groupId in groupIds.Where(x => !heldBackGroupIds.Contains(x)))
 				{
 					try
 					{

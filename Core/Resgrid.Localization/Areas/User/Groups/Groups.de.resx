@@ -258,7 +258,7 @@
     <value>Externe Einsatzmittel</value>
   </data>
   <data name="IsExternalHint" xml:space="preserve">
-    <value>Die Einheiten und Personen dieser Gruppe und aller untergeordneten Gruppen gehören einer anderen Organisation (überörtliche Hilfe, Leitstelle). Dispatch und BigBoard lassen sie in Listen, Karten und Zählungen weg, sofern niemand sie einblendet. Einsatzkarten können sie weiterhin auswählen, und bei Einsätzen, zu denen sie entsandt wurden, werden sie angezeigt. Sie werden nie automatisch zu einem wartenden Einsatz gesendet.</value>
+    <value>Die Einheiten und Personen dieser Gruppe und aller untergeordneten Gruppen gehören einer anderen Organisation (überörtliche Hilfe, Leitstelle). Dispatch und BigBoard lassen sie in Listen, Karten und Zählungen weg, sofern niemand sie einblendet. Einsatzkarten können sie weiterhin auswählen, und bei Einsätzen, zu denen sie entsandt wurden, werden sie angezeigt. Sie werden nie automatisch zu einem wartenden Einsatz gesendet. Sie werden zu Einsätzen nicht alarmiert, außer Externe Einsatzmittel alarmieren ist in den Dispositionseinstellungen eingeschaltet.</value>
   </data>
   <data name="ExternalBadge" xml:space="preserve">
     <value>Extern</value>

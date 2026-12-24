@@ -1,42 +1,44 @@
 @model IReadOnlyList<Resgrid.Model.HostedDispatchLanguageReceipt>
 @using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["LanguageApproval.History"];
 }
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8">
-		<h2>@localizer["LanguageApproval.History"]</h2>
-		<a asp-action="Index">@localizer["LanguagesAndIntake"]</a>
-	</div>
-</div>
-<div class="wrapper wrapper-content">
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["LanguageApproval.History"].Value, Section = "History" })" />
+<div class="wrapper wrapper-content rgw-page">
+	@if (Model.Count > 0)
+	{
+		<div class="rgw-toolbar">
+			<a class="btn btn-white" asp-action="Export" asp-route-beforeRevision="@ViewBag.BeforeRevision"><i class="fa fa-download" aria-hidden="true"></i> @localizer["LanguageApproval.Export"]</a>
+		</div>
+	}
 	<div class="ibox">
 		<div class="ibox-content">
 			@if (Model.Count == 0)
 			{
-				<p>@localizer["LanguageApproval.NoHistory"]</p>
+				<div class="text-center m-t-lg m-b-lg" role="status">
+					<i class="fa fa-history fa-3x text-muted" aria-hidden="true"></i>
+					<h4 class="m-t-sm">@localizer["LanguageApproval.NoHistory"]</h4>
+				</div>
 			}
-			else
+			@foreach (var receipt in Model)
 			{
-				<p><a asp-action="Export" asp-route-beforeRevision="@ViewBag.BeforeRevision">@localizer["LanguageApproval.Export"]</a></p>
-				@foreach (var receipt in Model)
-				{
-					<details class="m-b-md">
-						<summary>
-							@localizer[receipt.Purposes == HostedDispatchLanguagePurposes.None ? "LanguageApproval.WithdrawnReceipt" : "LanguageApproval.AcceptedReceipt"]
-							<time datetime="@receipt.RecordedOnUtc.ToString("O")">@receipt.RecordedOnUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time>
-						</summary>
-						<dl>
-							<dt>@localizer["LanguageApproval.Actor"]</dt>
-							<dd>@receipt.ActorUserId</dd>
-							<dt>@localizer["LanguageApproval.ReceiptId"]</dt>
-							<dd>@receipt.DecisionId</dd>
+				var withdrawn = receipt.Purposes == HostedDispatchLanguagePurposes.None;
+				<details class="rgw-disclosure">
+					<summary>
+						<span class="label @(withdrawn ? "label-default" : "label-primary")">@localizer[withdrawn ? "LanguageApproval.WithdrawnReceipt" : "LanguageApproval.AcceptedReceipt"]</span>
+						<time datetime="@receipt.RecordedOnUtc.ToString("O")">@receipt.RecordedOnUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time>
+					</summary>
+					<div class="rgw-disclosure-body">
+						<dl class="rgw-review m-b-md">
+							<div class="rgw-review-row"><dt>@localizer["LanguageApproval.Actor"]</dt><dd>@receipt.ActorUserId</dd></div>
+							<div class="rgw-review-row"><dt>@localizer["LanguageApproval.ReceiptId"]</dt><dd>@receipt.DecisionId</dd></div>
 						</dl>
 						@if (receipt.Notice != null)
 						{
 							<div lang="@receipt.Notice.Locale">
-								<p style="white-space: pre-wrap">@receipt.Notice.Text</p>
+								<p class="rgw-notice">@receipt.Notice.Text</p>
 								<ul>
 									@foreach (var acknowledgment in receipt.Notice.Acknowledgments.Where(ack => receipt.AcknowledgedKeys.Contains(ack.Key)))
 									{
@@ -45,12 +47,12 @@
 								</ul>
 							</div>
 						}
-					</details>
-				}
-				@if (Model.Count == 20)
-				{
-					<a asp-action="History" asp-route-beforeRevision="@Model[^1].Revision">@localizer["LanguageApproval.Older"]</a>
-				}
+					</div>
+				</details>
+			}
+			@if (Model.Count == 20)
+			{
+				<div class="rgw-pager"><a class="btn btn-white" asp-action="History" asp-route-beforeRevision="@Model[^1].Revision">@localizer["LanguageApproval.Older"]</a></div>
 			}
 		</div>
 	</div>

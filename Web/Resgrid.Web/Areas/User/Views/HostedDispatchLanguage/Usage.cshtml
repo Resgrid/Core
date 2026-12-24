@@ -1,36 +1,60 @@
 @model IReadOnlyList<Resgrid.Model.Services.HostedDispatchRatedUsage>
 @using Resgrid.Model.Services
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
-	ViewBag.Title = localizer["IntakeUsage.Title"].Value;
+	ViewBag.Title = "Resgrid | " + localizer["IntakeUsage.Title"];
 	var summary = (HostedDispatchOperations)ViewBag.Summary;
-}
-<div class="wrapper wrapper-content">
-	<h2>@localizer["IntakeUsage.Title"]</h2>
-	<form method="get" asp-action="Usage">
-		<label>@localizer["IntakeUsage.Month"] <input name="month" type="month" value="@ViewBag.Month" /></label>
-		<button type="submit" class="btn btn-white">@localizer["IntakeUsage.Show"]</button>
-	</form>
-	@if (summary.SmsCoverageStartedOnUtc is DateTime coverage && String.CompareOrdinal((string)ViewBag.Month, coverage.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture)) <= 0)
+	var tiles = new (string Label, string Value)[]
 	{
-		<p role="status">@localizer["IntakeUsage.HistoricalIncomplete"]</p>
-	}
-	<dl>
-		<dt>@localizer["IntakeUsage.SmsReports"]</dt><dd>@summary.SmsReports</dd>
-		<dt>@localizer["IntakeUsage.Matches"]</dt><dd>@summary.LanguageMatchedOffers</dd>
-		<dt>@localizer["IntakeUsage.Fallback"]</dt><dd>@summary.LanguageFallbackOffers</dd>
-		<dt>@localizer["IntakeUsage.HumanSeconds"]</dt><dd>@(summary.ConnectedReports == 0 ? "—" : (summary.SecondsToFirstHuman / (double)summary.ConnectedReports).ToString("N0"))</dd>
-		<dt>@localizer["IntakeUsage.Handoffs"]</dt><dd>@summary.HandoffsConfirmed / @summary.HandoffsEnded</dd>
-		<dt>@localizer["IntakeUsage.Unresolved"]</dt><dd>@summary.ReportsAwaitingReview</dd>
-		<dt>@localizer["IntakeUsage.Oldest"]</dt><dd>@TimeSpan.FromSeconds(summary.OldestUnresolvedSeconds).ToString("g")</dd>
-	</dl>
-	<table class="table">
-		<thead><tr><th>@localizer["IntakeUsage.Purpose"]</th><th>@localizer["IntakeUsage.Rate"]</th><th>@localizer["IntakeUsage.Requests"]</th><th>@localizer["IntakeUsage.Known"]</th><th>@localizer["IntakeUsage.Unknown"]</th></tr></thead>
-		<tbody>
-		@foreach (var row in Model)
+		("SmsReports", summary.SmsReports.ToString()),
+		("Matches", summary.LanguageMatchedOffers.ToString()),
+		("Fallback", summary.LanguageFallbackOffers.ToString()),
+		("HumanSeconds", summary.ConnectedReports == 0 ? "—" : (summary.SecondsToFirstHuman / (double)summary.ConnectedReports).ToString("N0")),
+		("Handoffs", $"{summary.HandoffsConfirmed} / {summary.HandoffsEnded}"),
+		("Unresolved", summary.ReportsAwaitingReview.ToString()),
+		("Oldest", TimeSpan.FromSeconds(summary.OldestUnresolvedSeconds).ToString("g"))
+	};
+}
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["IntakeUsage.Title"].Value, Section = "Usage" })" />
+<div class="wrapper wrapper-content rgw-page">
+	<div class="ibox"><div class="ibox-content">
+		<form method="get" asp-action="Usage" class="form-inline">
+			<label for="usage-month">@localizer["IntakeUsage.Month"]</label>
+			<input class="form-control" id="usage-month" name="month" type="month" value="@ViewBag.Month" />
+			<button type="submit" class="btn btn-primary">@localizer["IntakeUsage.Show"]</button>
+		</form>
+		@if (summary.SmsCoverageStartedOnUtc is DateTime coverage && String.CompareOrdinal((string)ViewBag.Month, coverage.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture)) <= 0)
 		{
-			<tr><td>@localizer["IntakeUsage." + row.Purpose]</td><td>@(row.RateRevision ?? "—")</td><td>@row.Requests</td><td>@row.KnownUnits</td><td>@row.UnknownUnits</td></tr>
+			<div class="alert alert-warning m-t-md" role="status">@localizer["IntakeUsage.HistoricalIncomplete"]</div>
 		}
-		</tbody>
-	</table>
+		<div class="rgw-stat-tiles">
+			@foreach (var tile in tiles)
+			{
+				<div class="rgw-stat-tile">
+					<div class="rgw-stat-label">@localizer["IntakeUsage." + tile.Label]</div>
+					<div class="rgw-stat-value">@tile.Value</div>
+				</div>
+			}
+		</div>
+	</div></div>
+	<div class="ibox"><div class="ibox-content">
+		<div class="table-responsive">
+			<table class="table table-striped rgw-table">
+				<thead><tr>
+					<th scope="col">@localizer["IntakeUsage.Purpose"]</th>
+					<th scope="col">@localizer["IntakeUsage.Rate"]</th>
+					<th scope="col" class="text-right">@localizer["IntakeUsage.Requests"]</th>
+					<th scope="col" class="text-right">@localizer["IntakeUsage.Known"]</th>
+					<th scope="col" class="text-right">@localizer["IntakeUsage.Unknown"]</th>
+				</tr></thead>
+				<tbody>
+					@foreach (var row in Model)
+					{
+						<tr><td>@localizer["IntakeUsage." + row.Purpose]</td><td>@(row.RateRevision ?? "—")</td><td class="text-right">@row.Requests</td><td class="text-right">@row.KnownUnits</td><td class="text-right">@row.UnknownUnits</td></tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div></div>
 </div>

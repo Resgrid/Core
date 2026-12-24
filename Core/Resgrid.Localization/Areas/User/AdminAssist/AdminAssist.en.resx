@@ -6828,6 +6828,12 @@
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>When a unit's Transporting or At Hospital status goes to a destination other than its call's assigned destination, the apps require a reason and the change is noted on the call.</value>
   </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Page External Resources</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Whether units and people in external groups are paged about calls. Off by default: they show on the call, and a dispatcher requests them from their organization.</value>
+  </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Call Numbering Config</value>
   </data>
@@ -7984,7 +7990,7 @@
     <value>Choose and provision your department's number, choose whether texts and voice calls to it create pending calls, and release it when you no longer need it.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Once the add-on is active, open the department menu, then Private Inbound Dispatch Number. Search by country, area code or digits, provision the number you want, turn on Create pending calls from texts and save. Then send the number a test text and check Pending Calls.</value>
+    <value>Once the add-on is active, open the department menu, then Call Settings, then Private Inbound Dispatch Number. Search by country, area code or digits, provision the number you want, turn on Create pending calls from texts and save. Then send the number a test text and check Pending Calls.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8014,7 +8020,7 @@
     <value>A hospital transfer desk posts requests in a shared Teams channel, and each post becomes a pending call with the channel's default call type and priority.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Open the department menu, then Intake Channels, and add a channel for each source. Choose Call template or Enhanced AI processing, limit Allowed senders, set a default priority and call type, then send a test message and check Pending Calls.</value>
+    <value>Open the department menu, then Call Settings, then Intake Channels, and add a channel for each source. Choose Call template or Enhanced AI processing, limit Allowed senders, set a default priority and call type, then send a test message and check Pending Calls.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Enhanced AI call intake</value>

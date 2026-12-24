@@ -29,13 +29,15 @@ namespace Resgrid.Services
 		private readonly IProtectedProjectionService _protectedProjectionService;
 		private readonly Lazy<IAdpReleaseService> _adpRelease;
 		private readonly ICustomStateService _customStateService;
+		private readonly IExternalResourcePagingService _externalPaging;
 
 		public CommunicationService(ISmsService smsService, IEmailService emailService, IPushService pushService, IGeoLocationProvider geoLocationProvider,
 			IOutboundVoiceProvider outboundVoiceProvider, IUserProfileService userProfileService, IDepartmentSettingsService departmentSettingsService,
 			ISubscriptionsService subscriptionsService, IUserStateService userStateService, IChatbotOutboundService chatbotOutboundService,
 			IDepartmentsService departmentsService, IProtectedProjectionService protectedProjectionService, Lazy<IAdpReleaseService> adpRelease,
-			ICustomStateService customStateService = null)
+			ICustomStateService customStateService = null, IExternalResourcePagingService externalPaging = null)
 		{
+			_externalPaging = externalPaging;
 			_protectedProjectionService = protectedProjectionService;
 			_adpRelease = adpRelease;
 			_smsService = smsService;
@@ -195,7 +197,7 @@ namespace Resgrid.Services
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
 			{ DispatchTraceTelemetry.Observe(DispatchTraceStage.Skipped, reason: DispatchTraceReason.BroadcastDisabled, recipientId: dispatch.UserId); return false; }
 
-			if (!await CanSendToUser(dispatch.UserId, departmentId))
+			if (!await CanSendToUser(dispatch.UserId, departmentId) || await IsMemberHeldBackAsync(departmentId, dispatch.UserId))
 			{ DispatchTraceTelemetry.Observe(DispatchTraceStage.Skipped, reason: DispatchTraceReason.MemberIneligible, recipientId: dispatch.UserId); return false; }
 
 			if (profile == null)
@@ -340,6 +342,9 @@ namespace Resgrid.Services
 
 		public async Task<bool> SendUnitCallAsync(Call call, CallDispatchUnit dispatch, string departmentNumber, string address = null)
 		{
+			if (await IsUnitHeldBackAsync(call.DepartmentId, dispatch.UnitId))
+				return false;
+
 			var (spc, safeUnitCall) = await BuildUnitPushCallAsync(call, dispatch, address);
 
 			try
@@ -366,7 +371,7 @@ namespace Resgrid.Services
 				return false;
 
 			// The same eligibility as the dispatch itself: a member disabled, removed or now suppressed by staffing is not chased.
-			if (!await CanSendToUser(userId, departmentId))
+			if (!await CanSendToUser(userId, departmentId) || await IsMemberHeldBackAsync(departmentId, userId))
 				return false;
 
 			if (profile == null)
@@ -417,6 +422,9 @@ namespace Resgrid.Services
 				return false;
 
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(call.DepartmentId))
+				return false;
+
+			if (await IsUnitHeldBackAsync(call.DepartmentId, dispatch.UnitId))
 				return false;
 
 			var sent = false;
@@ -742,7 +750,7 @@ namespace Resgrid.Services
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
 				return false;
 
-			if (!await CanSendToUser(dispatch.UserId, departmentId))
+			if (!await CanSendToUser(dispatch.UserId, departmentId) || await IsMemberHeldBackAsync(departmentId, dispatch.UserId))
 				return false;
 
 			if (profile == null)
@@ -890,6 +898,9 @@ namespace Resgrid.Services
 
 		public async Task<bool> SendCancelUnitCallAsync(Call call, CallDispatchUnit dispatch, string departmentNumber, string address = null)
 		{
+			if (await IsUnitHeldBackAsync(call.DepartmentId, dispatch.UnitId))
+				return false;
+
 			// ADP egress: cancellation pushes are sanitized the same way as the original dispatch.
 			var safeCancelCall = await _protectedProjectionService.BuildNotificationSafeCallAsync(call.DepartmentId, call, ProtectedDataEgressChannel.Push);
 			if (!ReferenceEquals(safeCancelCall, call))
@@ -971,7 +982,7 @@ namespace Resgrid.Services
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
 				return false;
 
-			if (!await CanSendToUser(userId, departmentId))
+			if (!await CanSendToUser(userId, departmentId) || await IsMemberHeldBackAsync(departmentId, userId))
 				return false;
 
 			if (profile == null)
@@ -1484,6 +1495,21 @@ namespace Resgrid.Services
 		/// </summary>
 		private async Task<bool> DoesPlanIncludeCallsAsync(int departmentId) =>
 			await _subscriptionsService.GetTextAndVoiceAccessAsync(departmentId) != TextAndVoiceAccess.NotIncluded;
+
+		/// <summary>
+		/// Another organization's unit (Dispatch Settings, Page external resources off): it is on the call for the record, and
+		/// nothing about the call is sent to it. Every send about a call checks this or <see cref="IsMemberHeldBackAsync"/>.
+		/// </summary>
+		private async Task<bool> IsUnitHeldBackAsync(int departmentId, int unitId)
+		{
+			return _externalPaging != null && await _externalPaging.IsUnitHeldBackAsync(departmentId, unitId);
+		}
+
+		/// <summary>As <see cref="IsUnitHeldBackAsync"/>, for a member of an external group.</summary>
+		private async Task<bool> IsMemberHeldBackAsync(int departmentId, string userId)
+		{
+			return _externalPaging != null && await _externalPaging.IsMemberHeldBackAsync(departmentId, userId);
+		}
 
 		private async Task<bool> CanSendToUser(string userId, int departmentId, bool honourStaffingSuppression = true)
 		{

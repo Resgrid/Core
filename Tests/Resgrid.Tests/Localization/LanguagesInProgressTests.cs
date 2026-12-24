@@ -43,7 +43,7 @@ namespace Resgrid.Tests.Localization
 			"Readiness Pro", "Resgrid Academy", "Responder", "Route", "Routes", "SMS", "September", "Shift", "Shift #{0}", "Shifts",
 			"Single sign-on", "Spam", "Start >", "Start:", "Status", "Status:", "Supervisor", "Team", "Tracking", "Transport", "Type",
 			"Type:", "Types", "URL", "UTC", "Video", "Web", "Week", "Weekend", "Widgets", "Wind", "Workflows", "Workforce Pro", "XL", "XS", "build", "km",
-			"live", "mi", "open", "week", "xxxx-xxxx-xxxx", "{0} items", "{0} km", "{0} min", "{0} open", "{0} records",
+			"live", "mi", "open", "week", "XXXXX-XXXXX", "{0} items", "{0} km", "{0} min", "{0} open", "{0} records",
 			// Slice 2.
 			"AI", "Account", "Add-on", "Admin Assist AI", "Alarm", "Ambulance", "American Memory", "Audit", "Azure Blob", "Azure Blob Storage",
 			"Basic", "Basic Overcast", "Blueprint", "Bluesky", "Box", "Bubble", "Bulletin", "Bulletins", "Bytes", "CSV", "Cali Terrain",

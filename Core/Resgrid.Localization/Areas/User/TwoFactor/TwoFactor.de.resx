@@ -195,13 +195,13 @@
     <value>Recovery Code Login</value>
   </data>
   <data name="RecoveryCodeLoginDescription" xml:space="preserve">
-    <value>You have lost access to your authenticator app. Enter one of your recovery codes below. Each recovery code can only be used once.</value>
+    <value>Geben Sie einen der Wiederherstellungscodes ein, die Resgrid beim Einschalten der Zwei-Faktor-Authentifizierung angezeigt hat. Sie sehen aus wie XXXXX-XXXXX, stammen nicht aus Ihrer Authenticator-App und funktionieren jeweils einmal.</value>
   </data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve">
     <value>Recovery Code</value>
   </data>
   <data name="RecoveryCodePlaceholder" xml:space="preserve">
-    <value>xxxx-xxxx-xxxx</value>
+    <value>XXXXX-XXXXX</value>
   </data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve">
     <value>Log In with Recovery Code</value>
@@ -210,10 +210,10 @@
     <value>Use authenticator app instead</value>
   </data>
   <data name="InvalidCodeLogin" xml:space="preserve">
-    <value>Invalid authenticator code.</value>
+    <value>Dieser Code ist ungültig oder wurde bereits verwendet. Warten Sie, bis Ihre Authenticator-App einen neuen Code anzeigt, und versuchen Sie es erneut.</value>
   </data>
   <data name="InvalidRecoveryCode" xml:space="preserve">
-    <value>Invalid recovery code.</value>
+    <value>Dieser Wiederherstellungscode ist ungültig oder wurde bereits verwendet. Neue Codes machen alle älteren ungültig, verwenden Sie daher den neuesten Satz.</value>
   </data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve">
     <value>Replace Authenticator</value>

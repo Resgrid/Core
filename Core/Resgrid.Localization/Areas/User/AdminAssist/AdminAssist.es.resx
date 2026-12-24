@@ -6843,6 +6843,12 @@
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>Cuando el estado Transportando o En el hospital de una unidad va a un destino distinto del asignado en su llamada, las aplicaciones exigen un motivo y el cambio se anota en la llamada.</value>
   </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Avisar a los recursos externos</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Si las unidades y personas de grupos externos reciben avisos de las llamadas. Desactivado de forma predeterminada: aparecen en la llamada y un despachador las solicita a su organización.</value>
+  </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Configuración de numeración de llamadas</value>
   </data>
@@ -7999,7 +8005,7 @@
     <value>Elija y active el número de su departamento, decida si los mensajes de texto y las llamadas de voz que recibe crean llamadas pendientes y libérelo cuando ya no lo necesite.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Cuando el complemento esté activo, abra el menú del departamento y luego Private Inbound Dispatch Number. Busque por país, código de área o dígitos, active el número que quiera, encienda Crear llamadas pendientes a partir de mensajes de texto y guarde. Después envíe un mensaje de prueba al número y revise Llamadas pendientes.</value>
+    <value>Cuando el complemento esté activo, abra el menú del departamento, luego Configuración de llamadas y luego Private Inbound Dispatch Number. Busque por país, código de área o dígitos, active el número que quiera, encienda Crear llamadas pendientes a partir de mensajes de texto y guarde. Después envíe un mensaje de prueba al número y revise Llamadas pendientes.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8029,7 +8035,7 @@
     <value>La mesa de traslados de un hospital publica solicitudes en un canal compartido de Teams, y cada publicación se convierte en una llamada pendiente con el tipo de llamada y la prioridad predeterminados del canal.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Abra el menú del departamento, luego Canales de entrada, y agregue un canal para cada origen. Elija el procesamiento Plantilla de llamada o Enhanced AI, limite los Remitentes permitidos, defina una prioridad y un tipo de llamada predeterminados, y luego envíe un mensaje de prueba y revise Llamadas pendientes.</value>
+    <value>Abra el menú del departamento, luego Configuración de llamadas, luego Canales de entrada, y agregue un canal para cada origen. Elija el procesamiento Plantilla de llamada o Enhanced AI, limite los Remitentes permitidos, defina una prioridad y un tipo de llamada predeterminados, y luego envíe un mensaje de prueba y revise Llamadas pendientes.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Recepción de llamadas con Enhanced AI</value>

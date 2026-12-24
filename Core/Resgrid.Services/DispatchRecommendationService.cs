@@ -38,6 +38,7 @@ namespace Resgrid.Services
 		private readonly IOutstandingRequirementsService _outstandingRequirementsService;
 
 		private readonly IDispatchTriggerFactsService _triggerFacts;
+		private readonly ICallsService _callsService;
 
 		public DispatchRecommendationService(IRunCardsService runCardsService, IUnitsService unitsService,
 			IActionLogsService actionLogsService, IUserStateService userStateService, IPersonnelRolesService personnelRolesService,
@@ -47,8 +48,10 @@ namespace Resgrid.Services
 			IRunCardActivationsRepository runCardActivationsRepository, IEventAggregator eventAggregator,
 			IDepartmentsService departmentsService, IResponsePackagesService responsePackagesService,
 			IRunCardDecisionsRepository runCardDecisionsRepository, IFeatureToggleService featureToggleService,
-			IOutstandingRequirementsService outstandingRequirementsService, IDispatchTriggerFactsService triggerFacts)
+			IOutstandingRequirementsService outstandingRequirementsService, IDispatchTriggerFactsService triggerFacts,
+			ICallsService callsService)
 		{
+			_callsService = callsService;
 			_triggerFacts = triggerFacts;
 			_responsePackagesService = responsePackagesService;
 			_runCardDecisionsRepository = runCardDecisionsRepository;
@@ -175,6 +178,7 @@ namespace Resgrid.Services
 					await RunMoveUpPassAsync(context);
 
 				await FillDisplayNamesAsync(context);
+				MarkExternalPicks(context);
 
 				return result;
 			}
@@ -207,6 +211,7 @@ namespace Resgrid.Services
 				await RunMoveUpPassAsync(context);
 
 			await FillDisplayNamesAsync(context);
+			MarkExternalPicks(context);
 
 			return result;
 		}
@@ -266,6 +271,8 @@ namespace Resgrid.Services
 				result.Notes.Add("Auto-dispatch is off; recommendations were computed but not applied to the call.");
 				return result;
 			}
+
+			WithholdUnpagedExternal(result);
 
 			if (result.Units.Any())
 			{
@@ -378,6 +385,122 @@ namespace Resgrid.Services
 			}
 
 			await RecordDecisionAsync(call, result, createdByUserId, RunCardDecisionSources.SaveTime, cancellationToken);
+
+			await NoteWithheldAsync(call, result, createdByUserId, cancellationToken);
+		}
+
+		/// <summary>
+		/// Takes the picks that belong to another organization and are not paged out of a result about to be put on a call. A unit on
+		/// a call reads as sent, and nobody has asked for this one yet, so it becomes a shortfall for a dispatcher to act on.
+		/// </summary>
+		private static void WithholdUnpagedExternal(DispatchRecommendationResult result)
+		{
+			result.WithheldUnits = result.Units.Where(u => u.NotPaged).ToList();
+			result.WithheldPersonnel = result.Personnel.Where(p => p.NotPaged).ToList();
+
+			if (!result.HasWithheldResources)
+				return;
+
+			result.Units = result.Units.Where(u => !u.NotPaged).ToList();
+			result.Personnel = result.Personnel.Where(p => !p.NotPaged).ToList();
+
+			foreach (var row in result.WithheldUnits.GroupBy(u => (u.RequirementScope, u.SatisfiesRequirementId)))
+				AddWithheldShortfall(result, true, row.Key.RequirementScope, row.Key.SatisfiesRequirementId, row.First().UnitTypeId,
+					row.First().RowLabel ?? row.First().UnitTypeName, row.Count(), row.Count(u => u.SelectionReason != RecommendationSelectionReasons.SubstitutePackage));
+
+			foreach (var row in result.WithheldPersonnel.GroupBy(p => (p.RequirementScope, p.SatisfiesRequirementId)))
+				AddWithheldShortfall(result, false, row.Key.RequirementScope, row.Key.SatisfiesRequirementId, row.First().RoleId,
+					row.First().RowLabel ?? row.First().RoleName, row.Count(), row.Count(p => p.SelectionReason != RecommendationSelectionReasons.SubstitutePackage));
+		}
+
+		/// <param name="count">Resources withheld for the row.</param>
+		/// <param name="primaryCount">Those of them picked for the row itself; a substitute's row already counts as short.</param>
+		private static void AddWithheldShortfall(DispatchRecommendationResult result, bool isUnit, RequirementScopes scope, int requirementId, int typeOrRoleId,
+			string label, int count, int primaryCount)
+		{
+			var row = result.Decision?.ResolvedRows?.FirstOrDefault(r => r.Scope == scope && r.RequirementId == requirementId);
+			var shortfall = result.Shortfalls.FirstOrDefault(s => s.IsUnitRequirement == isUnit && s.RequirementScope == scope && s.RequirementId == requirementId);
+
+			if (shortfall != null)
+				shortfall.FilledCount = Math.Max(0, shortfall.FilledCount - primaryCount);
+			else
+				result.Shortfalls.Add(new RequirementShortfall
+				{
+					IsUnitRequirement = isUnit,
+					RequirementId = requirementId,
+					RequirementScope = scope,
+					TypeOrRoleId = typeOrRoleId,
+					TypeOrRoleName = label,
+					AlarmLevel = result.AlarmLevel,
+					RequiredCount = count,
+					FilledCount = 0,
+					Reason = RequirementShortfallReasons.ExternalNotPaged,
+					Outstanding = row?.KeepOutstanding == true
+				});
+
+			// What the substitute step put in the row's place no longer includes what was withheld.
+			var substitute = result.Decision?.Fallbacks?.FirstOrDefault(f => f.RequirementScope == scope && f.RequirementId == requirementId
+				&& f.Step == RequirementFallbackSteps.Substitute && !string.IsNullOrWhiteSpace(f.SentInstead));
+			if (substitute != null)
+			{
+				var withheld = isUnit ? result.WithheldUnits.Select(u => u.UnitName) : result.WithheldPersonnel.Select(p => p.Name);
+				var sent = substitute.SentInstead.Split(", ").Except(withheld).ToList();
+				substitute.SentInstead = sent.Count > 0 ? string.Join(", ", sent) : null;
+			}
+
+			// A "keep outstanding" row keeps the call awaiting what was withheld, as if nothing had fitted it.
+			if (row?.KeepOutstanding != true || primaryCount == 0)
+				return;
+
+			var fallback = result.Decision.Fallbacks.FirstOrDefault(f => f.RequirementScope == scope && f.RequirementId == requirementId && f.Outstanding
+				&& (f.Step == RequirementFallbackSteps.Substitute || f.Step == RequirementFallbackSteps.Shortfall));
+
+			if (fallback != null)
+				fallback.FilledCount = Math.Max(0, fallback.FilledCount - primaryCount);
+			else
+				result.Decision.Fallbacks.Add(new RunCardFallbackExplanation
+				{
+					RowLabel = row.Label,
+					RequirementScope = scope,
+					RequirementId = requirementId,
+					Step = RequirementFallbackSteps.Shortfall,
+					Outstanding = true,
+					RequiredCount = primaryCount,
+					FilledCount = 0
+				});
+		}
+
+		/// <summary>Tells the dispatcher, on the call itself, what the run card asked for that only another organization can send.</summary>
+		private async Task NoteWithheldAsync(Call call, DispatchRecommendationResult result, string createdByUserId, CancellationToken cancellationToken)
+		{
+			if (!result.HasWithheldResources || call.CallId <= 0)
+				return;
+
+			try
+			{
+				var names = WithNames(result.WithheldUnits, result.WithheldPersonnel);
+
+				await _callsService.SaveCallNoteAsync(new CallNote
+				{
+					CallId = call.CallId,
+					UserId = createdByUserId ?? call.ReportingUserId,
+					Note = $"Run card {result.MatchedRunCardName} also calls for {names}, from another organization. Not added to the call and not paged: request it from that organization, then add it to the call.",
+					Timestamp = DateTime.UtcNow
+				}, cancellationToken);
+			}
+			catch (Exception ex)
+			{
+				// The shortfall event and the result still say so.
+				Framework.Logging.LogException(ex, $"The withheld external resources of call {call.CallId} could not be noted.");
+			}
+		}
+
+		private static string WithNames(IEnumerable<UnitRecommendation> units, IEnumerable<PersonnelRecommendation> personnel)
+		{
+			return string.Join(", ", units.Select(u => string.IsNullOrWhiteSpace(u.StationGroupName) ? u.UnitName : $"{u.UnitName} ({u.StationGroupName})")
+				.Concat(personnel.Select(p => p.Name ?? p.RoleName))
+				.Where(n => !string.IsNullOrWhiteSpace(n))
+				.Distinct());
 		}
 
 		#region Candidate pools
@@ -467,6 +590,8 @@ namespace Resgrid.Services
 			public Dictionary<int, string> RoleNames { get; set; } = new Dictionary<int, string>();
 			/// <summary>The department's groups by id; loaded once, when a unit's station first has to be looked up.</summary>
 			public Dictionary<int, DepartmentGroup> GroupsById { get; set; }
+			/// <summary>The department pages external resources about calls like everyone else.</summary>
+			public bool PageExternalResources { get; set; }
 			/// <summary>Road closures already named in the notes.</summary>
 			public HashSet<string> RoadClosuresNoted { get; } = new HashSet<string>(StringComparer.Ordinal);
 		}
@@ -681,12 +806,14 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// Marks the candidates in external groups. Only the own-resources-first ranking and the move-up pass treat them
-		/// differently, so a department with neither pays no group read for it.
+		/// Marks the candidates in external groups. Only the own-resources-first ranking, the move-up pass and a department that
+		/// does not page external resources treat them differently; with none of those there is no group read for it.
 		/// </summary>
 		private async Task MarkExternalCandidatesAsync(RecommendationContext context)
 		{
-			if (!context.Config.OwnResourcesFirst && !context.Config.MoveUpRecommendationsEnabled)
+			context.PageExternalResources = await _departmentSettingsService.GetPageExternalResourcesAsync(context.Request.DepartmentId);
+
+			if (!context.Config.OwnResourcesFirst && !context.Config.MoveUpRecommendationsEnabled && context.PageExternalResources)
 				return;
 
 			var external = DepartmentGroupHierarchy.GetExternalGroupIds((await GetGroupsByIdAsync(context)).Values);
@@ -699,6 +826,30 @@ namespace Resgrid.Services
 
 			foreach (var candidate in context.PersonnelCandidates)
 				candidate.IsExternal = candidate.StationGroupId.HasValue && external.Contains(candidate.StationGroupId.Value);
+		}
+
+		/// <summary>Says on each pick whether it is another organization's, and whether dispatching it would page anyone.</summary>
+		private static void MarkExternalPicks(RecommendationContext context)
+		{
+			var units = context.UnitCandidates.Where(c => c.IsExternal).Select(c => c.Unit.UnitId).ToHashSet();
+			var people = context.PersonnelCandidates.Where(c => c.IsExternal).Select(c => c.UserId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			var result = context.Result;
+
+			foreach (var unit in result.Units.Where(u => units.Contains(u.UnitId)))
+			{
+				unit.IsExternal = true;
+				unit.NotPaged = !context.PageExternalResources;
+			}
+
+			foreach (var person in result.Personnel.Where(p => people.Contains(p.UserId ?? string.Empty)))
+			{
+				person.IsExternal = true;
+				person.NotPaged = !context.PageExternalResources;
+			}
+
+			var names = WithNames(result.Units.Where(u => u.NotPaged), result.Personnel.Where(p => p.NotPaged));
+			if (names.Length > 0)
+				result.Notes.Add($"From another organization, not paged by Resgrid: {names}. A dispatcher has to request them there.");
 		}
 
 		/// <summary>

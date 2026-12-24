@@ -88,6 +88,7 @@ namespace Resgrid.Tests.Security
 			TwoFactorConfig.AuthenticatorSeedKeyRing = _ring;
 			TwoFactorConfig.AuthenticatorSeedActiveKeyId = _active;
 			TwoFactorConfig.AuthenticatorSeedEncryptionEnabled = _gate;
+			SecurityConfig.PreviousEncryptionKey = SecurityConfig.PreviousEncryptionSaltValue = "";
 		}
 
 		private string Stored(string userId = UserId) => _tokens.GetValueOrDefault((userId, AuthenticatorSeedProtector.ActiveLoginProvider, AuthenticatorSeedProtector.ActiveTokenName));
@@ -148,6 +149,21 @@ namespace Resgrid.Tests.Security
 
 			TwoFactorConfig.AuthenticatorSeedKeyRing = "k2=" + RandomKey();
 			AuthenticatorSeedProtector.Unprotect(UserId, AuthenticatorSeedUse.Active, underK1).Failed.Should().BeTrue();
+		}
+
+		[Test]
+		public void A_seed_from_before_the_master_key_changed_reads_under_the_previous_key_and_is_rewrapped()
+		{
+			var stored = AuthenticatorSeedProtector.Protect(UserId, AuthenticatorSeedUse.Active, Seed);
+			var oldKey = SecurityConfig.EncryptionKey;
+			SecurityConfig.EncryptionKey = "a-different-master-key-0123456789";
+			AuthenticatorSeedProtector.Unprotect(UserId, AuthenticatorSeedUse.Active, stored).Failed.Should().BeTrue();
+
+			SecurityConfig.PreviousEncryptionKey = oldKey;
+			var read = AuthenticatorSeedProtector.Unprotect(UserId, AuthenticatorSeedUse.Active, stored);
+			read.Value.Should().Be(Seed);
+			read.NeedsRewrap.Should().BeTrue();
+			AuthenticatorSeedProtector.Unprotect(OtherUserId, AuthenticatorSeedUse.Active, stored).Failed.Should().BeTrue("still bound to its account");
 		}
 
 		private static string ProtectWith(string ring, string active, string userId)

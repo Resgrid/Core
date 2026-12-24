@@ -6843,6 +6843,12 @@
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>Lorsque le statut En transport ou À l'hôpital d'une unité vise une destination différente de celle attribuée à son appel, les applications exigent un motif et le changement est noté sur l'appel.</value>
   </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Alerter les ressources externes</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Indique si les unités et les personnes de groupes externes sont alertées pour les appels. Désactivé par défaut : elles s'affichent sur l'appel et un répartiteur les demande à leur organisation.</value>
+  </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Configuration de la numérotation des appels</value>
   </data>
@@ -7999,7 +8005,7 @@
     <value>Choisissez et mettez en service le numéro de votre service, décidez si les SMS et les appels vocaux qu'il reçoit créent des appels en attente, et libérez-le quand vous n'en avez plus besoin.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Une fois le module complémentaire actif, ouvrez le menu du service, puis Private Inbound Dispatch Number. Recherchez par pays, indicatif régional ou chiffres, mettez en service le numéro voulu, activez Créer des appels en attente à partir des SMS et enregistrez. Envoyez ensuite un SMS de test au numéro et vérifiez Appels en attente.</value>
+    <value>Une fois le module complémentaire actif, ouvrez le menu du service, puis Paramètres des appels, puis Private Inbound Dispatch Number. Recherchez par pays, indicatif régional ou chiffres, mettez en service le numéro voulu, activez Créer des appels en attente à partir des SMS et enregistrez. Envoyez ensuite un SMS de test au numéro et vérifiez Appels en attente.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8029,7 +8035,7 @@
     <value>Le bureau des transferts d'un hôpital publie ses demandes dans un canal Teams partagé, et chaque message devient un appel en attente avec le type d'appel et la priorité par défaut du canal.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Ouvrez le menu du service, puis Canaux d'entrée, et ajoutez un canal pour chaque source. Choisissez le traitement Modèle d'appel ou Enhanced AI, limitez les Expéditeurs autorisés, définissez une priorité et un type d'appel par défaut, puis envoyez un message de test et vérifiez Appels en attente.</value>
+    <value>Ouvrez le menu du service, puis Paramètres des appels, puis Canaux d'entrée, et ajoutez un canal pour chaque source. Choisissez le traitement Modèle d'appel ou Enhanced AI, limitez les Expéditeurs autorisés, définissez une priorité et un type d'appel par défaut, puis envoyez un message de test et vérifiez Appels en attente.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Réception des appels par Enhanced AI</value>

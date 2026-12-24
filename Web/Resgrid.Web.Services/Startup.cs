@@ -152,6 +152,8 @@ namespace Resgrid.Web.ServicesCore
 			services.AddScoped<IRoleStore<Model.Identity.IdentityRole>, IdentityRoleStore>();
 			services.AddScoped<IUserClaimsPrincipalFactory<Model.Identity.IdentityUser>, ClaimsPrincipalFactory<Model.Identity.IdentityUser, Model.Identity.IdentityRole>>();
 
+			// Before AddIdentity, which adds its own validator only when there is none.
+			services.AddScoped<IUserValidator<Model.Identity.IdentityUser>, ResgridUserValidator>();
 			services.AddIdentity<Model.Identity.IdentityUser, Model.Identity.IdentityRole>(config =>
 			{
 				config.SignIn.RequireConfirmedAccount = false;
@@ -917,7 +919,6 @@ namespace Resgrid.Web.ServicesCore
 			builder.RegisterType<Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter>().AsSelf().SingleInstance();
 			builder.RegisterType<Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckService>().AsSelf().InstancePerLifetimeScope();
 
-			builder.RegisterType<UserValidator<Model.Identity.IdentityUser>>().As<IUserValidator<Model.Identity.IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<PasswordValidator<Model.Identity.IdentityUser>>().As<IPasswordValidator<Model.Identity.IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<PasswordHasher<Model.Identity.IdentityUser>>().As<IPasswordHasher<Model.Identity.IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<UpperInvariantLookupNormalizer>().As<ILookupNormalizer>().InstancePerLifetimeScope();

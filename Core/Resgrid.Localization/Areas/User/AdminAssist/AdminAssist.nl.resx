@@ -9100,6 +9100,14 @@
     <value>Wanneer de status Transport of In ziekenhuis van een eenheid een andere bestemming krijgt dan de bestemming die aan haar interventie is toegewezen, vragen de apps verplicht een reden en wordt de wijziging bij de interventie genoteerd.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Externe middelen alarmeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Of eenheden en personen in externe groepen voor interventies worden gealarmeerd. Standaard uit: ze worden bij de interventie getoond en een dispatcher vraagt ze aan bij hun organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Instellingen interventienummering</value>
     <comment>machine-translated</comment>
@@ -10641,7 +10649,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Zodra de add-on actief is, opent u het organisatiemenu en dan Privénummer voor inkomende dispatching. Zoek op land, netnummer of cijfers, activeer het gewenste nummer, schakel Wachtende interventies aanmaken uit sms'en in en sla op. Stuur daarna een test-sms naar het nummer en controleer Wachtende interventies.</value>
+    <value>Zodra de add-on actief is, opent u het organisatiemenu, dan Interventie-instellingen en dan Privénummer voor inkomende dispatching. Zoek op land, netnummer of cijfers, activeer het gewenste nummer, schakel Wachtende interventies aanmaken uit sms'en in en sla op. Stuur daarna een test-sms naar het nummer en controleer Wachtende interventies.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
@@ -10681,7 +10689,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Open het organisatiemenu en dan Intakekanalen, en voeg voor elke bron een kanaal toe. Kies verwerking met Interventiesjabloon of Enhanced AI, beperk Toegestane afzenders, stel een standaardprioriteit en een standaardinterventietype in, stuur daarna een testbericht en controleer Wachtende interventies.</value>
+    <value>Open het organisatiemenu, dan Interventie-instellingen en dan Intakekanalen, en voeg voor elke bron een kanaal toe. Kies verwerking met Interventiesjabloon of Enhanced AI, beperk Toegestane afzenders, stel een standaardprioriteit en een standaardinterventietype in, stuur daarna een testbericht en controleer Wachtende interventies.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">

@@ -1334,7 +1334,7 @@
     <value>Herkomst verifiëren</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>Dit item nakijken</value>
     <comment>machine-translated</comment>
   </data>
@@ -1634,4 +1634,6 @@
     <value>De rapportering voor deze maand kan onvolledig zijn omdat sommige originelen zijn vervallen voordat de duurzame telling begon.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Uw wijzigingen zijn opgeslagen.</value><comment>machine-translated</comment></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>Uw wijzigingen konden niet worden opgeslagen. Controleer de velden, vernieuw de pagina en probeer het opnieuw.</value><comment>machine-translated</comment></data>
 </root>

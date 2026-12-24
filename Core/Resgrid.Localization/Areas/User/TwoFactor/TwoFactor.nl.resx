@@ -184,7 +184,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="RecoveryCodeLoginDescription" xml:space="preserve">
-    <value>U hebt geen toegang meer tot uw authenticator-app. Voer hieronder een van uw herstelcodes in. Elke herstelcode kan maar één keer worden gebruikt.</value>
+    <value>Voer een van de herstelcodes in die Resgrid liet zien toen u tweefactorauthenticatie inschakelde. Ze zien eruit als XXXXX-XXXXX, komen niet uit uw authenticator-app en werken elk één keer.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve">
@@ -192,7 +192,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="RecoveryCodePlaceholder" xml:space="preserve">
-    <value>xxxx-xxxx-xxxx</value>
+    <value>XXXXX-XXXXX</value>
     <comment>machine-translated</comment>
   </data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve">
@@ -204,11 +204,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="InvalidCodeLogin" xml:space="preserve">
-    <value>Ongeldige authenticatorcode.</value>
+    <value>Deze code is ongeldig of al gebruikt. Wacht tot uw authenticator-app een nieuwe code toont en probeer het opnieuw.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="InvalidRecoveryCode" xml:space="preserve">
-    <value>Ongeldige herstelcode.</value>
+    <value>Deze herstelcode is ongeldig of al gebruikt. Nieuwe codes maken alle oudere ongeldig, dus gebruik de nieuwste set.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve">

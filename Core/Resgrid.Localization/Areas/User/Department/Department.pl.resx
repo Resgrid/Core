@@ -116,6 +116,12 @@
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Also Dispatch To Entire Group</value>
   </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Powiadamiaj zasoby zewnętrzne</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>Gdy wyłączone, jednostki i osoby z grup zewnętrznych można dodać do wezwania, które je pokazuje i zapisuje, ale Resgrid nic im nie wysyła: dyspozytor zamawia je w ich organizacji. Karty zadysponowania nadal je proponują; automatyczne dysponowanie nie dodaje ich do wezwania i zostawia notatkę z prośbą o nie. Włącz, jeśli te organizacje też używają Resgrid i oczekują powiadomień.</value>
+  </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shift Settings</value>
   </data>

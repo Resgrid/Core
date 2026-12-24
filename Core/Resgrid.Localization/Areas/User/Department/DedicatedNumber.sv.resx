@@ -765,7 +765,7 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="IntakeHistory.Verify" xml:space="preserve">
     <value>Verifiera ursprung</value>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>Granska posten</value>
   </data>
   <data name="IntakeHistory.Reviewer" xml:space="preserve">
@@ -952,4 +952,6 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="VoiceReview.Restart" xml:space="preserve"><value>Starta om scenariot</value></data>
   <data name="VoiceReview.Finish" xml:space="preserve"><value>Mottagningen är klar</value></data>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Månadens rapporter kan vara ofullständiga eftersom vissa original löpte ut innan den varaktiga räkningen började.</value></data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Dina ändringar har sparats.</value></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>Dina ändringar kunde inte sparas. Kontrollera fälten, uppdatera sidan och försök igen.</value></data>
 </root>

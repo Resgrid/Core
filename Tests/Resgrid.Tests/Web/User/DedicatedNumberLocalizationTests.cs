@@ -28,7 +28,7 @@ namespace Resgrid.Tests.Web.User
 			{
 				[Path.Combine(user, "Views", "DedicatedNumber", "Index.cshtml")] = "localizer",
 				[Path.Combine(user, "Views", "Department", "_DedicatedNumberSummary.cshtml")] = "dedicatedNumberLocalizer",
-				[Path.Combine(user, "Views", "Shared", "_TopNavbar.cshtml")] = "dedicatedNumberLocalizer",
+				[Path.Combine(user, "Views", "Department", "CallSettings.cshtml")] = "dedicatedNumberLocalizer",
 				[Path.Combine(user, "Controllers", "DedicatedNumberController.cs")] = "_localizer",
 				[Path.Combine(user, "Controllers", "DedicatedNumberBillingController.cs")] = "_strings"
 			};

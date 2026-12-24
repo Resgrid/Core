@@ -6843,6 +6843,12 @@
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>Wenn der Status Transport oder Im Krankenhaus einer Einheit ein anderes Ziel als das im Einsatz zugewiesene hat, verlangen die Apps eine Begründung, und die Änderung wird im Einsatz vermerkt.</value>
   </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Externe Einsatzmittel alarmieren</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Ob Einheiten und Personen in externen Gruppen zu Einsätzen alarmiert werden. Standardmäßig aus: Sie werden beim Einsatz angezeigt, und ein Disponent fordert sie bei ihrer Organisation an.</value>
+  </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Konfiguration der Einsatznummerierung</value>
   </data>
@@ -7999,7 +8005,7 @@
     <value>Wählen Sie die Nummer Ihrer Abteilung aus und stellen Sie sie bereit, legen Sie fest, ob SMS und Anrufe an sie ausstehende Einsätze erzeugen, und geben Sie sie frei, wenn Sie sie nicht mehr brauchen.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Sobald die Erweiterung aktiv ist, öffnen Sie das Abteilungsmenü und dann Private Inbound Dispatch Number. Suchen Sie nach Land, Vorwahl oder Ziffern, stellen Sie die gewünschte Nummer bereit, aktivieren Sie Ausstehende Einsätze aus SMS erstellen und speichern Sie. Senden Sie dann eine Test-SMS an die Nummer und prüfen Sie Ausstehende Einsätze.</value>
+    <value>Sobald die Erweiterung aktiv ist, öffnen Sie das Abteilungsmenü, dann Einsatzeinstellungen und dann Private Inbound Dispatch Number. Suchen Sie nach Land, Vorwahl oder Ziffern, stellen Sie die gewünschte Nummer bereit, aktivieren Sie Ausstehende Einsätze aus SMS erstellen und speichern Sie. Senden Sie dann eine Test-SMS an die Nummer und prüfen Sie Ausstehende Einsätze.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8029,7 +8035,7 @@
     <value>Die Verlegungsstelle eines Krankenhauses postet Anfragen in einem gemeinsamen Teams-Kanal, und jeder Beitrag wird zu einem ausstehenden Einsatz mit der Standard-Einsatzart und Standardpriorität des Kanals.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Öffnen Sie das Abteilungsmenü und dann Eingangskanäle, und legen Sie für jede Quelle einen Kanal an. Wählen Sie als Verarbeitung Einsatzvorlage oder Enhanced AI, beschränken Sie Zugelassene Absender, legen Sie Standardpriorität und Standard-Einsatzart fest, senden Sie dann eine Testnachricht und prüfen Sie Ausstehende Einsätze.</value>
+    <value>Öffnen Sie das Abteilungsmenü, dann Einsatzeinstellungen und dann Eingangskanäle, und legen Sie für jede Quelle einen Kanal an. Wählen Sie als Verarbeitung Einsatzvorlage oder Enhanced AI, beschränken Sie Zugelassene Absender, legen Sie Standardpriorität und Standard-Einsatzart fest, senden Sie dann eine Testnachricht und prüfen Sie Ausstehende Einsätze.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Enhanced-AI-Einsatzannahme</value>

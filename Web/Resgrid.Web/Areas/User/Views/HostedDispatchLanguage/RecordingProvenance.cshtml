@@ -1,19 +1,38 @@
 @model IReadOnlyList<Resgrid.Model.Repositories.HostedQuarantinedRecording>
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
-@{ ViewBag.Title = localizer["IntakeHistory.Provenance"].Value; }
-<div class="wrapper wrapper-content">
-	<h2>@localizer["IntakeHistory.Provenance"]</h2>
-	<p>@localizer["IntakeHistory.ProvenanceDetail"]</p>
-	@if (ViewBag.Feedback is string feedback)
-	{
-		<p role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
-	}
-	@foreach (var candidate in Model)
-	{
-		<form method="post" asp-action="VerifyRecordingProvenance" asp-route-callId="@ViewBag.CallId">
-			<input type="hidden" name="attachmentId" value="@candidate.AttachmentId" />
-			<span>@candidate.AttachmentId · @candidate.RecordedOnUtc?.ToString("g") · @candidate.Size</span>
-			<button type="submit" class="btn btn-white">@localizer["IntakeHistory.Verify"]</button>
-		</form>
-	}
+@{ ViewBag.Title = "Resgrid | " + localizer["IntakeHistory.Provenance"]; }
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["IntakeHistory.Provenance"].Value, Intro = localizer["IntakeHistory.ProvenanceDetail"].Value,
+	CallId = (int)ViewBag.CallId, Feedback = ViewBag.Feedback as string })" />
+<div class="wrapper wrapper-content rgw-page">
+	<div class="rgw-toolbar"><a class="btn btn-white" asp-action="IntakeHistory" asp-route-callId="@ViewBag.CallId">@localizer["IntakeHistory.Title"]</a></div>
+	<div class="ibox"><div class="ibox-content">
+		@if (Model.Count == 0)
+		{
+			<div class="text-center m-t-lg m-b-lg" aria-hidden="true"><i class="fa fa-microphone-slash fa-3x text-muted"></i></div>
+		}
+		else
+		{
+			<div class="table-responsive">
+				<table class="table table-striped rgw-table">
+					<tbody>
+						@foreach (var candidate in Model)
+						{
+							<tr>
+								<td>@candidate.AttachmentId</td>
+								<td>@candidate.RecordedOnUtc?.ToString("g")</td>
+								<td>@candidate.Size</td>
+								<td class="rgw-row-actions">
+									<form method="post" asp-action="VerifyRecordingProvenance" asp-route-callId="@ViewBag.CallId">
+										<input type="hidden" name="attachmentId" value="@candidate.AttachmentId" />
+										<button type="submit" class="btn btn-xs btn-primary">@localizer["IntakeHistory.Verify"]</button>
+									</form>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		}
+	</div></div>
 </div>

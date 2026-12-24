@@ -8,7 +8,6 @@
     ViewData["Title"] = localizer[editing ? "EditTitle" : "New"].Value;
     ViewData["Subtitle"] = localizer["Intro"].Value;
     ViewData["Error"] = Model.Error;
-    ViewBag.Title = "Resgrid | " + localizer[editing ? "EditTitle" : "New"];
 
     async Task Picker(string name, string label, Dictionary<int, string> options, List<int> selected)
     {

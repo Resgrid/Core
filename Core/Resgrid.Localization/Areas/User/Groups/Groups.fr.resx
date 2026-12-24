@@ -258,7 +258,7 @@
     <value>Ressources externes</value>
   </data>
   <data name="IsExternalHint" xml:space="preserve">
-    <value>Les unités et les personnes de ce groupe, et de tous les groupes en dessous, appartiennent à une autre organisation (renfort mutuel, centre de secours). Dispatch et BigBoard les laissent en dehors de leurs listes, cartes et décomptes, sauf si quelqu'un choisit de les afficher. Les cartes d'engagement peuvent toujours les choisir, et elles apparaissent sur tout appel où elles sont envoyées. Elles ne sont jamais envoyées automatiquement sur un appel en attente.</value>
+    <value>Les unités et les personnes de ce groupe, et de tous les groupes en dessous, appartiennent à une autre organisation (renfort mutuel, centre de secours). Dispatch et BigBoard les laissent en dehors de leurs listes, cartes et décomptes, sauf si quelqu'un choisit de les afficher. Les cartes d'engagement peuvent toujours les choisir, et elles apparaissent sur tout appel où elles sont envoyées. Elles ne sont jamais envoyées automatiquement sur un appel en attente. Elles ne sont pas alertées pour les appels, sauf si Alerter les ressources externes est activé dans les paramètres de répartition.</value>
   </data>
   <data name="ExternalBadge" xml:space="preserve">
     <value>Externe</value>

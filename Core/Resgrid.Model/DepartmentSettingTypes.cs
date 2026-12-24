@@ -419,5 +419,14 @@
 		/// <c>IDepartmentSettingsService.GetCallMapLayersAsync</c>.
 		/// </summary>
 		CallMapLayers = 160,
+
+		/// <summary>
+		/// "true"/"false", Dispatch Settings → Page external resources: whether units and people in external groups
+		/// (<see cref="DepartmentGroup.IsExternal"/>) are paged about calls like everyone else. Missing = false: they are recorded
+		/// and shown on the call, and dispatchers contact their organization themselves. Read through
+		/// <c>IDepartmentSettingsService.GetPageExternalResourcesAsync</c>; who it holds back is worked out by
+		/// <c>IExternalResourcePagingService</c>.
+		/// </summary>
+		PageExternalResources = 161,
 	}
 }

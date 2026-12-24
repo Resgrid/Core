@@ -765,7 +765,7 @@ Scadenza dell’approvazione per l’attivazione — {8}</value>
   <data name="IntakeHistory.Verify" xml:space="preserve">
     <value>Verifica provenienza</value>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>Rivedi questa voce</value>
   </data>
   <data name="IntakeHistory.Reviewer" xml:space="preserve">
@@ -952,4 +952,6 @@ Scadenza dell’approvazione per l’attivazione — {8}</value>
   <data name="VoiceReview.Restart" xml:space="preserve"><value>Riavvia scenario</value></data>
   <data name="VoiceReview.Finish" xml:space="preserve"><value>Acquisizione completata</value></data>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Le segnalazioni di questo mese potrebbero essere incomplete perché alcuni originali sono scaduti prima dell’inizio del conteggio permanente.</value></data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Le modifiche sono state salvate.</value></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>Impossibile salvare le modifiche. Controlla i campi, aggiorna la pagina e riprova.</value></data>
 </root>

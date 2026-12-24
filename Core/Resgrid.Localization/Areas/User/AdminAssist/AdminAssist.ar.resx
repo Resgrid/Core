@@ -6843,6 +6843,12 @@
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>عندما تتجه حالة «نقل» أو «في المستشفى» لوحدة إلى وجهة غير الوجهة المحددة في بلاغها، تطلب التطبيقات سببًا ويُسجَّل التغيير على البلاغ.</value>
   </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>تنبيه الموارد الخارجية</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>ما إذا كانت الوحدات والأشخاص في المجموعات الخارجية يُنبَّهون بشأن المكالمات. متوقف افتراضيًا: يظهرون في المكالمة ويطلبهم المُرسِل من جهتهم.</value>
+  </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>إعداد ترقيم البلاغات</value>
   </data>
@@ -7999,7 +8005,7 @@
     <value>اختر رقم قسمك وفعّله، وحدد ما إذا كانت الرسائل النصية والمكالمات الصوتية إليه تنشئ بلاغات معلقة، وحرّره عندما لا تعود بحاجة إليه.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>بعد تفعيل الإضافة، افتح قائمة القسم ثم Private Inbound Dispatch Number. ابحث حسب البلد أو رمز المنطقة أو الأرقام، وفعّل الرقم الذي تريده، وشغّل إنشاء بلاغات معلقة من الرسائل النصية واحفظ. ثم أرسل رسالة نصية تجريبية إلى الرقم وتحقق من البلاغات المعلقة.</value>
+    <value>بعد تفعيل الإضافة، افتح قائمة القسم، ثم إعدادات البلاغات ثم Private Inbound Dispatch Number. ابحث حسب البلد أو رمز المنطقة أو الأرقام، وفعّل الرقم الذي تريده، وشغّل إنشاء بلاغات معلقة من الرسائل النصية واحفظ. ثم أرسل رسالة نصية تجريبية إلى الرقم وتحقق من البلاغات المعلقة.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8029,7 +8035,7 @@
     <value>ينشر مكتب نقل المرضى في مستشفى طلباته في قناة Teams مشتركة، فيتحول كل منشور إلى بلاغ معلق بنوع البلاغ والأولوية الافتراضيين للقناة.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>افتح قائمة القسم، ثم قنوات الاستقبال، وأضف قناة لكل مصدر. اختر المعالجة بقالب البلاغ أو Enhanced AI، وقيّد المرسلين المسموح لهم، واضبط الأولوية ونوع البلاغ الافتراضيين، ثم أرسل رسالة تجريبية وتحقق من البلاغات المعلقة.</value>
+    <value>افتح قائمة القسم، ثم إعدادات البلاغات، ثم قنوات الاستقبال، وأضف قناة لكل مصدر. اختر المعالجة بقالب البلاغ أو Enhanced AI، وقيّد المرسلين المسموح لهم، واضبط الأولوية ونوع البلاغ الافتراضيين، ثم أرسل رسالة تجريبية وتحقق من البلاغات المعلقة.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>استقبال البلاغات بواسطة Enhanced AI</value>

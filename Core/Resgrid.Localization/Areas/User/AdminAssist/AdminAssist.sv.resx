@@ -6843,6 +6843,12 @@
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>När en enhets status Transporterar eller På sjukhus går till en annan destination än larmets tilldelade destination kräver apparna en anledning och ändringen antecknas i larmet.</value>
   </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Larma externa resurser</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Om enheter och personer i externa grupper larmas. Av som standard: de visas på larmet och en operatör begär dem från deras organisation.</value>
+  </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Konfiguration för larmnumrering</value>
   </data>
@@ -7999,7 +8005,7 @@
     <value>Välj och aktivera avdelningens nummer, bestäm om sms och röstsamtal till det skapar väntande larm, och släpp det när ni inte längre behöver det.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>När tillägget är aktivt öppnar du avdelningsmenyn och sedan Private Inbound Dispatch Number. Sök på land, riktnummer eller siffror, aktivera numret du vill ha, slå på Skapa väntande ärenden från sms och spara. Skicka sedan ett test-sms till numret och kontrollera Väntande larm.</value>
+    <value>När tillägget är aktivt öppnar du avdelningsmenyn, sedan Larminställningar och sedan Private Inbound Dispatch Number. Sök på land, riktnummer eller siffror, aktivera numret du vill ha, slå på Skapa väntande ärenden från sms och spara. Skicka sedan ett test-sms till numret och kontrollera Väntande larm.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8029,7 +8035,7 @@
     <value>Transportsamordningen på ett sjukhus lägger upp förfrågningar i en delad Teams-kanal, och varje inlägg blir ett väntande larm med kanalens standardlarmtyp och standardprioritet.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Öppna avdelningsmenyn, sedan Mottagningskanaler, och lägg till en kanal för varje källa. Välj bearbetningen Larmmall eller Enhanced AI, begränsa Tillåtna avsändare, ange standardprioritet och standardlarmtyp, skicka sedan ett testmeddelande och kontrollera Väntande larm.</value>
+    <value>Öppna avdelningsmenyn, sedan Larminställningar, sedan Mottagningskanaler, och lägg till en kanal för varje källa. Välj bearbetningen Larmmall eller Enhanced AI, begränsa Tillåtna avsändare, ange standardprioritet och standardlarmtyp, skicka sedan ett testmeddelande och kontrollera Väntande larm.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Larmmottagning med Enhanced AI</value>

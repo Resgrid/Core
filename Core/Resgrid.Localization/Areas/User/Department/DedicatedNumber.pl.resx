@@ -765,7 +765,7 @@ Wygaśnięcie zatwierdzenia wdrożenia — {8}</value>
   <data name="IntakeHistory.Verify" xml:space="preserve">
     <value>Sprawdź pochodzenie</value>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>Sprawdź ten wpis</value>
   </data>
   <data name="IntakeHistory.Reviewer" xml:space="preserve">
@@ -952,4 +952,6 @@ Wygaśnięcie zatwierdzenia wdrożenia — {8}</value>
   <data name="VoiceReview.Restart" xml:space="preserve"><value>Uruchom scenariusz ponownie</value></data>
   <data name="VoiceReview.Finish" xml:space="preserve"><value>Przyjmowanie zgłoszenia zakończone</value></data>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Zgłoszenia z tego miesiąca mogą być niekompletne, ponieważ część oryginałów wygasła przed rozpoczęciem trwałego zliczania.</value></data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Zmiany zostały zapisane.</value></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>Nie udało się zapisać zmian. Sprawdź pola, odśwież stronę i spróbuj ponownie.</value></data>
 </root>

@@ -765,7 +765,7 @@ Vigencia de la aprobación del despliegue — {8}</value>
   <data name="IntakeHistory.Verify" xml:space="preserve">
     <value>Verificar procedencia</value>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>Revisar este registro</value>
   </data>
   <data name="IntakeHistory.Reviewer" xml:space="preserve">
@@ -952,4 +952,6 @@ Vigencia de la aprobación del despliegue — {8}</value>
   <data name="VoiceReview.Restart" xml:space="preserve"><value>Reiniciar escenario</value></data>
   <data name="VoiceReview.Finish" xml:space="preserve"><value>Recepción completada</value></data>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Los informes de este mes pueden estar incompletos porque algunos originales caducaron antes de que comenzara el recuento permanente.</value></data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Se guardaron los cambios.</value></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>No se pudieron guardar los cambios. Revise los campos, actualice la página e inténtelo de nuevo.</value></data>
 </root>

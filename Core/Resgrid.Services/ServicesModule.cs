@@ -222,6 +222,7 @@ namespace Resgrid.Services
 			builder.RegisterType<QueueService>().As<IQueueService>().InstancePerLifetimeScope();
 			builder.RegisterType<DeleteService>().As<IDeleteService>().InstancePerLifetimeScope();
 			builder.RegisterType<CommunicationService>().As<ICommunicationService>().InstancePerLifetimeScope();
+			builder.RegisterType<ExternalResourcePagingService>().As<IExternalResourcePagingService>().InstancePerLifetimeScope();
 			// Default no-op chat outbound channel so CommunicationService always resolves it; the real
 			// ChatbotOutboundService in ChatbotProviderModule overrides this (PreserveExistingDefaults
 			// keeps the real one winning regardless of module load order).

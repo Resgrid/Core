@@ -116,6 +116,12 @@
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Also Dispatch To Entire Group</value>
   </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Alerter les ressources externes</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>Si désactivé, les unités et les personnes de groupes externes peuvent être ajoutées à un appel, qui les affiche et les enregistre, mais Resgrid ne leur envoie rien : un répartiteur les demande à leur organisation. Les cartes d'engagement les proposent toujours ; l'envoi automatique ne les ajoute pas à l'appel et y ajoute une note qui les demande. Activez cette option si ces organisations utilisent aussi Resgrid et attendent d'être alertées.</value>
+  </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shift Settings</value>
   </data>

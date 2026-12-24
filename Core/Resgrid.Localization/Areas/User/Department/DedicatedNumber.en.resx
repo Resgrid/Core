@@ -765,7 +765,7 @@ Deployment approval expires — {8}</value>
   <data name="IntakeHistory.Verify" xml:space="preserve">
     <value>Verify provenance</value>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>Review this entry</value>
   </data>
   <data name="IntakeHistory.Reviewer" xml:space="preserve">
@@ -952,4 +952,6 @@ Deployment approval expires — {8}</value>
   <data name="VoiceReview.Restart" xml:space="preserve"><value>Restart scenario</value></data>
   <data name="VoiceReview.Finish" xml:space="preserve"><value>Intake complete</value></data>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Reports for this month may be incomplete because some originals expired before durable counting began.</value></data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Your changes were saved.</value></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>Your changes could not be saved. Check the fields, refresh the page and try again.</value></data>
 </root>

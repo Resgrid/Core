@@ -1,0 +1,80 @@
+@model Resgrid.Web.Areas.User.Models.Departments.DispatchLanguageShellView
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.Departments
+@using Resgrid.Web.Helpers
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@inject Resgrid.Model.Services.IDepartmentsService departments
+@inject Resgrid.Model.Services.IDepartmentPhoneNumbersService phoneNumbers
+@* Heading, section strip and last-action message of the private dispatch number, language and intake pages. *@
+@{
+	var tabs = Model.Tabs ?? new List<ModuleTab>();
+	if (Model.CallId == null)
+	{
+		// The managing member runs every section; a delegate only approves, so sees the number and approval pages (and the section
+		// they are on). The voice sections need an active voice number: without one the controller refuses them.
+		var departmentId = ClaimsAuthorizationHelper.GetDepartmentId();
+		var isOwner = string.Equals((await departments.GetDepartmentByIdAsync(departmentId, bypassCache: false))?.ManagingUserId, ClaimsAuthorizationHelper.GetUserId(), StringComparison.OrdinalIgnoreCase);
+		var hasVoiceNumber = isOwner && await phoneNumbers.GetActiveForDepartmentAsync(departmentId) is { VoiceCapable: true, Status: (int)DepartmentPhoneNumberStatuses.Active };
+
+		void Add(string section, string label, string icon, bool visible)
+		{
+			var active = Model.Section == section;
+			if (visible || active)
+			{
+				var isNumber = section == DispatchLanguageShellView.NumberSection;
+				tabs.Add(new ModuleTab(localizer[label].Value, icon, isNumber ? "DedicatedNumber" : "HostedDispatchLanguage", isNumber ? "Index" : section, active));
+			}
+		}
+
+		Add(DispatchLanguageShellView.NumberSection, "PageTitle", "fa-phone", true);
+		Add("Index", "LanguagesAndIntake", "fa-language", isOwner || Model.Section != DispatchLanguageShellView.NumberSection);
+		Add("VoiceProfile", "VoiceProfile.Title", "fa-microphone", hasVoiceNumber);
+		Add("RecognitionGlossary", "VoiceReview.Glossary", "fa-book", hasVoiceNumber);
+		Add("SiteDirectory", "SiteDirectory.Title", "fa-map-marker", isOwner);
+		Add("Delegates", "LanguageDelegation.Title", "fa-users", isOwner);
+		Add("Usage", "IntakeUsage.Title", "fa-bar-chart", isOwner);
+		Add("History", "LanguageApproval.History", "fa-history", isOwner);
+		Add("CarrierRecordingRecovery", "VoiceEvidence.CarrierRecovery", "fa-life-ring", isOwner);
+	}
+	var parent = Model.IsSubPage ? tabs.FirstOrDefault(tab => tab.Active) : null;
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/dispatch-language.css" asp-append-version="true" />
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+	<div class="col-sm-12">
+		<h2>@Model.Title</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+			@if (Model.CallId is int callId)
+			{
+				<li><a asp-controller="Dispatch" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["CallsModule"]</a></li>
+				<li><a asp-controller="Dispatch" asp-action="ViewCall" asp-route-area="User" asp-route-callId="@callId">@commonLocalizer["Call"]</a></li>
+			}
+			else
+			{
+				<li><a asp-controller="Department" asp-action="CallSettings" asp-route-area="User">@commonLocalizer["CallSettings"]</a></li>
+				@if (parent != null)
+				{
+					<li><a asp-controller="@parent.Controller" asp-action="@parent.Action" asp-route-area="User">@parent.Label</a></li>
+				}
+			}
+			<li class="active"><strong>@Model.Title</strong></li>
+		</ol>
+		@if (!string.IsNullOrEmpty(Model.Intro))
+		{
+			<small class="text-muted">@Model.Intro</small>
+		}
+	</div>
+	@if (tabs.Count > 1)
+	{
+		<div class="rgw-module-navigation">
+			<partial name="~/Areas/User/Views/Shared/_ModuleTabs.cshtml" model="@(new ModuleTabsView { Label = Model.CallId == null ? localizer["PageTitle"].Value : Model.Title, Tabs = tabs })" />
+		</div>
+	}
+</div>
+@if (!string.IsNullOrEmpty(Model.Feedback))
+{
+	<div class="alert @(Model.FeedbackFailed ? "alert-warning" : "alert-success") m-t" role="status">@localizer[Model.FeedbackPrefix + Model.Feedback]</div>
+}

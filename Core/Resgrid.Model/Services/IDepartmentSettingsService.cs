@@ -454,6 +454,12 @@ namespace Resgrid.Model.Services
 		Task<bool> GetTransportDestinationChecksAsync(int departmentId, bool bypassCache = false);
 
 		/// <summary>
+		/// Whether units and people in external groups are paged about calls
+		/// (<see cref="DepartmentSettingTypes.PageExternalResources"/>); off by default.
+		/// </summary>
+		Task<bool> GetPageExternalResourcesAsync(int departmentId, bool bypassCache = false);
+
+		/// <summary>
 		/// Destination suggestions (<see cref="DepartmentSettingTypes.DestinationSuggestions"/>): off, suggest, or suggest and fill,
 		/// and the preferred-capability near-tie window. Defaults (off) when unset or unreadable. Cached.
 		/// </summary>

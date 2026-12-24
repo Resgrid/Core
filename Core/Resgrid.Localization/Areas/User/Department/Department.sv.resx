@@ -116,6 +116,12 @@
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Also Dispatch To Entire Group</value>
   </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Larma externa resurser</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>När detta är av kan enheter och personer i externa grupper läggas till på ett larm, som visar och registrerar dem, men Resgrid skickar inget till dem: en operatör begär dem från deras organisation. Larmplaner föreslår dem fortfarande; automatisk utlarmning lägger inte till dem på larmet utan lämnar en anteckning som ber om dem. Slå på det om de organisationerna också använder Resgrid och förväntar sig att bli larmade.</value>
+  </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shift Settings</value>
   </data>

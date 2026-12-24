@@ -193,6 +193,14 @@
     <value>Ook de hele groep alarmeren</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Externe middelen alarmeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>Als dit uit staat, kunnen eenheden en personen uit externe groepen aan een interventie worden toegevoegd en worden ze daar getoond en vastgelegd, maar Resgrid stuurt hun er niets over: een dispatcher vraagt ze aan bij hun organisatie. Inzetvoorstellen stellen ze nog steeds voor; automatische alarmering voegt ze niet toe aan de interventie, maar plaatst een notitie die erom vraagt. Zet dit aan als die organisaties ook met Resgrid werken en gealarmeerd willen worden.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shiftinstellingen</value>
     <comment>machine-translated</comment>

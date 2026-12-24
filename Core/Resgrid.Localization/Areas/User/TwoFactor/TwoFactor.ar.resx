@@ -50,13 +50,13 @@
   <data name="VerifyCodeButton" xml:space="preserve"><value>تحقق من الرمز</value></data>
   <data name="UseRecoveryCodeLink" xml:space="preserve"><value>فقدت الوصول إلى تطبيقك؟ استخدم رمز استرداد</value></data>
   <data name="RecoveryCodeLoginHeader" xml:space="preserve"><value>تسجيل الدخول برمز الاسترداد</value></data>
-  <data name="RecoveryCodeLoginDescription" xml:space="preserve"><value>لقد فقدت الوصول إلى تطبيق المصادقة. أدخل أحد رموز الاسترداد أدناه. يمكن استخدام كل رمز مرة واحدة فقط.</value></data>
+  <data name="RecoveryCodeLoginDescription" xml:space="preserve"><value>أدخل أحد رموز الاسترداد التي عرضها Resgrid عند تفعيل المصادقة الثنائية. تكون بالشكل XXXXX-XXXXX، ولا تأتي من تطبيق المصادقة، ويعمل كل منها مرة واحدة.</value></data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve"><value>رمز الاسترداد</value></data>
-  <data name="RecoveryCodePlaceholder" xml:space="preserve"><value>xxxx-xxxx-xxxx</value></data>
+  <data name="RecoveryCodePlaceholder" xml:space="preserve"><value>XXXXX-XXXXX</value></data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve"><value>تسجيل الدخول برمز الاسترداد</value></data>
   <data name="UseAuthenticatorAppLink" xml:space="preserve"><value>استخدام تطبيق المصادقة بدلاً من ذلك</value></data>
-  <data name="InvalidCodeLogin" xml:space="preserve"><value>رمز المصادقة غير صالح.</value></data>
-  <data name="InvalidRecoveryCode" xml:space="preserve"><value>رمز الاسترداد غير صالح.</value></data>
+  <data name="InvalidCodeLogin" xml:space="preserve"><value>هذا الرمز غير صالح أو سبق استخدامه. انتظر حتى يعرض تطبيق المصادقة رمزًا جديدًا ثم حاول مرة أخرى.</value></data>
+  <data name="InvalidRecoveryCode" xml:space="preserve"><value>رمز الاسترداد هذا غير صالح أو سبق استخدامه. إنشاء رموز جديدة يلغي جميع الرموز الأقدم، لذا استخدم أحدث مجموعة.</value></data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve"><value>Replace Authenticator</value></data>
   <data name="ReplaceHeader" xml:space="preserve"><value>Replace Your Authenticator App</value></data>
   <data name="ReplaceInstructions" xml:space="preserve"><value>Scan this new key with the authenticator app you want to use, then enter a code from it. When you confirm, your old authenticator stops working, new recovery codes are issued, and every device is signed out.</value></data>

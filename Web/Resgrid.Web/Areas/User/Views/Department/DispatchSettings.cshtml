@@ -139,6 +139,13 @@
                             </div>
                         </div>
                         <div class="form-group">
+                            <label class="col-sm-3 control-label" asp-for="PageExternalResources">@localizer["PageExternalResourcesLabel"]</label>
+                            <div class="col-sm-9">
+                                <input type="checkbox" asp-for="PageExternalResources">
+                                <span class="help-block m-b-none">@localizer["PageExternalResourcesHelp"]</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
                             <label class="col-sm-3 control-label">@localizer["UnitCallDispatchStatusLabel"]</label>
                             <div class="col-sm-9">
                                 @Html.DropDownListFor(m => m.UnitDispatchStatus, Model.UnitDispatchStatusTargets, new { style = "width: 70%" })

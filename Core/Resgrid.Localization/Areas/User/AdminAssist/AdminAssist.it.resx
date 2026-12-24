@@ -6843,6 +6843,12 @@
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>Quando lo stato In trasporto o In ospedale di un'unità va verso una destinazione diversa da quella assegnata alla sua chiamata, le app richiedono un motivo e la modifica viene annotata sulla chiamata.</value>
   </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Allerta le risorse esterne</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Se le unità e le persone di gruppi esterni vengono allertate per le chiamate. Disattivato per impostazione predefinita: compaiono nella chiamata e un operatore le richiede alla loro organizzazione.</value>
+  </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Configurazione della numerazione delle chiamate</value>
   </data>
@@ -7999,7 +8005,7 @@
     <value>Scegli e attiva il numero del dipartimento, decidi se gli SMS e le telefonate ricevute creano chiamate in attesa e rilascialo quando non ti serve più.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Quando il componente aggiuntivo è attivo, apri il menu del dipartimento, poi Private Inbound Dispatch Number. Cerca per paese, prefisso o cifre, attiva il numero che vuoi, abilita Crea chiamate in attesa dagli SMS e salva. Poi invia un SMS di prova al numero e controlla Chiamate in attesa.</value>
+    <value>Quando il componente aggiuntivo è attivo, apri il menu del dipartimento, poi Impostazioni chiamate, poi Private Inbound Dispatch Number. Cerca per paese, prefisso o cifre, attiva il numero che vuoi, abilita Crea chiamate in attesa dagli SMS e salva. Poi invia un SMS di prova al numero e controlla Chiamate in attesa.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8029,7 +8035,7 @@
     <value>L'ufficio trasferimenti di un ospedale pubblica le richieste in un canale Teams condiviso, e ogni messaggio diventa una chiamata in attesa con il tipo di chiamata e la priorità predefiniti del canale.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Apri il menu del dipartimento, poi Canali di ricezione, e aggiungi un canale per ogni origine. Scegli l'elaborazione Modello di chiamata o Enhanced AI, limita i Mittenti consentiti, imposta priorità e tipo di chiamata predefiniti, poi invia un messaggio di prova e controlla Chiamate in attesa.</value>
+    <value>Apri il menu del dipartimento, poi Impostazioni chiamate, poi Canali di ricezione, e aggiungi un canale per ogni origine. Scegli l'elaborazione Modello di chiamata o Enhanced AI, limita i Mittenti consentiti, imposta priorità e tipo di chiamata predefiniti, poi invia un messaggio di prova e controlla Chiamate in attesa.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Ricezione delle chiamate con Enhanced AI</value>

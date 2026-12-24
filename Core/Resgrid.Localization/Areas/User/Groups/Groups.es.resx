@@ -258,7 +258,7 @@
     <value>Recursos externos</value>
   </data>
   <data name="IsExternalHint" xml:space="preserve">
-    <value>Las unidades y personas de este grupo, y de todos los grupos que dependen de él, pertenecen a otra organización (ayuda mutua, un centro de emergencias). Dispatch y BigBoard los dejan fuera de sus listas, mapas y recuentos salvo que alguien elija mostrarlos. Las tarjetas de respuesta pueden seguir eligiéndolos, y aparecen en cualquier llamada a la que se envíen. Nunca se envían automáticamente a una llamada en espera.</value>
+    <value>Las unidades y personas de este grupo, y de todos los grupos que dependen de él, pertenecen a otra organización (ayuda mutua, un centro de emergencias). Dispatch y BigBoard los dejan fuera de sus listas, mapas y recuentos salvo que alguien elija mostrarlos. Las tarjetas de respuesta pueden seguir eligiéndolos, y aparecen en cualquier llamada a la que se envíen. Nunca se envían automáticamente a una llamada en espera. No reciben avisos de las llamadas salvo que Avisar a los recursos externos esté activado en la configuración de despacho.</value>
   </data>
   <data name="ExternalBadge" xml:space="preserve">
     <value>Externo</value>

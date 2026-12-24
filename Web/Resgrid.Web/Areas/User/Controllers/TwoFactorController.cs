@@ -206,7 +206,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			await PromoteStagedAuthenticatorKeyAsync(user, stagedKey, cancellationToken);
-			await _userManager.SetTwoFactorEnabledAsync(user, true);
+			AuthenticatorSetup.ThrowIfNotSaved(await _userManager.SetTwoFactorEnabledAsync(user, true), "Two-factor could not be turned on.");
 
 			await _systemAuditsService.SaveSystemAuditAsync(new SystemAudit
 			{
@@ -221,9 +221,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}, cancellationToken);
 			await NoticeAsync(user, SecurityNoticeKind.TotpEnabled, cancellationToken);
 
-			var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, TwoFactorConfig.DefaultRecoveryCodeCount);
-
-			TempData["RecoveryCodes"] = recoveryCodes.ToArray();
+			TempData["RecoveryCodes"] = await AuthenticatorSetup.NewRecoveryCodesAsync(_userManager, user);
 			TempData["StatusMessage"] = ScreenTexts.Get("Msg.TwoFactor.AppVerified");
 
 			return RedirectToAction(nameof(ShowRecoveryCodes));
@@ -292,7 +290,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			user.CredentialsValidAfterUtc = now;
 			user.AuthenticationStateChangedOn = now;
 			await _userManager.UpdateSecurityStampAsync(user);
-			var recoveryCodes = (await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, TwoFactorConfig.DefaultRecoveryCodeCount)).ToArray();
+			var recoveryCodes = await AuthenticatorSetup.NewRecoveryCodesAsync(_userManager, user);
 			await _userSessionService.RevokeAllAfterCredentialChangeAsync(user.Id, user.Id,
 				UserSessionRevocationReason.MfaChanged, now, cancellationToken);
 			await _mfaEvidenceService.RevokeForUserAsync(user.Id, cancellationToken);
@@ -339,8 +337,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await _userManager.GetTwoFactorEnabledAsync(user))
 				return RedirectToAction(nameof(Index));
 
-			// Recovery codes are hashed; we can only show count — regenerate to view
-			return RedirectToAction(nameof(RegenerateRecoveryCodes));
+			// Recovery codes are hashed, so only their count can be shown; the page there has the button (a POST) that makes new ones.
+			return RedirectToAction(nameof(Index));
 		}
 
 		[HttpPost]
@@ -354,9 +352,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await _userManager.GetTwoFactorEnabledAsync(user))
 				return RedirectToAction(nameof(Index));
 
-			var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, TwoFactorConfig.DefaultRecoveryCodeCount);
+			var recoveryCodes = await AuthenticatorSetup.NewRecoveryCodesAsync(_userManager, user);
 			await NoticeAsync(user, SecurityNoticeKind.RecoveryCodesRegenerated, HttpContext.RequestAborted);
-			TempData["RecoveryCodes"] = recoveryCodes.ToArray();
+			TempData["RecoveryCodes"] = recoveryCodes;
 			TempData["StatusMessage"] = ScreenTexts.Get("Msg.TwoFactor.RecoveryCodesRegenerated");
 
 			return RedirectToAction(nameof(ShowRecoveryCodes));
@@ -423,7 +421,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			user.AuthenticationGeneration++;
 			user.CredentialsValidAfterUtc = now;
 			user.AuthenticationStateChangedOn = now;
-			await _userManager.SetTwoFactorEnabledAsync(user, false);
+			// Off is saved first: if it is not, the authenticator and the codes must survive, or the account could never sign in again.
+			AuthenticatorSetup.ThrowIfNotSaved(await _userManager.SetTwoFactorEnabledAsync(user, false), "Two-factor could not be turned off.");
 			await _userManager.ResetAuthenticatorKeyAsync(user);
 			await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 0);
 			await _userManager.RemoveAuthenticationTokenAsync(user, StagedKeyLoginProvider, StagedKeyTokenName);

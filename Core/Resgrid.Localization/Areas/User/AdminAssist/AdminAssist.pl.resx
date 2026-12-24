@@ -6843,6 +6843,12 @@
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>Gdy status Transport lub W szpitalu jednostki wskazuje inne miejsce docelowe niż przypisane do jej zgłoszenia, aplikacje wymagają podania powodu, a zmiana jest odnotowywana w zgłoszeniu.</value>
   </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Powiadamiaj zasoby zewnętrzne</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Czy jednostki i osoby z grup zewnętrznych są powiadamiane o wezwaniach. Domyślnie wyłączone: są widoczne przy wezwaniu, a dyspozytor zamawia je w ich organizacji.</value>
+  </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Konfiguracja numeracji zgłoszeń</value>
   </data>
@@ -7999,7 +8005,7 @@
     <value>Wybierz i uruchom numer jednostki, zdecyduj, czy SMS-y i połączenia głosowe na ten numer tworzą zgłoszenia oczekujące, i zwolnij go, gdy nie będzie już potrzebny.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Gdy dodatek jest aktywny, otwórz menu jednostki, a następnie Private Inbound Dispatch Number. Wyszukaj według kraju, numeru kierunkowego lub cyfr, uruchom wybrany numer, włącz Twórz oczekujące zgłoszenia z SMS-ów i zapisz. Następnie wyślij na numer testowy SMS i sprawdź Zgłoszenia oczekujące.</value>
+    <value>Gdy dodatek jest aktywny, otwórz menu jednostki, następnie Ustawienia zgłoszeń, a następnie Private Inbound Dispatch Number. Wyszukaj według kraju, numeru kierunkowego lub cyfr, uruchom wybrany numer, włącz Twórz oczekujące zgłoszenia z SMS-ów i zapisz. Następnie wyślij na numer testowy SMS i sprawdź Zgłoszenia oczekujące.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8029,7 +8035,7 @@
     <value>Dział transportów szpitala publikuje prośby we wspólnym kanale Teams, a każdy wpis staje się zgłoszeniem oczekującym z domyślnym typem zgłoszenia i priorytetem kanału.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Otwórz menu jednostki, a następnie Kanały przyjmowania zgłoszeń, i dodaj kanał dla każdego źródła. Wybierz przetwarzanie Szablon zgłoszenia lub Enhanced AI, ogranicz Dozwolonych nadawców, ustaw domyślny priorytet i typ zgłoszenia, a potem wyślij wiadomość testową i sprawdź Zgłoszenia oczekujące.</value>
+    <value>Otwórz menu jednostki, następnie Ustawienia zgłoszeń, a następnie Kanały przyjmowania zgłoszeń, i dodaj kanał dla każdego źródła. Wybierz przetwarzanie Szablon zgłoszenia lub Enhanced AI, ogranicz Dozwolonych nadawców, ustaw domyślny priorytet i typ zgłoszenia, a potem wyślij wiadomość testową i sprawdź Zgłoszenia oczekujące.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Przyjmowanie zgłoszeń z Enhanced AI</value>

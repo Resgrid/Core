@@ -47,7 +47,13 @@ namespace Resgrid.Model
 		StationsExhausted = 7,
 
 		/// <summary>Conditional run cards: resources of the kind exist, but none in the row's status filter.</summary>
-		NoUnitMatchingStatusFilter = 8
+		NoUnitMatchingStatusFilter = 8,
+
+		/// <summary>
+		/// Only another organization's resources fit, and the department does not page those, so they were not dispatched
+		/// automatically (<see cref="DispatchRecommendationResult.WithheldUnits"/>): a dispatcher has to request them.
+		/// </summary>
+		ExternalNotPaged = 9
 	}
 
 	public class DispatchRecommendationRequest
@@ -240,6 +246,12 @@ namespace Resgrid.Model
 		public string ResponseCodeName { get; set; }
 
 		public string ResponseCodeColor { get; set; }
+
+		/// <summary>In an external group: another organization's (<see cref="DepartmentGroup.IsExternal"/>).</summary>
+		public bool IsExternal { get; set; }
+
+		/// <summary>External, and the department does not page external resources: a dispatcher has to request it there.</summary>
+		public bool NotPaged { get; set; }
 	}
 
 	public class PersonnelRecommendation
@@ -287,6 +299,12 @@ namespace Resgrid.Model
 		public string ResponseCodeName { get; set; }
 
 		public string ResponseCodeColor { get; set; }
+
+		/// <summary>In an external group: another organization's (<see cref="DepartmentGroup.IsExternal"/>).</summary>
+		public bool IsExternal { get; set; }
+
+		/// <summary>External, and the department does not page external resources: a dispatcher has to request it there.</summary>
+		public bool NotPaged { get; set; }
 	}
 
 	public class RequirementShortfall
@@ -381,7 +399,19 @@ namespace Resgrid.Model
 		/// </summary>
 		public RunCardDecisionExplanation Decision { get; set; }
 
-		public bool HasRecommendations => Units.Count > 0 || Personnel.Count > 0;
+		/// <summary>
+		/// Set when the result was applied to a call: external units it picked that were not put on the call, because nobody pages
+		/// them and a unit on the call reads as sent. Each is also a shortfall, and a call note names them.
+		/// </summary>
+		public List<UnitRecommendation> WithheldUnits { get; set; } = new List<UnitRecommendation>();
+
+		/// <summary>As <see cref="WithheldUnits"/>, for people in external groups.</summary>
+		public List<PersonnelRecommendation> WithheldPersonnel { get; set; } = new List<PersonnelRecommendation>();
+
+		public bool HasWithheldResources => WithheldUnits.Count > 0 || WithheldPersonnel.Count > 0;
+
+		/// <summary>Anything picked, withheld resources included: a call that only external ones fit still has something to record.</summary>
+		public bool HasRecommendations => Units.Count > 0 || Personnel.Count > 0 || HasWithheldResources;
 
 		public bool HasShortfalls => Shortfalls.Count > 0;
 	}

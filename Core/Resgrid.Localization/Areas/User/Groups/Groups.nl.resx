@@ -323,7 +323,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="IsExternalHint" xml:space="preserve">
-    <value>De eenheden en personen in deze groep, en in elke groep eronder, behoren tot een andere organisatie (bijstand, een noodcentrale). Dispatch en BigBoard laten ze uit hun lijsten, kaarten en tellingen tot iemand ervoor kiest ze te tonen. Inzetvoorstellen kunnen ze nog steeds kiezen, en ze verschijnen bij elke interventie waarnaar ze worden gestuurd. Ze worden nooit automatisch naar een wachtende interventie gestuurd.</value>
+    <value>De eenheden en personen in deze groep, en in elke groep eronder, behoren tot een andere organisatie (bijstand, een noodcentrale). Dispatch en BigBoard laten ze uit hun lijsten, kaarten en tellingen tot iemand ervoor kiest ze te tonen. Inzetvoorstellen kunnen ze nog steeds kiezen, en ze verschijnen bij elke interventie waarnaar ze worden gestuurd. Ze worden nooit automatisch naar een wachtende interventie gestuurd. Ze worden niet gealarmeerd voor interventies, tenzij Externe middelen alarmeren aanstaat in de alarmeringsinstellingen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ExternalBadge" xml:space="preserve">

@@ -53,6 +53,7 @@ namespace Resgrid.Services
 		private static string DocumentNumberingConfigCacheKey = "DSetDocumentNumbering_{0}";
 		private static string MappingNavigationConfigCacheKey = "DSetMappingNavigation_{0}";
 		private static string OfflineMapPacksConfigCacheKey = "DSetOfflineMapPacks_{0}";
+		private static string CallMapLayersCacheKey = "DSetCallMapLayers_{0}";
 		private static string DepartmentTerminologyCacheKey = "DSetTerminology_{0}";
 		private static string DispatchResponseCodesCacheKey = "DSetDispatchResponseCodes_{0}";
 		private static string DispatchRenotifyConfigCacheKey = "DSetDispatchRenotifyConfig_{0}";
@@ -1347,6 +1348,46 @@ namespace Resgrid.Services
 				DepartmentSettingTypes.OfflineMapPacksConfig, cancellationToken);
 		}
 
+		public async Task<CallMapLayersConfig> GetCallMapLayersAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var setting = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.CallMapLayers);
+				return setting?.Setting ?? string.Empty;
+			}
+
+			string value;
+			if (Config.SystemBehaviorConfig.CacheEnabled && !bypassCache)
+				value = await _cacheProvider.RetrieveAsync<string>(string.Format(CallMapLayersCacheKey, departmentId), getSetting, LongCacheLength);
+			else
+				value = await getSetting();
+
+			if (!String.IsNullOrWhiteSpace(value))
+			{
+				try
+				{
+					var config = ObjectSerialization.Deserialize<CallMapLayersConfig>(value);
+
+					if (config != null)
+						return config;
+				}
+				catch (Exception)
+				{
+					// A corrupt blob shows the layers as on the other maps; calls can still be entered.
+				}
+			}
+
+			return new CallMapLayersConfig();
+		}
+
+		public async Task SaveCallMapLayersAsync(int departmentId, CallMapLayersConfig config, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			if (config == null || config.IsEmpty)
+				await DeleteSettingAsync(departmentId, DepartmentSettingTypes.CallMapLayers, cancellationToken);
+			else
+				await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(config), DepartmentSettingTypes.CallMapLayers, cancellationToken);
+		}
+
 		public async Task<MappingNavigationConfig> GetMappingNavigationConfigAsync(int departmentId, bool bypassCache = false)
 		{
 			async Task<string> getSetting()
@@ -2544,6 +2585,9 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.OfflineMapPacksConfig:
 					cacheKey = string.Format(OfflineMapPacksConfigCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.CallMapLayers:
+					cacheKey = string.Format(CallMapLayersCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.DepartmentTerminology:
 					cacheKey = string.Format(DepartmentTerminologyCacheKey, departmentId);

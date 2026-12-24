@@ -1021,6 +1021,13 @@ namespace Resgrid.Workers.Framework.Logic
 						auditLog.ObjectId = SnapshotValue(auditEvent, "UserId");
 					break;
 
+				// Department announcements (M0511): ids, times, audience and flags; the text is never in the snapshot.
+				case AuditLogTypes.AnnouncementPublished:
+				case AuditLogTypes.AnnouncementEdited:
+				case AuditLogTypes.AnnouncementWithdrawn:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "DepartmentAnnouncementId");
+					break;
+
 				// Shifts SM1/SM2 (§12.3): token, template and bulk-change snapshots carry ids, kinds, scopes and counts only; a token itself is
 				// never in the snapshot (only its hash is stored, and the snapshot leaves that out too).
 				case AuditLogTypes.ShiftCalendarFeedTokenChanged:

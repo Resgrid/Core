@@ -38,8 +38,27 @@ namespace Resgrid.Model
 			ProtocolTemplates, StarterCourses, LessonPlans, SkillTemplates, CategoryTemplates, CompetencyFrameworks, CertificationTemplates
 		};
 
-		/// <summary>The languages Resgrid ships besides English (the same ten locales as the resx files).</summary>
-		public static readonly IReadOnlyList<string> Languages = new[] { "ar", "de", "el", "es", "fr", "it", "pl", "sv", "uk" };
+		/// <summary>The languages Resgrid ships besides English (the same locales as the resx files).</summary>
+		public static readonly IReadOnlyList<string> Languages = new[] { "ar", "de", "el", "es", "fr", "it", "nl", "pl", "sv", "uk" };
+
+		public const string RecordTemplates = "record-templates";
+		public const string ChecklistTemplates = "checklist-templates";
+		public const string StatusTemplates = "status-templates";
+		public const string UnitRoleTemplates = "unit-role-templates";
+		public const string RunCardTemplates = "run-card-templates";
+		public const string StarterLists = "starter-lists";
+
+		/// <summary>
+		/// The ready-made templates a department starts from. They came to this file later than <see cref="Catalogs"/>: only the languages in
+		/// <see cref="TemplateLanguages"/> carry them so far, and every other language keeps showing the English template.
+		/// </summary>
+		public static readonly IReadOnlyList<string> TemplateCatalogs = new[]
+		{
+			RecordTemplates, ChecklistTemplates, StatusTemplates, UnitRoleTemplates, RunCardTemplates, StarterLists
+		};
+
+		/// <summary>The languages that translate <see cref="TemplateCatalogs"/> in full. Add a language here once its file covers them.</summary>
+		public static readonly IReadOnlyList<string> TemplateLanguages = new[] { "nl" };
 
 		private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>>> Maps =
 			new Lazy<IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>>>(Load);
@@ -92,6 +111,24 @@ namespace Resgrid.Model
 			if (map == null || map.Count == 0)
 				return s => s;
 			return s => !string.IsNullOrEmpty(s) && map.TryGetValue(s, out var translated) && !string.IsNullOrWhiteSpace(translated) ? translated : s;
+		}
+
+		/// <summary>True when <paramref name="culture"/>'s language carries translations of <paramref name="catalog"/>.</summary>
+		public static bool Ships(string catalog, string culture) => MapFor(catalog, LanguageFor(culture))?.Count > 0;
+
+		/// <summary>True when <paramref name="text"/> is a shipped translation of <paramref name="english"/>, whichever the language.</summary>
+		public static bool IsTranslation(string catalog, string english, string text) =>
+			!string.IsNullOrEmpty(english) && !string.IsNullOrEmpty(text) && Languages.Any(language =>
+				MapFor(catalog, language) is { } map && map.TryGetValue(english, out var translated) && string.Equals(translated, text, StringComparison.OrdinalIgnoreCase));
+
+		/// <summary>
+		/// Names matched against a department's own unit types and roles: the translated name first, then the English one, so a department that
+		/// uses either is matched and the first name reads in the language asked for.
+		/// </summary>
+		public static string[] WithTranslated(IEnumerable<string> names, string catalog, string culture)
+		{
+			var english = (names ?? Array.Empty<string>()).ToArray();
+			return english.Select(For(catalog, culture)).Concat(english).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 		}
 
 		/// <summary>The translation map of one catalog and language (null when none ships).</summary>

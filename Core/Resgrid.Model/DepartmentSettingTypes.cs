@@ -412,5 +412,12 @@
 		/// which is every department made before this existed. Read through <c>IDepartmentActivationService</c>, never directly.
 		/// </summary>
 		PendingEmailActivation = 159,
+
+		/// <summary>
+		/// ProtoBuf-serialized <see cref="CallMapLayersConfig"/>, Mapping → Layers → Layers on call maps: which map layers, and
+		/// whether hydrants, the call maps start with. Missing = as on the other maps. Read through
+		/// <c>IDepartmentSettingsService.GetCallMapLayersAsync</c>.
+		/// </summary>
+		CallMapLayers = 160,
 	}
 }

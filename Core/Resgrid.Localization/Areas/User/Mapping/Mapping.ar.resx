@@ -378,4 +378,40 @@
   <data name="PoiImportDailyLimitOne" xml:space="preserve">
     <value>استنفدت إدارتك عمليات البحث عن العناوين لهذا اليوم؛ سيتم البحث عن {0} إدخال بعد {1}.</value>
   </data>
+  <data name="CallMapLayersTitle" xml:space="preserve">
+    <value>الطبقات على خرائط البلاغات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHelp" xml:space="preserve">
+    <value>اختر الطبقات التي تبدأ بها الخريطة عندما يُدخل شخص بلاغًا أو يفتحه: البلاغات الجديدة والمحدَّثة والمؤرشفة والمجدولة على الموقع، وخريطة اختيار موقع البلاغ في التطبيقات. يمكن تشغيل الطبقة المخفية أثناء فتح الخريطة، ويبدأ البلاغ التالي من هذه الاختيارات مجددًا. لا تتغير الخرائط الأخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersColumn" xml:space="preserve">
+    <value>على خرائط البلاغات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHydrants" xml:space="preserve">
+    <value>صنابير الإطفاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersDefaultShown" xml:space="preserve">
+    <value>كما في الخرائط الأخرى (ظاهرة الآن)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersDefaultHidden" xml:space="preserve">
+    <value>كما في الخرائط الأخرى (مخفية الآن)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersShow" xml:space="preserve">
+    <value>إظهار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHide" xml:space="preserve">
+    <value>إخفاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersSaved" xml:space="preserve">
+    <value>تم حفظ الطبقات على خرائط البلاغات.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

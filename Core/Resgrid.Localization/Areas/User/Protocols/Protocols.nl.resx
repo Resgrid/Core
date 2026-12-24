@@ -1,0 +1,4208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ProtocolsHeader" xml:space="preserve">
+    <value>Protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewProtocolButton" xml:space="preserve">
+    <value>Nieuw protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedOnColumn" xml:space="preserve">
+    <value>Aangemaakt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchProtocolLabel" xml:space="preserve">
+    <value>Dispatchprotocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewButton" xml:space="preserve">
+    <value>Bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteButton" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteProtocolWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Dit protocol wordt definitief verwijderd. Weet u zeker dat u het volgende protocol wilt verwijderen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewProtocolHeader" xml:space="preserve">
+    <value>Nieuw protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolNameLabel" xml:space="preserve">
+    <value>Naam protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolCodeLabel" xml:space="preserve">
+    <value>Protocolcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DescriptionLabel" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolTextLabel" xml:space="preserve">
+    <value>Protocoltekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivationQuestionWeightLabel" xml:space="preserve">
+    <value>Vraaggewicht voor activering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentsLabel" xml:space="preserve">
+    <value>Bijlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggersLabel" xml:space="preserve">
+    <value>Triggers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggersHelp" xml:space="preserve">
+    <value>Triggers bepalen bij welke interventies dit protocol wordt geactiveerd of de onderstaande vragen stelt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerTypeColumn" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerStartsOnColumn" xml:space="preserve">
+    <value>Begint op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerEndsOnColumn" xml:space="preserve">
+    <value>Eindigt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerCallTypeColumn" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerCallPriorityColumn" xml:space="preserve">
+    <value>Prioriteit van interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddTriggerButton" xml:space="preserve">
+    <value>Trigger toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionsLabel" xml:space="preserve">
+    <value>Vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionsHelp" xml:space="preserve">
+    <value>Als alleen de triggers het protocol moeten activeren, hoeft u geen vragen toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionColumn" xml:space="preserve">
+    <value>Vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswersColumn" xml:space="preserve">
+    <value>Antwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddQuestionButton" xml:space="preserve">
+    <value>Vraag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddProtocolButton" xml:space="preserve">
+    <value>Protocol toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddTriggerModalTitle" xml:space="preserve">
+    <value>Trigger toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerTypeLabel" xml:space="preserve">
+    <value>Type:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerStartsOnLabel" xml:space="preserve">
+    <value>Begint op:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerEndsOnLabel" xml:space="preserve">
+    <value>Eindigt op:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerCallPriorityLabel" xml:space="preserve">
+    <value>Prioriteit van interventie:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerCallTypeLabel" xml:space="preserve">
+    <value>Interventietype:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddQuestionModalTitle" xml:space="preserve">
+    <value>Vraag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionLabel" xml:space="preserve">
+    <value>Vraag:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewProtocolHeader" xml:space="preserve">
+    <value>Protocol bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Status:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveLabel" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisabledLabel" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Code:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Type:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedByLabel" xml:space="preserve">
+    <value>Aangemaakt door:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedOnLabel" xml:space="preserve">
+    <value>Aangemaakt op:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeightLabel" xml:space="preserve">
+    <value>Gewicht:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DescriptionDtLabel" xml:space="preserve">
+    <value>Beschrijving:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolTextDtLabel" xml:space="preserve">
+    <value>Protocoltekst:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggersTab" xml:space="preserve">
+    <value>Triggers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentsTab" xml:space="preserve">
+    <value>Bijlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionsTab" xml:space="preserve">
+    <value>Vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerPriorityColumn" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityTrigger" xml:space="preserve">
+    <value>Prioriteit van interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeTrigger" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityAndTypeTrigger" xml:space="preserve">
+    <value>Prioriteit en type van interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStartDate" xml:space="preserve">
+    <value>Geen begindatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoEndDate" xml:space="preserve">
+    <value>Geen einddatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotApplicableLabel" xml:space="preserve">
+    <value>N/A</value>
+  </data>
+  <data name="FileNameColumn" xml:space="preserve">
+    <value>Bestandsnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTypeColumn" xml:space="preserve">
+    <value>Bestandstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SizeColumn" xml:space="preserve">
+    <value>Grootte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeightColumn" xml:space="preserve">
+    <value>Gewicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswerColumn" xml:space="preserve">
+    <value>Antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolsLabel" xml:space="preserve">
+    <value>Protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibraryTab" xml:space="preserve">
+    <value>Bibliotheek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibraryIntro" xml:space="preserve">
+    <value>Dispatchprotocollen: de vaste vragen en instructies die het type en de prioriteit van een interventie oproepen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibraryHeader" xml:space="preserve">
+    <value>Protocolbibliotheek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiTotal" xml:space="preserve">
+    <value>Protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiDisabled" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiUsedOnCalls" xml:space="preserve">
+    <value>Gebruikt bij interventies (30 dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Protocollen zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Naam of code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusAll" xml:space="preserve">
+    <value>Alle statussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterButton" xml:space="preserve">
+    <value>Filteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearFilterButton" xml:space="preserve">
+    <value>Wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoProtocolsYet" xml:space="preserve">
+    <value>Nog geen protocollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoProtocolsMatch" xml:space="preserve">
+    <value>Geen protocollen voldoen aan de filter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionsCount" xml:space="preserve">
+    <value>{0} vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTriggers" xml:space="preserve">
+    <value>Geen triggers (alleen handmatig gekozen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoreTriggers" xml:space="preserve">
+    <value>en nog {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsedOnCallsColumn" xml:space="preserve">
+    <value>Interventies (30 dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdatedColumn" xml:space="preserve">
+    <value>Laatst bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditButton" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableButton" xml:space="preserve">
+    <value>Inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisableButton" xml:space="preserve">
+    <value>Uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteProtocolConfirm" xml:space="preserve">
+    <value>Het protocol verdwijnt uit de bibliotheek en bij nieuwe interventies; interventies die het gebruikten, blijven het tonen. Het volgende protocol verwijderen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedLabel" xml:space="preserve">
+    <value>Verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedProtocolNotice" xml:space="preserve">
+    <value>Dit protocol is verwijderd. Het blijft bewaard omdat interventies ernaar verwijzen; het wordt niet voorgesteld of gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisabledProtocolNotice" xml:space="preserve">
+    <value>Dit protocol is uitgeschakeld: het wordt niet bij interventies voorgesteld of eraan gekoppeld. Schakel het in om het opnieuw te gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailsHeader" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerMatchesColumn" xml:space="preserve">
+    <value>Komt overeen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTriggersHelp" xml:space="preserve">
+    <value>Geen triggers: het protocol wordt nooit voorgesteld, maar kan handmatig aan een interventie worden toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoQuestionsHelp" xml:space="preserve">
+    <value>Geen vragen: zodra een trigger overeenkomt, is het protocol meteen van toepassing.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumWeightHelp" xml:space="preserve">
+    <value>Wanneer een trigger overeenkomt, is het protocol van toepassing zodra de gewichten van de antwoorden samen minstens {0} bedragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadButton" xml:space="preserve">
+    <value>Downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAttachments" xml:space="preserve">
+    <value>Geen bijlagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoProtocolText" xml:space="preserve">
+    <value>Geen protocoltekst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolSavedMessage" xml:space="preserve">
+    <value>Het protocol is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolDisabledMessage" xml:space="preserve">
+    <value>Het protocol is uitgeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolEnabledMessage" xml:space="preserve">
+    <value>Het protocol is ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditProtocolHeader" xml:space="preserve">
+    <value>Protocol bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditorIntroNew" xml:space="preserve">
+    <value>Geef het protocol een naam, schrijf de inhoud en voeg daarna de triggers toe die het voorstellen en de vragen die bepalen of het van toepassing is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasicsHeader" xml:space="preserve">
+    <value>Basisgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Tot {0} letters, cijfers, spaties en . _ / - (bijvoorbeeld 09-E-01 of SOG-204).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumWeightEditorHelp" xml:space="preserve">
+    <value>Het totale gewicht van de antwoorden dat nodig is om een voorgesteld protocol toe te passen. Bij 0 is het altijd van toepassing, wat de antwoorden ook zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisabledCheckbox" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisabledCheckboxHelp" xml:space="preserve">
+    <value>Een uitgeschakeld protocol blijft in de bibliotheek, maar wordt niet bij interventies voorgesteld of eraan gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentHeader" xml:space="preserve">
+    <value>Inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Een korte samenvatting, tot {0} tekens tekst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerTimeZoneHelp" xml:space="preserve">
+    <value>De begin- en eindtijden zijn in de tijdzone van de organisatie ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerLabel" xml:space="preserve">
+    <value>Trigger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveTriggerButton" xml:space="preserve">
+    <value>Trigger verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypeOption" xml:space="preserve">
+    <value>Geen type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegacyTypeHelp" xml:space="preserve">
+    <value>Deze trigger verwijst naar het interventietype "{0}", dat niet meer bestaat. Kies een interventietype zodat de trigger blijft werken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovedNamed" xml:space="preserve">
+    <value>{0} (verwijderd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovedPriority" xml:space="preserve">
+    <value>Verwijderde prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveQuestionButton" xml:space="preserve">
+    <value>Vraag verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddAnswerButton" xml:space="preserve">
+    <value>Antwoord toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveAnswerButton" xml:space="preserve">
+    <value>Antwoord verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOnSaveColumn" xml:space="preserve">
+    <value>Verwijderen bij opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveButton" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFilesLabel" xml:space="preserve">
+    <value>Bestanden toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentsLimitsHelp" xml:space="preserve">
+    <value>Tot {0} bestanden per keer opslaan, elk {1} MB en samen {2} MB: afbeeldingen, pdf, Office-documenten, tekst en video.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentsReselectHelp" xml:space="preserve">
+    <value>Als het opslaan mislukt, kies de bestanden dan opnieuw: een browser onthoudt ze nooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveProtocolButton" xml:space="preserve">
+    <value>Protocol opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerSummaryPriority" xml:space="preserve">
+    <value>Prioriteit: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerSummaryType" xml:space="preserve">
+    <value>Type: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerSummaryPriorityAndType" xml:space="preserve">
+    <value>{0} · prioriteit {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonMatched" xml:space="preserve">
+    <value>Overeenkomst: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorProtocolMissing" xml:space="preserve">
+    <value>Het protocol kon niet worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Een protocolnaam is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameTooLong" xml:space="preserve">
+    <value>De naam mag hoogstens 100 tekens lang zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCodeRequired" xml:space="preserve">
+    <value>Een protocolcode is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCodeInvalid" xml:space="preserve">
+    <value>De code mag bestaan uit hoogstens 16 letters, cijfers, spaties en de tekens . _ / -</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDescriptionTooLong" xml:space="preserve">
+    <value>De beschrijving mag hoogstens 500 tekens tekst bevatten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMinimumWeightRange" xml:space="preserve">
+    <value>Het minimumgewicht moet tussen 0 en 1000 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTriggerType" xml:space="preserve">
+    <value>Een trigger heeft een onbekend type.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTriggerWindow" xml:space="preserve">
+    <value>Een trigger eindigt voordat hij begint.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTriggerPriority" xml:space="preserve">
+    <value>Een prioriteitstrigger heeft een van de interventieprioriteiten van de organisatie nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTriggerCallType" xml:space="preserve">
+    <value>Een typetrigger verwijst naar een interventietype dat niet van de organisatie is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTriggerDate" xml:space="preserve">
+    <value>De begin- of eindtijd van een trigger kon niet worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorQuestionText" xml:space="preserve">
+    <value>Elke vraag heeft een tekst nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorQuestionAnswers" xml:space="preserve">
+    <value>Elke vraag heeft minstens één antwoord nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAnswerText" xml:space="preserve">
+    <value>Elk antwoord heeft een tekst nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooManyFiles" xml:space="preserve">
+    <value>Voeg hoogstens {0} bestanden tegelijk toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooManyAttachments" xml:space="preserve">
+    <value>Een protocol mag hoogstens {0} bijlagen hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorUploadTooLarge" xml:space="preserve">
+    <value>De bestanden moeten samen kleiner zijn dan {0} MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileType" xml:space="preserve">
+    <value>Bestanden van het type ({0}) kunnen niet worden bijgevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileTooLarge" xml:space="preserve">
+    <value>{0} is te groot: elk bestand moet kleiner zijn dan {1} MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorForeignRows" xml:space="preserve">
+    <value>De bewerking bevat triggers, vragen of antwoorden die niet bij dit protocol horen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggersRenamedType" xml:space="preserve">
+    <value>{0} protocoltriggers gebruiken dit interventietype; ze blijven werken en tonen de nieuwe naam: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggersDeletedType" xml:space="preserve">
+    <value>{0} protocoltriggers gebruikten het verwijderde interventietype en werken niet meer tot ze zijn aangepast: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggersRemovedPriority" xml:space="preserve">
+    <value>{0} protocoltriggers gebruikten de verwijderde prioriteit en werken niet meer tot ze zijn aangepast: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoProtocolsOnCall" xml:space="preserve">
+    <value>Er zijn geen protocollen aan deze interventie gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTrigger" xml:space="preserve">
+    <value>Voorgesteld door een trigger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>Handmatig toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceUnknown" xml:space="preserve">
+    <value>Toegevoegd voordat antwoorden werden bewaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovedFromCallLabel" xml:space="preserve">
+    <value>Verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovedByOn" xml:space="preserve">
+    <value>Verwijderd door {0} op {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovalReasonLabel" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScoreLabel" xml:space="preserve">
+    <value>Score</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScoreOfMinimum" xml:space="preserve">
+    <value>{0} van minimaal {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelScore" xml:space="preserve">
+    <value>Score {0} van minimum {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionsPassed" xml:space="preserve">
+    <value>Van toepassing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionsIncomplete" xml:space="preserve">
+    <value>Niet elke vraag beantwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionsBelowMinimum" xml:space="preserve">
+    <value>Onder het minimum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotAnswered" xml:space="preserve">
+    <value>Niet beantwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAnswersRecorded" xml:space="preserve">
+    <value>Er zijn geen antwoorden geregistreerd voor dit protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachedByOn" xml:space="preserve">
+    <value>Toegevoegd door {0} op {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextAsDispatched" xml:space="preserve">
+    <value>Tekst zoals gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangedSinceDispatch" xml:space="preserve">
+    <value>Gewijzigd sinds de alarmering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSnapshotRecorded" xml:space="preserve">
+    <value>Toegevoegd voordat de tekst zoals gealarmeerd werd bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentTextLink" xml:space="preserve">
+    <value>Huidige tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveFromCallButton" xml:space="preserve">
+    <value>Uit de interventie verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovalReasonPlaceholder" xml:space="preserve">
+    <value>Waarom het niet van toepassing is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallProtocolRemovedMessage" xml:space="preserve">
+    <value>Het protocol is van de interventie verwijderd. Het blijft met de reden in het dossier staan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovalReasonRequired" xml:space="preserve">
+    <value>Geef een reden om een protocol uit de interventie te verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelIntro" xml:space="preserve">
+    <value>Protocollen die het type en de prioriteit van de interventie voorstellen, met de overeenkomende trigger. Beantwoord de vragen van elk protocol; u kunt er ook handmatig een toevoegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelNoSuggestions" xml:space="preserve">
+    <value>Geen protocol past bij het type en de prioriteit van deze interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelAddByHand" xml:space="preserve">
+    <value>Handmatig een protocol toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelAddButton" xml:space="preserve">
+    <value>Toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelAnswerToContinue" xml:space="preserve">
+    <value>Beantwoord elke vraag om te zien of dit protocol van toepassing is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelApplies" xml:space="preserve">
+    <value>Van toepassing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelDoesNotApply" xml:space="preserve">
+    <value>Niet van toepassing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelQuestionOf" xml:space="preserve">
+    <value>Vraag {0} van {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelBack" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelNext" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelChoose" xml:space="preserve">
+    <value>Kies een protocol…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgmentLabel" xml:space="preserve">
+    <value>Leesbevestiging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCategoryHeader" xml:space="preserve">
+    <value>Een categorie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCommentButton" xml:space="preserve">
+    <value>Opmerking toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiLabel" xml:space="preserve">
+    <value>AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllKinds" xml:space="preserve">
+    <value>Alle soorten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllProtocols" xml:space="preserve">
+    <value>Alle protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyApproverLabel" xml:space="preserve">
+    <value>Elke goedkeurder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyAudience" xml:space="preserve">
+    <value>Elke doelgroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyKindLabel" xml:space="preserve">
+    <value>Elke soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyOwner" xml:space="preserve">
+    <value>Elke eigenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepsHeader" xml:space="preserve">
+    <value>Goedkeuringsstappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepsHelp" xml:space="preserve">
+    <value>Voeg tot 10 rollen of leden toe in volgorde van goedkeuring. Laat leeg voor één stap die elke goedkeurder kan afhandelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveHeader" xml:space="preserve">
+    <value>Deze versie goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedLabel" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceCertificationLabel" xml:space="preserve">
+    <value>Attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceEveryoneLabel" xml:space="preserve">
+    <value>Iedereen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceEveryoneOption" xml:space="preserve">
+    <value>Iedereen in de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceGroupLabel" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceHelp" xml:space="preserve">
+    <value>Alleen de leden voor wie dit protocol bedoeld is, kunnen het lezen in de bibliotheek, de apps en de zoekfunctie. Dispatchers kunnen dispatchprotocollen altijd lezen, en auteurs en goedkeurders kunnen elk protocol lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceLabel" xml:space="preserve">
+    <value>Doelgroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceRestrictedLabel" xml:space="preserve">
+    <value>Beperkte doelgroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceRestrictedOption" xml:space="preserve">
+    <value>Alleen leden van deze groepen, rollen, shifts, eenheidstypes of attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceRoleLabel" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceShiftLabel" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceUnitTypeLabel" xml:space="preserve">
+    <value>Eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutosaveFailed" xml:space="preserve">
+    <value>Het concept kon niet automatisch worden opgeslagen. Sla de pagina op om uw wijzigingen te behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutosaveSaved" xml:space="preserve">
+    <value>Concept opgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutosaveSaving" xml:space="preserve">
+    <value>Concept opslaan...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackButton" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToProtocolButton" xml:space="preserve">
+    <value>Terug naar het protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallColumn" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsColumn" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesHeader" xml:space="preserve">
+    <value>Categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesIntro" xml:space="preserve">
+    <value>Deel de bibliotheek in geneste categorieën in en bepaal wie de versies van elke categorie goedkeurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesTab" xml:space="preserve">
+    <value>Categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryLabel" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeSummaryHelp" xml:space="preserve">
+    <value>Wat er is gewijzigd en waarom. Dit is verplicht om te publiceren en wordt bij de versie bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeSummaryLabel" xml:space="preserve">
+    <value>Samenvatting van wijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangesSinceHeader" xml:space="preserve">
+    <value>Wijzigingen sinds {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CitedVersionLabel" xml:space="preserve">
+    <value>Tekst zoals gealarmeerd ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CommentRefused" xml:space="preserve">
+    <value>De opmerking kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompareButton" xml:space="preserve">
+    <value>Vergelijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompareFromLabel" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompareHeader" xml:space="preserve">
+    <value>Versies vergelijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompareToLabel" xml:space="preserve">
+    <value>Naar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentCodeLabel" xml:space="preserve">
+    <value>Inhoudscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentLockedNotice" xml:space="preserve">
+    <value>Deze versie wordt nagekeken of is goedgekeurd, dus de tekst is vergrendeld. Trek ze terug om de tekst opnieuw te bewerken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CopyButton" xml:space="preserve">
+    <value>Kopiëren als nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateDraftButton" xml:space="preserve">
+    <value>Concept aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultApprovalStep" xml:space="preserve">
+    <value>Eén stap, elke goedkeurder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultReviewIntervalHelp" xml:space="preserve">
+    <value>Nieuwe protocollen beginnen met dit nazichtinterval in dagen. 0 betekent geen nazichtcyclus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultReviewIntervalLabel" xml:space="preserve">
+    <value>Standaardinterval voor nazicht (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteCategoryConfirm" xml:space="preserve">
+    <value>De categorie verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedTextLabel" xml:space="preserve">
+    <value>Verwijderde tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentLegalHoldCheckbox" xml:space="preserve">
+    <value>Juridische bewaarplicht voor de hele bibliotheek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentLegalHoldHelp" xml:space="preserve">
+    <value>Zolang dit aan staat, wordt geen enkele versie definitief gewist, wat de bewaartermijnen ook bepalen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscardDraftButton" xml:space="preserve">
+    <value>Concept weggooien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscardDraftConfirm" xml:space="preserve">
+    <value>Dit concept weggooien? De tekst ervan wordt verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DraftDiscardedMessage" xml:space="preserve">
+    <value>Het concept is weggegooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditDraftButton" xml:space="preserve">
+    <value>Het concept bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditingDraftCallout" xml:space="preserve">
+    <value>U bewerkt het concept ({0}), laatst opgeslagen door {1} op {2}. De geldende tekst wijzigt niet tot deze versie is goedgekeurd en gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditingNoDraftCallout" xml:space="preserve">
+    <value>Versie {0} is van kracht. Als u de tekst wijzigt en opslaat, begint een nieuwe conceptversie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveColumn" xml:space="preserve">
+    <value>Van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>Laat leeg om nu te publiceren. Met een latere datum en tijd ({0}) plant u de versie in; ze gaat automatisch in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnLabel" xml:space="preserve">
+    <value>Van kracht op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCategoryName" xml:space="preserve">
+    <value>Voer een categorienaam in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorKind" xml:space="preserve">
+    <value>Kies een soort protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExcludeFromAiCheckbox" xml:space="preserve">
+    <value>Uitsluiten van AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExcludeFromAiHelp" xml:space="preserve">
+    <value>Houd dit protocol buiten elke AI-index en elk AI-antwoord (voor gelicentieerde of gevoelige inhoud).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExcludedFromAi" xml:space="preserve">
+    <value>Uitgesloten van AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresLabel" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresOnLabel" xml:space="preserve">
+    <value>Vervalt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportButton" xml:space="preserve">
+    <value>Exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FavoriteButton" xml:space="preserve">
+    <value>Toevoegen aan favorieten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FavoriteLabel" xml:space="preserve">
+    <value>Favoriet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FavoritesHeader" xml:space="preserve">
+    <value>Favorieten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstVersionHeader" xml:space="preserve">
+    <value>Eerste versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormerMemberOption" xml:space="preserve">
+    <value>Voormalig lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FullTextToggle" xml:space="preserve">
+    <value>De volledige tekst tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportErrorFile" xml:space="preserve">
+    <value>Kies een JSON-bestand van hoogstens 10 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportErrorFormat" xml:space="preserve">
+    <value>Het bestand is geen protocolexport van Resgrid (formaat resgrid-protocols, versie 1).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportErrorNotAuthorized" xml:space="preserve">
+    <value>U hebt geen machtiging om protocollen te schrijven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportErrorTooMany" xml:space="preserve">
+    <value>Het bestand bevat te veel protocollen. Importeer er hoogstens 500 tegelijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportFileLabel" xml:space="preserve">
+    <value>Exportbestand met protocollen (JSON)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportHelp" xml:space="preserve">
+    <value>Importeer protocollen die uit Resgrid zijn geëxporteerd of in hetzelfde open formaat zijn geschreven. Elk protocol wordt aangemaakt als concept om na te kijken en te publiceren; een import publiceert niets. Prioriteiten, interventietypes, categorieën, groepen, rollen en shifts worden op naam aan die van deze organisatie gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportIntro" xml:space="preserve">
+    <value>Haal protocollen binnen uit een JSON-export.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportSkippedHeader" xml:space="preserve">
+    <value>Niet geïmporteerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTab" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportWarningsHeader" xml:space="preserve">
+    <value>Geïmporteerd met wijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportedMessage" xml:space="preserve">
+    <value>{0} protocollen zijn als concept geïmporteerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InForceLabel" xml:space="preserve">
+    <value>Van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InsertedLabel" xml:space="preserve">
+    <value>Toegevoegde tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindClinicalGuideline" xml:space="preserve">
+    <value>Klinische richtlijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindDispatch" xml:space="preserve">
+    <value>Dispatchprotocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>Dispatch- en procedureprotocollen kunnen door hun triggers bij interventies worden voorgesteld. Voor beleidsregels en SOG's wordt leden standaard om een leesbevestiging gevraagd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelpClinicalGuideline" xml:space="preserve">
+    <value>Klinische richtlijnen voor patiëntenzorg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelpDispatch" xml:space="preserve">
+    <value>Gekoppeld aan interventies op type, prioriteit en tijd, met kernvragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelpPolicy" xml:space="preserve">
+    <value>Een beleidsregel van de organisatie waarvoor leden een leesbevestiging moeten geven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelpProcedure" xml:space="preserve">
+    <value>Een stapsgewijze procedure of checklist; kan bij interventies worden voorgesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelpReference" xml:space="preserve">
+    <value>Naslagmateriaal: kaarten, contacten, tabellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelpSog" xml:space="preserve">
+    <value>Een standaardprocedure of standaardrichtlijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindLabel" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindPolicy" xml:space="preserve">
+    <value>Beleid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindProcedure" xml:space="preserve">
+    <value>Procedure of checklist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindReference" xml:space="preserve">
+    <value>Referentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindSog" xml:space="preserve">
+    <value>SOP / SOG</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiDueForReview" xml:space="preserve">
+    <value>Na te kijken (30 dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiInReview" xml:space="preserve">
+    <value>In nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiPublished" xml:space="preserve">
+    <value>Gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastReviewedLabel" xml:space="preserve">
+    <value>Laatst nagekeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalHoldCheckbox" xml:space="preserve">
+    <value>Juridische bewaarplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalHoldHelp" xml:space="preserve">
+    <value>Zolang de bewaarplicht geldt, wordt geen enkele versie van dit protocol definitief gewist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalHoldLabel" xml:space="preserve">
+    <value>Juridische bewaarplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LicenseLabel" xml:space="preserve">
+    <value>Licentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LicensedContentCheckbox" xml:space="preserve">
+    <value>Gelicentieerde inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LicensedContentHelp" xml:space="preserve">
+    <value>Inhoud van derden onder licentie: die wordt nooit buiten de organisatie gedeeld of openbaar gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LicensedContentLabel" xml:space="preserve">
+    <value>Gelicentieerde inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorAlreadyDecided" xml:space="preserve">
+    <value>Over deze stap is al beslist, of u hebt een eerdere stap van dit nazicht goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorArtifactChanged" xml:space="preserve">
+    <value>De tekst komt niet meer overeen met wat is ondertekend. De versie moet opnieuw worden nagekeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorChangeSummaryRequired" xml:space="preserve">
+    <value>Voer een samenvatting van de wijzigingen in om te publiceren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorDraftExists" xml:space="preserve">
+    <value>Dit protocol heeft al een openstaand concept.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorEffectiveDateInPast" xml:space="preserve">
+    <value>De ingangsdatum ligt in het verleden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorEmptyContent" xml:space="preserve">
+    <value>Het concept heeft geen tekst. Schrijf het protocol voordat u het indient.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorInvalidInput" xml:space="preserve">
+    <value>Sommige waarden zijn niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorNotApproved" xml:space="preserve">
+    <value>Alleen een goedgekeurde versie kan worden gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorNotAuthorized" xml:space="preserve">
+    <value>U hebt geen machtiging om dit te doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorNotDraft" xml:space="preserve">
+    <value>Alleen een concept kan worden gewijzigd of ingediend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorNotFound" xml:space="preserve">
+    <value>Het protocol of de versie is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorNotInReview" xml:space="preserve">
+    <value>Deze versie wacht niet op nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorNotPublished" xml:space="preserve">
+    <value>Dit protocol heeft geen geldende versie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorOpenComments" xml:space="preserve">
+    <value>Handel de openstaande opmerkingen van het nazicht af voordat u goedkeurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorPasskeyRequired" xml:space="preserve">
+    <value>Uw organisatie vereist een passkey voor deze handtekening. Gebruik Ondertekenen met passkey.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorRetentionProtected" xml:space="preserve">
+    <value>Ingediende en gepubliceerde versies worden bewaard en kunnen niet worden verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorSignatureRequired" xml:space="preserve">
+    <value>Voor deze handtekening is een nieuwe identiteitscontrole nodig. Verifieer met uw tweede factor of een passkey en onderteken opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorStaleCopy" xml:space="preserve">
+    <value>Iemand anders heeft dit protocol gewijzigd sinds u het hebt geopend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleLabel" xml:space="preserve">
+    <value>Levenscyclus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoggedColumn" xml:space="preserve">
+    <value>Geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MajorVersionOption" xml:space="preserve">
+    <value>Hoofdversie (volgend geheel getal)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersLabel" xml:space="preserve">
+    <value>Leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageLabel" xml:space="preserve">
+    <value>Bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinorVersionOption" xml:space="preserve">
+    <value>Subversie (volgende decimaal)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewVersionButton" xml:space="preserve">
+    <value>Nieuwe versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextButton" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCallsYet" xml:space="preserve">
+    <value>Nog geen enkele interventie verwijst naar dit protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCategoriesYet" xml:space="preserve">
+    <value>Nog geen categorieën.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCategoryOption" xml:space="preserve">
+    <value>Geen categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOutline" xml:space="preserve">
+    <value>Koppen in de tekst vormen hier een overzicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoReviewCycle" xml:space="preserve">
+    <value>Geen nazichtcyclus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTextChanges" xml:space="preserve">
+    <value>De tekst is dezelfde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotCurrentVersionNotice" xml:space="preserve">
+    <value>U leest {0}. De geldende versie is {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotPublishedYet" xml:space="preserve">
+    <value>Niet gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotRequiredLabel" xml:space="preserve">
+    <value>Niet verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSubmittedYet" xml:space="preserve">
+    <value>Nog niet ingediend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumberHelp" xml:space="preserve">
+    <value>Uw eigen nummer ervoor, zoals SOG-204. Als u dit leeg laat, kent het protocolnummerpatroon van de organisatie een nummer toe (Organisatie, Documentnummering).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumberLabel" xml:space="preserve">
+    <value>Nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnHoldLabel" xml:space="preserve">
+    <value>In wacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenButton" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDraftNote" xml:space="preserve">
+    <value>Volgende versie: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenLabel" xml:space="preserve">
+    <value>open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenReviewButton" xml:space="preserve">
+    <value>Het nazicht openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenVersionCallout" xml:space="preserve">
+    <value>Er is een nieuwe versie in voorbereiding: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutlineHeader" xml:space="preserve">
+    <value>Overzicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnerHelp" xml:space="preserve">
+    <value>De eigenaar houdt het protocol actueel: herinneringen voor nazicht en suggesties van leden gaan naar deze persoon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnerLabel" xml:space="preserve">
+    <value>Eigenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParentCategoryLabel" xml:space="preserve">
+    <value>Bovenliggende categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingLabel" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewAsMemberButton" xml:space="preserve">
+    <value>Voorbeeld als lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewAsMemberNotice" xml:space="preserve">
+    <value>Zo zien leden deze versie zodra ze is gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintButton" xml:space="preserve">
+    <value>Afdrukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolCopiedMessage" xml:space="preserve">
+    <value>Er is een kopie aangemaakt als nieuw conceptprotocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolCreatedMessage" xml:space="preserve">
+    <value>Het protocol is aangemaakt als concept. Werk het hier af en dien het daarna in voor nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolTextHeadingsHelp" xml:space="preserve">
+    <value>Gebruik koppen om de tekst te structureren: ze vormen het overzicht en de ankerpunten waarnaar opmerkingen bij het nazicht verwijzen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishButton" xml:space="preserve">
+    <value>Publiceren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishHeader" xml:space="preserve">
+    <value>Publiceren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionOption" xml:space="preserve">
+    <value>Vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadAndSignStepUpCheckbox" xml:space="preserve">
+    <value>Voor leesbevestigingen met lezen en ondertekenen is een nieuwe identiteitscontrole (L2) nodig in plaats van de aangemelde sessie (L1)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentHeader" xml:space="preserve">
+    <value>Recent geopend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordReviewHeader" xml:space="preserve">
+    <value>Nagekeken, geen wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordReviewHelp" xml:space="preserve">
+    <value>Leg vast dat de geldende versie is nagekeken en nog juist is. De volgende nazichtdatum schuift op; er wordt geen nieuwe versie gemaakt en niemand moet opnieuw een leesbevestiging geven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedBeforeVersions" xml:space="preserve">
+    <value>Geregistreerd vóór versiebeheer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectButton" xml:space="preserve">
+    <value>Afwijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectHeader" xml:space="preserve">
+    <value>Afwijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectReasonLabel" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectedLabel" xml:space="preserve">
+    <value>Afgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectedMessage" xml:space="preserve">
+    <value>De versie is als concept teruggestuurd naar de auteurs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplyButton" xml:space="preserve">
+    <value>Antwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplyLabel" xml:space="preserve">
+    <value>Antwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequirePasskeyForApprovalCheckbox" xml:space="preserve">
+    <value>Goedkeuringen en nazichtstempels moeten met een passkey worden ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredLabel" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresAcknowledgmentCheckbox" xml:space="preserve">
+    <value>Leden moeten voor deze versie een leesbevestiging geven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresAcknowledgmentHelp" xml:space="preserve">
+    <value>Standaard aan voor beleidsregels en SOG's. Opdrachten om te lezen en te ondertekenen volgen in een latere release.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResolveButton" xml:space="preserve">
+    <value>Afhandelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResolvedLabel" xml:space="preserve">
+    <value>Opgelost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetentionHeader" xml:space="preserve">
+    <value>Bewaartermijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetentionHelp" xml:space="preserve">
+    <value>Vervangen en buiten gebruik gestelde versies worden standaard bewaard. Voer in hoeveel dagen een soort ze bewaart voordat ze definitief mogen worden gewist; bij 0 blijven ze bewaard. Een versie waarnaar een interventie verwijst en alles onder juridische bewaarplicht worden nooit gewist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetireButton" xml:space="preserve">
+    <value>Buiten gebruik stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetireConfirm" xml:space="preserve">
+    <value>Het protocol buiten gebruik stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetiredMessage" xml:space="preserve">
+    <value>Het protocol is buiten gebruik gesteld. De versies blijven bestaan voor de interventies en de geschiedenis die ernaar verwijzen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewAny" xml:space="preserve">
+    <value>Elke nazichtdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewCommentLabel" xml:space="preserve">
+    <value>Opmerking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewCommentsHeader" xml:space="preserve">
+    <value>Opmerkingen bij het nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewDue30" xml:space="preserve">
+    <value>Na te kijken binnen 30 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewDueCallout" xml:space="preserve">
+    <value>Dit protocol moet op {0} worden nagekeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewDueLabel" xml:space="preserve">
+    <value>Nazicht nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewHeader" xml:space="preserve">
+    <value>Beoordelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewIntervalHelp" xml:space="preserve">
+    <value>Dagen tussen twee nazichten. De eigenaar krijgt 30 en 7 dagen vooraf een herinnering, en ook wanneer het nazicht achterstallig is. Leeg betekent geen nazichtcyclus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewIntervalLabel" xml:space="preserve">
+    <value>Nazichtinterval (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewNowButton" xml:space="preserve">
+    <value>Beoordelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewOverdue" xml:space="preserve">
+    <value>Te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewOverdueCallout" xml:space="preserve">
+    <value>Dit protocol moest op {0} worden nagekeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewQueueCallout" xml:space="preserve">
+    <value>{0} versies wachten op uw goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewQueueEmpty" xml:space="preserve">
+    <value>Er wacht niets op nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewQueueIntro" xml:space="preserve">
+    <value>Versies die voor nazicht zijn ingediend, met de stappen waarover u kunt beslissen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewQueueTab" xml:space="preserve">
+    <value>Wachtrij voor nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewRecordedMessage" xml:space="preserve">
+    <value>Het nazicht is geregistreerd en ondertekend. De volgende nazichtdatum is opgeschoven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewSettingsHeader" xml:space="preserve">
+    <value>Nazichtcyclus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAndSubmitButton" xml:space="preserve">
+    <value>Opslaan en indienen voor nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveCategoryButton" xml:space="preserve">
+    <value>Categorie opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettingsButton" xml:space="preserve">
+    <value>Instellingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduledNotice" xml:space="preserve">
+    <value>Versie {0} is gepland om op {1} van kracht te worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionLabel" xml:space="preserve">
+    <value>Sectie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendSuggestionButton" xml:space="preserve">
+    <value>Verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Handtekeningniveaus, nazichtcycli en bewaartermijnen voor de protocolbibliotheek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSavedMessage" xml:space="preserve">
+    <value>De protocolinstellingen zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTab" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowButton" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignatureFloorsHelp" xml:space="preserve">
+    <value>Goedkeuringen en nazichtstempels vereisen altijd een nieuwe identiteitscontrole (L2); lezen en ondertekenen vereist minstens de aangemelde sessie (L1). U kunt meer eisen, nooit minder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignatureSettingsHeader" xml:space="preserve">
+    <value>Handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturesTab" xml:space="preserve">
+    <value>Handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrderLabel" xml:space="preserve">
+    <value>Sorteervolgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaleProtocolMessage" xml:space="preserve">
+    <value>{0} heeft dit protocol op {1} gewijzigd, nadat u het had geopend. Laad de pagina opnieuw om die wijzigingen te zien en breng de uwe dan opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusApproved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusInReview" xml:space="preserve">
+    <value>In nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPublished" xml:space="preserve">
+    <value>Gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRetired" xml:space="preserve">
+    <value>Buiten gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusScheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepColumn" xml:space="preserve">
+    <value>Stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitHeader" xml:space="preserve">
+    <value>Indienen voor nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedColumn" xml:space="preserve">
+    <value>Ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedMessage" xml:space="preserve">
+    <value>De versie is ingediend voor nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestHeader" xml:space="preserve">
+    <value>Een wijziging voorstellen of een vraag stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestHelp" xml:space="preserve">
+    <value>Uw bericht gaat naar de eigenaar van het protocol en wordt bij het volgende concept bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestKindLabel" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOption" xml:space="preserve">
+    <value>Suggestie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagsHelp" xml:space="preserve">
+    <value>Scheid tags met komma's.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagsLabel" xml:space="preserve">
+    <value>Tags</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThreadsHeader" xml:space="preserve">
+    <value>Suggesties en vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggersKindHelp" xml:space="preserve">
+    <value>Alleen dispatchprotocollen en procedures worden bij interventies voorgesteld, dus deze soort heeft geen triggers of kernvragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnfavoriteButton" xml:space="preserve">
+    <value>Verwijderen uit favorieten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsageHelp" xml:space="preserve">
+    <value>Gebruikt bij {0} interventies in de laatste 30 dagen. De recentste interventies die ernaar verwijzen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsageTab" xml:space="preserve">
+    <value>Gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionColumn" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionKindLabel" xml:space="preserve">
+    <value>Versienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatusApproved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatusDraft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatusInReview" xml:space="preserve">
+    <value>In nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatusLegacy" xml:space="preserve">
+    <value>Oude tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatusPublished" xml:space="preserve">
+    <value>Gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatusRetired" xml:space="preserve">
+    <value>Buiten gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatusSuperseded" xml:space="preserve">
+    <value>Vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionsTab" xml:space="preserve">
+    <value>Versies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeProtocolOption" xml:space="preserve">
+    <value>Het volledige protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawButton" xml:space="preserve">
+    <value>Terugtrekken naar concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawnLabel" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawnMessage" xml:space="preserve">
+    <value>De versie is teruggetrokken en is weer een concept.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardAudienceStep" xml:space="preserve">
+    <value>Doelgroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardBasicsStep" xml:space="preserve">
+    <value>Basisgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardContentStep" xml:space="preserve">
+    <value>Inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardKindHelp" xml:space="preserve">
+    <value>Wat voor protocol is het? De soort bepaalt of het bij interventies kan worden voorgesteld en of leden er standaard een leesbevestiging voor moeten geven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardKindStep" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardReviewHelp" xml:space="preserve">
+    <value>Controleer wat u hebt ingevoerd. Het protocol wordt aangemaakt als concept; u kunt het blijven bewerken voordat u het indient voor nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardReviewStep" xml:space="preserve">
+    <value>Beoordelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardTriggersStep" xml:space="preserve">
+    <value>Triggers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>{0} woorden toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WordsRemoved" xml:space="preserve">
+    <value>{0} woorden verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckAwaitingQuizLabel" xml:space="preserve">
+    <value>Ondertekend; wacht op de quiz in {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckBundleOrderHelp" xml:space="preserve">
+    <value>De plaats van dit protocol in het onthaalpakket van een nieuw lid: lagere nummers komen eerst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckBundleOrderLabel" xml:space="preserve">
+    <value>Volgorde bij onthaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckCannotSignNotice" xml:space="preserve">
+    <value>Voor deze versie kunt u nu geen leesbevestiging geven. Lees in plaats daarvan de geldende versie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckCarriedForwardLabel" xml:space="preserve">
+    <value>Overgenomen van de vorige subversie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckCompletedHeader" xml:space="preserve">
+    <value>Bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckDueDaysHelp" xml:space="preserve">
+    <value>Het aantal dagen dat een lid heeft voor de leesbevestiging, te rekenen vanaf de dag waarop het lid ze krijgt toegewezen of tot de doelgroep toetreedt. Leeg betekent {0} dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckDueDaysLabel" xml:space="preserve">
+    <value>Dagen voor leesbevestiging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckDueLabel" xml:space="preserve">
+    <value>Vervalt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckDueWasLabel" xml:space="preserve">
+    <value>Verviel op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckFutureVersionNotice" xml:space="preserve">
+    <value>Deze versie wordt van kracht op {0}. U kunt nu al een leesbevestiging geven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckNoQuizOption" xml:space="preserve">
+    <value>Geen quiz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckNotAssignedNotice" xml:space="preserve">
+    <value>Voor deze versie wordt u geen leesbevestiging gevraagd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckOfflineLabel" xml:space="preserve">
+    <value>Offline ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckOutstandingLabel" xml:space="preserve">
+    <value>Te bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckPromptAwaitingQuiz" xml:space="preserve">
+    <value>U hebt dit protocol ondertekend. Het is voltooid zodra u slaagt voor de quiz in {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckPromptDue" xml:space="preserve">
+    <value>U wordt gevraagd {0} te lezen en te ondertekenen tegen {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckPromptOverdue" xml:space="preserve">
+    <value>Uw leesbevestiging voor {0} was verwacht op {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckQuizRequiredNotice" xml:space="preserve">
+    <value>Na het ondertekenen moet u slagen voor de quiz in {0} om de leesbevestiging te voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckQuizTrainingHelp" xml:space="preserve">
+    <value>Een opleiding met een quiz. Leden krijgen ze samen met het protocol toegewezen, en de leesbevestiging is pas voltooid wanneer ze voor de quiz slagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckQuizTrainingLabel" xml:space="preserve">
+    <value>Opleiding met quiz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckSettingsButton" xml:space="preserve">
+    <value>Instellingen leesbevestiging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckSettingsHeader" xml:space="preserve">
+    <value>Instellingen leesbevestiging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckSettingsInvalidTraining" xml:space="preserve">
+    <value>Kies een opleiding van deze organisatie die een quiz heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckSettingsSavedMessage" xml:space="preserve">
+    <value>Instellingen voor leesbevestiging opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckSignedNotice" xml:space="preserve">
+    <value>U hebt deze versie ondertekend op {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckSourceAudienceEntry" xml:space="preserve">
+    <value>Toegewezen bij toetreding tot de doelgroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckState_acknowledged" xml:space="preserve">
+    <value>Bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckState_awaiting_quiz" xml:space="preserve">
+    <value>Wacht op quiz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckState_open" xml:space="preserve">
+    <value>Nog niet ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckState_overdue" xml:space="preserve">
+    <value>Te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckState_withdrawn" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckState_superseded" xml:space="preserve">
+    <value>Vervangen door een nieuwere versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgedLabel" xml:space="preserve">
+    <value>Bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgedMessage" xml:space="preserve">
+    <value>Bedankt. Uw leesbevestiging is geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgedAwaitingQuizMessage" xml:space="preserve">
+    <value>Uw handtekening is geregistreerd. Slaag voor de quiz om de leesbevestiging te voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeOutcomeAcknowledged" xml:space="preserve">
+    <value>Bevestigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeOutcomeAwaitingQuiz" xml:space="preserve">
+    <value>Ondertekend. Slaag voor de quiz om dit te voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeOutcomeNotAssigned" xml:space="preserve">
+    <value>Voor deze versie wordt u geen leesbevestiging gevraagd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeOutcomeNotOpened" xml:space="preserve">
+    <value>Open en lees de versie voordat u ze ondertekent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeOutcomeReadNewerVersion" xml:space="preserve">
+    <value>Er is een nieuwere versie van kracht. Lees en onderteken die.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeOutcomeContentChanged" xml:space="preserve">
+    <value>De inhoud is gewijzigd sinds u hem hebt geopend. Lees hem opnieuw voordat u ondertekent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeOutcomeStepUpRequired" xml:space="preserve">
+    <value>Uw organisatie vraagt een tweede verificatiestap om te ondertekenen. Probeer het opnieuw en voltooi die stap.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeOutcomeAlreadyAcknowledged" xml:space="preserve">
+    <value>U hebt voor deze versie al een leesbevestiging gegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeOutcomeInvalidRequest" xml:space="preserve">
+    <value>De leesbevestiging kon niet worden geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionsLabel" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroupsOption" xml:space="preserve">
+    <value>Alle groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllProtocolsOption" xml:space="preserve">
+    <value>Alle protocollen (overzicht)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignedLabel" xml:space="preserve">
+    <value>Toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableLabel" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankQuizzesLabel" xml:space="preserve">
+    <value>Quizzen bij leesbevestigingen uit vragenbanken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulkUploadButton" xml:space="preserve">
+    <value>Uploaden als concepten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulkUploadCreatedDraft" xml:space="preserve">
+    <value>Concept aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulkUploadDuplicate" xml:space="preserve">
+    <value>Hetzelfde bestand twee keer geüpload</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulkUploadFilesHelp" xml:space="preserve">
+    <value>Pdf- en Word-bestanden (DOCX), of een zip ermee, tot {0} bestanden. Een naam als "SOG-204 Mayday.pdf" levert het nummer en de titel op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulkUploadFilesLabel" xml:space="preserve">
+    <value>Bestanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulkUploadIntro" xml:space="preserve">
+    <value>Haal een map met SOG's en beleidsregels in één keer binnen. Elk bestand wordt een concept, zodat u alles in één ronde kunt nakijken en publiceren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulkUploadNoFiles" xml:space="preserve">
+    <value>Kies minstens één pdf-, DOCX- of zip-bestand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulkUploadResultSummary" xml:space="preserve">
+    <value>{0} van {1} bestanden zijn conceptprotocollen geworden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulkUploadTab" xml:space="preserve">
+    <value>Bulkupload</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinApprovalLabel" xml:space="preserve">
+    <value>Goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinAudienceHelp" xml:space="preserve">
+    <value>Als er geen groep of rol is gekozen, gaat het bulletin naar de hele organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinAwaitingApproval" xml:space="preserve">
+    <value>Wacht op medeondertekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinContentHelp" xml:space="preserve">
+    <value>Houd het kort: tot {0} tekens. Een langere richtlijn hoort in een protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinContentLabel" xml:space="preserve">
+    <value>Bulletin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinCountersignedBy" xml:space="preserve">
+    <value>Medeondertekend door {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinCountersignedMessage" xml:space="preserve">
+    <value>Het bulletin is medeondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinExpiredLabel" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinExpiresHelp" xml:space="preserve">
+    <value>Het bulletin verdwijnt op dit tijdstip vanzelf uit de bibliotheek; hoogstens {0} dagen vooruit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinExpiresLabel" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinInvalidMessage" xml:space="preserve">
+    <value>Controleer de titel, de tekst en de vervaldatum (in de toekomst, binnen het toegestane aantal dagen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinIssuedBy" xml:space="preserve">
+    <value>Uitgegeven door {0} op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinIssuedMessage" xml:space="preserve">
+    <value>Het bulletin is van kracht en is verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinMustReadLabel" xml:space="preserve">
+    <value>Verplicht te lezen: elk lid van de doelgroep moet een leesbevestiging geven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinTitleLabel" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinWithdrawReasonLabel" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinWithdrawnLabel" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinWithdrawnMessage" xml:space="preserve">
+    <value>Het bulletin is ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinsIntro" xml:space="preserve">
+    <value>Veiligheidsberichten en tijdelijke richtlijnen die niet op een nazichtcyclus kunnen wachten. Ze gaan meteen in en worden achteraf goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinsListHeader" xml:space="preserve">
+    <value>Bulletins</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BulletinsTab" xml:space="preserve">
+    <value>Bulletins</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComingWithCoursesLabel" xml:space="preserve">
+    <value>Komt met de LMS-cursussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceHeader" xml:space="preserve">
+    <value>Naleving leesbevestigingen protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceIntro" xml:space="preserve">
+    <value>Wie elke protocolversie heeft gelezen en ondertekend, per groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceTab" xml:space="preserve">
+    <value>Naleving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountersignButton" xml:space="preserve">
+    <value>Medeondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentDocumentLabel" xml:space="preserve">
+    <value>Van kracht: {0} (versie {1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentFileHelp" xml:space="preserve">
+    <value>Pdf of Word (DOCX), tot 30 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentFileLabel" xml:space="preserve">
+    <value>Bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentMissingNotice" xml:space="preserve">
+    <value>Deze versie heeft geen bestand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentProtocolCreatedMessage" xml:space="preserve">
+    <value>Het protocol is als concept aangemaakt uit het bestand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentTitleHelp" xml:space="preserve">
+    <value>Leeg neemt de titel over uit de bestandsnaam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentTitleLabel" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentVersionUploadedMessage" xml:space="preserve">
+    <value>Het bestand is de inhoud van de nieuwe conceptversie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocxNoViewerNotice" xml:space="preserve">
+    <value>Word-bestanden worden in Word geopend. Download het bestand of lees de tekst hieronder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadDocumentButton" xml:space="preserve">
+    <value>Downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueLabel" xml:space="preserve">
+    <value>Uiterste datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsvButton" xml:space="preserve">
+    <value>CSV exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPdfButton" xml:space="preserve">
+    <value>PDF exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtractedTextHeader" xml:space="preserve">
+    <value>Tekst van het document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtractedTextNone_encrypted" xml:space="preserve">
+    <value>Het document is beveiligd, dus de tekst kon niet worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtractedTextNone_scanned" xml:space="preserve">
+    <value>Het document heeft geen tekstlaag (het lijkt gescand).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtractedTextNone_too_large" xml:space="preserve">
+    <value>Het document is te groot om de tekst te lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtractedTextNone_unsupported" xml:space="preserve">
+    <value>Uit dit soort bestand kan geen tekst worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtractedTextNone_unreadable" xml:space="preserve">
+    <value>De tekst van het document kon niet worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtractedTextNone_timeout" xml:space="preserve">
+    <value>Het lezen van de tekst duurde te lang en is gestopt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtractedTextPending" xml:space="preserve">
+    <value>De tekst wordt gelezen en verschijnt hier binnenkort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FoldersAsCategoriesLabel" xml:space="preserve">
+    <value>Mappen in een zip worden categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideCompletedButton" xml:space="preserve">
+    <value>Bevestigde verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportCreatedListHeader" xml:space="preserve">
+    <value>Aangemaakt als concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPreviewButton" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPreviewListHeader" xml:space="preserve">
+    <value>Zouden als concept worden aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPreviewMessage" xml:space="preserve">
+    <value>Voorbeeld van {1}: {0} protocollen zouden als concept worden aangemaakt. Er is niets opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssueBulletinButton" xml:space="preserve">
+    <value>Bulletin uitgeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssueBulletinConfirm" xml:space="preserve">
+    <value>Dit bulletin nu uitgeven en naar de doelgroep verzenden?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssueBulletinHeader" xml:space="preserve">
+    <value>Nieuw prioritair bulletin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssueBulletinHelp" xml:space="preserve">
+    <value>Het bulletin gaat meteen in en wordt als pushmelding verzonden. De goedkeuring volgt: een goedkeurder medeondertekent het of trekt het in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindBulletin" xml:space="preserve">
+    <value>Prioritair bulletin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorFileRequired" xml:space="preserve">
+    <value>Upload eerst het document.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorFileTypeNotAllowed" xml:space="preserve">
+    <value>Alleen pdf- en Word-bestanden (DOCX) kunnen de inhoud van een protocol vormen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorFileTooLarge" xml:space="preserve">
+    <value>Het bestand is groter dan 30 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsAcknowledgmentExtrasHeader" xml:space="preserve">
+    <value>Met de LMS-add-on</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MicroLearningLabel" xml:space="preserve">
+    <value>Wekelijkse scenariovragen uit geselecteerde protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveCategoryToProtocolsLabel" xml:space="preserve">
+    <value>Deze categorie verplaatsen naar Protocollen als</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveDocumentFailedError" xml:space="preserve">
+    <value>Het document kon niet naar Protocollen worden verplaatst. Dat kan alleen met pdf- en Word-bestanden (DOCX) tot 30 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveProtectedDocumentError" xml:space="preserve">
+    <value>Een beschermd document blijft in Documenten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveToProtocolsButton" xml:space="preserve">
+    <value>Verplaatsen naar Protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveToProtocolsConfirm" xml:space="preserve">
+    <value>Verplaatsen naar Protocollen? Het wordt een conceptprotocol voor nazicht en de oude link opent dan het protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MovedCategoryMessage" xml:space="preserve">
+    <value>Verplaatst naar Protocollen: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MustReadHeader" xml:space="preserve">
+    <value>Verplicht te lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyAcknowledgmentsIntro" xml:space="preserve">
+    <value>Protocollen en bulletins die u moet lezen en ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyAcknowledgmentsTab" xml:space="preserve">
+    <value>Mijn bevestigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDocumentProtocolHeader" xml:space="preserve">
+    <value>Nieuw protocol uit een document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDocumentProtocolIntro" xml:space="preserve">
+    <value>Upload een pdf- of Word-bestand. Het wordt de inhoud van het protocol, met hetzelfde nazicht, dezelfde publicatie en dezelfde leesbevestiging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAcknowledgmentVersion" xml:space="preserve">
+    <value>Geen enkele gepubliceerde versie van dit protocol vereist een leesbevestiging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAcknowledgmentsYet" xml:space="preserve">
+    <value>Nog geen leesbevestigingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBulletins" xml:space="preserve">
+    <value>Nog geen bulletins.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCompletedAcknowledgments" xml:space="preserve">
+    <value>Nog niets bevestigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingToAcknowledge" xml:space="preserve">
+    <value>U hebt niets te bevestigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDocumentButton" xml:space="preserve">
+    <value>Openen in een nieuw tabblad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueLabel" xml:space="preserve">
+    <value>Te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageNumberLabel" xml:space="preserve">
+    <value>Pagina {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadAndSignButton" xml:space="preserve">
+    <value>Lezen en ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadAndSignHeader" xml:space="preserve">
+    <value>Bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadAndSignHelp" xml:space="preserve">
+    <value>Bij het ondertekenen worden uw naam, het tijdstip en exact deze versie geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadAndSignStatement" xml:space="preserve">
+    <value>Ik heb protocol {0} "{1}" versie {2} (inhoud {3}) gelezen, ik begrijp het en ik zal het naleven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadBulletinButton" xml:space="preserve">
+    <value>Lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresAcknowledgmentLabel" xml:space="preserve">
+    <value>Leden moeten het lezen en ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultLabel" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowCompletedButton" xml:space="preserve">
+    <value>Bevestigde tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignAcknowledgmentButton" xml:space="preserve">
+    <value>Ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedLabel" xml:space="preserve">
+    <value>Ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardsReportButton" xml:space="preserve">
+    <value>Bewijs van naleving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardsReportEmpty" xml:space="preserve">
+    <value>Er is nog geen protocol met een norm getagd. Voeg normtags toe in de instellingen voor leesbevestiging van een protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardsReportIntro" xml:space="preserve">
+    <value>Protocollen per norm (CFAI, CAAS, CALEA, NFPA, ISO 45001 en uw eigen normen), met bewijs van leesbevestiging en goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardsReportLmsOnly" xml:space="preserve">
+    <value>Het rapport Bewijs van naleving hoort bij de LMS-add-on.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardsTagsHelp" xml:space="preserve">
+    <value>Gescheiden door komma's, bijvoorbeeld CFAI, CALEA.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardsTagsLabel" xml:space="preserve">
+    <value>Normen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardsTagsLmsOnly" xml:space="preserve">
+    <value>Koppeling met normen hoort bij de LMS-add-on.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateLabel" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TakeQuizButton" xml:space="preserve">
+    <value>De quiz afleggen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UploadBlockedByReview" xml:space="preserve">
+    <value>Een versie van dit protocol wordt nagekeken. Trek ze terug of rond het nazicht af voordat u een nieuw bestand uploadt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UploadDocumentButton" xml:space="preserve">
+    <value>Uploaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UploadNewVersionButton" xml:space="preserve">
+    <value>Nieuwe versie uploaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UploadNewVersionHelp" xml:space="preserve">
+    <value>Het bestand wordt de inhoud van de volgende versie, een concept om na te kijken en te publiceren. Tot dan blijft de huidige versie van kracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifiedApprovalsLabel" xml:space="preserve">
+    <value>{0} geverifieerde goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawBulletinButton" xml:space="preserve">
+    <value>Intrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawBulletinConfirm" xml:space="preserve">
+    <value>Dit bulletin intrekken? Het is dan meteen niet meer van kracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardProtocolsFileHelp" xml:space="preserve">
+    <value>Een bestand dat uit een protocolbibliotheek van Resgrid is geëxporteerd (formaat resgrid-protocols, versie 1), tot 10 MB en 500 protocollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardProtocolsHelp" xml:space="preserve">
+    <value>Breng protocollen over in het open uitwisselingsformaat voor protocollen. Bekijk eerst het voorbeeld; bij het importeren ontstaan concepten die u in één ronde kunt nakijken en publiceren. Er wordt niets gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelCaution" xml:space="preserve">
+    <value>Opgelet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelWarning" xml:space="preserve">
+    <value>Waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelContactMedicalControl" xml:space="preserve">
+    <value>Medische supervisie contacteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelContact" xml:space="preserve">
+    <value>Contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelScopeOfPractice" xml:space="preserve">
+    <value>Bevoegdheidsniveau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelMedication" xml:space="preserve">
+    <value>Geneesmiddel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelIndication" xml:space="preserve">
+    <value>Indicatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelConcentration" xml:space="preserve">
+    <value>Concentratie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelDosePerKg" xml:space="preserve">
+    <value>Dosis per kg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelMaxSingleDose" xml:space="preserve">
+    <value>Maximale enkelvoudige dosis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelMaxTotalDose" xml:space="preserve">
+    <value>Maximale totale dosis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelRoute" xml:space="preserve">
+    <value>Toedieningsweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelRepeatInterval" xml:space="preserve">
+    <value>Herhalingsinterval</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelInventoryItem" xml:space="preserve">
+    <value>Voorraadartikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelDoseAsAuthored" xml:space="preserve">
+    <value>Doses worden getoond zoals ze zijn geschreven. Er wordt niets berekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelVideo" xml:space="preserve">
+    <value>Videolink</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelAttachment" xml:space="preserve">
+    <value>Bijgevoegd bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelLinkProtocol" xml:space="preserve">
+    <value>Verwant protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelLinkPoi" xml:space="preserve">
+    <value>Interessepunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelLinkInventory" xml:space="preserve">
+    <value>Gekoppeld voorraadartikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelLinkChecklist" xml:space="preserve">
+    <value>Verwante checklist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelLinkTraining" xml:space="preserve">
+    <value>Verwante opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLabelLinkUrl" xml:space="preserve">
+    <value>Webpagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeHeading" xml:space="preserve">
+    <value>Kop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeParagraph" xml:space="preserve">
+    <value>Alinea</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeSteps" xml:space="preserve">
+    <value>Genummerde stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeCaution" xml:space="preserve">
+    <value>Opgelet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeWarning" xml:space="preserve">
+    <value>Waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeGate" xml:space="preserve">
+    <value>Medische supervisie contacteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeTable" xml:space="preserve">
+    <value>Tabel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeImage" xml:space="preserve">
+    <value>Afbeelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeVideo" xml:space="preserve">
+    <value>Videolink</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeAttachment" xml:space="preserve">
+    <value>Bijlage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeLink" xml:space="preserve">
+    <value>Link</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeMedication" xml:space="preserve">
+    <value>Geneesmiddel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeVariants" xml:space="preserve">
+    <value>Varianten volwassene / kind</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockTypeHtml" xml:space="preserve">
+    <value>Opgemaakte tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockMoveUp" xml:space="preserve">
+    <value>Omhoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockMoveDown" xml:space="preserve">
+    <value>Omlaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockRemove" xml:space="preserve">
+    <value>Blok verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockAddStep" xml:space="preserve">
+    <value>Stap toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockRemoveStep" xml:space="preserve">
+    <value>Stap verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockAddRow" xml:space="preserve">
+    <value>Rij toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockAddColumn" xml:space="preserve">
+    <value>Kolom toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockRemoveRow" xml:space="preserve">
+    <value>Laatste rij verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockRemoveColumn" xml:space="preserve">
+    <value>Laatste kolom verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockAddVariant" xml:space="preserve">
+    <value>Variant toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockRemoveVariant" xml:space="preserve">
+    <value>Variant verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockAddBlock" xml:space="preserve">
+    <value>Een blok toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockEditorEmpty" xml:space="preserve">
+    <value>Nog geen blokken. Voeg hieronder een kop, stappen of een geneesmiddel toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockSelectNone" xml:space="preserve">
+    <value>Niets geselecteerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockPreviewFailed" xml:space="preserve">
+    <value>Het voorbeeld kon niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldText" xml:space="preserve">
+    <value>Tekst van de kop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldLevel" xml:space="preserve">
+    <value>Niveau van de kop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldTitle" xml:space="preserve">
+    <value>Titel (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldBody" xml:space="preserve">
+    <value>Tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldStep" xml:space="preserve">
+    <value>Stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldContact" xml:space="preserve">
+    <value>Wie en hoe te contacteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldCaption" xml:space="preserve">
+    <value>Bijschrift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldHeaderRow" xml:space="preserve">
+    <value>Eerste rij is een koprij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldCell" xml:space="preserve">
+    <value>Cel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldUrl" xml:space="preserve">
+    <value>Webadres (https)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldAttachment" xml:space="preserve">
+    <value>Bijlage van het protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldAlt" xml:space="preserve">
+    <value>Beschrijving voor schermlezers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldLabel" xml:space="preserve">
+    <value>Linktekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldLinkKind" xml:space="preserve">
+    <value>Koppelen aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldLinkTarget" xml:space="preserve">
+    <value>Gekoppeld item</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldLinkId" xml:space="preserve">
+    <value>Nummer of ID van het item</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldScopes" xml:space="preserve">
+    <value>Bevoegdheidsniveau (attesttypes)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldVariantLabel" xml:space="preserve">
+    <value>Naam variant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldDrug" xml:space="preserve">
+    <value>Geneesmiddel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldInventoryItemId" xml:space="preserve">
+    <value>ID voorraadartikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldInventoryItemName" xml:space="preserve">
+    <value>Naam voorraadartikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockFieldNotes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLevel2" xml:space="preserve">
+    <value>Sectie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLevel3" xml:space="preserve">
+    <value>Subsectie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockLevel4" xml:space="preserve">
+    <value>Kleine kop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockAdultLabel" xml:space="preserve">
+    <value>Volwassene</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockPediatricLabel" xml:space="preserve">
+    <value>Kind</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockDoseNoticeEditor" xml:space="preserve">
+    <value>Doses worden exact getoond zoals ze hier staan. Resgrid berekent nooit een dosis; bij elk geneesmiddel wordt de link naar het doseerhulpmiddel van de organisatie getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RichBold" xml:space="preserve">
+    <value>Vet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RichItalic" xml:space="preserve">
+    <value>Cursief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RichBullets" xml:space="preserve">
+    <value>Lijst met opsommingstekens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RichNumbers" xml:space="preserve">
+    <value>Genummerde lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockEditorHelp" xml:space="preserve">
+    <value>Bouw het protocol op uit blokken: koppen vormen het overzicht, genummerde stappen en punten waar medische supervisie moet worden gecontacteerd kunnen tijdens een interventie stap voor stap worden doorlopen, en elk blok krijgt een vast ankerpunt waarnaar opmerkingen bij het nazicht en AI-bronvermeldingen verwijzen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockEditorNeedsScript" xml:space="preserve">
+    <value>De blokeditor heeft JavaScript nodig. Schakel het in om dit concept te bewerken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockPreviewButton" xml:space="preserve">
+    <value>Voorbeeld vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockPreviewHeader" xml:space="preserve">
+    <value>Voorbeeld zoals leden het zullen lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockPreviewHelp" xml:space="preserve">
+    <value>Kies Voorbeeld vernieuwen om de blokken exact te zien zoals leden ze zullen lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertToBlocksCallout" xml:space="preserve">
+    <value>Dit concept is opgemaakte tekst. Zet het om naar blokken om stappen, waarschuwingen, geneesmiddelen en andere gestructureerde inhoud toe te voegen; gepubliceerde versies worden niet gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertToBlocksButton" xml:space="preserve">
+    <value>Omzetten naar blokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertToBlocksConfirm" xml:space="preserve">
+    <value>De tekst van dit concept omzetten naar blokken? De gepubliceerde versies worden niet gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertedToBlocksMessage" xml:space="preserve">
+    <value>Het concept is omgezet naar blokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DosingToolLinkText" xml:space="preserve">
+    <value>Het doseringshulpmiddel van de organisatie openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepThroughHeader" xml:space="preserve">
+    <value>Stap voor stap doorlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepThroughSubtitle" xml:space="preserve">
+    <value>Interventie {0} · {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepProgressLabel" xml:space="preserve">
+    <value>Uitgevoerde stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepProgressFormat" xml:space="preserve">
+    <value>{0} van {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepStartedLabel" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepNotStarted" xml:space="preserve">
+    <value>Niet gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CitedVersionColumn" xml:space="preserve">
+    <value>Gebruikte versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepsCompletedBy" xml:space="preserve">
+    <value>Afgerond door {0} om {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepsHeader" xml:space="preserve">
+    <value>Stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepStateDone" xml:space="preserve">
+    <value>Klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepStateSkipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepStateNotApplicable" xml:space="preserve">
+    <value>Niet van toepassing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepStatePending" xml:space="preserve">
+    <value>Nog niet uitgevoerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMarkDone" xml:space="preserve">
+    <value>Klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMarkSkipped" xml:space="preserve">
+    <value>Overslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMarkNotApplicable" xml:space="preserve">
+    <value>Niet van toepassing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMarkPending" xml:space="preserve">
+    <value>Ongedaan maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToCallButton" xml:space="preserve">
+    <value>Terug naar de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteStepsButton" xml:space="preserve">
+    <value>Checklist afronden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteStepsConfirm" xml:space="preserve">
+    <value>Deze checklist afronden? Niet uitgevoerde stappen blijven als niet uitgevoerd geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepSaveFailed" xml:space="preserve">
+    <value>De stap kon niet worden opgeslagen. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepsCompletedMessage" xml:space="preserve">
+    <value>De checklist is afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepsCompletedLabel" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SopChecklistsHeader" xml:space="preserve">
+    <value>Stapsgewijze en SOP-checklists</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentSopLabel" xml:space="preserve">
+    <value>SOP voor incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartSopLabel" xml:space="preserve">
+    <value>Een SOP-checklist starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartSopButton" xml:space="preserve">
+    <value>Checklist starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepErrorNotFound" xml:space="preserve">
+    <value>Dat protocol is niet aan deze interventie gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepErrorNotAuthorized" xml:space="preserve">
+    <value>U kunt deze checklist niet wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepErrorNoSteps" xml:space="preserve">
+    <value>Dit protocol heeft geen stappen om te doorlopen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepErrorUnknownStep" xml:space="preserve">
+    <value>Die stap komt niet voor in de versie die deze interventie gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepErrorCompleted" xml:space="preserve">
+    <value>Deze checklist is afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepErrorConflict" xml:space="preserve">
+    <value>Iemand anders was op hetzelfde moment aan het opslaan. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepErrorNotAttachable" xml:space="preserve">
+    <value>Dit protocol kan niet aan de interventie worden toegevoegd (het is uitgeschakeld, verwijderd of van de interventie verwijderd).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QrCodeHeader" xml:space="preserve">
+    <value>Poster met QR-code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QrCodeButton" xml:space="preserve">
+    <value>QR-code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QrCodeAlt" xml:space="preserve">
+    <value>QR-code voor {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QrCodeUnavailable" xml:space="preserve">
+    <value>De QR-code kon niet worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QrCodeHelp" xml:space="preserve">
+    <value>Druk deze poster af voor een voertuig, een post of een muur op de werkplek. Wie de code scant, opent de geldende versie, als dat lid het protocol mag lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeepLinkLabel" xml:space="preserve">
+    <value>Directe link</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintViewButton" xml:space="preserve">
+    <value>Afdrukweergave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookTab" xml:space="preserve">
+    <value>PDF-boek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookHeader" xml:space="preserve">
+    <value>PDF-boek met protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookHelp" xml:space="preserve">
+    <value>Download de volledige bibliotheek of één categorie (met haar subcategorieën) als één PDF: een inhoudsopgave en daarna elk geldend protocol met zijn versie, ingangsdatum en goedkeurder. Alleen protocollen die u mag lezen, zijn opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookReadableCount" xml:space="preserve">
+    <value>Protocollen die u kunt lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookSealingLabel" xml:space="preserve">
+    <value>Elektronisch zegel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookSealingReady" xml:space="preserve">
+    <value>Verzegeld (L3)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookSealingPending" xml:space="preserve">
+    <value>Niet verzegeld, wacht op verzegeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookUnsealedNotice" xml:space="preserve">
+    <value>Verzegeling is niet geconfigureerd, dus de PDF is niet verzegeld. De export wordt geregistreerd als wachtend op verzegeling en wordt verzegeld zodra de verzegeling is geconfigureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookWholeLibrary" xml:space="preserve">
+    <value>Volledige bibliotheek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookDownloadButton" xml:space="preserve">
+    <value>PDF downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookLibraryTitle" xml:space="preserve">
+    <value>Protocolbibliotheek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookContents" xml:space="preserve">
+    <value>Inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookVersion" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookEffective" xml:space="preserve">
+    <value>Van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookApprovedBy" xml:space="preserve">
+    <value>Goedgekeurd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookContent" xml:space="preserve">
+    <value>Inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookGenerated" xml:space="preserve">
+    <value>Gegenereerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookDocumentBacked" xml:space="preserve">
+    <value>Dit protocol is een document; open het in Resgrid om het bestand te lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookEmpty" xml:space="preserve">
+    <value>Geen gepubliceerde protocollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookUncategorized" xml:space="preserve">
+    <value>Zonder categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookFailed" xml:space="preserve">
+    <value>Het PDF-boek kon niet worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationsButton" xml:space="preserve">
+    <value>Vertalingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationsHeader" xml:space="preserve">
+    <value>Vertalingen van de inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationHeader" xml:space="preserve">
+    <value>Vertaling: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationsSourceCallout" xml:space="preserve">
+    <value>Deze versie is geschreven in het {0}. Elke vertaling wordt afzonderlijk goedgekeurd; de versie, haar hash en haar handtekeningen veranderen nooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTranslations" xml:space="preserve">
+    <value>Nog geen vertalingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationLanguageColumn" xml:space="preserve">
+    <value>Taal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationUpdatedColumn" xml:space="preserve">
+    <value>Laatste wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionsColumn" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationStatusDraft" xml:space="preserve">
+    <value>Conceptvertaling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationStatusApproved" xml:space="preserve">
+    <value>Goedgekeurde vertaling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationStatusWithdrawn" xml:space="preserve">
+    <value>Ingetrokken vertaling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationSourceChanged" xml:space="preserve">
+    <value>Bron gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationSourceChangedNotice" xml:space="preserve">
+    <value>De broninhoud is gewijzigd nadat deze vertaling is gemaakt. Ze kan niet worden goedgekeurd en wordt niet aan leden getoond; begin een nieuwe vertaling van de huidige versie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawTranslationButton" xml:space="preserve">
+    <value>Vertaling intrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawTranslationConfirm" xml:space="preserve">
+    <value>Deze vertaling intrekken? Leden die in deze taal lezen, zien dan de bron.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTranslationButton" xml:space="preserve">
+    <value>Vertaling beginnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationRulesCallout" xml:space="preserve">
+    <value>Alleen de formulering wordt vertaald. Doses, links, bijlagen en de structuur blijven exact zoals in de bron.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationWordingHeader" xml:space="preserve">
+    <value>Vertaalde tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationSourceColumn" xml:space="preserve">
+    <value>Bron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationTranslatedColumn" xml:space="preserve">
+    <value>Vertaling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationDosesLocked" xml:space="preserve">
+    <value>Doses worden niet vertaald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveTranslationButton" xml:space="preserve">
+    <value>Vertaling opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationPreviewHeader" xml:space="preserve">
+    <value>De vertaling zoals leden ze zullen lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveTranslationHeader" xml:space="preserve">
+    <value>De vertaling goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveTranslationHelp" xml:space="preserve">
+    <value>Door goed te keuren ondertekent u deze vertaling op niveau L2 (extra verificatie), gebonden aan de inhoud van de vertaling zelf. De bronversie wordt niet gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveTranslationButton" xml:space="preserve">
+    <value>Goedkeuren met extra verificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationApprovalStatement" xml:space="preserve">
+    <value>Ik keur de vertaling ({3}) van protocol {0} "{1}" versie {2} (inhoud van de vertaling {4}) goed voor leden die in die taal lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationSavedMessage" xml:space="preserve">
+    <value>De vertaling is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationApprovedMessage" xml:space="preserve">
+    <value>De vertaling is goedgekeurd; leden die in die taal lezen, zien ze nu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationWithdrawnMessage" xml:space="preserve">
+    <value>De vertaling is ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationShownNotice" xml:space="preserve">
+    <value>Getoond in het {0} (een goedgekeurde vertaling).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationFallbackNotice" xml:space="preserve">
+    <value>Er is geen goedgekeurde vertaling in uw taal, dus dit wordt getoond in de taal van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentLanguageLabel" xml:space="preserve">
+    <value>Taal van de inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorNotFound" xml:space="preserve">
+    <value>Die vertaling of versie is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorNotAuthorized" xml:space="preserve">
+    <value>U kunt dat niet doen met vertalingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorSourceNotLocked" xml:space="preserve">
+    <value>Alleen een ingediende, goedgekeurde of gepubliceerde versie kan worden vertaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorInvalidLocale" xml:space="preserve">
+    <value>Kies een andere taal dan die van de versie zelf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorAlreadyExists" xml:space="preserve">
+    <value>Deze versie heeft al een vertaling in die taal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorStaleCopy" xml:space="preserve">
+    <value>Iemand anders heeft deze vertaling opgeslagen sinds u ze hebt geopend. Laad opnieuw om die wijzigingen te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorNotDraft" xml:space="preserve">
+    <value>Alleen een conceptvertaling kan worden gewijzigd of goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorEmptyContent" xml:space="preserve">
+    <value>De vertaling is leeg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorSignatureRequired" xml:space="preserve">
+    <value>Voor goedkeuring is een nieuwe extra verificatie nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorPasskeyRequired" xml:space="preserve">
+    <value>Uw organisatie vereist een passkey voor goedkeuringen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TranslationErrorSourceChanged" xml:space="preserve">
+    <value>De broninhoud is gewijzigd nadat deze vertaling is gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaleVersionMessage" xml:space="preserve">
+    <value>U bekijkt {0}. {1} is van kracht sinds {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaleRetiredMessage" xml:space="preserve">
+    <value>U bekijkt {0}. Dit protocol is niet meer van kracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultContentLocaleLabel" xml:space="preserve">
+    <value>Taal waarin protocollen worden geschreven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultContentLocaleBlank" xml:space="preserve">
+    <value>Engels (standaard)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultContentLocaleHelp" xml:space="preserve">
+    <value>Leden voor wie er geen goedgekeurde vertaling van een versie in hun taal is, lezen ze in deze taal; ook bloklabels zoals Opgelet worden in deze taal geschreven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankQuizHeader" xml:space="preserve">
+    <value>Protocolquiz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckAwaitingBankQuizLabel" xml:space="preserve">
+    <value>Ondertekend; wacht op de protocolquiz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TakeBankQuizButton" xml:space="preserve">
+    <value>De quiz afleggen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumeBankQuizButton" xml:space="preserve">
+    <value>De quiz hervatten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankQuizRequiredNotice" xml:space="preserve">
+    <value>Uw leesbevestiging is voltooid wanneer u slaagt voor een quiz van {0} vragen (slaaggrens {1}%).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankQuizPassedNotice" xml:space="preserve">
+    <value>Geslaagd voor de quiz ({0}%).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizIntro" xml:space="preserve">
+    <value>{0} vragen, slaaggrens {1}%. Uw antwoorden worden op de server gescoord; de juiste antwoorden worden niet getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizChooseAll" xml:space="preserve">
+    <value>Kies elk antwoord dat van toepassing is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitQuizButton" xml:space="preserve">
+    <value>Antwoorden indienen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizResultPassed" xml:space="preserve">
+    <value>Geslaagd: {0}% ({1} van {2} juist, slaaggrens {3}%).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizResultFailed" xml:space="preserve">
+    <value>Niet geslaagd: {0}% ({1} van {2} juist, slaaggrens {3}%). U kunt een nieuwe quiz afleggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizAckCompletedMessage" xml:space="preserve">
+    <value>Uw leesbevestiging is voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizError_NotAssigned" xml:space="preserve">
+    <value>U moet voor deze versie geen leesbevestiging geven, of er is geen quiz voor vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizError_NoQuestions" xml:space="preserve">
+    <value>De vragenbank bevat nog geen vragen om uit te kiezen. Verwittig uw opleidingsverantwoordelijke.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizError_AlreadySubmitted" xml:space="preserve">
+    <value>Deze quiz is al afgelegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizError_NotAuthorized" xml:space="preserve">
+    <value>U kunt deze quiz niet afleggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuizError_NotFound" xml:space="preserve">
+    <value>De quiz is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningSettingsHeader" xml:space="preserve">
+    <value>Quiz uit vragenbank en microlearning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningBankLabel" xml:space="preserve">
+    <value>Vragenbank</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningNoBankOption" xml:space="preserve">
+    <value>Geen vragenbank</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningBankHelp" xml:space="preserve">
+    <value>Een binnen de organisatie gedeelde vragenbank die aan dit protocol is gekoppeld (tussen haakjes het aantal vragen waaruit kan worden gekozen). Quizzen en de wekelijkse microlearning kiezen er vragen uit met één antwoord, met meerdere antwoorden en van het type juist/onjuist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningQuizRequiredLabel" xml:space="preserve">
+    <value>Voor de leesbevestiging moet men slagen voor een quiz uit de vragenbank</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningQuestionCountLabel" xml:space="preserve">
+    <value>Vragen per quiz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningPassMarkLabel" xml:space="preserve">
+    <value>Slaaggrens (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningTagsLabel" xml:space="preserve">
+    <value>Alleen vragen met de tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningTagsHelp" xml:space="preserve">
+    <value>Optioneel, gescheiden door komma's. Laat leeg om uit de volledige bank te kiezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningMicroLabel" xml:space="preserve">
+    <value>Opnemen in de wekelijkse microlearning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningLmsOnly" xml:space="preserve">
+    <value>Hoort bij de LMS-add-on.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningSettingsError_InvalidInput" xml:space="preserve">
+    <value>Kies een binnen de organisatie gedeelde vragenbank voor een verplichte quiz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningSettingsError_NoQuestions" xml:space="preserve">
+    <value>De vragenbank bevat geen vragen met één antwoord, met meerdere antwoorden of van het type juist/onjuist om uit te kiezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningSettingsError_AddonRequired" xml:space="preserve">
+    <value>Voor quizzen uit een vragenbank en microlearning is de LMS-add-on nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningSettingsError_NotAuthorized" xml:space="preserve">
+    <value>U kunt de leerinstellingen van dit protocol niet wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearningSettingsError_NotFound" xml:space="preserve">
+    <value>Het protocol is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MicroLearningSelectionHeader" xml:space="preserve">
+    <value>Wekelijkse microlearning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MicroLearningSelectionHelp" xml:space="preserve">
+    <value>Elke maandag om 09:00 (tijd van de organisatie) krijgt elk actief lid met een LMS-licentieplaats dat tot de doelgroep van een geselecteerd protocol behoort, één scenariovraag uit de vragenbanken die eraan zijn gekoppeld: de gekoppelde bank, of een gedeelde bank met de code of het nummer van het protocol als tag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MicroLearningSaveButton" xml:space="preserve">
+    <value>Selectie opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MicroLearningSavedMessage" xml:space="preserve">
+    <value>Selectie voor microlearning opgeslagen: {0} protocollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyQuestionsHeader" xml:space="preserve">
+    <value>Wekelijkse vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyQuestionsIntro" xml:space="preserve">
+    <value>Eén scenariovraag per week uit de protocollen van uw organisatie. Beantwoord ze één keer en zie daarna het juiste antwoord en de reden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyNoQuestions" xml:space="preserve">
+    <value>Nog geen wekelijkse vragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyAnswerButton" xml:space="preserve">
+    <value>Beantwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyCorrect" xml:space="preserve">
+    <value>Juist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyIncorrect" xml:space="preserve">
+    <value>Niet helemaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyCorrectAnswerLabel" xml:space="preserve">
+    <value>(het juiste antwoord)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyExplanationLabel" xml:space="preserve">
+    <value>Waarom:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyWeekLabel" xml:space="preserve">
+    <value>Week {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyChooseAnswer" xml:space="preserve">
+    <value>Kies eerst een antwoord.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorDecisionGraphInvalid" xml:space="preserve">
+    <value>Het casusverloop bevat fouten: er moet precies één eerste stap zijn, elk pad moet eindigen bij een resultaat met een determinant en er mag geen lus in zitten. Verbeter dit vóór het nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorDecisionGraphNotAllowed" xml:space="preserve">
+    <value>Een casusverloop hoort bij een zelfgeschreven dispatchprotocol, niet bij een andere soort of een geüpload document.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelCaseFlow" xml:space="preserve">
+    <value>Casusverloop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelEntryQuestion" xml:space="preserve">
+    <value>Instapvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelKeyQuestion" xml:space="preserve">
+    <value>Sleutelvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelInstruction" xml:space="preserve">
+    <value>Instructie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelOutcome" xml:space="preserve">
+    <value>Afloop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelDeterminant" xml:space="preserve">
+    <value>Determinant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelPriority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelResponse" xml:space="preserve">
+    <value>Antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelPostDispatch" xml:space="preserve">
+    <value>Na de alarmering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelGoTo" xml:space="preserve">
+    <value>ga naar stap {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelAnyAnswer" xml:space="preserve">
+    <value>Elk antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelYes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelNo" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraphLabelStart" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestSuggested" xml:space="preserve">
+    <value>Voorgesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestNotEntitled" xml:space="preserve">
+    <value>Voor AI-suggesties van protocollen is de add-on Enhanced AI nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestProtectionUnsupported" xml:space="preserve">
+    <value>AI-suggesties zijn uitgeschakeld zolang Advanced Data Protection is ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestUnconfigured" xml:space="preserve">
+    <value>Op deze installatie is geen AI-model geconfigureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestNoCandidates" xml:space="preserve">
+    <value>Er is geen gepubliceerd dispatchprotocol met een casusverloop dat met AI kan worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestNoInput" xml:space="preserve">
+    <value>De interventie heeft nog geen tekst of sms-gesprek om te lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestNoMatch" xml:space="preserve">
+    <value>AI heeft geen passend protocol gevonden. Kies er handmatig een.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestUnavailable" xml:space="preserve">
+    <value>AI antwoordt momenteel niet. Probeer het opnieuw of kies handmatig een protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestNotFound" xml:space="preserve">
+    <value>De interventie is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseDone" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseNotFound" xml:space="preserve">
+    <value>Dat protocol is niet aan deze interventie gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseNoCase" xml:space="preserve">
+    <value>Voor dit protocol is bij de interventie geen casus geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseOverrideReasonRequired" xml:space="preserve">
+    <value>Een andere determinant vereist een reden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseDeterminantInvalid" xml:space="preserve">
+    <value>Een determinant bestaat uit letters, cijfers, spaties en . _ / - (hoogstens 32).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseNotAnInstruction" xml:space="preserve">
+    <value>Die stap is geen instructie die naar de melder kan worden ge-sms't.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseNoThread" xml:space="preserve">
+    <value>De interventie heeft geen open sms-gesprek met de melder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseOptedOut" xml:space="preserve">
+    <value>De melder heeft zich afgemeld voor sms-berichten (STOP); er is niets verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseHeldByAnotherDispatcher" xml:space="preserve">
+    <value>Een andere dispatcher is met het gesprek van de melder verbonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseSendFailed" xml:space="preserve">
+    <value>Het sms-bericht kon niet worden verzonden. Dit is bij de interventie geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDone" xml:space="preserve">
+    <value>Per sms naar de melder gestuurd en bij de interventie geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerNotFound" xml:space="preserve">
+    <value>Dat protocol is niet aan deze interventie gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerNoCase" xml:space="preserve">
+    <value>Voor dit protocol is bij de interventie geen casus geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerOverrideReasonRequired" xml:space="preserve">
+    <value>Een andere determinant vereist een reden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDeterminantInvalid" xml:space="preserve">
+    <value>Een determinant bestaat uit letters, cijfers, spaties en . _ / - (hoogstens 32).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerNotAnInstruction" xml:space="preserve">
+    <value>Die stap is geen instructie die naar de melder kan worden ge-sms't.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerSmsThread" xml:space="preserve">
+    <value>SMS-gesprek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerChooseThread" xml:space="preserve">
+    <value>Kies een sms-gesprek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerThreadSelectionRequired" xml:space="preserve">
+    <value>Kies welk sms-gesprek de instructie moet ontvangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerNoThread" xml:space="preserve">
+    <value>De interventie heeft geen open sms-gesprek met de melder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerOptedOut" xml:space="preserve">
+    <value>De melder heeft zich afgemeld voor sms-berichten (STOP); er is niets verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerHeldByAnotherDispatcher" xml:space="preserve">
+    <value>Een andere dispatcher is met het gesprek van de melder verbonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDeliveryPending" xml:space="preserve">
+    <value>In wachtrij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDeliveryCarrierAccepted" xml:space="preserve">
+    <value>Aanvaard door operator</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDeliveryDelivered" xml:space="preserve">
+    <value>Afgeleverd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDeliveryFailed" xml:space="preserve">
+    <value>Aflevering mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDeliveryUnconfirmed" xml:space="preserve">
+    <value>Aflevering niet bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerSubmissionUnconfirmed" xml:space="preserve">
+    <value>De verzending van de sms kon niet worden bevestigd. Controleer bij de melder voordat u opnieuw verstuurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerSendFailed" xml:space="preserve">
+    <value>Het sms-bericht kon niet worden verzonden. Dit is bij de interventie geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerConditionsLabel" xml:space="preserve">
+    <value>Voorwaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerConditionsHelp" xml:space="preserve">
+    <value>Elke voorwaarde die u instelt, moet ook vervuld zijn: de interventie ligt in het gebied van een post of groep, valt op deze dagen en uren (tijd van de organisatie), heeft een woord in de aard of de notities, ligt bij een interessepunt van dit type, of komt uit deze bronnen. Een trigger voor elke interventie heeft er minstens één nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerKeywordsLabel" xml:space="preserve">
+    <value>Woorden in de aard of de notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerKeywordsPlaceholder" xml:space="preserve">
+    <value>pijn op de borst, ademt niet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerZoneLabel" xml:space="preserve">
+    <value>Binnen het gebied van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerAnyOption" xml:space="preserve">
+    <value>Elke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerPoiTypeLabel" xml:space="preserve">
+    <value>Type interessepunt op de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerFromLabel" xml:space="preserve">
+    <value>Van (tijd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerToLabel" xml:space="preserve">
+    <value>Tot (tijd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerDaysLabel" xml:space="preserve">
+    <value>Dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerSourcesLabel" xml:space="preserve">
+    <value>Binnengekomen via</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSourceUser" xml:space="preserve">
+    <value>Dispatcher (interventieformulier)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSourceEmailImport" xml:space="preserve">
+    <value>E-mailimport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSourceAudioImport" xml:space="preserve">
+    <value>Audio-import</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSourceChatbot" xml:space="preserve">
+    <value>Chatbot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSourceIntake" xml:space="preserve">
+    <value>Intakekanaal (sms, e-mail, chat, webhook)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSourceVoiceIntake" xml:space="preserve">
+    <value>Spraakintake (AI)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTriggerConditions" xml:space="preserve">
+    <value>Een triggervoorwaarde is niet geldig: controleer het gebied, het type interessepunt, het tijdvenster (beide tijden) en of een trigger voor elke interventie minstens één voorwaarde heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionsTrigger" xml:space="preserve">
+    <value>Elke interventie (alleen voorwaarden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchSettingsHeader" xml:space="preserve">
+    <value>Alarmeringsteksten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowDeterminantInDispatchCheckbox" xml:space="preserve">
+    <value>De determinant en de protocolnaam opnemen in push-, sms- en spraakberichten bij alarmering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowDeterminantInDispatchHelp" xml:space="preserve">
+    <value>Standaard uit. Als dit aan staat, zien hulpverleners de determinant en het protocol van de interventie na de naam van de interventie; de oudere apps tonen ze als deel van de tekst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowHeader" xml:space="preserve">
+    <value>Casusverloop (beslissingsgrafiek)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowLockedNotice" xml:space="preserve">
+    <value>Het casusverloop maakt deel uit van de versie die wordt nagekeken en kan niet worden gewijzigd tot die is teruggetrokken of gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowHelp" xml:space="preserve">
+    <value>Dispatchers doorlopen deze stappen op het interventieformulier: openingsvragen, kernvragen en instructies leiden naar een resultaat met een determinant, een voorgestelde prioriteit en wat ze de melder moeten zeggen. Het verloop wordt met het concept opgeslagen, in de protocoltekst getoond en samen met de versie goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowLicensingNotice" xml:space="preserve">
+    <value>Schrijf uw eigen vragen en codes. Gelicentieerde protocolinhoud (bijvoorbeeld MPDS) mag alleen binnen uw organisatie worden bewaard, met “Gelicentieerde inhoud” aangevinkt; die wordt nooit gedeeld, gepubliceerd of door AI gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowAddQuestion" xml:space="preserve">
+    <value>Vraag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowAddInstruction" xml:space="preserve">
+    <value>Instructie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowAddOutcome" xml:space="preserve">
+    <value>Uitkomst toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowEmpty" xml:space="preserve">
+    <value>Nog geen casusverloop. Zonder casusverloop wordt het protocol zoals voorheen aan interventies gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowFirstStep" xml:space="preserve">
+    <value>Eerste stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowMakeFirst" xml:space="preserve">
+    <value>Als eerste instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowStepLabel" xml:space="preserve">
+    <value>Korte naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowStepText" xml:space="preserve">
+    <value>Vraag zoals voorgelezen aan de melder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowInstructionText" xml:space="preserve">
+    <value>Tekst om voor te lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowStage" xml:space="preserve">
+    <value>Fase</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowAnswerType" xml:space="preserve">
+    <value>Beantwoord met</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowTypeYesNo" xml:space="preserve">
+    <value>Ja / nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowTypeChoice" xml:space="preserve">
+    <value>Een van meerdere antwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowTypeNumber" xml:space="preserve">
+    <value>Een getal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowTypeFreeText" xml:space="preserve">
+    <value>Vrije tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowMin" xml:space="preserve">
+    <value>Laagste waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowMax" xml:space="preserve">
+    <value>Hoogste waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowNext" xml:space="preserve">
+    <value>Daarna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowChooseStep" xml:space="preserve">
+    <value>Kies een stap…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowSpeak" xml:space="preserve">
+    <value>“Afspelen” (tekst naar spraak) aanbieden aan de dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowSendToCaller" xml:space="preserve">
+    <value>Mag per sms naar de melder worden gestuurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowNoPriority" xml:space="preserve">
+    <value>Geen suggestie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowProblems" xml:space="preserve">
+    <value>Te corrigeren vóór het nazicht:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowProblemRoot" xml:space="preserve">
+    <value>Precies één stap moet de eerste stap zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowProblemNext" xml:space="preserve">
+    <value>elk antwoord heeft een volgende stap nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowProblemDeterminant" xml:space="preserve">
+    <value>een resultaat heeft een determinantcode nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowProblemLoop" xml:space="preserve">
+    <value>Het casusverloop komt weer bij zichzelf uit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseFlowProblemUnreachable" xml:space="preserve">
+    <value>is niet bereikbaar vanaf de eerste stap.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseAiSuggestButton" xml:space="preserve">
+    <value>Voorstellen met AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CasePlayButton" xml:space="preserve">
+    <value>Afspelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseChangeAnswer" xml:space="preserve">
+    <value>Wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseOverridden" xml:space="preserve">
+    <value>Overschreven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CasePriorityApplied" xml:space="preserve">
+    <value>toegepast op de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseOverrideDeterminant" xml:space="preserve">
+    <value>De determinant overschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseOverrideReason" xml:space="preserve">
+    <value>Reden (verplicht)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseInvalid" xml:space="preserve">
+    <value>Dit casusverloop kon niet worden doorlopen. Koppel het protocol zonder casusverloop of verwittig de eigenaar van het protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseAiPrefilled" xml:space="preserve">
+    <value>Voorgesteld door Enhanced AI. Controleer elk antwoord voordat u opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseAiAsking" xml:space="preserve">
+    <value>Enhanced AI wordt geraadpleegd…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseAiFailed" xml:space="preserve">
+    <value>Het voorstel kon niet worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseSourceAi" xml:space="preserve">
+    <value>Voorstel van Enhanced AI, bevestigd door de dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseOverrideFrom" xml:space="preserve">
+    <value>berekend {0}; reden: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseNotComplete" xml:space="preserve">
+    <value>De casus heeft geen uitkomst bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerTexts" xml:space="preserve">
+    <value>Per sms naar de melder gestuurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseSendToCallerButton" xml:space="preserve">
+    <value>Sms naar melder: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseOverrideSave" xml:space="preserve">
+    <value>Determinant opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseOverrideHelp" xml:space="preserve">
+    <value>Laat de determinant leeg om terug te keren naar die van het casusverloop. Elke andere determinant vereist een reden, die bij de interventie wordt bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseExportSection" xml:space="preserve">
+    <value>Protocolcasussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestBudgetExhausted" xml:space="preserve">
+    <value>Het maandbudget van uw organisatie voor Enhanced AI is opgebruikt, dus er is geen AI-suggestie. Kies handmatig een protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestBusy" xml:space="preserve">
+    <value>De AI is momenteel met ander werk bezig. Probeer het opnieuw of kies handmatig een protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseProtectedDataRequired" xml:space="preserve">
+    <value>Deze casus is beschermd met Advanced Data Protection. Verifieer uw identiteit om beschermde gegevens te bekijken en probeer het daarna opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerProtectedDataRequired" xml:space="preserve">
+    <value>Deze casus is beschermd met Advanced Data Protection. Verifieer uw identiteit om beschermde gegevens te bekijken en verstuur de sms daarna opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedAllMessage" xml:space="preserve">
+    <value>Goedgekeurd en ondertekend. Alle goedkeuringsstappen zijn voltooid; de versie kan worden gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedStepMessage" xml:space="preserve">
+    <value>Goedgekeurd en ondertekend. De versie gaat naar de volgende goedkeuringsstap.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishedMessage" xml:space="preserve">
+    <value>Versie {0} is gepubliceerd en van kracht vanaf {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduledMessage" xml:space="preserve">
+    <value>Versie {0} is goedgekeurd en wordt van kracht op {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySavedMessage" xml:space="preserve">
+    <value>De categorie is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryDeletedMessage" xml:space="preserve">
+    <value>De categorie is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryInUseMessage" xml:space="preserve">
+    <value>De categorie is niet verwijderd: ze wordt nog gebruikt door protocollen of andere categorieën. Verplaats die eerst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewCommentSaved" xml:space="preserve">
+    <value>Uw opmerking bij het nazicht is toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionSaved" xml:space="preserve">
+    <value>Bedankt. Uw suggestie is toegevoegd voor de auteurs van het protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleErrorManagedBySet" xml:space="preserve">
+    <value>Dit protocol is een kopie die wordt beheerd door een protocolset waarop u geabonneerd bent. De inhoud wijzigt via het postvak met updates en de aanpassingspagina van de set; zeg het abonnement op om er uw eigen protocol van te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRestrictedAudience" xml:space="preserve">
+    <value>Selecteer minstens één doelgroep of kies uitdrukkelijk voor iedereen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPublicationDate" xml:space="preserve">
+    <value>Voer een geldige ingangsdatum en vervaldatum in, of laat een van beide leeg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Iemand heeft dit protocol gewijzigd voordat het kon worden verwijderd. Laad de pagina opnieuw en probeer het nogmaals.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Kies elke goedkeurder die bij naam wordt aangeduid maar één keer.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

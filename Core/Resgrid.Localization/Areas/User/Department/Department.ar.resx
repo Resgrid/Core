@@ -804,6 +804,12 @@
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>ينطبق على توصيات أقرب وحدة وعلى قائمة أقرب الوحدات. يضيف خيار «أسرع استجابة» زمن الانطلاق إلى زمن الطريق، مستخدمًا أزمنة القيادة عند تفعيل الترتيب حسب وقت الوصول المقدر بالقيادة. ويختار خيار «أقصر مسافة» الوحدة الأقرب إلى موقع البلاغ في خط مستقيم، بغض النظر عن زمن الانطلاق أو القيادة.</value>
   </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>استخدام مواردنا أولًا</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>تختار بطاقات الاستجابة الوحدات والأشخاص من المجموعات الخارجية فقط لما لا تستطيع مواردكم تغطيته، حتى عندما تكون وحدة خارجية أقرب. وتبقى الأولوية لمواردكم حتى أثناء فترة راحتها. تُحدَّد المجموعة كخارجية من صفحة تعديلها.</value>
+  </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>الحد الأدنى لتغطية المحطات</value>
   </data>
@@ -2982,5 +2988,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>وصل قسمك إلى حد إرسال الدعوات في الوقت الحالي، لذلك لم تُرسل الدعوات. حاول مرة أخرى لاحقًا، أو تواصل مع دعم Resgrid إذا كنت بحاجة إلى إرسال المزيد.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>الترتيب</value>
   </data>
 </root>

@@ -67,7 +67,7 @@
 
             if (customState != null)
             {
-                <span class='label label-default' style="color:@customState.TextColor;background-color: @customState.ButtonColor;">@customState.ButtonText</span>
+                <span class='label label-default' style="color:@customState.TextColor;background-color: @customState.ButtonColor;">@customState.DisplayText()</span>
             }
             else
             {
@@ -149,7 +149,7 @@
                 }
                 else if (al.ActionTypeId == 7)
                 {
-                    <span class='label @al.GetActionCss()'>@al.GetActionText()</span>
+                    <span class='label @al.GetActionCss()'>@BuiltInNames.Translate(al.GetActionText())</span>
                 }
             }
             else
@@ -158,7 +158,7 @@
 
                 if (customAction != null)
                 {
-                    <span class='label label-default' style="color: @customAction.TextColor; background-color: @customAction.ButtonColor;">@customAction.ButtonText</span>
+                    <span class='label label-default' style="color: @customAction.TextColor; background-color: @customAction.ButtonColor;">@customAction.DisplayText()</span>
                 }
                 else
                 {
@@ -168,7 +168,7 @@
         }
         else if (defaultStatus != null && defaultStatus.CustomStateDetailId > 0)
         {
-            <span class='label label-default' style="color: @defaultStatus.TextColor; background-color: @defaultStatus.ButtonColor;">@defaultStatus.ButtonText</span>
+            <span class='label label-default' style="color: @defaultStatus.TextColor; background-color: @defaultStatus.ButtonColor;">@defaultStatus.DisplayText()</span>
         }
         else
         {
@@ -236,7 +236,7 @@
                         {
                             <li>
                                 <a href="#" onclick="resgrid.home.dashboard.customStaffing('@userId', @state.CustomStateDetailId);" style="color:@state.ButtonColor;">
-                                    @state.ButtonText
+                                    @state.DisplayText()
                                 </a>
                             </li>
                         }
@@ -284,7 +284,7 @@
                         {
                             <li>
                                 <a href="#" onclick="resgrid.home.dashboard.customUserAction('@userId', @state.CustomStateDetailId);" style="color:@state.ButtonColor;">
-                                    @state.ButtonText
+                                    @state.DisplayText()
                                 </a>
                             </li>
                         }

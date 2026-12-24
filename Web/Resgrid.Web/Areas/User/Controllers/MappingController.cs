@@ -23,6 +23,7 @@ using Resgrid.Web.Areas.User.Models.Mapping;
 using Resgrid.Web.Helpers;
 using Resgrid.WebCore.Areas.User.Models.Mapping;
 using SharpKml.Dom;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -227,8 +228,34 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Layers = await _mappingService.GetMapLayersForTypeDepartmentAsync(DepartmentId, MapLayerTypes.TopLevel);
 			// Event layers show their dates in the department's time zone.
 			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
+			model.CallMapLayers = await _departmentSettingsService.GetCallMapLayersAsync(DepartmentId, true);
+			model.OffersHydrants = await _hydrantsService.IsModuleEnabledAsync(DepartmentId);
 
 			return View(model);
+		}
+
+		/// <summary>Department setting 160: which layers the maps for entering and viewing calls start with.</summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> SaveCallMapLayers(CallMapLayersInput input, CancellationToken cancellationToken)
+		{
+			if (!CanManageMapData())
+				return Unauthorized();
+
+			// Only the department's own layers are kept, which also clears the choices of deleted ones.
+			var layers = await _mappingService.GetMapLayersForTypeDepartmentAsync(DepartmentId, MapLayerTypes.TopLevel);
+			var layerIds = (layers ?? new List<MapLayer>()).Select(l => l.GetId()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			var choices = (input?.Layers ?? new List<CallMapLayerInput>())
+				.Where(l => l?.LayerId != null && layerIds.Contains(l.LayerId))
+				.Select(l => new KeyValuePair<string, CallMapLayerChoices>(l.LayerId, l.Choice));
+
+			// The hydrants row is left out while the module is off; the stored choice stays for when it is on again.
+			var hydrants = input?.Hydrants ?? (await _departmentSettingsService.GetCallMapLayersAsync(DepartmentId, true)).HydrantsChoice;
+
+			await _departmentSettingsService.SaveCallMapLayersAsync(DepartmentId, CallMapLayersConfig.Create(hydrants, choices), cancellationToken);
+
+			TempData["LayersMessage"] = _localizer["CallMapLayersSaved"].Value;
+			return RedirectToAction("Layers");
 		}
 
 		[HttpGet]
@@ -282,7 +309,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (mapLayer == null || (String.IsNullOrWhiteSpace(mapLayer.PgId) && mapLayer.Id.Timestamp == 0))
 				{
-					ModelState.AddModelError("", "There was an error saving the layer. Please try again.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Mapping.LayerSaveFailed"));
 					return View(model);
 				}
 				else
@@ -673,11 +700,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (!string.IsNullOrWhiteSpace(modal.Type.Color) &&
 			    !Regex.IsMatch(modal.Type.Color, @"^#[0-9a-fA-F]{3,8}$"))
-				ModelState.AddModelError("Type.Color", "Color must be a valid CSS hex color (e.g. #rgb, #rrggbb, #rrggbbaa).");
+				ModelState.AddModelError("Type.Color", ScreenTexts.Get("Msg.Mapping.PoiColorInvalid"));
 
 			if (!string.IsNullOrWhiteSpace(modal.Type.Image) &&
 			    !Regex.IsMatch(modal.Type.Image, @"^[a-zA-Z0-9_-]+$"))
-				ModelState.AddModelError("Type.Image", "Image class name may only contain letters, digits, hyphens, and underscores.");
+				ModelState.AddModelError("Type.Image", ScreenTexts.Get("Msg.Mapping.PoiImageInvalid"));
 
 			// A posted IconKey is ignored: only an upload sets one.
 			modal.Type.IconKey = null;
@@ -1019,8 +1046,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (type == null)
 			{
-				modal.Message = "Cannot add POI. Please go back and try adding from the type again.";
-				ModelState.AddModelError("", "Cannot add POI. Please go back and try adding from the type again.");
+				modal.Message = ScreenTexts.Get("Msg.Mapping.CannotAddPoi");
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Mapping.CannotAddPoi"));
 			}
 			else
 			{
@@ -1083,7 +1110,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (modal?.Poi == null || modal.Poi.PoiId <= 0)
 			{
-				ModelState.AddModelError("", "Cannot edit POI. Please go back and try again.");
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Mapping.CannotEditPoi"));
 				if (modal != null)
 					modal.Capabilities = await _mappingService.GetPoiCapabilitiesForDepartmentAsync(DepartmentId);
 				return View("AddPOI", modal);
@@ -1198,7 +1225,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					// "All" names its rows here, not in the post, so a type larger than one removal's limit goes in batches once the
 					// typed count matches the whole list. Each batch is its own transaction; a failure part-way leaves the rest listed.
 					if (expectedCount.Value != ids.Count)
-						throw new ArgumentException($"{ids.Count:N0} POIs match this removal, not {expectedCount.Value:N0}. Reload the list and confirm again.");
+						throw new ArgumentException(ScreenTexts.Get("Msg.Mapping.PoiBulkMismatch", ids.Count, expectedCount.Value));
 					removed = 0;
 					foreach (var batch in ids.Chunk(Resgrid.Services.MappingService.MaxBulkPoiDelete))
 						removed += await _mappingService.DeletePOIsAsync(DepartmentId, poiTypeId, batch, null, cancellationToken);

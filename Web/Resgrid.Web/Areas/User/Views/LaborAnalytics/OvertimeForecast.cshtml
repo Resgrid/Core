@@ -66,7 +66,7 @@
                     @foreach (var month in forecast.Months)
                     {
                         <tr>
-                            <td>@month.Month.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</td>
+                            <td>@month.Month.ToString("MMMM yyyy", CultureInfo.CurrentUICulture)</td>
                             <td class="text-right">@TimePayForm.Hours(month.ActualHours)</td>
                             <td class="text-right">@TimePayForm.Hours(month.ProjectedHours)</td>
                             @if (money) { <td class="text-right">@TimePayForm.Money(month.ActualAmount, currency)</td><td class="text-right">@TimePayForm.Money(month.ProjectedAmount, currency)</td> }

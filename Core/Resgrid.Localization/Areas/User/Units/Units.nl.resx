@@ -1,0 +1,740 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddLog" xml:space="preserve">
+    <value>Logboek toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRole" xml:space="preserve">
+    <value>Functie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddUnitLogHeader" xml:space="preserve">
+    <value>Logboek van eenheid toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreYouSure" xml:space="preserve">
+    <value>Weet u zeker dat u alle statussen van deze eenheid definitief wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearAllStatuses" xml:space="preserve">
+    <value>Alle statussen van eenheid wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>Alles verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteUnitWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt deze eenheid definitief verwijderd. Weet u zeker dat u de eenheid wilt verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditUnitHeader" xml:space="preserve">
+    <value>Eenheid bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventsFor" xml:space="preserve">
+    <value>Gebeurtenissen voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GenerateReport" xml:space="preserve">
+    <value>Rapport genereren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogBodyLabel" xml:space="preserve">
+    <value>Inhoud logboek (verslag)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogBodyPlaceholder" xml:space="preserve">
+    <value>Een verslag voor het logboek van de eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Logs" xml:space="preserve">
+    <value>Logboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewUnitHeader" xml:space="preserve">
+    <value>Nieuwe eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotOccupied" xml:space="preserve">
+    <value>Niet bezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnGroupedUnits" xml:space="preserve">
+    <value>Geen eenheden zonder groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnitsInDepartment" xml:space="preserve">
+    <value>Geen eenheden in de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnitsInThisGroup" xml:space="preserve">
+    <value>Geen eenheden in deze groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnitsToStaff" xml:space="preserve">
+    <value>Om eenheden te bemannen, moet u eenheden aangemaakt hebben met functies (bv. chauffeur, operator enz.) binnen die eenheden. </value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveThisRole" xml:space="preserve">
+    <value>Deze functie verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleName" xml:space="preserve">
+    <value>Naam van functie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleNameHeader" xml:space="preserve">
+    <value>Naam van functie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectUnit" xml:space="preserve">
+    <value>Eenheid selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetMultipleUnitStatusHeader" xml:space="preserve">
+    <value>Status van eenheden instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStatus" xml:space="preserve">
+    <value>Status instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStatusForSelectedUnits" xml:space="preserve">
+    <value>Status instellen voor geselecteerde eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUnitStatusHeader" xml:space="preserve">
+    <value>Status van eenheid instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitsListStateWarning" xml:space="preserve">
+    <value>U hebt een eenheid geselecteerd; alleen andere eenheden met dezelfde aangepaste (of standaard)statussen kunnen worden geselecteerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStaffing" xml:space="preserve">
+    <value>Bemanning van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStaffingHeader" xml:space="preserve">
+    <value>Bemanning van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewEvents" xml:space="preserve">
+    <value>Gebeurtenissen bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewUnitEventsHeader" xml:space="preserve">
+    <value>Gebeurtenissen van eenheid bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewUnitLogsHeader" xml:space="preserve">
+    <value>Logboeken van eenheid bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YesImSure" xml:space="preserve">
+    <value>Ja, ik weet het zeker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouCanAddType1" xml:space="preserve">
+    <value>U kunt een nieuw type toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouCanAddType2" xml:space="preserve">
+    <value>hier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredPersonnelRoleHeader" xml:space="preserve">
+    <value>Vereiste personeelsrol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredHeader" xml:space="preserve">
+    <value>Verplicht?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddTrackingBinding" xml:space="preserve">
+    <value>Trackingkoppeling toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowedSourceCidrs" xml:space="preserve">
+    <value>Toegestane bronnetwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowedSourceCidrsHelp" xml:space="preserve">
+    <value>Optionele, door komma's gescheiden IPv4- of IPv6-CIDR-bereiken die posities voor deze tracker mogen verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthenticationMode" xml:space="preserve">
+    <value>Authenticatiemethode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasicUsername" xml:space="preserve">
+    <value>Gebruikersnaam basisauthenticatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasicUsernameRequired" xml:space="preserve">
+    <value>Een gebruikersnaam voor basisauthenticatie is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationStatus" xml:space="preserve">
+    <value>Certificeringsstatus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CopyToClipboard" xml:space="preserve">
+    <value>Kopiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateCredential" xml:space="preserve">
+    <value>Toegangsgegevens aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialPrefix" xml:space="preserve">
+    <value>Voorvoegsel toegangsgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialSaved" xml:space="preserve">
+    <value>Ik heb deze toegangsgegevens opgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Credentials" xml:space="preserve">
+    <value>Toegangsgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialToken" xml:space="preserve">
+    <value>Toegangstoken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomHeaderRequired" xml:space="preserve">
+    <value>Een aangepaste headernaam is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteTrackingWarning" xml:space="preserve">
+    <value>Deze trackingkoppeling verwijderen? De toegangsgegevens worden ingetrokken en ze aanvaardt geen posities meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeviceIdentifier" xml:space="preserve">
+    <value>Apparaat-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeviceIdentifierHelp" xml:space="preserve">
+    <value>Gebruik de ID die het apparaat of de doorstuurdienst uitzendt. Ze wordt genormaliseerd vóór opslag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisableTracking" xml:space="preserve">
+    <value>Tracking uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisableTrackingWarning" xml:space="preserve">
+    <value>Deze koppeling uitschakelen en alle toegangsgegevens ervan intrekken?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTrackingBinding" xml:space="preserve">
+    <value>Trackingkoppeling bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndpointUrl" xml:space="preserve">
+    <value>HTTPS-eindpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresOn" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirmwareVersion" xml:space="preserve">
+    <value>Firmwareversie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HardwareTracking" xml:space="preserve">
+    <value>Hardwarematige GPS-tracking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HardwareTrackingDescription" xml:space="preserve">
+    <value>Koppel een hardwaretracker of doorstuurdienst aan deze eenheid, geef toegangsgegevens uit en volg de aflevering op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeaderName" xml:space="preserve">
+    <value>Naam van header</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeaderValue" xml:space="preserve">
+    <value>Waarde van header</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastErrorCode" xml:space="preserve">
+    <value>Laatste foutcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastReceived" xml:space="preserve">
+    <value>Laatst ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastSeen" xml:space="preserve">
+    <value>Laatst gezien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUsed" xml:space="preserve">
+    <value>Laatst gebruikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastValidFix" xml:space="preserve">
+    <value>Laatste geldige positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JsonPayload" xml:space="preserve">
+    <value>JSON-payload</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Nooit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCredentials" xml:space="preserve">
+    <value>Voor deze koppeling zijn geen toegangsgegevens uitgegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTrackingBindings" xml:space="preserve">
+    <value>Voor deze eenheid zijn geen hardwaretrackingkoppelingen ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneTimeCredentialHeader" xml:space="preserve">
+    <value>Trackinggegevens opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneTimeCredentialWarning" xml:space="preserve">
+    <value>Deze toegangsgegevens worden maar één keer getoond. Kopieer het eindpunt en het geheim naar de trackerconfiguratie voor u deze pagina verlaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Protocol" xml:space="preserve">
+    <value>Protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewJson" xml:space="preserve">
+    <value>Test-JSON valideren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewJsonMalformed" xml:space="preserve">
+    <value>De JSON-payload is ongeldig, bevat dubbele velden of overschrijdt de nestingslimiet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewJsonPositionInvalid" xml:space="preserve">
+    <value>Elke positie vereist een niet-lege eventId en geldige waarden voor breedtegraad en lengtegraad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewJsonPositionsRequired" xml:space="preserve">
+    <value>Een batch moet ten minste één JSON-positieobject bevatten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewJsonRequired" xml:space="preserve">
+    <value>Voer een JSON-payload in om te valideren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewJsonSuccess" xml:space="preserve">
+    <value>De voorbeeldparser heeft {0} positie(s) aanvaard. Er is niets in de wachtrij gezet of opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewJsonTooLarge" xml:space="preserve">
+    <value>De JSON-payload overschrijdt de ingestelde maximale aanvraaggrootte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewJsonTooManyPositions" xml:space="preserve">
+    <value>De JSON-batch overschrijdt de ingestelde positielimiet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevokeCredential" xml:space="preserve">
+    <value>Intrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevokeCredentialWarning" xml:space="preserve">
+    <value>Deze toegangsgegevens intrekken? De afzender kan ze dan niet meer gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetryExpectation" xml:space="preserve">
+    <value>Verwacht gedrag bij nieuwe pogingen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoked" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotateCredential" xml:space="preserve">
+    <value>Roteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveTrackingBinding" xml:space="preserve">
+    <value>Trackingkoppeling opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendTestJson" xml:space="preserve">
+    <value>Test-JSON verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendTestJsonDescription" xml:space="preserve">
+    <value>Valideer een generieke Resgrid-JSON-payload zonder authenticatie, wachtrij of opslag. Dit voorbeeld is alleen buiten productie beschikbaar voor beheerders van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupInstructions" xml:space="preserve">
+    <value>Installatie-instructies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecondaryIdentifier" xml:space="preserve">
+    <value>Secundaire ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectTrackingProfile" xml:space="preserve">
+    <value>Selecteer een gecertificeerd trackingprofiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectValidTrackingProfile" xml:space="preserve">
+    <value>Selecteer een gecertificeerd trackingprofiel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcePriority" xml:space="preserve">
+    <value>Prioriteit van bron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingBindingActions" xml:space="preserve">
+    <value>Acties voor trackingkoppeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingBindingCreatedMessage" xml:space="preserve">
+    <value>Trackingkoppeling aangemaakt. Genereer toegangsgegevens om de configuratie te voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingBindingDeletedMessage" xml:space="preserve">
+    <value>Trackingkoppeling verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingBindingDisabledMessage" xml:space="preserve">
+    <value>Trackingkoppeling uitgeschakeld en toegangsgegevens ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingBindingUpdatedMessage" xml:space="preserve">
+    <value>Trackingkoppeling bijgewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingCredentialRevokedMessage" xml:space="preserve">
+    <value>Toegangsgegevens voor tracking ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingDisplayName" xml:space="preserve">
+    <value>Weergavenaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingEnabled" xml:space="preserve">
+    <value>Ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingIdentifierRequired" xml:space="preserve">
+    <value>Voor het geselecteerde profiel is een apparaat-ID verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingProfile" xml:space="preserve">
+    <value>Trackingprofiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingStatus" xml:space="preserve">
+    <value>Trackingstatus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Transport" xml:space="preserve">
+    <value>Transport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnsupportedTrackingAuth" xml:space="preserve">
+    <value>De geselecteerde authenticatiemethode wordt niet ondersteund door dit trackingprofiel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewTrackingStatus" xml:space="preserve">
+    <value>Trackingstatus bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthModeBearer" xml:space="preserve">
+    <value>Bearer-token</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthModeBasic" xml:space="preserve">
+    <value>Basisauthenticatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthModeCustomHeader" xml:space="preserve">
+    <value>Aangepaste header</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthModeCapabilityPath" xml:space="preserve">
+    <value>Capability-URL (token in pad)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TransportNativeHttps" xml:space="preserve">
+    <value>Native HTTPS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TransportManagedHttpsJson" xml:space="preserve">
+    <value>Beheerde HTTPS (JSON)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TransportNativeTcpUdp" xml:space="preserve">
+    <value>Native TCP/UDP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TransportProtocolGateway" xml:space="preserve">
+    <value>Protocolgateway</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeviceStatusNeverSeen" xml:space="preserve">
+    <value>Nooit gezien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeviceStatusOnline" xml:space="preserve">
+    <value>Online</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeviceStatusStale" xml:space="preserve">
+    <value>Verouderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeviceStatusError" xml:space="preserve">
+    <value>Fout</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeviceStatusDisabled" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationCandidate" xml:space="preserve">
+    <value>Kandidaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationFixtureVerified" xml:space="preserve">
+    <value>Geverifieerd met voorbeeldgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationHardwareVerified" xml:space="preserve">
+    <value>Geverifieerd op hardware</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationCertified" xml:space="preserve">
+    <value>Gecertificeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationDeprecated" xml:space="preserve">
+    <value>Uitgefaseerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedUnitName" xml:space="preserve">
+    <value>{0} (verwijderd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BrowseRoleTemplates" xml:space="preserve">
+    <value>Sjablonen bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleTemplatesTitle" xml:space="preserve">
+    <value>Sjablonen voor functies van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleTemplatesIntro" xml:space="preserve">
+    <value>Kies een startpunt voor de functies voor personeelsregistratie van deze eenheid. De plaatsen worden aan de functietabel toegevoegd; daar kunt u ze hernoemen, de vereiste personeelsrol wijzigen of wissen en plaatsen toevoegen of verwijderen vóór het opslaan. Voorgestelde kwalificaties worden op naam gekoppeld aan de personeelsrollen van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleTemplatesSearchPlaceholder" xml:space="preserve">
+    <value>Functies, eenheden of disciplines zoeken...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleTemplatesAllCategories" xml:space="preserve">
+    <value>Alle categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleTemplatesSeats" xml:space="preserve">
+    <value>{0} plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleTemplatesUse" xml:space="preserve">
+    <value>Deze functies gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleTemplatesNoResults" xml:space="preserve">
+    <value>Geen sjablonen gevonden voor uw zoekopdracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleTemplatesRequiredNote" xml:space="preserve">
+    <value>* = voorgesteld als harde vereiste (blokkeert niet-gekwalificeerde leden) wanneer de overeenkomende personeelsrol bestaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapHeader" xml:space="preserve">
+    <value>Kaart voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMap" xml:space="preserve">
+    <value>Kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapCrew" xml:space="preserve">
+    <value>Bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapUnitPosition" xml:space="preserve">
+    <value>Positie eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapNoUnitPosition" xml:space="preserve">
+    <value>Deze eenheid meldt geen positie, dus wordt de kaart op de bemanning afgestemd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapNoPositions" xml:space="preserve">
+    <value>Noch deze eenheid, noch haar bemanning heeft een actuele positie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapNoCrew" xml:space="preserve">
+    <value>Niemand is aan de functies van deze eenheid toegewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapNoLocation" xml:space="preserve">
+    <value>Geen actuele locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapLocatedAt" xml:space="preserve">
+    <value>Gelokaliseerd {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapKeepInView" xml:space="preserve">
+    <value>Bemanning in beeld houden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapFitMap" xml:space="preserve">
+    <value>Kaart passend maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapLastUpdate" xml:space="preserve">
+    <value>Laatste update: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapLoadError" xml:space="preserve">
+    <value>Kan de kaart van de eenheid niet laden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMapNotFound" xml:space="preserve">
+    <value>Deze eenheid is niet gevonden, of u mag ze niet bekijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitLimitReached" xml:space="preserve">
+    <value>Er kan geen eenheid worden toegevoegd: uw organisatie heeft de limiet van haar abonnement bereikt, of het abonnement kon niet worden gecontroleerd. Bij sommige abonnementen delen leden en eenheden één limiet. Uw bestaande eenheden worden niet beïnvloed. Verwijder een eenheid die u niet meer gebruikt, of upgrade het abonnement, en probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -1,4 +1,5 @@
 @using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.Records
 @model Resgrid.Web.Areas.User.Models.Records.RecordDefinitionEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
 @{
@@ -8,7 +9,7 @@
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-8">
-		<h2>@Model.Name <small>v@(Model.Version) · @(Model.VersionRow == null ? "" : ((RmsDefinitionVersionState)Model.VersionRow.State).ToString())</small></h2>
+		<h2>@Model.Name <small>v@(Model.Version) · @(Model.VersionRow == null ? "" : BuiltInNames.ForEnum((RmsDefinitionVersionState)Model.VersionRow.State))</small></h2>
 		<ol class="breadcrumb">
 			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
 			<li><a asp-controller="RecordDefinitions" asp-action="Index" asp-route-area="User">@localizer["Definitions"]</a></li>
@@ -43,14 +44,14 @@
 	{
 		<div class="alert @(Model.Issues.Any(i => i.Severity == "error") ? "alert-danger" : "alert-warning")">
 			<strong>@localizer["DefinitionIssues"]</strong>
-			<ul>@foreach (var issue in Model.Issues) { <li><span class="label @(issue.Severity == "error" ? "label-danger" : "label-warning")">@issue.Severity</span> <code>@issue.Path</code> @issue.Message</li> }</ul>
+			<ul>@foreach (var issue in Model.Issues) { <li><span class="label @(issue.Severity == "error" ? "label-danger" : "label-warning")">@RmsEnumDisplay.Code("IssueSeverity", issue.Severity)</span> <code>@issue.Path</code> @issue.Message</li> }</ul>
 		</div>
 	}
 	@if (Model.TemplateDiff != null && Model.TemplateDiff.Entries.Count > 0)
 	{
 		<div class="alert alert-info">
 			<strong>@localizer["DefinitionTemplateDrift"]</strong> (@Model.Aggregate.Definition.TemplateKey)
-			<ul>@foreach (var e in Model.TemplateDiff.Entries.Take(20)) { <li>@e.Kind @e.Change <code>@e.Key</code> @e.Detail</li> }</ul>
+			<ul>@foreach (var e in Model.TemplateDiff.Entries.Take(20)) { <li>@RmsEnumDisplay.Code("DiffKind", e.Kind) @RmsEnumDisplay.Code("DiffChange", e.Change) <code>@e.Key</code> @e.Detail</li> }</ul>
 		</div>
 	}
 
@@ -66,7 +67,7 @@
 						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionCategory"]</label><div class="col-sm-8"><input type="text" class="form-control" asp-for="Category" maxlength="200" /></div></div>
 						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionDescription"]</label><div class="col-sm-8"><textarea class="form-control" rows="2" asp-for="Description"></textarea></div></div>
 						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionSubjects"]</label><div class="col-sm-8"><input type="text" class="form-control" asp-for="PermittedSubjectTypes" placeholder="call,unit,contact" /></div></div>
-						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionPreset"]</label><div class="col-sm-8"><select class="form-control" asp-for="LifecyclePreset"><option value="1">QuickEntry</option><option value="2">ReviewRequired</option><option value="3">ApprovalAcknowledgement</option></select></div></div>
+						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionPreset"]</label><div class="col-sm-8"><select class="form-control" asp-for="LifecyclePreset"><option value="1">@BuiltInNames.ForEnum(RmsLifecyclePreset.QuickEntry)</option><option value="2">@BuiltInNames.ForEnum(RmsLifecyclePreset.ReviewRequired)</option><option value="3">@BuiltInNames.ForEnum(RmsLifecyclePreset.ApprovalAcknowledgement)</option></select></div></div>
 						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionCardinality"]</label><div class="col-sm-8"><select class="form-control" asp-for="Cardinality"><option value="2">@localizer["DefinitionCardinalityMultiple"]</option><option value="1">@localizer["DefinitionCardinalitySingle"]</option><option value="3">@localizer["DefinitionCardinalityPerSubject"]</option></select><span class="help-block">@localizer["DefinitionCardinalityHelp"]</span></div></div>
 						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionReviewerRoles"]</label><div class="col-sm-8"><select class="form-control" multiple asp-for="ReviewerRoleIds" asp-items="Model.Roles"></select></div></div>
 						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionApproverRoles"]</label><div class="col-sm-8"><select class="form-control" multiple asp-for="ApproverRoleIds" asp-items="Model.Roles"></select></div></div>
@@ -74,10 +75,10 @@
 						<div class="form-group"><div class="col-sm-8 col-sm-offset-4"><label><input type="checkbox" asp-for="RequireAuthorAttestation" /> @localizer["DefinitionAuthorAttestation"]</label></div></div>
 						<h4>@localizer["DefinitionNumbering"]</h4>
 						<div class="form-group"><label class="col-sm-4 control-label required">@localizer["DefinitionNumberPrefix"]</label><div class="col-sm-3"><input type="text" class="form-control" asp-for="NumberPrefix" maxlength="6" style="text-transform:uppercase" /></div><label class="col-sm-2 control-label">@localizer["DefinitionSequenceWidth"]</label><div class="col-sm-3"><input type="number" class="form-control" asp-for="SequenceWidth" min="3" max="8" /></div></div>
-						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionNumberAssignment"]</label><div class="col-sm-8"><select class="form-control" asp-for="NumberAssignment"><option value="1">OnFinalize</option><option value="2">OnCreate</option></select></div></div>
+						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionNumberAssignment"]</label><div class="col-sm-8"><select class="form-control" asp-for="NumberAssignment"><option value="1">@BuiltInNames.ForEnum(RmsNumberAssignment.OnFinalize)</option><option value="2">@BuiltInNames.ForEnum(RmsNumberAssignment.OnCreate)</option></select></div></div>
 						<div class="form-group"><div class="col-sm-8 col-sm-offset-4"><label class="checkbox-inline"><input type="checkbox" asp-for="PerGroupSequence" /> @localizer["DefinitionPerGroup"]</label> <label class="checkbox-inline"><input type="checkbox" asp-for="PerIncidentSequence" /> @localizer["DefinitionPerIncident"]</label> <label class="checkbox-inline"><input type="checkbox" asp-for="ResetYearly" /> @localizer["DefinitionResetYearly"]</label></div></div>
 						<h4>@localizer["DefinitionClassification"]</h4>
-						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionClassification"]</label><div class="col-sm-4"><select class="form-control" asp-for="Classification"><option value="0">Standard</option><option value="1">Restricted</option><option value="2">Protected</option></select></div><label class="col-sm-2 control-label">@localizer["DefinitionRetention"]</label><div class="col-sm-2"><input type="number" class="form-control" asp-for="RetentionYears" min="0" max="100" /></div></div>
+						<div class="form-group"><label class="col-sm-4 control-label">@localizer["DefinitionClassification"]</label><div class="col-sm-4"><select class="form-control" asp-for="Classification"><option value="0">@BuiltInNames.ForEnum(RmsFieldClassification.Standard)</option><option value="1">@BuiltInNames.ForEnum(RmsFieldClassification.Restricted)</option><option value="2">@BuiltInNames.ForEnum(RmsFieldClassification.Protected)</option></select></div><label class="col-sm-2 control-label">@localizer["DefinitionRetention"]</label><div class="col-sm-2"><input type="number" class="form-control" asp-for="RetentionYears" min="0" max="100" /></div></div>
 						<h4>@localizer["DefinitionClientSurface"]</h4>
 						<div class="form-group"><div class="col-sm-12">
 							<label class="checkbox-inline"><input type="checkbox" asp-for="SurfaceResponder" /> Responder</label>
@@ -119,9 +120,9 @@
 									@foreach (var field in sec.Fields)
 									{
 										<tr>
-											<td><code>@field.Key</code></td><td>@field.Label</td><td>@field.Type @if (field.Options.Count > 0) { <small class="text-muted">(@field.Options.Count)</small> }</td>
-											<td>@(field.Required || field.RequiredToFinalize ? localizer["Yes"] : localizer["No"])</td><td>@field.Classification</td>
-											<td><small>@string.Join(" ", new[] { field.Searchable ? "search" : null, field.Filterable ? "filter" : null, field.Sortable ? "sort" : null, field.Groupable ? "group" : null, field.Aggregatable ? "sum" : null, field.WorkflowExposed ? "workflow" : null, field.Exportable ? "export" : null, field.Rules.Count > 0 ? "rules:" + field.Rules.Count : null }.Where(s => s != null))</small></td>
+											<td><code>@field.Key</code></td><td>@field.Label</td><td>@BuiltInNames.ForEnum(field.Type) @if (field.Options.Count > 0) { <small class="text-muted">(@field.Options.Count)</small> }</td>
+											<td>@(field.Required || field.RequiredToFinalize ? localizer["Yes"] : localizer["No"])</td><td>@BuiltInNames.ForEnum(field.Classification)</td>
+											<td><small>@string.Join(" ", new[] { field.Searchable ? "search" : null, field.Filterable ? "filter" : null, field.Sortable ? "sort" : null, field.Groupable ? "group" : null, field.Aggregatable ? "sum" : null, field.WorkflowExposed ? "workflow" : null, field.Exportable ? "export" : null, field.Rules.Count > 0 ? "rules" : null }.Where(s => s != null).Select(s => RmsEnumDisplay.Code("FieldFlag", s) + (s == "rules" ? ":" + field.Rules.Count : "")))</small></td>
 										</tr>
 									}
 								</tbody>

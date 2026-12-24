@@ -2,7 +2,10 @@
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<Resgrid.Localization.Account.Login> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> departmentLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
+    var termsLink = $"<a href=\"{Html.Encode(Resgrid.Config.UrlsConfig.TermsOfUseUrl)}\" target=\"_blank\">{Html.Encode(screenText["Account.TermsOfUse"].Value)}</a>";
+    var privacyLink = $"<a href=\"{Html.Encode(Resgrid.Config.UrlsConfig.PrivacyPolicyUrl)}\" target=\"_blank\">{Html.Encode(screenText["Account.PrivacyPolicy"].Value)}</a>";
     ViewData["Title"] = "Resgrid | " + @localizer["RegisterHeader"];
     Layout = null;
 }
@@ -71,8 +74,7 @@
                 </div>
 
                 <div class='alert alert-info'>
-                    @localizer["SignUpTerms1"] Resgrid's <a href="@Resgrid.Config.UrlsConfig.TermsOfUseUrl" target="_blank">@localizer["TermsOfUse"]</a> &
-                    <a href="@Resgrid.Config.UrlsConfig.PrivacyPolicyUrl" target="_blank">@localizer["PrivacyPolicy"]</a>
+                    @Html.Raw(string.Format(Html.Encode(screenText["Account.SignUpTerms"].Value), termsLink, privacyLink))
                 </div>
 
                 <p>
@@ -115,7 +117,7 @@
                             <input type="text" class="form-control" placeholder="@localizer["DepartmentName"]" asp-for="DepartmentName" required="">
                         </div>
                         <div class="form-group" style="vertical-align: central;">
-                            <label asp-for="DepartmentType" class="col-md-6 control-label" style="padding-top: 10px; padding-left: 2px;"></label>
+                            <label asp-for="DepartmentType" class="col-md-6 control-label" style="padding-top: 10px; padding-left: 2px;">@screenText["Account.DepartmentType"]</label>
                             <div class="col-md-6" style="padding-left: 0px; padding-right: 0px; padding-top: 10px; padding-bottom: 20px; float: right; text-align: right;">
                                 <select asp-for="DepartmentType" asp-items="Resgrid.Web.Helpers.DepartmentTypeSelectList.Build(departmentLocalizer, Model?.DepartmentType, false)" style="padding-left: 0; width: 100%;"></select>
                                 <span asp-validation-for="DepartmentType" class="text-danger"></span>
@@ -165,7 +167,7 @@
                 Resgrid, LLC.
             </div>
             <div class="col-md-6 text-center">
-                Made with <i class="fa fa-heart text-danger"></i> in Lake Tahoe
+                @Html.Raw(string.Format(Html.Encode(screenText["Account.MadeWith"].Value), "<i class=\"fa fa-heart text-danger\"></i>"))
             </div>
             <div class="col-md-3 text-right">
                 <small>© @DateTime.Now.Year</small>

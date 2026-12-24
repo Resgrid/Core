@@ -10,7 +10,7 @@ var resgrid;
                     validateEmailAddress($('#List_EmailAddress').val());
                 });
                 $("#listMembers").select2({
-                    placeholder: "Select Members...",
+                    placeholder: resgrid.text('SelectMembers', 'Select Members...'),
                     allowClear: true,
                     multiple: true,
                     ajax: {
@@ -25,7 +25,7 @@ var resgrid;
             function validateEmailAddress(emailAddress) {
                 if (emailAddress) {
                     if (!expression.test(emailAddress)) {
-                        $('#emailError').text('Your email address looks invalid. Ensure there are no spaces or special characters.');
+                        $('#emailError').text(resgrid.text('Lists.EmailInvalid', 'Your email address looks invalid. Ensure there are no spaces or special characters.'));
                         $('#emailError').show();
                         $('#List_EmailAddress').addClass('input-validation-error');
                         $('#submit_action').attr("disabled", "disabled");
@@ -52,7 +52,7 @@ var resgrid;
                 }
                 else {
                     // New lists are always Internal (forced server-side), so a blank address is an error.
-                    $('#emailError').text('You need to specify an email address for the Internal type..');
+                    $('#emailError').text(resgrid.text('Lists.EmailRequired', 'You need to specify an email address for the Internal type..'));
                     $('#emailError').show();
                     $('#List_EmailAddress').addClass('input-validation-error');
                     $('#submit_action').attr("disabled", "disabled");

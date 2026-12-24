@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.CustomStatuses.NewCustomStateView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["NewCustomStatusesHeader"];
 
@@ -150,7 +151,7 @@
                         <div class="form-group">
                             <div class="col-sm-4 col-sm-offset-2">
                                 <a class="btn btn-white" asp-controller="CustomStatuses" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
-                                <button class="btn btn-primary" type="submit">@commonLocalizer["Add"]</button>
+                                <button class="btn btn-primary" type="submit">@screenText["Shared.Add"]</button>
                             </div>
                         </div>
                     </form>
@@ -164,7 +165,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="@commonLocalizer["Close"]"><span aria-hidden="true">&times;</span></button>
                 <h4 class="modal-title" id="exampleModalLabel">@localizer["NewOptionHeader"]</h4>
             </div>
             <div class="modal-body">
@@ -294,7 +295,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">@commonLocalizer["Close"]</button>
-                <button type="button" class="btn btn-primary" onclick="resgrid.statuses.newstatus.addOption();">@commonLocalizer["Add"]</button>
+                <button type="button" class="btn btn-primary" onclick="resgrid.statuses.newstatus.addOption();">@screenText["Shared.Add"]</button>
             </div>
         </div>
     </div>

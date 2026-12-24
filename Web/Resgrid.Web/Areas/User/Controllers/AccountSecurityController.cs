@@ -13,6 +13,7 @@ using Resgrid.Model.Security;
 using Resgrid.Model.Services;
 using Resgrid.Web.Areas.User.Models.Security;
 using Resgrid.Web.Helpers;
+using Resgrid.Localization.Areas.User.ScreenText;
 using IdentityUser = Resgrid.Model.Identity.IdentityUser;
 
 namespace Resgrid.Web.Areas.User.Controllers
@@ -101,7 +102,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.SsoAvailable = await SsoReauthenticationAvailableAsync(cancellationToken);
 			if (model.PasswordNotAllowed)
 			{
-				ModelState.AddModelError(string.Empty, "This account signs in through your organization. Sign out and sign in again with single sign-on to continue.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.AccountSecurity.SsoSignInRequired"));
 				return View(model);
 			}
 
@@ -114,13 +115,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (result.IsLockedOut)
 			{
-				ModelState.AddModelError(string.Empty, "Too many incorrect attempts. Your account is temporarily locked; try again later.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.AccountSecurity.TemporarilyLocked"));
 				return View(model);
 			}
 
 			if (!result.Succeeded)
 			{
-				ModelState.AddModelError(nameof(model.Password), "That password is not correct.");
+				ModelState.AddModelError(nameof(model.Password), ScreenTexts.Get("Msg.AccountSecurity.PasswordIncorrect"));
 				return View(model);
 			}
 
@@ -155,11 +156,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var user = await _userManager.FindByIdAsync(UserId);
 			model.CurrentUsername = user?.UserName;
 			if (model.IsSsoManaged)
-				ModelState.AddModelError(string.Empty, "This account is managed by SSO. Its username cannot be changed in Resgrid.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.AccountSecurity.SsoUsername"));
 			if (user == null || !await _userManager.CheckPasswordAsync(user, model.CurrentPassword ?? string.Empty))
-				ModelState.AddModelError(nameof(model.CurrentPassword), "The current password is incorrect.");
+				ModelState.AddModelError(nameof(model.CurrentPassword), ScreenTexts.Get("Msg.AccountSecurity.CurrentPasswordIncorrect"));
 			if (await _userManager.FindByNameAsync(model.NewUsername ?? string.Empty) is IdentityUser existing && existing.Id != UserId)
-				ModelState.AddModelError(nameof(model.NewUsername), "That username is already in use.");
+				ModelState.AddModelError(nameof(model.NewUsername), ScreenTexts.Get("Msg.AccountSecurity.UsernameInUse"));
 			if (!ModelState.IsValid)
 				return View(model);
 
@@ -198,7 +199,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.MinPasswordLength = await _departmentSsoService.GetEffectiveMinPasswordLengthAsync(DepartmentId);
 			model.IsSsoManaged = await IsSsoManagedAsync(cancellationToken);
 			if (model.IsSsoManaged)
-				ModelState.AddModelError(string.Empty, "This account is managed by SSO. Its password cannot be changed in Resgrid.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.AccountSecurity.SsoPassword"));
 
 			var policyError = await _departmentSsoService.ValidatePasswordAgainstPolicyAsync(DepartmentId, model.NewPassword);
 			if (policyError != null)
@@ -256,8 +257,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			TempData["SessionMessage"] = result.RevokedSessionCount > 0
-				? "The selected session was signed out."
-				: "That session was already inactive.";
+				? ScreenTexts.Get("Msg.AccountSecurity.SessionSignedOut")
+				: ScreenTexts.Get("Msg.AccountSecurity.SessionInactive");
 			return RedirectToAction(nameof(Sessions));
 		}
 
@@ -268,14 +269,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var currentSessionId = User.FindFirstValue(SessionClaimTypes.SessionId);
 			if (string.IsNullOrWhiteSpace(currentSessionId))
 			{
-				TempData["SessionMessage"] = "This legacy session must be refreshed before other sessions can be distinguished safely.";
+				TempData["SessionMessage"] = ScreenTexts.Get("Msg.AccountSecurity.LegacySession");
 				return RedirectToAction(nameof(Sessions));
 			}
 
 			var result = await _userSessionService.RevokeOtherSessionsAsync(UserId, currentSessionId,
 				UserSessionRevocationReason.OtherSessionsRevoked, cancellationToken);
 			await AuditAsync(SystemAuditTypes.OtherSessionsRevoked, null, true, cancellationToken);
-			TempData["SessionMessage"] = $"Signed out {result.RevokedSessionCount} other session(s).";
+			TempData["SessionMessage"] = ScreenTexts.Get("Msg.AccountSecurity.OtherSessionsSignedOut", result.RevokedSessionCount);
 			return RedirectToAction(nameof(Sessions));
 		}
 

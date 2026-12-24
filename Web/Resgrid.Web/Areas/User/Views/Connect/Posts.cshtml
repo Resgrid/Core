@@ -1,21 +1,22 @@
 ﻿@using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Connect.PostsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-	ViewBag.Title = "Resgrid | Connect Posts";
+	ViewBag.Title = "Resgrid | " + screenText["Connect.ConnectPosts"];
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-4">
-		<h2>Connect Posts</h2>
+		<h2>@screenText["Connect.ConnectPosts"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
-				<a asp-controller="Connect" asp-action="Index" asp-route-area="User">Connect</a>
+				<a asp-controller="Connect" asp-action="Index" asp-route-area="User">@commonLocalizer["Connect"]</a>
 			</li>
 			<li class="active">
-				<strong>Connect Posts</strong>
+				<strong>@screenText["Connect.ConnectPosts"]</strong>
 			</li>
 		</ol>
 	</div>
@@ -23,7 +24,7 @@
 	{
 		<div class="col-sm-8">
 			<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-				<a id="addPersonButton" class="btn btn-success" asp-controller="Connect" asp-action="AddPost" asp-route-area="User">Add Post</a>
+				<a id="addPersonButton" class="btn btn-success" asp-controller="Connect" asp-action="AddPost" asp-route-area="User">@screenText["Connect.AddPost"]</a>
 			</div>
 		</div>
 	}

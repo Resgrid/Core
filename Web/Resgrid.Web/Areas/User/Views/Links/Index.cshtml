@@ -6,6 +6,7 @@
 @model Resgrid.WebCore.Areas.User.Models.Links.LinksIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Links.Links> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> shiftSharingLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
   ViewBag.Title = "Resgrid | " + localizer["PageTitle"];
 }
@@ -15,7 +16,7 @@
 		<h2>@localizer["DepartmentLinks"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["Home"]</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li class="active">
 				<strong>@localizer["DepartmentLinks"]</strong>
@@ -26,7 +27,7 @@
 	{
 		<div class="col-sm-8">
 			<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-				<a title="Add a new department link" class="btn btn-success" asp-controller="Links" asp-action="New" asp-route-area="User">@localizer["NewDepartmentLinks"]</a>
+				<a title="@screenText["Lists.AddLinkHelp"]" class="btn btn-success" asp-controller="Links" asp-action="New" asp-route-area="User">@localizer["NewDepartmentLinks"]</a>
 			</div>
 		</div>
 	}

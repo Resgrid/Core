@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Shiftmeldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Organisatie-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Mijn meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Meldingsinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsHelp" xml:space="preserve">
+    <value>Hoe shiftmeldingen uw leden bereiken. De ontvangers worden altijd gericht gekozen: een nieuwe shift wordt aangekondigd aan de leden van de betrokken groepen en van het rooster, nooit aan de hele organisatie, en opslaan zonder wijzigingen verstuurt niets.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Meldingsinstellingen opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedLabel" xml:space="preserve">
+    <value>Leden mogen een dagelijks overzicht kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedHelp" xml:space="preserve">
+    <value>Leden die hiervoor kiezen, krijgen niet-dringende meldingen (shiftwijzigingen, toewijzingen meer dan 24 uur vooraf, beslissingen over inschrijvingen en ruilen) in één melding per dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeLabel" xml:space="preserve">
+    <value>Tijdstip van het overzicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeHelp" xml:space="preserve">
+    <value>De lokale tijd van de organisatie waarop het dagelijkse overzicht wordt verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeInvalid" xml:space="preserve">
+    <value>Voer het tijdstip van het overzicht in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursLabel" xml:space="preserve">
+    <value>Stille uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursHelp" xml:space="preserve">
+    <value>Niet-dringende shiftmeldingen wachten tot de stille uren voorbij zijn. Een wijziging van een shiftdag die binnen 24 uur begint, wordt altijd meteen verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietStartLabel" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietEndLabel" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursInvalid" xml:space="preserve">
+    <value>Voer beide tijdstippen van de stille uren in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Shiftmeldingen verzenden ongeacht het beschikbaarheidsniveau van het lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>Leden van wie het beschikbaarheidsniveau anders meldingen zou tegenhouden (bijvoorbeeld Niet beschikbaar), krijgen toch shiftmeldingen. Uitgeschakelde en verwijderde leden krijgen ze nooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Rollen van goedkeurders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Leden met deze rollen krijgen ook verzoeken om inschrijvingen en ruilen goed te keuren, naast de organisatie- en groepsbeheerders.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesNone" xml:space="preserve">
+    <value>Deze organisatie heeft geen personeelsrollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersLabel" xml:space="preserve">
+    <value>Een herinnering verzenden voor elke shiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersHelp" xml:space="preserve">
+    <value>Leden die die dag werken, krijgen een herinnering voor de shiftdag begint (elk lid kan zich hiervoor afmelden). De herinnering 24 uur vooraf volgt ook deze instelling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesLabel" xml:space="preserve">
+    <value>Tijd vooraf voor herinnering (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesHelp" xml:space="preserve">
+    <value>Hoeveel minuten voor het begin van een shiftdag de herinnering wordt verzonden en de workflowtrigger Shiftdag begint wordt geactiveerd (0 is bij het begin, maximaal 1440).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>Voer een tijd vooraf van 0 tot 1440 minuten in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>Mijn shiftmeldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineHelp" xml:space="preserve">
+    <value>Kies welke shiftmeldingen u in deze organisatie krijgt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSaved" xml:space="preserve">
+    <value>Uw keuzes voor shiftmeldingen zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesLabel" xml:space="preserve">
+    <value>Stuur mij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChanges" xml:space="preserve">
+    <value>Shiftwijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChangesHelp" xml:space="preserve">
+    <value>Een shift waarin u zit of die een van uw groepen omvat, is aangemaakt of gewijzigd, of er zijn dagen toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignments" xml:space="preserve">
+    <value>Toewijzingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignmentsHelp" xml:space="preserve">
+    <value>U bent aan een shiftdag toegevoegd of ervan verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentsAlwaysSent" xml:space="preserve">
+    <value>Wijzigingen van een shiftdag die binnen 24 uur begint, worden altijd verzonden, ook als Toewijzingen uitgeschakeld is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisions" xml:space="preserve">
+    <value>Beslissingen over inschrijvingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisionsHelp" xml:space="preserve">
+    <value>Een beslissing over uw eigen inschrijvingsverzoek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTrades" xml:space="preserve">
+    <value>Ruilen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTradesHelp" xml:space="preserve">
+    <value>Ruilverzoeken, aanbiedingen en resultaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovals" xml:space="preserve">
+    <value>Goedkeuringsverzoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovalsHelp" xml:space="preserve">
+    <value>Verzoeken voor inschrijvingen en ruilen die op uw goedkeuring wachten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryReminders" xml:space="preserve">
+    <value>Herinneringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryRemindersHelp" xml:space="preserve">
+    <value>Een herinnering voor het begin van een shiftdag waarop u werkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersOffNote" xml:space="preserve">
+    <value>Uw organisatie verzendt geen shiftherinneringen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestLabel" xml:space="preserve">
+    <value>Niet-dringende meldingen verzenden als één dagelijks overzicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestHelp" xml:space="preserve">
+    <value>Shiftwijzigingen, toewijzingen meer dan 24 uur vooraf, beslissingen over inschrijvingen en ruilen worden verzameld en eenmaal per dag verzonden om {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationSettingsButton" xml:space="preserve">
+    <value>Meldingsinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

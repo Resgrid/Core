@@ -641,33 +641,6 @@ namespace Resgrid.Tests.Security.Audit20261005
 		}
 
 		[Test]
-		public async Task Subscription_LogStripeResponse_writes_nothing_for_a_member_who_cannot_manage_billing()
-		{
-			Authorization.Setup(x => x.CanUserManageSubscriptionAsync(UserId, DepartmentId)).ReturnsAsync(false);
-
-			ShouldBeRefused(await Build<SubscriptionController>().LogStripeResponse(new StripeResponseInput { Status = "200", Response = "{}" }, CancellationToken.None));
-			M<ISubscriptionsService>().Verify(x => x.SavePaymentEventAsync(It.IsAny<PaymentProviderEvent>(), It.IsAny<CancellationToken>()), Times.Never);
-
-			var method = typeof(SubscriptionController).GetMethod(nameof(SubscriptionController.LogStripeResponse))!;
-			method.GetCustomAttribute<AuthorizeAttribute>()!.Policy.Should().Be(ResgridResources.Department_Update);
-			method.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>().Should().NotBeNull();
-		}
-
-		[Test]
-		public async Task Subscription_LogStripeResponse_bounds_what_it_writes()
-		{
-			Authorization.Setup(x => x.CanUserManageSubscriptionAsync(UserId, DepartmentId)).ReturnsAsync(true);
-			PaymentProviderEvent saved = null;
-			M<ISubscriptionsService>().Setup(x => x.SavePaymentEventAsync(It.IsAny<PaymentProviderEvent>(), It.IsAny<CancellationToken>()))
-				.Callback((PaymentProviderEvent e, CancellationToken _) => saved = e).ReturnsAsync((PaymentProviderEvent e, CancellationToken _) => e);
-
-			await Build<SubscriptionController>().LogStripeResponse(new StripeResponseInput { Status = "200", Response = new string('x', 50000) }, CancellationToken.None);
-
-			saved.Should().NotBeNull();
-			saved.Data.Length.Should().BeLessThan(5000);
-		}
-
-		[Test]
 		public async Task Notifications_Index_is_department_admin_only_like_creating_and_deleting_rules()
 		{
 			ShouldBeRefused(await Build<NotificationsController>().Index());

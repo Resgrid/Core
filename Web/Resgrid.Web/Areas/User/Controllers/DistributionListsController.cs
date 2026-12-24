@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
@@ -68,7 +69,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var result = await _distributionListsService.GetDistributionListByAddressAsync(model.List.EmailAddress);
 
 			if (result != null)
-				ModelState.AddModelError("List.EmailAddress", "Email address already in use, please try another one");
+				ModelState.AddModelError("List.EmailAddress", ScreenTexts.Get("Lists.EmailInUse"));
 
 			if (ModelState.IsValid)
 			{
@@ -143,13 +144,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.List.UseSsl = false;
 
 			if (model.Type == DistributionListTypes.External && !StringHelpers.IsValidDomainName(model.List.Hostname))
-				ModelState.AddModelError("List.Hostname", string.Format("The hostname supplied is not valid, must looks somthing like mail.mydepartment.com."));
+				ModelState.AddModelError("List.Hostname", ScreenTexts.Get("Lists.HostnameInvalid"));
 
 			// The same rule as a new list (and the page's own address check): an inbound address belongs to one list only.
 			var addressOwner = await _distributionListsService.GetDistributionListByAddressAsync(model.List.EmailAddress);
 
 			if (addressOwner != null && addressOwner.DistributionListId != list.DistributionListId)
-				ModelState.AddModelError("List.EmailAddress", "Email address already in use, please try another one");
+				ModelState.AddModelError("List.EmailAddress", ScreenTexts.Get("Lists.EmailInUse"));
 
 
 			if (ModelState.IsValid)
@@ -245,7 +246,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var result = await _distributionListsService.GetDistributionListByAddressAsync(emailAddress);
 
 			if (result != null && result.DistributionListId != id)
-				returnText = "Address already in use, please select another";
+				returnText = ScreenTexts.Get("Lists.AddressInUse");
 
 			return Content(returnText);
 		}

@@ -36,9 +36,9 @@
                     </div>
                     <dl class="dl-horizontal">
                         <dt>@localizer["StatusLabel"]</dt>
-                        <dd>@((Resgrid.Model.RouteStatus)Model.Plan.RouteStatus)</dd>
+                        <dd>@localizer["Status" + (Resgrid.Model.RouteStatus)Model.Plan.RouteStatus]</dd>
                         <dt>@localizer["ProfileLabel"]</dt>
-                        <dd>@(Model.Plan.MapboxRouteProfile ?? "driving")</dd>
+                        <dd>@localizer["Profile" + Resgrid.Model.RoutingProfileNames.FromLegacyProfile(Model.Plan.MapboxRouteProfile)]</dd>
                         <dt>@localizer["GeofenceLabel"]</dt>
                         <dd>@Model.Plan.GeofenceRadiusMeters m</dd>
                         @if (Model.Plan.EstimatedDistanceMeters.HasValue)

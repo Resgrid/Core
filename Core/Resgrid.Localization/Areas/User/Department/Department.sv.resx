@@ -746,6 +746,12 @@
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>Gäller rekommendationer av närmaste enhet och listan över närmaste enheter. ”Snabbaste insats” lägger utryckningstiden till restiden och använder körtider när sortering efter beräknad körtid är på. ”Kortaste avstånd” väljer den enhet som ligger närmast händelsen fågelvägen, oavsett utryckningstid eller körtid.</value>
   </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Använd egna resurser först</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Larmplaner väljer enheter och personer från externa grupper endast för det som de egna inte kan täcka, även när en extern enhet är närmare. Egna resurser inom sin viloperiod går ändå först. En grupp markeras som extern på dess redigeringssida.</value>
+  </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Stationernas minimitäckning</value>
   </data>
@@ -2924,5 +2930,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Din avdelning har nått sin gräns för att skicka inbjudningar för tillfället, så inbjudningarna skickades inte. Försök igen senare eller kontakta Resgrids support om du behöver skicka fler.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Sortering</value>
   </data>
 </root>

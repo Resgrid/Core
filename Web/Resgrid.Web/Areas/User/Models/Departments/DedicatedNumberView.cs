@@ -98,7 +98,7 @@ namespace Resgrid.Web.Areas.User.Models.Departments
 			DedicatedNumberReleaseSchedule.DayStages(DedicatedNumberAddonConfig.ReleaseWarningDays);
 
 		/// <summary>A date in the department's time zone, in the viewer's language.</summary>
-		public string LocalDate(DateTime utc) => (Department == null ? utc : utc.TimeConverter(Department)).ToString("D", CultureInfo.CurrentCulture);
+		public string LocalDate(DateTime utc) => (Department == null ? utc : utc.TimeConverter(Department)).ToString("D", CultureInfo.CurrentUICulture);
 
 		/// <summary>A date and time in the department's time zone, in the viewer's language.</summary>
 		public string LocalDateTime(DateTime utc) => (Department == null ? utc : utc.TimeConverter(Department)).ToString("f", CultureInfo.CurrentCulture);

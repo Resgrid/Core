@@ -133,6 +133,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var defaultStatus = await _customStateService.GetDefaultPersonnelStatusAsync(DepartmentId);
 			result.Data = await ConvertPersonnelInfo(user, department, profile, group, roles, action, userState, canViewPII, canViewLocation, defaultStatus);
+			result.Data.IsExternal = IsExternalMember(group, await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId));
 
 			var udfValues = await _userDefinedFieldsService.GetFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Personnel, user.UserId);
 			// Only the values the caller may see: the Udf view right (ViewUdfFields) and each field's visibility, the
@@ -202,6 +203,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var rolesByUser = new Dictionary<string, List<PersonnelRole>>(await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(DepartmentId) ?? new Dictionary<string, List<PersonnelRole>>(), StringComparer.OrdinalIgnoreCase);
 			var profilesByUser = new Dictionary<string, UserProfile>(await _userProfileService.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>(), StringComparer.OrdinalIgnoreCase);
 
+			var externalGroupIds = await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId);
+
 			foreach (var u in users)
 			{
 				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(u.UserId, UserId, DepartmentId))
@@ -240,6 +243,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 				var canViewLocation = await _authorizationService.CanUserViewPersonLocationViaMatrixAsync(u.UserId, UserId, DepartmentId);
 				var s = await ConvertPersonnelInfo(u, department, profile, group, roles, log, state, canViewPII, canViewLocation, defaultStatus);
+				s.IsExternal = IsExternalMember(group, externalGroupIds);
 
 				if (log != null)
 				{
@@ -437,6 +441,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 			ResponseHelper.PopulateV4ResponseData(result);
 
 			return Ok(result);
+		}
+
+		/// <summary>
+		/// Whether the person's group is external (externalGroupIds from IDepartmentGroupsService.GetExternalGroupIdsAsync). A
+		/// person in no group never is.
+		/// </summary>
+		public static bool IsExternalMember(DepartmentGroup group, ICollection<int> externalGroupIds)
+		{
+			return group != null && externalGroupIds != null && externalGroupIds.Contains(group.DepartmentGroupId);
 		}
 
 		/// <summary>

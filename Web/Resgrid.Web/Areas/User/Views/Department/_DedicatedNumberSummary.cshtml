@@ -12,7 +12,7 @@
 	if (activeNumber == null && lapsedNumber?.ReleaseAfter != null)
 	{
 		var summaryDepartment = await summaryDepartments.GetDepartmentByIdAsync(lapsedNumber.DepartmentId, false);
-		releaseOn = (summaryDepartment == null ? lapsedNumber.ReleaseAfter.Value : lapsedNumber.ReleaseAfter.Value.TimeConverter(summaryDepartment)).ToString("D");
+		releaseOn = (summaryDepartment == null ? lapsedNumber.ReleaseAfter.Value : lapsedNumber.ReleaseAfter.Value.TimeConverter(summaryDepartment)).ToString("D", System.Globalization.CultureInfo.CurrentUICulture);
 	}
 }
 <div class="form-group" id="dedicatedNumberSummary">

@@ -1,6 +1,8 @@
 @using Resgrid.Model.Helpers
 @using Resgrid.Framework
 @model Resgrid.Web.Areas.User.Models.Calendar.SignupSheetView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Calendar.Calendar> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     Layout = null;
     var attendeeList = Model.CalendarItem.Attendees?.ToList() ?? new List<Resgrid.Model.CalendarItemAttendee>();
@@ -9,9 +11,9 @@
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
 <head>
-    <title>Signup Sheet — @Model.CalendarItem.Title</title>
+    <title>@screenText["Calendar.SignupSheetTitle", Model.CalendarItem.Title]</title>
     <meta charset="utf-8" />
     <style>
         @@page {
@@ -91,20 +93,20 @@
     <div class="header">
         <h1>@Model.CalendarItem.Title</h1>
         <div class="meta">
-            <span><strong>Date:</strong>
+            <span><strong>@screenText["Calendar.DateLabel"]</strong>
                 @if (Model.CalendarItem.IsAllDay)
                 {
-                    @Model.CalendarItem.Start.TimeConverter(Model.Department).ToString("dddd, MMMM d, yyyy")
+                    @Model.CalendarItem.Start.TimeConverter(Model.Department).ToString("D", System.Globalization.CultureInfo.CurrentUICulture)
                 }
                 else
                 {
-                    @Model.CalendarItem.Start.TimeConverter(Model.Department).ToString("dddd, MMMM d, yyyy")
+                    @Model.CalendarItem.Start.TimeConverter(Model.Department).ToString("D", System.Globalization.CultureInfo.CurrentUICulture)
                 }
             </span>
-            <span><strong>Time:</strong>
+            <span><strong>@screenText["Calendar.TimeLabel"]</strong>
                 @if (Model.CalendarItem.IsAllDay)
                 {
-                    @:All Day
+                    @localizer["AllDay"]
                 }
                 else
                 {
@@ -114,7 +116,7 @@
             </span>
             @if (!string.IsNullOrWhiteSpace(Model.CalendarItem.Location))
             {
-                <span><strong>Location:</strong> @Model.CalendarItem.Location</span>
+                <span><strong>@screenText["Calendar.LocationLabel"]</strong> @Model.CalendarItem.Location</span>
             }
         </div>
         @if (!string.IsNullOrWhiteSpace(Model.CalendarItem.Description))
@@ -127,11 +129,11 @@
         <thead>
             <tr>
                 <th class="row-num">#</th>
-                <th class="name-col">Name (Print)</th>
-                <th class="sign-col">Signature</th>
-                <th class="time-col">Time In</th>
-                <th class="time-col">Time Out</th>
-                <th class="note-col">Notes</th>
+                <th class="name-col">@screenText["Calendar.NamePrint"]</th>
+                <th class="sign-col">@screenText["Calendar.Signature"]</th>
+                <th class="time-col">@screenText["Calendar.TimeIn"]</th>
+                <th class="time-col">@screenText["Calendar.TimeOut"]</th>
+                <th class="note-col">@commonLocalizer["Notes"]</th>
             </tr>
         </thead>
         <tbody>
@@ -167,7 +169,7 @@
     </table>
 
     <div class="footer">
-        @Model.Department.Name &mdash; Generated @DateTime.UtcNow.TimeConverter(Model.Department).ToString("M/d/yyyy h:mm tt")
+        @Model.Department.Name &mdash; @screenText["Calendar.GeneratedOn", DateTime.UtcNow.TimeConverter(Model.Department).ToString("M/d/yyyy h:mm tt")]
     </div>
 </body>
 </html>

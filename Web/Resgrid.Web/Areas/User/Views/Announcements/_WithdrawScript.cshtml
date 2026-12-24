@@ -1,0 +1,5 @@
+<script>
+    $('.announcement-withdraw').on('submit', function (e) {
+        if (!window.confirm($(this).attr('data-confirm'))) { e.preventDefault(); }
+    });
+</script>

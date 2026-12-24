@@ -64,7 +64,7 @@
                                         @if (!string.IsNullOrEmpty(item.TimesOfDay) && row.Frequency != 1) { <small class="text-muted">· @item.TimesOfDay</small> }
                                     </td>
                                     <td>@if (row.AudienceKind >= 1 && row.AudienceKind <= 6) { <span class="text-muted">@localizer["Audience" + row.AudienceKind]:</span> } @item.AudienceLabel</td>
-                                    <td>@(item.CategoryName ?? localizer["NoCategory"].Value)</td>
+                                    <td>@(BuiltInNames.Translate(item.CategoryName) ?? localizer["NoCategory"].Value)</td>
                                     <td>
                                         @if (row.IsActive) { <span class="label label-primary">@localizer["RecurrenceActive"]</span> }
                                         else { <span class="label label-default">@localizer["RecurrencePausedLabel"]</span> }

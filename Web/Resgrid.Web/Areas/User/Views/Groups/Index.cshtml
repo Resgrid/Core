@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Groups.DepartmentGroupsModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Groups.Groups> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Mapping.MapIconLegend> legendStrings
 @{
     ViewBag.Title = "Resgrid | " + localizer["IndexPageTitle"];
@@ -14,7 +15,7 @@
         </h2>
         <ol class="breadcrumb">
             <li>
-                <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["Home"]</a>
+                <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
             </li>
             <li class="active">
                 <strong>@localizer["GroupsHeading"]</strong>
@@ -70,12 +71,17 @@
                                 </tr>
                             </thead>
                             <tbody>
+                                @{ var externalGroupIds = Resgrid.Model.Helpers.DepartmentGroupHierarchy.GetExternalGroupIds(Model.Groups); }
                                 @foreach (var g in Model.Groups)
                                 {
                                     @* Search results for a group the viewer cannot edit link here: /User/Groups#group-{id}. *@
                                     <tr id="group-@g.DepartmentGroupId">
                                         <td>
                                             @g.Name
+                                            @if (externalGroupIds.Contains(g.DepartmentGroupId))
+                                            {
+                                                <span class="label label-default">@localizer["ExternalBadge"]</span>
+                                            }
                                         </td>
                                         <td>
                                             @if (g.Type == null || g.Type == (int)DepartmentGroupTypes.Orginizational)
@@ -113,7 +119,7 @@
 
                                                 @* Station groups draw a response area, Organizational groups a service area: both are boundaries. *@
                                                 <a class="btn btn-xs btn-info" asp-controller="Groups" asp-action="Geofence" asp-route-area="User" asp-route-departmentGroupId="@g.DepartmentGroupId">@localizer["Geofence"]</a>
-                                                <a class="btn btn-xs btn-danger" asp-controller="Groups" asp-action="DeleteGroup" asp-route-area="User" asp-route-departmentGroupId="@g.DepartmentGroupId" data-confirm="WARNING: This will permanently delete this group and all units, Shift Groups, etc attached to this group. Are you sure you want to delete the group @g.Name?" rel="nofollow">@commonLocalizer["Delete"]</a>
+                                                <a class="btn btn-xs btn-danger" asp-controller="Groups" asp-action="DeleteGroup" asp-route-area="User" asp-route-departmentGroupId="@g.DepartmentGroupId" data-confirm="@screenText["Groups.DeleteConfirm", g.Name]" rel="nofollow">@commonLocalizer["Delete"]</a>
                                             }
                                         </td>
                                     </tr>

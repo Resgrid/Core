@@ -638,4 +638,40 @@
   <data name="PoiImportDailyLimitOne" xml:space="preserve">
     <value>Ваш підрозділ вичерпав сьогоднішні пошуки адрес; {0} запис буде знайдено після {1}.</value>
   </data>
+  <data name="CallMapLayersTitle" xml:space="preserve">
+    <value>Шари на картах викликів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHelp" xml:space="preserve">
+    <value>Виберіть, з якими шарами відкривається карта, коли хтось вносить або відкриває виклик: нові, оновлені, архівні та заплановані виклики на вебсайті, а також карта вибору місця виклику в застосунках. Прихований шар усе одно можна ввімкнути, поки карта відкрита; наступний виклик знову починається з цих налаштувань. Інші карти не змінюються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersColumn" xml:space="preserve">
+    <value>На картах викликів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHydrants" xml:space="preserve">
+    <value>Гідранти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersDefaultShown" xml:space="preserve">
+    <value>Як на інших картах (зараз показано)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersDefaultHidden" xml:space="preserve">
+    <value>Як на інших картах (зараз приховано)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersShow" xml:space="preserve">
+    <value>Показати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHide" xml:space="preserve">
+    <value>Приховати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersSaved" xml:space="preserve">
+    <value>Шари на картах викликів збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

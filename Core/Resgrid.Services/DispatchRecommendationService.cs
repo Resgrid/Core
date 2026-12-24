@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Resgrid.Model;
 using Resgrid.Model.Events;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Reporting;
 using Resgrid.Model.Repositories;
@@ -162,6 +163,7 @@ namespace Resgrid.Services
 
 			await BuildUnitCandidatesAsync(context);
 			await BuildPersonnelCandidatesAsync(context);
+			await MarkExternalCandidatesAsync(context);
 
 			// Conditional run cards (decision graph, packages, "any of" targets) take their own fill path; a fixed level with no
 			// package, or a department with the feature off, continues below exactly as before.
@@ -390,8 +392,11 @@ namespace Resgrid.Services
 			public string StatusTextColor { get; set; }
 			public int? StaffingLevel { get; set; }
 			public bool InRestPeriod { get; set; }
-			/// <summary>The unit's current status is a custom status with the In Quarters base type.</summary>
-			public bool InQuarters { get; set; }
+			/// <summary>What the unit's current status says: in quarters or not, the station it was set with, its own turnout.</summary>
+			public UnitStatusPlacement Placement { get; set; }
+			/// <summary>The station the unit works from now (<see cref="UnitResponseOrigin.OperatingStationId"/>), else its own.</summary>
+			public int? StationGroupId { get; set; }
+			public string StationGroupName { get; set; }
 			public double? Latitude { get; set; }
 			public double? Longitude { get; set; }
 			public DateTime? LocationTimestamp { get; set; }
@@ -404,6 +409,8 @@ namespace Resgrid.Services
 			public int UnitTypeClass { get; set; }
 			/// <summary>How the unit travels (its own mode and speed, else its type's); estimates and routed times use it.</summary>
 			public UnitTravelProfile Travel { get; set; } = UnitTravelProfile.Default;
+			/// <summary>In an external group by the unit's own station, wherever it works from today.</summary>
+			public bool IsExternal { get; set; }
 		}
 
 		private sealed class PersonnelCandidate
@@ -424,6 +431,8 @@ namespace Resgrid.Services
 			/// their station, so still counted by station coverage.
 			/// </summary>
 			public bool ExcludedFromSelection { get; set; }
+			/// <summary>In an external group.</summary>
+			public bool IsExternal { get; set; }
 		}
 
 		private sealed class RecommendationContext
@@ -456,8 +465,18 @@ namespace Resgrid.Services
 			public Dictionary<int, string> UnitTypeNames { get; set; } = new Dictionary<int, string>();
 			/// <summary>Personnel role names by id, for naming recommended people, shortfalls and move-ups.</summary>
 			public Dictionary<int, string> RoleNames { get; set; } = new Dictionary<int, string>();
+			/// <summary>The department's groups by id; loaded once, when a unit's station first has to be looked up.</summary>
+			public Dictionary<int, DepartmentGroup> GroupsById { get; set; }
 			/// <summary>Road closures already named in the notes.</summary>
 			public HashSet<string> RoadClosuresNoted { get; } = new HashSet<string>(StringComparer.Ordinal);
+		}
+
+		private async Task<Dictionary<int, DepartmentGroup>> GetGroupsByIdAsync(RecommendationContext context)
+		{
+			return context.GroupsById ??= (await _departmentGroupsService.GetAllGroupsForDepartmentUnlimitedAsync(context.Request.DepartmentId) ?? new List<DepartmentGroup>())
+				.Where(g => g != null)
+				.GroupBy(g => g.DepartmentGroupId)
+				.ToDictionary(g => g.Key, g => g.First());
 		}
 
 		private async Task BuildUnitCandidatesAsync(RecommendationContext context)
@@ -525,17 +544,23 @@ namespace Resgrid.Services
 				}
 
 				var statusColors = UnitStatusColors.Resolve(stateId, customDetails, defaultDetails);
+				var placement = UnitResponseOrigin.ReadStatus(unitState, customDetails);
+				var stationGroupId = placement.NamedStationGroupId.HasValue
+					? UnitResponseOrigin.OperatingStationId(unit, placement, await GetGroupsByIdAsync(context))
+					: unit.StationGroupId;
 
 				context.UnitCandidates.Add(new UnitCandidate
 				{
 					Unit = unit,
+					Placement = placement,
+					StationGroupId = stationGroupId,
+					StationGroupName = stationGroupId == unit.StationGroupId ? unit.StationGroup?.Name : context.GroupsById[stationGroupId.Value].Name,
 					UnitTypeId = unitType.UnitTypeId,
 					UnitTypeName = unitType.Type,
 					StatusText = GetUnitStatusText(stateId, isCustom, customDetails),
 					StatusColor = statusColors.Color,
 					StatusTextColor = statusColors.TextColor,
 					StaffingLevel = staffingLevel,
-					InQuarters = UnitResponseOrigin.IsInQuarters(stateId, customDetails),
 					BaseType = isCustom ? customDetails[stateId].BaseType : (int)BuiltInStatusBaseTypes.ForUnitState(stateId),
 					UnitTypeClass = unitType.BaseType,
 					Travel = UnitTravelProfile.Resolve(unit, unitType)
@@ -652,6 +677,49 @@ namespace Resgrid.Services
 				}
 
 				context.PersonnelCandidates.Add(candidate);
+			}
+		}
+
+		/// <summary>
+		/// Marks the candidates in external groups. Only the own-resources-first ranking and the move-up pass treat them
+		/// differently, so a department with neither pays no group read for it.
+		/// </summary>
+		private async Task MarkExternalCandidatesAsync(RecommendationContext context)
+		{
+			if (!context.Config.OwnResourcesFirst && !context.Config.MoveUpRecommendationsEnabled)
+				return;
+
+			var external = DepartmentGroupHierarchy.GetExternalGroupIds((await GetGroupsByIdAsync(context)).Values);
+
+			if (external.Count == 0)
+				return;
+
+			foreach (var candidate in context.UnitCandidates)
+				candidate.IsExternal = candidate.Unit.StationGroupId.HasValue && external.Contains(candidate.Unit.StationGroupId.Value);
+
+			foreach (var candidate in context.PersonnelCandidates)
+				candidate.IsExternal = candidate.StationGroupId.HasValue && external.Contains(candidate.StationGroupId.Value);
+		}
+
+		/// <summary>
+		/// The first sort key of every selection: 1 for an external resource when the department uses its own first, else 0.
+		/// It outranks the rest period: a tired own crew still goes before another organization's.
+		/// </summary>
+		private static int OwnFirstRank(RecommendationContext context, bool isExternal)
+		{
+			return isExternal && context.Config.OwnResourcesFirst ? 1 : 0;
+		}
+
+		/// <summary>
+		/// The passes a station-based fill makes over the cascade, in order: rested before in-rest resources, and the
+		/// department's own before external ones when it uses its own first (otherwise external rank with the rest, in one tier).
+		/// </summary>
+		private static IEnumerable<(int OwnFirstRank, bool AllowRestPeriod)> StationFillPasses(RecommendationContext context)
+		{
+			for (var rank = 0; rank <= (context.Config.OwnResourcesFirst ? 1 : 0); rank++)
+			{
+				yield return (rank, false);
+				yield return (rank, true);
 			}
 		}
 
@@ -1000,17 +1068,18 @@ namespace Resgrid.Services
 				return;
 			}
 
-			// Two passes: rested resources anywhere in the cascade beat in-rest resources
-			// at nearer stations — that's the whole point of the rest period.
-			foreach (var allowRestPeriod in new[] { false, true })
+			// Rested resources anywhere in the cascade beat in-rest resources at nearer
+			// stations — that's the whole point of the rest period.
+			foreach (var (ownFirstRank, allowRestPeriod) in StationFillPasses(context))
 			{
 				for (int depth = 0; depth < stations.Count && picked.Count < requirement.RequiredCount; depth++)
 				{
 					var station = stations[depth];
 					var stationUnits = pool
-						.Where(c => c.Unit.StationGroupId == station.Station.DepartmentGroupId)
+						.Where(c => c.StationGroupId == station.Station.DepartmentGroupId)
 						.Where(c => picked.All(p => p.Unit.UnitId != c.Unit.UnitId))
 						.Where(c => IsUnitInRestPeriod(context, c.Unit.UnitId) == allowRestPeriod)
+						.Where(c => OwnFirstRank(context, c.IsExternal) == ownFirstRank)
 						.OrderBy(c => c.Unit.Name, StringComparer.OrdinalIgnoreCase)
 						.ToList();
 
@@ -1069,7 +1138,7 @@ namespace Resgrid.Services
 				return;
 			}
 
-			foreach (var allowRestPeriod in new[] { false, true })
+			foreach (var (ownFirstRank, allowRestPeriod) in StationFillPasses(context))
 			{
 				for (int depth = 0; depth < stations.Count && pickedUsers.Count < requirement.RequiredCount; depth++)
 				{
@@ -1081,6 +1150,7 @@ namespace Resgrid.Services
 					var stationPeople = pool
 						.Where(c => roster.Contains(c.UserId) && !pickedUsers.Contains(c.UserId))
 						.Where(c => IsUserInRestPeriod(context, c.UserId) == allowRestPeriod)
+						.Where(c => OwnFirstRank(context, c.IsExternal) == ownFirstRank)
 						.OrderBy(c => c.UserId, StringComparer.OrdinalIgnoreCase)
 						.ToList();
 
@@ -1166,8 +1236,24 @@ namespace Resgrid.Services
 				.GroupBy(l => l.UnitId)
 				.ToDictionary(g => g.Key, g => g.OrderByDescending(l => l.Timestamp).First());
 
-			Dictionary<int, DepartmentGroup> groupsById = null;
 			var stationPoints = new Dictionary<int, GeoMath.GeoPoint?>();
+
+			async Task<GeoMath.GeoPoint?> stationPointAsync(int? stationGroupId)
+			{
+				if (!stationGroupId.HasValue)
+					return null;
+
+				if (!stationPoints.TryGetValue(stationGroupId.Value, out var point))
+				{
+					context.CancellationToken.ThrowIfCancellationRequested();
+
+					stationPoints[stationGroupId.Value] = point = (await GetGroupsByIdAsync(context)).TryGetValue(stationGroupId.Value, out var station)
+						? await _geoService.GetStationCoordinatesAsync(station)
+						: null;
+				}
+
+				return point;
+			}
 
 			foreach (var candidate in context.UnitCandidates)
 			{
@@ -1177,28 +1263,17 @@ namespace Resgrid.Services
 				// Station coordinates can fall through to address geocoding, so they are only looked up when the
 				// unit will be placed there, and once per station.
 				GeoMath.GeoPoint? stationPoint = null;
-				if ((candidate.InQuarters || liveFix == null) && candidate.Unit.StationGroupId.HasValue)
+				if (candidate.Placement.InQuarters || liveFix == null)
 				{
-					var stationGroupId = candidate.Unit.StationGroupId.Value;
+					stationPoint = await stationPointAsync(candidate.StationGroupId);
 
-					if (!stationPoints.TryGetValue(stationGroupId, out stationPoint))
-					{
-						context.CancellationToken.ThrowIfCancellationRequested();
-
-						if (groupsById == null)
-							groupsById = (await _departmentGroupsService.GetAllGroupsForDepartmentUnlimitedAsync(context.Request.DepartmentId) ?? new List<DepartmentGroup>())
-								.Where(g => g != null)
-								.GroupBy(g => g.DepartmentGroupId)
-								.ToDictionary(g => g.Key, g => g.First());
-
-						stationPoint = groupsById.TryGetValue(stationGroupId, out var station)
-							? await _geoService.GetStationCoordinatesAsync(station)
-							: null;
-						stationPoints[stationGroupId] = stationPoint;
-					}
+					// The station named by the status has no coordinates and the unit no fix: its own station still beats
+					// leaving the unit off the card.
+					if (stationPoint == null && liveFix == null)
+						stationPoint = await stationPointAsync(candidate.Unit.StationGroupId);
 				}
 
-				var origin = UnitResponseOrigin.Resolve(candidate.InQuarters, liveFix, stationPoint, context.Config);
+				var origin = UnitResponseOrigin.Resolve(candidate.Placement.InQuarters, liveFix, stationPoint, context.Config, candidate.Placement.TurnoutSeconds);
 
 				if (!origin.Point.HasValue)
 					continue;
@@ -1282,7 +1357,8 @@ namespace Resgrid.Services
 					};
 				})
 				.Where(x => context.Config.MaxRadiusMeters <= 0 || x.Distance <= context.Config.MaxRadiusMeters)
-				.OrderBy(x => IsUnitInRestPeriod(context, x.Candidate.Unit.UnitId) ? 1 : 0)
+				.OrderBy(x => OwnFirstRank(context, x.Candidate.IsExternal))
+				.ThenBy(x => IsUnitInRestPeriod(context, x.Candidate.Unit.UnitId) ? 1 : 0)
 				.ThenBy(x => byDistance ? x.Distance : UnitResponseOrigin.RankingSeconds(x.EstimatedResponse))
 				.ThenBy(x => byDistance ? x.EstimatedResponse : x.Distance)
 				.ToList();
@@ -1314,7 +1390,8 @@ namespace Resgrid.Services
 					// A unit whose lookup failed keeps its estimate (the ResponseSeconds it reports) rather than
 					// dropping to the end of the shortlist, where it would lose to slower units with a route.
 					var reranked = shortlist
-						.OrderBy(x => IsUnitInRestPeriod(context, x.Candidate.Unit.UnitId) ? 1 : 0)
+						.OrderBy(x => OwnFirstRank(context, x.Candidate.IsExternal))
+						.ThenBy(x => IsUnitInRestPeriod(context, x.Candidate.Unit.UnitId) ? 1 : 0)
 						.ThenBy(x => UnitResponseOrigin.RankingSeconds(etaByUnitId.TryGetValue(x.Candidate.Unit.UnitId, out var eta) ? x.Candidate.TurnoutSeconds + eta : x.EstimatedResponse))
 						.ThenBy(x => x.Distance)
 						.ToList();
@@ -1339,8 +1416,8 @@ namespace Resgrid.Services
 					UnitName = entry.Candidate.Unit.Name,
 					UnitTypeId = entry.Candidate.UnitTypeId,
 					UnitTypeName = entry.Candidate.UnitTypeName,
-					StationGroupId = entry.Candidate.Unit.StationGroupId,
-					StationGroupName = entry.Candidate.Unit.StationGroup?.Name,
+					StationGroupId = entry.Candidate.StationGroupId,
+					StationGroupName = entry.Candidate.StationGroupName,
 					SelectionReason = inRest
 						? RecommendationSelectionReasons.RestPeriodOverridden
 						: (hasEta && !byDistance ? RecommendationSelectionReasons.ClosestByEta : RecommendationSelectionReasons.ClosestByDistance),
@@ -1401,7 +1478,8 @@ namespace Resgrid.Services
 					Distance = GeoMath.HaversineMeters(anchor.Latitude, anchor.Longitude, c.Latitude.Value, c.Longitude.Value)
 				})
 				.Where(x => context.Config.MaxRadiusMeters <= 0 || x.Distance <= context.Config.MaxRadiusMeters)
-				.OrderBy(x => IsUserInRestPeriod(context, x.Candidate.UserId) ? 1 : 0)
+				.OrderBy(x => OwnFirstRank(context, x.Candidate.IsExternal))
+				.ThenBy(x => IsUserInRestPeriod(context, x.Candidate.UserId) ? 1 : 0)
 				.ThenBy(x => x.Distance)
 				.ToList();
 
@@ -1431,7 +1509,8 @@ namespace Resgrid.Services
 				{
 					// Same as units: a failed lookup ranks on the straight-line estimate, in seconds like the routed ETAs.
 					var reranked = shortlist
-						.OrderBy(x => IsUserInRestPeriod(context, x.Candidate.UserId) ? 1 : 0)
+						.OrderBy(x => OwnFirstRank(context, x.Candidate.IsExternal))
+						.ThenBy(x => IsUserInRestPeriod(context, x.Candidate.UserId) ? 1 : 0)
 						.ThenBy(x => UnitResponseOrigin.RankingSeconds(etaByUserId.TryGetValue(x.Candidate.UserId, out var eta) ? eta : UnitResponseOrigin.EstimateTravelSeconds(x.Distance)))
 						.ThenBy(x => x.Distance)
 						.ToList();
@@ -1600,7 +1679,7 @@ namespace Resgrid.Services
 			{
 				remaining = typeUnits
 					.Where(c => !committedUnitIds.Contains(c.Unit.UnitId))
-					.Where(c => c.Unit.StationGroupId == requirement.DepartmentGroupId)
+					.Where(c => c.StationGroupId == requirement.DepartmentGroupId)
 					.ToList();
 			}
 
@@ -1610,7 +1689,9 @@ namespace Resgrid.Services
 			var donor = context.UnitCandidates
 				.Where(c => c.UnitTypeId == requirement.UnitTypeId.Value)
 				.Where(c => !committedUnitIds.Contains(c.Unit.UnitId))
-				.Where(c => c.Unit.StationGroupId != requirement.DepartmentGroupId)
+				.Where(c => c.StationGroupId != requirement.DepartmentGroupId)
+				// Another organization's unit is not the department's to move.
+				.Where(c => !c.IsExternal)
 				.OrderBy(c => DistanceToStation(c, stationPoint))
 				.FirstOrDefault();
 
@@ -1626,8 +1707,8 @@ namespace Resgrid.Services
 				AvailableAfterDispatch = remaining.Count,
 				SuggestedUnitId = donor?.Unit.UnitId,
 				SuggestedUnitName = donor?.Unit.Name,
-				FromStationGroupId = donor?.Unit.StationGroupId,
-				FromStationGroupName = donor?.Unit.StationGroup?.Name,
+				FromStationGroupId = donor?.StationGroupId,
+				FromStationGroupName = donor?.StationGroupName,
 				DistanceMeters = donor != null ? DistanceToStationOrNull(donor, stationPoint) : null
 			});
 
@@ -1664,6 +1745,7 @@ namespace Resgrid.Services
 			var donor = roleHolders
 				.Where(c => !committedUserIds.Contains(c.UserId))
 				.Where(c => c.StationGroupId != requirement.DepartmentGroupId)
+				.Where(c => !c.IsExternal)
 				.FirstOrDefault();
 
 			context.Result.MoveUps.Add(new MoveUpRecommendation

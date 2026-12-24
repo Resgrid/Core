@@ -91,7 +91,7 @@
                                 {
                                     <label class="checkbox-inline">
                                         <input type="checkbox" class="maintenance-weekday" value="@day" data-review-skip="true" checked="@((Model.Input.ServiceWeekdays & (1 << day)) != 0)" />
-                                        @CultureInfo.CurrentCulture.DateTimeFormat.GetDayName((DayOfWeek)day)
+                                        @CultureInfo.CurrentUICulture.DateTimeFormat.GetDayName((DayOfWeek)day)
                                     </label>
                                 }
                             </div>

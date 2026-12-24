@@ -7,6 +7,7 @@ using FluentAssertions;
 using Moq;
 using Newtonsoft.Json;
 using NUnit.Framework;
+using Resgrid.Tests.Localization;
 using Resgrid.Model;
 using Resgrid.Model.Checklists;
 using Resgrid.Model.Repositories;
@@ -99,9 +100,13 @@ namespace Resgrid.Tests.Services
 			(await harness.Service.SweepAsync(now)).HandedOff.Should().Be(0);
 			var invocation = harness.Communication.Invocations.Single();
 			var message = (string)invocation.Arguments[2]; message.Should().Contain("/User/Checklists/Due").And.NotContain("SYNTHETIC");
-			if (language != "en") { message.Should().NotContain("Sign in"); ((string)invocation.Arguments[5]).Should().NotBe("Checklist reminders"); }
+			// Outbound text stays English for a language still in progress (LanguagesInProgress).
+			var held = LanguagesInProgress.IsHeld(language, "Areas/User/Checklists/Checklists", "ReminderMessage");
+			if (held) message.Should().Contain("Sign in");
+			else if (language != "en") { message.Should().NotContain("Sign in"); ((string)invocation.Arguments[5]).Should().NotBe("Checklist reminders"); }
 			_read.Invocations.Should().BeEmpty();
-			JsonConvert.SerializeObject(harness.Notices).Should().NotContain("SYNTHETIC").And.NotContain("Sign in");
+			JsonConvert.SerializeObject(harness.Notices).Should().NotContain("SYNTHETIC");
+			if (!held) JsonConvert.SerializeObject(harness.Notices).Should().NotContain("Sign in");
 		}
 		[TestCase(true, 1), TestCase(false, 2)]
 		public async Task Reminders_digest_combines_distinct_checks_for_one_recipient(bool digest, int sends)

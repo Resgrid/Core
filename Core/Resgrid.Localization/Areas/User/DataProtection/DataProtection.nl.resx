@@ -1,0 +1,709 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Advanced Data Protection</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreadcrumbHome" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreadcrumbSecurity" xml:space="preserve">
+    <value>Beveiliging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MigrationWindowActive" xml:space="preserve">
+    <value>Migratievenster actief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DataEntryPaused" xml:space="preserve">
+    <value>Gegevensinvoer is gepauzeerd tot het venster sluit; bekijken blijft mogelijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectionStatusHeader" xml:space="preserve">
+    <value>Beschermingsstatus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>Huidige status:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnrollmentUnavailable" xml:space="preserve">
+    <value>Inschrijving voor Advanced Data Protection is tijdelijk niet beschikbaar. Als uw organisatie de add-on al heeft gekocht, blijft die geldig — probeer het binnenkort opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonRequiredIntro" xml:space="preserve">
+    <value>Advanced Data Protection versleutelt de gevoelige dispatch-, personeels- en contactgegevens van uw organisatie met sleutels die eigendom zijn van uw organisatie. Hiervoor is de jaarlijkse ADP-add-on nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PurchaseAddon" xml:space="preserve">
+    <value>De ADP-add-on kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManagingMemberOnlyPurchase" xml:space="preserve">
+    <value>Alleen de hoofdbeheerder van uw organisatie kan de add-on kopen en inschrijven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonActiveManagingMemberOnly" xml:space="preserve">
+    <value>De ADP-add-on is actief. Alleen de hoofdbeheerder van uw organisatie kan de inschrijving voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnrollmentQueuedNotice" xml:space="preserve">
+    <value>De inschrijving staat in de wachtrij. De migratie loopt tijdens het nachtelijke venster dat u hebt gekozen ({0}–{1}, {2}). U ontvangt een e-mail wanneer het venster elke nacht opent en sluit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelQueuedEnrollment" xml:space="preserve">
+    <value>Inschrijving in wachtrij annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MigrationProgressHeader" xml:space="preserve">
+    <value>Voortgang van de migratie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MigrationProgressRows" xml:space="preserve">
+    <value>{0} van {1} rijen verwerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MigrationProgressTable" xml:space="preserve">
+    <value>Momenteel bezig met {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MigrationProgressPending" xml:space="preserve">
+    <value>Er zijn nog geen rijen geteld - het eerste nachtelijke venster is nog niet begonnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MigrationProgressAnomalies" xml:space="preserve">
+    <value>{0} rijen konden niet worden verwerkt en vragen aandacht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MigrationInProgress" xml:space="preserve">
+    <value>De migratie is bezig. Er wordt alleen gewerkt binnen uw nachtelijke venster ({0}–{1}, {2}); daarbuiten is uw organisatie volledig operationeel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectionActiveHeader" xml:space="preserve">
+    <value>Advanced Data Protection is actief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectionActiveDetail" xml:space="preserve">
+    <value>Beschermde velden worden versleuteld met de sleutels van uw organisatie; om ze te bekijken, moet een lid aangemeld zijn en zich zopas met een authenticator hebben geverifieerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnOffInstructions" xml:space="preserve">
+    <value>Om ADP uit te schakelen, annuleert u de add-on op de abonnementspagina. De bescherming blijft actief tot het einde van uw huidige facturatieperiode. Nadat uw gegevens zijn ontsleuteld, moet u de add-on opnieuw kopen en een nieuwe inschrijving voltooien om ADP weer in te schakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubscriptionPage" xml:space="preserve">
+    <value>abonnementspagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffboardingScheduledHeader" xml:space="preserve">
+    <value>De stopzetting is gepland.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffboardingScheduledDetail" xml:space="preserve">
+    <value>De bescherming blijft volledig actief tot {0}. Dan worden uw gegevens tijdens een of meer nachtelijke vensters ontsleuteld naar standaardopslag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndOfBillingPeriod" xml:space="preserve">
+    <value>het einde van uw facturatieperiode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevokeOffboarding" xml:space="preserve">
+    <value>Advanced Data Protection behouden (stopzetting intrekken)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffboardingInProgress" xml:space="preserve">
+    <value>De stopzetting is bezig. De bescherming blijft van kracht tot uw gegevens volledig naar standaardopslag zijn teruggezet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MigrationFailed" xml:space="preserve">
+    <value>De laatste migratie-uitvoering kon niet worden voltooid en wordt na controle hervat. Uw organisatie is volledig operationeel en uw gegevens blijven veilig. De supportdienst is verwittigd; u hoeft niets te doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardHeader" xml:space="preserve">
+    <value>Inschrijvingswizard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>Doorgaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1Header" xml:space="preserve">
+    <value>Stap 1 van 6 — Wat Advanced Data Protection omvat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1Intro" xml:space="preserve">
+    <value>ADP versleutelt de gevoelige inhoud van de gegevens van uw organisatie met sleutels die eigendom zijn van uw organisatie en die in een extra beveiligde sleuteldienst worden bewaard:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1ProtectedLabel" xml:space="preserve">
+    <value>Beschermd:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1ProtectedList" xml:space="preserve">
+    <value>interventienamen, aard, notities en adressen; interventienotities en bijlagen; contactgegevens en -notities; gevoelige gegevens van leden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1PlaintextLabel" xml:space="preserve">
+    <value>Blijft onversleuteld:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1PlaintextList" xml:space="preserve">
+    <value>systeem-ID's, interventienummers, prioriteiten, statussen, tijdstempels, eenheidsnamen en de structuur van de organisatie — het platform heeft die nodig om werk te verdelen en te tonen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1WhileProtected" xml:space="preserve">
+    <value>Zolang gegevens beschermd zijn:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1LimitSearch" xml:space="preserve">
+    <value>Zoeken, rapporten, exports en integraties van derden kunnen beschermde inhoud niet zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1LimitBigBoard" xml:space="preserve">
+    <value>BigBoard-schermen tonen een beperkte weergave "beschermd incident" in plaats van de interventiegegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1LimitWorkflow" xml:space="preserve">
+    <value>Workflows ontvangen afgeschermde gegevens (beschermde waarden vervangen door REDACTED).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1LimitNotifications" xml:space="preserve">
+    <value>Sms-, e-mail-, push- en spraakmeldingen bevatten standaard algemene inhoud ("Er is een beschermde alarmering beschikbaar — meld u aan bij Resgrid").</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1NotCompliance" xml:space="preserve">
+    <value>Advanced Data Protection alleen volstaat niet om te voldoen aan HIPAA of andere regels voor gezondheidsgegevens. Het is één maatregel binnen een nalevingsprogramma waarvoor uw organisatie zelf verantwoordelijk blijft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step2Header" xml:space="preserve">
+    <value>Stap 2 van 6 — Bevestigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step2Intro" xml:space="preserve">
+    <value>De hoofdbeheerder moet elk item hieronder bevestigen. Uw bevestigingen worden met een versiestempel geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckCatalogScope" xml:space="preserve">
+    <value>Ik begrijp welke gegevensgroepen beschermd zijn (interventies, interventienotities en -bijlagen, contacten, gevoelige gegevens van leden) en dat de catalogus van beschermde velden versies heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckPlaintextMetadata" xml:space="preserve">
+    <value>Ik begrijp dat systeemmetagegevens (interventienummers, prioriteiten, statussen, tijdstempels, structuur van eenheden en organisatie) onversleuteld blijven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckAuthorizedServerAccess" xml:space="preserve">
+    <value>Ik begrijp dat de servers van Resgrid beschermde waarden in het geheugen verwerken wanneer een gemachtigd lid ze bekijkt of bewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckStepUpWindow" xml:space="preserve">
+    <value>Ik begrijp dat leden een recente verificatie met een authenticator (MFA) nodig hebben om beschermde waarden te bekijken, binnen een tijdvenster dat mijn organisatie instelt (standaard 15 minuten; voor waarden boven 60 is een geregistreerde reden vereist).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckBigBoardReduction" xml:space="preserve">
+    <value>Ik begrijp dat BigBoard-schermen beperkte weergaven van beschermde incidenten tonen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckWorkflowRedaction" xml:space="preserve">
+    <value>Ik begrijp dat workflows afgeschermde gegevens ontvangen en niets kunnen doen met beschermde inhoud.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckDefaultEgress" xml:space="preserve">
+    <value>Ik begrijp dat sms-, e-mail-, push- en spraakmeldingen standaard algemene inhoud bevatten, en dat voor het versoepelen van een kanaal een aparte, bevestigde beleidswijziging nodig is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckSearchReportLimitations" xml:space="preserve">
+    <value>Ik begrijp dat zoeken, rapporten, exports, integraties en offline toegang beschermde inhoud niet kunnen zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckMigrationDisable" xml:space="preserve">
+    <value>Ik begrijp dat inschakelen een nachtelijke migratie start, en dat bij latere uitschakeling mijn gegevens aan het einde van de facturatieperiode tijdens nachtelijke vensters worden ontsleuteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckKeyLossSupport" xml:space="preserve">
+    <value>Ik begrijp dat Resgrid-support beschermde waarden niet kan lezen zonder een uitdrukkelijke, geauditeerde en door de organisatie goedgekeurde supporttoegang, en dat verlies van sleutels alleen via het gedocumenteerde herstelproces kan worden hersteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckNotHipaaCompliance" xml:space="preserve">
+    <value>Ik begrijp dat Advanced Data Protection alleen niet volstaat om te voldoen aan HIPAA of andere regels voor gezondheidsgegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step3Header" xml:space="preserve">
+    <value>Stap 3 van 6 — Controles vooraf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckManagingMember" xml:space="preserve">
+    <value>Hoofdbeheerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckPaidPlan" xml:space="preserve">
+    <value>Betaald abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckActiveAddon" xml:space="preserve">
+    <value>Actieve ADP-add-on</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckGateOpen" xml:space="preserve">
+    <value>Inschrijving mogelijk (toelating door het platform)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckStateAllows" xml:space="preserve">
+    <value>Status van de organisatie laat inschrijving toe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckBrokerHealthy" xml:space="preserve">
+    <value>Beschermingsdienst bereikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckManagingMemberMfa" xml:space="preserve">
+    <value>Hoofdbeheerder heeft een authenticator ingesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreflightFailed" xml:space="preserve">
+    <value>Een controle vooraf is mislukt. Los de items met ✖ op en laad deze pagina opnieuw — de inschrijving kan pas in de wachtrij wanneer alle controles slagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step4Header" xml:space="preserve">
+    <value>Stap 4 van 6 — Schatting van de migratieomvang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step4Intro" xml:space="preserve">
+    <value>Een alleen-lezen scan telt de rijen van uw organisatie en schat hoeveel nachtelijke vensters de migratie nodig heeft. Deze scan wijzigt niets.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunSizingScan" xml:space="preserve">
+    <value>Omvang scannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step5Header" xml:space="preserve">
+    <value>Stap 5 van 6 — Nachtelijk migratievenster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step5Intro" xml:space="preserve">
+    <value>De migratie loopt alleen binnen dit venster, in de lokale tijd van de organisatie, en pauzeert ondertussen de gegevensinvoer. Kies uw rustigste uren; standaard is {0}–{1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowStartLabel" xml:space="preserve">
+    <value>Begin van venster (lokaal)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowEndLabel" xml:space="preserve">
+    <value>Einde van venster (lokaal)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeZoneLabel" xml:space="preserve">
+    <value>Tijdzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OperationPauseHeader" xml:space="preserve">
+    <value>Werking van de organisatie gepauzeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OperationPauseDetail" xml:space="preserve">
+    <value>Zolang een migratievenster loopt, zijn er voor uw organisatie geen nieuwe interventies, statuswijzigingen, wijzigingen van beschikbaarheid of geplande taken mogelijk. Bekijken blijft mogelijk. U kunt een actief venster op elk moment afbreken; de organisatie is dan meteen weer volledig operationeel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockConsent" xml:space="preserve">
+    <value>Ik begrijp dat de werking tijdens de nachtelijke migratievensters wordt gepauzeerd en ga daarmee akkoord.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step6Header" xml:space="preserve">
+    <value>Stap 6 van 6 — Bevestigen en in wachtrij plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step6Intro" xml:space="preserve">
+    <value>Als u de inschrijving in de wachtrij plaatst, worden alle vereisten op de server opnieuw gecontroleerd en komt uw organisatie in de migratiewachtrij. Organisaties migreren een voor een; u ontvangt een e-mail met uw planning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QueueEnrollment" xml:space="preserve">
+    <value>Inschrijving in wachtrij plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrAcknowledgementsIncomplete" xml:space="preserve">
+    <value>Elke bevestiging moet zijn aangevinkt voordat de inschrijving in de wachtrij kan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrLockConsentRequired" xml:space="preserve">
+    <value>U moet akkoord gaan met de nachtelijke pauze van de werking voordat de inschrijving in de wachtrij kan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrProtectedAccessDenied" xml:space="preserve">
+    <value>Alleen de hoofdbeheerder van de organisatie mag deze opdracht uitvoeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrAddonRequired" xml:space="preserve">
+    <value>Een actieve add-on Advanced Data Protection is vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrPlanRequired" xml:space="preserve">
+    <value>Advanced Data Protection vereist een betaald abonnement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrFeatureNotAvailable" xml:space="preserve">
+    <value>Inschrijving voor Advanced Data Protection is tijdelijk niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrInvalidState" xml:space="preserve">
+    <value>De beschermingsstatus van de organisatie laat deze opdracht niet toe. Laad de pagina opnieuw voor de huidige status.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrInvalidWindow" xml:space="preserve">
+    <value>Een geldige tijdzone voor het migratievenster is vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrCommandFailed" xml:space="preserve">
+    <value>De opdracht kon niet worden voltooid; u kunt het opnieuw proberen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmCancelQueued" xml:space="preserve">
+    <value>De inschrijving in de wachtrij annuleren? Er is nog niets gemigreerd; u kunt later opnieuw inschrijven zolang de add-on actief is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmRevokeOffboarding" xml:space="preserve">
+    <value>Advanced Data Protection actief houden? De geplande stopzetting wordt geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyContactsHeader" xml:space="preserve">
+    <value>Contactpersonen bij nood</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyContactsIntro" xml:space="preserve">
+    <value>Contactpersonen bij nood zijn specifiek voor deze organisatie en worden bewaard met de instellingen voor gegevensbescherming van uw organisatie. U kunt er meer dan één toevoegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddEmergencyContact" xml:space="preserve">
+    <value>Contactpersoon bij nood toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditEmergencyContact" xml:space="preserve">
+    <value>Contactpersoon bij nood bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyContactTitle" xml:space="preserve">
+    <value>Contactpersoon bij nood</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoEmergencyContacts" xml:space="preserve">
+    <value>Er zijn geen contactpersonen bij nood toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNameLabel" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RelationshipLabel" xml:space="preserve">
+    <value>Relatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhoneNumberLabel" xml:space="preserve">
+    <value>Telefoonnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlternatePhoneLabel" xml:space="preserve">
+    <value>Alternatief telefoonnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailLabel" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotesLabel" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrimaryContactLabel" xml:space="preserve">
+    <value>Hoofdcontactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrimaryColumn" xml:space="preserve">
+    <value>Primair</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlternateColumn" xml:space="preserve">
+    <value>Alternatief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YesLabel" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAction" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAction" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelAction" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameRequired" xml:space="preserve">
+    <value>Een naam is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactSaveFailed" xml:space="preserve">
+    <value>De contactpersoon kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmRemoveContact" xml:space="preserve">
+    <value>Deze contactpersoon bij nood verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonPageTitle" xml:space="preserve">
+    <value>Add-on Advanced Data Protection</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonBreadcrumbSubscription" xml:space="preserve">
+    <value>Abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonBuyHeading" xml:space="preserve">
+    <value>Advanced Data Protection toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonManageHeading" xml:space="preserve">
+    <value>Advanced Data Protection beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonPerYear" xml:space="preserve">
+    <value>per jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonSummary" xml:space="preserve">
+    <value>Advanced Data Protection versleutelt de gevoelige velden van uw organisatie met een sleutel die alleen voor uw organisatie wordt bewaard. Na de inschrijving blijven beschermde waarden verborgen tot een lid met een tweede factor bevestigt wie het is, en ze blijven versleuteld in exports, meldingen en rapporten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonFeatureEncryption" xml:space="preserve">
+    <value>Versleuteling van gevoelige velden per organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonFeatureStepUp" xml:space="preserve">
+    <value>Bevestiging met tweede factor voordat beschermde waarden worden getoond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonFeatureEgress" xml:space="preserve">
+    <value>Controle over wat via e-mail, sms en pushmeldingen naar buiten gaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonFeatureAudit" xml:space="preserve">
+    <value>Een auditspoor van elke beschermde raadpleging, zonder de waarden zelf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonBuyButton" xml:space="preserve">
+    <value>Add-on kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonManageButton" xml:space="preserve">
+    <value>Add-on beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonManagingMemberOnly" xml:space="preserve">
+    <value>Alleen de hoofdbeheerder van de organisatie kan deze add-on kopen of annuleren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonPaidPlanRequired" xml:space="preserve">
+    <value>Advanced Data Protection vereist een betaald abonnement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonPurchaseSeparateFromEnrollment" xml:space="preserve">
+    <value>De add-on kopen versleutelt op zich niets. Uw organisatie wordt daarna ingeschreven via de instellingenpagina Gegevensbescherming, op een moment dat u kiest.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonStatusLabel" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonStatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonStatusCancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonRenewsOnLabel" xml:space="preserve">
+    <value>Wordt verlengd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonPaidThroughLabel" xml:space="preserve">
+    <value>Betaald tot en met</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonProtectionStateLabel" xml:space="preserve">
+    <value>Beschermingsstatus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonNotPurchased" xml:space="preserve">
+    <value>Uw organisatie heeft deze add-on niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonGraceNotice" xml:space="preserve">
+    <value>We hebben uw betaling nog niet ontvangen. De bescherming blijft actief tot {0} — als u voordien betaalt, blijft alles versleuteld en wordt er niets ontsleuteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonOffboardingNotice" xml:space="preserve">
+    <value>De bescherming eindigt op {0}. Tot dan blijft alles versleuteld en kan de hoofdbeheerder dit nog ongedaan maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonCancelButton" xml:space="preserve">
+    <value>Add-on annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonCancelWarning" xml:space="preserve">
+    <value>Na annulering blijft de bescherming actief tot het einde van de periode waarvoor u hebt betaald. Daarna ontsleutelt een nachtelijke migratie de gegevens van uw organisatie naar gewone opslag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonCancelConfirm" xml:space="preserve">
+    <value>Advanced Data Protection annuleren voor deze organisatie?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonOpenSettings" xml:space="preserve">
+    <value>Instellingen Gegevensbescherming openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpSectionTitle" xml:space="preserve">
+    <value>Verificatievraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpSectionIntro" xml:space="preserve">
+    <value>Voordat een beschermde waarde wordt getoond, vraagt Resgrid het lid om een code uit de authenticator-app. U kunt die vraag voor afzonderlijke toepassingen uitschakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpSectionWarning" xml:space="preserve">
+    <value>Laat dit waar mogelijk ingeschakeld. Als u dit uitschakelt, kan iedereen die al op dat toestel is aangemeld beschermde gegevens tonen zonder te bewijzen wie die is — aanvaardbaar op een dispatchconsole tijdens een incident, maar veel minder op een telefoon die verloren kan gaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpClientWeb" xml:space="preserve">
+    <value>Resgrid-website</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpClientDispatch" xml:space="preserve">
+    <value>Dispatchconsole</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpClientResponder" xml:space="preserve">
+    <value>Responder-app</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpClientUnit" xml:space="preserve">
+    <value>Unit-app</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpClientCommand" xml:space="preserve">
+    <value>Incident Command-app</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpClientApi" xml:space="preserve">
+    <value>API-integraties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpPromptOn" xml:space="preserve">
+    <value>Om een code vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpPromptOff" xml:space="preserve">
+    <value>Niet vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpSaveAction" xml:space="preserve">
+    <value>Verificatie-instellingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpSaveConfirm" xml:space="preserve">
+    <value>De verificatievraag voor deze organisatie wijzigen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpSaveFailed" xml:space="preserve">
+    <value>De verificatie-instellingen konden niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpManagingMemberOnly" xml:space="preserve">
+    <value>Alleen de hoofdbeheerder van de organisatie kan dit wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpAuditNotice" xml:space="preserve">
+    <value>Elke wijziging wordt geregistreerd met wie ze heeft uitgevoerd en wanneer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Step1LimitOwnAiProvider" xml:space="preserve">
+    <value>De Resgrid-assistent kan het eigen AI-abonnement van uw organisatie (eigen sleutel) niet gebruiken; hij gebruikt de AI van Resgrid zelf, en een opgeslagen provider blijft ongebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckOwnAiProvider" xml:space="preserve">
+    <value>Ik begrijp dat de Resgrid-assistent, vanaf het moment dat de inschrijving in de wachtrij staat tot de bescherming volledig is uitgeschakeld, het eigen AI-abonnement van mijn organisatie (eigen sleutel) niet kan gebruiken en in plaats daarvan de AI van Resgrid zelf gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnAiProviderInUse" xml:space="preserve">
+    <value>Uw organisatie heeft een eigen AI-provider opgeslagen voor de chatbot ({0}). Zodra de inschrijving in de wachtrij staat, gebruikt de chatbot die binnen vijf minuten niet meer en gebruikt hij de AI van Resgrid zelf. De opgeslagen provider wordt niet verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

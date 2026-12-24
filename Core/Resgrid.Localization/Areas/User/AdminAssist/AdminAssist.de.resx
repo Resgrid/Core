@@ -6819,6 +6819,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Wie Empfehlungen der nächsten Einheit und die Liste der nächsten Einheiten Kandidaten ordnen: schnellstes Eintreffen (Ausrückzeit plus Fahrzeit, mit gerouteten Fahrzeiten, wenn aktiviert; Standard) oder kürzeste Entfernung in Luftlinie.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Konfiguration der Dispositionsempfehlungen / Eigene Einsatzmittel zuerst</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Ob Einsatzkarten Einheiten und Personen aus externen Gruppen nur für das auswählen, was die eigenen Einsatzmittel nicht abdecken können, egal wie nah die externen sind. Eigene Einsatzmittel in der Ruhezeit gehen weiterhin vor. Standardmäßig aus: Externe werden dann wie alle anderen eingereiht.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Status durch Gedrückthalten setzen</value>
   </data>
@@ -11755,5 +11761,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Wird von Resgrid gesetzt, wenn eine Abteilung über die Registrierung angelegt wird, und entfernt, sobald das registrierende Mitglied seine E-Mail-Adresse bestätigt. Solange sie gesetzt ist, ist die Abteilung nicht aktiv. Schreibgeschützt, keine vom Administrator bearbeitbare Einstellung.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Ankündigungen veröffentlichen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Wer Ankündigungen veröffentlichen, bearbeiten und zurückziehen und sehen darf, wer sie geschlossen hat. Ohne gespeicherte Regel nur Abteilungsadministratoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Ankündigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Nachrichten, die Mitglieder beim nächsten Öffnen der App im Vollbild sehen, jedes Mitglied einmal, für die ganze Abteilung oder für gewählte Gruppen, Rollen, Schichten, Einheitentypen oder Zertifizierungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Erreichen Sie alle, die die App öffnen, ohne eine Flut von Nachrichten, und sehen Sie namentlich, wer es gelesen hat und wer nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Öffnen Sie Ankündigungen, wählen Sie Neue Ankündigung, schreiben Sie Titel und Nachricht, wählen Sie, für wen sie ist, und veröffentlichen Sie. Mit der Berechtigung Ankündigungen veröffentlichen dürfen auch andere veröffentlichen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Ebenen auf Einsatzkarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Mit welchen Ebenen die Karten zum Erfassen und Öffnen von Einsätzen beginnen, festgelegt unter Kartierung, Ebenen. Hydranten und jede Kartenebene der Abteilung können den anderen Karten folgen, immer eingeblendet oder immer ausgeblendet beginnen, damit die Markierung des Einsatzes nicht verdeckt wird. Gilt für neue, aktualisierte, archivierte und geplante Einsätze auf der Website und für die Karte zur Auswahl des Einsatzorts in den Apps. Eine ausgeblendete Ebene lässt sich bei geöffneter Karte weiterhin einschalten; der nächste Einsatz beginnt wieder mit der Einstellung.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

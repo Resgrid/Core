@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Resgrid.Web.Services.Helpers;
 using Resgrid.Web.Services.Models.v4.Groups;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Resgrid.Model;
 
@@ -60,7 +61,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (group.DepartmentId != DepartmentId)
 				return Unauthorized();
 
-			result.Data = ConvertGroupData(group);
+			result.Data = ConvertGroupData(group, await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId));
 
 			result.PageSize = 1;
 			result.Status = ResponseHelper.Success;
@@ -90,9 +91,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return result;
 			}
 
+			var externalGroupIds = await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId);
+
 			foreach (var group in groups)
 			{
-				result.Data.Add(ConvertGroupData(group));
+				result.Data.Add(ConvertGroupData(group, externalGroupIds));
 			}
 
 			result.PageSize = result.Data.Count;
@@ -225,7 +228,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(result);
 		}
 
-		public static GroupResultData ConvertGroupData(DepartmentGroup group)
+		/// <summary>
+		/// The group for a caller. Pass externalGroupIds (IDepartmentGroupsService.GetExternalGroupIdsAsync) so a group under an
+		/// external one reports external too; without it only the group's own flag shows.
+		/// </summary>
+		public static GroupResultData ConvertGroupData(DepartmentGroup group, ICollection<int> externalGroupIds = null)
 		{
 			var result = new GroupResultData();
 
@@ -249,6 +256,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var boundary = GeoMath.ParseGeofence(group.Geofence);
 			result.Geofence = boundary == null ? "" : Newtonsoft.Json.JsonConvert.SerializeObject(boundary.Select(p => new { lat = p.Latitude, lng = p.Longitude }));
 			result.GeofenceColor = boundary == null ? "" : group.GeofenceColor;
+			result.IsExternal = externalGroupIds?.Contains(group.DepartmentGroupId) ?? group.IsExternal;
 
 			return result;
 		}

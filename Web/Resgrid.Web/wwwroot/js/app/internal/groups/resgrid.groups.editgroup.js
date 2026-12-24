@@ -12,8 +12,9 @@ var resgrid;
 					var alertId = 'groupDuplicateAlert';
 					$('#' + alertId).remove();
 					var alertHtml = '<div id="' + alertId + '" class="alert alert-danger alert-dismissible" role="alert">' +
-						'<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>' +
-						'<strong>Error:</strong> ' + $('<span>').text(userName).html() + ' is already added to the other list. A user can only be a member or an admin, not both.' +
+						'<button type="button" class="close" data-dismiss="alert" aria-label="' + resgrid.escapeHtml(resgrid.text('Close', 'Close')) + '"><span aria-hidden="true">&times;</span></button>' +
+						'<strong>' + resgrid.escapeHtml(resgrid.text('ErrorLabel', 'Error:')) + '</strong> ' +
+						resgrid.escapeHtml(resgrid.text('Groups.DuplicateMember', '{0} is already added to the other list. A user can only be a member or an admin, not both.', userName)) +
 						'</div>';
 					$('.ibox-content form').prepend(alertHtml);
 					$('html, body').animate({ scrollTop: 0 }, 'fast');
@@ -25,7 +26,7 @@ var resgrid;
 
 				function initGroupSelect2(selector, otherSelector) {
 					$(selector).select2({
-						placeholder: "Select users...",
+						placeholder: resgrid.text('SelectUsers', 'Select users...'),
 						allowClear: true,
 						multiple: true,
 						ajax: {
@@ -78,8 +79,8 @@ var resgrid;
 							var tableHtml = '';
 							$.each(results, function (index, value) {
 								var tr = '<tr>';
-								tr += '<td>' + resgrid.escapeHtml(value.Name) + " on " + resgrid.escapeHtml(value.Computer.Name) + '</td>';
-								tr += `<td><a class="btn btn-xs btn-primary select-printer" data-printer-id="${resgrid.escapeHtml(value.Id)}" data-printer-name="${resgrid.escapeHtml(value.Name.replace(/\//g, "-").replace(/ /g, "_"))}" data-dismiss="modal">Select this Printer</a></td>`;
+								tr += '<td>' + resgrid.escapeHtml(resgrid.text('Groups.PrinterOnComputer', '{0} on {1}', value.Name, value.Computer.Name)) + '</td>';
+								tr += `<td><a class="btn btn-xs btn-primary select-printer" data-printer-id="${resgrid.escapeHtml(value.Id)}" data-printer-name="${resgrid.escapeHtml(value.Name.replace(/\//g, "-").replace(/ /g, "_"))}" data-dismiss="modal">${resgrid.escapeHtml(resgrid.text('Groups.SelectPrinter', 'Select this Printer'))}</a></td>`;
 								tr += '</tr>';
 								tableHtml += tr;
 							});

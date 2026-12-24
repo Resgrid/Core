@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.Calls.NewCallView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Dispatch.Call> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["AddArchivedCallHeader"];
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
@@ -332,7 +333,7 @@
                                     <table id="linkedCalls" class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
-                                                <th style="max-width: 350px;font-size: 14px;">@localizer["Name"]</th>
+                                                <th style="max-width: 350px;font-size: 14px;">@commonLocalizer["Name"]</th>
                                                 <th style="max-width: 350px;font-size: 14px;">@localizer["Note"]</th>
                                                 <th style="width: 1%;"></th>
                                             </tr>
@@ -580,8 +581,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" id="alertNotesPrev" style="display:none;">&#8249; @commonLocalizer["Previous"]</button>
-                <button type="button" class="btn btn-default" id="alertNotesNext" style="display:none;">@commonLocalizer["Next"] &#8250;</button>
+                <button type="button" class="btn btn-default" id="alertNotesPrev" style="display:none;">&#8249; @screenText["Shared.Previous"]</button>
+                <button type="button" class="btn btn-default" id="alertNotesNext" style="display:none;">@screenText["Shared.Next"] &#8250;</button>
                 <button type="button" class="btn btn-default" data-dismiss="modal">@commonLocalizer["Close"]</button>
             </div>
         </div>
@@ -612,6 +613,7 @@
     <partial name="_MapKitConfig" />
     <script src="~/js/app/internal/dispatch/resgrid.dispatch.destinations.js"></script>
     <script src="~/js/app/internal/dispatch/resgrid.dispatch.protocolpanel.js" asp-append-version="true"></script>
+    <script src="~/js/app/internal/dispatch/resgrid.dispatch.departmentlayers.js" asp-append-version="true"></script>
     <script src="~/js/app/internal/dispatch/resgrid.dispatch.addArchivedCall.js" asp-append-version="true"></script>
     <partial name="_CallLocationsScript" model="Model" />
 

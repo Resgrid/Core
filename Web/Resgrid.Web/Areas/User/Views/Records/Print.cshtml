@@ -2,6 +2,7 @@
 @using Resgrid.Model.Helpers
 @model Resgrid.Web.Areas.User.Models.Records.RecordDetailView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	Layout = null;
 	var record = Model.Aggregate.Record;
@@ -48,7 +49,7 @@
 	}
 	<partial name="_PrintHeader" model="Model.Provenance" />
 
-	<h1>@(Model.IsDefinitionRecord ? Model.DefinitionName : await departmentTerms.RecordTypeAsync((int)t)) &mdash; @(record.RecordNumber ?? record.DraftReference) <span class="state">@Model.State</span></h1>
+	<h1>@(Model.IsDefinitionRecord ? Model.DefinitionName : await departmentTerms.RecordTypeAsync((int)t)) &mdash; @(record.RecordNumber ?? record.DraftReference) <span class="state">@BuiltInNames.ForEnum(Model.State)</span></h1>
 	<h2>@Model.Aggregate.Record.DisplaySummary</h2>
 
 	<div class="section">
@@ -67,7 +68,7 @@
 			<h3>@localizer["CallSnapshot"]</h3>
 			<table class="fields">
 				<tr><td class="label">@localizer["Call"]</td><td>@details.CallNumber @details.CallName</td><td class="label">@commonLocalizer["Type"]</td><td>@Text(details.CallType)</td></tr>
-				<tr><td class="label">@localizer["Location"]</td><td>@Text(details.CallAddress)</td><td class="label">@commonLocalizer["Nature"]</td><td>@Text(details.CallNature)</td></tr>
+				<tr><td class="label">@localizer["Location"]</td><td>@Text(details.CallAddress)</td><td class="label">@screenText["Records.Nature"]</td><td>@Text(details.CallNature)</td></tr>
 			</table>
 		</div>
 	}
@@ -171,11 +172,11 @@
 		<div class="section">
 			<h3>@localizer["Attachments"]</h3>
 			<table>
-				<thead><tr><th>@commonLocalizer["Name"]</th><th>@localizer["Checksum"]</th><th>@localizer["Author"]</th><th>@commonLocalizer["Date"]</th></tr></thead>
+				<thead><tr><th>@commonLocalizer["Name"]</th><th>@localizer["Checksum"]</th><th>@localizer["Author"]</th><th>@screenText["Records.Date"]</th></tr></thead>
 				<tbody>
 					@foreach (var a in Model.Aggregate.Attachments)
 					{
-						<tr><td>@a.FileName (@a.ByteSize bytes)</td><td>@a.Checksum</td><td>@Name(a.UploadedByUserId)</td><td>@When(a.UploadedOn)</td></tr>
+						<tr><td>@a.FileName (@screenText["Records.FileSizeBytes", a.ByteSize])</td><td>@a.Checksum</td><td>@Name(a.UploadedByUserId)</td><td>@When(a.UploadedOn)</td></tr>
 					}
 				</tbody>
 			</table>
@@ -187,13 +188,13 @@
 		<div class="section">
 			<h3>@localizer["History"]</h3>
 			<table>
-				<thead><tr><th>#</th><th>@localizer["Transition"]</th><th>@localizer["Actor"]</th><th>@commonLocalizer["Date"]</th><th>@localizer["Checksum"]</th></tr></thead>
+				<thead><tr><th>#</th><th>@localizer["Transition"]</th><th>@localizer["Actor"]</th><th>@screenText["Records.Date"]</th><th>@localizer["Checksum"]</th></tr></thead>
 				<tbody>
 					@foreach (var rev in Model.Aggregate.Revisions)
 					{
 						<tr>
 							<td>@rev.RevisionNumber</td>
-							<td>@(((RmsRevisionTransition)rev.Transition).ToString())@(string.IsNullOrWhiteSpace(rev.ReasonCode) ? string.Empty : " (" + rev.ReasonCode + ")")</td>
+							<td>@BuiltInNames.ForEnum((RmsRevisionTransition)rev.Transition)@(string.IsNullOrWhiteSpace(rev.ReasonCode) ? string.Empty : " (" + rev.ReasonCode + ")")</td>
 							<td>@Name(rev.ActorUserId)</td>
 							<td>@When(rev.CreatedOn)</td>
 							<td>@rev.Checksum</td>

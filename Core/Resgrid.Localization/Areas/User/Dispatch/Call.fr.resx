@@ -1251,6 +1251,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>Aucune unité n'a encore commencé cet itinéraire.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Calques de la carte</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>Plans du site</value>
   </data>

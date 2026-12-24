@@ -1,5 +1,6 @@
 @model Resgrid.Web.Areas.User.Models.CostRecovery.CalOesMarsRateEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CalOesMars.CalOesMars> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var departmentTime = DepartmentTime.From(ViewData);
     var p = Model.Profile;
@@ -160,7 +161,7 @@
                                 <input type="hidden" name="inputsJson" id="inputsJson" />
                                 <div class="table-responsive">
                                     <table class="table table-condensed" id="inputsTable">
-                                        <thead><tr><th>FY</th><th>@localizer["FunctionCode"]</th><th>@localizer["CategoryCode"]</th><th>@localizer["Classification"]</th><th>@localizer["ActualAmount"]</th><th>@localizer["SourceSystem"]</th><th>@localizer["SourceLine"]</th><th title="@localizer["IncidentDirectExclusion"]">Inc.</th><th title="@localizer["DoubleCountMarker"]">2x</th><th>@localizer["ReviewStatus"]</th><th>@localizer["ReviewReason"]</th><th></th></tr></thead>
+                                        <thead><tr><th>@screenText["CalOesMars.FiscalYearShort"]</th><th>@localizer["FunctionCode"]</th><th>@localizer["CategoryCode"]</th><th>@localizer["Classification"]</th><th>@localizer["ActualAmount"]</th><th>@localizer["SourceSystem"]</th><th>@localizer["SourceLine"]</th><th title="@localizer["IncidentDirectExclusion"]">@screenText["CalOesMars.IncidentShort"]</th><th title="@localizer["DoubleCountMarker"]">2x</th><th>@localizer["ReviewStatus"]</th><th>@localizer["ReviewReason"]</th><th></th></tr></thead>
                                         <tbody></tbody>
                                     </table>
                                 </div>

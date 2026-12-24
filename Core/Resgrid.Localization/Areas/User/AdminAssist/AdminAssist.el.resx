@@ -6819,6 +6819,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Πώς οι προτάσεις πλησιέστερης μονάδας και η λίστα πλησιέστερων μονάδων ταξινομούν τους υποψηφίους: ταχύτερη άφιξη (χρόνος εξόδου συν διαδρομή, με υπολογισμένους χρόνους οδήγησης όταν είναι ενεργοί· προεπιλογή) ή μικρότερη απόσταση σε ευθεία γραμμή.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Διαμόρφωση συστάσεων αποστολής / Πρώτα οι ίδιοι πόροι</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Αν οι κάρτες απόκρισης επιλέγουν μονάδες και άτομα από εξωτερικές ομάδες μόνο για ό,τι δεν μπορούν να καλύψουν οι ίδιοι πόροι του τμήματος, όσο κοντά κι αν είναι οι εξωτερικοί. Οι ίδιοι πόροι σε περίοδο ανάπαυσης προηγούνται και πάλι. Ανενεργό από προεπιλογή: οι εξωτερικοί πόροι κατατάσσονται τότε μαζί με όλους τους άλλους.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Παρατεταμένο πάτημα για ορισμό κατάστασης</value>
   </data>
@@ -11755,5 +11761,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Ορίζεται από το Resgrid όταν ένα τμήμα δημιουργείται μέσω εγγραφής και αφαιρείται μόλις το μέλος που το κατέγραψε επαληθεύσει τη διεύθυνση email του. Όσο είναι ορισμένη, το τμήμα δεν είναι ενεργό. Μόνο για ανάγνωση, όχι προτίμηση που επεξεργάζεται ο διαχειριστής.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Δημοσίευση ανακοινώσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Ποιος μπορεί να δημοσιεύει, να επεξεργάζεται και να αποσύρει ανακοινώσεις και να βλέπει ποιοι τις έχουν κλείσει. Χωρίς αποθηκευμένο κανόνα, μόνο οι διαχειριστές του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Ανακοινώσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Μηνύματα που βλέπουν τα μέλη σε πλήρη οθόνη την επόμενη φορά που ανοίγουν την εφαρμογή, μία φορά το καθένα, για όλο το τμήμα ή για επιλεγμένες ομάδες, ρόλους, βάρδιες, τύπους μονάδων ή πιστοποιήσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Φτάστε σε όλους όσοι ανοίγουν την εφαρμογή χωρίς καταιγισμό μηνυμάτων και δείτε ονομαστικά ποιοι το διάβασαν και ποιοι όχι.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Ανοίξτε τις Ανακοινώσεις, επιλέξτε Νέα ανακοίνωση, γράψτε τίτλο και μήνυμα, επιλέξτε σε ποιους απευθύνεται και δημοσιεύστε. Το δικαίωμα Δημοσίευση ανακοινώσεων επιτρέπει και σε άλλους να δημοσιεύουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Επίπεδα στους χάρτες κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Με ποια επίπεδα ξεκινούν οι χάρτες καταχώρισης και ανοίγματος κλήσεων, όπως ορίζονται στους Χάρτες, Επίπεδα. Οι πυροσβεστικοί κρουνοί και κάθε επίπεδο της υπηρεσίας μπορούν να ακολουθούν τους άλλους χάρτες, να ξεκινούν πάντα ορατά ή πάντα κρυφά, ώστε η πινέζα της κλήσης να μη χάνεται. Ισχύει για νέες, ενημερωμένες, αρχειοθετημένες και προγραμματισμένες κλήσεις στον ιστότοπο και για τον χάρτη επιλογής της τοποθεσίας μιας κλήσης στις εφαρμογές. Ένα κρυφό επίπεδο μπορεί να ενεργοποιηθεί όσο ο χάρτης είναι ανοιχτός· η επόμενη κλήση ξεκινά ξανά με τη ρύθμιση.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

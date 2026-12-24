@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.Departments.DeleteDepartmentView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["DeleteDepartmentHeader"];
 }
@@ -40,11 +41,11 @@
                             </p>
 
                             <dl>
-                                <dt>Requested On</dt>
+                                <dt>@screenText["Department.DeleteRequestedOn"]</dt>
                                 <dd>@Model.CurrentDeleteRequest.QueuedOn.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</dd>
-                                <dt>Requested By</dt>
+                                <dt>@screenText["Department.DeleteRequestedBy"]</dt>
                                 <dd>@Model.Profile.FullName.AsFirstNameLastName</dd>
-                                <dt>To be Completed After</dt>
+                                <dt>@screenText["Department.DeleteCompletedAfter"]</dt>
                                 <dd>@Model.CurrentDeleteRequest.ToBeCompletedOn.Value.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</dd>
                             </dl>
 

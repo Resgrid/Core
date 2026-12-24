@@ -3,6 +3,7 @@
 @using System.Text;
 @model Resgrid.Web.Areas.User.Models.Profile.YourDepartmentsView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
   ViewBag.Title = "Resgrid | " + @localizer["YourDepartmentsHeader"];
 }
@@ -24,7 +25,7 @@
   </div>
   <div class="col-sm-8">
     <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-      <a title="Join Department" class="btn btn-success" href="#joinDepartmentModal" data-toggle="modal">@localizer["JoinDepartment"]</a>
+      <a title="@localizer["JoinDepartment"]" class="btn btn-success" href="#joinDepartmentModal" data-toggle="modal">@localizer["JoinDepartment"]</a>
     </div>
   </div>
 </div>
@@ -82,21 +83,21 @@
 
 						if (m.IsAdmin.HasValue && m.IsAdmin.Value || m.Department.ManagingUserId == Model.UserId)
 						{
-						  sb.Append("Admin");
+						  sb.Append(screenText["Profile.MemberAdmin"].Value);
 						}
 						else
 						{
-						  sb.Append("Normal");
+						  sb.Append(screenText["Profile.MemberNormal"].Value);
 						}
 
 						if (m.IsDisabled.HasValue && m.IsDisabled.Value)
 						{
-						  sb.Append(sb.Length > 0 ? ", Disabled" : "Disabled");
+						  sb.Append(sb.Length > 0 ? ", " : "").Append(screenText["Profile.MemberDisabled"].Value);
 						}
 
 						if (m.IsHidden.HasValue && m.IsHidden.Value)
 						{
-						  sb.Append(sb.Length > 0 ? ", Hidden" : "Hidden");
+						  sb.Append(sb.Length > 0 ? ", " : "").Append(screenText["Profile.MemberHidden"].Value);
 						}
                       }
 

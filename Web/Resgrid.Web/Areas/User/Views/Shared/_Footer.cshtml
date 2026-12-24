@@ -1,9 +1,10 @@
-﻿<div class="footer fixed_full">
+﻿@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
+<div class="footer fixed_full">
 	<div class="pull-right">
 		<rg-assistant label="@commonLocalizer["AssistantModule"]" closelabel="@commonLocalizer["Close"]"></rg-assistant>
 		<rg-chat label="@commonLocalizer["ChatModule"]"></rg-chat>
 	</div>
 	<div>
-		<strong>Copyright</strong> Resgrid, LLC &copy; @DateTime.Now.Year All Rights Reserved. @await Component.InvokeAsync("ReleaseNotesChrome", new { part = "Footer" }) <span class="text-muted">build @(Resgrid.Services.ReleaseNotes.ReleaseNotesService.GetRunningCoreBuild() is { Length: > 0 } running ? running : typeof(Startup).Assembly.GetName().Version?.ToString())</span>
+		<strong>@screenText["Shared.Copyright"]</strong> Resgrid, LLC &copy; @DateTime.Now.Year @screenText["Shared.AllRightsReserved"] @await Component.InvokeAsync("ReleaseNotesChrome", new { part = "Footer" }) <span class="text-muted">@screenText["Shared.Build"] @(Resgrid.Services.ReleaseNotes.ReleaseNotesService.GetRunningCoreBuild() is { Length: > 0 } running ? running : typeof(Startup).Assembly.GetName().Version?.ToString())</span>
 	</div>
 </div>

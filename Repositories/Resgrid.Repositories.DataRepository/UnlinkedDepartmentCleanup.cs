@@ -58,6 +58,7 @@ namespace Resgrid.Repositories.DataRepository
 			"ExchangeRatings", "ExchangeComments", "ExchangeImports", "ExchangeListings", "ProtocolFlashcards", "CallProtocolStepNotes",
 			"PublicConditionChanges", "PublicConditionNotices", "PublicConditionLocations", "PublicConditionBoards", "MarineConditionSources",
 			"PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas", "ShiftDutyStaffingChanges",
+			"DepartmentAnnouncementAcks", "DepartmentAnnouncementAudiences", "DepartmentAnnouncements",
 			"TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes",
 			"ShiftTradeLedgerEntries", "ShiftTradePolicies",
 			"ShiftReliefDays", "ReliefRuleMembers", "ReliefRules", "ShiftDayExceptions", "ShiftRotations", "RotationPatterns", "ShiftPositions", "PersonnelRoleCoverages",
@@ -164,6 +165,7 @@ namespace Resgrid.Repositories.DataRepository
 			await Delete("MarineConditionSources");
 			// People Counts areas, readings and hourly rows (M0437); no foreign keys
 			await Delete("PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas");
+			await Delete("DepartmentAnnouncementAcks", "DepartmentAnnouncementAudiences", "DepartmentAnnouncements");
 			// Shift-driven staffing's duty windows (shifts plan §13, M0440); no foreign keys
 			await Delete("ShiftDutyStaffingChanges");
 			// Shifts SM4 time off (M0442): claims, files and decisions before their requests, blackouts before their policies; no keys.

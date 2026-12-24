@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Meddelanden till alla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Meddelanden till alla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Medlemmar ser meddelandet i helskärm nästa gång de öppnar appen och stänger det med ”Tryck för att fortsätta”. Varje medlem ser det en gång, oavsett antal enheter. En BigBoard visar det i 60 sekunder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Nytt meddelande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTitle" xml:space="preserve">
+    <value>Redigera meddelande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Inga meddelanden ännu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Rubrik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Meddelandetext</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextHelp" xml:space="preserve">
+    <value>Vanlig text, högst {0} tecken. Radbrytningar behålls.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Läge</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Scheduled" xml:space="preserve">
+    <value>Schemalagt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Active" xml:space="preserve">
+    <value>Visas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Ended" xml:space="preserve">
+    <value>Avslutat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Tillbakadraget</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starts" xml:space="preserve">
+    <value>Börjar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsHelp" xml:space="preserve">
+    <value>Avdelningens tid. Lämna tomt för att börja nu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ends" xml:space="preserve">
+    <value>Slutar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsHelp" xml:space="preserve">
+    <value>Avdelningens tid. Lämna tomt för att visa det tills det dras tillbaka.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UntilWithdrawn" xml:space="preserve">
+    <value>Tills det dras tillbaka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience" xml:space="preserve">
+    <value>För</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Everyone" xml:space="preserve">
+    <value>Alla i avdelningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestrictedOption" xml:space="preserve">
+    <value>Endast medlemmar i någon grupp, roll, skift, enhetstyp eller certifiering som väljs nedan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceHelp" xml:space="preserve">
+    <value>En grupp avser dess egna medlemmar, inte dem i undergrupper. Den som går med senare ser meddelandet så länge det visas. Håll ned Ctrl eller Cmd för att välja flera.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.Group" xml:space="preserve">
+    <value>Grupp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.Role" xml:space="preserve">
+    <value>Roll</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.Shift" xml:space="preserve">
+    <value>Skift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.UnitType" xml:space="preserve">
+    <value>Enhetstyp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.CertificationType" xml:space="preserve">
+    <value>Certifiering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>(borttagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPush" xml:space="preserve">
+    <value>Skicka också en pushnotis när det börjar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPushAgain" xml:space="preserve">
+    <value>Skicka en pushnotis till till medlemmar som inte har stängt det</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPushHelp" xml:space="preserve">
+    <value>En vanlig notis med vanligt ljud, aldrig en larmton. Medlemmarna ser ändå meddelandet när de öppnar appen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushSent" xml:space="preserve">
+    <value>En pushnotis skickades {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAgain" xml:space="preserve">
+    <value>Visa det igen för medlemmar som redan har stängt det</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAgainHelp" xml:space="preserve">
+    <value>Lämna avmarkerat vid en liten rättelse.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Publicera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Dra tillbaka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>Dra tillbaka det här meddelandet? Medlemmarna slutar se det och det kan inte startas igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishedMessage" xml:space="preserve">
+    <value>Meddelandet har publicerats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedMessage" xml:space="preserve">
+    <value>Meddelandet har sparats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawnMessage" xml:space="preserve">
+    <value>Meddelandet har dragits tillbaka.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishedBy" xml:space="preserve">
+    <value>Publicerat {0} av {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedCount" xml:space="preserve">
+    <value>Stängt av</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedHeading" xml:space="preserve">
+    <value>Stängt ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitingHeading" xml:space="preserve">
+    <value>Inte stängt ännu ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NobodyClosed" xml:space="preserve">
+    <value>Ingen har stängt det ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NobodyWaiting" xml:space="preserve">
+    <value>Alla som det är till för har stängt det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevisionNote" xml:space="preserve">
+    <value>Meddelandet visades igen efter en ändring. Listorna räknar bara den aktuella versionen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedOn" xml:space="preserve">
+    <value>Stängdes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TitleRequired" xml:space="preserve">
+    <value>Ange en rubrik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TitleTooLong" xml:space="preserve">
+    <value>Rubriken är för lång.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.BodyRequired" xml:space="preserve">
+    <value>Ange en meddelandetext.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.BodyTooLong" xml:space="preserve">
+    <value>Meddelandetexten är för lång.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EndBeforeStart" xml:space="preserve">
+    <value>Slutet måste vara efter början.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EndInPast" xml:space="preserve">
+    <value>Sluttiden har redan passerat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AudienceRequired" xml:space="preserve">
+    <value>Välj vem meddelandet är till för.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AudienceUnknown" xml:space="preserve">
+    <value>En vald grupp, roll, skift, enhetstyp eller certifiering finns inte längre. Välj igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TooManyOpen" xml:space="preserve">
+    <value>För många meddelanden är schemalagda eller visas. Dra tillbaka ett först.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Closed" xml:space="preserve">
+    <value>Meddelandet har avslutats eller dragits tillbaka och kan inte längre ändras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PushLimit" xml:space="preserve">
+    <value>Avdelningen har nått gränsen för att skicka meddelanden. Publicera utan pushnotisen eller försök igen senare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Time" xml:space="preserve">
+    <value>En start- eller sluttid kunde inte läsas. Ange den igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

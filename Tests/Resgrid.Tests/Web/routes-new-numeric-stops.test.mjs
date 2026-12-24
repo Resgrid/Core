@@ -16,7 +16,7 @@ function exercise(dwell,radius,location=true,name='Example',linkedCall='') {
   const handlers={},alerts=[];
   const jq=selector=>({on(event,handler){handlers[selector+':'+event]=handler;},val(...args){if(args.length){values[selector]=args[0];return this;}return values[selector];},modal(){}});
   jq.trim=value=>String(value??'').trim();
-  const context=vm.createContext({$:jq,pendingStops:[],stopIdCounter:0,stopEditor:{refresh(){}},alert:message=>alerts.push(message)});
+  const context=vm.createContext({resgrid:{text:(key,english)=>english},$:jq,pendingStops:[],stopIdCounter:0,stopEditor:{refresh(){}},alert:message=>alerts.push(message)});
   vm.runInContext(source.slice(addStart,source.indexOf('// ── Serialize stops',addStart)),context);
   vm.runInContext(source.slice(submitStart,source.indexOf('});',submitEnd)+3),context);
   handlers['#saveStopBtn:click']();

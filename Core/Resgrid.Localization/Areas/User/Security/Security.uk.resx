@@ -4084,4 +4084,348 @@
   <data name="PermRecordsManageCallbackListsNote" xml:space="preserve">
     <value>Створення й редагування рейтингових списків, рівнів і звільнень, переміщення учасників, скидання списків, виправлення нарахувань (ніколи власних) і примусове призначення (Workforce Pro; учаснику також потрібне місце Workforce Pro). Учасники бачать свою позицію і без цього дозволу.</value>
   </data>
+  <data name="PermRecordsPublishAnnouncementsLabel" xml:space="preserve">
+    <value>Публікувати оголошення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsPublishAnnouncementsNote" xml:space="preserve">
+    <value>Публікувати, змінювати й відкликати оголошення, які учасники бачать на весь екран, коли відкривають застосунки, і бачити, хто їх закрив. Для всього підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAnnouncementPublished" xml:space="preserve">
+    <value>Оголошення опубліковано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAnnouncementEdited" xml:space="preserve">
+    <value>Оголошення змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAnnouncementWithdrawn" xml:space="preserve">
+    <value>Оголошення відкликано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeDepartmentImportApproved" xml:space="preserve">
+    <value>Імпорт підрозділу затверджено</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportCommitted" xml:space="preserve">
+    <value>Імпорт підрозділу виконано</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportRolledBack" xml:space="preserve">
+    <value>Імпорт підрозділу відкочено</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportActivated" xml:space="preserve">
+    <value>Імпорт підрозділу активовано</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportInvitationsSent" xml:space="preserve">
+    <value>Запрошення з імпорту підрозділу надіслано</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportSupportAccessGranted" xml:space="preserve">
+    <value>Підтримці надано доступ до імпорту підрозділу</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportSupportAccessRevoked" xml:space="preserve">
+    <value>Доступ підтримки до імпорту підрозділу відкликано</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportStaffValuesViewed" xml:space="preserve">
+    <value>Значення імпорту підрозділу переглянуто працівником Resgrid</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportArtifactDownloaded" xml:space="preserve">
+    <value>Файл імпорту підрозділу завантажено</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportArtifactsPurged" xml:space="preserve">
+    <value>Файли імпорту підрозділу остаточно видалено</value>
+  </data>
+  <data name="AuditLogTypeIncidentActivationOpened" xml:space="preserve">
+    <value>Активацію інциденту відкрито</value>
+  </data>
+  <data name="AuditLogTypeIncidentActivationUpdated" xml:space="preserve">
+    <value>Активацію інциденту оновлено</value>
+  </data>
+  <data name="AuditLogTypeIncidentActivationStatusChanged" xml:space="preserve">
+    <value>Стан активації інциденту змінено</value>
+  </data>
+  <data name="AuditLogTypeIncidentRecordCreated" xml:space="preserve">
+    <value>Запис Incident Back Office створено</value>
+  </data>
+  <data name="AuditLogTypeIncidentRecordUpdated" xml:space="preserve">
+    <value>Запис Incident Back Office оновлено</value>
+  </data>
+  <data name="AuditLogTypeIncidentRecordDeleted" xml:space="preserve">
+    <value>Запис Incident Back Office видалено</value>
+  </data>
+  <data name="AuditLogTypeIncidentStatusTransition" xml:space="preserve">
+    <value>Перехід стану в Incident Back Office</value>
+  </data>
+  <data name="AuditLogTypeIncidentTeamActivated" xml:space="preserve">
+    <value>Команду інциденту активовано</value>
+  </data>
+  <data name="AuditLogTypeIncidentFinancialCommitment" xml:space="preserve">
+    <value>Фінансове зобов'язання щодо інциденту</value>
+  </data>
+  <data name="AuditLogTypeIncidentSelfServiceLinkIssued" xml:space="preserve">
+    <value>Посилання самообслуговування інциденту видано</value>
+  </data>
+  <data name="AuditLogTypeIncidentSelfServiceLinkRevoked" xml:space="preserve">
+    <value>Посилання самообслуговування інциденту відкликано</value>
+  </data>
+  <data name="AuditLogTypeIncidentSelfServiceAccessed" xml:space="preserve">
+    <value>Здійснено доступ до самообслуговування інциденту</value>
+  </data>
+  <data name="AuditLogTypeCoordinationBoardShared" xml:space="preserve">
+    <value>Координаційною дошкою поділилися</value>
+  </data>
+  <data name="AuditLogTypeCoordinationBoardShareRevoked" xml:space="preserve">
+    <value>Спільний доступ до координаційної дошки відкликано</value>
+  </data>
+  <data name="AuditLogTypeCoordinationBoardShareAccessed" xml:space="preserve">
+    <value>Здійснено доступ до спільної координаційної дошки</value>
+  </data>
+  <data name="AuditLogTypeIncidentProtectedAccessDenied" xml:space="preserve">
+    <value>У доступі до захищених даних інциденту відмовлено</value>
+  </data>
+  <data name="AuditLogTypeIncidentBackOfficeSettingsChanged" xml:space="preserve">
+    <value>Налаштування Incident Back Office змінено</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordVerified" xml:space="preserve">
+    <value>Запис навчання підтверджено</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordRejected" xml:space="preserve">
+    <value>Запис навчання відхилено</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordVoided" xml:space="preserve">
+    <value>Запис навчання анульовано</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordsCategorized" xml:space="preserve">
+    <value>Записи навчання розподілено за категоріями</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordDuplicateResolved" xml:space="preserve">
+    <value>Дублікат запису навчання усунено</value>
+  </data>
+  <data name="AuditLogTypeExternalTrainingSubmitted" xml:space="preserve">
+    <value>Зовнішнє навчання подано</value>
+  </data>
+  <data name="AuditLogTypeTrainingCategoryChanged" xml:space="preserve">
+    <value>Категорію навчання змінено</value>
+  </data>
+  <data name="AuditLogTypeCategoryCreditMappingChanged" xml:space="preserve">
+    <value>Відповідність навчальних заліків змінено</value>
+  </data>
+  <data name="AuditLogTypeTrainingHistoryApplied" xml:space="preserve">
+    <value>Історію навчання зараховано до заліків</value>
+  </data>
+  <data name="AuditLogTypeTrainingHistoryBackfillRequested" xml:space="preserve">
+    <value>Запит на доповнення історії навчання надіслано</value>
+  </data>
+  <data name="AuditLogTypeTrainingHistoryImported" xml:space="preserve">
+    <value>Історію навчання імпортовано</value>
+  </data>
+  <data name="AuditLogTypeTrainingRecordSettingsChanged" xml:space="preserve">
+    <value>Налаштування записів навчання змінено</value>
+  </data>
+  <data name="AuditLogTypeLmsSeatsChanged" xml:space="preserve">
+    <value>Місця LMS змінено</value>
+  </data>
+  <data name="AuditLogTypeLmsPacksChanged" xml:space="preserve">
+    <value>Пакети LMS змінено</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureRecorded" xml:space="preserve">
+    <value>Запис впливу зареєстровано</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureUpdated" xml:space="preserve">
+    <value>Запис впливу оновлено</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureConfirmed" xml:space="preserve">
+    <value>Запис впливу підтверджено</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureDismissed" xml:space="preserve">
+    <value>Пропозицію щодо впливу відхилено</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureVoided" xml:space="preserve">
+    <value>Запис впливу анульовано</value>
+  </data>
+  <data name="AuditLogTypeResponderExposuresExported" xml:space="preserve">
+    <value>Записи впливу експортовано</value>
+  </data>
+  <data name="AuditLogTypeCallExposureFlagChanged" xml:space="preserve">
+    <value>Позначку впливу для виклику змінено</value>
+  </data>
+  <data name="AuditLogTypeResponderScreeningFlagChanged" xml:space="preserve">
+    <value>Позначку скринінгу змінено</value>
+  </data>
+  <data name="AuditLogTypeResponderFollowUpChanged" xml:space="preserve">
+    <value>Подальший крок скринінгу змінено</value>
+  </data>
+  <data name="AuditLogTypeWellnessSettingsChanged" xml:space="preserve">
+    <value>Налаштування добробуту змінено</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentReported" xml:space="preserve">
+    <value>Повідомлено про випадок контакту</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentStageChanged" xml:space="preserve">
+    <value>Етап випадку контакту змінено</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentUpdated" xml:space="preserve">
+    <value>Випадок контакту оновлено</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentFollowUpChanged" xml:space="preserve">
+    <value>Подальший крок у випадку контакту змінено</value>
+  </data>
+  <data name="AuditLogTypeMemberInjuryReported" xml:space="preserve">
+    <value>Повідомлено про травму</value>
+  </data>
+  <data name="AuditLogTypeMemberInjuryUpdated" xml:space="preserve">
+    <value>Дані про травму оновлено</value>
+  </data>
+  <data name="AuditLogTypeMemberDutyStatusChanged" xml:space="preserve">
+    <value>Статус служби змінено</value>
+  </data>
+  <data name="AuditLogTypeMemberReturnedToDuty" xml:space="preserve">
+    <value>Повернення до служби</value>
+  </data>
+  <data name="AuditLogTypeMemberInjuryVoided" xml:space="preserve">
+    <value>Запис про травму анульовано</value>
+  </data>
+  <data name="AuditLogTypeMedicalClearanceRecorded" xml:space="preserve">
+    <value>Медичний допуск зафіксовано</value>
+  </data>
+  <data name="AuditLogTypeMedicalClearanceVoided" xml:space="preserve">
+    <value>Медичний допуск анульовано</value>
+  </data>
+  <data name="AuditLogTypeOshaLogExported" xml:space="preserve">
+    <value>Журнал OSHA експортовано</value>
+  </data>
+  <data name="AuditLogTypeKnowledgeSettingsChanged" xml:space="preserve">
+    <value>Налаштування знань змінено</value>
+  </data>
+  <data name="AuditLogTypeKnowledgeIndexRebuildRequested" xml:space="preserve">
+    <value>Перебудову індексу знань запитано</value>
+  </data>
+  <data name="AuditLogTypeKnowledgeGapStatusChanged" xml:space="preserve">
+    <value>Стан прогалини в знаннях змінено</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestCreated" xml:space="preserve">
+    <value>Запит на підпис створено</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestResent" xml:space="preserve">
+    <value>Запит на підпис надіслано повторно</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestVoided" xml:space="preserve">
+    <value>Запит на підпис анульовано</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestCompleted" xml:space="preserve">
+    <value>Запит на підпис виконано</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestDeclined" xml:space="preserve">
+    <value>Запит на підпис відхилено</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestExpired" xml:space="preserve">
+    <value>Запит на підпис прострочено</value>
+  </data>
+  <data name="AuditLogTypeExternalSignatureCaptured" xml:space="preserve">
+    <value>Зовнішній підпис отримано</value>
+  </data>
+  <data name="AuditLogTypeDocumentSealed" xml:space="preserve">
+    <value>Документ запечатано</value>
+  </data>
+  <data name="AuditLogTypeDocumentSealingFailed" xml:space="preserve">
+    <value>Запечатування документа не вдалося</value>
+  </data>
+  <data name="AuditLogTypeESignAccountChanged" xml:space="preserve">
+    <value>Обліковий запис електронного підпису змінено</value>
+  </data>
+  <data name="AuditLogTypeProtocolDocumentUploaded" xml:space="preserve">
+    <value>Документ протоколу завантажено</value>
+  </data>
+  <data name="AuditLogTypeProtocolDocumentMoved" xml:space="preserve">
+    <value>Документ переміщено до протоколів</value>
+  </data>
+  <data name="AuditLogTypeProtocolAcknowledged" xml:space="preserve">
+    <value>Ознайомлення з протоколом підтверджено</value>
+  </data>
+  <data name="AuditLogTypeProtocolAcknowledgmentSettingsChanged" xml:space="preserve">
+    <value>Налаштування підтвердження протоколів змінено</value>
+  </data>
+  <data name="AuditLogTypeProtocolBulletinIssued" xml:space="preserve">
+    <value>Пріоритетний бюлетень видано</value>
+  </data>
+  <data name="AuditLogTypeProtocolBulletinCountersigned" xml:space="preserve">
+    <value>Пріоритетний бюлетень контрпідписано</value>
+  </data>
+  <data name="AuditLogTypeProtocolBulletinWithdrawn" xml:space="preserve">
+    <value>Пріоритетний бюлетень відкликано</value>
+  </data>
+  <data name="AuditLogTypeSignatureStepSigned" xml:space="preserve">
+    <value>Крок підписання підписано</value>
+  </data>
+  <data name="AuditLogTypeSignatureStepDeclined" xml:space="preserve">
+    <value>Крок підписання відхилено</value>
+  </data>
+  <data name="AuditLogTypeChecklistWitnessSigned" xml:space="preserve">
+    <value>Контрольний список підписано свідком</value>
+  </data>
+  <data name="AuditLogTypeContentSetChanged" xml:space="preserve">
+    <value>Набір вмісту змінено</value>
+  </data>
+  <data name="AuditLogTypeContentSetSubscriptionChanged" xml:space="preserve">
+    <value>Підписку на набір вмісту змінено</value>
+  </data>
+  <data name="AuditLogTypeContentSetUpdateDecided" xml:space="preserve">
+    <value>Щодо оновлення набору вмісту ухвалено рішення</value>
+  </data>
+  <data name="AuditLogTypeLmsSponsorshipChanged" xml:space="preserve">
+    <value>Спонсорство LMS змінено</value>
+  </data>
+  <data name="AuditLogTypeRecordDeploymentPartnerChanged" xml:space="preserve">
+    <value>Прийняття партнером розгортання змінено</value>
+  </data>
+  <data name="AuditLogTypeProtocolDeterminantOverridden" xml:space="preserve">
+    <value>Детермінанту протоколу змінено вручну</value>
+  </data>
+  <data name="AuditLogTypeProtocolCallerInstructionSent" xml:space="preserve">
+    <value>Інструкцію протоколу надіслано абонентові в SMS</value>
+  </data>
+  <data name="AuditLogTypeProtocolAiSuggestionConfirmed" xml:space="preserve">
+    <value>Пропозицію ШІ щодо протоколу підтверджено</value>
+  </data>
+  <data name="AuditLogTypeProtocolPublicLinkCreated" xml:space="preserve">
+    <value>Публічну сторінку протоколу створено</value>
+  </data>
+  <data name="AuditLogTypeProtocolPublicLinkRevoked" xml:space="preserve">
+    <value>Публічну сторінку протоколу відкликано</value>
+  </data>
+  <data name="AuditLogTypeProtocolTemplateCloned" xml:space="preserve">
+    <value>Набір шаблонів протоколів клоновано</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingSubmitted" xml:space="preserve">
+    <value>Елемент обміну спільноти подано</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingDecided" xml:space="preserve">
+    <value>Елемент обміну спільноти перевірено</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingWithdrawn" xml:space="preserve">
+    <value>Елемент обміну спільноти відкликано</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingImported" xml:space="preserve">
+    <value>Елемент обміну спільноти імпортовано</value>
+  </data>
+  <data name="AuditLogTypeExchangeCommentHidden" xml:space="preserve">
+    <value>Коментар в обміні спільноти приховано</value>
+  </data>
+  <data name="AuditLogTypeProtocolAnalyticsExported" xml:space="preserve">
+    <value>Аналітику протоколів експортовано</value>
+  </data>
+  <data name="AuditLogTypeLmsContentPackageUploaded" xml:space="preserve">
+    <value>Пакет вмісту завантажено</value>
+  </data>
+  <data name="AuditLogTypeLmsContentPackageDeleted" xml:space="preserve">
+    <value>Пакет вмісту вилучено</value>
+  </data>
+  <data name="AuditLogTypeLmsLtiToolChanged" xml:space="preserve">
+    <value>Інструмент LTI змінено</value>
+  </data>
+  <data name="AuditLogTypeLmsLtiPlatformKeyRotated" xml:space="preserve">
+    <value>Ключ платформи LTI замінено</value>
+  </data>
+  <data name="AuditLogTypeLmsStandardsSettingsChanged" xml:space="preserve">
+    <value>Налаштування xAPI змінено</value>
+  </data>
 </root>

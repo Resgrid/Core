@@ -40,6 +40,7 @@ using System.Web;
 using Resgrid.WebCore.Areas.User.Models.Dispatch;
 using System.Text;
 using Resgrid.Localization.Areas.User.Dispatch;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -1110,7 +1111,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var call = await _callsService.GetCallByIdAsync(callId);
 
 			if (call == null || call.DepartmentId != DepartmentId)
-				return Json(new { success = false, message = HttpContext.WithDepartmentTerms("Call not found.") });
+				return Json(new { success = false, message = _dispatchLocalizer["EscalateCallNotFound"].Value });
 
 			if (!await _authorizationService.CanUserEditCallAsync(UserId, callId))
 				return Unauthorized();
@@ -1120,7 +1121,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				.FirstOrDefault(r => r.CallOutstandingRequirementId == requirementId);
 
 			if (requirement == null)
-				return Json(new { success = false, message = "That requirement is no longer open." });
+				return Json(new { success = false, message = ScreenTexts.Get("Msg.Dispatch.RequirementClosed") });
 
 			var dismissed = await _outstandingRequirementsService.DismissAsync(DepartmentId, requirementId, UserId, note, cancellationToken);
 
@@ -1139,7 +1140,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var call = await _callsService.GetCallByIdAsync(callId);
 
 			if (call == null || call.DepartmentId != DepartmentId)
-				return Json(new { success = false, message = HttpContext.WithDepartmentTerms("Call not found.") });
+				return Json(new { success = false, message = _dispatchLocalizer["EscalateCallNotFound"].Value });
 
 			if (!await _authorizationService.CanUserEditCallAsync(UserId, callId))
 				return Unauthorized();
@@ -1147,11 +1148,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var unit = await _unitsService.GetUnitByIdAsync(unitId);
 
 			if (unit == null || unit.DepartmentId != DepartmentId || unit.IsDeleted)
-				return Json(new { success = false, message = HttpContext.WithDepartmentTerms("Unit not found.") });
+				return Json(new { success = false, message = TextWithTerms("Msg.Dispatch.UnitNotFound") });
 
 			var result = await _outstandingRequirementsService.DispatchUnitToCallAsync(DepartmentId, callId, unitId, UserId, cancellationToken);
 
 			return Json(new { success = result.Success, message = result.Message, resolved = result.ResolvedRequirements });
+		}
+
+		/// <summary>A <see cref="ScreenTexts"/> string in the member's language with the department's own words for renamed terms.</summary>
+		private string TextWithTerms(string key)
+		{
+			var text = ScreenTexts.Get(key);
+			var terms = DepartmentTerminology.CurrentSubstitution(HttpContext);
+			return terms == null || terms.IsEmpty ? text : terms.Apply(text, match => DepartmentTermScopes.Applies(null, null, match));
 		}
 
 		/// <summary>
@@ -2514,7 +2523,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await _authorizationService.CanUserCreateCallAsync(UserId, DepartmentId))
 				return Unauthorized();
 			if (ModelState.IsValid && model.ReCalcuateCallNumbers)
-				return StatusCode(403, "Historical call renumbering is managed through Department Call Settings.");
+				return StatusCode(403, ScreenTexts.Get("Msg.Dispatch.RenumberingInCallSettings"));
 
 			if (model.Call?.CallId > 0 || !string.IsNullOrWhiteSpace(model.Call?.Number)
 				|| collection.ContainsKey("Call.CallId") || collection.ContainsKey("Call.IdValue") || collection.ContainsKey("Call.Number"))
@@ -2538,13 +2547,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var now = DateTime.UtcNow;
 			var localLoggedOn = DateTime.SpecifyKind(model.Call.LoggedOn, DateTimeKind.Unspecified);
 			if (localLoggedOn != default && (localLoggedOn.Year < 1753 || localLoggedOn.Year > now.Year + 1))
-				return BadRequest("Choose a valid historical call date.");
+				return BadRequest(ScreenTexts.Get("Msg.Dispatch.HistoricalDateInvalid"));
 			var timeZone = model.Department.TimeZone;
 			var loggedOnUtc = localLoggedOn == default ? now : DateTimeHelpers.IsKnownTimeZone(timeZone)
 				? DateTimeHelpers.ConvertToUtc(localLoggedOn, timeZone, lenient: true)
 				: DateTime.SpecifyKind(localLoggedOn, DateTimeKind.Utc);
 			if (loggedOnUtc.Year < 1754 || loggedOnUtc > now.AddDays(1))
-				return BadRequest("Choose a valid historical call date.");
+				return BadRequest(ScreenTexts.Get("Msg.Dispatch.HistoricalDateInvalid"));
 
 			var destinationPoi = await GetValidatedDestinationPoiAsync(model.Call?.DestinationPoiId);
 
@@ -4075,7 +4084,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var callWeek = new CallWeekJson();
 					callWeek.WeekNumber = i;
 
-					string type = "Call";
+					string type = _commonLocalizer["Call"].Value;
 					if (!String.IsNullOrWhiteSpace(weekCall.Key))
 						type = weekCall.Key;
 
@@ -4596,7 +4605,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					json.ShouldAlert = true;
 					json.AddedOn = hazard.AddedOn.TimeConverter(department).FormatForDepartment(department, true);
 					json.AddedBy = string.IsNullOrWhiteSpace(hazard.AddedByUserId) ? "" : await UserHelper.GetFullNameForUser(hazard.AddedByUserId);
-					json.TypeName = $"{_dispatchLocalizer["PremiseHazard"].Value} - {(ContactPreplanHazardSeverities)hazard.Severity}";
+					json.TypeName = $"{_dispatchLocalizer["PremiseHazard"].Value} - {HazardSeverityText(hazard.Severity)}";
 					json.TypeColor = ContactsController.HazardSeverityColor(hazard.Severity);
 					contactNotesJson.Add(json);
 				}
@@ -4604,6 +4613,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			return Json(contactNotesJson);
 		}
+
+		private static string HazardSeverityText(int severity) => (ContactPreplanHazardSeverities)severity switch
+		{
+			ContactPreplanHazardSeverities.Info => ScreenTexts.Get("Msg.Dispatch.HazardInfo"),
+			ContactPreplanHazardSeverities.Caution => ScreenTexts.Get("Msg.Dispatch.HazardCaution"),
+			ContactPreplanHazardSeverities.Danger => ScreenTexts.Get("Msg.Dispatch.HazardDanger"),
+			_ => severity.ToString(CultureInfo.InvariantCulture)
+		};
 
 		[HttpGet]
 		[Authorize(Policy = ResgridResources.Call_View)]
@@ -4619,7 +4636,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					CallPriorityJson json = new CallPriorityJson();
 					json.Id = priority.DepartmentCallPriorityId;
-					json.Name = priority.Name;
+					json.Name = priority.DisplayText();
 
 					callPrioritiesJson.Add(json);
 				}
@@ -4771,7 +4788,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var priorites = await _callsService.GetActiveCallPrioritiesForDepartmentAsync(model.Department.DepartmentId);
 			//model.CallPriorities = model.CallPriority.ToSelectList();
-			model.CallPriorities = new SelectList(priorites, "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault));
+			model.CallPriorities = new SelectList(priorites.Select(x => new { x.DepartmentCallPriorityId, Name = x.DisplayText() }), "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault));
 			model.UnGroupedUsers = new List<IdentityUser>();
 
 			List<CallType> types = new List<CallType>();
@@ -4860,7 +4877,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.UnitStates = FilterToUnits(await _unitsService.GetAllLatestStatusForUnitsByDepartmentIdAsync(model.Department.DepartmentId), model.Units);
 
 			var priorites = await _callsService.GetActiveCallPrioritiesForDepartmentAsync(model.Department.DepartmentId);
-			model.CallPriorities = new SelectList(priorites, "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault));
+			model.CallPriorities = new SelectList(priorites.Select(x => new { x.DepartmentCallPriorityId, Name = x.DisplayText() }), "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault));
 			model.UnGroupedUsers = new List<IdentityUser>();
 
 			List<CallType> types = new List<CallType>();

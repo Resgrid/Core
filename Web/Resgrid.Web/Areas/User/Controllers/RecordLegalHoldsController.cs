@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
@@ -27,7 +28,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Place(RmsRecordLegalHold input, CancellationToken cancellationToken)
 		{
 			if (!(await _cutover.GetModuleStateAsync(DepartmentId)).FlagEnabled) return NotFound();
-			try { input.PeriodStart = Resgrid.Web.Helpers.DepartmentTime.From(ViewData).ToUtc(input.PeriodStart); input.PeriodEnd = Resgrid.Web.Helpers.DepartmentTime.From(ViewData).ToUtc(input.PeriodEnd); await _holds.PlaceAsync(DepartmentId, UserId, input, cancellationToken); TempData["HoldMessage"] = "Preservation hold placed. It remains active until explicitly released."; }
+			try { input.PeriodStart = Resgrid.Web.Helpers.DepartmentTime.From(ViewData).ToUtc(input.PeriodStart); input.PeriodEnd = Resgrid.Web.Helpers.DepartmentTime.From(ViewData).ToUtc(input.PeriodEnd); await _holds.PlaceAsync(DepartmentId, UserId, input, cancellationToken); TempData["HoldMessage"] = ScreenTexts.Get("Records.HoldPlaced"); }
 			catch (UnauthorizedAccessException) { return Forbid(); }
 			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException) { TempData["HoldError"] = ex.Message; }
 			return RedirectToAction(nameof(Index));
@@ -36,7 +37,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Release(string id, long expectedVersion, string reason, CancellationToken cancellationToken)
 		{
 			if (!(await _cutover.GetModuleStateAsync(DepartmentId)).FlagEnabled) return NotFound();
-			try { await _holds.ReleaseAsync(DepartmentId, UserId, id, expectedVersion, reason, cancellationToken); TempData["HoldMessage"] = "Hold released. Other holds and retention obligations still apply."; }
+			try { await _holds.ReleaseAsync(DepartmentId, UserId, id, expectedVersion, reason, cancellationToken); TempData["HoldMessage"] = ScreenTexts.Get("Records.HoldReleased"); }
 			catch (UnauthorizedAccessException) { return Forbid(); }
 			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException) { TempData["HoldError"] = ex.Message; }
 			return RedirectToAction(nameof(Index));

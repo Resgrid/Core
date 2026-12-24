@@ -64,6 +64,14 @@ namespace Resgrid.Model
 		[ProtoMember(13)]
 		public string NextStateDetailIds { get; set; }
 
+		/// <summary>
+		/// Unit statuses: seconds a unit in this status needs before it is moving ("In quarters, crew on site" 180, "In
+		/// quarters, crew at home" 420). Replaces the department's turnout times when run cards and the nearest unit board
+		/// rank units (<see cref="UnitResponseOrigin"/>). Null uses the department's; 0 is no turnout.
+		/// </summary>
+		[ProtoMember(14)]
+		public int? TurnoutSeconds { get; set; }
+
 		/// <summary>The parsed <see cref="NextStateDetailIds"/>, without duplicates, blanks or this option's own id.</summary>
 		public List<int> GetNextStateDetailIds()
 		{

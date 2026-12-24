@@ -6819,6 +6819,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Sposób, w jaki rekomendacje najbliższej jednostki i lista najbliższych jednostek porządkują kandydatów: najszybsze przybycie (czas wyjazdu plus dojazd, z wyznaczonymi czasami przejazdu, gdy są włączone; domyślnie) lub najkrótsza odległość w linii prostej.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Konfiguracja rekomendacji dysponowania / Najpierw własne zasoby</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Czy karty zadysponowania wybierają jednostki i osoby z grup zewnętrznych tylko do tego, czego nie mogą pokryć własne zasoby jednostki, bez względu na bliskość zewnętrznych. Własne zasoby w okresie odpoczynku nadal mają pierwszeństwo. Domyślnie wyłączone: zasoby zewnętrzne są wtedy klasyfikowane razem z pozostałymi.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Przytrzymaj, aby ustawić status</value>
   </data>
@@ -11755,5 +11761,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Ustawiane przez Resgrid, gdy departament zostaje utworzony przez rejestrację, i usuwane, gdy rejestrujący go członek zweryfikuje swój adres e-mail. Dopóki jest ustawione, departament nie jest aktywny. Tylko do odczytu, nie jest to preferencja edytowalna przez administratora.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Publikowanie ogłoszeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Kto może publikować, edytować i wycofywać ogłoszenia oraz widzieć, kto je zamknął. Bez zapisanej reguły tylko administratorzy departamentu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Ogłoszenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Wiadomości, które członkowie widzą na pełnym ekranie przy następnym otwarciu aplikacji, każdy raz, dla całego departamentu lub wybranych grup, ról, zmian, typów jednostek albo certyfikatów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Dotrzyj do wszystkich otwierających aplikację bez zalewu wiadomości i zobacz imiennie, kto przeczytał, a kto nie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Otwórz Ogłoszenia, wybierz Nowe ogłoszenie, wpisz tytuł i wiadomość, wybierz odbiorców i opublikuj. Uprawnienie Publikowanie ogłoszeń pozwala publikować innym osobom.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Warstwy na mapach zgłoszeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Z jakimi warstwami otwierają się mapy do wprowadzania i otwierania zgłoszeń, ustawiane w Mapy, Warstwy. Hydranty i każda warstwa jednostki mogą być takie jak na innych mapach, zawsze widoczne albo zawsze ukryte na początku, aby znacznik zgłoszenia nie ginął. Dotyczy nowych, aktualizowanych, archiwalnych i zaplanowanych zgłoszeń w serwisie oraz mapy wyboru lokalizacji zgłoszenia w aplikacjach. Ukrytą warstwę można włączyć, gdy mapa jest otwarta; następne zgłoszenie znów zaczyna się od ustawienia.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

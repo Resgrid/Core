@@ -6750,6 +6750,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>How closest-unit picks and the nearest-unit board order candidates: fastest response (turnout plus travel, with routed drive times when enabled; the default) or shortest straight-line distance.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Dispatch Recommendation Config / Own Resources First</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Whether run cards pick units and people from external groups only for what the department's own resources cannot fill, however close the external ones are. Own resources inside their rest period still go first. Off by default: external resources then rank with everything else.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Hold to Set Status</value>
   </data>
@@ -10298,5 +10304,29 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Set by Resgrid when a department is created through sign up and removed once the member who registered it verifies their email address. While it is set the department is not active. Read-only, not an administrator-editable preference.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Publish announcements</value>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Who may publish, edit and withdraw announcements and see who has closed them. With no saved rule only department admins may.</value>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Announcements</value>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Messages members see full screen the next time they open the app, once each, for the whole department or for chosen groups, roles, shifts, unit types or certifications.</value>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Reach everyone who opens the app without a flood of messages, and see by name who has read it and who has not.</value>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Open Announcements, choose New announcement, write a title and a message, pick who it is for and publish. Let other people publish with the Publish announcements permission.</value>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Layers on call maps</value>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Which layers the maps for entering and opening calls start with, set under Mapping, Layers. Hydrants and each of the department's map layers can follow the other maps, always start shown or always start hidden, so a call's pin is not buried. It covers new, updated, archived and scheduled calls on the website and the map for picking a call's location in the apps. Anyone can still switch a hidden layer on while the map is open; the next call starts from the setting again.</value>
   </data>
 </root>

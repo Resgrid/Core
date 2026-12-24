@@ -129,6 +129,30 @@ namespace Resgrid.Tests.Search
 			(await Search("Unit")).Hits.Count.Should().Be(allowed ? 1 : 0);
 		}
 
+		[Test]
+		public async Task A_member_of_an_area_finds_the_units_of_the_stations_beneath_it_but_not_their_people()
+		{
+			Answer(Hit("Unit", "9"), Hit("Unit", "10"), Hit("Personnel", "9"));
+			_units.Setup(u => u.GetUnitByIdAsync(9)).ReturnsAsync(new Unit { UnitId = 9, DepartmentId = 7, StationGroupId = 9 });
+			_units.Setup(u => u.GetUnitByIdAsync(10)).ReturnsAsync(new Unit { UnitId = 10, DepartmentId = 7, StationGroupId = 10 });
+			_departments.Setup(d => d.GetDepartmentMemberAsync("9", 7, true)).ReturnsAsync(new DepartmentMember { UserId = "9", DepartmentId = 7 });
+			_groups.Setup(g => g.GetGroupMemberForUserAsync("9", 7)).ReturnsAsync(new DepartmentGroupMember { UserId = "9", DepartmentId = 7, DepartmentGroupId = 9 });
+			_groups.Setup(g => g.GetGroupMemberForUserAsync("u1", 7)).ReturnsAsync(new DepartmentGroupMember { UserId = "u1", DepartmentId = 7, DepartmentGroupId = 4 });
+			_groups.Setup(g => g.GetAllGroupsForDepartmentAsync(7)).ReturnsAsync(new List<DepartmentGroup>
+			{
+				new DepartmentGroup { DepartmentGroupId = 4, DepartmentId = 7 },
+				new DepartmentGroup { DepartmentGroupId = 9, DepartmentId = 7, ParentDepartmentGroupId = 4 },
+				new DepartmentGroup { DepartmentGroupId = 10, DepartmentId = 7 }
+			});
+			_permissions.Setup(p => p.GetPermissionByDepartmentTypeAsync(7, It.IsAny<int>()))
+				.ReturnsAsync(new Permission { DepartmentId = 7, Action = (int)PermissionActions.Everyone, LockToGroup = true });
+
+			var result = await _service.SearchAsync(new UnifiedSearchRequest { Text = "secret" }, Principal("Unit:View", "Personnel:View"));
+
+			result.Hits.Should().ContainSingle(h => h.EntityType == "Unit" && h.EntityId == "9");
+			result.Hits.Should().HaveCount(1);
+		}
+
 		[TestCase("hidden")]
 		[TestCase("deleted")]
 		[TestCase("disabled")]

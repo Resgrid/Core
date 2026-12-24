@@ -1,0 +1,561 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CommunicationTestModule" xml:space="preserve">
+    <value>Communicatietests</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CommunicationTestsHeader" xml:space="preserve">
+    <value>Communicatietests</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTest" xml:space="preserve">
+    <value>Nieuwe test</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTest" xml:space="preserve">
+    <value>Test bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteTest" xml:space="preserve">
+    <value>Test verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteTestWarning" xml:space="preserve">
+    <value>Weet u zeker dat u deze test wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSentSuppressed" xml:space="preserve">
+    <value>Niet verzonden (onderdrukt)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevel" xml:space="preserve">
+    <value>Beschikbaarheidsniveau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Suppressed" xml:space="preserve">
+    <value>Onderdrukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuppressedHelp" xml:space="preserve">
+    <value>Het beschikbaarheidsniveau van dit lid is gedempt in de instellingen van uw organisatie, dus er is niets naar dit lid verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuppressedNotice" xml:space="preserve">
+    <value>{0} lid/leden niet gecontacteerd: hun beschikbaarheidsniveau is gedempt in de instellingen van uw organisatie, dus ook een echte alarmering zou hen niet hebben bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestDefinitions" xml:space="preserve">
+    <value>Testdefinities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestName" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestDescription" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleType" xml:space="preserve">
+    <value>Type planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDemand" xml:space="preserve">
+    <value>Op aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Weekly" xml:space="preserve">
+    <value>Wekelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Monthly" xml:space="preserve">
+    <value>Maandelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysOfWeek" xml:space="preserve">
+    <value>Dag van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayOfMonth" xml:space="preserve">
+    <value>Dag van de maand (1-28)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>Tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelsToTest" xml:space="preserve">
+    <value>Te testen kanalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SMS" xml:space="preserve">
+    <value>SMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Voice" xml:space="preserve">
+    <value>Spraak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Push" xml:space="preserve">
+    <value>Push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseWindow" xml:space="preserve">
+    <value>Antwoordtermijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseWindowMinutes" xml:space="preserve">
+    <value>Antwoordtermijn (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateTest" xml:space="preserve">
+    <value>Test aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>Wijzigingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentTestRuns" xml:space="preserve">
+    <value>Recente testuitvoeringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunNow" xml:space="preserve">
+    <value>Nu uitvoeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCode" xml:space="preserve">
+    <value>Testcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Started" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsersTested" xml:space="preserve">
+    <value>Geteste gebruikers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Responses" xml:space="preserve">
+    <value>Reacties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewReport" xml:space="preserve">
+    <value>Rapport bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportHeader" xml:space="preserve">
+    <value>Rapport communicatietest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunDetails" xml:space="preserve">
+    <value>Details van de uitvoering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerUserResults" xml:space="preserve">
+    <value>Resultaten per gebruiker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Gebruiker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Carrier" xml:space="preserve">
+    <value>Provider</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationStatus" xml:space="preserve">
+    <value>Verificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Responded" xml:space="preserve">
+    <value>Beantwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoResponse" xml:space="preserve">
+    <value>Geen antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSent" xml:space="preserve">
+    <value>Niet verzonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseRate" xml:space="preserve">
+    <value>Antwoordpercentage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThankYouResponse" xml:space="preserve">
+    <value>Uw antwoord op de communicatietest is geregistreerd. Bedankt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestResponseReceived" xml:space="preserve">
+    <value>Resgrid heeft uw antwoord op de communicatietest ontvangen. Bedankt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channels" xml:space="preserve">
+    <value>Kanalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactVerification" xml:space="preserve">
+    <value>Verificatie van contactgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailContact" xml:space="preserve">
+    <value>E-mailcontact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailEnabled" xml:space="preserve">
+    <value>E-mail ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailVerification" xml:space="preserve">
+    <value>E-mailverificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fri" xml:space="preserve">
+    <value>vr</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grandfathered" xml:space="preserve">
+    <value>Van vóór de verificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GrandfatheredHelp" xml:space="preserve">
+    <value>Dateert van vóór de verificatie. Hier wordt nog naar verzonden, maar het is niet bevestigd — vraag deze leden om te verifiëren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Individuals" xml:space="preserve">
+    <value>Personen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesShort" xml:space="preserve">
+    <value>min.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mon" xml:space="preserve">
+    <value>ma</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameRequired" xml:space="preserve">
+    <value>Naam is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>N/A</value>
+  </data>
+  <data name="NotApplicableHelp" xml:space="preserve">
+    <value>Push heeft geen geverifieerde contactmethode — aflevering hangt af van een geregistreerd toestel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSentNoContact" xml:space="preserve">
+    <value>Niet verzonden (geen contactgegevens)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSentTurnedOff" xml:space="preserve">
+    <value>Niet verzonden (uitgeschakeld)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSentUnverified" xml:space="preserve">
+    <value>Niet verzonden (niet geverifieerd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnlyOnDemandCanRun" xml:space="preserve">
+    <value>Alleen tests op aanvraag kunnen handmatig worden gestart. Geplande tests worden automatisch uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnlyOneMonthlyTest" xml:space="preserve">
+    <value>Per organisatie is slechts één maandelijkse test toegestaan. Bewerk de bestaande test.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnlyOneWeeklyTest" xml:space="preserve">
+    <value>Per organisatie is slechts één wekelijkse test toegestaan. Bewerk de bestaande test.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewEmailHelp" xml:space="preserve">
+    <value>Klikken op de link is de bevestiging. De link is uniek per persoon en kan één keer worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewLanguageNote" xml:space="preserve">
+    <value>Hier getoond in uw taal. Iedereen ontvangt het bericht in de taal die in het eigen profiel is ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewPushHelp" xml:space="preserve">
+    <value>Vereist de Resgrid Responder-app, aangemeld en met meldingen toegestaan. Als u de melding opent, verschijnt in de app een bevestigingsknop. Wie de app niet heeft geïnstalleerd, staat bij het pushkanaal als geen antwoord.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewSmsHelp" xml:space="preserve">
+    <value>Ze antwoorden met de testcode (voor elke uitvoering wordt een nieuwe zoals {0} aangemaakt) naar het nummer waarvan het bericht kwam. De rest van het antwoord maakt niet uit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewVoiceHelp" xml:space="preserve">
+    <value>De oproep spreekt dit twee keer uit en verbreekt dan de verbinding. Wie op 1 drukt, bevestigt de ontvangst. De oproep gaat naar het nummer dat in het profiel voor oproepen is ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushEnabled" xml:space="preserve">
+    <value>Push ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushNotification" xml:space="preserve">
+    <value>Pushmelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushVerification" xml:space="preserve">
+    <value>Pushverificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateLimited" xml:space="preserve">
+    <value>Een test op aanvraag kan maar één keer per 48 uur worden uitgevoerd. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Roles" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunInProgressNotice" xml:space="preserve">
+    <value>Deze test wordt nog verzonden. Berichten worden op de achtergrond verstuurd; vernieuw deze pagina over enkele ogenblikken om de resultaten te zien binnenkomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunNowConfirm" xml:space="preserve">
+    <value>Deze communicatietest nu starten?
+
+Elke gebruiker binnen het bereik van de test krijgt een echt bericht, op elk kanaal dat voor de gebruiker is ingeschakeld.
+
+- Sms: ze antwoorden met de testcode uit het rapport
+- E-mail: ze klikken op een bevestigingslink
+- Spraak: een automatische oproep vraagt om op 1 te drukken
+- Push: vereist de Resgrid Responder-app, aangemeld, om te bevestigen
+
+Berichten worden op de achtergrond verstuurd, dus het rapport vult zich naarmate ze vertrekken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sat" xml:space="preserve">
+    <value>za</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule" xml:space="preserve">
+    <value>Planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Scope" xml:space="preserve">
+    <value>Bereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeEveryone" xml:space="preserve">
+    <value>Iedereen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroup" xml:space="preserve">
+    <value>1 groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroups" xml:space="preserve">
+    <value>{0} groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopePeople" xml:space="preserve">
+    <value>{0} personen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopePerson" xml:space="preserve">
+    <value>1 persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeRole" xml:space="preserve">
+    <value>1 rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeRoles" xml:space="preserve">
+    <value>{0} rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>Verzenden mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsCarrier" xml:space="preserve">
+    <value>Sms-provider</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsContact" xml:space="preserve">
+    <value>Sms-contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEnabled" xml:space="preserve">
+    <value>Sms ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsVerification" xml:space="preserve">
+    <value>Sms-verificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sun" xml:space="preserve">
+    <value>zo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetsUsersBanner" xml:space="preserve">
+    <value>Communicatietests zijn gericht op gebruikers, niet op eenheden. Personeel moet de Resgrid Responder-app geïnstalleerd hebben en aangemeld zijn om een pushmelding te bevestigen; sms, e-mail en spraak worden via de telefoon of het postvak bevestigd en vereisen geen app. Open een test om precies te zien wat uw mensen ontvangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestNameHeader" xml:space="preserve">
+    <value>Naam van de test</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Thu" xml:space="preserve">
+    <value>do</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tue" xml:space="preserve">
+    <value>di</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnableToStart" xml:space="preserve">
+    <value>De test kon niet worden gestart. Mogelijk is de limiet bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unverified" xml:space="preserve">
+    <value>Niet geverifieerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnverifiedHelp" xml:space="preserve">
+    <value>Niet bevestigd. Resgrid verzendt niets naar deze kanalen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Verified" xml:space="preserve">
+    <value>Geverifieerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifiedHelp" xml:space="preserve">
+    <value>Bevestigd door de gebruiker. Resgrid verzendt hiernaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceCall" xml:space="preserve">
+    <value>Spraakoproep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceContact" xml:space="preserve">
+    <value>Spraakcontact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEnabled" xml:space="preserve">
+    <value>Spraak ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceVerification" xml:space="preserve">
+    <value>Spraakverificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Wed" xml:space="preserve">
+    <value>wo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatYourPeopleWillSee" xml:space="preserve">
+    <value>Wat uw mensen te zien krijgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoToTest" xml:space="preserve">
+    <value>Wie testen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoToTestHelp" xml:space="preserve">
+    <value>Laat de drie lijsten leeg om iedereen in de organisatie te testen. Selecties worden opgeteld: wie bij een geselecteerde groep, rol of naam hoort, wordt één keer getest.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

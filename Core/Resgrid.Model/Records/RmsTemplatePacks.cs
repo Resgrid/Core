@@ -239,6 +239,10 @@ namespace Resgrid.Model
 		/// <summary>The pack's protected-data policies as applied to this rendering (RMS-1C).</summary>
 		public List<RecordTemplateFieldPolicy> Policies { get; set; } = new List<RecordTemplateFieldPolicy>();
 		public RecordTemplateDefinition Template { get; set; }
+		/// <summary>The template's name, category and description in the rendering's language.</summary>
+		public string Name { get; set; }
+		public string Category { get; set; }
+		public string Description { get; set; }
 		public string ProfileKey { get; set; }
 		public string Locale { get; set; }
 		public string MeasurementSystem { get; set; }

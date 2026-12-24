@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Web.Areas.User.Models.Orders;
@@ -373,7 +374,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (data == null || data.Id == 0 || data.Units == null || data.Units.Count() <= 0)
 			{
 				model.Error = true;
-				model.ErrorMessage = "There was an issue trying to process you fill. Please open the order and try the fill again.";
+				model.ErrorMessage = ScreenTexts.Get("Lists.FillFailed");
 
 				return View(model);
 			}
@@ -382,7 +383,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (item == null)
 			{
 				model.Error = true;
-				model.ErrorMessage = "Unable to find this order. The order may be been closed or removed.";
+				model.ErrorMessage = ScreenTexts.Get("Lists.OrderNotFound");
 
 				return View(model);
 			}
@@ -483,11 +484,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (order.CloseDate.HasValue)
 				{
-					orderJson.Status = "Closed";
+					orderJson.Status = _localizer["ClosedLabel"];
 				}
 				else
 				{
-					orderJson.Status = "Open";
+					orderJson.Status = _localizer["OpenLabel"];
 				}
 
 				if (order.Items != null)
@@ -500,16 +501,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				switch (order.Visibility)
 				{
 					case 0:
-						orderJson.VisibilityName = "Range";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Range");
 						break;
 					case 1:
-						orderJson.VisibilityName = "Geofence";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Geofence");
 						break;
 					case 2:
-						orderJson.VisibilityName = "Linked";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Linked");
 						break;
 					case 3:
-						orderJson.VisibilityName = "Unrestricted";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Unrestricted");
 						break;
 				}
 
@@ -557,11 +558,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (order.CloseDate.HasValue)
 				{
-					orderJson.Status = "Closed";
+					orderJson.Status = _localizer["ClosedLabel"];
 				}
 				else
 				{
-					orderJson.Status = "Open";
+					orderJson.Status = _localizer["OpenLabel"];
 				}
 
 				if (order.Items != null)
@@ -574,16 +575,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				switch (order.Visibility)
 				{
 					case 0:
-						orderJson.VisibilityName = "Range";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Range");
 						break;
 					case 1:
-						orderJson.VisibilityName = "Geofence";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Geofence");
 						break;
 					case 2:
-						orderJson.VisibilityName = "Linked";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Linked");
 						break;
 					case 3:
-						orderJson.VisibilityName = "Unrestricted";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Unrestricted");
 						break;
 				}
 

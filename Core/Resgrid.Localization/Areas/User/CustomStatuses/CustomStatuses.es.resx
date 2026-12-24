@@ -336,6 +336,12 @@
   <data name="NextStatusesLabel" xml:space="preserve">
     <value>Estados siguientes</value>
   </data>
+  <data name="TurnoutLabel" xml:space="preserve">
+    <value>Tiempo de salida (segundos)</value>
+  </data>
+  <data name="TurnoutHelp" xml:space="preserve">
+    <value>Cuánto tarda una unidad en este estado en salir después de ser despachada, por ejemplo 180 con la tripulación en la estación o 420 con la tripulación en casa. Las tarjetas de respuesta, el panel de unidades más cercanas y las estimaciones de llegada lo usan en lugar de los tiempos de salida del departamento. Déjelo vacío para usar los tiempos del departamento.</value>
+  </data>
   <data name="NextStatusesHelp" xml:space="preserve">
     <value>Mientras este estado sea el actual, las aplicaciones Unit y Responder ofrecen solo los estados marcados, además de un enlace "Mostrar todos los estados" para cualquier cosa fuera de secuencia. Deje todas las casillas sin marcar para ofrecer todos los estados. Los despachadores y el sitio web pueden seguir estableciendo cualquier estado.</value>
   </data>

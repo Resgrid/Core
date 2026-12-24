@@ -254,6 +254,15 @@
   <data name="PrintCallsToPrinterHint" xml:space="preserve">
     <value>Habilitar esta opción imprimirá una llamada en la impresora seleccionada cuando una unidad o persona de este grupo sea adjuntada (despachada) a una llamada</value>
   </data>
+  <data name="IsExternal" xml:space="preserve">
+    <value>Recursos externos</value>
+  </data>
+  <data name="IsExternalHint" xml:space="preserve">
+    <value>Las unidades y personas de este grupo, y de todos los grupos que dependen de él, pertenecen a otra organización (ayuda mutua, un centro de emergencias). Dispatch y BigBoard los dejan fuera de sus listas, mapas y recuentos salvo que alguien elija mostrarlos. Las tarjetas de respuesta pueden seguir eligiéndolos, y aparecen en cualquier llamada a la que se envíen. Nunca se envían automáticamente a una llamada en espera.</value>
+  </data>
+  <data name="ExternalBadge" xml:space="preserve">
+    <value>Externo</value>
+  </data>
   <data name="GeofencePageTitle" xml:space="preserve">
     <value>Límite del grupo</value>
   </data>

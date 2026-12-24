@@ -1,0 +1,1039 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Certifications" xml:space="preserve">
+    <value>Attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageCertifications" xml:space="preserve">
+    <value>Attesten beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewCertifications" xml:space="preserve">
+    <value>Attesten bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageCertificationSetup" xml:space="preserve">
+    <value>Instellingen voor attesten beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageCertificationsNote" xml:space="preserve">
+    <value>Attesten en opleidingspunten van andere leden, en attesten van eenheden, aanmaken, bewerken, schorsen, verifiëren en verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewCertificationsNote" xml:space="preserve">
+    <value>Attesten van andere leden, attesten van eenheden en het dashboard met vervaldatums bekijken. Leden zien altijd hun eigen attesten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageCertificationSetupNote" xml:space="preserve">
+    <value>Attesttypes, rolvereisten en de attestinstellingen van de organisatie beheren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DashboardIntro" xml:space="preserve">
+    <value>Wie wat heeft, wat bijna vervalt en wat vervallen is, voor personen en eenheden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationTypes" xml:space="preserve">
+    <value>Attesttypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceReport" xml:space="preserve">
+    <value>Nalevingsrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceReportDescription" xml:space="preserve">
+    <value>Afdrukbare attestmatrices persoon × type en eenheid × type, met vervalstatus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportRunOn" xml:space="preserve">
+    <value>Uitgevoerd op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>De wijziging kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="File" xml:space="preserve">
+    <value>Bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileHint" xml:space="preserve">
+    <value>Pdf, afbeelding of Office-document, tot 10 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>Nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedBy" xml:space="preserve">
+    <value>Uitgereikt door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedOn" xml:space="preserve">
+    <value>Uitgereikt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresOn" xml:space="preserve">
+    <value>Vervalt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReceivedOn" xml:space="preserve">
+    <value>Ontvangen op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverExpires" xml:space="preserve">
+    <value>Vervalt nooit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysUntilExpiry" xml:space="preserve">
+    <value>Dagen tot vervaldatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysLeft" xml:space="preserve">
+    <value>nog {0} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysAgo" xml:space="preserve">
+    <value>{0} dagen geleden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiringWithin" xml:space="preserve">
+    <value>Vervalt binnen {0} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuspendedOrRevoked" xml:space="preserve">
+    <value>Geschorst of ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>CSV exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Scope" xml:space="preserve">
+    <value>Bereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="People" xml:space="preserve">
+    <value>Personen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Alle categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Alle groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllRoles" xml:space="preserve">
+    <value>Alle functies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypesYet" xml:space="preserve">
+    <value>Nog geen attesttypes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRecordsYet" xml:space="preserve">
+    <value>Nog geen attesten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendValid" xml:space="preserve">
+    <value>Geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendExpiring" xml:space="preserve">
+    <value>Vervalt binnenkort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendExpired" xml:space="preserve">
+    <value>Vervallen, geschorst of ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusExpired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusSuspended" xml:space="preserve">
+    <value>Geschorst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRevoked" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPendingVerification" xml:space="preserve">
+    <value>Wacht op verificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusTrainee" xml:space="preserve">
+    <value>Stagiair</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatusExpired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatusSuspended" xml:space="preserve">
+    <value>Geschorst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryFire" xml:space="preserve">
+    <value>Brand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryEMS" xml:space="preserve">
+    <value>EMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySAR" xml:space="preserve">
+    <value>Zoek- en reddingswerk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryWildland" xml:space="preserve">
+    <value>Natuurbrand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryEmergencyManagement" xml:space="preserve">
+    <value>Noodplanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryIndustrial" xml:space="preserve">
+    <value>Industrieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySecurity" xml:space="preserve">
+    <value>Beveiliging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryMedical" xml:space="preserve">
+    <value>Medisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryDriver" xml:space="preserve">
+    <value>Chauffeur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryVehicle" xml:space="preserve">
+    <value>Voertuig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesIntro" xml:space="preserve">
+    <value>De catalogus van attesten, licenties, inspecties en vergunningen die uw organisatie opvolgt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpTypes" xml:space="preserve">
+    <value>Een type heeft een vaste code, een categorie, een bereik (persoon of eenheid), een standaardgeldigheid en optionele regels voor verificatie of vormingsuren. Kies gangbare types uit de sjablonengalerij.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideInactive" xml:space="preserve">
+    <value>Inactieve verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowInactive" xml:space="preserve">
+    <value>Inactieve tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateGallery" xml:space="preserve">
+    <value>Sjablonengalerij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateGalleryIntro" xml:space="preserve">
+    <value>Gangbare kwalificaties voor brandweer, EMS, SAR, natuurbrand, crisisbeheer, industrie, beveiliging, DOT-chauffeurs en voertuigconformiteit. Elk sjabloon wordt een type dat uw organisatie bezit en kan bewerken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterTemplates" xml:space="preserve">
+    <value>Sjablonen filteren…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlreadyAdded" xml:space="preserve">
+    <value>Al in uw catalogus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddSelected" xml:space="preserve">
+    <value>Selectie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplatesSkipped" xml:space="preserve">
+    <value>{0} toegevoegd; overgeslagen (al aanwezig of geweigerd): {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewType" xml:space="preserve">
+    <value>Nieuw type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditType" xml:space="preserve">
+    <value>Type bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeCode" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeName" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesTo" xml:space="preserve">
+    <value>Van toepassing op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToPerson" xml:space="preserve">
+    <value>Persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToUnit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity" xml:space="preserve">
+    <value>Geldigheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Months" xml:space="preserve">
+    <value>{0} maanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Records" xml:space="preserve">
+    <value>Dossiers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requirements" xml:space="preserve">
+    <value>Vereisten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteTypeConfirm" xml:space="preserve">
+    <value>Dit attesttype verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuingAuthority" xml:space="preserve">
+    <value>Uitreikende instantie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeAuto" xml:space="preserve">
+    <value>Afgeleid van de naam indien leeg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHint" xml:space="preserve">
+    <value>Vaste aanduiding die door rolvereisten en integraties wordt gebruikt; letters, cijfers, punten en streepjes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLockedHint" xml:space="preserve">
+    <value>Een rolvereiste verwijst naar dit type, dus de code kan niet meer worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultValidityMonths" xml:space="preserve">
+    <value>Standaardgeldigheid (maanden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RenewalCreditHoursRequired" xml:space="preserve">
+    <value>Vormingsuren per verlenging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresVerification" xml:space="preserve">
+    <value>Vereist verificatie door een leidinggevende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresVerificationHint" xml:space="preserve">
+    <value>Nieuwe registraties blijven in afwachting tot iemand met beheerrechten ze aftekent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageTypedCatalog" xml:space="preserve">
+    <value>Catalogus met types en sjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationSettings" xml:space="preserve">
+    <value>Instellingen voor attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Hoe rolvereisten worden gehandhaafd en wanneer meldingen over vervaldatums worden verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enforcement" xml:space="preserve">
+    <value>Handhaving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnforcementMode" xml:space="preserve">
+    <value>Handhavingsmodus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnforcementOff" xml:space="preserve">
+    <value>Uit – vereisten zijn alleen informatief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnforcementWarnOnly" xml:space="preserve">
+    <value>Alleen waarschuwen – rolwijzigingen toestaan, waarschuwingen tonen, melding sturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnforcementEnforce" xml:space="preserve">
+    <value>Handhaven – toevoegen aan rol zonder kwalificatie blokkeren en leden na de respijtperiode verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnforcementHint" xml:space="preserve">
+    <value>Handhaven verwijdert leden uit rollen waarvan de verplichte attesten vervallen zijn; de verwijdering wordt in het auditlogboek opgenomen en het lid wordt verwittigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnforceConfirm" xml:space="preserve">
+    <value>Handhaven verwijdert leden uit rollen zodra hun respijtperiode eindigt. Er zijn {0} verplichte vereiste(n) ingesteld. Doorgaan?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_enforce_confirm" xml:space="preserve">
+    <value>Bevestig de overschakeling naar Handhaven voordat u opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleRemovalGraceDays" xml:space="preserve">
+    <value>Respijtperiode (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleRemovalGraceDaysHint" xml:space="preserve">
+    <value>Aantal dagen nadat een verplicht attest vervalt voordat het lid uit de rol wordt verwijderd. Elke vereiste kan hiervan afwijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TreatPendingVerificationAsValid" xml:space="preserve">
+    <value>Registraties die op verificatie wachten als geldig beschouwen voor rolvereisten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyLeadDays" xml:space="preserve">
+    <value>Verwittigen (dagen vóór vervaldatum)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyLeadDaysHint" xml:space="preserve">
+    <value>Gescheiden door komma's, bv. 60,30,14,7,1. Eén melding per registratie per vermelde dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyCertificationHolder" xml:space="preserve">
+    <value>De houder rechtstreeks verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendAdminDigest" xml:space="preserve">
+    <value>Organisatiebeheerders elke nacht een overzicht sturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationsHint" xml:space="preserve">
+    <value>De doelgroepen voor de gebeurtenissen Attest vervalt bijna / Attest vervallen / Uit rol verwijderd en de gebeurtenissen voor attesten van eenheden worden ingesteld onder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationSettings" xml:space="preserve">
+    <value>Meldingsinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredCertifications" xml:space="preserve">
+    <value>Vereiste attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredCertificationsFor" xml:space="preserve">
+    <value>Vereiste attesten – {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleRequirementsIntro" xml:space="preserve">
+    <value>Welke attesttypes een lid moet hebben voor deze rol. Rijen met hetzelfde groepsnummer zijn alternatieven; verplichte rijen blokkeren of verwijderen in de modus Handhaven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToRoles" xml:space="preserve">
+    <value>Terug naar rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnforcementOffNotice" xml:space="preserve">
+    <value>Handhaving staat uit: deze vereisten zijn informatief tot een organisatiebeheerder Alleen waarschuwen of Handhaven inschakelt in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPersonTypes" xml:space="preserve">
+    <value>Er bestaan nog geen attesttypes voor personen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mandatory" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyOfGroup" xml:space="preserve">
+    <value>Keuzegroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyOfGroupHint" xml:space="preserve">
+    <value>Aan rijen met hetzelfde groepsnummer is voldaan met een ervan (EMT of AEMT of Paramedic); laat leeg voor een afzonderlijke vereiste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowTrainee" xml:space="preserve">
+    <value>Stagiair toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraceOverride" xml:space="preserve">
+    <value>Afwijkende respijtperiode (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRequirement" xml:space="preserve">
+    <value>Vereiste toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberEligibility" xml:space="preserve">
+    <value>Geschiktheid van leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Deze rol heeft geen leden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingOrLapsed" xml:space="preserve">
+    <value>Ontbreekt of vervallen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>Gekwalificeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionalMissing" xml:space="preserve">
+    <value>Optioneel ontbreekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotQualified" xml:space="preserve">
+    <value>Niet gekwalificeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovalDue" xml:space="preserve">
+    <value>Verwijdering op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleMembersBlocked" xml:space="preserve">
+    <value>Deze leden hebben de attesten niet die voor deze rol vereist zijn en zijn niet toegevoegd: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleMembersWarned" xml:space="preserve">
+    <value>Toegevoegd met een waarschuwing – ontbrekende attesten voor deze rol: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleMembersNotInDepartment" xml:space="preserve">
+    <value>Deze leden behoren niet tot deze organisatie en zijn niet toegevoegd: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleAssignmentBlocked" xml:space="preserve">
+    <value>Het lid is aangemaakt, maar een of meer rollen zijn niet toegewezen: het lid heeft de attesten niet die voor die rollen vereist zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCertifications" xml:space="preserve">
+    <value>Attesten van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCertificationsFor" xml:space="preserve">
+    <value>Attesten en inspecties – {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCertificationsIntro" xml:space="preserve">
+    <value>Inspecties, inschrijving, verzekering, vergunningen en keuringsattesten met een vervaldatum voor deze eenheid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationsAndInspections" xml:space="preserve">
+    <value>Attesten en inspecties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToUnit" xml:space="preserve">
+    <value>Terug naar eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRecord" xml:space="preserve">
+    <value>Registratie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnitTypes" xml:space="preserve">
+    <value>Er bestaan nog geen attesttypes voor eenheden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCertification" xml:space="preserve">
+    <value>Attest van eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reinstate" xml:space="preserve">
+    <value>Opnieuw geldig maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Suspend" xml:space="preserve">
+    <value>Opschorten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoke" xml:space="preserve">
+    <value>Intrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteRecordConfirm" xml:space="preserve">
+    <value>Deze registratie verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationRecord" xml:space="preserve">
+    <value>Attestregistratie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedNotice" xml:space="preserve">
+    <value>Deze registratie is beschermd; identificerende waarden worden als REDACTED getoond zonder toestemming om ze weer te geven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Untyped" xml:space="preserve">
+    <value>Zonder type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifiedBy" xml:space="preserve">
+    <value>Geverifieerd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyRecord" xml:space="preserve">
+    <value>Verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Renew" xml:space="preserve">
+    <value>Verlengen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RenewHint" xml:space="preserve">
+    <value>Stelt een nieuwe vervaldatum in (en eventueel een nieuw nummer), waarmee een vervallen registratie opnieuw actief wordt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewExpiresOn" xml:space="preserve">
+    <value>Nieuwe vervaldatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewNumber" xml:space="preserve">
+    <value>Nieuw nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KeepCurrent" xml:space="preserve">
+    <value>Laat leeg om de huidige te behouden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkTrainee" xml:space="preserve">
+    <value>Als stagiair markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeStatus" xml:space="preserve">
+    <value>Status wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Credits" xml:space="preserve">
+    <value>Punten permanente vorming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCredit" xml:space="preserve">
+    <value>Punten toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditProgress" xml:space="preserve">
+    <value>{0} van {1} uren voor de volgende verlenging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditTotal" xml:space="preserve">
+    <value>{0} uren geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCredits" xml:space="preserve">
+    <value>Geen punten geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteCreditConfirm" xml:space="preserve">
+    <value>Deze puntenregistratie verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationExpiring" xml:space="preserve">
+    <value>Attest vervalt binnenkort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationAdded" xml:space="preserve">
+    <value>Attest toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationRenewed" xml:space="preserve">
+    <value>Attest verlengd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationExpired" xml:space="preserve">
+    <value>Attest vervallen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationRoleRemoved" xml:space="preserve">
+    <value>Rol verwijderd wegens vervallen attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationStatusChanged" xml:space="preserve">
+    <value>Atteststatus gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCertificationExpiring" xml:space="preserve">
+    <value>Eenheidsattest vervalt binnenkort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCertificationExpired" xml:space="preserve">
+    <value>Eenheidsattest vervallen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_in_use" xml:space="preserve">
+    <value>Naar dit type wordt verwezen door een rolvereiste of een actieve registratie en het kan niet worden verwijderd; deactiveer het in plaats daarvan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_not_found" xml:space="preserve">
+    <value>Het attesttype is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_scope" xml:space="preserve">
+    <value>Dat attesttype geldt voor het andere bereik (persoon of eenheid).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_name_required" xml:space="preserve">
+    <value>Een type heeft een naam nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_validity_invalid" xml:space="preserve">
+    <value>De standaardgeldigheid moet tussen 1 en 600 maanden liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_credits_invalid" xml:space="preserve">
+    <value>Vormingsuren mogen niet negatief zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_code_taken" xml:space="preserve">
+    <value>Een ander type in deze organisatie gebruikt die code al.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_code_locked" xml:space="preserve">
+    <value>De code kan niet worden gewijzigd zolang een rolvereiste naar dit type verwijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_scope_locked" xml:space="preserve">
+    <value>Het bereik kan niet worden gewijzigd zodra er registraties van dit type bestaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_template_not_found" xml:space="preserve">
+    <value>Het sjabloon is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_record_not_found" xml:space="preserve">
+    <value>De attestregistratie is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_status_invalid" xml:space="preserve">
+    <value>Die status kan niet handmatig worden ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_not_pending" xml:space="preserve">
+    <value>Alleen een registratie die op verificatie wacht, kan worden geverifieerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_self_verification" xml:space="preserve">
+    <value>U kunt uw eigen attestregistratie niet verifiëren of opnieuw geldig maken; een andere beheerder moet ze aftekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_expiry_required" xml:space="preserve">
+    <value>Dit type vervalt, dus een nieuwe vervaldatum is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_expiry_not_later" xml:space="preserve">
+    <value>De nieuwe vervaldatum moet later zijn dan de huidige.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_credit_hours_invalid" xml:space="preserve">
+    <value>Het aantal vormingsuren moet groter zijn dan nul.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_credit_not_found" xml:space="preserve">
+    <value>De puntenregistratie is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_unit_not_found" xml:space="preserve">
+    <value>De eenheid is niet gevonden in deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_role_not_found" xml:space="preserve">
+    <value>De rol is niet gevonden in deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_grace_invalid" xml:space="preserve">
+    <value>Het aantal dagen respijt moet tussen 0 en 3650 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_enforcement_invalid" xml:space="preserve">
+    <value>Onbekende handhavingsmodus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_lead_days_invalid" xml:space="preserve">
+    <value>Het aantal dagen vooraf moet positief zijn en mag niet meer dan een jaar bedragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_protected_write_refused" xml:space="preserve">
+    <value>De beschermde gegevens in deze registratie konden niet worden beschermd, dus de wijziging is niet opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_role_requirements_unmet" xml:space="preserve">
+    <value>Het lid heeft niet de attesten die deze rol vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_file_type" xml:space="preserve">
+    <value>Dat bestandstype kan niet worden geüpload.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_file_too_large" xml:space="preserve">
+    <value>Het bestand is groter dan 10 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCertificationAdded" xml:space="preserve">
+    <value>Eenheidsattest toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCertificationStatusChanged" xml:space="preserve">
+    <value>Status eenheidsattest gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCertificationRemoved" xml:space="preserve">
+    <value>Eenheidsattest verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationRemoved" xml:space="preserve">
+    <value>Attest verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationCreditAdded" xml:space="preserve">
+    <value>Attestpunten toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCertification" xml:space="preserve">
+    <value>Attest toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectMember" xml:space="preserve">
+    <value>Selecteer een lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectType" xml:space="preserve">
+    <value>Kies een attesttype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationNameRequired" xml:space="preserve">
+    <value>Voer een naam voor het attest in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RenewalHoursLabel" xml:space="preserve">
+    <value>Uren voor verlenging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RenewalHoursValue" xml:space="preserve">
+    <value>{0} u toegekend ({1} u uit het opleidingsoverzicht)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UncreditedLedgerHours" xml:space="preserve">
+    <value>{0} u in gekoppelde categorieën nog niet toegekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyHistoryLink" xml:space="preserve">
+    <value>Geschiedenis toepassen op punten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromTranscript" xml:space="preserve">
+    <value>Uit opleidingsoverzicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.Rule" xml:space="preserve">
+    <value>Hoe het vervalt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.Rule.RollingMonths" xml:space="preserve">
+    <value>Een aantal maanden na afgifte (de geldigheid hierboven)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.Rule.CalendarYearEnd" xml:space="preserve">
+    <value>Aan het einde van elk kalenderjaar (31 december)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.Rule.FiscalYearEnd" xml:space="preserve">
+    <value>Aan het einde van ons eigen jaar (boekjaar, opleidingsjaar of vergunningsjaar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.Rule.FixedDate" xml:space="preserve">
+    <value>Op een vaste datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.Help" xml:space="preserve">
+    <value>Wordt gebruikt wanneer dit attest via opleiding wordt afgegeven of verlengd (LMS-cursussen, leertrajecten, vereistensets) en voor automatische cycli. Datums volgen de tijdzone van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.YearEnd" xml:space="preserve">
+    <value>Ons jaar eindigt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.YearEndMonth" xml:space="preserve">
+    <value>Maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.YearEndDay" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.FixedDate" xml:space="preserve">
+    <value>Vervalt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.GraceDays" xml:space="preserve">
+    <value>Respijtperiode (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.GraceHelp" xml:space="preserve">
+    <value>Wie na de vervaldatum binnen dit aantal dagen aan de vereisten voldoet, verlengt nog dezelfde cyclus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.WindowMonths" xml:space="preserve">
+    <value>Verlengingsperiode (maanden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.WindowHelp" xml:space="preserve">
+    <value>Alleen voltooiingen in dit aantal maanden vóór de vervaldatum tellen mee voor een verlenging. Leeg: de hele cyclus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.RequirementSet" xml:space="preserve">
+    <value>Vereistenset</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.RequirementSetHelp" xml:space="preserve">
+    <value>Kies de LMS-cursussen, opleidingen en praktijkproeven onder toezicht die een lid moet voltooien om dit attest te krijgen of te behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Validity.RequirementSetEdit" xml:space="preserve">
+    <value>Vereistenset bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_validity_rule_invalid" xml:space="preserve">
+    <value>Kies hoe het attest vervalt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_year_end_invalid" xml:space="preserve">
+    <value>Voer een geldig jaareinde in (maand en dag).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_fixed_date_required" xml:space="preserve">
+    <value>Voer de vaste vervaldatum in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_grace_invalid" xml:space="preserve">
+    <value>De respijtperiode moet tussen 0 en 365 dagen liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="certifications_type_window_invalid" xml:space="preserve">
+    <value>De verlengingsperiode moet tussen 1 en 60 maanden liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryLawEnforcement" xml:space="preserve">
+    <value>Politie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplatesForRegion" xml:space="preserve">
+    <value>Alleen sjablonen voor {0} en algemene sjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateRegion" xml:space="preserve">
+    <value>Regio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateRegionGeneral" xml:space="preserve">
+    <value>Algemeen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAquatic" xml:space="preserve">
+    <value>Redders en waterredding</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

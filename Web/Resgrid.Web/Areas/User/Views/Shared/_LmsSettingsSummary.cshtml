@@ -13,7 +13,7 @@
     <div class="ibox-content">
         @if (summary.State == LmsSubscriptionStates.DunningGrace && summary.GraceEndsUtc.HasValue)
         {
-            <div class="alert alert-warning" role="status">@string.Format(addonLocalizer["LmsSettingsGrace"].Value, summary.GraceEndsUtc.Value.ToString("D"))</div>
+            <div class="alert alert-warning" role="status">@string.Format(addonLocalizer["LmsSettingsGrace"].Value, summary.GraceEndsUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</div>
         }
         else if (summary.State == LmsSubscriptionStates.Lapsed)
         {
@@ -37,7 +37,7 @@
             </div>
             @if (Model.ScheduledPacks.HasValue && Model.ScheduledPacks.Value != summary.PurchasedPacks && summary.PaidThroughUtc.HasValue)
             {
-                <p class="text-muted">@string.Format(addonLocalizer["PacksScheduledNote"].Value, summary.PaidThroughUtc.Value.ToString("D"), Model.ScheduledPacks.Value)</p>
+                <p class="text-muted">@string.Format(addonLocalizer["PacksScheduledNote"].Value, summary.PaidThroughUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture), Model.ScheduledPacks.Value)</p>
             }
         }
         <p class="m-b-none">

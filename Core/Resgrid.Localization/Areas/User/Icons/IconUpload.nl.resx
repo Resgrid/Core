@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="IconCustomLabel" xml:space="preserve">
+    <value>Eigen pictogram</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconGuidanceHeading" xml:space="preserve">
+    <value>Richtlijnen voor pictogrammen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconGuidanceFormat" xml:space="preserve">
+    <value>PNG, JPEG, GIF of WebP, tot 1 MB. SVG wordt niet ondersteund en van een geanimeerde GIF wordt het eerste beeld gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconGuidanceSize" xml:space="preserve">
+    <value>Elke zijde minstens 16 px en hoogstens 4096 px. Een vierkante afbeelding van 128 × 128 px of groter oogt het scherpst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconGuidanceDesign" xml:space="preserve">
+    <value>Gebruik een transparante achtergrond en een stevige, eenvoudige vorm. Kaarten tonen het pictogram op 32 × 32 px en lijsten op 20 × 20 px, dus fijne details en tekst zijn niet leesbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconGuidanceProcessing" xml:space="preserve">
+    <value>Elk pictogram wordt herschaald naar 128 × 128 px en als PNG opgeslagen. Een niet-vierkante afbeelding wordt gecentreerd op een transparant vierkant, nooit bijgesneden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconRemove" xml:space="preserve">
+    <value>Eigen pictogram verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewHeading" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewLightMap" xml:space="preserve">
+    <value>Lichte kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewDarkMap" xml:space="preserve">
+    <value>Donkere kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewList" xml:space="preserve">
+    <value>In een lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewSaved" xml:space="preserve">
+    <value>Opgeslagen als 128 × 128</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewStateCurrent" xml:space="preserve">
+    <value>Het huidige eigen pictogram wordt getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewStateNew" xml:space="preserve">
+    <value>Het nieuwe pictogram wordt getoond. Het wordt opgeslagen wanneer u dit formulier opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewStateDefault" xml:space="preserve">
+    <value>Geen eigen pictogram. Het standaardpictogram wordt getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewStateNone" xml:space="preserve">
+    <value>Geen eigen pictogram. De standaardmarkering wordt gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewStateRemoved" xml:space="preserve">
+    <value>Het eigen pictogram wordt verwijderd wanneer u dit formulier opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconPreviewSampleName" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconWarningSmall" xml:space="preserve">
+    <value>Deze afbeelding is {0} × {1} px. Ze wordt vergroot en kan wazig lijken; 128 × 128 px of groter wordt aanbevolen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconWarningNotSquare" xml:space="preserve">
+    <value>Deze afbeelding is niet vierkant. Ze wordt gecentreerd op een transparant vierkant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconWarningOpaque" xml:space="preserve">
+    <value>Deze afbeelding heeft geen transparante achtergrond en verschijnt dus als een gevuld vierkant op de kaart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconRejectRequired" xml:space="preserve">
+    <value>Kies een pictogrambestand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconRejectTooManyBytes" xml:space="preserve">
+    <value>Het pictogrambestand mag hoogstens 1 MB zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconRejectUnreadable" xml:space="preserve">
+    <value>Het bestand kon niet als PNG-, JPEG-, GIF- of WebP-afbeelding worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconRejectUnsupportedFormat" xml:space="preserve">
+    <value>Alleen PNG-, JPEG-, GIF- en WebP-afbeeldingen kunnen als pictogram worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconRejectTooLarge" xml:space="preserve">
+    <value>Elke zijde van het pictogram mag hoogstens 4096 px zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconRejectTooSmall" xml:space="preserve">
+    <value>De langste zijde van het pictogram moet minstens 16 px zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconFileSizeDetail" xml:space="preserve">
+    <value>Dit bestand is {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconImageSizeDetail" xml:space="preserve">
+    <value>Deze afbeelding is {0} × {1} px.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconSave" xml:space="preserve">
+    <value>Pictogram opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IconColumn" xml:space="preserve">
+    <value>Pictogram</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeIconHelp" xml:space="preserve">
+    <value>Optioneel. Wordt naast eenheden van dit type getoond in lijsten, keuzelijsten en de apps, en op de kaart in plaats van het kaartpictogram hierboven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeIconHelp" xml:space="preserve">
+    <value>Optioneel. Wordt naast interventies van dit type getoond in lijsten en de apps, en op de kaart in plaats van het kaartpictogram hierboven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiTypeIconHelp" xml:space="preserve">
+    <value>Optioneel. Wordt voor interessepunten van dit type getoond op de kaart en in de apps, in plaats van de markering hierboven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleIconHelp" xml:space="preserve">
+    <value>Optioneel. Leden met deze rol tonen dit pictogram op de kaart. Iemand met meerdere rollen toont het pictogram van zijn eerste rol die er een heeft, in de volgorde die op de pagina Rollen is ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleOrderHeading" xml:space="preserve">
+    <value>Volgorde van rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleOrderHelp" xml:space="preserve">
+    <value>Sleep de rollen, of gebruik de pijlen, om ze te ordenen en sla dan op. De kaartpin van een persoon gebruikt het pictogram van de eerste rol in deze volgorde die een pictogram heeft. Personen zonder pictogram gebruiken de standaardmarkering voor personen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleOrderMoveUp" xml:space="preserve">
+    <value>Omhoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleOrderMoveDown" xml:space="preserve">
+    <value>Omlaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleOrderSave" xml:space="preserve">
+    <value>Volgorde opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleOrderSaved" xml:space="preserve">
+    <value>De volgorde van rollen is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleOrderColumn" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleOrderUnsaved" xml:space="preserve">
+    <value>De volgorde is gewijzigd. Sla op om ze toe te passen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationIconHelp" xml:space="preserve">
+    <value>Wordt voor deze post op de kaart getoond in plaats van het pictogram voor alle posten.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

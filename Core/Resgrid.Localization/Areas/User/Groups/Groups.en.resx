@@ -261,6 +261,15 @@
   <data name="PrintCallsToPrinterHint" xml:space="preserve">
     <value>Enabling this option will print a call to the selected Printer when a unit or person from this group is attached (dispatched) to a call</value>
   </data>
+  <data name="IsExternal" xml:space="preserve">
+    <value>External resources</value>
+  </data>
+  <data name="IsExternalHint" xml:space="preserve">
+    <value>The units and people in this group, and in every group under it, belong to another organization (mutual aid, an emergency centre). Dispatch and BigBoard leave them out of their lists, maps and counts unless someone chooses to show them. Run cards can still pick them, and they show on any call they are sent to. They are never sent to a waiting call automatically.</value>
+  </data>
+  <data name="ExternalBadge" xml:space="preserve">
+    <value>External</value>
+  </data>
 
   <!-- Geofence page -->
   <data name="GeofencePageTitle" xml:space="preserve">

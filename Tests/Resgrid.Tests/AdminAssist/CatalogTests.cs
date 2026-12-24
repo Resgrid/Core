@@ -105,7 +105,7 @@ namespace Resgrid.Tests.AdminAssist
 			Assert.That(Catalog.Capabilities.Where(c => c.DocsPath == null).Select(c => c.Id), Is.Empty);
 		}
 
-		private static string[] NonEnglishLocales => Resgrid.Localization.SupportedLocales.SupportedLanguagesMap.Keys.Where(l => l != "en").ToArray();
+		private static string[] NonEnglishLocales => Resgrid.Tests.Localization.LanguagesInProgress.CompleteCultures().Where(l => l != "en").ToArray();
 		[TestCaseSource(nameof(NonEnglishLocales))]
 		public void Every_supported_language_has_every_Admin_Assist_string_with_its_placeholders(string locale)
 		{

@@ -18,6 +18,7 @@ using System.Threading;
 using Resgrid.Framework;
 using Resgrid.Model.Messages;
 using Resgrid.Model.Rotations;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -249,10 +250,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			if (!model.SendToAll && (roles.Count + groups.Count + users.Count + credentialRecipients.Count + crews.Count) == 0 && !credentialAudienceAsked && !rosterAudienceAsked)
-				ModelState.AddModelError("", "You must specify at least one Recipient.");
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Messages.RecipientRequired"));
 
 			if (model.SendToMatchOnly && (roles.Count + groups.Count) == 0)
-				ModelState.AddModelError("", "You must specify at least one Group or Role to send to.");
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Messages.GroupOrRoleRequired"));
 
 			// Counted against the department's send caps (AbuseProtectionConfig) once every other check has passed, so a form
 			// refused for another reason does not spend them.
@@ -529,7 +530,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Logging.LogException(ex,
 					$"CalendarRsvp response transaction failed. messageId={messageId}, calendarItemId={calendarItemId}, UserId={UserId}.");
 				return StatusCode(StatusCodes.Status500InternalServerError,
-					"Unable to update your attendance. Please try again.");
+					ScreenTexts.Get("Msg.Messages.AttendanceFailed"));
 			}
 
 			return RedirectToAction("ViewMessage", new { messageId });
@@ -723,11 +724,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				json.Read = message.HasUserRead(UserId);
 
 				if (message.SystemGenerated)
-					json.SentBy = "System";
+					json.SentBy = ScreenTexts.Get("Msg.Messages.SystemSender");
 				else if (!String.IsNullOrWhiteSpace(message.SendingUserId))
 					json.SentBy = await UserHelper.GetFullNameForUser(message.SendingUserId);
 				else
-					json.SentBy = "System";
+					json.SentBy = ScreenTexts.Get("Msg.Messages.SystemSender");
 
 				messagesJson.Add(json);
 			}

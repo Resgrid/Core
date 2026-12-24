@@ -53,6 +53,7 @@
     "es": "Convertir los defectos en reparaciones controladas",
     "fr": "Transformer les défauts en réparations suivies",
     "it": "Trasformare i difetti in riparazioni tracciabili",
+    "nl": "Defecten omzetten in herstellingen met een verantwoordelijke",
     "pl": "Zamieniaj usterki w rozliczalne naprawy",
     "sv": "Gör fel till spårbara reparationer",
     "uk": "Перетворюйте несправності на підзвітні ремонти"
@@ -70,6 +71,7 @@
         "es": "¿Qué debe ocurrir cuando alguien encuentra un defecto en un vehículo?",
         "fr": "Que faire quand quelqu’un trouve un défaut sur un engin ?",
         "it": "Che cosa fare quando qualcuno trova un difetto su un mezzo?",
+        "nl": "Wat moet er gebeuren wanneer iemand een defect aan een voertuig vaststelt?",
         "pl": "Co zrobić, gdy ktoś znajdzie usterkę w pojeździe?",
         "sv": "Vad ska hända när någon hittar ett fel på ett fordon?",
         "uk": "Що робити, коли хтось виявив несправність техніки?"
@@ -85,6 +87,7 @@
             "es": "Informar de él para que una orden de trabajo siga la reparación",
             "fr": "Le signaler pour qu’un bon de travail suive la réparation",
             "it": "Segnalarlo perché un ordine di lavoro segua la riparazione",
+            "nl": "Het melden zodat een werkorder de herstelling kan opvolgen",
             "pl": "Zgłosić ją, aby zlecenie śledziło naprawę",
             "sv": "Rapportera det så att en arbetsorder följer reparationen",
             "uk": "Повідомити, щоб наряд відстежував ремонт"
@@ -100,6 +103,7 @@
             "es": "Ignorarlo",
             "fr": "L’ignorer",
             "it": "Ignorarlo",
+            "nl": "Het negeren",
             "pl": "Zignorować ją",
             "sv": "Ignorera det",
             "uk": "Ігнорувати"
@@ -115,6 +119,7 @@
             "es": "Mencionarlo en la próxima fiesta",
             "fr": "En parler à la prochaine fête",
             "it": "Parlarne alla prossima festa",
+            "nl": "Het vermelden op het volgende eindejaarsfeest",
             "pl": "Wspomnieć o niej na następnej imprezie",
             "sv": "Nämna det på nästa fest",
             "uk": "Згадати на наступному святі"
@@ -134,6 +139,7 @@
         "es": "¿Qué registra una orden de trabajo?",
         "fr": "Que consigne un bon de travail ?",
         "it": "Che cosa registra un ordine di lavoro?",
+        "nl": "Wat registreert een werkorder?",
         "pl": "Co rejestruje zlecenie pracy?",
         "sv": "Vad registrerar en arbetsorder?",
         "uk": "Що фіксує наряд на роботу?"
@@ -149,6 +155,7 @@
             "es": "Cumpleaños de los miembros",
             "fr": "Les anniversaires des membres",
             "it": "I compleanni dei membri",
+            "nl": "Verjaardagen van leden",
             "pl": "Urodziny członków",
             "sv": "Medlemmarnas födelsedagar",
             "uk": "Дні народження учасників"
@@ -164,6 +171,7 @@
             "es": "Prioridades de llamadas",
             "fr": "Les priorités d’intervention",
             "it": "Priorità delle chiamate",
+            "nl": "Prioriteiten van interventies",
             "pl": "Priorytety zgłoszeń",
             "sv": "Larmprioriteter",
             "uk": "Пріоритети викликів"
@@ -179,6 +187,7 @@
             "es": "Qué hay que reparar, quién lo hace y cuándo se termina",
             "fr": "Ce qu’il faut réparer, qui s’en charge et quand c’est fait",
             "it": "Che cosa riparare, chi lo fa e quando è finito",
+            "nl": "Wat hersteld moet worden, wie dat doet en wanneer het klaar is",
             "pl": "Co wymaga naprawy, kto ją wykona i kiedy jest gotowe",
             "sv": "Vad som ska repareras, vem som gör det och när det är klart",
             "uk": "Що потребує ремонту, хто його виконує і коли завершено"
@@ -198,6 +207,7 @@
         "es": "Las órdenes de trabajo guardan el historial de reparaciones de cada unidad.",
         "fr": "Les bons de travail conservent l’historique des réparations de chaque unité.",
         "it": "Gli ordini di lavoro conservano lo storico delle riparazioni di ogni mezzo.",
+        "nl": "Werkorders bewaren de herstelgeschiedenis van elke eenheid.",
         "pl": "Zlecenia pracy przechowują historię napraw każdej jednostki.",
         "sv": "Arbetsordrar sparar reparationshistoriken för varje enhet.",
         "uk": "Наряди зберігають історію ремонтів кожного підрозділу."

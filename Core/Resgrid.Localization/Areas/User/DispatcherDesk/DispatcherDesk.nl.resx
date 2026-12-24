@@ -1,0 +1,1392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AcceptedColumn" xml:space="preserve">
+    <value>Aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeTextsHelp" xml:space="preserve">
+    <value>De afzender krijgt een automatisch antwoord wanneer de sms bij een dispatcher aankomt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgeTextsLabel" xml:space="preserve">
+    <value>Sms-berichten automatisch bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionDone" xml:space="preserve">
+    <value>Klaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionFailed" xml:space="preserve">
+    <value>Dat is niet gelukt. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivityRangeHelpFormat" xml:space="preserve">
+    <value>Maximaal {0} dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivityTitle" xml:space="preserve">
+    <value>Activiteit van dispatchers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddBreakRow" xml:space="preserve">
+    <value>Pauze toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddBreakTitle" xml:space="preserve">
+    <value>Een pauze plannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddDispatcherButton" xml:space="preserve">
+    <value>Dispatcher toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddDispatcherHeader" xml:space="preserve">
+    <value>Een dispatcher aan deze dag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgeColumn" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllShiftDays" xml:space="preserve">
+    <value>Alle shiftdagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowSelfScheduledBreaksHelp" xml:space="preserve">
+    <value>Dispatchers in deze shift mogen hun eigen pauzes plannen en verplaatsen. Anders kunnen alleen supervisors van de dispatchpost en shiftverantwoordelijken dat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowSelfScheduledBreaksLabel" xml:space="preserve">
+    <value>Dispatchers plannen hun eigen pauzes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowUnscheduledDutyHelp" xml:space="preserve">
+    <value>Dispatchers mogen zich op de dispatchpost aanmelden zonder in een shift te zitten (evenementen, instellingen, vervanging).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowUnscheduledDutyLabel" xml:space="preserve">
+    <value>Dienst zonder shift toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoReturnHelp" xml:space="preserve">
+    <value>Een dispatcher dit aantal minuten na het einde van de pauzeduur opnieuw beschikbaar maken. 0 = nooit (de pauze loopt tot de dispatcher terugkomt of een supervisor ze beëindigt).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoReturnLabel" xml:space="preserve">
+    <value>Automatisch terug na (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableStat" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvgAcceptColumn" xml:space="preserve">
+    <value>Gem. tot aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvgCompleteColumn" xml:space="preserve">
+    <value>Gem. tot afhandelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwayReasonLabel" xml:space="preserve">
+    <value>Reden (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackInFormat" xml:space="preserve">
+    <value>Terug over {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BelowMinimumFormat" xml:space="preserve">
+    <value>Slechts {0} beschikbaar (minimum {1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardLoadFailed" xml:space="preserve">
+    <value>Het dispatchbord kon niet worden geladen. Er wordt zo meteen opnieuw geprobeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUpdatedFormat" xml:space="preserve">
+    <value>Bijgewerkt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakColumn" xml:space="preserve">
+    <value>Pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakLengthColumn" xml:space="preserve">
+    <value>Duur (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakMinutesColumn" xml:space="preserve">
+    <value>Pauzeminuten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakPlanEmpty" xml:space="preserve">
+    <value>Geen pauzes gepland.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakPlanHelp" xml:space="preserve">
+    <value>Doel = minuten na het begin van de shift; laat leeg om de pauze gelijkmatig te spreiden. "Pauzes plannen" verdeelt ze over de dispatchers van de dag zodat ze niet overlappen waar de dag dat toelaat, en laat nooit minder dan het minimum op de dispatchpost.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakPlanLabel" xml:space="preserve">
+    <value>Pauzeplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakPlannerButton" xml:space="preserve">
+    <value>Pauzeplanner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakReminderHelp" xml:space="preserve">
+    <value>Aantal minuten vóór een geplande pauze waarop de dispatcher wordt herinnerd. 0 = pas op het tijdstip zelf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakReminderLabel" xml:space="preserve">
+    <value>Pauzeherinnering (minuten vooraf)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakState.Active" xml:space="preserve">
+    <value>Nu met pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakState.Completed" xml:space="preserve">
+    <value>Genomen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakState.Missed" xml:space="preserve">
+    <value>Gemist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakState.Scheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakTargetColumn" xml:space="preserve">
+    <value>Doel (minuten na start)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakTargetPlaceholder" xml:space="preserve">
+    <value>Gelijkmatig spreiden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakTooltipFormat" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="BreakType.Break" xml:space="preserve">
+    <value>Pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakType.Meal" xml:space="preserve">
+    <value>Maaltijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakType.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakType.Personal" xml:space="preserve">
+    <value>Persoonlijk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakTypeColumn" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreaksColumn" xml:space="preserve">
+    <value>Pauzes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreaksMissedColumn" xml:space="preserve">
+    <value>Gemiste pauzes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreaksPlannedFormat" xml:space="preserve">
+    <value>{0} pauzes gepland.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreaksTitle" xml:space="preserve">
+    <value>Pauzes van dispatchers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByDispatcherHeader" xml:space="preserve">
+    <value>Per dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByKindHeader" xml:space="preserve">
+    <value>Werk per soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelBreakButton" xml:space="preserve">
+    <value>Pauze verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelBreakConfirm" xml:space="preserve">
+    <value>Deze geplande pauze verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CapacityHelp" xml:space="preserve">
+    <value>Aantal toegewezen items dat een dispatcher tegelijk kan hebben voor die als bezet telt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CapacityLabel" xml:space="preserve">
+    <value>Items per dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletedColumn" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConversationJoinHelp" xml:space="preserve">
+    <value>Een volgende sms of chat van dezelfde afzender binnen dit aantal minuten komt in hetzelfde gesprek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConversationJoinLabel" xml:space="preserve">
+    <value>Gespreksvenster (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountColumn" xml:space="preserve">
+    <value>Items</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageLane" xml:space="preserve">
+    <value>Bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageSlotFormat" xml:space="preserve">
+    <value>{0}: {1} beschikbaar, {2} met pauze, {3} van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageTimelineHeader" xml:space="preserve">
+    <value>Tijdlijn bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateLabel" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclinedColumn" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultBreakPlanHelp" xml:space="preserve">
+    <value>De pauzes die elke dispatcher krijgt in een shift zonder eigen pauzeplan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultBreakPlanLabel" xml:space="preserve">
+    <value>Standaard pauzeplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeskBoardButton" xml:space="preserve">
+    <value>Dispatchbord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeskBoardTitle" xml:space="preserve">
+    <value>Dispatchpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeskRoutingOffNotice" xml:space="preserve">
+    <value>Het toewijzen van werk aan dispatchers is uitgeschakeld. Roosters en pauzes werken nog; een beheerder van de organisatie kan de toewijzing inschakelen in de instellingen van de dispatchpost.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeskSupervisorBadge" xml:space="preserve">
+    <value>Supervisor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeskSupervisorColumn" xml:space="preserve">
+    <value>Supervisor dispatchpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchOnlyBadge" xml:space="preserve">
+    <value>Alleen dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchPositionsFilled" xml:space="preserve">
+    <value>Ingevulde dispatchplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchedColumn" xml:space="preserve">
+    <value>Gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherAddedToDay" xml:space="preserve">
+    <value>De dispatcher is aan de dag toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherColumn" xml:space="preserve">
+    <value>Dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherDeskMenu" xml:space="preserve">
+    <value>Dispatchpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherRemovedFromDay" xml:space="preserve">
+    <value>De dispatcher is van de dag gehaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherSignedUp" xml:space="preserve">
+    <value>U bent ingeschreven om op deze dag te dispatchen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherSignupApproved" xml:space="preserve">
+    <value>De inschrijving als dispatcher is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherSignupDenied" xml:space="preserve">
+    <value>De inschrijving als dispatcher is geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherSignupNeedsApproval" xml:space="preserve">
+    <value>Een shiftverantwoordelijke keurt inschrijvingen als dispatcher voor deze shift goed.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherSignupPending" xml:space="preserve">
+    <value>Uw inschrijving als dispatcher wacht op goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherWithdrawn" xml:space="preserve">
+    <value>U dispatcht niet meer op deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchersHeader" xml:space="preserve">
+    <value>Dispatchers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchersOnDutyHeader" xml:space="preserve">
+    <value>Dispatchers van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchersTabIntro" xml:space="preserve">
+    <value>Dispatchers bedienen de dispatchpost in de app Dispatch. Kies of deze shift dispatchers gebruikt, hoeveel er nodig zijn en hoe hun pauzes worden gepland.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueBackNow" xml:space="preserve">
+    <value>Nu terugverwacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DutyColumn" xml:space="preserve">
+    <value>Van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditBreakTitle" xml:space="preserve">
+    <value>Pauze wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailCallMode.AutoDispatch" xml:space="preserve">
+    <value>Onmiddellijk alarmeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailCallMode.AutoDispatchHelp" xml:space="preserve">
+    <value>De interventie uit de e-mail wordt meteen verstuurd (zoals voorheen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailCallMode.EnhancedAi" xml:space="preserve">
+    <value>Enhanced AI naar wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailCallMode.EnhancedAiHelp" xml:space="preserve">
+    <value>Enhanced AI leest de e-mail uit naar een wachtende interventie (type, prioriteit, adres) die een dispatcher nakijkt en verstuurt. Vereist Enhanced AI.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailCallMode.Pending" xml:space="preserve">
+    <value>Opslaan als wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailCallMode.PendingHelp" xml:space="preserve">
+    <value>De interventie uit de e-mail wordt opgeslagen als wachtende interventie die een dispatcher nakijkt en verstuurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailCallModeIntro" xml:space="preserve">
+    <value>Wat er gebeurt met een interventie die naar het alarmeringsadres van de organisatie wordt gemaild.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailCallModeLabel" xml:space="preserve">
+    <value>Gemailde interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Wachtende en geplande interventies, sms-berichten, telefoongesprekken, e-mails en chats aanbieden aan de dispatchers van dienst in de app Dispatch.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledLabel" xml:space="preserve">
+    <value>Werk toewijzen aan dispatchers van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndBreakButton" xml:space="preserve">
+    <value>Pauze beëindigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndBreakConfirm" xml:space="preserve">
+    <value>De pauze van {0} beëindigen en de dispatcher beschikbaar maken?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsFormat" xml:space="preserve">
+    <value>tot {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiUnavailable" xml:space="preserve">
+    <value>Enhanced AI is niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyOnBreak" xml:space="preserve">
+    <value>Deze dispatcher is al met pauze.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyOnRoster" xml:space="preserve">
+    <value>Deze persoon staat die dag al op het dispatchrooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AtCapacity" xml:space="preserve">
+    <value>Deze dispatcher heeft al zoveel werk als mogelijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.BreakNotFound" xml:space="preserve">
+    <value>Die pauze is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.BreakNotStartable" xml:space="preserve">
+    <value>Die pauze is al begonnen of beëindigd en kan niet worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.BreakOverlaps" xml:space="preserve">
+    <value>Die pauze overlapt met een andere pauze van dezelfde dispatcher.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ChannelUnavailable" xml:space="preserve">
+    <value>Dat kanaal is niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CoverageTooLow" xml:space="preserve">
+    <value>Dan zouden er minder dispatchers beschikbaar zijn dan het minimum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DeskDisabled" xml:space="preserve">
+    <value>De dispatchpost is uitgeschakeld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DispatchersNotEnabled" xml:space="preserve">
+    <value>Deze shift gebruikt geen dispatchers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.HoldingWork" xml:space="preserve">
+    <value>De dispatcher heeft nog werk; zet het eerst terug in de wachtrij.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidInput" xml:space="preserve">
+    <value>Sommige ingevoerde waarden zijn niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ItemNotAvailable" xml:space="preserve">
+    <value>Dat item is niet meer beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ItemNotFound" xml:space="preserve">
+    <value>Dat item is niet gevonden. Het is mogelijk al afgehandeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoCallbackNumber" xml:space="preserve">
+    <value>Voor deze dispatcher is geen terugbelnummer ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.None" xml:space="preserve">
+    <value>Er is niets misgegaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotADispatcher" xml:space="preserve">
+    <value>Deze persoon kan de dispatchpost niet bedienen: de machtiging om aan te melden in de app Dispatch is nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAssignedToYou" xml:space="preserve">
+    <value>Dat item is niet aan u toegewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotOnBreak" xml:space="preserve">
+    <value>Deze dispatcher is niet met pauze.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotOnDuty" xml:space="preserve">
+    <value>Deze dispatcher is nu niet van dienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotPermitted" xml:space="preserve">
+    <value>U mag dat niet doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotSignedIn" xml:space="preserve">
+    <value>Deze dispatcher is niet aangemeld op de dispatchpost.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ShiftNotFound" xml:space="preserve">
+    <value>Die shift is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalatedBadge" xml:space="preserve">
+    <value>Geëscaleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterDispatchersPlaceholder" xml:space="preserve">
+    <value>Dispatchers filteren...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromLabel" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeartbeatTimeoutHelp" xml:space="preserve">
+    <value>Aantal minuten zonder signaal van de app Dispatch voor een dispatcher geen werk meer toegewezen krijgt. 0 = nooit (een telefoon in slaapstand krijgt nog pushmeldingen; gemiste aanbiedingen zetten de dispatcher dan op afwezig).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeartbeatTimeoutLabel" xml:space="preserve">
+    <value>Time-out hartslagsignaal (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeldItemsFormat" xml:space="preserve">
+    <value>{0} in behandeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemColumn" xml:space="preserve">
+    <value>Artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Chat" xml:space="preserve">
+    <value>Chat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Email" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.PendingCall" xml:space="preserve">
+    <value>Wachtende interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.ScheduledCall" xml:space="preserve">
+    <value>Geplande interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Text" xml:space="preserve">
+    <value>Sms-bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Voice" xml:space="preserve">
+    <value>Telefoongesprek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindColumn" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendBelowMinimum" xml:space="preserve">
+    <value>Onder het minimum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendCovered" xml:space="preserve">
+    <value>Gedekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendDuty" xml:space="preserve">
+    <value>Van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendMissed" xml:space="preserve">
+    <value>Gemist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendNobodyOnDuty" xml:space="preserve">
+    <value>Niemand van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendOnBreak" xml:space="preserve">
+    <value>Nu met pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendOverlap" xml:space="preserve">
+    <value>Pauzes overlappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendPlanned" xml:space="preserve">
+    <value>Geplande pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendTaken" xml:space="preserve">
+    <value>Genomen pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumAvailableHelp" xml:space="preserve">
+    <value>Aantal dispatchers dat beschikbaar moet blijven; een pauze plannen of starten waardoor het daaronder zakt, geeft een waarschuwing. 0 = geen minimum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumAvailableLabel" xml:space="preserve">
+    <value>Minimum beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumOnDeskHelpFormat" xml:space="preserve">
+    <value>Aantal dispatchers dat tijdens deze shift beschikbaar moet blijven. 0 = het minimum van de organisatie ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumOnDeskLabel" xml:space="preserve">
+    <value>Minimum op de dispatchpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesShortFormat" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissedColumn" xml:space="preserve">
+    <value>Gemiste aanbiedingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissedOffersHelp" xml:space="preserve">
+    <value>Aantal opeenvolgende aanbiedingen dat een dispatcher laat verlopen voor de dispatchpost die op afwezig zet. 0 = nooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissedOffersLabel" xml:space="preserve">
+    <value>Gemiste aanbiedingen voor afwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextBreakFormat" xml:space="preserve">
+    <value>{0} gedurende {1} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextBreakLabel" xml:space="preserve">
+    <value>Volgende pauze:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoActivity" xml:space="preserve">
+    <value>Geen activiteit op de dispatchpost in deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDispatchersInWindow" xml:space="preserve">
+    <value>Er zijn in deze periode geen dispatchers van dienst of met pauzes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDispatchersOnDay" xml:space="preserve">
+    <value>Er staan nog geen dispatchers op deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDispatchersOnDesk" xml:space="preserve">
+    <value>Er zijn geen dispatchers van dienst of aangemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoEligibleDispatchers" xml:space="preserve">
+    <value>Nog niemand in de organisatie heeft de machtiging om aan te melden in de app Dispatch.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTransferTargets" xml:space="preserve">
+    <value>Geen andere dispatcher van dienst kan het nu overnemen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoWarnings" xml:space="preserve">
+    <value>Geen waarschuwingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotEligibleBadge" xml:space="preserve">
+    <value>Geen toegang tot Dispatch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotEligibleHelp" xml:space="preserve">
+    <value>Heeft de machtiging om aan te melden in de app Dispatch niet meer; verdwijnt van het rooster wanneer u opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSignedInBadge" xml:space="preserve">
+    <value>Niet aangemeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteLabel" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyOverdueLabel" xml:space="preserve">
+    <value>Supervisors verwittigen wanneer een dispatcher te laat terug is van een pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffDutyBadge" xml:space="preserve">
+    <value>Niet van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferTimeoutHelp" xml:space="preserve">
+    <value>Aantal seconden dat een aanbieding wacht tot de dispatcher ze aanneemt voor ze naar de volgende gaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferTimeoutLabel" xml:space="preserve">
+    <value>Time-out aanbieding (seconden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferedColumn" xml:space="preserve">
+    <value>Aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferedItemsFormat" xml:space="preserve">
+    <value>{0} aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnBreakStat" xml:space="preserve">
+    <value>Met pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDutyStat" xml:space="preserve">
+    <value>Van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnRosterColumn" xml:space="preserve">
+    <value>Op het rooster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDispatchPositionsFormat" xml:space="preserve">
+    <value>{0} dispatchplaatsen open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueBadge" xml:space="preserve">
+    <value>Te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueColumn" xml:space="preserve">
+    <value>Te laat terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueFormat" xml:space="preserve">
+    <value>{0} min te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueMinutesFormat" xml:space="preserve">
+    <value>In totaal {0} minuten te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverflowIntro" xml:space="preserve">
+    <value>Wat er gebeurt met een live sms-bericht of telefoongesprek wanneer elke dispatcher bezet is of pauze heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingApprovalBadge" xml:space="preserve">
+    <value>Wacht op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlanBreaksButton" xml:space="preserve">
+    <value>Pauzes plannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlanBreaksConfirm" xml:space="preserve">
+    <value>Het pauzeplan van de shift voor elke dispatcher op deze dag plaatsen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlanBreaksReplaceConfirm" xml:space="preserve">
+    <value>De geplande pauzes van deze dag verwijderen en het pauzeplan van de shift opnieuw plaatsen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlannedStartHelp" xml:space="preserve">
+    <value>In de tijdzone van de organisatie. Een pauze is een duur: vroeger begonnen is vroeger gedaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlannedStartLabel" xml:space="preserve">
+    <value>Gepland begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlannerLoadFailed" xml:space="preserve">
+    <value>De pauzeplanner kon niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreventBelowMinimumHelp" xml:space="preserve">
+    <value>Een pauze die onder het minimum zou komen weigeren in plaats van ervoor te waarschuwen, tenzij een supervisor ze start.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreventBelowMinimumLabel" xml:space="preserve">
+    <value>Pauzes onder het minimum verhinderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QueueEmpty" xml:space="preserve">
+    <value>Er wacht niets.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QueueEscalationHelp" xml:space="preserve">
+    <value>Aantal minuten dat een item niet toegewezen mag wachten voor elke dispatcher en supervisor van dienst wordt gewaarschuwd. 0 = nooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QueueEscalationLabel" xml:space="preserve">
+    <value>Wachtend werk escaleren na (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QueueHeader" xml:space="preserve">
+    <value>Open wachtrij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QueueState.Accepted" xml:space="preserve">
+    <value>In behandeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QueueState.Offered" xml:space="preserve">
+    <value>Aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QueueState.Queued" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseButton" xml:space="preserve">
+    <value>Terug in de wachtrij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseConfirm" xml:space="preserve">
+    <value>Dit item terug in de wachtrij zetten?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveBreakRow" xml:space="preserve">
+    <value>Deze pauze verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveDispatcherConfirm" xml:space="preserve">
+    <value>Deze dispatcher van de dag halen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveFromDayButton" xml:space="preserve">
+    <value>Van de dag halen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplacePlannedLabel" xml:space="preserve">
+    <value>Geplande pauzes vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequireShiftHelp" xml:space="preserve">
+    <value>Alleen dispatchers op het dispatchrooster van een shift voor de lopende dag zijn van dienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequireShiftLabel" xml:space="preserve">
+    <value>Dispatchers moeten in een shift zitten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredDispatchersHelp" xml:space="preserve">
+    <value>Aantal in te vullen dispatchplaatsen per dag (inschrijvingsplaatsen en doelbezetting). 0 = geen doel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredDispatchersLabel" xml:space="preserve">
+    <value>Benodigde dispatchers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteChatLabel" xml:space="preserve">
+    <value>Chats (WhatsApp, Slack, Teams, Telegram, Discord, Google Chat)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteEmailLabel" xml:space="preserve">
+    <value>E-mails (interventies opgeslagen als wachtend)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutePendingCallsLabel" xml:space="preserve">
+    <value>Wachtende interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteScheduledCallsLabel" xml:space="preserve">
+    <value>Geplande interventies (na te kijken vóór ze uitgaan)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteTextLabel" xml:space="preserve">
+    <value>Sms-berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteToDeskHelp" xml:space="preserve">
+    <value>De soorten werk die aan dispatchers worden aangeboden. Werk dat de dispatchpost niet aanneemt, wordt afgehandeld zoals voorheen. Een niet-aangevinkte e-mail of chat komt toch als wachtende interventie op de dispatchpost zolang Wachtende interventies is aangevinkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteToDeskLabel" xml:space="preserve">
+    <value>Naar de dispatchpost sturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteVoiceLabel" xml:space="preserve">
+    <value>Telefoongesprekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveBreakButton" xml:space="preserve">
+    <value>Pauze opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettingsButton" xml:space="preserve">
+    <value>Instellingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduledCallLeadHelp" xml:space="preserve">
+    <value>Aantal minuten voor het uitgaan van een geplande interventie waarop ze ter controle op de dispatchpost komt (ze gaat nog steeds vanzelf uit).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduledCallLeadLabel" xml:space="preserve">
+    <value>Controle geplande interventies (minuten vooraf)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectDispatcherToAdd" xml:space="preserve">
+    <value>Kies een dispatcher om toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetAvailableButton" xml:space="preserve">
+    <value>Beschikbaar zetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetAwayButton" xml:space="preserve">
+    <value>Afwezig zetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsBreaksSection" xml:space="preserve">
+    <value>Pauzes en bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsDeskSection" xml:space="preserve">
+    <value>Desk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsEmailSection" xml:space="preserve">
+    <value>Gemailde interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Hoe werk aan dispatchers van dienst in de app Dispatch wordt toegewezen, wat er gebeurt als niemand vrij is en hoe pauzes worden afgehandeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsOverflowSection" xml:space="preserve">
+    <value>Wanneer elke dispatcher bezet is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsRoutingSection" xml:space="preserve">
+    <value>Toewijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>De instellingen van de dispatchpost zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Instellingen dispatchpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftColumn" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDayLabel" xml:space="preserve">
+    <value>Shiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDispatchEnabledHelp" xml:space="preserve">
+    <value>Dispatchers kunnen op deze shift worden gezet (toegewezen shift) of zich ervoor inschrijven (inschrijfshift), alleen of naast de hulpverleners.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDispatchEnabledLabel" xml:space="preserve">
+    <value>Deze shift gebruikt dispatchers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDispatchOnlyHelp" xml:space="preserve">
+    <value>De shift bestaat alleen voor dispatchers (de A-, B- en C-shifts van een dispatchcentrale).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDispatchOnlyLabel" xml:space="preserve">
+    <value>Shift alleen voor dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowButton" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignOffAtShiftEndHelp" xml:space="preserve">
+    <value>Dispatchers worden van de dispatchpost afgemeld wanneer hun shiftdag eindigt; hun werk gaat terug naar de wachtrij.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignOffAtShiftEndLabel" xml:space="preserve">
+    <value>Afmelden bij einde van de shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupAsDispatcherButton" xml:space="preserve">
+    <value>Inschrijven als dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceAssigned" xml:space="preserve">
+    <value>Toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceSignup" xml:space="preserve">
+    <value>Ingeschreven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandingRosterHelp" xml:space="preserve">
+    <value>De dispatchers op elke dag van deze shift. Een supervisor van de dispatchpost beheert pauzes en verplaatst werk voor de andere dispatchers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandingRosterLabel" xml:space="preserve">
+    <value>Dispatchrooster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatAverageAnswer" xml:space="preserve">
+    <value>Gem. antwoordtijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatCancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatCompleted" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatCreated" xml:space="preserve">
+    <value>Items</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatEscalated" xml:space="preserve">
+    <value>Geëscaleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatOverflowed" xml:space="preserve">
+    <value>Overgelopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Available" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Away" xml:space="preserve">
+    <value>Afwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Busy" xml:space="preserve">
+    <value>Bezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Offline" xml:space="preserve">
+    <value>Offline</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.OnBreak" xml:space="preserve">
+    <value>Met pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateColumn" xml:space="preserve">
+    <value>Status op dispatchpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusColumn" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuppressAlertsHelp" xml:space="preserve">
+    <value>Tijdens de pauze krijgt een dispatcher geen meldingen of waarschuwingen van de dispatchpost, alleen de herinnering dat de pauze voorbij is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuppressAlertsLabel" xml:space="preserve">
+    <value>Geen waarschuwingen van de dispatchpost tijdens pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextOverflow.EnhancedAi" xml:space="preserve">
+    <value>Enhanced AI vult een wachtende interventie in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextOverflow.PendingQueue" xml:space="preserve">
+    <value>In de wachtrij laten wachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextOverflowLabel" xml:space="preserve">
+    <value>Sms-berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToLabel" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TodayCoverageHeader" xml:space="preserve">
+    <value>Bezetting van vandaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TransferButton" xml:space="preserve">
+    <value>Overdragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TransferToLabel" xml:space="preserve">
+    <value>Overdragen aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unassigned" xml:space="preserve">
+    <value>Niet toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownPerson" xml:space="preserve">
+    <value>Onbekende persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewCallButton" xml:space="preserve">
+    <value>Interventie bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceAiUnavailable" xml:space="preserve">
+    <value>Spraakintake met Enhanced AI is niet beschikbaar; bellers laten in plaats daarvan een bericht achter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceHoldHelp" xml:space="preserve">
+    <value>Aantal seconden dat een beller in de wacht staat voor een dispatcher voor de overloopafhandeling het overneemt. 0 = meteen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceHoldLabel" xml:space="preserve">
+    <value>Bellers in de wacht houden (seconden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceOverflow.EnhancedAiIntake" xml:space="preserve">
+    <value>Spraakintake met Enhanced AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceOverflow.Voicemail" xml:space="preserve">
+    <value>Voicemail naar een wachtende interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceOverflowLabel" xml:space="preserve">
+    <value>Telefoongesprekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitingInQueueFormat" xml:space="preserve">
+    <value>{0} wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitingStat" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.BreaksOverlap" xml:space="preserve">
+    <value>Pauzes overlappen van {1} tot {2}: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.CoverageBelowMinimum" xml:space="preserve">
+    <value>Slechts {0} dispatchers beschikbaar (minimum {1}) van {2} tot {3}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.LastLanguageMatch" xml:space="preserve">
+    <value>{0} is de laatste beschikbare dispatcher voor: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.NoCoverage" xml:space="preserve">
+    <value>Van {0} tot {1} zou niemand beschikbaar zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.OutsideDuty" xml:space="preserve">
+    <value>De pauze valt buiten de shiftdag: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.StartedEarly" xml:space="preserve">
+    <value>{0} is {1} minuten te vroeg met de pauze begonnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.StartedLate" xml:space="preserve">
+    <value>{0} is {1} minuten te laat met de pauze begonnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.WorkReturnedToQueue" xml:space="preserve">
+    <value>Werk van {0} is terug in de wachtrij gezet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WarningsHeader" xml:space="preserve">
+    <value>Waarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawButton" xml:space="preserve">
+    <value>Terugtrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawDispatcherConfirm" xml:space="preserve">
+    <value>Stoppen met dispatchen op deze dag?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardDispatchers" xml:space="preserve">
+    <value>Dispatchers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkColumn" xml:space="preserve">
+    <value>Werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkLoadFormat" xml:space="preserve">
+    <value>{0} van {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouBadge" xml:space="preserve">
+    <value>U</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Afwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>Spraak via privénummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>Publieke bellers naar de dispatcher leiden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>Een toetskeuze Engels of Spaans aanbieden vóór het doorverbinden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>Bemand vervangnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>Gebruik een bemand telefoonnummer met landcode. De privélijn gebruikt het als de dispatchpost niet kan opnemen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>Voer een bemand vervangnummer in internationaal formaat in, buiten de telefoonlijnen van Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Routering per site voor privénummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Upload een nagekeken opname die de toetsen per site vermeldt en zegt op 0 te drukken voor de dispatching. Oproepen zonder geldige keuze volgen de route van de organisatie. Laat ongebruikte rijen leeg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Nagekeken opname van het sitemenu (HTTPS-URL)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Toets</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Primair team</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Reserveteam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Bemand telefoonnummer van de site (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Voer een geldige HTTPS-URL in voor het nagekeken sitemenu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Gebruik voor elke site een andere toets, voer de naam in en kies teams in deze organisatie. Het reserveteam moet verschillen van het primaire team.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>Beschikbaarheid via externe telefonie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Koppel toestelnummers van uw telefoonsysteem aan dispatchers. Een recent bezetsignaal pauzeert nieuwe spraakaanbiedingen. Wis de feed-ID om de integratie uit te schakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>Feed-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>ID van toestelnummer of eindpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Een dispatcher selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Toestelnummer toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Voer een geldige feed-ID van maximaal 64 tekens in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Wijs elk toestelnummer toe aan een actief lid van de organisatie. Gebruik maximaal 64 unieke toestelnummers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.SendLimitReached" xml:space="preserve">
+    <value>Uw organisatie heeft voorlopig haar limiet voor oproepen naar ingetypte nummers bereikt, dus dit nummer is niet gebeld. Gebruik uw geverifieerde gsm-nummer of probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReplyLimitReached" xml:space="preserve">
+    <value>Uw organisatie heeft haar daglimiet voor antwoorden aan externe afzenders bereikt, dus dit antwoord is niet verzonden. Probeer het morgen opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

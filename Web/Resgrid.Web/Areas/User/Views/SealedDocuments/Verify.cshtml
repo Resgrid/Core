@@ -1,6 +1,7 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Signatures.VerifyDocumentView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Signatures.Signatures> signatureText
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Approvals.Approvals> approvalText
 @*
     "Verify a document" (e-Signature S1): an officer uploads a PDF; the page shows what the EU DSS validation says about its
     signatures and timestamps, and whether Resgrid issued exactly these bytes (subject details only for this department's own).
@@ -12,6 +13,13 @@
     ViewData["Subtitle"] = signatureText["VerifyIntro"].Value;
     ViewData["Error"] = Model.Message;
     var result = Model.Result;
+
+    // Approval documents are named by the approvals pages; the other kinds here.
+    string KindText(SignatureSubjectKinds kind)
+    {
+        var approval = approvalText["Kind" + kind];
+        return approval.ResourceNotFound ? Resgrid.Localization.Areas.User.ScreenText.ScreenTexts.Find("SealedDocuments.Kind." + kind) ?? kind.ToString() : approval.Value;
+    }
 }
 
 @await Html.PartialAsync("~/Areas/User/Views/Signatures/_Shell.cshtml")
@@ -63,7 +71,7 @@
                         @(result.IssuedByThisDepartment ? signatureText["VerifyIssuedHere"].Value : signatureText["VerifyIssuedElsewhere"].Value)
                         @if (result.IssuedByThisDepartment)
                         {
-                            <span>· @doc.Title · @((SignatureSubjectKinds)doc.SubjectKind)</span>
+                            <span>· @doc.Title · @KindText((SignatureSubjectKinds)doc.SubjectKind)</span>
                         }
                         @if (doc.TimestampedOn.HasValue)
                         {

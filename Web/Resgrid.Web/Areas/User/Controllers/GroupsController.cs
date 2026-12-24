@@ -22,6 +22,7 @@ using Resgrid.Web.Areas.User.Models.Groups;
 using Resgrid.Web.Helpers;
 using Microsoft.AspNetCore.Authorization;
 using Newtonsoft.Json;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -87,7 +88,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 
 			List<DepartmentGroup> groups = new List<DepartmentGroup>();
-			groups.Add(new DepartmentGroup { DepartmentGroupId = -1, Name = "None" });
+			groups.Add(new DepartmentGroup { DepartmentGroupId = -1, Name = ScreenTexts.Get("Msg.None") });
 			//groups.AddRange(model.Groups.Where(x => x.Type.HasValue && x.Type.Value == (int)DepartmentGroupTypes.Station));
 			groups.AddRange(model.Groups.Where(x => x.ParentDepartmentGroupId.HasValue == false));
 
@@ -111,7 +112,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId);
 
 			var groups = new List<DepartmentGroup>();
-			groups.Add(new DepartmentGroup { DepartmentGroupId = -1, Name = "None" });
+			groups.Add(new DepartmentGroup { DepartmentGroupId = -1, Name = ScreenTexts.Get("Msg.None") });
 			groups.AddRange(model.Groups.Where(x => x.ParentDepartmentGroupId.HasValue == false));
 
 			model.StationGroups = new SelectList(groups, "DepartmentGroupId", "Name");
@@ -120,7 +121,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// but only a group of this department.
 			if (model.NewGroup.ParentDepartmentGroupId.HasValue && model.NewGroup.ParentDepartmentGroupId.Value > 0
 				&& !DepartmentGroupHierarchy.IsValidParent(model.Groups, 0, model.NewGroup.ParentDepartmentGroupId.Value))
-				ModelState.AddModelError("NewGroup.ParentDepartmentGroupId", "The selected parent group is not valid.");
+				ModelState.AddModelError("NewGroup.ParentDepartmentGroupId", ScreenTexts.Get("Msg.Groups.ParentInvalid"));
 
 			var groupAdmins = new List<string>();
 			var groupUsers = new List<string>();
@@ -143,7 +144,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			foreach (var duplicateUser in duplicateUsers)
 			{
 				var profile = await _userProfileService.GetProfileByUserIdAsync(duplicateUser);
-				ModelState.AddModelError("", string.Format("{0} cannot be both a Group Admin and a Group Member. Please add them to only one list.", profile.FullName.AsFirstNameLastName));
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Groups.AdminAndMember", profile.FullName.AsFirstNameLastName));
 			}
 
 			foreach (var groupUser in allUsers.Distinct())
@@ -152,7 +153,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					var profile = await _userProfileService.GetProfileByUserIdAsync(groupUser);
 
-					ModelState.AddModelError("", string.Format("{0} is already in a group. Cannot add to another.", profile.FullName.AsFirstNameLastName));
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Groups.AlreadyInGroup", profile.FullName.AsFirstNameLastName));
 				}
 			}
 
@@ -163,19 +164,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 					if (String.IsNullOrEmpty(model.Latitude) && String.IsNullOrEmpty(model.Longitude))
 					{
 						if (String.IsNullOrEmpty(model.Address1))
-							ModelState.AddModelError("Address1", string.Format("The Address field is required for station groups"));
+							ModelState.AddModelError("Address1", ScreenTexts.Get("Msg.Groups.StationAddressRequired"));
 
 						if (String.IsNullOrEmpty(model.City))
-							ModelState.AddModelError("City", string.Format("The City field is required for station groups"));
+							ModelState.AddModelError("City", ScreenTexts.Get("Msg.Groups.StationCityRequired"));
 
 						if (String.IsNullOrEmpty(model.Country))
-							ModelState.AddModelError("Country", string.Format("The Country field is required for station groups"));
+							ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Groups.StationCountryRequired"));
 
 						if (String.IsNullOrEmpty(model.PostalCode))
-							ModelState.AddModelError("PostalCode", string.Format("The Postal Code field is required for station groups"));
+							ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Groups.StationPostalCodeRequired"));
 
 						if (String.IsNullOrEmpty(model.State))
-							ModelState.AddModelError("State", string.Format("The State field is required for station groups"));
+							ModelState.AddModelError("State", ScreenTexts.Get("Msg.Groups.StationStateRequired"));
 					}
 				}
 				else
@@ -183,7 +184,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var result = await _geoLocationProvider.GetCoordinatesFromW3W(model.What3Word);
 
 					if (result == null)
-						ModelState.AddModelError("What3Word", string.Format("The What3Words address entered was incorrect."));
+						ModelState.AddModelError("What3Word", ScreenTexts.Get("Msg.Groups.What3WordsInvalid"));
 					else
 					{
 						model.Latitude = result.Latitude.ToString();
@@ -375,7 +376,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else
 					model.ShiftsCount = 0;
 
-				model.Message = string.Format("Cannot delete the {0} group because it is the parent to other groups, has users or units in it or has shifts assigned to it.", model.Group.Name);
+				model.Message = ScreenTexts.Get("Msg.Groups.DeleteBlocked", model.Group.Name);
 
 				return View(model);
 			}
@@ -395,7 +396,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
 				try { await _deleteService.DeleteGroupAsync(group.DepartmentGroupId, DepartmentId, UserId, cancellationToken); }
 				catch (Resgrid.Model.Inventories.InventoryException ex) when (ex.Code == "HolderHistoryRetained")
-				{ model.Group = group; model.Message = "This group is referenced by inventory history and must be retained."; return View(model); }
+				{ model.Group = group; model.Message = ScreenTexts.Get("Msg.Groups.InventoryHistory"); return View(model); }
 				_eventAggregator.SendMessage<AuditEvent>(auditEvent);
 			}
 
@@ -419,7 +420,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.What3Word = model.EditGroup.What3Words;
 
 			List<DepartmentGroup> groups = new List<DepartmentGroup>();
-			groups.Add(new DepartmentGroup { DepartmentGroupId = -1, Name = "None" });
+			groups.Add(new DepartmentGroup { DepartmentGroupId = -1, Name = ScreenTexts.Get("Msg.None") });
 			groups.AddRange(model.Groups.Where(x => x.ParentDepartmentGroupId.HasValue == false && x.DepartmentGroupId != departmentGroupId));
 			model.StationGroups = new SelectList(groups, "DepartmentGroupId", "Name");
 
@@ -470,14 +471,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId);
 
 			List<DepartmentGroup> groups = new List<DepartmentGroup>();
-			groups.Add(new DepartmentGroup { DepartmentGroupId = -1, Name = "None" });
+			groups.Add(new DepartmentGroup { DepartmentGroupId = -1, Name = ScreenTexts.Get("Msg.None") });
 			groups.AddRange(model.Groups.Where(x => x.ParentDepartmentGroupId.HasValue == false && x.DepartmentGroupId != model.EditGroup.DepartmentGroupId));
 			model.StationGroups = new SelectList(groups, "DepartmentGroupId", "Name");
 
 			// Not itself, not one of its own descendants (a cycle), and only a group of this department.
 			if (model.EditGroup.ParentDepartmentGroupId.HasValue && model.EditGroup.ParentDepartmentGroupId.Value > 0
 				&& !DepartmentGroupHierarchy.IsValidParent(model.Groups, model.EditGroup.DepartmentGroupId, model.EditGroup.ParentDepartmentGroupId.Value))
-				ModelState.AddModelError("EditGroup.ParentDepartmentGroupId", "The selected parent group is not valid.");
+				ModelState.AddModelError("EditGroup.ParentDepartmentGroupId", ScreenTexts.Get("Msg.Groups.ParentInvalid"));
 
 			var group = await _departmentGroupsService.GetGroupByIdAsync(model.EditGroup.DepartmentGroupId);
 
@@ -524,7 +525,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			foreach (var duplicateUser in duplicateUsers)
 			{
 				var profile = await _userProfileService.GetProfileByUserIdAsync(duplicateUser);
-				ModelState.AddModelError("", string.Format("{0} cannot be both a Group Admin and a Group Member. Please add them to only one list.", profile.FullName.AsFirstNameLastName));
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Groups.AdminAndMember", profile.FullName.AsFirstNameLastName));
 			}
 
 			// Check newly added users are not in a *different* group � exclude the group being edited
@@ -533,7 +534,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (await _departmentGroupsService.IsUserInAGroupAsync(groupUser, model.EditGroup.DepartmentGroupId, DepartmentId))
 				{
 					var profile = await _userProfileService.GetProfileByUserIdAsync(groupUser);
-					ModelState.AddModelError("", string.Format("{0} is already in another group. Cannot add to this group.", profile.FullName.AsFirstNameLastName));
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Groups.AlreadyInOtherGroup", profile.FullName.AsFirstNameLastName));
 				}
 			}
 
@@ -544,19 +545,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 					if (String.IsNullOrEmpty(model.Latitude) && String.IsNullOrEmpty(model.Longitude))
 					{
 						if (String.IsNullOrEmpty(model.Address1))
-							ModelState.AddModelError("Address1", string.Format("The Address field is required for station groups"));
+							ModelState.AddModelError("Address1", ScreenTexts.Get("Msg.Groups.StationAddressRequired"));
 
 						if (String.IsNullOrEmpty(model.City))
-							ModelState.AddModelError("City", string.Format("The City field is required for station groups"));
+							ModelState.AddModelError("City", ScreenTexts.Get("Msg.Groups.StationCityRequired"));
 
 						if (String.IsNullOrEmpty(model.Country))
-							ModelState.AddModelError("Country", string.Format("The Country field is required for station groups"));
+							ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Groups.StationCountryRequired"));
 
 						if (String.IsNullOrEmpty(model.PostalCode))
-							ModelState.AddModelError("PostalCode", string.Format("The Postal Code field is required for station groups"));
+							ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Groups.StationPostalCodeRequired"));
 
 						if (String.IsNullOrEmpty(model.State))
-							ModelState.AddModelError("State", string.Format("The State field is required for station groups"));
+							ModelState.AddModelError("State", ScreenTexts.Get("Msg.Groups.StationStateRequired"));
 					}
 				}
 				else
@@ -564,7 +565,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var result = await _geoLocationProvider.GetCoordinatesFromW3W(model.What3Word);
 
 					if (result == null)
-						ModelState.AddModelError("What3Word", string.Format("The What3Words address entered was incorrect."));
+						ModelState.AddModelError("What3Word", ScreenTexts.Get("Msg.Groups.What3WordsInvalid"));
 					else
 					{
 						model.Latitude = result.Latitude.ToString();
@@ -631,6 +632,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					group.PrinterData = JsonConvert.SerializeObject(printer);
 				}
 				group.DispatchToPrinter = model.EditGroup.DispatchToPrinter;
+				group.IsExternal = model.EditGroup.IsExternal;
 
 				if (!String.IsNullOrWhiteSpace(group.Latitude))
 					group.Latitude = StringHelpers.SanitizeCoordinatesString(group.Latitude.Replace(" ", ""));
@@ -746,7 +748,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!string.IsNullOrWhiteSpace(model.GeoFence) && polygon == null)
 			{
 				model.Success = false;
-				model.Message = "The geofence is not a valid polygon. Draw an area with at least three points and try again.";
+				model.Message = ScreenTexts.Get("Msg.Groups.GeofenceInvalid");
 
 				return Json(model);
 			}
@@ -758,7 +760,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			await _departmentGroupsService.SaveAsync(group, cancellationToken);
 			model.Success = true;
-			model.Message = "The group boundary has been saved.";
+			model.Message = ScreenTexts.Get("Msg.Groups.BoundarySaved");
 
 			return Json(model);
 		}

@@ -14,7 +14,8 @@ namespace Resgrid.Tests.Services
 		/// a unit (ViewGroupUnits) and a unit's location (CanSeeUnitLocations), under every permission action that can
 		/// be locked to group.
 		/// They give the same answers as the visibility matrices: locked means the target's own group, except that
-		/// admins of a group above it (an area supervisor) count for the locked "department and group admins" rule.
+		/// admins of a group above it (an area supervisor) count for the locked "department and group admins" rule, and
+		/// for units everyone in a group above the station counts: units belong to stations, never to the area itself.
 		/// Department admins always pass; someone in no group shares a group with nobody.
 		/// </summary>
 		[TestFixture]
@@ -62,6 +63,7 @@ namespace Resgrid.Tests.Services
 					new DepartmentGroupMember { UserId = TargetA, IsAdmin = false });
 				var groupB = Group(GroupB, null, new DepartmentGroupMember { UserId = TargetB, IsAdmin = false });
 
+				_departmentGroupsServiceMock.Setup(m => m.GetAllGroupsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentGroup> { serviceArea, groupA, groupB });
 				_departmentGroupsServiceMock.Setup(m => m.GetGroupForUserAsync(It.IsAny<string>(), DepartmentId)).ReturnsAsync((DepartmentGroup)null);
 				foreach (var userId in new[] { AreaSupervisor, AreaMember })
 					_departmentGroupsServiceMock.Setup(m => m.GetGroupForUserAsync(userId, DepartmentId)).ReturnsAsync(serviceArea);
@@ -284,6 +286,30 @@ namespace Resgrid.Tests.Services
 				(await CanSeeUnit(type, MemberA, UnitB)).Should().BeFalse();
 				(await CanSeeUnit(type, MemberA, UnitNoStation)).Should().BeFalse();
 				(await CanSeeUnit(type, DepartmentAdmin, UnitB)).Should().BeTrue("department admins always pass, as in the matrices");
+			}
+
+			[TestCase(PermissionTypes.ViewGroupUnits)]
+			[TestCase(PermissionTypes.CanSeeUnitLocations)]
+			public async Task units_everyone_locked_reaches_down_from_an_area_to_the_stations_beneath_it(PermissionTypes type)
+			{
+				// Someone in an organizational group above the stations saw no unit at all: no unit has that group as its station.
+				Permit(type, PermissionActions.Everyone, true);
+
+				(await CanSeeUnit(type, AreaMember, UnitA)).Should().BeTrue();
+				(await CanSeeUnit(type, AreaMember, UnitB)).Should().BeFalse("group B isn't beneath the area");
+				(await CanSeeUnit(type, AreaMember, UnitNoStation)).Should().BeFalse();
+				(await CanSeeUnit(type, NoGroupMember, UnitA)).Should().BeFalse();
+			}
+
+			[TestCase(PermissionTypes.ViewGroupUnits)]
+			[TestCase(PermissionTypes.CanSeeUnitLocations)]
+			public async Task units_locked_rules_still_require_the_admin_or_the_role_from_the_area_above(PermissionTypes type)
+			{
+				Permit(type, PermissionActions.DepartmentAndGroupAdmins, true);
+				(await CanSeeUnit(type, AreaMember, UnitA)).Should().BeFalse();
+
+				Permit(type, PermissionActions.DepartmentAdminsAndSelectRoles, true, SelectedRoleId.ToString());
+				(await CanSeeUnit(type, AreaMember, UnitA)).Should().BeFalse();
 			}
 
 			[TestCase(PermissionTypes.ViewGroupUnits)]

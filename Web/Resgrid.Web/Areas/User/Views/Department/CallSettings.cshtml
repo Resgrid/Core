@@ -2,6 +2,7 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.AiDispatch.AiDispatch> aiDispatchLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.CadUpdates> cadUpdatesLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject Resgrid.Model.AiDispatch.IAiDispatchEnrichmentService aiDispatch
 @{
     ViewBag.Title = "Resgrid | " + @localizer["CallSettingsHeader"];
@@ -253,45 +254,45 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h4 class="modal-title">Resgrid Email Type</h4>
+                <h4 class="modal-title">@screenText["Department.EmailType.Title"]</h4>
             </div>
             <div class="modal-body">
                 <p>
-                    Want to use the Call Import system to add calls into Resgrid? Are you able to control the format of emails? If so use the Resgrid email type.
+                    @screenText["Department.EmailType.Intro"]
                 </p>
                 <dl>
-                    <dt>What is the Resgrid Email Type format?</dt>
+                    <dt>@screenText["Department.EmailType.FormatQuestion"]</dt>
                     <dd>
-                        The Resgrid email type is formatted like this, values are separated by the PIPE, or vertical bar, character: <br /> <br />
+                        @screenText["Department.EmailType.FormatText"] <br /> <br />
 
                         ID | TYPE | PRIORITY | ADDRESS | MAPPAGE | NATURE | NOTES
                     </dd>
-                    <dt>What are the values?</dt>
+                    <dt>@screenText["Department.EmailType.ValuesQuestion"]</dt>
                     <dd>
                         <dl class="dl-horizontal">
                             <dt>ID</dt>
-                            <dd>Incident Identifier from the CAD system. This field can be empty or set to 0000.</dd>
+                            <dd>@screenText["Department.EmailType.Id"]</dd>
                             <dt>TYPE</dt>
-                            <dd>Type of incident, can be anything, i.e. MEDICAL, FIRE, WILDLAND, HAZMAT, etc. When your department has Call Types set up and this value matches one of them, casing aside, the call is tagged with that Call Type. This value can also be empty.</dd>
+                            <dd>@screenText["Department.EmailType.Type"]</dd>
                             <dt>PRIORITY</dt>
-                            <dd>Priority of the Incident, either the priority name or its integer value. On the built in priorities that is Low = 0, Medium = 1, High = 2, Emergency = 3. When your department has Custom Call Priorities set up send the priority name instead, i.e. Structure Fire, casing aside. This value can be empty, and a value that does not match one of your priorities uses your department default priority.</dd>
+                            <dd>@screenText["Department.EmailType.Priority"]</dd>
                             <dt>ADDRESS</dt>
-                            <dd>Full Address of incident (Address, City, State, Zip). This value is required.</dd>
+                            <dd>@screenText["Department.EmailType.Address"]</dd>
                             <dt>MAPPAGE</dt>
-                            <dd>Map page of the Incident. This value can be empty.</dd>
+                            <dd>@screenText["Department.EmailType.MapPage"]</dd>
                             <dt>NATURE</dt>
-                            <dd>Nature of the Incident, the reason the call exists. I.e. "Fully involved 2 story residential structure". This value is required</dd>
+                            <dd>@screenText["Department.EmailType.Nature"]</dd>
                             <dt>NOTES</dt>
-                            <dd>Any additional information. This value can be empty.</dd>
+                            <dd>@screenText["Department.EmailType.Notes"]</dd>
                         </dl>
                     </dd>
-                    <dt>How do I specify blank/empty values</dt>
+                    <dt>@screenText["Department.EmailType.BlankQuestion"]</dt>
                     <dd>
-                        Just leave a space between the pipes: <br /> <br />
+                        @screenText["Department.EmailType.BlankText"] <br /> <br />
 
                         | MEDICAL | 3 | 155 Main St. Carson City, NV 89701 |  | 55 Y/O Male, Chest Pain, Diaphoretic, Conscious and abnormal breathing | <br /> <br />
 
-                        In this example ID, MAPPAGE and NOTES are empty/not supplied.
+                        @screenText["Department.EmailType.BlankExample"]
                     </dd>
                 </dl>
             </div>
@@ -307,16 +308,16 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h4 class="modal-title">Resgrid Text-To-Call Number</h4>
+                <h4 class="modal-title">@screenText["Department.TextToCallNumber"]</h4>
             </div>
             <div class="modal-body">
                 <div class="form-group">
                     <label class=" control-label">
-                        Country
+                        @localizer["CountryLabel"]
                     </label>
                     <div class="controls">
                         <select class="input-xlarge" id="country" name="country">
-                            <option value="" selected="selected">Select Country</option>
+                            <option value="" selected="selected">@screenText["Department.SelectCountry"]</option>
                             <option value="US">United States</option>
                             <option value="CA">Canada</option>
                             <option value="GB">United Kingdom</option>
@@ -328,7 +329,7 @@
                 <table class="table table-bordered table-striped table-hover data-table">
                     <thead>
                         <tr>
-                            <th>Phone Number</th>
+                            <th>@screenText["Department.PhoneNumber"]</th>
                             <th>&nbsp;</th>
                         </tr>
                     </thead>
@@ -336,7 +337,7 @@
                 </table>
             </div>
             <div class="modal-footer">
-                <a href="@Url.Action("CallSettings", "Department", new {area = "User"})" class="btn">Close</a>
+                <a href="@Url.Action("CallSettings", "Department", new {area = "User"})" class="btn">@commonLocalizer["Close"]</a>
             </div>
         </div>
     </div>

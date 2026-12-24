@@ -638,4 +638,31 @@
   <data name="PoiImportDailyLimitOne" xml:space="preserve">
     <value>Your department has used today's address lookups; {0} entry will be looked up after {1}.</value>
   </data>
+  <data name="CallMapLayersTitle" xml:space="preserve">
+    <value>Layers on call maps</value>
+  </data>
+  <data name="CallMapLayersHelp" xml:space="preserve">
+    <value>Choose which layers the map starts with when someone enters or opens a call: new, updated, archived and scheduled calls on the website, and the map for picking a call's location in the apps. A hidden layer can still be switched on while the map is open; the next call starts from these choices again. Other maps are not changed.</value>
+  </data>
+  <data name="CallMapLayersColumn" xml:space="preserve">
+    <value>On call maps</value>
+  </data>
+  <data name="CallMapLayersHydrants" xml:space="preserve">
+    <value>Hydrants</value>
+  </data>
+  <data name="CallMapLayersDefaultShown" xml:space="preserve">
+    <value>Same as other maps (now shown)</value>
+  </data>
+  <data name="CallMapLayersDefaultHidden" xml:space="preserve">
+    <value>Same as other maps (now hidden)</value>
+  </data>
+  <data name="CallMapLayersShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="CallMapLayersHide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="CallMapLayersSaved" xml:space="preserve">
+    <value>The layers on call maps were saved.</value>
+  </data>
 </root>

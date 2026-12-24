@@ -6819,6 +6819,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Як рекомендації найближчого підрозділу та список найближчих підрозділів упорядковують кандидатів: найшвидше прибуття (час виїзду плюс дорога, з розрахованим часом руху маршрутом, якщо його ввімкнено; типово) або найменша відстань по прямій.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Налаштування рекомендацій диспетчеризації / Спочатку власні ресурси</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Чи обирають картки реагування підрозділи та людей із зовнішніх груп лише для того, що не можуть закрити власні ресурси, хоч би як близько були зовнішні. Власні ресурси в період відпочинку все одно мають перевагу. Типово вимкнено: тоді зовнішні ресурси ранжуються разом з усіма іншими.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Утримуйте, щоб встановити статус</value>
   </data>
@@ -11755,5 +11761,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Встановлюється Resgrid, коли підрозділ створюється через реєстрацію, і видаляється, щойно учасник, який його зареєстрував, підтвердить свою електронну адресу. Поки її встановлено, підрозділ неактивний. Лише для читання, не налаштування, яке може змінювати адміністратор.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Публікувати оголошення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Хто може публікувати, змінювати й відкликати оголошення та бачити, хто їх закрив. Без збереженого правила — лише адміністратори підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Оголошення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Повідомлення, які учасники бачать на весь екран, коли наступного разу відкривають застосунок, кожен один раз, для всього підрозділу або для вибраних груп, ролей, змін, типів одиниць чи сертифікацій.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Повідомляйте всіх, хто відкриває застосунок, без зливи повідомлень і бачте поіменно, хто прочитав, а хто ні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Відкрийте Оголошення, виберіть Нове оголошення, введіть заголовок і повідомлення, виберіть, для кого воно, і опублікуйте. Дозвіл Публікувати оголошення дає змогу публікувати іншим.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Шари на картах викликів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>З якими шарами відкриваються карти для внесення та відкриття викликів; налаштовується в розділі Карти, Шари. Гідранти та кожен шар підрозділу можуть бути такими, як на інших картах, завжди показаними або завжди прихованими на початку, щоб позначка виклику не губилася. Стосується нових, оновлених, архівних і запланованих викликів на вебсайті та карти вибору місця виклику в застосунках. Прихований шар можна ввімкнути, поки карта відкрита; наступний виклик знову починається з налаштування.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

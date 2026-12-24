@@ -8029,6 +8029,38 @@
       "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); no group lock (lists are department-wide)",
       "EvidenceSource": "WorkforceProPermissionCatalog → ClaimsLogic.AddRecordClaims and CallbackListService on the MVC Callback lists pages. Changes also require the Workforce.HiringAssistant flag, an offered and licensed Workforce Pro add-on and a Workforce Pro seat held by the acting member (D33); reads need only the permission, so lists stay readable after a lapse. Changes are audited (CallbackListChanged, CallbackListReset, CallbackChargeCorrected) and every charge is written to the hash-chained charge ledger. Forced hire (preview and confirm) is checked by VacancyService against this permission and ManageVacancies on the vacancy (refusal order Unavailable, WorkforceProRequired, NotAllowed, SeatRequired, then the vacancy checks); ranked callbacks and overtime postings need only ManageVacancies. Members see their own place under My lists without it",
       "Availability": "available"
+    },
+    {
+      "Id": "permission.PublishAnnouncements",
+      "AreaId": "security",
+      "LabelKey": "Permission.PublishAnnouncements",
+      "HelpKey": "PermissionHelp.PublishAnnouncements",
+      "Binding": "PermissionTypes.PublishAnnouncements",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-23T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.PublishAnnouncements",
+      "DefaultValue": "No permission row: department admins only",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); no group lock (announcements are department-wide)",
+      "EvidenceSource": "DepartmentAnnouncementPermissionCatalog → DepartmentAnnouncementsService.CanPublishAsync, checked on every publish, edit, withdrawal and receipt read (MVC Announcements pages and v4 Announcements). Audited: AnnouncementPublished, AnnouncementEdited, AnnouncementWithdrawn",
+      "Availability": "available"
     }
   ],
   "Capabilities": [
@@ -11451,6 +11483,17 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-12-08T00:00:00Z"
+    },
+    {
+      "Id": "permission.PublishAnnouncements",
+      "Locale": "en",
+      "TitleKey": "Permission.PublishAnnouncements",
+      "Body": "Publish Announcements. Allows publishing, editing and withdrawing department announcements, the messages members see full screen the next time they open the app, and reading who has closed each one and who has not. With no saved rule only department admins may; it can be widened to group admins or chosen roles, never to everyone. Announcements are department-wide, so there is no group lock: a holder may address the whole department or any group. Every member reads and closes the announcements meant for them without it. Publishing, edits and withdrawals are audited with their times and audience, never the text.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-publishannouncements",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-23T00:00:00Z"
     }
   ]
 }

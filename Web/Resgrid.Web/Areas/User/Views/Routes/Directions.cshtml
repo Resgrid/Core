@@ -214,7 +214,7 @@
             if (Model.Plan.StartLatitude.HasValue && Model.Plan.StartLongitude.HasValue &&
                 Model.Plan.StartLatitude.Value != 0 && Model.Plan.StartLongitude.Value != 0)
             {
-                startPoint = new { lat = Model.Plan.StartLatitude.Value, lng = Model.Plan.StartLongitude.Value, name = "Start" };
+                startPoint = new { lat = Model.Plan.StartLatitude.Value, lng = Model.Plan.StartLongitude.Value, name = localizer["RouteStart"].Value };
             }
         }
         var startPoint = @Html.ScriptJson(startPoint);
@@ -241,8 +241,8 @@
                     provider = r.Provider,
                     attribution = r.Attribution,
                     isEstimate = r.IsEstimate,
-                    start = r.Start == null ? null : new { lat = r.Start.Latitude, lng = r.Start.Longitude, name = string.IsNullOrWhiteSpace(r.Start.Name) ? "Start" : r.Start.Name },
-                    end = r.End == null ? null : new { lat = r.End.Latitude, lng = r.End.Longitude, name = string.IsNullOrWhiteSpace(r.End.Name) ? "End" : r.End.Name },
+                    start = r.Start == null ? null : new { lat = r.Start.Latitude, lng = r.Start.Longitude, name = string.IsNullOrWhiteSpace(r.Start.Name) ? localizer["RouteStart"].Value : r.Start.Name },
+                    end = r.End == null ? null : new { lat = r.End.Latitude, lng = r.End.Longitude, name = string.IsNullOrWhiteSpace(r.End.Name) ? localizer["RouteEnd"].Value : r.End.Name },
                     legs = r.Legs.Select(l => new { distance = l.DistanceMeters, duration = l.DurationSeconds, offset = l.OffsetSeconds }).ToList()
                 };
             }

@@ -9,7 +9,7 @@
     graph in the DecisionGraphJson field; the server validates it on submit (one first step, every path to an outcome, no loops).
 *@
 @{
-    var priorities = (Model.CallPriorities ?? new List<DepartmentCallPriority>()).Where(p => !p.IsDeleted).Select(p => new { id = p.DepartmentCallPriorityId, name = p.Name }).ToList();
+    var priorities = (Model.CallPriorities ?? new List<DepartmentCallPriority>()).Where(p => !p.IsDeleted).Select(p => new { id = p.DepartmentCallPriorityId, name = p.Name, label = p.DisplayText() }).ToList();
 }
 <div class="ibox" id="caseFlowSection">
     <div class="ibox-title"><h5><i class="fa fa-sitemap" aria-hidden="true"></i> @localizer["CaseFlowHeader"]</h5></div>

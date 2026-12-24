@@ -24,7 +24,7 @@ namespace Resgrid.Tests.Services
 	[TestFixture]
 	public class WorkforceLocalizationTests
 	{
-		public static IEnumerable<string> Cultures => SupportedLocales.GetSupportedCultures();
+		public static IEnumerable<string> Cultures => Resgrid.Tests.Localization.LanguagesInProgress.CulturesFor("Areas/User/Workforce/Workforce");
 
 		[Test]
 		public void Workforce_views_controller_services_and_enum_labels_resolve_real_resource_keys()
@@ -99,6 +99,7 @@ namespace Resgrid.Tests.Services
 			["de"] = new[] { "Basis", "Code", "Dba", "Downloads", "EarningsSourceW2Box5", "Fein", "Format", "Naics", "Name", "PayCategoryUsar", "Phase", "RemoteInCa", "ReportTypeLaborContractorEmployee", "ReportTypePayrollEmployee", "Sein", "Status", "UsageSourceGps", "UsageSourceImport", "Version", "W2Box1", "W2Box5" },
 			["es"] = new[] { "Dba", "Fein", "Naics", "No", "PayCategoryEms", "PayCategoryHazMat", "PayCategoryUsar", "ResourceSourceManual", "Sein", "Total", "UsageSourceGps", "UsageSourceManual" },
 			["fr"] = new[] { "CategoryPersonnel", "Code", "Date", "Dba", "Distance", "EmploymentTypeIntermittent", "Exceptions", "Exemption", "Fein", "Format", "Miles", "Naics", "PayCategoryEms", "PayCategoryHazMat", "PayCategoryUsar", "Personnel", "Phase", "PhaseIncident", "Provenance", "ResourceCategoryMaintenance", "Sein", "Source", "Total", "UsageSourceGps", "UsageSourceImport", "Validation", "Version" },
+			["nl"] = new[] { "AllocationKilometer", "Basis", "CategoryOverhead", "Code", "Context", "CostComponentBasisPerShift", "Downloads", "Fein", "Naics", "Overhead", "PayBasisShift", "PayCategoryEms", "PayCategoryUsar", "PayComponentBasisPerShift", "PhaseIncident", "ResourceBasisPerKilometer", "Sein", "Status", "UsageSourceGps" },
 			["it"] = new[] { "Checksum", "Dba", "EmploymentTypePartTime", "Fein", "File", "Naics", "No", "PayCategoryEms", "PayCategoryHazMat", "PayCategoryUsar", "Sein", "UsageSourceGps" },
 			["pl"] = new[] { "Dba", "Fein", "Format", "Naics", "PayCategoryEms", "PayCategoryHazMat", "PayCategoryUsar", "Sein", "Status", "UsageSourceGps", "UsageSourceImport" },
 			["sv"] = new[] { "AllocationKilometer", "AllocationMile", "Dba", "EmploymentTypeIntermittent", "Fein", "Format", "Miles", "Naics", "PayCategoryEms", "PayCategoryHazMat", "PayCategoryUsar", "ResourceBasisPerKilometer", "ResourceBasisPerMile", "Sein", "StartOn", "Status", "UsageSourceGps", "UsageSourceImport", "Version" },

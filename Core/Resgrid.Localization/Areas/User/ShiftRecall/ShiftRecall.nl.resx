@@ -1,0 +1,681 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Wederoproeping</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Wederoproeping</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Dringende wederoproepingen en inzetpeilingen, en die welke op uw antwoord wachten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRecalls" xml:space="preserve">
+    <value>Wederoproepingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabStart" xml:space="preserve">
+    <value>Een wederoproeping starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabPoll" xml:space="preserve">
+    <value>Peiling voor inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabHolds" xml:space="preserve">
+    <value>Blokkeringen voor inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyRecallsHeader" xml:space="preserve">
+    <value>Wacht op uw antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMyRecalls" xml:space="preserve">
+    <value>Er wacht geen wederoproeping op uw antwoord.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenHeader" xml:space="preserve">
+    <value>Openstaande wederoproepingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenRecalls" xml:space="preserve">
+    <value>Er staat geen wederoproeping open.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentHeader" xml:space="preserve">
+    <value>Gesloten in de laatste 30 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRecentRecalls" xml:space="preserve">
+    <value>Geen wederoproepingen gesloten in de laatste 30 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Started" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Message" xml:space="preserve">
+    <value>Bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.ReportTo" xml:space="preserve">
+    <value>Melden bij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Closes" xml:space="preserve">
+    <value>Sluit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Recipients" xml:space="preserve">
+    <value>Verzonden naar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answer" xml:space="preserve">
+    <value>Antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Eta" xml:space="preserve">
+    <value>ETA</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answered" xml:space="preserve">
+    <value>Beantwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Delivery" xml:space="preserve">
+    <value>Verzonden via</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Deployment" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>Vastgehouden van – tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Vacancies" xml:space="preserve">
+    <value>Vervangingsplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenConsole" xml:space="preserve">
+    <value>Console openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Respond" xml:space="preserve">
+    <value>Beantwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Emergency" xml:space="preserve">
+    <value>Dringende wederoproeping</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.DeploymentPoll" xml:space="preserve">
+    <value>Peiling beschikbaarheid voor inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Closed" xml:space="preserve">
+    <value>Gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Pending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Coming" xml:space="preserve">
+    <value>Komt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Available" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Cant" xml:space="preserve">
+    <value>Kan niet komen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.NoAnswer" xml:space="preserve">
+    <value>Geen antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Bounced" xml:space="preserve">
+    <value>Niet bereikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Push" xml:space="preserve">
+    <value>Pushmelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Sms" xml:space="preserve">
+    <value>Sms-bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Voice" xml:space="preserve">
+    <value>Spraakoproep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Email" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Web" xml:space="preserve">
+    <value>Website</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Omni" xml:space="preserve">
+    <value>Resgrid-app</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Api" xml:space="preserve">
+    <value>API (integratie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Onbekend lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDepartment" xml:space="preserve">
+    <value>Hele organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesNever" xml:space="preserve">
+    <value>Open tot sluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>{0} uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0} minuten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollStarted" xml:space="preserve">
+    <value>Peiling verzonden naar {0} leden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallStarted" xml:space="preserve">
+    <value>Wederoproeping verzonden naar {0} leden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallStartedSending" xml:space="preserve">
+    <value>Wederoproeping gestart: tot nu toe {0} van {1} verzonden; de rest is onderweg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludesOnDuty" xml:space="preserve">
+    <value>inclusief leden die van dienst zijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartedBy" xml:space="preserve">
+    <value>Gestart op {0} door {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesAt" xml:space="preserve">
+    <value>Sluit op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedAt" xml:space="preserve">
+    <value>Gesloten op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelsUsed" xml:space="preserve">
+    <value>Via {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortOf" xml:space="preserve">
+    <value>{0} te weinig om het benodigde aantal te halen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetMet" xml:space="preserve">
+    <value>Benodigd aantal bereikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Bijgewerkt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaMinutes" xml:space="preserve">
+    <value>over {0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sending" xml:space="preserve">
+    <value>Verzenden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallClosedMessage" xml:space="preserve">
+    <value>De wederoproeping is gesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswerRecorded" xml:space="preserve">
+    <value>Uw antwoord is geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallIsClosed" xml:space="preserve">
+    <value>Deze wederoproeping is gesloten; er worden geen antwoorden meer aanvaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedDeployment" xml:space="preserve">
+    <value>Verwijderde inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenEnded" xml:space="preserve">
+    <value>tot vrijgave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Released" xml:space="preserve">
+    <value>Vrijgegeven {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Held" xml:space="preserve">
+    <value>In wacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Offering" xml:space="preserve">
+    <value>Wordt aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Filled" xml:space="preserve">
+    <value>Ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Cancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Expired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Wederoproeping is niet ingeschakeld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>U hebt geen machtiging om een wederoproeping te starten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Die wederoproeping is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMessage" xml:space="preserve">
+    <value>Voer een bericht van maximaal 250 tekens in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidReportTo" xml:space="preserve">
+    <value>"Melden bij" mag maximaal 200 tekens bevatten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGroup" xml:space="preserve">
+    <value>Kies een groep van deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRoles" xml:space="preserve">
+    <value>Kies rollen van deze organisatie (maximaal 50).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidNeeded" xml:space="preserve">
+    <value>Het benodigde aantal moet tussen 1 en 10.000 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCloses" xml:space="preserve">
+    <value>Kies wanneer de antwoorden sluiten (maximaal 7 dagen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoRecipients" xml:space="preserve">
+    <value>Geen enkel lid voldoet aan de keuzes voor groep, rollen en dienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DeploymentNotFound" xml:space="preserve">
+    <value>Kies een inzet van deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DeploymentClosed" xml:space="preserve">
+    <value>Die inzet is voltooid of geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyClosed" xml:space="preserve">
+    <value>Die wederoproeping is al gesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEta" xml:space="preserve">
+    <value>Voer een ETA van 0 tot 720 minuten in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTitle" xml:space="preserve">
+    <value>Een dringende wederoproeping starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHelp" xml:space="preserve">
+    <value>Roept leden die niet van dienst zijn nu terug in dienst. Ze antwoorden "Ik kom" met een ETA, of "Ik kan niet komen".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageLabel" xml:space="preserve">
+    <value>Bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageHelp" xml:space="preserve">
+    <value>Wat leden lezen, zoals de aard van een interventie. Maximaal 250 tekens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportToLabel" xml:space="preserve">
+    <value>Melden bij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportToHelp" xml:space="preserve">
+    <value>Post of verzamelplaats. Optioneel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesLabel" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesHelp" xml:space="preserve">
+    <value>Optioneel. Leden met minstens één van de gekozen rollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededLabel" xml:space="preserve">
+    <value>Benodigd aantal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededHelp" xml:space="preserve">
+    <value>Optioneel. De console toont hoeveel leden er nog nodig zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelsLabel" xml:space="preserve">
+    <value>Verzenden via</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelNotAllowed" xml:space="preserve">
+    <value>(niet toegestaan door het verzendbeleid)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeOnDutyLabel" xml:space="preserve">
+    <value>Ook leden vragen die nu van dienst zijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeOnDutyPollLabel" xml:space="preserve">
+    <value>Ook leden vragen die nu van dienst zijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesInLabel" xml:space="preserve">
+    <value>Antwoorden sluiten na</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewButton" xml:space="preserve">
+    <value>Ontvangers tellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewResult" xml:space="preserve">
+    <value>Er zouden {0} leden worden gevraagd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartButton" xml:space="preserve">
+    <value>Wederoproeping starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartConfirm" xml:space="preserve">
+    <value>Deze dringende wederoproeping nu verzenden?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyCostNote" xml:space="preserve">
+    <value>Bij een dringende wederoproeping gaat het om levens: ze negeert de stille uren en de verzendlimieten, zodat de maandlimiet ze nooit blokkeert. De sms-berichten en spraakoproepen ervan tellen wel mee voor het gebruik van deze maand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyUse" xml:space="preserve">
+    <value>Deze maand: {0} sms-berichten en {1} spraakoproepen gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowNote" xml:space="preserve">
+    <value>Het zijn nu stille uren: deze peiling wordt zonder sms-berichten of spraakoproepen verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollTitle" xml:space="preserve">
+    <value>Peiling beschikbaarheid voor inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollHelp" xml:space="preserve">
+    <value>Vraagt leden of ze beschikbaar zijn voor een inzet. Ze antwoorden "Beschikbaar" of "Ik kan niet komen".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentLabel" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenDeployments" xml:space="preserve">
+    <value>Er is geen actieve inzet om een peiling voor te houden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollMessageHelp" xml:space="preserve">
+    <value>Optioneel. Indien leeg, lezen leden de naam van de inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartPollButton" xml:space="preserve">
+    <value>Peiling verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsoleTitle" xml:space="preserve">
+    <value>Wederoproepingsconsole</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Needed" xml:space="preserve">
+    <value>Nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Coming" xml:space="preserve">
+    <value>Komt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Available" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Cant" xml:space="preserve">
+    <value>Kan niet komen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Pending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.NoAnswer" xml:space="preserve">
+    <value>Geen antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReached" xml:space="preserve">
+    <value>{0} niet bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unsent" xml:space="preserve">
+    <value>{0} nog te verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandDownLabel" xml:space="preserve">
+    <value>Leden die komen laten weten dat ze niet meer nodig zijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Wederoproeping sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Deze wederoproeping sluiten? Leden kunnen dan niet meer antwoorden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoRefresh" xml:space="preserve">
+    <value>wordt elke 10 seconden vernieuwd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddToDeployment" xml:space="preserve">
+    <value>Het inzetrooster openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDeployment" xml:space="preserve">
+    <value>Op de inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableHeader" xml:space="preserve">
+    <value>Beschikbare leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneAvailable" xml:space="preserve">
+    <value>Nog geen enkel lid heeft geantwoord beschikbaar te zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponsesHeader" xml:space="preserve">
+    <value>Antwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RespondTitle" xml:space="preserve">
+    <value>Uw antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourAnswer" xml:space="preserve">
+    <value>Uw antwoord:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComingButton" xml:space="preserve">
+    <value>Ik kom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableButton" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CantButton" xml:space="preserve">
+    <value>Ik kan niet komen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaLabel" xml:space="preserve">
+    <value>ETA (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaHelp" xml:space="preserve">
+    <value>Optioneel: minuten tot u aankomt (0 tot 720).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeAnswerHelp" xml:space="preserve">
+    <value>U kunt uw antwoord wijzigen zolang de wederoproeping openstaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldsTitle" xml:space="preserve">
+    <value>Blokkeringen voor inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldsHelp" xml:space="preserve">
+    <value>Leden die door een inzet van hun eigen rooster worden gehouden, en de openstaande plaatsen die daarvoor zijn aangemaakt. Wordt elke 15 minuten gesynchroniseerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHolds" xml:space="preserve">
+    <value>Er wordt geen enkel lid door een inzet vastgehouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowReleased" xml:space="preserve">
+    <value>Vrijgegeven leden tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideReleased" xml:space="preserve">
+    <value>Vrijgegeven leden verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoVacancies" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackfillOffNote" xml:space="preserve">
+    <value>Vervanging is uitgeschakeld in het verzendbeleid voor openstaande plaatsen: leden op inzet worden niet van hun eigen rooster gehouden en er worden geen openstaande plaatsen voor hen aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Uw organisatie heeft op korte tijd te veel wederoproepingen gestart of te veel berichten verzonden. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

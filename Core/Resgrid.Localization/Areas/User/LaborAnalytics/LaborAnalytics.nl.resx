@@ -1,0 +1,953 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AboveThreshold" xml:space="preserve">
+    <value>Boven de drempel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveBudget" xml:space="preserve">
+    <value>Budget dat vandaag dekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActualAmount" xml:space="preserve">
+    <value>Geraamde kosten tot nu toe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActualHours" xml:space="preserve">
+    <value>Werkelijke uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Alle groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllSavedReports" xml:space="preserve">
+    <value>Alle opgeslagen rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Geraamde kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AmountsWithheldDashboard" xml:space="preserve">
+    <value>Geraamde kosten zijn beschermd. Open een weergave en verifieer om ze te tonen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnySource" xml:space="preserve">
+    <value>Elke bron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Gearchiveerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AsOf" xml:space="preserve">
+    <value>Per</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BalanceHours" xml:space="preserve">
+    <value>Saldo in uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bank" xml:space="preserve">
+    <value>Verloftegoed</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Budget" xml:space="preserve">
+    <value>Budget</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetAmount" xml:space="preserve">
+    <value>Budget voor overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetDeleted" xml:space="preserve">
+    <value>Het budget is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetFiguresHidden" xml:space="preserve">
+    <value>Budgetcijfers zijn zichtbaar voor leden die loongegevens mogen zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetHours" xml:space="preserve">
+    <value>Gebudgetteerde uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetKeepFigures" xml:space="preserve">
+    <value>Laat het bedrag leeg om de huidige cijfers te behouden. Een nieuw bedrag vervangt het bedrag, de uren en de notitie samen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetSaved" xml:space="preserve">
+    <value>Het budget is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetWithheld" xml:space="preserve">
+    <value>De cijfers van het budget zijn beschermd en worden pas vergeleken nadat u verifieert en ze toont.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Budgets" xml:space="preserve">
+    <value>Budgetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetsAndFunding" xml:space="preserve">
+    <value>Budgetten en financiering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetsAndFundingHelp" xml:space="preserve">
+    <value>Stel een budget voor overuren in voor een periode, en koppel uren aan de subsidies, inzetten en terugvorderingen die ze betalen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByBank" xml:space="preserve">
+    <value>Per verloftegoed</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByMember" xml:space="preserve">
+    <value>Per lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid berekent deze cijfers op basis van uw urenstaten, roosters en verlofgegevens; uw organisatie controleert en bevestigt ze.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseAbsence" xml:space="preserve">
+    <value>Afwezigheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseDeployment" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseEvent" xml:space="preserve">
+    <value>Evenement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseNone" xml:space="preserve">
+    <value>Niet door een openstaande plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseOther" xml:space="preserve">
+    <value>Andere openstaande plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseUnderstaffed" xml:space="preserve">
+    <value>Onderbezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseUpstaff" xml:space="preserve">
+    <value>Extra bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompHours" xml:space="preserve">
+    <value>Uren inhaalrust</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteSourceHelp" xml:space="preserve">
+    <value>Een bron waaraan uren gekoppeld zijn, kan niet worden verwijderd; archiveer die in plaats daarvan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeltaFromMean" xml:space="preserve">
+    <value>Verschil met gemiddelde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentId" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentIdHelp" xml:space="preserve">
+    <value>Optioneel: de inzet die met deze bron wordt betaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DimensionPartial" xml:space="preserve">
+    <value>Sommige shiftdagen konden niet worden opgezocht, dus een deel van de overuren staat in deze groepering als onbekend. Verklein de periode voor alle details.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Uren aan dubbel loon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ElapsedDays" xml:space="preserve">
+    <value>Verstreken dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EqualizationScopeNote" xml:space="preserve">
+    <value>Deze weergave vergelijkt gewerkte overuren. Aangeboden of geweigerde uren (aangerekende uren) uit lijsten voor gelijke verdeling van overuren zijn niet inbegrepen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EqualizationThreshold" xml:space="preserve">
+    <value>Leden die meer dan {0}% boven het gemiddelde van hun graad zitten, worden gemarkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>CSV exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Forecast" xml:space="preserve">
+    <value>Prognose</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForecastHelp" xml:space="preserve">
+    <value>Verwacht = geraamde kosten tot nu toe + (geraamde kosten tot nu toe ÷ verstreken dagen) × resterende dagen. Een lineaire raming, geen voorspelling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingHelp" xml:space="preserve">
+    <value>Uren gekoppeld aan elke bron, en overuren die nog aan geen bron gekoppeld zijn. Koppel uren op de koppelpagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSource" xml:space="preserve">
+    <value>Financieringsbron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSourceDeleted" xml:space="preserve">
+    <value>De financieringsbron is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSourceSaved" xml:space="preserve">
+    <value>De financieringsbron is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSources" xml:space="preserve">
+    <value>Financieringsbronnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSourcesHelp" xml:space="preserve">
+    <value>Subsidies, inzetten en terugvorderingen. Elke tijdregistratie kan aan één bron worden gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy" xml:space="preserve">
+    <value>Groeperen op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupScopeNote" xml:space="preserve">
+    <value>U ziet alleen de leden van uw eigen groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideArchived" xml:space="preserve">
+    <value>Gearchiveerde verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HourlyRate" xml:space="preserve">
+    <value>Basisuurloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursOnlyNote" xml:space="preserve">
+    <value>Geraamde kosten worden alleen getoond aan leden die loontarieven mogen zien. U ziet uren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindDeployment" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindGrant" xml:space="preserve">
+    <value>Subsidie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindMutualAidClaim" xml:space="preserve">
+    <value>Bijstand of terugvordering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Known" xml:space="preserve">
+    <value>Bekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KnownUnavailable" xml:space="preserve">
+    <value>Een deel van de bekende gegevens kon niet worden gelezen; de prognose kan te laag zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>De historiek kon niet worden gelezen; het patroon ontbreekt en de prognose kan te laag zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborAnalytics" xml:space="preserve">
+    <value>Arbeidsanalyses</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>Overuren, laatste 30 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Laatste N dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveForecastHelp" xml:space="preserve">
+    <value>Bekend: goedgekeurd verlof in elke week. Patroon: het gemiddelde goedgekeurde verlof in dezelfde week over de voorbije drie jaar. Prognose: het hoogste van de twee.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LiabilityHelp" xml:space="preserve">
+    <value>Geraamde verplichting = positief verlofsaldo × basisuurloon. De tarieven komen uit de verloning in Business Ops, anders uit het loontarief van Workforce Pro. Een negatief saldo is geen verplichting.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Lines" xml:space="preserve">
+    <value>Regels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeanHours" xml:space="preserve">
+    <value>Gemiddelde uren van de graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersWithoutRate" xml:space="preserve">
+    <value>{0} lid/leden met een saldo hebben geen uurtarief en zijn niet in de berekening opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MixedCurrencies" xml:space="preserve">
+    <value>Loontarieven zijn in meer dan één munteenheid geregistreerd, dus geraamde kosten worden niet opgeteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewBudget" xml:space="preserve">
+    <value>Nieuw budget</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewFundingSource" xml:space="preserve">
+    <value>Nieuwe financieringsbron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextDays" xml:space="preserve">
+    <value>Volgende N dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBudget" xml:space="preserve">
+    <value>Geen budget dekt deze periode. De prognose toont alleen het huidige tempo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBudgets" xml:space="preserve">
+    <value>Nog geen budgetten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFundingRows" xml:space="preserve">
+    <value>Geen gekoppelde of niet-gekoppelde overuren in deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFundingSources" xml:space="preserve">
+    <value>Nog geen financieringsbronnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Geen leden met urenstaten in deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOvertime" xml:space="preserve">
+    <value>Geen overuren in deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPayCode" xml:space="preserve">
+    <value>Geen looncode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPosition" xml:space="preserve">
+    <value>Geen positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Geen graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRate" xml:space="preserve">
+    <value>Geen tarief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSavedReports" xml:space="preserve">
+    <value>Nog geen opgeslagen rapporten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Geen post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTaggableEntries" xml:space="preserve">
+    <value>Geen overeenkomende overuren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotTagged" xml:space="preserve">
+    <value>Niet gekoppeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeSpendHelp" xml:space="preserve">
+    <value>Overuren omvatten uren aan dubbel loon en inhaalrust die in plaats van overurenloon is opgebouwd. Oorzaak, positie en post komen van de openstaande plaats die het lid heeft ingevuld, anders van de plaats of groep waarin het lid was ingeroosterd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pattern" xml:space="preserve">
+    <value>Patroon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternYears" xml:space="preserve">
+    <value>Jaren in patroon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodEnd" xml:space="preserve">
+    <value>Einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodStart" xml:space="preserve">
+    <value>Begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionNumber" xml:space="preserve">
+    <value>Positie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Private" xml:space="preserve">
+    <value>Privé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedAmount" xml:space="preserve">
+    <value>Verwachte geraamde kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedHours" xml:space="preserve">
+    <value>Verwachte uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedOfBudget" xml:space="preserve">
+    <value>Verwacht aandeel van het budget</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedOverBudget" xml:space="preserve">
+    <value>Verwacht boven budget</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedLaborData" xml:space="preserve">
+    <value>Beschermde loongegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankNamesNote" xml:space="preserve">
+    <value>Graden worden met een nummer getoond tot de namen van de graden zijn ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankNumber" xml:space="preserve">
+    <value>Graad {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankSummary" xml:space="preserve">
+    <value>Gemiddelde {0} u · min. {1} u · max. {2} u · spreiding {3} u</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource" xml:space="preserve">
+    <value>Bron van het tarief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSourceBusinessOps" xml:space="preserve">
+    <value>Business Ops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSourceWorkforcePro" xml:space="preserve">
+    <value>Workforce Pro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RatesWithheld" xml:space="preserve">
+    <value>Sommige uurtarieven zijn beschermd en konden niet worden getoond; die leden zijn niet in de berekening opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>De add-on Workforce Pro is verlopen. U kunt rapporten lezen en exporteren; wijzigingen zijn opgeschort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Alleen-lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>Referentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReferenceHelp" xml:space="preserve">
+    <value>Subsidienummer, claimnummer of incidentordernummer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveTag" xml:space="preserve">
+    <value>Koppeling verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportFrom" xml:space="preserve">
+    <value>Uit {0} urenstaat/urenstaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportName" xml:space="preserve">
+    <value>Naam van het rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportRange" xml:space="preserve">
+    <value>{0} tot {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAsReport" xml:space="preserve">
+    <value>Opslaan als rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReportDeleted" xml:space="preserve">
+    <value>Het opgeslagen rapport is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReportHint" xml:space="preserve">
+    <value>Een opgeslagen rapport bewaart de weergave en de filters, niet de cijfers. Gebruik "Laatste N dagen" om het actueel te houden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReportSaved" xml:space="preserve">
+    <value>Het rapport is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReports" xml:space="preserve">
+    <value>Opgeslagen rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Alles selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareWithReaders" xml:space="preserve">
+    <value>Delen met iedereen die de arbeidsanalyse kan bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Shared" xml:space="preserve">
+    <value>Gedeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowArchived" xml:space="preserve">
+    <value>Gearchiveerde tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpentAmount" xml:space="preserve">
+    <value>Geraamde kosten tot nu toe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpentHours" xml:space="preserve">
+    <value>Verbruikte uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagLimit" xml:space="preserve">
+    <value>Maximaal {0} registraties tegelijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagResult" xml:space="preserve">
+    <value>{0} gekoppeld, {1} verplaatst, {2} ontkoppeld, {3} ongewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagSelectedTo" xml:space="preserve">
+    <value>Geselecteerde registraties koppelen aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagUntagged" xml:space="preserve">
+    <value>Niet-gekoppelde overuren koppelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaggedEntries" xml:space="preserve">
+    <value>Gekoppelde registraties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tagging" xml:space="preserve">
+    <value>Uren koppelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaggingTruncated" xml:space="preserve">
+    <value>Alleen de eerste {0} registraties worden getoond. Verklein de periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdPercent" xml:space="preserve">
+    <value>Drempel %</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Totaal aantal uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalTagged" xml:space="preserve">
+    <value>Totaal gekoppeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitHours" xml:space="preserve">
+    <value>uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitVacancies" xml:space="preserve">
+    <value>openstaande plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UntaggedOnly" xml:space="preserve">
+    <value>Alleen niet-gekoppelde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyForecastHelp" xml:space="preserve">
+    <value>Bekend: ingeroosterde plaatsen waarvan het lid goedgekeurd verlof heeft. Patroon: het gemiddelde aantal openstaande plaatsen in dezelfde week over de voorbije drie jaar. Prognose: het hoogste van de twee.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Weergave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>De add-on bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Visibility" xml:space="preserve">
+    <value>Zichtbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeekStart" xml:space="preserve">
+    <value>Week van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDepartment" xml:space="preserve">
+    <value>Hele organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withheld" xml:space="preserve">
+    <value>Beschermd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkDate" xml:space="preserve">
+    <value>Werkdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_rank" xml:space="preserve">
+    <value>Graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_position" xml:space="preserve">
+    <value>Positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_cause" xml:space="preserve">
+    <value>Oorzaak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_station" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_pay-code" xml:space="preserve">
+    <value>Looncode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_month" xml:space="preserve">
+    <value>Maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_funding-source" xml:space="preserve">
+    <value>Financieringsbron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_overtime-spend" xml:space="preserve">
+    <value>Overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_overtime-forecast" xml:space="preserve">
+    <value>Prognose overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_leave-liability" xml:space="preserve">
+    <value>Geraamde verlofverplichting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_leave-forecast" xml:space="preserve">
+    <value>Verlofprognose</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_vacancy-forecast" xml:space="preserve">
+    <value>Prognose openstaande plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_equalization" xml:space="preserve">
+    <value>Gelijke verdeling van overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_funding" xml:space="preserve">
+    <value>Overzicht financiering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_overtime-spend" xml:space="preserve">
+    <value>Overuren en geraamde kosten per lid, graad, positie, post, oorzaak, looncode, maand of financieringsbron.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_overtime-forecast" xml:space="preserve">
+    <value>De overuren van deze periode tot nu toe en een projectie aan het huidige tempo, vergeleken met het budget.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_leave-liability" xml:space="preserve">
+    <value>Opgebouwde verlofsaldi, geraamd aan het basisuurloon van elk lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_leave-forecast" xml:space="preserve">
+    <value>Komend goedgekeurd verlof, naast dezelfde weken van voorbije jaren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_vacancy-forecast" xml:space="preserve">
+    <value>Plaatsen die vrijkomen door goedgekeurd verlof, naast eerdere patronen van openstaande plaatsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_equalization" xml:space="preserve">
+    <value>Gewerkte overuren, vergeleken binnen elke graad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_funding" xml:space="preserve">
+    <value>Uren en geraamde kosten per subsidie, inzet of terugvordering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>De aanvraag kon niet worden voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAmountRequired" xml:space="preserve">
+    <value>Voer het bedrag van het budget voor overuren in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBudgetNotFound" xml:space="preserve">
+    <value>Dat budget is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Iemand anders heeft dit intussen gewijzigd. Laad opnieuw en probeer het nogmaals.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceArchived" xml:space="preserve">
+    <value>Die financieringsbron is gearchiveerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceExists" xml:space="preserve">
+    <value>Er bestaat al een financieringsbron met die naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceInUse" xml:space="preserve">
+    <value>Er zijn uren aan deze bron gekoppeld. Archiveer die in plaats daarvan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceNotFound" xml:space="preserve">
+    <value>Die financieringsbron is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotFound" xml:space="preserve">
+    <value>Die groep is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidAmount" xml:space="preserve">
+    <value>Voer een bedrag van nul of meer in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidFilter" xml:space="preserve">
+    <value>Controleer de filters.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Controleer de invoer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidKind" xml:space="preserve">
+    <value>Kies een soort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidRange" xml:space="preserve">
+    <value>Controleer de datums: het begin mag niet na het einde liggen en de periode mag maximaal tien jaar beslaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLaborAnalyticsUnavailable" xml:space="preserve">
+    <value>Arbeidsanalyse is niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayUnavailable" xml:space="preserve">
+    <value>Arbeidsanalyse is niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>U moet een actief lid van deze organisatie zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Voer een naam in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>U hebt geen machtiging om dat te doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve">
+    <value>Beschermde gegevens konden niet worden beschermd. Verifieer en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSavedReportInvalid" xml:space="preserve">
+    <value>Controleer de naam, de weergave en de filters van het rapport.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSavedReportNotFound" xml:space="preserve">
+    <value>Dat opgeslagen rapport is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>Daarvoor hebt u een licentieplaats van Workforce Pro nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTextTooLong" xml:space="preserve">
+    <value>Een ingevoerde tekst is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeEntryNotFound" xml:space="preserve">
+    <value>Een of meer tijdregistraties zijn niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorUnknownView" xml:space="preserve">
+    <value>Onbekende rapportweergave.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>De add-on Workforce Pro is vervallen. Wijzigingen zijn onderbroken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimateNote" xml:space="preserve">
+    <value>Geraamde kost = uren × (basisuurloon × de vermenigvuldiger van de looncode). Het is een planningsraming, geen loon: uw loonsysteem berekent loon, belastingen, inhoudingen en voordelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

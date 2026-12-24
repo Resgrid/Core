@@ -1,20 +1,21 @@
 ﻿@using Resgrid.Model
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Command.CommandIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-  ViewBag.Title = "Resgrid | Commands";
+  ViewBag.Title = "Resgrid | " + screenText["Command.Commands"];
 }
 
 
 <div class="row wrapper border-bottom white-bg page-heading">
   <div class="col-sm-4">
-    <h2>Commands</h2>
+    <h2>@screenText["Command.Commands"]</h2>
     <ol class="breadcrumb">
       <li>
-        <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+        <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
       </li>
       <li class="active">
-        <strong>Commands</strong>
+        <strong>@screenText["Command.Commands"]</strong>
       </li>
     </ol>
   </div>
@@ -22,7 +23,7 @@
   {
     <div class="col-sm-8">
       <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-        <a title="Browse command board examples" class="btn btn-success" asp-controller="Command" asp-action="Templates" asp-route-area="User">New Command Definition</a>
+        <a title="@screenText["Command.BrowseExamplesTitle"]" class="btn btn-success" asp-controller="Command" asp-action="Templates" asp-route-area="User">@screenText["Command.NewDefinition"]</a>
       </div>
     </div>
   }
@@ -38,16 +39,16 @@
               <thead>
                 <tr>
                   <th>
-                    Name
+                    @commonLocalizer["Name"]
                   </th>
                   <th>
-                    Description
+                    @commonLocalizer["Description"]
                   </th>
                   <th>
-                    Type
+                    @commonLocalizer["Type"]
                   </th>
                   <th>
-                    Lanes
+                    @screenText["Command.Lanes"]
                   </th>
                   <th class="span1">
                   </th>
@@ -66,22 +67,22 @@
                     <td>
                       @if (t.CallTypeId != null)
 					  {
-                        @(Model.CallTypes?.FirstOrDefault(x => x.CallTypeId == t.CallTypeId.Value)?.Type ?? "Unknown Call Type")
+                        @(Model.CallTypes?.FirstOrDefault(x => x.CallTypeId == t.CallTypeId.Value)?.Type ?? screenText["Command.UnknownCallType"].Value)
 					  }
 					  else
 					  {
-                        @Html.Raw("Any Call Type")
+                        @screenText["Command.AnyCallType"]
 					  }
                     </td>
-                    <td>@(t.Assignments?.Count ?? 0) lane(s)</td>
+                    <td>@screenText["Command.LaneCount", t.Assignments?.Count ?? 0]</td>
                     <td>
-                      <a asp-controller="Command" asp-action="View" asp-route-area="User" asp-route-commandId="@t.CommandDefinitionId" class="btn btn-xs btn-info">View</a>
+                      <a asp-controller="Command" asp-action="View" asp-route-area="User" asp-route-commandId="@t.CommandDefinitionId" class="btn btn-xs btn-info">@commonLocalizer["View"]</a>
                       @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 					  {
-                        <a asp-controller="Command" asp-action="Edit" asp-route-area="User" asp-route-commandId="@t.CommandDefinitionId" class="btn btn-xs btn-primary">Edit</a>
+                        <a asp-controller="Command" asp-action="Edit" asp-route-area="User" asp-route-commandId="@t.CommandDefinitionId" class="btn btn-xs btn-primary">@commonLocalizer["Edit"]</a>
                         <form asp-controller="Command" asp-action="Delete" asp-route-area="User" method="post" style="display:inline">
                           <input type="hidden" name="commandId" value="@t.CommandDefinitionId" />
-                          <button type="submit" class="btn btn-xs btn-danger" data-confirm="WARNING: This will remove this command from the system. Are you sure you want to delete the @t.Name command?" rel="nofollow">Delete</button>
+                          <button type="submit" class="btn btn-xs btn-danger" data-confirm="@screenText["Command.DeleteConfirm", t.Name]" rel="nofollow">@commonLocalizer["Delete"]</button>
                         </form>
 					  }
                     </td>

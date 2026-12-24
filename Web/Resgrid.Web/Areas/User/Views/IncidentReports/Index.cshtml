@@ -135,10 +135,10 @@
 											<td>@(r.RecordNumber ?? r.DraftReference)</td>
 											<td>@r.IncidentNumber</td>
 											<td>@r.DisplaySummary</td>
-											<td><span class="label label-primary">@(((RmsRecordState)r.State).ToString())</span></td>
+											<td><span class="label label-primary">@BuiltInNames.ForEnum((RmsRecordState)r.State)</span></td>
 											@if (Model.NerisWorkflowsEnabled)
 											{
-												<td>@(r.LastSubmissionState.HasValue ? ((RmsSubmissionState)r.LastSubmissionState.Value).ToString() : "-")</td>
+												<td>@(r.LastSubmissionState.HasValue ? localizer["SubmissionState" + (RmsSubmissionState)r.LastSubmissionState.Value].Value : "-")</td>
 												<td>@(r.NerisIncidentId ?? "-")</td>
 											}
 											<td>@Name(r.OwnerUserId)</td>

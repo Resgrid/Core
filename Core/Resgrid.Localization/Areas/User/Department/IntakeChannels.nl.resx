@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Intakekanalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Berichten die naar een intakekanaal worden verzonden, worden wachtende interventies. Een dispatcher kijkt elke interventie na en kiest wie ernaartoe wordt gestuurd; de intake alarmeert nooit zelf iemand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureOff" xml:space="preserve">
+    <value>Intakekanalen zijn nog niet ingeschakeld voor uw organisatie. U kunt nu al kanalen instellen; ze maken interventies aan zodra de functie is ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddChannel" xml:space="preserve">
+    <value>Kanaal toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditChannel" xml:space="preserve">
+    <value>Kanaal bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoChannels" xml:space="preserve">
+    <value>Er zijn nog geen intakekanalen ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameHelp" xml:space="preserve">
+    <value>Wordt getoond bij de wachtende interventies die dit kanaal aanmaakt, bijvoorbeeld "Ziekenhuislijn voor transfers".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Kanaaltype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode" xml:space="preserve">
+    <value>Verwerking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeTemplate" xml:space="preserve">
+    <value>Interventiesjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeEnhancedAi" xml:space="preserve">
+    <value>Enhanced AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>Interventiesjabloon leest het bericht met een van uw e-mailformaten voor interventies. Enhanced AI slaat het bericht op als wachtende interventie en vult daarna het interventietype, het adres, de prioriteit en een samenvatting in (vereist de add-on Enhanced AI met AI-intake).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateFormat" xml:space="preserve">
+    <value>Sjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowedSenders" xml:space="preserve">
+    <value>Toegestane afzenders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowedSendersHelp" xml:space="preserve">
+    <value>Gescheiden door komma's: telefoonnummers (met * als jokerteken), e-mailadressen of @domeinen, of gebruikers-ID's van het platform. Laat leeg om iedereen te aanvaarden die het adres kan bereiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultPriority" xml:space="preserve">
+    <value>Standaardprioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultCallType" xml:space="preserve">
+    <value>Standaardinterventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseDepartmentDefault" xml:space="preserve">
+    <value>Standaard van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneOption" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendAcknowledgement" xml:space="preserve">
+    <value>De afzender antwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendAcknowledgementHelp" xml:space="preserve">
+    <value>Stuurt een korte ontvangstbevestiging met het interventienummer. Sms-berichten worden beantwoord vanaf het hoofdnummer van Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Disable" xml:space="preserve">
+    <value>Uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThisMonth" xml:space="preserve">
+    <value>Deze maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Dit intakekanaal verwijderen? Berichten die naar het adres ervan worden verzonden, maken dan geen interventies meer aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Het intakekanaal is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>Het intakekanaal is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidAddress" xml:space="preserve">
+    <value>Dat adres is niet geldig voor dit kanaaltype.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AddressInUse" xml:space="preserve">
+    <value>Dat adres wordt al gebruikt door een ander intakekanaal of als alarmerings-e-mailadres van een organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NameRequired" xml:space="preserve">
+    <value>Voer een naam in voor het kanaal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Invalid" xml:space="preserve">
+    <value>Het kanaal kon niet worden opgeslagen. Controleer de waarden en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSenders" xml:space="preserve">
+    <value>Vermeld hoogstens 200 toegestane afzenders van elk hoogstens 256 tekens, gescheiden door komma's of nieuwe regels. Het kanaal is niet opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.Sms" xml:space="preserve">
+    <value>Sms-bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.Email" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.WhatsApp" xml:space="preserve">
+    <value>WhatsApp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.Slack" xml:space="preserve">
+    <value>Slack</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.Teams" xml:space="preserve">
+    <value>Microsoft Teams</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.Telegram" xml:space="preserve">
+    <value>Telegram</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.Discord" xml:space="preserve">
+    <value>Discord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.GoogleChat" xml:space="preserve">
+    <value>Google Chat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.Webhook" xml:space="preserve">
+    <value>Ondertekende webhook</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type.Voice" xml:space="preserve">
+    <value>Telefonische oproep (spraak)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Sms" xml:space="preserve">
+    <value>Het eigen inkomende dispatchnummer van de organisatie in internationaal formaat, bijvoorbeeld +17755550100. Dat nummer maakt zijn eigen kanaal aan wanneer het wordt ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Voice" xml:space="preserve">
+    <value>Het eigen inkomende dispatchnummer van de organisatie in internationaal formaat. Melders die geen lid zijn, worden door de Enhanced AI-spraakintake via gesproken vragen begeleid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Email" xml:space="preserve">
+    <value>Het gedeelte vóór de @. E-mail die naar die naam bij {0} wordt verzonden, wordt een wachtende interventie. Dit moet verschillen van het alarmerings-e-mailadres van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.WhatsApp" xml:space="preserve">
+    <value>Het WhatsApp-afzendernummer in internationaal formaat. Resgrid-support registreert de afzender op het Twilio-account van Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Slack" xml:space="preserve">
+    <value>Workspace-ID/kanaal-ID, bijvoorbeeld T012ABCDE/C034FGHIJ. Nodig de Resgrid-app uit in het kanaal met /invite @Resgrid en kopieer daarna de kanaal-ID uit de kanaaldetails en de workspace-ID uit de informatie over deze workspace.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Teams" xml:space="preserve">
+    <value>Tenant-ID/kanaal-ID, bijvoorbeeld 72f988bf-86f1-41af-91ab-2d7cd011db47/19:abc123@thread.tacv2. Voeg de Resgrid-app toe aan het team en haal de link naar het kanaal op: de kanaal-ID is het gedeelte 19:…@thread.tacv2 en de tenant-ID is de waarde van tenantId. Vermeld @Resgrid in het kanaal om een aanvraag te verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Telegram" xml:space="preserve">
+    <value>De chat-ID; groeps-ID's zijn negatief, bijvoorbeeld -1001234567890. Voeg de Resgrid-bot toe aan de groep. Begin een aanvraag met /intake of vermeld de bot als de privacymodus is ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Discord" xml:space="preserve">
+    <value>De kanaal-ID (schakel de ontwikkelaarsmodus in, klik met de rechtermuisknop op het kanaal en kopieer de kanaal-ID). Voeg de Resgrid-app toe aan de server en gebruik /resgrid in het kanaal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.GoogleChat" xml:space="preserve">
+    <value>De naam van de ruimte uit de URL van de ruimte, bijvoorbeeld spaces/AAAAbCdEfGh. Voeg de Resgrid-app toe aan de ruimte en vermeld ze om een aanvraag te verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Webhook" xml:space="preserve">
+    <value>Resgrid maakt de webhook-URL en het ondertekeningsgeheim aan wanneer u opslaat. Elk systeem dat een ondertekende HTTPS-aanvraag kan verzenden, kan interventies aanmaken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatRules" xml:space="preserve">
+    <value>In een gekoppelde chat is elk nieuw bericht een aanvraag; antwoorden in een thread tellen alleen als ze Resgrid vermelden. Rechtstreekse berichten aan de Resgrid-bot werken zoals voorheen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WebhookUrl" xml:space="preserve">
+    <value>Webhook-URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WebhookSecret" xml:space="preserve">
+    <value>Ondertekeningsgeheim</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WebhookSecretOnce" xml:space="preserve">
+    <value>Kopieer het geheim nu. Het wordt alleen deze ene keer getoond; vernieuw het als het verloren gaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WebhookNoSecret" xml:space="preserve">
+    <value>Er is geen ondertekeningsgeheim ingesteld, dus elke aanvraag wordt geweigerd. Vernieuw het geheim om er een aan te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotateSecret" xml:space="preserve">
+    <value>Geheim vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotateConfirm" xml:space="preserve">
+    <value>Het ondertekeningsgeheim vernieuwen? Het huidige geheim werkt dan onmiddellijk niet meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WebhookSigning" xml:space="preserve">
+    <value>Onderteken elke aanvraag met de header X-Resgrid-Signature: t=&lt;unix seconds&gt;,v1=&lt;hex HMAC-SHA256 of "t.body" using the secret&gt; (de unix-tijd in seconden en de hexadecimale HMAC-SHA256 van "t.body", berekend met het geheim). Aanvragen ouder dan {0} seconden worden geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WebhookSample" xml:space="preserve">
+    <value>Voorbeeldaanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WebhookBody" xml:space="preserve">
+    <value>De body is JSON: message (verplicht), subject, sender, externalId (een herhaling met dezelfde ID maakt nooit een tweede interventie aan), address, latitude en longitude.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via" xml:space="preserve">
+    <value>via {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViaType" xml:space="preserve">
+    <value>via {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextSettingsIntro" xml:space="preserve">
+    <value>Intakekanalen zetten sms-berichten, e-mails, chatberichten en webhook-aanvragen om in wachtende interventies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageIntakeChannels" xml:space="preserve">
+    <value>Intakekanalen beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedSenders" xml:space="preserve">
+    <value>Geblokkeerde afzenders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedSendersIntro" xml:space="preserve">
+    <value>Afzenders die een dispatcher als spam heeft genegeerd. Hun sms-berichten en oproepen naar uw intakekanalen worden geregistreerd maar maken geen interventies aan, en er wordt niets naar hen teruggestuurd. Een blokkering eindigt vanzelf op de getoonde datum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBlockedSenders" xml:space="preserve">
+    <value>Er zijn geen afzenders geblokkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sender" xml:space="preserve">
+    <value>Afzender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedBy" xml:space="preserve">
+    <value>Geblokkeerd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedOn" xml:space="preserve">
+    <value>Geblokkeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedUntil" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedCall" xml:space="preserve">
+    <value>Interventie bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockExpired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedUntilLifted" xml:space="preserve">
+    <value>Tot opheffing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>Deblokkeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnblockConfirm" xml:space="preserve">
+    <value>Deze afzender deblokkeren? Berichten van deze afzender maken dan weer wachtende interventies aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unblocked" xml:space="preserve">
+    <value>De afzender is gedeblokkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissAsSpam" xml:space="preserve">
+    <value>Negeren als spam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissConfirm" xml:space="preserve">
+    <value>Deze interventie als spam negeren? Ze wordt geannuleerd en niemand wordt verwittigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissBlockSender" xml:space="preserve">
+    <value>De afzender ook {0} dagen blokkeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissBlockSenderForever" xml:space="preserve">
+    <value>Ook de afzender blokkeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dismissed" xml:space="preserve">
+    <value>De interventie is genegeerd als spam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissedAndBlocked" xml:space="preserve">
+    <value>De interventie is genegeerd als spam en de afzender is geblokkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissedNotBlockable" xml:space="preserve">
+    <value>De interventie is genegeerd als spam. De melder heeft het nummer afgeschermd en kon dus niet worden geblokkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissNotPending" xml:space="preserve">
+    <value>Deze interventie is niet meer wachtend, dus kan ze niet als spam worden genegeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissFailed" xml:space="preserve">
+    <value>De interventie kon nu niet worden genegeerd en is nog altijd wachtend. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedSendersUnavailable" xml:space="preserve">
+    <value>De lijst met geblokkeerde afzenders kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Screening.LikelyNotIncident" xml:space="preserve">
+    <value>Enhanced AI: waarschijnlijk geen incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Screening.RepeatSender" xml:space="preserve">
+    <value>Herhaalde afzender: boven de uurlimiet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Screening.DismissedAsSpam" xml:space="preserve">
+    <value>Afgewezen als spam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CadUpdates" xml:space="preserve">
+    <value>CAD-updates aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CadUpdatesHelp" xml:space="preserve">
+    <value>Een e-mail met de CAD-interventie-ID van een interventie die de organisatie al heeft, werkt die interventie bij in plaats van een wachtende interventie aan te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CadUpdatesUnavailable" xml:space="preserve">
+    <value>Schakel eerst Updates van uw CAD in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CadUpdatesSettingsLink" xml:space="preserve">
+    <value>De instellingen openen</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

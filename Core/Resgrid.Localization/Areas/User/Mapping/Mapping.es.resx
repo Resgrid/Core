@@ -638,4 +638,40 @@
   <data name="PoiImportDailyLimitOne" xml:space="preserve">
     <value>Su departamento ha agotado las búsquedas de direcciones de hoy; {0} entrada se buscará después de las {1}.</value>
   </data>
+  <data name="CallMapLayersTitle" xml:space="preserve">
+    <value>Capas en los mapas de llamadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHelp" xml:space="preserve">
+    <value>Elija con qué capas empieza el mapa cuando alguien introduce o abre una llamada: llamadas nuevas, actualizadas, archivadas y programadas en el sitio web, y el mapa para elegir la ubicación de una llamada en las aplicaciones. Una capa oculta se puede activar mientras el mapa está abierto; la siguiente llamada vuelve a empezar con estas opciones. Los demás mapas no cambian.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersColumn" xml:space="preserve">
+    <value>En los mapas de llamadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHydrants" xml:space="preserve">
+    <value>Hidrantes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersDefaultShown" xml:space="preserve">
+    <value>Igual que en los demás mapas (ahora visible)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersDefaultHidden" xml:space="preserve">
+    <value>Igual que en los demás mapas (ahora oculta)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersShow" xml:space="preserve">
+    <value>Mostrar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHide" xml:space="preserve">
+    <value>Ocultar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersSaved" xml:space="preserve">
+    <value>Se guardaron las capas de los mapas de llamadas.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

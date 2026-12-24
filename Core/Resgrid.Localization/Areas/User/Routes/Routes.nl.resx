@@ -1,0 +1,792 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutesPageTitle" xml:space="preserve">
+    <value>Routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutesHeader" xml:space="preserve">
+    <value>Routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRoute" xml:space="preserve">
+    <value>Nieuwe route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveRoutes" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedRoutes" xml:space="preserve">
+    <value>Gearchiveerde routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stops" xml:space="preserve">
+    <value>Stops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Geschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteRoutePlanConfirm" xml:space="preserve">
+    <value>Dit routeplan verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteHistoryPageTitle" xml:space="preserve">
+    <value>Routegeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteHistoryHeaderPrefix" xml:space="preserve">
+    <value>Routegeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryBreadcrumb" xml:space="preserve">
+    <value>Geschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Started" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ended" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Detail" xml:space="preserve">
+    <value>Detail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveRoutesPageTitle" xml:space="preserve">
+    <value>Lopende routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveRoutesHeader" xml:space="preserve">
+    <value>Lopende routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveBreadcrumb" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoActiveRoutes" xml:space="preserve">
+    <value>Geen lopende routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoActiveRoutesMessage" xml:space="preserve">
+    <value>Er zijn momenteel geen routes in uitvoering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedRoutesPageTitle" xml:space="preserve">
+    <value>Gearchiveerde routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedRoutesHeader" xml:space="preserve">
+    <value>Gearchiveerde routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedBreadcrumb" xml:space="preserve">
+    <value>Gearchiveerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoArchivedRoutes" xml:space="preserve">
+    <value>Geen gearchiveerde routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoArchivedRoutesMessage" xml:space="preserve">
+    <value>Er zijn geen gearchiveerde routeplannen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedRouteDetailPageTitle" xml:space="preserve">
+    <value>Detail gearchiveerde route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitLabel" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopsLabel" xml:space="preserve">
+    <value>Stops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartedLabel" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewDetails" xml:space="preserve">
+    <value>Details bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRoutePageTitle" xml:space="preserve">
+    <value>Nieuwe route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRoutePlanHeader" xml:space="preserve">
+    <value>Nieuw routeplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewBreadcrumb" xml:space="preserve">
+    <value>Nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteDetailsTitle" xml:space="preserve">
+    <value>Routegegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitField" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitAssignAtStart" xml:space="preserve">
+    <value>-- Toewijzen bij de start --</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPaused" xml:space="preserve">
+    <value>Gepauzeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusArchived" xml:space="preserve">
+    <value>Gearchiveerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteColor" xml:space="preserve">
+    <value>Routekleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteProfile" xml:space="preserve">
+    <value>Routeprofiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProfileDriving" xml:space="preserve">
+    <value>Rijden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProfileWalking" xml:space="preserve">
+    <value>Te voet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProfileCycling" xml:space="preserve">
+    <value>Fietsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProfileDrivingTraffic" xml:space="preserve">
+    <value>Rijden (verkeer)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeofenceRadius" xml:space="preserve">
+    <value>Geofencestraal (m)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseStationAsStart" xml:space="preserve">
+    <value>Post als start gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseStationAsEnd" xml:space="preserve">
+    <value>Post als einde gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptimizeStopOrder" xml:space="preserve">
+    <value>Volgorde van stops optimaliseren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapAndStopsTitle" xml:space="preserve">
+    <value>Kaart en stops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapAndStopsHelp" xml:space="preserve">
+    <value>Stops kunt u na het aanmaken van de route beheren via de API of het bewerkingsformulier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateRoute" xml:space="preserve">
+    <value>Route aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRoutePageTitle" xml:space="preserve">
+    <value>Route starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRouteHeader" xml:space="preserve">
+    <value>Route starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRouteBreadcrumb" xml:space="preserve">
+    <value>Route starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignUnit" xml:space="preserve">
+    <value>Eenheid toewijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectUnitPlaceholder" xml:space="preserve">
+    <value>-- Selecteer een eenheid --</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignUnitHelp" xml:space="preserve">
+    <value>Selecteer de eenheid die deze route uitvoert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteInfoLabel" xml:space="preserve">
+    <value>Route-info</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinEstimated" xml:space="preserve">
+    <value>min geschat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRouteNow" xml:space="preserve">
+    <value>Route nu starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRoutePageTitle" xml:space="preserve">
+    <value>Route bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRoutePlanHeader" xml:space="preserve">
+    <value>Routeplan bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditBreadcrumb" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopsTableHash" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="StopType" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>Wijzigingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteDetailPageTitle" xml:space="preserve">
+    <value>Routedetail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewBreadcrumb" xml:space="preserve">
+    <value>Bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteMapTitle" xml:space="preserve">
+    <value>Routekaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailsTitle" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProfileLabel" xml:space="preserve">
+    <value>Profiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeofenceLabel" xml:space="preserve">
+    <value>Geofence</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DistanceLabel" xml:space="preserve">
+    <value>Afstand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DurationLabel" xml:space="preserve">
+    <value>Duur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteInstanceDetailPageTitle" xml:space="preserve">
+    <value>Detail route-uitvoering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteInstanceHeaderPrefix" xml:space="preserve">
+    <value>Route-uitvoering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InstanceDetailBreadcrumb" xml:space="preserve">
+    <value>Detail uitvoering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InstanceInfoTitle" xml:space="preserve">
+    <value>Info uitvoering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartedDt" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndedDt" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Progress" xml:space="preserve">
+    <value>Voortgang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopTimelineTitle" xml:space="preserve">
+    <value>Tijdlijn stops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopStatusPending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopStatusCheckedIn" xml:space="preserve">
+    <value>Aangekomen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopStatusCompleted" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopStatusSkipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopStatusUnknown" xml:space="preserve">
+    <value>Onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopInPrefix" xml:space="preserve">
+    <value>In:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopOutPrefix" xml:space="preserve">
+    <value>Uit:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopDwellPrefix" xml:space="preserve">
+    <value>Verblijf:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopSkipPrefix" xml:space="preserve">
+    <value>Overgeslagen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopLabel" xml:space="preserve">
+    <value>Stop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddStop" xml:space="preserve">
+    <value>Stop toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopTypeManual" xml:space="preserve">
+    <value>Handmatig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopTypeScheduledCall" xml:space="preserve">
+    <value>Geplande interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopTypeWaypoint" xml:space="preserve">
+    <value>Routepunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedCall" xml:space="preserve">
+    <value>Gekoppelde interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadingCalls" xml:space="preserve">
+    <value>Interventies laden...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>Normaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>Hoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityCritical" xml:space="preserve">
+    <value>Kritiek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityOptional" xml:space="preserve">
+    <value>Optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>Zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="What3Words" xml:space="preserve">
+    <value>What3Words</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClickMapToSetLocation" xml:space="preserve">
+    <value>Klik op de kaart om de locatie in te stellen, of gebruik hierboven het adres / What3Words.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlannedArrival" xml:space="preserve">
+    <value>Geplande aankomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlannedDeparture" xml:space="preserve">
+    <value>Gepland vertrek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstDwellMinutes" xml:space="preserve">
+    <value>Gesch. verblijftijd (min)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectContact" xml:space="preserve">
+    <value>Contactpersoon selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectContactPlaceholder" xml:space="preserve">
+    <value>-- Typ handmatig of selecteer een bestaand contact --</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactAutofillHelp" xml:space="preserve">
+    <value>Als u een contact selecteert, worden naam en nummer hieronder automatisch ingevuld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactName" xml:space="preserve">
+    <value>Naam contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNumber" xml:space="preserve">
+    <value>Contactnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Directions" xml:space="preserve">
+    <value>Routebeschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Afdrukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRoute" xml:space="preserve">
+    <value>Route starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnByTurnDirections" xml:space="preserve">
+    <value>Stapsgewijze routebeschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatingRoute" xml:space="preserve">
+    <value>Route berekenen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DirectionsError" xml:space="preserve">
+    <value>De routebeschrijving kon niet worden opgehaald. De adressen of coördinaten van de stops zijn mogelijk niet via de weg bereikbaar. De stops staan hieronder in volgorde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopSummary" xml:space="preserve">
+    <value>Overzicht stops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopName" xml:space="preserve">
+    <value>Naam van de stop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DwellMin" xml:space="preserve">
+    <value>Verblijf (min)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteIsArchived" xml:space="preserve">
+    <value>Deze route is gearchiveerd en kan niet worden gestart, bewerkt of verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToArchivedRoutes" xml:space="preserve">
+    <value>Terug naar gearchiveerde routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLocation" xml:space="preserve">
+    <value>Startlocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLocation" xml:space="preserve">
+    <value>Eindlocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnterAddress" xml:space="preserve">
+    <value>Voer een adres in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClickMapToSetStartLocation" xml:space="preserve">
+    <value>Klik op de kaart om de startlocatie in te stellen, of gebruik hierboven het adres / What3Words / de coördinaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClickMapToSetEndLocation" xml:space="preserve">
+    <value>Klik op de kaart om de eindlocatie in te stellen, of gebruik hierboven het adres / What3Words / de coördinaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Latitude" xml:space="preserve">
+    <value>Breedtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Longitude" xml:space="preserve">
+    <value>Lengtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindLocationVia" xml:space="preserve">
+    <value>Locatie zoeken via</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProfileTruck" xml:space="preserve">
+    <value>Vrachtwagen (voertuigafmetingen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProfileTrafficUnavailable" xml:space="preserve">
+    <value>(geen live verkeersinformatie op deze server)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvoidLabel" xml:space="preserve">
+    <value>Vermijden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvoidTolls" xml:space="preserve">
+    <value>Tolwegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvoidHighways" xml:space="preserve">
+    <value>Autosnelwegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvoidFerries" xml:space="preserve">
+    <value>Veerboten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvoidUnpaved" xml:space="preserve">
+    <value>Onverharde wegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartStation" xml:space="preserve">
+    <value>Startpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndStation" xml:space="preserve">
+    <value>Eindpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStationOption" xml:space="preserve">
+    <value>De post van de eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegColumn" xml:space="preserve">
+    <value>Traject</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArrivalColumn" xml:space="preserve">
+    <value>Aankomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopGeofenceRadius" xml:space="preserve">
+    <value>Aankomststraal (m)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopGeofenceRadiusHelp" xml:space="preserve">
+    <value>Laat leeg om de straal van de route te gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptimizeOrder" xml:space="preserve">
+    <value>Volgorde optimaliseren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptimizeTitle" xml:space="preserve">
+    <value>Geoptimaliseerde volgorde van stops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptimizeCurrent" xml:space="preserve">
+    <value>Huidige volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptimizeProposed" xml:space="preserve">
+    <value>Voorgestelde volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptimizeAccept" xml:space="preserve">
+    <value>Deze volgorde gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteStart" xml:space="preserve">
+    <value>Begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteEnd" xml:space="preserve">
+    <value>Einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteTotal" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteWithStops" xml:space="preserve">
+    <value>met stops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteEstimate" xml:space="preserve">
+    <value>schatting in vogelvlucht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Omhoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Omlaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteStop" xml:space="preserve">
+    <value>Stop verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TruckNoVehicle" xml:space="preserve">
+    <value>Voor deze eenheid zijn geen voertuigafmetingen ingesteld, dus Vrachtwagen berekent dezelfde route als Rijden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptimizeFailed" xml:space="preserve">
+    <value>De volgorde van de stops kon niet worden geoptimaliseerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptimizeNoChange" xml:space="preserve">
+    <value>De stops staan al in de beste volgorde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopOrderFailed" xml:space="preserve">
+    <value>De nieuwe volgorde van de stops kon niet worden opgeslagen. De pagina wordt opnieuw geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopMoveFailed" xml:space="preserve">
+    <value>De stop kon niet worden verplaatst. De pagina wordt opnieuw geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -1251,6 +1251,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>Nessuna unità ha ancora avviato questo percorso.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Livelli della mappa</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>Mappe della struttura</value>
   </data>

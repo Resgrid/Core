@@ -48,7 +48,7 @@
                         <small class="rgw-sub text-muted">
                             @if (!string.IsNullOrEmpty(task.CategoryName))
                             {
-                                <span class="task-category">@if (color != null) { <i class="fa fa-circle" style="color: @color" aria-hidden="true"></i> } @task.CategoryName</span>
+                                <span class="task-category">@if (color != null) { <i class="fa fa-circle" style="color: @color" aria-hidden="true"></i> } @BuiltInNames.Translate(task.CategoryName)</span>
                             }
                             @if (!string.IsNullOrEmpty(task.SourceLabel))
                             {

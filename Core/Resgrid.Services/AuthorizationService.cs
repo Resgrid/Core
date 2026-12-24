@@ -887,8 +887,9 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// One unit permission (View Units or See Unit Locations) for one user, decided the way the unit visibility
-		/// matrices decide it: locked to group means the unit's own station, except that admins of that station or of
-		/// any group above it count for the locked "department and group admins" rule. Department admins always pass.
+		/// matrices decide it: locked to group means the unit's station is the user's group or sits beneath it (someone in
+		/// an organizational group covers its stations), and admins of the station or of any group above it count for the
+		/// locked "department and group admins" rule. Department admins always pass.
 		/// </summary>
 		private async Task<bool> IsUserAllowedForUnitAsync(Permission permission, string userId, int departmentId, Unit unit)
 		{
@@ -911,8 +912,22 @@ namespace Resgrid.Services
 			var ancestorAdmin = !departmentAdmin && isGroupAdmin && permission.LockToGroup &&
 				permission.Action == (int)PermissionActions.DepartmentAndGroupAdmins &&
 				await IsAdminOfGroupOrAncestorAsync(userId, targetGroupId);
+			var coversStation = !departmentAdmin && permission.LockToGroup && targetGroupId.HasValue &&
+				(await GetCoveredGroupIdsAsync(group?.DepartmentGroupId, departmentId)).Contains(targetGroupId.Value);
 			return ResourceVisibilityPermission.Allows(permission, departmentAdmin, isGroupAdmin,
-				group?.DepartmentGroupId, targetGroupId, roles?.Select(r => r.PersonnelRoleId), ancestorAdmin);
+				group?.DepartmentGroupId, targetGroupId, roles?.Select(r => r.PersonnelRoleId), ancestorAdmin, coversStation);
+		}
+
+		/// <summary>
+		/// A group and every group beneath it: the stations whose units someone in the group sees when unit visibility is
+		/// locked to group. Empty for no group.
+		/// </summary>
+		private async Task<HashSet<int>> GetCoveredGroupIdsAsync(int? groupId, int departmentId)
+		{
+			if (!groupId.HasValue)
+				return new HashSet<int>();
+
+			return DepartmentGroupHierarchy.GetSelfAndDescendantIds(await _departmentGroupsService.GetAllGroupsForDepartmentAsync(departmentId), groupId.Value);
 		}
 
 		public async Task<bool> CanUserViewPersonLocationAsync(string userId, string targetUserId, int departmentId)
@@ -1513,6 +1528,18 @@ namespace Resgrid.Services
 			return false;
 		}
 
+		public async Task<bool> CanUserDeleteNoteAsync(string userId, int noteId, int departmentId)
+		{
+			var note = await _notesService.GetNoteByIdAsync(noteId);
+
+			if (note == null || note.DepartmentId != departmentId)
+				return false;
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId);
+
+			return department != null && note.CanBeDeletedBy(userId, department.IsUserAnAdmin(userId));
+		}
+
 		public async Task<bool> CanUserViewPersonViaMatrixAsync(string userToView, string userId, int departmentId)
 		{
 			if (userToView == userId)
@@ -1592,10 +1619,19 @@ namespace Resgrid.Services
 			var viewers = await GetLiveDepartmentViewersAsync(departmentId);
 			var units = await _unitsService.GetUnitsForDepartmentAsync(departmentId) ?? new List<Unit>();
 			var ancestorAdmins = new Dictionary<int, HashSet<string>>();
+			var groups = permission.LockToGroup ? await _departmentGroupsService.GetAllGroupsForDepartmentAsync(departmentId) : null;
+			// The groups above each station; units share stations, so each is walked once.
+			var ancestorGroups = new Dictionary<int, HashSet<int>>();
 
 			payload.Units = new Dictionary<int, List<string>>();
 			foreach (var unit in units.Where(x => x != null && x.DepartmentId == departmentId))
-				payload.Units[unit.UnitId] = await GetLiveViewerListAsync(permission, viewers, unit.StationGroupId, ancestorAdmins);
+			{
+				HashSet<int> above = null;
+				if (permission.LockToGroup && unit.StationGroupId.HasValue && !ancestorGroups.TryGetValue(unit.StationGroupId.Value, out above))
+					ancestorGroups[unit.StationGroupId.Value] = above = DepartmentGroupHierarchy.GetAncestorIds(groups, unit.StationGroupId.Value).ToHashSet();
+
+				payload.Units[unit.UnitId] = await GetLiveViewerListAsync(permission, viewers, unit.StationGroupId, ancestorAdmins, above);
+			}
 
 			return payload;
 		}
@@ -1639,6 +1675,12 @@ namespace Resgrid.Services
 			public bool GroupAdmin { get; set; }
 			public int? GroupId { get; set; }
 			public int[] RoleIds { get; set; }
+
+			/// <summary>
+			/// Unit permissions locked to group: the viewer's group and every group beneath it. Null for a permission on people,
+			/// which is locked to the person's own group.
+			/// </summary>
+			public HashSet<int> CoveredGroupIds { get; set; }
 		}
 
 		private static readonly TimeSpan LiveViewerLifetime = TimeSpan.FromSeconds(30);
@@ -1702,6 +1744,9 @@ namespace Resgrid.Services
 				viewer.GroupAdmin = group != null && group.IsUserGroupAdmin(userId);
 				viewer.GroupId = group?.DepartmentGroupId;
 				viewer.RoleIds = roles?.Select(r => r.PersonnelRoleId).ToArray();
+
+				if (viewer.Permission.LockToGroup && !viewer.DepartmentAdmin && type is PermissionTypes.ViewGroupUnits or PermissionTypes.CanSeeUnitLocations)
+					viewer.CoveredGroupIds = await GetCoveredGroupIdsAsync(viewer.GroupId, departmentId);
 			}
 
 			_liveViewers[key] = viewer;
@@ -1722,7 +1767,8 @@ namespace Resgrid.Services
 				await IsAdminOfGroupOrAncestorAsync(viewer.UserId, targetGroupId);
 
 			return ResourceVisibilityPermission.Allows(viewer.Permission, viewer.DepartmentAdmin, viewer.GroupAdmin,
-				viewer.GroupId, targetGroupId, viewer.RoleIds, ancestorAdmin);
+				viewer.GroupId, targetGroupId, viewer.RoleIds, ancestorAdmin,
+				targetGroupId.HasValue && viewer.CoveredGroupIds?.Contains(targetGroupId.Value) == true);
 		}
 
 		private async Task<bool> CanUserViewPersonLiveAsync(string targetUserId, string userId, int departmentId, PermissionTypes type)
@@ -1792,9 +1838,12 @@ namespace Resgrid.Services
 			}).ToList();
 		}
 
-		/// <summary>Who among <paramref name="viewers"/> may see a target in <paramref name="targetGroupId"/>.</summary>
+		/// <summary>
+		/// Who among <paramref name="viewers"/> may see a target in <paramref name="targetGroupId"/>.
+		/// <paramref name="ancestorGroupIds"/> (units only) are the groups above it, whose members cover it too.
+		/// </summary>
 		private async Task<List<string>> GetLiveViewerListAsync(Permission permission, List<LiveViewer> viewers, int? targetGroupId,
-			Dictionary<int, HashSet<string>> ancestorAdmins)
+			Dictionary<int, HashSet<string>> ancestorAdmins, HashSet<int> ancestorGroupIds = null)
 		{
 			HashSet<string> targetAdmins = null;
 
@@ -1807,7 +1856,8 @@ namespace Resgrid.Services
 
 			return viewers.Where(viewer => ResourceVisibilityPermission.Allows(permission, viewer.DepartmentAdmin, viewer.GroupAdmin,
 					viewer.GroupId, targetGroupId, viewer.RoleIds,
-					!viewer.DepartmentAdmin && viewer.GroupAdmin && targetAdmins != null && targetAdmins.Contains(viewer.UserId)))
+					!viewer.DepartmentAdmin && viewer.GroupAdmin && targetAdmins != null && targetAdmins.Contains(viewer.UserId),
+					viewer.GroupId.HasValue && ancestorGroupIds != null && ancestorGroupIds.Contains(viewer.GroupId.Value)))
 				.Select(viewer => viewer.UserId).ToList();
 		}
 		#endregion Live visibility (matrix fallback)

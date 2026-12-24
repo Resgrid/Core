@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChatMessageType, type GifDto } from '../types';
 import { searchGifs } from '../chatApi';
 import { stringifyMetadata } from '../chatFormat';
+import { screenText } from '../../../runtime/screenText';
 import { EMOJI_SET } from './emoji';
 import { usePopoverClose } from './usePopoverClose';
 
@@ -40,7 +41,7 @@ export default function Composer({
   allowImages = true,
   allowUrgent = true,
   allowEmoji = true,
-  placeholder = 'Write a message…',
+  placeholder = screenText('Chat.WriteMessage', 'Write a message…'),
   disabled = false,
   notice,
 }: ComposerProps) {
@@ -216,15 +217,15 @@ export default function Composer({
         <div className="rgchat-popover">
           <input
             className="rgchat-input"
-            placeholder="Search GIFs"
+            placeholder={screenText('Chat.SearchGifs', 'Search GIFs')}
             value={gifQuery}
             onChange={(event) => setGifQuery(event.target.value)}
             autoFocus
           />
           {gifLoading ? (
-            <div className="rgchat-popover__note">Searching…</div>
+            <div className="rgchat-popover__note">{screenText('Select.Searching', 'Searching…')}</div>
           ) : gifs.length === 0 ? (
-            <div className="rgchat-popover__note">No GIFs found.</div>
+            <div className="rgchat-popover__note">{screenText('Chat.NoGifs', 'No GIFs found.')}</div>
           ) : (
             <div className="rgchat-gifgrid">
               {gifs.map((gif) => (
@@ -252,8 +253,8 @@ export default function Composer({
             <button
               type="button"
               className="rgchat-iconbtn rgchat-composer__tool"
-              title="Emoji"
-              aria-label="Insert emoji"
+              title={screenText('Chat.Emoji', 'Emoji')}
+              aria-label={screenText('Chat.InsertEmoji', 'Insert emoji')}
               onClick={() => setPopover(popover === 'emoji' ? null : 'emoji')}
             >
               😊
@@ -264,7 +265,7 @@ export default function Composer({
               type="button"
               className="rgchat-iconbtn rgchat-composer__tool rgchat-composer__tool--gif"
               title="GIF"
-              aria-label="Insert GIF"
+              aria-label={screenText('Chat.InsertGif', 'Insert GIF')}
               onClick={() => setPopover(popover === 'gif' ? null : 'gif')}
             >
               GIF
@@ -274,8 +275,8 @@ export default function Composer({
             <button
               type="button"
               className="rgchat-iconbtn rgchat-composer__tool"
-              title="Attach image"
-              aria-label="Attach image"
+              title={screenText('Chat.AttachImage', 'Attach image')}
+              aria-label={screenText('Chat.AttachImage', 'Attach image')}
               onClick={() => fileRef.current?.click()}
             >
               📎
@@ -301,8 +302,8 @@ export default function Composer({
         <button
           type="button"
           className="rgchat-send"
-          title="Send"
-          aria-label="Send message"
+          title={screenText('Chat.Send', 'Send')}
+          aria-label={screenText('Chat.SendMessage', 'Send message')}
           onClick={() => void submitText()}
           disabled={disabled || text.trim().length === 0}
         >
@@ -313,7 +314,7 @@ export default function Composer({
       {allowUrgent && (
         <label className="rgchat-composer__urgent">
           <input type="checkbox" checked={urgent} onChange={(event) => setUrgent(event.target.checked)} />
-          Send as urgent (requires acknowledgment)
+          {screenText('Chat.SendUrgent', 'Send as urgent (requires acknowledgment)')}
         </label>
       )}
 

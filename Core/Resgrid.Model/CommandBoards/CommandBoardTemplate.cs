@@ -106,6 +106,7 @@ namespace Resgrid.Model.CommandBoards
 			};
 		}
 
+		// The department's types and roles may carry the English or the translated name.
 		private static bool MatchesAny(string value, IEnumerable<string> suggestions)
 		{
 			if (string.IsNullOrWhiteSpace(value) || suggestions == null)
@@ -113,7 +114,7 @@ namespace Resgrid.Model.CommandBoards
 
 			return suggestions.Any(suggestion =>
 				!string.IsNullOrWhiteSpace(suggestion) &&
-				string.Equals(value.Trim(), suggestion.Trim(), StringComparison.OrdinalIgnoreCase));
+				StarterLists.Same(suggestion.Trim(), value));
 		}
 	}
 }

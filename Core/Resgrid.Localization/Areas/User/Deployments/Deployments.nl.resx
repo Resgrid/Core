@@ -1,0 +1,1131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Deployments" xml:space="preserve">
+    <value>Inzetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentFinance" xml:space="preserve">
+    <value>Inzetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyDeployments" xml:space="preserve">
+    <value>Mijn inzetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Plan en voer inzetten uit, beheer middelen, en registreer tijd en onkosten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpIndex" xml:space="preserve">
+    <value>Beheer hier de uitvoering van inzetten. Rapportering en bewaarde historiek zijn beschikbaar in RMS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDeployments" xml:space="preserve">
+    <value>Nog geen inzetten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Alles tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowOpen" xml:space="preserve">
+    <value>Alleen openstaande tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDeployment" xml:space="preserve">
+    <value>Nieuwe inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditDeployment" xml:space="preserve">
+    <value>Inzet bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditIntro" xml:space="preserve">
+    <value>Identificatienummers die de opdrachtgevende instantie toekent en de gegevens over het rechtsgebied die nodig zijn voor de facturatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateFromExternalOrder" xml:space="preserve">
+    <value>Aanmaken uit externe bestelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinanceMode" xml:space="preserve">
+    <value>Financiële modus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinanceModeHelp" xml:space="preserve">
+    <value>Alleen operationeel bewaart tijd en onkosten ter documentatie; kostenterugvordering levert gegevens voor een terugvordering; factureerbaar levert gegevens voor een klantfactuur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentNumber" xml:space="preserve">
+    <value>Incidentnr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResourceOrderNumber" xml:space="preserve">
+    <value>Nr. middelenaanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestNumber" xml:space="preserve">
+    <value>Aanvraagnr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ServiceRequestNumber" xml:space="preserve">
+    <value>Nr. dienstaanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostCode" xml:space="preserve">
+    <value>Kostencode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointOfHire" xml:space="preserve">
+    <value>Plaats van aanwerving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window" xml:space="preserve">
+    <value>Periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDays" xml:space="preserve">
+    <value>Max. dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalOrderLinked" xml:space="preserve">
+    <value>Gekoppelde externe bestelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deployment" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgencyIdentifiers" xml:space="preserve">
+    <value>Identificatienummers van instantie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Jurisdiction" xml:space="preserve">
+    <value>Rechtsgebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomeCountry" xml:space="preserve">
+    <value>Land thuis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomeSubdivision" xml:space="preserve">
+    <value>Eigen staat / provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HostCountry" xml:space="preserve">
+    <value>Gastland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HostSubdivision" xml:space="preserve">
+    <value>Staat / provincie van inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeZone" xml:space="preserve">
+    <value>Tijdzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeZoneHelp" xml:space="preserve">
+    <value>Tijdzone voor de administratie van de inzet. Datums en tijden op deze pagina's gebruiken de tijdzone van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Munteenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutOfProvince" xml:space="preserve">
+    <value>Buiten de provincie / staat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelViaAir" xml:space="preserve">
+    <value>Reis per vliegtuig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallId" xml:space="preserve">
+    <value>Interventie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallIdHelp" xml:space="preserve">
+    <value>Optioneel: de interventie waarop deze inzet wordt gefactureerd. Eén inzet per interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>De wijziging kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalOrderIntro" xml:space="preserve">
+    <value>Koppel een bestaande externe bestelling aan de operationele inzet ervan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenExternalOrders" xml:space="preserve">
+    <value>Openstaande externe bestellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordsRequired" xml:space="preserve">
+    <value>Het systeem Dossiers is niet ingeschakeld voor deze organisatie, dus er zijn geen externe bestellingen om uit te kiezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenExternalOrders" xml:space="preserve">
+    <value>Geen openstaande externe bestellingen zonder inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalOrder" xml:space="preserve">
+    <value>Externe bestelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameFromOrder" xml:space="preserve">
+    <value>Standaard de naam van het incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrefillRoster" xml:space="preserve">
+    <value>Rooster vooraf invullen met aanvaarde invullingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateCall" xml:space="preserve">
+    <value>Ook een interventie aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallType" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriority" xml:space="preserve">
+    <value>Prioriteit van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateDeployment" xml:space="preserve">
+    <value>Inzet aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrdersAlreadyLinked" xml:space="preserve">
+    <value>{0} openstaande bestelling(en) hebben al een inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillCount" xml:space="preserve">
+    <value>{0} invulling(en)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Tijd exporteren als CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Samenvatting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Personnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeReports" xml:space="preserve">
+    <value>Tijdrapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelHours" xml:space="preserve">
+    <value>Personeelsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Expenses" xml:space="preserve">
+    <value>Onkosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeStatus" xml:space="preserve">
+    <value>Status wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusConfirm" xml:space="preserve">
+    <value>De status van de inzet wijzigen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Roster" xml:space="preserve">
+    <value>Bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Bestanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSign" xml:space="preserve">
+    <value>Roepnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crew" xml:space="preserve">
+    <value>Bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveConfirm" xml:space="preserve">
+    <value>Deze rij verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectUnit" xml:space="preserve">
+    <value>Kies een eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddUnit" xml:space="preserve">
+    <value>Eenheid toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Equipment" xml:space="preserve">
+    <value>Materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnits" xml:space="preserve">
+    <value>Geen eenheden op het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoEquipment" xml:space="preserve">
+    <value>Geen materieel op het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>Artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>Uitgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Return" xml:space="preserve">
+    <value>Teruggave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EquipmentName" xml:space="preserve">
+    <value>Naam van materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnit" xml:space="preserve">
+    <value>Geen eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddEquipment" xml:space="preserve">
+    <value>Materieel toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPersonnel" xml:space="preserve">
+    <value>Geen personeel op het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Seat" xml:space="preserve">
+    <value>Plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Certification" xml:space="preserve">
+    <value>Attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectMember" xml:space="preserve">
+    <value>Selecteer een lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatHelp" xml:space="preserve">
+    <value>Plaatsen met een * vereisen de personeelsrol van de plaats; de attestvereisten van de rol worden gecontroleerd en attesten die binnenkort vervallen worden gemarkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForceSeat" xml:space="preserve">
+    <value>Toch indelen als niet aan een vereiste is voldaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPersonnel" xml:space="preserve">
+    <value>Lid toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatBlocked" xml:space="preserve">
+    <value>Het lid voldoet niet aan de vereisten van de plaats. Vink "Toch indelen als niet aan een vereiste is voldaan" aan om dit te overschrijven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTimeReport" xml:space="preserve">
+    <value>Nieuw tijdrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTimeReportHelp" xml:space="preserve">
+    <value>Eén rapport per dag voor elke bemanning of persoon; registraties worden vooraf ingevuld vanuit het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTimeReports" xml:space="preserve">
+    <value>Nog geen tijdrapporten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportDate" xml:space="preserve">
+    <value>Rapportdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>Ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>Factuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoExpenses" xml:space="preserve">
+    <value>Nog geen onkosten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpenseDate" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>Gemeente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Bedrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Receipt" xml:space="preserve">
+    <value>Ontvangstbewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeReport" xml:space="preserve">
+    <value>Tijdrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreApproved" xml:space="preserve">
+    <value>Vooraf goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotBillable" xml:space="preserve">
+    <value>Niet factureerbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddExpense" xml:space="preserve">
+    <value>Onkost toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFiles" xml:space="preserve">
+    <value>Nog geen bestanden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>Bestandsnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Grootte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Uploaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GenerateManifest" xml:space="preserve">
+    <value>Lijst als pdf bij inzet bewaren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Billable" xml:space="preserve">
+    <value>Factureerbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealCode" xml:space="preserve">
+    <value>Maaltijdcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeReportTitle" xml:space="preserve">
+    <value>Dagelijks tijdrapport nr. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToDeployment" xml:space="preserve">
+    <value>Terug naar inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoClear8" xml:space="preserve">
+    <value>Geen 8 uur aaneengesloten rust (overuren lopen door in de volgende shift)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnsafeStandDown" xml:space="preserve">
+    <value>Stilstand wegens onveilige omstandigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeEntries" xml:space="preserve">
+    <value>Tijdregistraties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesLocal" xml:space="preserve">
+    <value>tijden gebruiken de tijdzone van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>Onderwerp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryType" xml:space="preserve">
+    <value>Type vermelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="End" xml:space="preserve">
+    <value>Einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaidBreak" xml:space="preserve">
+    <value>Betaalde pauze (min.)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnpaidBreak" xml:space="preserve">
+    <value>Onbetaalde pauze (min)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Km" xml:space="preserve">
+    <value>Km</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddEntry" xml:space="preserve">
+    <value>Vermelding toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAndSubmit" xml:space="preserve">
+    <value>Opslaan en indienen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitConfirm" xml:space="preserve">
+    <value>Dit rapport ter goedkeuring indienen? Registraties worden vergrendeld zodra het is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenInvoice" xml:space="preserve">
+    <value>Factuur openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signatures" xml:space="preserve">
+    <value>Handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractorSignature" xml:space="preserve">
+    <value>Externe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomerSignature" xml:space="preserve">
+    <value>Klant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignAsContractor" xml:space="preserve">
+    <value>Ondertekenen als contractant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomerSignerName" xml:space="preserve">
+    <value>Naam van ondertekenaar bij klant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sign" xml:space="preserve">
+    <value>Ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>Nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveConfirm" xml:space="preserve">
+    <value>Dit tijdrapport goedkeuren?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidReason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Void" xml:space="preserve">
+    <value>Ongeldig maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidConfirm" xml:space="preserve">
+    <value>Dit tijdrapport ongeldig maken? Het wordt ter documentatie bewaard, maar telt niet meer mee voor de facturatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilePdf" xml:space="preserve">
+    <value>Pdf bij inzet bewaren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPlanned" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusStandby" xml:space="preserve">
+    <value>Stand-by</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDemobilizing" xml:space="preserve">
+    <value>Wordt gedemobiliseerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusCompleted" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportStatusDraft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportStatusSubmitted" xml:space="preserve">
+    <value>Ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportStatusApproved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportStatusBilled" xml:space="preserve">
+    <value>Gefactureerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportStatusVoid" xml:space="preserve">
+    <value>Ongeldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinanceOperationalOnly" xml:space="preserve">
+    <value>Alleen operationeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinanceCostRecovery" xml:space="preserve">
+    <value>Kostenterugvordering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinanceBillable" xml:space="preserve">
+    <value>Factureerbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpensePerDiemMeal" xml:space="preserve">
+    <value>Dagvergoeding / maaltijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpenseAccommodation" xml:space="preserve">
+    <value>Logies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpensePrivateAccommodation" xml:space="preserve">
+    <value>Privélogies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpenseFerry" xml:space="preserve">
+    <value>Veerboot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpenseFuel" xml:space="preserve">
+    <value>Brandstof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpenseSupplyRestock" xml:space="preserve">
+    <value>Aanvulling van voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpenseOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentReceipt" xml:space="preserve">
+    <value>Ontvangstbewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentSignedServiceRequest" xml:space="preserve">
+    <value>Ondertekende dienstaanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentTimeReportPdf" xml:space="preserve">
+    <value>Pdf van tijdrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentManifest" xml:space="preserve">
+    <value>Lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentCertification" xml:space="preserve">
+    <value>Attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentExternalOrder" xml:space="preserve">
+    <value>Externe bestelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentSignedF42" xml:space="preserve">
+    <value>Ondertekende F-42</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentPaperF42" xml:space="preserve">
+    <value>Papieren F-42</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentIcs213Approval" xml:space="preserve">
+    <value>ICS 213-goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentCrewRotationApproval" xml:space="preserve">
+    <value>Goedkeuring van bemanningsrotatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentLossDamage" xml:space="preserve">
+    <value>Verlies / schade</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentMarsExpenseEvidence" xml:space="preserve">
+    <value>Bewijs van onkosten voor MARS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachmentMarsInvoice" xml:space="preserve">
+    <value>MARS-factuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryDeployment" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryStandby" xml:space="preserve">
+    <value>Stand-by</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryTravel" xml:space="preserve">
+    <value>Verplaatsing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningschedule_conflict" xml:space="preserve">
+    <value>Al ingedeeld bij een andere openstaande inzet in deze periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningrole_not_held" xml:space="preserve">
+    <value>Het lid heeft de personeelsrol van de plaats niet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningcertification_missing" xml:space="preserve">
+    <value>Een attest dat voor de plaats vereist is, ontbreekt of is vervallen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningcertification_expiring" xml:space="preserve">
+    <value>Een vereist attest vervalt tijdens de inzetperiode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningalready_rostered" xml:space="preserve">
+    <value>Staat al op dit rooster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warninginventory_issue_failed" xml:space="preserve">
+    <value>Uitreiken uit voorraad mislukt; de materieelrij is behouden zonder uitreiking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issueentries_overlap" xml:space="preserve">
+    <value>Twee tijdsperiodes overlappen voor dezelfde betrokkene</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issueend_before_start" xml:space="preserve">
+    <value>Een registratie eindigt voordat ze begint</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issuesubject_not_on_roster" xml:space="preserve">
+    <value>Een registratie verwijst naar een betrokkene die niet op het rooster staat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issueno_entries" xml:space="preserve">
+    <value>Het rapport heeft geen tijdregistraties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issuebreak_rule" xml:space="preserve">
+    <value>Bij een periode langer dan 5 uur is geen pauze geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issuelong_travel" xml:space="preserve">
+    <value>Een reistijd van meer dan 12 uur vereist goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issueoutside_report_date" xml:space="preserve">
+    <value>Een registratie valt buiten de rapportdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_name_required" xml:space="preserve">
+    <value>Een naam is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_finance_mode_invalid" xml:space="preserve">
+    <value>Kies een financiële modus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_window_invalid" xml:space="preserve">
+    <value>Het einde mag niet voor het begin liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_discount_invalid" xml:space="preserve">
+    <value>De korting moet tussen 0 en 100 procent liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_timezone_invalid" xml:space="preserve">
+    <value>De tijdzone wordt niet herkend. Voer een Windows-tijdzone-id in, zoals "Pacific Standard Time", of laat het veld leeg om die van de organisatie te gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_contact_not_found" xml:space="preserve">
+    <value>Het contact is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_call_not_found" xml:space="preserve">
+    <value>De interventie is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_call_already_linked" xml:space="preserve">
+    <value>Die interventie heeft al een inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_not_found" xml:space="preserve">
+    <value>De inzet is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_status_transition_invalid" xml:space="preserve">
+    <value>Die statuswijziging is niet toegestaan vanuit de huidige status.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_delete_open" xml:space="preserve">
+    <value>Een actieve inzet kan niet worden verwijderd; voltooi of annuleer ze eerst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_external_order_required" xml:space="preserve">
+    <value>Kies een externe bestelling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_external_order_already_linked" xml:space="preserve">
+    <value>Die externe bestelling heeft al een inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_external_order_not_found" xml:space="preserve">
+    <value>De externe bestelling is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_external_order_closeout_not_authorized" xml:space="preserve">
+    <value>U hebt geen machtiging voor Dossiers om de externe bestelling van deze inzet af te sluiten, dus de inzet kan niet worden voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_unit_not_found" xml:space="preserve">
+    <value>De eenheid is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_unit_already_rostered" xml:space="preserve">
+    <value>Die eenheid staat al op het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_closed" xml:space="preserve">
+    <value>De inzet is voltooid of geannuleerd en het rooster ervan is vergrendeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_user_required" xml:space="preserve">
+    <value>Kies een lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_user_not_found" xml:space="preserve">
+    <value>Het lid is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_user_not_in_department" xml:space="preserve">
+    <value>Het lid hoort niet bij deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_user_already_rostered" xml:space="preserve">
+    <value>Dat lid staat al op het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_seat_not_found" xml:space="preserve">
+    <value>De plaats is niet gevonden in die eenheid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_equipment_required" xml:space="preserve">
+    <value>Voer een naam van het materieel in of kies een artikel uit de voorraad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_attachment_empty" xml:space="preserve">
+    <value>Kies een bestand om te uploaden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_attachment_too_large" xml:space="preserve">
+    <value>Het bestand is groter dan 30 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_pdf_failed" xml:space="preserve">
+    <value>De pdf kon niet worden aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_protected_write_refused" xml:space="preserve">
+    <value>Beschermde gegevens konden niet worden opgeslagen; controleer de status van de gegevensbescherming van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_file_type" xml:space="preserve">
+    <value>Dat bestandstype is niet toegestaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_date_exists" xml:space="preserve">
+    <value>Er bestaat al een tijdrapport voor die datum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_not_found" xml:space="preserve">
+    <value>Het tijdrapport is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_locked" xml:space="preserve">
+    <value>Het tijdrapport is goedgekeurd, gefactureerd of ongeldig gemaakt en kan niet meer worden bewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingNeedsInvoicingView" xml:space="preserve">
+    <value>Voor aanrekeningen en facturen is de machtiging Facturatie bekijken nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_status_transition_invalid" xml:space="preserve">
+    <value>Die statuswijziging is niet toegestaan voor dit tijdrapport.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_time_invalid" xml:space="preserve">
+    <value>Voer begin- en eindtijden in als HH:mm.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_validation" xml:space="preserve">
+    <value>Los de fouten hieronder op voordat u indient.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="expenses_amount_invalid" xml:space="preserve">
+    <value>Het bedrag mag niet negatief zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="expenses_type_invalid" xml:space="preserve">
+    <value>Kies een type onkosten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="expenses_not_found" xml:space="preserve">
+    <value>De onkosten zijn niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="expenses_receipt_invalid" xml:space="preserve">
+    <value>Het ontvangstbewijs kon niet worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageDeployments" xml:space="preserve">
+    <value>Inzetten beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageDeploymentsNote" xml:space="preserve">
+    <value>Inzetten, roosters, materieel, onkosten, bestanden en statuswijzigingen aanmaken en bewerken, en alle inzetten zien. Leden op het rooster zien altijd hun eigen inzetten en dienen hun tijd in zonder deze machtiging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveTimeReports" xml:space="preserve">
+    <value>Tijdrapporten goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveTimeReportsNote" xml:space="preserve">
+    <value>Ingediende dagelijkse tijdrapporten goedkeuren en ongeldig maken. Goedgekeurde rapporten worden gebruikt voor de facturatie. Niemand kan een rapport goedkeuren dat die persoon zelf heeft ingediend of dat eigen uren bevat; een andere goedkeurder moet dat doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentCreated" xml:space="preserve">
+    <value>Inzet aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentStatusChanged" xml:space="preserve">
+    <value>Inzetstatus gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentRosterChanged" xml:space="preserve">
+    <value>Inzetrooster gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentExpenseAdded" xml:space="preserve">
+    <value>Inzetkosten toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeReportSubmitted" xml:space="preserve">
+    <value>Tijdrapport ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeReportApproved" xml:space="preserve">
+    <value>Tijdrapport goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeReportCreated" xml:space="preserve">
+    <value>Tijdrapport aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeReportVoided" xml:space="preserve">
+    <value>Tijdrapport ongeldig gemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentAttachmentAdded" xml:space="preserve">
+    <value>Bestand toegevoegd aan inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedDeployment" xml:space="preserve">
+    <value>Beschermde inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedTimeReport" xml:space="preserve">
+    <value>Beschermd tijdrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentReports" xml:space="preserve">
+    <value>Inzetrapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportingIntro" xml:space="preserve">
+    <value>Historiek, rapporten en exports van inzetten, alleen-lezen. Beheer inzetten in Business Ops.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportSummary" xml:space="preserve">
+    <value>Overzicht exporteren als CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintReport" xml:space="preserve">
+    <value>Rapport afdrukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportData" xml:space="preserve">
+    <value>Rapport exporteren als JSON</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenOperations" xml:space="preserve">
+    <value>Werkruimte van inzet openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalOrders" xml:space="preserve">
+    <value>Externe bestellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewExternalOrder" xml:space="preserve">
+    <value>Nieuwe externe bestelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="deployments_resources_not_returned" xml:space="preserve">
+    <value>Elk middel moet teruggekeerd zijn voordat de inzet kan worden voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewManifest" xml:space="preserve">
+    <value>Lijst bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResourceExport" xml:space="preserve">
+    <value>Middelen exporteren als CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeReportScope" xml:space="preserve">
+    <value>Geldt voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDeployment" xml:space="preserve">
+    <value>Volledige inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeCrew" xml:space="preserve">
+    <value>Bemanning: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeIndividual" xml:space="preserve">
+    <value>Individu: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issuesubject_outside_report_scope" xml:space="preserve">
+    <value>Een tijdregistratie is voor iemand buiten de bemanning of persoon van dit rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issuesubject_on_other_report" xml:space="preserve">
+    <value>Deze betrokkene heeft voor dezelfde dag al tijd op een ander rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_scope_invalid" xml:space="preserve">
+    <value>Die ploeg of persoon is niet actief op deze inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_subject_covered" xml:space="preserve">
+    <value>Die ploeg of persoon heeft voor deze dag al uren op een ander rapport.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_self_approval" xml:space="preserve">
+    <value>U hebt dit tijdrapport ingediend of er staan uren van u op, dus een andere goedkeurder moet het goedkeuren.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

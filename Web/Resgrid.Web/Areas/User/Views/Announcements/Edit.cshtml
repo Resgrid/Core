@@ -1,0 +1,115 @@
+@using Resgrid.Model.Announcements
+@model Resgrid.Web.Areas.User.Models.Announcements.AnnouncementEditorView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Announcements.Announcements> localizer
+@{
+    var departmentTime = DepartmentTime.From(ViewData);
+    var input = Model.Input;
+    var editing = input.Id != 0;
+    ViewData["Title"] = localizer[editing ? "EditTitle" : "New"].Value;
+    ViewData["Subtitle"] = localizer["Intro"].Value;
+    ViewData["Error"] = Model.Error;
+    ViewBag.Title = "Resgrid | " + localizer[editing ? "EditTitle" : "New"];
+
+    async Task Picker(string name, string label, Dictionary<int, string> options, List<int> selected)
+    {
+        if (options.Count == 0)
+            return;
+        <div class="form-group">
+            <label class="control-label" for="@name">@label</label>
+            <select class="form-control" id="@name" name="@name" multiple size="@Math.Min(6, Math.Max(3, options.Count))">
+                @foreach (var option in options.OrderBy(o => o.Value, StringComparer.CurrentCultureIgnoreCase))
+                {
+                    <option value="@option.Key" selected="@((selected ?? new List<int>()).Contains(option.Key))">@option.Value</option>
+                }
+            </select>
+        </div>
+    }
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/Announcements/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <form asp-controller="Announcements" asp-action="Edit" asp-route-area="User" asp-route-id="" method="post" id="announcement-form">
+                <input type="hidden" name="Id" value="@input.Id" />
+                <div class="form-group">
+                    <label for="Title">@localizer["Title"]</label>
+                    <input id="Title" name="Title" class="form-control" maxlength="@DepartmentAnnouncementFormat.TitleMaxLength" value="@input.Title" required />
+                </div>
+                <div class="form-group">
+                    <label for="Body">@localizer["Text"]</label>
+                    <textarea id="Body" name="Body" class="form-control" rows="8" maxlength="@DepartmentAnnouncementFormat.BodyMaxLength" required aria-describedby="body-help">@input.Body</textarea>
+                    <span class="help-block" id="body-help">@string.Format(localizer["TextHelp"].Value, DepartmentAnnouncementFormat.BodyMaxLength)</span>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 form-group">
+                        <label for="StartsLocal">@localizer["Starts"]</label>
+                        <input id="StartsLocal" name="StartsLocal" type="datetime-local" class="form-control" value="@input.StartsLocal" aria-describedby="starts-help" />
+                        <span class="help-block" id="starts-help">@localizer["StartsHelp"]</span>
+                    </div>
+                    <div class="col-sm-6 form-group">
+                        <label for="EndsLocal">@localizer["Ends"]</label>
+                        <input id="EndsLocal" name="EndsLocal" type="datetime-local" class="form-control" value="@input.EndsLocal" aria-describedby="ends-help" />
+                        <span class="help-block" id="ends-help">@localizer["EndsHelp"]</span>
+                    </div>
+                </div>
+
+                <fieldset>
+                    <legend>@localizer["Audience"]</legend>
+                    <div class="radio">
+                        <label><input type="radio" name="AudienceEveryone" value="true" class="announcement-audience-mode" checked="@input.AudienceEveryone" /> @localizer["Everyone"]</label>
+                    </div>
+                    <div class="radio">
+                        <label><input type="radio" name="AudienceEveryone" value="false" class="announcement-audience-mode" checked="@(!input.AudienceEveryone)" /> @localizer["RestrictedOption"]</label>
+                    </div>
+                    <div class="announcement-audience-rules" hidden="@input.AudienceEveryone">
+                        <p class="help-block">@localizer["AudienceHelp"]</p>
+                        <div class="rgw-grid">
+                            @{
+                                await Picker("AudienceGroups", localizer["Audience.Group"].Value, Model.Lists.Groups, input.AudienceGroups);
+                                await Picker("AudienceRoles", localizer["Audience.Role"].Value, Model.Lists.Roles, input.AudienceRoles);
+                                await Picker("AudienceShifts", localizer["Audience.Shift"].Value, Model.Lists.Shifts, input.AudienceShifts);
+                                await Picker("AudienceUnitTypes", localizer["Audience.UnitType"].Value, Model.Lists.UnitTypes, input.AudienceUnitTypes);
+                                await Picker("AudienceCertificationTypes", localizer["Audience.CertificationType"].Value, Model.Lists.CertificationTypes, input.AudienceCertificationTypes);
+                            }
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="checkbox m-t">
+                    <label><input type="checkbox" name="SendPush" value="true" checked="@input.SendPush" aria-describedby="push-help" /> @localizer[Model.PushedOn.HasValue ? "SendPushAgain" : "SendPush"]</label>
+                    <span class="help-block" id="push-help">
+                        @if (Model.PushedOn.HasValue)
+                        {
+                            @string.Format(localizer["PushSent"].Value, departmentTime.Format(Model.PushedOn))
+                        }
+                        @localizer["SendPushHelp"]
+                    </span>
+                </div>
+                @if (editing)
+                {
+                    <div class="checkbox">
+                        <label><input type="checkbox" name="ShowAgain" value="true" checked="@input.ShowAgain" aria-describedby="again-help" /> @localizer["ShowAgain"]</label>
+                        <span class="help-block" id="again-help">@localizer["ShowAgainHelp"]</span>
+                    </div>
+                }
+
+                <button type="submit" class="btn btn-primary">@(editing ? commonLocalizer["Save"] : localizer["Publish"])</button>
+                <a class="btn btn-default" asp-controller="Announcements" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('.announcement-audience-mode').on('change', function () {
+            $('.announcement-audience-rules').prop('hidden', $('.announcement-audience-mode:checked').val() === 'true');
+        });
+        // One publish per click: a second press while the first is on its way would publish it twice.
+        $('#announcement-form').on('submit', function () {
+            $(this).find('button[type=submit]').prop('disabled', true);
+        });
+    </script>
+}

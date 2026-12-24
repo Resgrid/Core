@@ -13,6 +13,7 @@ using Resgrid.Model.Reporting;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
 using Resgrid.Web.Areas.User.Models.RunCards;
+using Resgrid.Localization.Areas.User.ScreenText;
 using IAuthorizationService = Resgrid.Model.Services.IAuthorizationService;
 
 namespace Resgrid.Web.Areas.User.Controllers
@@ -123,22 +124,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (!await _featureToggleService.IsEnabledAsync(FeatureFlagKeys.DispatchRunCards, DepartmentId))
-				return Json(new { success = false, message = "Run cards are not enabled for this department." });
+				return Json(new { success = false, message = ScreenTexts.Get("Msg.RunCards.NotEnabled") });
 
 			if (string.IsNullOrWhiteSpace(input.Name))
-				return Json(new { success = false, message = "A run card needs a name." });
+				return Json(new { success = false, message = ScreenTexts.Get("Msg.RunCards.NameRequired") });
 
 			if (input.Triggers == null || !input.Triggers.Any())
-				return Json(new { success = false, message = "A run card needs at least one trigger." });
+				return Json(new { success = false, message = ScreenTexts.Get("Msg.RunCards.TriggerRequired") });
 
 			if (input.AlarmLevels == null || !input.AlarmLevels.Any())
-				return Json(new { success = false, message = "A run card needs at least one alarm level." });
+				return Json(new { success = false, message = ScreenTexts.Get("Msg.RunCards.AlarmLevelRequired") });
 
 			if (input.AlarmLevels.Any(l => l.AlarmLevel < 1))
-				return Json(new { success = false, message = "Run card alarm levels start at 1." });
+				return Json(new { success = false, message = ScreenTexts.Get("Msg.RunCards.AlarmLevelStart") });
 
 			if (input.AlarmLevels.GroupBy(l => l.AlarmLevel).Any(g => g.Count() > 1))
-				return Json(new { success = false, message = "A run card cannot define the same alarm level twice." });
+				return Json(new { success = false, message = ScreenTexts.Get("Msg.RunCards.AlarmLevelDuplicate") });
 
 			RunCard card;
 			if (input.RunCardId > 0)
@@ -243,7 +244,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				// The service rejects ids the department does not own, e.g. a unit type deleted
 				// while this editor was open; reloading the editor drops those.
-				return BadRequest(new { success = false, message = "The run card contains invalid references. Reload the editor and review the card." });
+				return BadRequest(new { success = false, message = ScreenTexts.Get("Msg.RunCards.InvalidReferences") });
 			}
 
 			return Json(new { success = true, runCardId = saved.RunCardId });
@@ -353,7 +354,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var model = new RunCardTemplatesModel
 			{
-				Templates = Resgrid.Model.RunCards.RunCardTemplateCatalog.All.ToList(),
+				Templates = Resgrid.Model.RunCards.RunCardTemplateCatalog.All
+					.Select(t => Resgrid.Model.RunCards.RunCardTemplateCatalog.Localized(t, System.Globalization.CultureInfo.CurrentUICulture.Name)).ToList(),
 				Suggestions = await _runCardTemplatesService.GetSuggestionsAsync(DepartmentId),
 				UnitTypesWithoutClass = (await _unitsService.GetUnitTypesForDepartmentAsync(DepartmentId) ?? new List<UnitType>())
 					.Count(t => t.BaseType <= 0)
@@ -470,7 +472,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (!await ConditionsEnabledAsync())
-				return Json(new { success = false, message = "Conditional run cards are not enabled for this department." });
+				return Json(new { success = false, message = ScreenTexts.Get("Msg.RunCards.ConditionalNotEnabled") });
 
 			var package = new ResponsePackage
 			{
@@ -507,7 +509,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			catch (ArgumentException)
 			{
-				return BadRequest(new { success = false, message = "The package contains invalid references. Reload the editor and review the package." });
+				return BadRequest(new { success = false, message = ScreenTexts.Get("Msg.RunCards.PackageInvalidReferences") });
 			}
 		}
 
@@ -663,7 +665,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				StateId = RunCardSelectionMeaning.StateIdFor(x.Value),
 				IsCustomState = false,
-				Text = $"Any \"{x.Name}\" status",
+				Text = ScreenTexts.Get("Msg.RunCards.AnyStatusWithMeaning", x.Name),
 				IsMeaning = true,
 				MeaningName = x.Name,
 				Availability = (int)availability(x.Value)

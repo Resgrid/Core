@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getThread, sendMessage } from './chatApi';
-import { newClientMessageId } from './chatFormat';
+import { newClientMessageId, replyCountText } from './chatFormat';
+import { screenText } from '../../runtime/screenText';
 import { toggleReaction, saveMessageEdit } from './chatActions';
 import { setThreadMessages, upsertThreadMessage } from './chatStore';
 import { useChatStore, shallowArrayEqual } from './useChatStore';
@@ -66,12 +67,12 @@ export default function ThreadPanel({ channel, rootMessage, currentUserId, onClo
   return (
     <div className="rgchat-convo">
       <div className="rgchat-convo__head">
-        <button type="button" className="rgchat-iconbtn" onClick={onClose} title="Close thread" aria-label="Close thread">
+        <button type="button" className="rgchat-iconbtn" onClick={onClose} title={screenText('Chat.CloseThread', 'Close thread')} aria-label={screenText('Chat.CloseThread', 'Close thread')}>
           ‹
         </button>
         <div className="rgchat-convo__head-body">
-          <div className="rgchat-convo__title">Thread</div>
-          <div className="rgchat-convo__sub">{replies.length} {replies.length === 1 ? 'reply' : 'replies'}</div>
+          <div className="rgchat-convo__title">{screenText('Chat.Thread', 'Thread')}</div>
+          <div className="rgchat-convo__sub">{replyCountText(replies.length)}</div>
         </div>
       </div>
 
@@ -83,7 +84,7 @@ export default function ThreadPanel({ channel, rootMessage, currentUserId, onClo
           onReact={handleReact}
           onSaveEdit={handleSaveEdit}
         />
-        <div className="rgchat-daydivider">Replies</div>
+        <div className="rgchat-daydivider">{screenText('Chat.Replies', 'Replies')}</div>
         {loading && replies.length === 0 && (
           <div className="rgchat-skeletonrow" aria-hidden="true">
             <span className="rgchat-skeleton rgchat-skeleton--avatar" />
@@ -102,7 +103,7 @@ export default function ThreadPanel({ channel, rootMessage, currentUserId, onClo
         ))}
       </div>
 
-      <Composer onSend={handleSend} onTyping={() => undefined} placeholder="Reply in thread…" allowUrgent={false} />
+      <Composer onSend={handleSend} onTyping={() => undefined} placeholder={screenText('Chat.ReplyPlaceholder', 'Reply in thread…')} allowUrgent={false} />
     </div>
   );
 }

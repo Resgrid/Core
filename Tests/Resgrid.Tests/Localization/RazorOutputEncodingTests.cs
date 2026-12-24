@@ -362,7 +362,11 @@ namespace Resgrid.Tests.Localization
 
 			var withoutLiterals = CSharpString.Replace(text, "LITERAL");
 			if (withoutLiterals.Contains('+'))
-				operands.AddRange(withoutLiterals.Split('+'));
+			{
+				// string.Format(text, "<b>" + value + "</b>") splices each of its arguments, so check them one by one.
+				var format = Regex.Match(withoutLiterals, @"^\s*string\.Format\((.*)\)\s*$", RegexOptions.Singleline);
+				operands.AddRange(format.Success ? format.Groups[1].Value.Split('+', ',') : withoutLiterals.Split('+'));
+			}
 
 			return operands
 				.Select(o => o.Trim().TrimStart('@'))

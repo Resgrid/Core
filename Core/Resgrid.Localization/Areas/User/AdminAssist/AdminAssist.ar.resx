@@ -6819,6 +6819,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>طريقة ترتيب المرشحين في توصيات أقرب وحدة وقائمة أقرب الوحدات: أسرع استجابة (زمن الانطلاق مضافًا إلى زمن الطريق، مع أزمنة القيادة المحسوبة عند تفعيلها؛ الافتراضي) أو أقصر مسافة في خط مستقيم.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>إعداد توصيات الإرسال / الموارد الذاتية أولًا</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>ما إذا كانت بطاقات الاستجابة تختار الوحدات والأشخاص من المجموعات الخارجية فقط لما لا تستطيع موارد القسم تغطيته، مهما كانت الموارد الخارجية قريبة. وتبقى الأولوية لموارد القسم حتى أثناء فترة راحتها. متوقف افتراضيًا: تُرتَّب الموارد الخارجية عندئذٍ مع جميع الموارد الأخرى.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>الضغط المطوّل لتعيين الحالة</value>
   </data>
@@ -11755,5 +11761,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>يضبطه Resgrid عند إنشاء إدارة عبر التسجيل ويُزال بمجرد أن يتحقق العضو الذي سجّلها من عنوان بريده الإلكتروني. ما دام مضبوطًا فإن الإدارة غير نشطة. للقراءة فقط، وليس تفضيلًا قابلًا لتعديل المسؤول.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>نشر الإعلانات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>من يجوز له نشر الإعلانات وتعديلها وسحبها ومعرفة من أغلقها. ومن دون قاعدة محفوظة، مسؤولو القسم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>الإعلانات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>رسائل يراها الأعضاء بملء الشاشة في المرة التالية التي يفتحون فيها التطبيق، مرة واحدة لكل عضو، للقسم بأكمله أو لمجموعات أو أدوار أو ورديات أو أنواع وحدات أو شهادات مختارة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>أوصل رسالتك إلى كل من يفتح التطبيق دون سيل من الرسائل، واعرف بالاسم من قرأها ومن لم يقرأها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>افتح الإعلانات، واختر إعلان جديد، واكتب عنوانًا ورسالة، واختر من يُوجَّه إليه، ثم انشر. وتتيح صلاحية نشر الإعلانات لأشخاص آخرين النشر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>الطبقات على خرائط البلاغات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>الطبقات التي تبدأ بها خرائط إدخال البلاغات وفتحها، وتُضبط في الخرائط، الطبقات. يمكن لصنابير الإطفاء ولكل طبقة من طبقات القسم أن تتبع الخرائط الأخرى أو تبدأ ظاهرة دائمًا أو مخفية دائمًا، حتى لا تُحجب علامة البلاغ. يشمل ذلك البلاغات الجديدة والمحدَّثة والمؤرشفة والمجدولة على الموقع وخريطة اختيار موقع البلاغ في التطبيقات. يمكن تشغيل الطبقة المخفية أثناء فتح الخريطة، ويبدأ البلاغ التالي من الإعداد مجددًا.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

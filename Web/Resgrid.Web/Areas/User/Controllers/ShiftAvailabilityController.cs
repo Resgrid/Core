@@ -278,7 +278,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// <summary>Day bits as the culture's abbreviated day names, in the culture's week order ("Mon, Wed, Fri").</summary>
 		public static string DescribeDays(int daysOfWeek, CultureInfo culture)
 		{
-			culture ??= CultureInfo.CurrentCulture;
+			culture ??= CultureInfo.CurrentUICulture;
 			var first = (int)culture.DateTimeFormat.FirstDayOfWeek;
 			var names = new List<string>();
 			for (var i = 0; i < 7; i++)
@@ -293,7 +293,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private static string FormatInstant(DateTime utc, Department department)
 		{
 			var local = DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(department);
-			return local.ToString("ddd", CultureInfo.CurrentCulture) + " " + local.ToString("d", CultureInfo.CurrentCulture) + " " +
+			return local.ToString("ddd", CultureInfo.CurrentUICulture) + " " + local.ToString("d", CultureInfo.CurrentCulture) + " " +
 			       local.ToString(department?.Use24HourTime == true ? "HH:mm" : "h:mm tt", CultureInfo.CurrentCulture);
 		}
 
@@ -314,7 +314,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				range += " " + L("NextDay");
 			else if (endDays > 1)
 				range += " " + L("PlusDays", endDays);
-			return DescribeDays(row.DaysOfWeek, CultureInfo.CurrentCulture) + " " + range;
+			return DescribeDays(row.DaysOfWeek, CultureInfo.CurrentUICulture) + " " + range;
 		}
 
 		private string DescribeEffective(MemberAvailability row)
@@ -372,7 +372,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				CanConvert = self || _access.IsDepartmentAdmin,
 				Input = input
 			};
-			var culture = CultureInfo.CurrentCulture;
+			var culture = CultureInfo.CurrentUICulture;
 			for (var i = 0; i < 7; i++)
 			{
 				var day = (DayOfWeek)(((int)culture.DateTimeFormat.FirstDayOfWeek + i) % 7);
@@ -516,7 +516,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var row = new TeamDayRow
 				{
-					Date = day.Date.ToString("ddd", CultureInfo.CurrentCulture) + " " + day.Date.ToString("d", CultureInfo.CurrentCulture),
+					Date = day.Date.ToString("ddd", CultureInfo.CurrentUICulture) + " " + day.Date.ToString("d", CultureInfo.CurrentCulture),
 					IsToday = day.Date == today,
 					Counts = day.Counts
 				};
@@ -710,7 +710,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				ShiftDayId = day.ShiftDayId,
 				ShiftName = day.ShiftName,
-				Day = day.Day.ToString("ddd", CultureInfo.CurrentCulture) + " " + day.Day.ToString("d", CultureInfo.CurrentCulture),
+				Day = day.Day.ToString("ddd", CultureInfo.CurrentUICulture) + " " + day.Day.ToString("d", CultureInfo.CurrentCulture),
 				DayStarts = FormatInstant(day.StartsOnUtc, department),
 				DayEnds = FormatInstant(day.EndsOnUtc, department),
 				DayStartsValue = LocalValue(day.StartsOnUtc, department),

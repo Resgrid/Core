@@ -1,5 +1,6 @@
 @using Resgrid.Model
 @using Resgrid.Model.Helpers
+@using Resgrid.Web.Areas.User.Models.Records
 @model Resgrid.Web.Areas.User.Models.Records.RecordDeploymentConnectorEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
 @{
@@ -150,8 +151,8 @@
 						{
 							<tr>
 								<td>@When(r.StartedOn) <small class="text-muted">@Who(r.TriggeredByUserId)</small></td>
-								<td><code>@r.Trigger</code></td>
-								<td><span class="label label-@(r.Outcome == RmsConnectorRunOutcomes.Ok ? "success" : r.Outcome == RmsConnectorRunOutcomes.Failed ? "danger" : "warning")">@r.Outcome</span></td>
+								<td><code>@RmsEnumDisplay.Code("ConnectorTrigger", r.Trigger)</code></td>
+								<td><span class="label label-@(r.Outcome == RmsConnectorRunOutcomes.Ok ? "success" : r.Outcome == RmsConnectorRunOutcomes.Failed ? "danger" : "warning")">@RmsEnumDisplay.Code("ConnectorOutcome", r.Outcome)</span></td>
 								<td>@r.OrdersSeen / @r.OrdersCreated / @r.SnapshotsRecorded / @r.RequestsAdded / @r.Unchanged / @r.Rejected / @r.Conflicts <small class="text-muted">(@r.RequestCount)</small></td>
 								<td>@r.SourceVersion</td>
 								<td><small class="text-danger">@r.Error</small></td>

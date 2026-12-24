@@ -1,19 +1,20 @@
 ﻿@using Resgrid.Model
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.DistributionLists.IndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-	ViewBag.Title = "Resgrid | Distribution Lists";
+	ViewBag.Title = "Resgrid | " + screenText["Lists.DistributionLists"];
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-4">
-		<h2>Distribution Lists</h2>
+		<h2>@screenText["Lists.DistributionLists"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li class="active">
-				<strong>Distribution Lists</strong>
+				<strong>@screenText["Lists.DistributionLists"]</strong>
 			</li>
 		</ol>
 	</div>
@@ -24,10 +25,10 @@
 		<div class="wrapper wrapper-content">
 			<div class="ibox float-e-margins">
 				<div class="ibox-title">
-					<h5>Distribution (Email) Lists</h5>
+					<h5>@screenText["Lists.DistributionEmailLists"]</h5>
 					<div class="ibox-tools">
 						<div class="buttons-actions">
-							<a title="Add a new Distribution List" class="btn btn-success" asp-controller="DistributionLists" asp-action="NewList" asp-route-area="User">Add New List</a>
+							<a title="@screenText["Lists.AddListHelp"]" class="btn btn-success" asp-controller="DistributionLists" asp-action="NewList" asp-route-area="User">@screenText["Lists.AddNewList"]</a>
 						</div>
 					</div>
 				</div>
@@ -37,16 +38,16 @@
 							<thead>
 								<tr>
 									<th>
-										List Name
+										@screenText["Lists.ListName"]
 									</th>
 									<th>
-										State
+										@screenText["Js.State"]
 									</th>
 									<th>
-										Type
+										@commonLocalizer["Type"]
 									</th>
 									<th>
-										Members
+										@screenText["Lists.Members"]
 									</th>
 									<th class="span1">
 									</th>
@@ -64,21 +65,21 @@
 										<td>
 											@if (!g.IsDisabled)
 											{
-												<p>Active</p>
+												<p>@commonLocalizer["Active"]</p>
 											}
 											else
 											{
-												<p>Disabled</p>
+												<p>@screenText["Lists.Disabled"]</p>
 											}
 										</td>
 										<td>
 											@if (g.Type.HasValue)
 											{
-												<p>@(((DistributionListTypes)g.Type.Value).ToString())</p>
+												<p>@BuiltInNames.ForEnum((DistributionListTypes)g.Type.Value)</p>
 											}
 											else
 											{
-												<p>External</p>
+												<p>@BuiltInNames.ForEnum(DistributionListTypes.External)</p>
 											}
 										</td>
 
@@ -86,17 +87,17 @@
 											@g.Members.Count
 										</td>
 										<td>
-											<a style="text-decoration:none;" class="btn btn-xs btn-primary" asp-controller="DistributionLists" asp-action="EditList" asp-route-area="User" asp-route-distributionListId="@g.DistributionListId">Edit</a>
+											<a style="text-decoration:none;" class="btn btn-xs btn-primary" asp-controller="DistributionLists" asp-action="EditList" asp-route-area="User" asp-route-distributionListId="@g.DistributionListId">@commonLocalizer["Edit"]</a>
 
 											@if (!g.IsDisabled)
 											{
-												<form method="post" asp-controller="DistributionLists" asp-action="SetListStatus" asp-route-area="User" asp-route-distributionListId="@g.DistributionListId" asp-route-disable="true" style="display: inline;">@Html.AntiForgeryToken()<button type="submit" style="text-decoration:none;" class="btn btn-xs btn-warning">Disable</button></form>
+												<form method="post" asp-controller="DistributionLists" asp-action="SetListStatus" asp-route-area="User" asp-route-distributionListId="@g.DistributionListId" asp-route-disable="true" style="display: inline;">@Html.AntiForgeryToken()<button type="submit" style="text-decoration:none;" class="btn btn-xs btn-warning">@screenText["Lists.Disable"]</button></form>
 											}
 											else
 											{
-												<form method="post" asp-controller="DistributionLists" asp-action="SetListStatus" asp-route-area="User" asp-route-distributionListId="@g.DistributionListId" asp-route-disable="false" style="display: inline;">@Html.AntiForgeryToken()<button type="submit" style="text-decoration:none;" class="btn btn-xs btn-success">Enable</button></form>
+												<form method="post" asp-controller="DistributionLists" asp-action="SetListStatus" asp-route-area="User" asp-route-distributionListId="@g.DistributionListId" asp-route-disable="false" style="display: inline;">@Html.AntiForgeryToken()<button type="submit" style="text-decoration:none;" class="btn btn-xs btn-success">@screenText["Lists.Enable"]</button></form>
 											}
-											<form method="post" asp-controller="DistributionLists" asp-action="DeleteList" asp-route-area="User" asp-route-distributionListId="@g.DistributionListId" style="display: inline;">@Html.AntiForgeryToken()<button type="submit" style="text-decoration:none;" class="btn btn-xs btn-danger" data-confirm="WARNING: This will permanently delete this distribution list! Are you sure you want to delete the list @g.Name ?">Delete</button></form>
+											<form method="post" asp-controller="DistributionLists" asp-action="DeleteList" asp-route-area="User" asp-route-distributionListId="@g.DistributionListId" style="display: inline;">@Html.AntiForgeryToken()<button type="submit" style="text-decoration:none;" class="btn btn-xs btn-danger" data-confirm="@screenText["Lists.DeleteConfirm", g.Name]">@commonLocalizer["Delete"]</button></form>
 										</td>
 									</tr>
 								}

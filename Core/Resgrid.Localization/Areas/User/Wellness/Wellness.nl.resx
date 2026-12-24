@@ -1,0 +1,1101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PersonnelLink" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomeLink" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WellnessModuleLabel" xml:space="preserve">
+    <value>Welzijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyExposuresTab" xml:space="preserve">
+    <value>Mijn blootstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTab" xml:space="preserve">
+    <value>Rapport over leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagCallTab" xml:space="preserve">
+    <value>Markeringen na interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTab" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyExposuresTitle" xml:space="preserve">
+    <value>Mijn blootstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberExposuresTitle" xml:space="preserve">
+    <value>Blootstellingsregister: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyExposuresIntro" xml:space="preserve">
+    <value>Uw eigen register van blootstellingen en zware interventies. Alleen u en de welzijnsverantwoordelijken van uw organisatie kunnen het zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberExposuresIntro" xml:space="preserve">
+    <value>Het register van dit lid met blootstellingen en kritieke incidenten. Ga er zorgvuldig mee om: alleen het lid en de welzijnsverantwoordelijken kunnen het zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogExposureButton" xml:space="preserve">
+    <value>Een blootstelling registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPdfButton" xml:space="preserve">
+    <value>PDF exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsvButton" xml:space="preserve">
+    <value>CSV exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedWithheldNotice" xml:space="preserve">
+    <value>Sommige details zijn beschermd door Advanced Data Protection van uw organisatie en worden hier niet getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmedEntriesLabel" xml:space="preserve">
+    <value>Bevestigde registraties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CriticalIncidentsLabel" xml:space="preserve">
+    <value>Kritieke incidenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwaitingReviewLabel" xml:space="preserve">
+    <value>Wacht op nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHeader" xml:space="preserve">
+    <value>Voorgesteld op basis van recente interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHelp" xml:space="preserve">
+    <value>Deze voorstellen zijn gemaakt op basis van alarmeringsgegevens nadat een interventie was gemarkeerd. Er wordt niets geregistreerd voordat u het hebt nagekeken en bevestigd. Is het niet op u van toepassing, negeer het dan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateColumn" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryColumn" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallColumn" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DurationColumn" xml:space="preserve">
+    <value>Duur (u:mm)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionsColumn" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestedFromLabel" xml:space="preserve">
+    <value>Voorgesteld op basis van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewButton" xml:space="preserve">
+    <value>Nakijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissButton" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScreeningHeader" xml:space="preserve">
+    <value>Verhoogde gezondheidsopvolging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScreeningSelfText" xml:space="preserve">
+    <value>De welzijnsverantwoordelijke van uw organisatie heeft voor u wat extra gezondheidsopvolging voorgesteld. De opvolgacties hieronder helpen u het overzicht te bewaren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScreeningOfficerText" xml:space="preserve">
+    <value>Dit lid is gemarkeerd voor verhoogde gezondheidsopvolging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewOnLabel" xml:space="preserve">
+    <value>Volgende herziening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlanNotesLabel" xml:space="preserve">
+    <value>Opvolgplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithheldValue" xml:space="preserve">
+    <value>Beschermd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpColumn" xml:space="preserve">
+    <value>Opvolging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssigneeColumn" xml:space="preserve">
+    <value>Toegewezen aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueColumn" xml:space="preserve">
+    <value>Uiterste datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateColumn" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteButton" xml:space="preserve">
+    <value>Markeren als gedaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScreeningManageHeader" xml:space="preserve">
+    <value>Gezondheidsopvolging en opvolgacties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScreeningManageHelp" xml:space="preserve">
+    <value>Markeer dit lid voor verhoogde gezondheidsopvolging en houd een opvolgplan bij. Het plan is beschermd en alleen zichtbaar voor het lid en de welzijnsverantwoordelijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScreeningCategoryLabel" xml:space="preserve">
+    <value>Aanleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCategoryOption" xml:space="preserve">
+    <value>Niet opgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedFieldHelp" xml:space="preserve">
+    <value>Beschermd: alleen zichtbaar voor het lid en de welzijnsverantwoordelijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagForScreeningButton" xml:space="preserve">
+    <value>Markeren voor verhoogde gezondheidsopvolging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveScreeningButton" xml:space="preserve">
+    <value>Gezondheidsopvolging opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearScreeningButton" xml:space="preserve">
+    <value>Verhoogde gezondheidsopvolging beëindigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFollowUpHeader" xml:space="preserve">
+    <value>Een opvolgactie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpPrivacyHelp" xml:space="preserve">
+    <value>Opvolgacties vermelden alleen om welke soort stap het gaat en of die is uitgevoerd. Bewaar gezondheidsgegevens in het beschermde plan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFollowUpButton" xml:space="preserve">
+    <value>Opvolgactie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntriesHeader" xml:space="preserve">
+    <value>Vermeldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoEntriesSelf" xml:space="preserve">
+    <value>U hebt nog geen registraties. U kunt op elk moment een blootstelling registreren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoEntriesMember" xml:space="preserve">
+    <value>Dit lid heeft geen registraties.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetentionNotice" xml:space="preserve">
+    <value>Registraties worden minstens 30 jaar bewaard. Een registratie die ten onrechte is gemaakt, kan als zodanig worden gemarkeerd; ze blijft bewaard maar telt niet meer mee.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusColumn" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnniversaryReminderOnLabel" xml:space="preserve">
+    <value>Herinnering aan de verjaardag aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenButton" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidButton" xml:space="preserve">
+    <value>Foutief geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidHelp" xml:space="preserve">
+    <value>De registratie blijft tijdens de bewaartermijn in het register staan, maar telt niet meer mee.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidConfirmButton" xml:space="preserve">
+    <value>Bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SupportNote" xml:space="preserve">
+    <value>Als iets van een interventie u blijft bezighouden, hoeft u dat niet alleen te dragen. Uw team voor collegiale ondersteuning en de welzijnsvoorzieningen van uw organisatie staan voor u klaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogExposureTitle" xml:space="preserve">
+    <value>Een blootstelling registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewSuggestionTitle" xml:space="preserve">
+    <value>Een voorgestelde registratie nakijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryTitle" xml:space="preserve">
+    <value>Blootstellingsregistratie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryIntro" xml:space="preserve">
+    <value>Noteer in uw eigen woorden wat er is gebeurd. Alleen de categorie, datum, interventie en duur worden voor tellingen gebruikt; al het andere is beschermd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionReviewNotice" xml:space="preserve">
+    <value>Deze registratie is voorgesteld op basis van alarmeringsgegevens. Controleer de details, voeg toe wat u wilt en bevestig ze - of negeer ze als ze niet van toepassing is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatHappenedHeader" xml:space="preserve">
+    <value>Wanneer en wat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccurredOnLabel" xml:space="preserve">
+    <value>Datum en tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DurationMinutesLabel" xml:space="preserve">
+    <value>Duur (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCallOption" xml:space="preserve">
+    <value>Geen interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailsHeader" xml:space="preserve">
+    <value>Details (beschermd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailsHelp" xml:space="preserve">
+    <value>Deze details zijn beschermd: alleen u en de welzijnsverantwoordelijken van uw organisatie kunnen ze lezen, en ze worden nooit gebruikt voor zoekopdrachten of door een AI-functie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubstanceLabel" xml:space="preserve">
+    <value>Stof of agens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PpeWornLabel" xml:space="preserve">
+    <value>Gedragen beschermingsmiddelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecontaminationLabel" xml:space="preserve">
+    <value>Ontsmetting achteraf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NarrativeLabel" xml:space="preserve">
+    <value>Wat er gebeurde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HealthDetailsLabel" xml:space="preserve">
+    <value>Gezondheidsgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HealthDetailsHelp" xml:space="preserve">
+    <value>Optioneel. Symptomen, behandeling of iets anders dat u wilt vastleggen. Dit is geen medische beoordeling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersHeader" xml:space="preserve">
+    <value>Herinneringen aan de verjaardag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersHelp" xml:space="preserve">
+    <value>Bij kritieke incidenten kunt u kiezen voor een discrete herinnering vóór elke verjaardag van het incident - voor uzelf en/of om het team voor collegiale ondersteuning op de hoogte te brengen. U kunt dit op elk moment wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindMemberLabel" xml:space="preserve">
+    <value>Mij vóór de verjaardag van het incident herinneren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindPeerTeamLabel" xml:space="preserve">
+    <value>Het team voor collegiale ondersteuning vóór de verjaardag van het incident op de hoogte brengen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPeerTeamHelp" xml:space="preserve">
+    <value>Uw organisatie heeft nog geen team voor collegiale ondersteuning ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmButton" xml:space="preserve">
+    <value>Registratie bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveForLaterButton" xml:space="preserve">
+    <value>Opslaan zonder te bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackButton" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissLongButton" xml:space="preserve">
+    <value>Dit is niet op mij van toepassing - negeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Rapport blootstellingen van leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Aantallen per lid voor de welzijnsverantwoordelijken. Details blijven in het eigen register van elk lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterLabel" xml:space="preserve">
+    <value>Het rapport filteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromLabel" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToLabel" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterButton" xml:space="preserve">
+    <value>Filteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersHeader" xml:space="preserve">
+    <value>Leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoReportRows" xml:space="preserve">
+    <value>Geen registraties in deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastExposureLabel" xml:space="preserve">
+    <value>Meest recent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScreeningFlaggedLabel" xml:space="preserve">
+    <value>Verhoogde gezondheidsopvolging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenFollowUpsValue" xml:space="preserve">
+    <value>{0} open opvolgacties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenLogButton" xml:space="preserve">
+    <value>Register openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentFlagsHeader" xml:space="preserve">
+    <value>Recente markeringen na interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFlags" xml:space="preserve">
+    <value>Er zijn geen interventies gemarkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlaggedOnLabel" xml:space="preserve">
+    <value>Gemarkeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsColumn" xml:space="preserve">
+    <value>Voorstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagClearedLabel" xml:space="preserve">
+    <value>Opgeheven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsBuiltValue" xml:space="preserve">
+    <value>{0} voorgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsPendingLabel" xml:space="preserve">
+    <value>Wacht op het einde van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagCallTitle" xml:space="preserve">
+    <value>Welzijnsopvolging: interventie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagCallPickerTitle" xml:space="preserve">
+    <value>Markeringen na interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagCallIntro" xml:space="preserve">
+    <value>Markeer een interventie als kritiek incident of blootstelling. Zodra de interventie is afgelopen, krijgt iedereen die er volgens de alarmeringsgegevens bij was een voorgestelde registratie om na te kijken. Niemand wordt geregistreerd zonder bevestiging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentCallsHeader" xml:space="preserve">
+    <value>Recente interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRecentCalls" xml:space="preserve">
+    <value>Geen interventies in de laatste 30 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallActiveNotice" xml:space="preserve">
+    <value>Deze interventie is nog actief. Voorstellen worden gemaakt zodra ze is afgelopen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CriticalIncidentHelp" xml:space="preserve">
+    <value>Een mogelijk traumatische interventie. Dit staat los van de alarmeringsprioriteit van de interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotFlaggedLabel" xml:space="preserve">
+    <value>Niet gemarkeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagButton" xml:space="preserve">
+    <value>Markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearFlagButton" xml:space="preserve">
+    <value>Markering verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPrivacyHelp" xml:space="preserve">
+    <value>Bij het markeren van een interventie worden alleen de interventie en de categorie vastgelegd. Leden beslissen zelf wat ze aan hun eigen register toevoegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToCallButton" xml:space="preserve">
+    <value>Terug naar de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Welzijnsinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Wie de blootstellingsregisters van leden leest, wie het team voor collegiale ondersteuning is en hoelang registraties worden bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WellnessOfficerRoleLabel" xml:space="preserve">
+    <value>Rol van welzijnsverantwoordelijke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WellnessOfficerRoleHelp" xml:space="preserve">
+    <value>Leden met deze rol kunnen het blootstellingsregister van elk lid lezen en markeringen voor gezondheidsopvolging bijhouden. Organisatiebeheerders kunnen de registers niet lezen, tenzij ze deze rol hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneOption" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeerTeamLabel" xml:space="preserve">
+    <value>Attest van team voor collegiale ondersteuning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeerTeamHelp" xml:space="preserve">
+    <value>Het attesttype van het team voor collegiale ondersteuning, bijvoorbeeld uit het sjabloon Lid team voor collegiale ondersteuning. Is hierboven een rol gekozen, dan staat de status van elk teamlid hieronder; zonder rol vormen de huidige houders het team en ontvangen zij de herinneringen aan verjaardagen die leden willen delen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetentionYearsLabel" xml:space="preserve">
+    <value>Registraties bewaren (jaren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetentionYearsHelp" xml:space="preserve">
+    <value>Minstens 30 jaar (OSHA 29 CFR 1910.1020). Registraties onder een juridische bewaarplicht worden langer bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WellnessFollowUpButton" xml:space="preserve">
+    <value>Welzijnsopvolging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WellnessFollowUpHelp" xml:space="preserve">
+    <value>Deze interventie markeren als kritiek incident of blootstelling, zodat leden ze aan hun eigen register kunnen toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.Recorded" xml:space="preserve">
+    <value>De registratie is vastgelegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.Confirmed" xml:space="preserve">
+    <value>De registratie is bevestigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.Dismissed" xml:space="preserve">
+    <value>Het voorstel is genegeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.Voided" xml:space="preserve">
+    <value>De registratie is gemarkeerd als ten onrechte vastgelegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.RemindersSaved" xml:space="preserve">
+    <value>Uw keuzes voor herinneringen zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.ScreeningSaved" xml:space="preserve">
+    <value>De markering voor gezondheidsopvolging is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.ScreeningCleared" xml:space="preserve">
+    <value>De verhoogde gezondheidsopvolging is beëindigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.FollowUpAdded" xml:space="preserve">
+    <value>De opvolgactie is toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.FollowUpCompleted" xml:space="preserve">
+    <value>De opvolgactie is als afgerond gemarkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.FollowUpCancelled" xml:space="preserve">
+    <value>De opvolgactie is geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.CallFlagged" xml:space="preserve">
+    <value>De interventie is gemarkeerd. Voorstellen volgen zodra ze is afgelopen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.CallFlagCleared" xml:space="preserve">
+    <value>De markering is verwijderd. Voorstellen die niemand had bevestigd, zijn verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Msg.SettingsSaved" xml:space="preserve">
+    <value>De welzijnsinstellingen zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Dat kon niet worden opgeslagen. Controleer de registratie en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>U hebt daar geen toegang toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ExportFailed" xml:space="preserve">
+    <value>De export kon niet worden gemaakt. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.role_not_found" xml:space="preserve">
+    <value>Die rol is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.certification_type_not_found" xml:space="preserve">
+    <value>Dat attesttype is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.member_not_found" xml:space="preserve">
+    <value>Dat lid is niet gevonden in deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.entry_not_found" xml:space="preserve">
+    <value>Die registratie is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.entry_closed" xml:space="preserve">
+    <value>Deze registratie is afgesloten en kan niet meer worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.entry_changed" xml:space="preserve">
+    <value>Iemand anders heeft deze registratie gewijzigd. Open ze opnieuw en probeer het nog eens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_a_suggestion" xml:space="preserve">
+    <value>Alleen een voorgestelde registratie kan worden bevestigd of genegeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_confirmed" xml:space="preserve">
+    <value>Alleen een bevestigde registratie kan op deze manier worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.reminders_critical_incident_only" xml:space="preserve">
+    <value>Herinneringen aan de verjaardag zijn er alleen voor kritieke incidenten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.category_required" xml:space="preserve">
+    <value>Kies een categorie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.date_invalid" xml:space="preserve">
+    <value>Voer een geldige datum in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.duration_invalid" xml:space="preserve">
+    <value>Voer een duur in tussen 0 en 10.080 minuten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.call_not_found" xml:space="preserve">
+    <value>Die interventie is niet gevonden in deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.protected_write_refused" xml:space="preserve">
+    <value>De beschermde details konden niet worden opgeslagen. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.flag_not_found" xml:space="preserve">
+    <value>Die markering is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.follow_up_kind_required" xml:space="preserve">
+    <value>Kies de soort opvolgactie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.follow_up_assignee_invalid" xml:space="preserve">
+    <value>Een opvolgactie kan worden toegewezen aan het lid of een welzijnsverantwoordelijke.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.follow_up_closed" xml:space="preserve">
+    <value>Deze opvolgactie is al afgesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.follow_up_not_found" xml:space="preserve">
+    <value>Die opvolgactie is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Carcinogen" xml:space="preserve">
+    <value>Kankerverwekkende stof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.BloodbornePathogen" xml:space="preserve">
+    <value>Bloedoverdraagbare ziekteverwekker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.HazardousSubstance" xml:space="preserve">
+    <value>Gevaarlijke stof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.CriticalIncident" xml:space="preserve">
+    <value>Kritiek incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Suggested" xml:space="preserve">
+    <value>Wacht op nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Confirmed" xml:space="preserve">
+    <value>Bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Dismissed" xml:space="preserve">
+    <value>Genegeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Voided" xml:space="preserve">
+    <value>Foutief geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpKind.screening_appointment" xml:space="preserve">
+    <value>Afspraak gezondheidsopvolging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpKind.baseline_test" xml:space="preserve">
+    <value>Nultest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpKind.medical_review" xml:space="preserve">
+    <value>Medische beoordeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpKind.wellness_check_in" xml:space="preserve">
+    <value>Welzijnsgesprek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpKind.other" xml:space="preserve">
+    <value>Andere opvolging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpState.Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpState.Acknowledged" xml:space="preserve">
+    <value>Bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpState.Completed" xml:space="preserve">
+    <value>Klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FollowUpState.Cancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Basis.status" xml:space="preserve">
+    <value>personeelsstatus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Basis.unit_crew" xml:space="preserve">
+    <value>bemanning van eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Basis.check_in" xml:space="preserve">
+    <value>veiligheidsmelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Basis.unit_response" xml:space="preserve">
+    <value>reactietijden van eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Title" xml:space="preserve">
+    <value>Register van blootstellingen en kritieke incidenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Category" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Call" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Duration" xml:space="preserve">
+    <value>Duur (u:mm)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Substance" xml:space="preserve">
+    <value>Stof of agens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.PpeWorn" xml:space="preserve">
+    <value>Gedragen PBM</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Decontamination" xml:space="preserve">
+    <value>Ontsmetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Narrative" xml:space="preserve">
+    <value>Wat er gebeurde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.HealthDetails" xml:space="preserve">
+    <value>Gezondheidsgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Withheld" xml:space="preserve">
+    <value>Niet getoond (beschermd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.GeneratedOn" xml:space="preserve">
+    <value>Gegenereerd op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Retention" xml:space="preserve">
+    <value>Uw organisatie bewaart deze gegevens minstens 30 jaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.CriticalIncidents" xml:space="preserve">
+    <value>Kritieke incidenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.ReportTitle" xml:space="preserve">
+    <value>Rapport blootstellingen van leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Total" xml:space="preserve">
+    <value>Bevestigde registraties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.PendingSuggestions" xml:space="preserve">
+    <value>Wacht op nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.LastExposure" xml:space="preserve">
+    <value>Meest recent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.ScreeningFlagged" xml:space="preserve">
+    <value>Verhoogde gezondheidsopvolging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.OpenFollowUps" xml:space="preserve">
+    <value>Open opvolgacties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Doc.Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WellnessOfficerCertificationLabel" xml:space="preserve">
+    <value>Attest van welzijnsverantwoordelijke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WellnessOfficerCertificationHelp" xml:space="preserve">
+    <value>Optioneel. Een van uw attesttypes, bijvoorbeeld uit het sjabloon Welzijnsverantwoordelijke, met de cursussen, uren permanente vorming of opleidingssessies en de geldigheidsduur die uw organisatie bepaalt. De status van elke verantwoordelijke staat hieronder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeerTeamRoleLabel" xml:space="preserve">
+    <value>Rol van team voor collegiale ondersteuning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeerTeamRoleHelp" xml:space="preserve">
+    <value>De leden met deze rol vormen het team voor collegiale ondersteuning. Zonder rol vormen de leden met een geldig attest van het type hieronder het team.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeerTeamByCertificationOption" xml:space="preserve">
+    <value>Geen rol: de attesthouders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleCertificationHeader" xml:space="preserve">
+    <value>Attest voor de welzijnsrollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequireCertificationLabel" xml:space="preserve">
+    <value>Alleen leden met een geldig attest treden in deze rollen op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequireCertificationHelp" xml:space="preserve">
+    <value>Uit: de rol bepaalt wie de registers leest en meldingen en herinneringen ontvangt; het attest wordt als status getoond. Aan: een lid met de rol heeft ook een geldig attest nodig van het type dat aan de rol gekoppeld is. Voor een rol zonder gekoppeld type verandert er niets.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCertificationTypeLink" xml:space="preserve">
+    <value>Het type en de geldigheidsduur bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationRequirementsLink" xml:space="preserve">
+    <value>De vereisten instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationTemplatesHint" xml:space="preserve">
+    <value>Voeg het type Welzijnsverantwoordelijke, Lid team voor collegiale ondersteuning of Aangewezen verantwoordelijke blootstellingsbeheer toe vanuit de attestsjablonen en koppel het daarna hierboven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationTypesLink" xml:space="preserve">
+    <value>Attesttypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHeader" xml:space="preserve">
+    <value>Wie in elke rol optreedt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterIntro" xml:space="preserve">
+    <value>Het lidmaatschap van de rol bepaalt wie optreedt. Het attest van elk lid, van het type dat aan de rol gekoppeld is, wordt getoond als geldig, bijna vervallen, vervallen of ontbrekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterMemberColumn" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterCertificationColumn" xml:space="preserve">
+    <value>Certificeringsstatus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterActsColumn" xml:space="preserve">
+    <value>Treedt op in de rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterKind.WellnessOfficer" xml:space="preserve">
+    <value>Welzijnsverantwoordelijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterKind.DesignatedOfficer" xml:space="preserve">
+    <value>Aangewezen verantwoordelijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterKind.PeerSupportTeam" xml:space="preserve">
+    <value>Team voor collegiale ondersteuning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterNoRole" xml:space="preserve">
+    <value>Geen rol opgegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterNoMembers" xml:space="preserve">
+    <value>Niemand heeft deze rol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterFallsBack" xml:space="preserve">
+    <value>Er is geen rol van aangewezen verantwoordelijke opgegeven, dus geldt de rol van welzijnsverantwoordelijke.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterByCertification" xml:space="preserve">
+    <value>Er is geen rol opgegeven: de huidige houders van het attest vormen het team.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterNoType" xml:space="preserve">
+    <value>Geen attest gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterTypeMissing" xml:space="preserve">
+    <value>Het gekoppelde attesttype bestaat niet meer, dus alleen de rol is bepalend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterNobodyActs" xml:space="preserve">
+    <value>Niemand treedt momenteel in deze rol op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterRequiresCertification" xml:space="preserve">
+    <value>Alleen leden met een geldig attest treden op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertState.Current" xml:space="preserve">
+    <value>Geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertState.CurrentUntil" xml:space="preserve">
+    <value>Geldig tot {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertState.Expiring" xml:space="preserve">
+    <value>Verloopt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertState.Expired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertState.ExpiredOn" xml:space="preserve">
+    <value>Vervallen op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertState.Missing" xml:space="preserve">
+    <value>Ontbreekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActsYes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActsNo" xml:space="preserve">
+    <value>Nee: geen geldig attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.certification_switch_leaves_no_officer" xml:space="preserve">
+    <value>Niemand met de rol van welzijnsverantwoordelijke of aangewezen verantwoordelijke heeft al een geldig attest van het gekoppelde type, dus er zou niemand optreden. Registreer eerst de attesten en schakel dit daarna in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.workforce_pro_required" xml:space="preserve">
+    <value>Voor het toevoegen of wijzigen van welzijnsgegevens is de add-on Workforce Pro nodig. Bestaande gegevens blijven leesbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.workforce_pro_seat_required" xml:space="preserve">
+    <value>Workforce Pro is niet ingeschakeld voor dit lid, dus de gegevens van dit lid zijn alleen-lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.workforce_pro_unavailable" xml:space="preserve">
+    <value>Welzijn van leden is niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforcePro.RequiredTitle" xml:space="preserve">
+    <value>Workforce Pro vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforcePro.ReadOnly" xml:space="preserve">
+    <value>Welzijn van leden en blootstelling op het werk maken deel uit van de add-on Workforce Pro, die deze organisatie momenteel niet heeft. Bestaande dossiers zijn alleen-lezen: elk lid kan zijn eigen dossiers nog bekijken en exporteren, en verantwoordelijken kunnen bekijken waar hun rol toegang toe geeft. Niets kan worden toegevoegd of gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforcePro.ViewAddon" xml:space="preserve">
+    <value>De add-on Workforce Pro bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforcePro.Grace" xml:space="preserve">
+    <value>Een betaling voor Workforce Pro is mislukt. Alles blijft werken tot {0} terwijl de betaling opnieuw wordt geprobeerd; daarna worden dossiers alleen-lezen tot de add-on is betaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforcePro.ManageSeats" xml:space="preserve">
+    <value>Workforce Pro-licentieplaatsen beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforcePro.SeatMissingSelf" xml:space="preserve">
+    <value>Workforce Pro is voor u niet ingeschakeld, dus uw gegevens hier zijn alleen-lezen. Vraag een beheerder om het in te schakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforcePro.SeatMissing" xml:space="preserve">
+    <value>Workforce Pro is niet ingeschakeld voor {0}, dus hun gegevens zijn alleen-lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

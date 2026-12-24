@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Documents.NewDocumentView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Documents.Documents> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["NewDocumentHeader"];
 }
@@ -94,7 +95,7 @@
                         <div class="form-group">
                             <div class="col-sm-4 col-sm-offset-2">
                                 <a class="btn btn-white" asp-controller="Documents" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
-                                <button class="btn btn-primary" type="submit">@commonLocalizer["Add"]</button>
+                                <button class="btn btn-primary" type="submit">@screenText["Shared.Add"]</button>
                             </div>
                         </div>
                     </form>

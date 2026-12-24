@@ -1309,6 +1309,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>Ninguna unidad ha iniciado esta ruta todavía.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Capas del mapa</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>Mapas de instalaciones</value>
   </data>

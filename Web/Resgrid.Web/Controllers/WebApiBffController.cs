@@ -202,7 +202,11 @@ namespace Resgrid.Web.Controllers
 					var message = new HttpRequestMessage(new HttpMethod(Request.Method), target);
 					message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
 					message.Headers.TryAddWithoutValidation("Accept", Request.Headers.Accept.ToArray());
-					message.Headers.TryAddWithoutValidation("Accept-Language", Request.Headers.AcceptLanguage.ToArray());
+					// Admin Assist answers with screen text, so it needs the language chosen on the site, not the browser's.
+					if (adminAssist)
+						message.Headers.TryAddWithoutValidation("Accept-Language", CultureInfo.CurrentUICulture.Name);
+					else
+						message.Headers.TryAddWithoutValidation("Accept-Language", Request.Headers.AcceptLanguage.ToArray());
 					message.Headers.TryAddWithoutValidation("X-Resgrid-Client", "web");
 					if (forwardedGrant != null)
 						message.Headers.TryAddWithoutValidation("X-Resgrid-Protected-Grant", forwardedGrant);

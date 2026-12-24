@@ -1,6 +1,7 @@
 @using Microsoft.Extensions.Localization
 @model Resgrid.Web.Areas.User.Models.Reports.Shifts.UpcomingShiftReadinessView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Reports.Reports> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
 @{
 	Layout = null;
 }
@@ -64,7 +65,7 @@
 						{
 							<tr>
 								<td><strong>@row.ShiftName</strong></td>
-								<td>@row.Type</td>
+								<td>@shiftsLocalizer[row.Type + "Type"]</td>
 								<td>@row.ShiftDate</td>
 								<td>
 									@if (row.Ready)

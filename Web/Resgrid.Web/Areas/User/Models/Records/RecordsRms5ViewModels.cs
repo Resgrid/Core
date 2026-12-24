@@ -4,14 +4,15 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Web.Areas.User.Models.Records
 {
 	/// <summary>
-	/// View helpers shared by the RMS-5 prevention and investigation pages. Enum members render as split PascalCase
-	/// (the Contacts pre-plan editor precedent) so the localized surface stays to page text.
+	/// View helpers shared by the RMS-5 prevention and investigation pages. Enum members render in the viewer's language,
+	/// or as split PascalCase when they have no text (the Contacts pre-plan editor precedent).
 	/// </summary>
 	public static class RmsEnumDisplay
 	{
@@ -20,7 +21,20 @@ namespace Resgrid.Web.Areas.User.Models.Records
 		public static string Label<TEnum>(int value) where TEnum : struct, Enum
 		{
 			var name = Enum.IsDefined(typeof(TEnum), value) ? Enum.GetName(typeof(TEnum), value) : value.ToString();
-			return Split.Replace(name, " ");
+			var key = typeof(TEnum) == typeof(UnitStateTypes) ? "BuiltIn." + name : "Enum." + typeof(TEnum).Name + "." + name;
+			return ScreenTexts.Find(key) ?? Split.Replace(name, " ");
+		}
+
+		/// <summary>The viewer's word for an enum member the service hands over by name; an unknown name shows as written.</summary>
+		public static string Named<TEnum>(string name) where TEnum : struct, Enum
+		{
+			return string.IsNullOrWhiteSpace(name) ? name : ScreenTexts.Find("Enum." + typeof(TEnum).Name + "." + name) ?? name;
+		}
+
+		/// <summary>The viewer's word for a stored code such as "crew" or "rate_limited"; a code without a text shows as written.</summary>
+		public static string Code(string group, string code)
+		{
+			return string.IsNullOrWhiteSpace(code) ? code : ScreenTexts.Find("Records." + group + "." + code) ?? code;
 		}
 
 		public static List<SelectListItem> Items<TEnum>(int? selected = null, bool includeZero = true) where TEnum : struct, Enum

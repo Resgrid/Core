@@ -6819,6 +6819,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Cómo ordenan los candidatos las recomendaciones de la unidad más cercana y la lista de unidades más cercanas: respuesta más rápida (tiempo de salida más viaje, con tiempos de conducción calculados cuando están activados; predeterminado) o distancia en línea recta más corta.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Configuración de recomendaciones de despacho / Recursos propios primero</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Si las tarjetas de respuesta eligen unidades y personas de grupos externos solo para lo que los recursos propios del departamento no pueden cubrir, por cerca que estén los externos. Los recursos propios en periodo de descanso siguen yendo primero. Desactivado de forma predeterminada: los externos se clasifican entonces con todos los demás.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Mantener pulsado para establecer el estado</value>
   </data>
@@ -11755,5 +11761,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Resgrid la establece cuando un departamento se crea mediante el registro y la elimina cuando el miembro que lo registró verifica su dirección de correo electrónico. Mientras está establecida, el departamento no está activo. Solo lectura, no es una preferencia editable por el administrador.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Publicar anuncios</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Quién puede publicar, editar y retirar anuncios y ver quién los ha cerrado. Sin una regla guardada, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Anuncios</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Mensajes que los miembros ven a pantalla completa la próxima vez que abren la aplicación, una vez cada uno, para todo el departamento o para los grupos, roles, turnos, tipos de unidad o certificaciones elegidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Llegue a todos los que abren la aplicación sin una avalancha de mensajes y vea por nombre quién lo ha leído y quién no.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Abra Anuncios, elija Nuevo anuncio, escriba un título y un mensaje, elija a quién va dirigido y publique. Permita publicar a otras personas con el permiso Publicar anuncios.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Capas en los mapas de llamadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Con qué capas empiezan los mapas para introducir y abrir llamadas, según Mapas, Capas. Los hidrantes y cada capa del departamento pueden seguir a los demás mapas, empezar siempre visibles o siempre ocultos, para que el marcador de la llamada no quede tapado. Se aplica a las llamadas nuevas, actualizadas, archivadas y programadas del sitio web y al mapa para elegir la ubicación de una llamada en las aplicaciones. Una capa oculta se puede activar mientras el mapa está abierto; la siguiente llamada vuelve a empezar con el ajuste.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

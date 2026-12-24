@@ -11,7 +11,7 @@
     var dashboard = Model.Dashboard;
     var plan = dashboard.Plan;
     var culture = CultureInfo.CurrentCulture;
-    var months = Enumerable.Range(1, 12).Select(m => culture.DateTimeFormat.GetAbbreviatedMonthName(m)).ToList();
+    var months = Enumerable.Range(1, 12).Select(m => System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetAbbreviatedMonthName(m)).ToList();
     var edit = Model.EditItem;
     string H(decimal value) => value.ToString("0.##", culture);
     ViewBag.Title = "Resgrid | " + plan.Name;
@@ -228,7 +228,7 @@
                             <select id="line-month" name="Month" class="form-control">
                                 @for (var m = 1; m <= 12; m++)
                                 {
-                                    <option value="@m" selected="@(edit?.Month == m)">@culture.DateTimeFormat.GetMonthName(m)</option>
+                                    <option value="@m" selected="@(edit?.Month == m)">@System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetMonthName(m)</option>
                                 }
                             </select>
                         </div>

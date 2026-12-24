@@ -216,11 +216,11 @@ $(document).ready(function () {
                     }
                     location.reload();
                 } else {
-                    alert('Failed to save region: ' + (result.message || ''));
+                    alert(resgrid.text('CustomMaps.SaveRegionFailed', 'Failed to save region: {0}', result.message || ''));
                 }
             },
             error: function () {
-                alert('Error saving region');
+                alert(resgrid.text('CustomMaps.SaveRegionError', 'Error saving region'));
             }
         });
     });
@@ -229,7 +229,7 @@ $(document).ready(function () {
     $(document).on('click', '.delete-region', function (e) {
         e.stopPropagation();
         var regionId = $(this).data('region-id');
-        if (!confirm('Delete this region?')) return;
+        if (!confirm(resgrid.text('CustomMaps.DeleteRegionConfirm', 'Delete this region?'))) return;
 
         $.ajax({
             url: deleteRegionUrl,

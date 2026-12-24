@@ -1062,6 +1062,7 @@ namespace Resgrid.Services
 			builder.RegisterType<PublicConditionsService>().As<IPublicConditionsService>().InstancePerLifetimeScope();
 			builder.RegisterType<MarineConditionsService>().As<IMarineConditionsService>().InstancePerLifetimeScope();
 			builder.RegisterType<PeopleCountsService>().As<IPeopleCountsService>().InstancePerLifetimeScope();
+			builder.RegisterType<DepartmentAnnouncementsService>().As<IDepartmentAnnouncementsService>().InstancePerLifetimeScope();
 			builder.RegisterType<Records.RecordDeploymentsService>().As<IRecordDeploymentsService>().InstancePerLifetimeScope();
 			builder.RegisterType<Records.RecordsRevealService>().As<IRecordsRevealService>().InstancePerLifetimeScope();
 			builder.RegisterType<Records.RecordsBulkPacketService>().As<IRecordsBulkPacketService>().InstancePerLifetimeScope();

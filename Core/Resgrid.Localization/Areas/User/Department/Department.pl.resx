@@ -746,6 +746,12 @@
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>Dotyczy rekomendacji najbliższej jednostki i listy najbliższych jednostek. „Najszybsze przybycie” dodaje czas wyjazdu do czasu dojazdu i korzysta z czasów przejazdu, gdy włączone jest sortowanie według szacowanego czasu dojazdu. „Najkrótsza odległość” wybiera jednostkę najbliższą miejsca zdarzenia w linii prostej, niezależnie od czasu wyjazdu i dojazdu.</value>
   </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Najpierw własne zasoby</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Karty zadysponowania wybierają jednostki i osoby z grup zewnętrznych tylko do tego, czego nie mogą pokryć własne, nawet gdy jednostka zewnętrzna jest bliżej. Własne zasoby w okresie odpoczynku nadal mają pierwszeństwo. Grupę oznacza się jako zewnętrzną na jej stronie edycji.</value>
+  </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Minimalne pokrycie stacji</value>
   </data>
@@ -2924,5 +2930,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Twoja jednostka osiągnęła na razie limit wysyłania zaproszeń, więc zaproszenia nie zostały wysłane. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną Resgrid, jeśli musisz wysłać więcej.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Sortowanie</value>
   </data>
 </root>

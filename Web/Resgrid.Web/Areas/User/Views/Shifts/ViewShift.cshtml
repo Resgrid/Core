@@ -72,7 +72,7 @@
 						<h2 class="font-bold">
 							<time datetime="@Model.Start.ToString("s")">
 								<span class="day">@Model.Start.Day</span>
-								<span class="month">@DateTimeHelpers.MonthToShortString(Model.Start.Month)</span>
+								<span class="month">@System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetAbbreviatedMonthName(Model.Start.Month)</span>
 								<span class="year">@Model.Start.Year</span>
 							</time>
 						</h2>

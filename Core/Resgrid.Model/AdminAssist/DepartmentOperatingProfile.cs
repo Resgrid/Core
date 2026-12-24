@@ -63,6 +63,6 @@ namespace Resgrid.Model.Helpers
 {
 	public static class AdminAssistLanguageCodes
 	{
-		public static bool IsValid(string code) => new[] { "ar", "de", "el", "en", "es", "fr", "it", "pl", "sv", "uk" }.Contains(code);
+		public static bool IsValid(string code) => new[] { "ar", "de", "el", "en", "es", "fr", "it", "nl", "pl", "sv", "uk" }.Contains(code);
 	}
 }

@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
@@ -210,7 +211,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var saved = await _recordsService.SaveDraftAsync(DepartmentId, UserId, model.RecordId, model.RowVersion, BuildInput(model, definitionVersion?.Schema), cancellationToken);
 				return Json(new { rowVersion = saved.Record.RowVersion });
 			}
-			catch (RecordConcurrencyException) { return Conflict(new { error = "This draft changed elsewhere. Reload it before saving again; your unsaved text remains in this form." }); }
+			catch (RecordConcurrencyException) { return Conflict(new { error = ScreenTexts.Get("Records.DraftChangedElsewhere") }); }
 			catch (UnauthorizedAccessException) { return Forbid(); }
 			catch (Exception ex) when (ex is ArgumentException || ex is RecordTransitionException) { return BadRequest(new { error = ex.Message }); }
 		}
@@ -283,7 +284,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			model.Definitions = await DefinitionListAsync();
 			model.States = Enum.GetValues(typeof(RmsRecordState)).Cast<RmsRecordState>()
-				.Select(s => new SelectListItem { Value = ((int)s).ToString(), Text = s.ToString() }).ToList();
+				.Select(s => new SelectListItem { Value = ((int)s).ToString(), Text = BuiltInNames.ForEnum(s) }).ToList();
 
 			if (!moduleState.RecordsUsable)
 				return View(model);
@@ -1361,7 +1362,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				IndexNarrative = search.IndexNarrative,
 				NerisWorkflowsEnabled = await _departmentSettingsService.GetRecordsNerisWorkflowsEnabledAsync(DepartmentId, true),
 				NerisSystemEnabled = Config.NerisConfig.Enabled,
-				Presets =Enum.GetValues(typeof(RmsLifecyclePreset)).Cast<RmsLifecyclePreset>().Select(p => new SelectListItem { Value = ((int)p).ToString(), Text = p.ToString() }).ToList(),
+				Presets =Enum.GetValues(typeof(RmsLifecyclePreset)).Cast<RmsLifecyclePreset>().Select(p => new SelectListItem { Value = ((int)p).ToString(), Text = BuiltInNames.ForEnum(p) }).ToList(),
 				VisibilityModes = new List<SelectListItem>
 				{
 					new SelectListItem { Value = ((int)RecordsGroupVisibilityMode.DepartmentWide).ToString(), Text = _localizer["GroupVisibilityDepartmentWide"] },
@@ -1868,7 +1869,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var profile = RecordTemplateCatalog.FindProfile(definition.Definition.JurisdictionProfileKey ?? "generic") ?? RecordTemplateCatalog.FindProfile("generic");
 				if (template != null && profile != null)
 				{
-					var rendering = RecordTemplatePacksService.Render(template, profile, profile.ProfileKey, profile.DefaultLocale);
+					var rendering = RecordTemplatePacksService.Render(template, profile, profile.ProfileKey, profile.DefaultLocale, System.Globalization.CultureInfo.CurrentUICulture.Name);
 					form.ProvenanceStatement = rendering.ProvenanceStatement;
 					form.IsPreview = RecordTemplateCatalog.PackOfAny(template.Key)?.IsPreview ?? false;
 				}

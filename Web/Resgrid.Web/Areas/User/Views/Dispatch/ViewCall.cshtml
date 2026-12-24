@@ -663,7 +663,7 @@
                                                         <th>@commonLocalizer["Timestamp"]</th>
                                                         <th>@commonLocalizer["Status"]</th>
                                                         <th>@commonLocalizer["Name"]</th>
-                                                        <th>@commonLocalizer["Group"]</th>
+                                                        <th>@localizer["Group"]</th>
                                                         <th>@commonLocalizer["Note"]</th>
                                                     </tr>
                                                 </thead>
@@ -681,11 +681,11 @@
                                                             <td>
                                                                 @if (!CustomStatesHelper.IsHexColor(customState.ButtonColor))
                                                                 {
-                                                                    <span class='label @customState.ButtonColor'>@customState.ButtonText</span>
+                                                                    <span class='label @customState.ButtonColor'>@customState.DisplayText()</span>
                                                                 }
                                                                 else
                                                                 {
-                                                                    <span class='label label-default' style="color: @customState.TextColor; background-color: @customState.ButtonColor;">@customState.ButtonText</span>
+                                                                    <span class='label label-default' style="color: @customState.TextColor; background-color: @customState.ButtonColor;">@customState.DisplayText()</span>
                                                                 }
                                                                 @if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource))
                                                                 {
@@ -737,7 +737,7 @@
                                                         <th>@commonLocalizer["Timestamp"]</th>
                                                         <th>@commonLocalizer["Status"]</th>
                                                         <th>@commonLocalizer["Name"]</th>
-                                                        <th>@commonLocalizer["Group"]</th>
+                                                        <th>@localizer["Group"]</th>
                                                         <th>@commonLocalizer["Note"]</th>
                                                     </tr>
                                                 </thead>
@@ -752,11 +752,11 @@
                                                             <td>
                                                                 @if (!CustomStatesHelper.IsHexColor(customState.ButtonColor))
                                                                 {
-                                                                    <span class='label @customState.ButtonColor'>@customState.ButtonText</span>
+                                                                    <span class='label @customState.ButtonColor'>@customState.DisplayText()</span>
                                                                 }
                                                                 else
                                                                 {
-                                                                    <span class='label label-default' style="color: @customState.TextColor; background-color: @customState.ButtonColor;">@customState.ButtonText</span>
+                                                                    <span class='label label-default' style="color: @customState.TextColor; background-color: @customState.ButtonColor;">@customState.DisplayText()</span>
                                                                 }
                                                                 @if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource))
                                                                 {
@@ -813,7 +813,7 @@
                                                                 }
                                                                 else if (file.CallAttachmentType == 3)
                                                                 {
-                                                                    <span>@commonLocalizer["File"]</span>
+                                                                    <span>@localizer["File"]</span>
                                                                 }
                                                                 else if (file.CallAttachmentType == 4)
                                                                 {

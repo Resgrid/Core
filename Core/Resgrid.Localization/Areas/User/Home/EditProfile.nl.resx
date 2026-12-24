@@ -1,0 +1,599 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccountInfoHeader" xml:space="preserve">
+    <value>Accountgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddressLabel" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddressPlaceholder" xml:space="preserve">
+    <value>Straat en nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallEmailLabel" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallOptionsHeader" xml:space="preserve">
+    <value>Opties voor interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPushlLabel" xml:space="preserve">
+    <value>Push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTextlLabel" xml:space="preserve">
+    <value>Tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Certifications" xml:space="preserve">
+    <value>Attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeUserPassword" xml:space="preserve">
+    <value>Wachtwoord van gebruiker wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CityLabel" xml:space="preserve">
+    <value>Gemeente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CityPlaceholder" xml:space="preserve">
+    <value>Gemeente (bezoekadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmPasswordHelp" xml:space="preserve">
+    <value>Als u uw wachtwoord wijzigt, moet u uw NIEUWE wachtwoord hier opnieuw invoeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmPasswordLabel" xml:space="preserve">
+    <value>Wachtwoord bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountryLabel" xml:space="preserve">
+    <value>Land</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentPasswordHelp" xml:space="preserve">
+    <value>Als u uw wachtwoord wijzigt, moet u hier uw huidige wachtwoord (niet het nieuwe) invoeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentPasswordLabel" xml:space="preserve">
+    <value>Huidig wachtwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteUserAccount" xml:space="preserve">
+    <value>Uw account verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteUserAccountInfo" xml:space="preserve">
+    <value>Uw eigen Resgrid-account verwijderen in alle organisaties waarvan u lid bent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentAdminLabel" xml:space="preserve">
+    <value>Beheerder organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSettingsHeader" xml:space="preserve">
+    <value>Organisatie-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisableUserLabel" xml:space="preserve">
+    <value>Gebruiker uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableUserPersonnelLimitReached" xml:space="preserve">
+    <value>Deze persoon kan niet ingeschakeld worden: de organisatie heeft de personeelslimiet van het abonnement bereikt, of het abonnement kon niet gecontroleerd worden. Uitgeschakelde leden tellen niet mee voor de limiet. Verwijder iemand anders of schakel die uit, of upgrade het abonnement, en probeer het dan opnieuw. Er is niets op deze pagina opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTitle" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddressHelper" xml:space="preserve">
+    <value>E-mailadressen moeten uniek zijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddressLabel" xml:space="preserve">
+    <value>E-mailadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddressPlaceholder" xml:space="preserve">
+    <value>E-mailadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSpan" xml:space="preserve">
+    <value>Het profiel hieronder bevatte fouten en kon niet worden opgeslagen. Verbeter de fouten hieronder en probeer opnieuw op te slaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>Voornaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>Voornaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideUserLabel" xml:space="preserve">
+    <value>Gebruiker verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomeNumberLabel" xml:space="preserve">
+    <value>Vast nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomeNumberPlaceholder" xml:space="preserve">
+    <value>Vast telefoonnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IDNumberLabel" xml:space="preserve">
+    <value>ID-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IDNumberPlaceholder" xml:space="preserve">
+    <value>Aangepast identificatienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsGroupAdminLabel" xml:space="preserve">
+    <value>Is groepsbeheerder?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguagesHelp" xml:space="preserve">
+    <value>Opmerking: meertaligheid wordt in Resgrid nog niet volledig ondersteund. Sommige delen van de website blijven in het Engels en we werken eraan om alles vertaald te krijgen. Onze ondersteuningsdiensten (Helpdesk, Github, Discord enz.) en documentatie zijn alleen in het Engels beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>Achternaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>Achternaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingAddressLabel" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingAddressPlaceholder" xml:space="preserve">
+    <value>Straat en nummer (postadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingCityLabel" xml:space="preserve">
+    <value>Gemeente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingCityPlaceholder" xml:space="preserve">
+    <value>Gemeente (postadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingCountryLabel" xml:space="preserve">
+    <value>Land</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingPostalCodeLabel" xml:space="preserve">
+    <value>Postcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingPostalCodePlaceholder" xml:space="preserve">
+    <value>Postcode (postadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingStateLabel" xml:space="preserve">
+    <value>Provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingStatePlaceholder" xml:space="preserve">
+    <value>Provincie (postadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageEmailLabel" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageOptionsHeader" xml:space="preserve">
+    <value>Opties voor berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessagePushLabel" xml:space="preserve">
+    <value>Push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageTextLabel" xml:space="preserve">
+    <value>Tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MobileCarrierLabel" xml:space="preserve">
+    <value>Mobiele operator</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MobileCarrierPlaceholder" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="MobileNumberLabel" xml:space="preserve">
+    <value>Gsm-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MobileNumberPlaceholder" xml:space="preserve">
+    <value>Gsm-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPasswordHelp" xml:space="preserve">
+    <value>Laat leeg als u uw wachtwoord niet wilt wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPasswordLabel" xml:space="preserve">
+    <value>Nieuw wachtwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewsletterLabel" xml:space="preserve">
+    <value>Geen nieuwsbrieven ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewUsernameHelp" xml:space="preserve">
+    <value>Laat leeg als u uw gebruikersnaam niet wilt wijzigen (dus de huidige gebruikersnaam waarmee u aanmeldt wilt behouden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewUsernameLabel" xml:space="preserve">
+    <value>Nieuwe gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NormalUserLabel" xml:space="preserve">
+    <value>Gewone gebruiker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationEmailLabel" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationHeader" xml:space="preserve">
+    <value>Opties voor meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationOtherHeader" xml:space="preserve">
+    <value>Andere opties voor meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationPushLabel" xml:space="preserve">
+    <value>Push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhysicalAddressHeader" xml:space="preserve">
+    <value>Bezoekadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostalCodeLabel" xml:space="preserve">
+    <value>Postcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostalCodePlaceholder" xml:space="preserve">
+    <value>Postcode (bezoekadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProfileTitle" xml:space="preserve">
+    <value>Profiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportDelivery" xml:space="preserve">
+    <value>Verzending van rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesLabel" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SameAsPhysical" xml:space="preserve">
+    <value>Zelfde als bezoekadres?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetPictureHelpText" xml:space="preserve">
+    <value>het kan tot 24 uur duren voor een nieuwe foto zichtbaar is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetPictureLabel" xml:space="preserve">
+    <value>klik hier om een foto in te stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSchedule" xml:space="preserve">
+    <value>Planningen beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateLabel" xml:space="preserve">
+    <value>Provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatePlaceholder" xml:space="preserve">
+    <value>Provincie (bezoekadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TelephoneCallHome" xml:space="preserve">
+    <value>Vaste lijn bellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TelephoneCallMobile" xml:space="preserve">
+    <value>Gsm bellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TelephoneEnable" xml:space="preserve">
+    <value>Ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TelephoneHeader" xml:space="preserve">
+    <value>Opties voor telefoon (spraak)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TelephoneWrongPlanHeader" xml:space="preserve">
+    <value>Verkeerd abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TelephoneWrongPlanText" xml:space="preserve">
+    <value>Het huidige abonnement van uw organisatie ondersteunt geen telefonische spraakalarmering. Upgrade uw abonnement naar Ultimate of hoger om deze functie te krijgen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeZoneLabel" xml:space="preserve">
+    <value>Tijdzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Profiel bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UserTypeLabel" xml:space="preserve">
+    <value>Gebruikerstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailNotVerifiedWarning" xml:space="preserve">
+    <value>Uw e-mailadres is niet geverifieerd. Verifieer het zodat u zeker alarmeringen en meldingen ontvangt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MobileNotVerifiedWarning" xml:space="preserve">
+    <value>Uw gsm-nummer is niet geverifieerd. Verifieer het zodat u zeker sms-alarmeringen en meldingen ontvangt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomeNotVerifiedWarning" xml:space="preserve">
+    <value>Uw vaste nummer is niet geverifieerd. Verifieer het zodat u zeker spraakalarmeringen ontvangt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GrandfatheredEmailWarning" xml:space="preserve">
+    <value>We raden aan uw e-mailadres te verifiëren, zodat alarmeringen en meldingen ononderbroken aankomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GrandfatheredMobileWarning" xml:space="preserve">
+    <value>We raden aan uw gsm-nummer te verifiëren, zodat sms-alarmeringen en meldingen ononderbroken aankomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GrandfatheredHomeWarning" xml:space="preserve">
+    <value>We raden aan uw vaste nummer te verifiëren, zodat spraakalarmeringen ononderbroken aankomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyButtonLabel" xml:space="preserve">
+    <value>Verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationCodePlaceholder" xml:space="preserve">
+    <value>Verificatiecode invoeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationCodeSent" xml:space="preserve">
+    <value>Er is een verificatiecode verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationCodeVoiceCallSent" xml:space="preserve">
+    <value>Er wordt een verificatieoproep geplaatst. Neem op en noteer de code die u te horen krijgt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSuccessful" xml:space="preserve">
+    <value>Verificatie geslaagd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationFailed" xml:space="preserve">
+    <value>Verificatie mislukt. Controleer de code en probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationRateLimited" xml:space="preserve">
+    <value>Te veel verificatiepogingen. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationContactNotConfigured" xml:space="preserve">
+    <value>De gekozen contactmethode is niet geconfigureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationInvalidContact" xml:space="preserve">
+    <value>De gekozen contactmethode is niet geldig om een verificatie naar te verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationDeliveryFailed" xml:space="preserve">
+    <value>De verificatiecode kon niet bezorgd worden. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasswordRequirementsHeader" xml:space="preserve">
+    <value>Wachtwoordvereisten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasswordRequirementsLength" xml:space="preserve">
+    <value>Minstens {0} tekens lang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasswordRequirementsDigit" xml:space="preserve">
+    <value>Minstens één cijfer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasswordRequirementsCase" xml:space="preserve">
+    <value>Minstens één hoofdletter en één kleine letter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecurityPinEnabledHelp" xml:space="preserve">
+    <value>Als dit ingeschakeld is, vragen gevaarlijke acties via de assistent of via sms om uw pincode als extra beveiligingsstap. Als u dit inschakelt zonder pincode, wordt er een willekeurige voor u aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecurityPinEnabledLabel" xml:space="preserve">
+    <value>Beveiligingspincode verplichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecurityPinForcedHelp" xml:space="preserve">
+    <value>Uw organisatie vereist een beveiligingspincode voor gevaarlijke acties via de assistent of via sms, dus deze optie staat altijd aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecurityPinHelp" xml:space="preserve">
+    <value>Met uw beveiligingspincode van 4 cijfers bevestigt u gevaarlijke acties of acties voor de hele organisatie via sms of de assistent. Vermijd herhaalde cijfers (0000) en reeksen (1234, 4321). Laat leeg om uw huidige pincode te behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecurityPinLabel" xml:space="preserve">
+    <value>Beveiligingspincode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecurityPinPlaceholder" xml:space="preserve">
+    <value>Pincode van 4 cijfers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailChangeLimitReached" xml:space="preserve">
+    <value>Deze organisatie heeft de daglimiet voor wijzigingen van e-mailadressen bereikt. Het e-mailadres is niet gewijzigd en niets op deze pagina is opgeslagen. Probeer het morgen opnieuw, of neem contact op met Resgrid-support als u vandaag nog wijzigingen nodig hebt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyContactsBanner" xml:space="preserve">
+    <value>Uw e-mailadres of gsm-nummer is niet geverifieerd, dus Resgrid stuurt u daar geen berichten, alarmeringen of meldingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyContactsBannerLink" xml:space="preserve">
+    <value>Verifieer ze in uw profiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentActivationBanner" xml:space="preserve">
+    <value>Uw organisatie is nog niet actief. Verifieer hieronder uw e-mailadres om ze te activeren: we hebben er een code naartoe gestuurd toen u zich registreerde, en u kunt hier een nieuwe versturen. Als het adres fout is, verbeter het dan en sla eerst op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentActivationContinue" xml:space="preserve">
+    <value>Ga na de verificatie verder naar uw dashboard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedAccountProfileInfo" xml:space="preserve">
+    <value>Deze persoon gebruikt dit account ook in een andere organisatie. Naam, e-mail, telefoonnummers, taal en meldingsinstellingen horen bij de persoon en alleen die kan ze wijzigen. Alles wat uw organisatie bijhoudt (ID-nummer, groep, rollen, adressen, aangepaste velden en organisatie-instellingen) kan hier bewerkt worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Voer alleen het e-mailadres in, bijvoorbeeld name@example.com.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

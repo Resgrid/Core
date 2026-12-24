@@ -31,6 +31,7 @@ import {
 } from './chatStore';
 import { newClientMessageId } from './chatFormat';
 import type { ComposerSendPayload } from './atoms/Composer';
+import { screenText } from '../../runtime/screenText';
 import { ChatMessageType, type ChatChannelDto, type ChatMessageDto } from './types';
 
 export async function loadInitialMessages(channelId: string): Promise<void> {
@@ -107,7 +108,7 @@ export async function sendComposerMessage(
     channel.ChatChannelId,
     0,
     currentUserId,
-    'You',
+    screenText('Chat.You', 'You'),
     payload.body,
     clientMessageId,
     payload.messageType,

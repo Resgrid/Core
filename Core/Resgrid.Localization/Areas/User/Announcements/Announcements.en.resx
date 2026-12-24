@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Announcements</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Announcements</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Members see an announcement full screen the next time they open the app and close it with “Tap to continue”. Each member sees it once, whatever number of devices they use. A BigBoard shows it for 60 seconds.</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>New announcement</value>
+  </data>
+  <data name="EditTitle" xml:space="preserve">
+    <value>Edit announcement</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>No announcements yet</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="TextHelp" xml:space="preserve">
+    <value>Plain text, up to {0} characters. Line breaks are kept.</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="State.Scheduled" xml:space="preserve">
+    <value>Scheduled</value>
+  </data>
+  <data name="State.Active" xml:space="preserve">
+    <value>Showing</value>
+  </data>
+  <data name="State.Ended" xml:space="preserve">
+    <value>Ended</value>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Withdrawn</value>
+  </data>
+  <data name="Starts" xml:space="preserve">
+    <value>Starts</value>
+  </data>
+  <data name="StartsHelp" xml:space="preserve">
+    <value>Department time. Leave empty to start now.</value>
+  </data>
+  <data name="Ends" xml:space="preserve">
+    <value>Ends</value>
+  </data>
+  <data name="EndsHelp" xml:space="preserve">
+    <value>Department time. Leave empty to show it until it is withdrawn.</value>
+  </data>
+  <data name="UntilWithdrawn" xml:space="preserve">
+    <value>Until withdrawn</value>
+  </data>
+  <data name="Audience" xml:space="preserve">
+    <value>For</value>
+  </data>
+  <data name="Everyone" xml:space="preserve">
+    <value>Everyone in the department</value>
+  </data>
+  <data name="RestrictedOption" xml:space="preserve">
+    <value>Only members of any group, role, shift, unit type or certification picked below</value>
+  </data>
+  <data name="AudienceHelp" xml:space="preserve">
+    <value>A group means its own members, not those of the groups under it. Members who join later see the announcement while it is showing. Hold Ctrl or Cmd to pick more than one.</value>
+  </data>
+  <data name="Audience.Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Audience.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Audience.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Audience.UnitType" xml:space="preserve">
+    <value>Unit type</value>
+  </data>
+  <data name="Audience.CertificationType" xml:space="preserve">
+    <value>Certification</value>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>(deleted)</value>
+  </data>
+  <data name="SendPush" xml:space="preserve">
+    <value>Also send a push notification when it starts</value>
+  </data>
+  <data name="SendPushAgain" xml:space="preserve">
+    <value>Send another push notification to members who have not closed it</value>
+  </data>
+  <data name="SendPushHelp" xml:space="preserve">
+    <value>An ordinary notification with the ordinary sound, never a dispatch tone. Members see the announcement when they open the app either way.</value>
+  </data>
+  <data name="PushSent" xml:space="preserve">
+    <value>A push notification went out {0}.</value>
+  </data>
+  <data name="ShowAgain" xml:space="preserve">
+    <value>Show it again to members who already closed it</value>
+  </data>
+  <data name="ShowAgainHelp" xml:space="preserve">
+    <value>Leave this off for a small correction.</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>Withdraw this announcement? Members stop seeing it, and it cannot be started again.</value>
+  </data>
+  <data name="PublishedMessage" xml:space="preserve">
+    <value>Announcement published.</value>
+  </data>
+  <data name="SavedMessage" xml:space="preserve">
+    <value>Announcement saved.</value>
+  </data>
+  <data name="WithdrawnMessage" xml:space="preserve">
+    <value>Announcement withdrawn.</value>
+  </data>
+  <data name="PublishedBy" xml:space="preserve">
+    <value>Published {0} by {1}</value>
+  </data>
+  <data name="ClosedCount" xml:space="preserve">
+    <value>Closed by</value>
+  </data>
+  <data name="ClosedHeading" xml:space="preserve">
+    <value>Closed ({0})</value>
+  </data>
+  <data name="WaitingHeading" xml:space="preserve">
+    <value>Not closed yet ({0})</value>
+  </data>
+  <data name="NobodyClosed" xml:space="preserve">
+    <value>Nobody has closed it yet.</value>
+  </data>
+  <data name="NobodyWaiting" xml:space="preserve">
+    <value>Everyone it is for has closed it.</value>
+  </data>
+  <data name="RevisionNote" xml:space="preserve">
+    <value>This announcement was shown again after an edit. The lists count the current version only.</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="ClosedOn" xml:space="preserve">
+    <value>Closed on</value>
+  </data>
+  <data name="Error.TitleRequired" xml:space="preserve">
+    <value>Enter a title.</value>
+  </data>
+  <data name="Error.TitleTooLong" xml:space="preserve">
+    <value>The title is too long.</value>
+  </data>
+  <data name="Error.BodyRequired" xml:space="preserve">
+    <value>Enter a message.</value>
+  </data>
+  <data name="Error.BodyTooLong" xml:space="preserve">
+    <value>The message is too long.</value>
+  </data>
+  <data name="Error.EndBeforeStart" xml:space="preserve">
+    <value>The end must be after the start.</value>
+  </data>
+  <data name="Error.EndInPast" xml:space="preserve">
+    <value>The end has already passed.</value>
+  </data>
+  <data name="Error.AudienceRequired" xml:space="preserve">
+    <value>Pick who the announcement is for.</value>
+  </data>
+  <data name="Error.AudienceUnknown" xml:space="preserve">
+    <value>A picked group, role, shift, unit type or certification no longer exists. Pick again.</value>
+  </data>
+  <data name="Error.TooManyOpen" xml:space="preserve">
+    <value>Too many announcements are scheduled or showing. Withdraw one first.</value>
+  </data>
+  <data name="Error.Closed" xml:space="preserve">
+    <value>This announcement has ended or was withdrawn, so it can no longer be changed.</value>
+  </data>
+  <data name="Error.PushLimit" xml:space="preserve">
+    <value>Your department has reached its limit for sending messages. Publish without the push notification, or try again later.</value>
+  </data>
+  <data name="Error.Time" xml:space="preserve">
+    <value>A start or end time could not be read. Enter it again.</value>
+  </data>
+</root>

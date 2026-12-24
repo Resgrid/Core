@@ -18,6 +18,7 @@ using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
 using Resgrid.Web.Areas.User.Models.CustomStatuses;
 using Resgrid.Web.Helpers;
+using Resgrid.Localization.Areas.User.ScreenText;
 using SharpKml.Dom;
 using IAuthorizationService = Resgrid.Model.Services.IAuthorizationService;
 
@@ -69,7 +70,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var model = new CustomStateTemplatesView();
 			model.Type = (CustomStateTypes)type;
-			model.Templates = CustomStateTemplateCatalog.GetByType(model.Type);
+			model.Templates = CustomStateTemplateCatalog.GetByType(model.Type)
+				.Select(t => CustomStateTemplateCatalog.Localized(t, System.Globalization.CultureInfo.CurrentUICulture.Name)).ToList();
 
 			return View(model);
 		}
@@ -86,7 +88,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// they can rename/recolor/delete them before saving. A blank/fresh slate is used otherwise.
 			if (!String.IsNullOrWhiteSpace(templateId))
 			{
-				var template = CustomStateTemplateCatalog.GetById(templateId);
+				var template = CustomStateTemplateCatalog.Localized(CustomStateTemplateCatalog.GetById(templateId), System.Globalization.CultureInfo.CurrentUICulture.Name);
 
 				if (template != null && template.Type == model.Type)
 				{
@@ -115,7 +117,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 													 select int.Parse(key.ToString().Replace("buttonText_", ""))).ToList();
 
 			if (options == null || !options.Any())
-				ModelState.AddModelError("Detail", "You must supply options (which turn into the buttons) for personnel to act on before creating your custom statuses.");
+				ModelState.AddModelError("Detail", ScreenTexts.Get("Msg.CustomStatuses.OptionsRequired"));
 
 			if (ModelState.IsValid)
 			{
@@ -304,6 +306,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else if (model.Detail.CustomState.Type == (int)CustomStateTypes.Staffing)
 					detail.BaseType = Enum.IsDefined(typeof(StaffingBaseTypes), model.StaffingBaseType) ? model.StaffingBaseType : (int)StaffingBaseTypes.None;
 
+				// Only a unit's status is ranked on, so only a unit option takes a turnout. Blank uses the department's.
+				if (model.Detail.CustomState.Type == (int)CustomStateTypes.Unit)
+					detail.TurnoutSeconds = model.Detail.TurnoutSeconds is int turnout ? Math.Clamp(turnout, 0, DispatchRecommendationConfig.MaximumTurnoutSeconds) : null;
+
 				// Staffing levels have no sequence (the editor hides the list); anything else keeps only ids of active
 				// options in this same set, never a posted id from another set or department.
 				if (model.Detail.CustomState.Type != (int)CustomStateTypes.Staffing)
@@ -454,7 +460,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var customStauses = await _customStateService.GetActivePersonnelStateForDepartmentAsync(DepartmentId);
 
 			if (includeAny)
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "-1", Name = "Any" });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "-1", Name = Text("StatusRuleAny", "Any") });
 
 			if (customStauses != null)
 			{
@@ -469,13 +475,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "0", Name = "Standing By" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "1", Name = "Not Responding" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "2", Name = "Responding" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "3", Name = "On Scene" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "4", Name = "Available Station" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "5", Name = "Responding Station" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "6", Name = "Responding Scene" });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "0", Name = ScreenTexts.Get("Msg.Status.StandingBy") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "1", Name = Text("NotResponding", "Not Responding") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "2", Name = Text("Responding", "Responding") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "3", Name = Text("OnScene", "On Scene") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "4", Name = ScreenTexts.Get("Msg.Status.AvailableStation") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "5", Name = ScreenTexts.Get("Msg.Status.RespondingStation") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "6", Name = ScreenTexts.Get("Msg.Status.RespondingScene") });
 			}
 
 			if (includeMeanings)
@@ -492,7 +498,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var customStaffingLevels = await _customStateService.GetActiveStaffingLevelsForDepartmentAsync(DepartmentId);
 
 			if (includeAny)
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "-1", Name = "Any" });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "-1", Name = Text("StatusRuleAny", "Any") });
 
 			if (customStaffingLevels != null)
 			{
@@ -507,11 +513,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "0", Name = "Available" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "1", Name = "Delayed" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "2", Name = "Unavailable" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "3", Name = "Committed" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "4", Name = "On Shift" });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "0", Name = Text("StaffingAvailable", "Available") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "1", Name = Text("StaffingDelayed", "Delayed") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "2", Name = Text("StaffingUnavailable", "Unavailable") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "3", Name = Text("StaffingCommitted", "Committed") });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "4", Name = Text("StaffingOnShift", "On Shift") });
 			}
 
 			if (includeMeanings)
@@ -533,7 +539,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				customState = await _customStateService.GetCustomSateByIdAsync(unitType.CustomStatesId.Value);
 
 			if (includeAny)
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "-1", Name = "Any" });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "-1", Name = Text("StatusRuleAny", "Any") });
 
 			if (customState != null)
 			{
@@ -548,19 +554,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "0", Name = "Available" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "1", Name = "Delayed" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "2", Name = "Unavailable" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "3", Name = "Committed" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "4", Name = "Out Of Service" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "5", Name = "Responding" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "6", Name = "On Scene" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "7", Name = "Staging" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "8", Name = "Returning" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "9", Name = "Cancelled" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "10", Name = "Released" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "11", Name = "Manual" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "12", Name = "Enroute" });
+				foreach (UnitStateTypes builtIn in Enum.GetValues(typeof(UnitStateTypes)))
+					personnelStauses.Add(new PersonnelStatusJson() { Id = ((int)builtIn).ToString(), Name = BuiltInUnitStatusName(builtIn) });
 		}
 
 			if (includeMeanings)
@@ -577,7 +572,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var customStates = await _customStateService.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId);
 
 			if (includeAny)
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "-1", Name = "Any" });
+				personnelStauses.Add(new PersonnelStatusJson() { Id = "-1", Name = Text("StatusRuleAny", "Any") });
 
 			if (customStates != null && customStates.Any())
 			{
@@ -595,19 +590,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "0", Name = "Available" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "1", Name = "Delayed" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "2", Name = "Unavailable" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "3", Name = "Committed" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "4", Name = "Out Of Service" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "5", Name = "Responding" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "6", Name = "On Scene" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "7", Name = "Staging" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "8", Name = "Returning" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "9", Name = "Cancelled" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "10", Name = "Released" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "11", Name = "Manual" });
-				personnelStauses.Add(new PersonnelStatusJson() { Id = "12", Name = "Enroute" });
+				foreach (UnitStateTypes builtIn in Enum.GetValues(typeof(UnitStateTypes)))
+					personnelStauses.Add(new PersonnelStatusJson() { Id = ((int)builtIn).ToString(), Name = BuiltInUnitStatusName(builtIn) });
 			}
 
 			// A department mixing unit types on custom sets with unit types on the built-in statuses can target both.
@@ -617,7 +601,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (unitTypes.Any(x => !x.CustomStatesId.HasValue || x.CustomStatesId.Value <= 0))
 				{
 					foreach (UnitStateTypes builtIn in Enum.GetValues(typeof(UnitStateTypes)))
-						personnelStauses.Add(new PersonnelStatusJson() { Id = ((int)builtIn).ToString(), Name = string.Format(Text("BuiltInStatusOption", "Built-in: {0}"), builtIn.GetDisplayString()) });
+						personnelStauses.Add(new PersonnelStatusJson() { Id = ((int)builtIn).ToString(), Name = string.Format(Text("BuiltInStatusOption", "Built-in: {0}"), BuiltInUnitStatusName(builtIn)) });
 				}
 			}
 
@@ -644,6 +628,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 				.Where(x => x != ActionBaseTypes.None && x != ActionBaseTypes.NotResponding)
 				.Select(x => ((int)x, MeaningName(x)));
 		}
+
+		/// <summary>The localized name of a built-in unit status.</summary>
+		private string BuiltInUnitStatusName(UnitStateTypes state) => state switch
+		{
+			UnitStateTypes.Available => Text("Available", "Available"),
+			UnitStateTypes.Delayed => ScreenTexts.Get("Msg.Status.Delayed"),
+			UnitStateTypes.Unavailable => Text("Unavailable", "Unavailable"),
+			UnitStateTypes.Committed => ScreenTexts.Get("Msg.Status.Committed"),
+			UnitStateTypes.OutOfService => ScreenTexts.Get("Msg.Status.OutOfService"),
+			UnitStateTypes.Responding => Text("Responding", "Responding"),
+			UnitStateTypes.OnScene => Text("OnScene", "On Scene"),
+			UnitStateTypes.Staging => Text("Staging", "Staging"),
+			UnitStateTypes.Returning => Text("Returning", "Returning"),
+			UnitStateTypes.Cancelled => ScreenTexts.Get("Msg.Status.Cancelled"),
+			UnitStateTypes.Released => ScreenTexts.Get("Msg.Status.Released"),
+			UnitStateTypes.Manual => ScreenTexts.Get("Msg.Status.Manual"),
+			UnitStateTypes.Enroute => ScreenTexts.Get("Msg.Status.Enroute"),
+			_ => state.GetDisplayString()
+		};
 
 		/// <summary>The localized name of a status meaning, as the status set pages show it.</summary>
 		private string MeaningName(ActionBaseTypes baseType) => Text(baseType.ToString(), baseType.GetDisplayString());

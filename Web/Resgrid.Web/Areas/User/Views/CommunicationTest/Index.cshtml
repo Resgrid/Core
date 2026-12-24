@@ -2,6 +2,7 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.CommunicationTests.CommunicationTestIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CommunicationTest.CommunicationTest> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["CommunicationTestsHeader"];
 }
@@ -56,7 +57,7 @@
                             <tbody>
                                 @foreach (var test in Model.Tests)
                                 {
-                                    var scheduleLabel = ((CommunicationTestScheduleType)test.ScheduleType).ToString();
+                                    var scheduleLabel = localizer[((CommunicationTestScheduleType)test.ScheduleType).ToString()].Value;
                                     var channels = new System.Collections.Generic.List<string>();
                                     if (test.TestSms) channels.Add(localizer["SMS"]);
                                     if (test.TestEmail) channels.Add(localizer["Email"]);
@@ -134,7 +135,7 @@
                                 {
                                     var testName = "";
                                     Model.TestNames.TryGetValue(run.CommunicationTestId.ToString(), out testName);
-                                    var statusLabel = ((CommunicationTestRunStatus)run.Status).ToString();
+                                    var statusLabel = screenText["Admin2.CommTest.RunStatus." + (CommunicationTestRunStatus)run.Status].Value;
 
                                     <tr>
                                         <td>@testName</td>

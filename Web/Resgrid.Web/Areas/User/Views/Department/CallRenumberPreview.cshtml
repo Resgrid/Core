@@ -8,7 +8,7 @@
 
 <div class="wrapper wrapper-content">
     <h2>@localizer["CallRenumberReview"]</h2>
-    <p>@localizer["CallRenumberRange", Model.From.ToString("D"), Model.Before.ToString("D")]</p>
+    <p>@localizer["CallRenumberRange", Model.From.ToString("D", System.Globalization.CultureInfo.CurrentUICulture), Model.Before.ToString("D", System.Globalization.CultureInfo.CurrentUICulture)]</p>
     @if (Model.IsRecovery)
     {
         <p>@localizer["CallRenumberRecoverImpact", Model.Changes.Count]</p>

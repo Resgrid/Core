@@ -1,0 +1,972 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddCategoryHeader" xml:space="preserve">
+    <value>Categorie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddContact" xml:space="preserve">
+    <value>Contact toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddressLabel" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddressPlaceholder" xml:space="preserve">
+    <value>Straat en nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlueskyLabel" xml:space="preserve">
+    <value>Bluesky</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlueskyPlaceholder" xml:space="preserve">
+    <value>Bluesky-URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesHeader" xml:space="preserve">
+    <value>Categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryDescriptionPlaceholder" xml:space="preserve">
+    <value>Beschrijving van de categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryNamePlaceholder" xml:space="preserve">
+    <value>Naam van de categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CellPhoneLabel" xml:space="preserve">
+    <value>Gsm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CellPhonePlaceholder" xml:space="preserve">
+    <value>Gsm-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CityLabel" xml:space="preserve">
+    <value>Gemeente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CityPlaceholder" xml:space="preserve">
+    <value>Gemeente (bezoekadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Company" xml:space="preserve">
+    <value>Locatie of bedrijf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompanyNameLabel" xml:space="preserve">
+    <value>Naam bedrijf\locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompanyNamePlaceholder" xml:space="preserve">
+    <value>Naam van de organisatie of locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactDetails" xml:space="preserve">
+    <value>Contactgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactInformation" xml:space="preserve">
+    <value>Contactgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactsHeader" xml:space="preserve">
+    <value>Contacten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactsInCategory" xml:space="preserve">
+    <value>Contacten in categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactTypeLabel" xml:space="preserve">
+    <value>Type contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountryLabel" xml:space="preserve">
+    <value>Land</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentPasswordHelp" xml:space="preserve">
+    <value>Als u uw wachtwoord wijzigt, moet u hier uw huidige wachtwoord (niet het nieuwe) invoeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DataHeader" xml:space="preserve">
+    <value>Overige gegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteUnitWarning" xml:space="preserve">
+    <value>Weet u zeker dat u het contact met de volgende naam wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DescriptionLabel" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayOnMap" xml:space="preserve">
+    <value>Op kaart weergeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCategoryHeader" xml:space="preserve">
+    <value>Categorie bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddressHelper" xml:space="preserve">
+    <value>E-mailadres van het contact zelf of van de contactpersoon (of het gedeelde postvak) van het bedrijf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddressLabel" xml:space="preserve">
+    <value>E-mailadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddressPlaceholder" xml:space="preserve">
+    <value>E-mailadres van de persoon of het bedrijf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntranceGpsLabel" xml:space="preserve">
+    <value>Gps-locatie ingang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntranceGpsLatitudePlaceholder" xml:space="preserve">
+    <value>Gps-breedtegraad van de ingang van de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntranceGpsLatitudePlaceholderHelp" xml:space="preserve">
+    <value>Breedtegraad (decimale notatie: bv. 39.1517)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntranceGpsLongitudePlaceholder" xml:space="preserve">
+    <value>Gps-lengtegraad van de ingang van de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntranceGpsLongitudePlaceholderHelp" xml:space="preserve">
+    <value>Lengtegraad (decimale notatie: bv. -119.4571)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExitGpsLabel" xml:space="preserve">
+    <value>Gps-locatie uitgang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExitGpsLatitudePlaceholder" xml:space="preserve">
+    <value>Gps-breedtegraad van de uitgang van de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExitGpsLatitudePlaceholderHelp" xml:space="preserve">
+    <value>Breedtegraad (decimale notatie: bv. 39.1517)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExitGpsLongitudePlaceholder" xml:space="preserve">
+    <value>Gps-lengtegraad van de uitgang van de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExitGpsLongitudePlaceholderHelp" xml:space="preserve">
+    <value>Lengtegraad (decimale notatie: bv. -119.4571)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacebookLabel" xml:space="preserve">
+    <value>Facebook</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacebookPlaceholder" xml:space="preserve">
+    <value>Facebook-naam of -URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FaxPhoneLabel" xml:space="preserve">
+    <value>Faxnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FaxPhonePlaceholder" xml:space="preserve">
+    <value>Telefoonnummer van de fax</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>Voornaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>Voornaam van het contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomePhoneLabel" xml:space="preserve">
+    <value>Telefoon thuis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomePhonePlaceholder" xml:space="preserve">
+    <value>Vast telefoonnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InstagramLabel" xml:space="preserve">
+    <value>Instagram</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InstagramPlaceholder" xml:space="preserve">
+    <value>Instagram-naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>Achternaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>Achternaam van het contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Laatst bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedInLabel" xml:space="preserve">
+    <value>LinkedIn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedInPlaceholder" xml:space="preserve">
+    <value>LinkedIn-naam of -URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationGpsLabel" xml:space="preserve">
+    <value>Gps-locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationGpsLatitudePlaceholder" xml:space="preserve">
+    <value>Gps-breedtegraad van de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationGpsLatitudePlaceholderHelp" xml:space="preserve">
+    <value>Breedtegraad (decimale notatie: bv. 39.1517)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationGpsLongitudePlaceholder" xml:space="preserve">
+    <value>Gps-lengtegraad van de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationGpsLongitudePlaceholderHelp" xml:space="preserve">
+    <value>Lengtegraad (decimale notatie: bv. -119.4571)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationHeader" xml:space="preserve">
+    <value>Locatiegegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingAddressLabel" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingAddressPlaceholder" xml:space="preserve">
+    <value>Straat en nummer (postadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingCityLabel" xml:space="preserve">
+    <value>Gemeente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingCityPlaceholder" xml:space="preserve">
+    <value>Gemeente (postadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingCountryLabel" xml:space="preserve">
+    <value>Land</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingPostalCodeLabel" xml:space="preserve">
+    <value>Postcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingPostalCodePlaceholder" xml:space="preserve">
+    <value>Postcode (postadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingStateLabel" xml:space="preserve">
+    <value>Provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapIcon" xml:space="preserve">
+    <value>Kaartpictogram</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MastodonLabel" xml:space="preserve">
+    <value>Mastodon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MastodonPlaceholder" xml:space="preserve">
+    <value>Mastodon-gebruikersnaam en -server</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MiddleNameLabel" xml:space="preserve">
+    <value>Tweede voornaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MiddleNamePlaceholder" xml:space="preserve">
+    <value>Tweede voornaam van het contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewContact" xml:space="preserve">
+    <value>Nieuw contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoContactsInDepartment" xml:space="preserve">
+    <value>Er zijn nog geen contacten aan het systeem toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoContactsInThisCategory" xml:space="preserve">
+    <value>Er zijn geen contacten aan deze categorie gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfficePhoneLabel" xml:space="preserve">
+    <value>Telefoon kantoor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfficePhonePlaceholder" xml:space="preserve">
+    <value>Telefoonnummer kantoor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherContactHeader" xml:space="preserve">
+    <value>Contactgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherInfoLabel" xml:space="preserve">
+    <value>Overige info</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherNameLabel" xml:space="preserve">
+    <value>Andere naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherNamePlaceholder" xml:space="preserve">
+    <value>Andere naam of alias</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhysicalAddressHeader" xml:space="preserve">
+    <value>Bezoekadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostalCodeLabel" xml:space="preserve">
+    <value>Postcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostalCodePlaceholder" xml:space="preserve">
+    <value>Postcode (bezoekadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleCategoryWarning" xml:space="preserve">
+    <value>U staat op het punt een contactcategorie te verwijderen. Weet u zeker dat u de categorie met deze naam wilt verwijderen: </value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SameAsPhysical" xml:space="preserve">
+    <value>Zelfde als bezoekadres?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateLabel" xml:space="preserve">
+    <value>Provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatePlaceholder" xml:space="preserve">
+    <value>Provincie (bezoekadres)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThreadsLabel" xml:space="preserve">
+    <value>Threads</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThreadsPlaceholder" xml:space="preserve">
+    <value>Threads-gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwitterLabel" xml:space="preserve">
+    <value>Twitter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwitterPlaceholder" xml:space="preserve">
+    <value>@TwitterNaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewCategoryHeader" xml:space="preserve">
+    <value>Categorie bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewContact" xml:space="preserve">
+    <value>Bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewContactHeader" xml:space="preserve">
+    <value>Contact bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WebsiteNameLabel" xml:space="preserve">
+    <value>URL van website</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WebsitePlaceholder" xml:space="preserve">
+    <value>URL van de website van het contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdditionalInfo" xml:space="preserve">
+    <value>Extra info</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedOn" xml:space="preserve">
+    <value>Aangemaakt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedBy" xml:space="preserve">
+    <value>Aangemaakt door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactType" xml:space="preserve">
+    <value>Type contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingAddressHeader" xml:space="preserve">
+    <value>Postadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationDetails" xml:space="preserve">
+    <value>Locatiegegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SocialsInfo" xml:space="preserve">
+    <value>Sociale media</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNotesFound" xml:space="preserve">
+    <value>Er zijn geen notities ingevoerd voor dit contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddNewNote" xml:space="preserve">
+    <value>Notitie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteTitle" xml:space="preserve">
+    <value>Titel van de notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteContent" xml:space="preserve">
+    <value>Inhoud notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteType" xml:space="preserve">
+    <value>Type notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresOn" xml:space="preserve">
+    <value>Vervalt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveBlankForNoExpiration" xml:space="preserve">
+    <value>Laat de vervaldatum leeg als de notitie niet vervalt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShouldAlert" xml:space="preserve">
+    <value>Waarschuwen met notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShouldAlertInfo" xml:space="preserve">
+    <value>Als dit is aangevinkt, verschijnt deze notitie wanneer een nieuwe interventie voor dit contact wordt aangemaakt. </value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveNote" xml:space="preserve">
+    <value>Notitie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterBy" xml:space="preserve">
+    <value>Filteren op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadingNotes" xml:space="preserve">
+    <value>Notities laden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchNotes" xml:space="preserve">
+    <value>Notities zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditContact" xml:space="preserve">
+    <value>Contact bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Routes" xml:space="preserve">
+    <value>Routes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Route" xml:space="preserve">
+    <value>Route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopName" xml:space="preserve">
+    <value>Naam van de stop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>Normaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>Hoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityCritical" xml:space="preserve">
+    <value>Kritiek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityOptional" xml:space="preserve">
+    <value>Optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanTitle" xml:space="preserve">
+    <value>Interventieplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanTab" xml:space="preserve">
+    <value>Interventieplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteFiles" xml:space="preserve">
+    <value>Bestanden van de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageFiles" xml:space="preserve">
+    <value>Bestanden beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanOccupancySection" xml:space="preserve">
+    <value>Bouw en gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConstructionType" xml:space="preserve">
+    <value>Constructietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoofType" xml:space="preserve">
+    <value>Daktype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccupancyType" xml:space="preserve">
+    <value>Type gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccupancyHours" xml:space="preserve">
+    <value>Gebruiksuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccupancyHoursPlaceholder" xml:space="preserve">
+    <value>bijv. ma-vr 08:00-17:00, 's nachts bemand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccupantLoad" xml:space="preserve">
+    <value>Maximale bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccupantsNeedingAssistance" xml:space="preserve">
+    <value>Aanwezigen die hulp nodig hebben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccupantsNeedingAssistanceYes" xml:space="preserve">
+    <value>Aanwezigen ter plaatse hebben mogelijk hulp bij evacuatie nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccupantsNeedingAssistanceNotes" xml:space="preserve">
+    <value>Wie, waar en welke hulp nodig is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccupancyNotes" xml:space="preserve">
+    <value>Opmerkingen over gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanUtilitiesSection" xml:space="preserve">
+    <value>Afsluiters nutsvoorzieningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GasShutoff" xml:space="preserve">
+    <value>Gasafsluiter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ElectricShutoff" xml:space="preserve">
+    <value>Elektriciteitsschakelaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaterShutoff" xml:space="preserve">
+    <value>Waterafsluiter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UtilityNotes" xml:space="preserve">
+    <value>Opmerkingen nutsvoorzieningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanWaterSection" xml:space="preserve">
+    <value>Watervoorziening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestHydrant" xml:space="preserve">
+    <value>Dichtstbijzijnde hydrant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredFireFlow" xml:space="preserve">
+    <value>Vereist bluswaterdebiet (GPM)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaterSupplyNotes" xml:space="preserve">
+    <value>Opmerkingen watervoorziening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanAccessSection" xml:space="preserve">
+    <value>Toegang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KnoxBox" xml:space="preserve">
+    <value>Locatie sleutelkluis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GateCode" xml:space="preserve">
+    <value>Poortcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GateCodeInfo" xml:space="preserve">
+    <value>Versleuteld opgeslagen. Zichtbaar voor leden die dit contact kunnen bekijken en voor hulpverleners bij gekoppelde interventies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlarmPanel" xml:space="preserve">
+    <value>Locatie brandmeldcentrale</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlarmCompany" xml:space="preserve">
+    <value>Alarmcentrale</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Telefoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AccessNotes" xml:space="preserve">
+    <value>Opmerkingen toegang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanContactsSection" xml:space="preserve">
+    <value>Contactpersonen ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyContact" xml:space="preserve">
+    <value>Contactpersoon bij nood</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecondaryContact" xml:space="preserve">
+    <value>Tweede contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanTacticalSection" xml:space="preserve">
+    <value>Gevaren en tactiek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HazmatOnSite" xml:space="preserve">
+    <value>Gevaarlijke stoffen ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HazmatOnSiteYes" xml:space="preserve">
+    <value>Er worden gevaarlijke stoffen opgeslagen of gebruikt ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeneralHazardNotes" xml:space="preserve">
+    <value>Algemene opmerkingen over gevaren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TacticalSummary" xml:space="preserve">
+    <value>Tactische samenvatting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanReviewSection" xml:space="preserve">
+    <value>Herzieningscyclus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastReviewed" xml:space="preserve">
+    <value>Laatst herzien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverReviewed" xml:space="preserve">
+    <value>Nooit herzien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkReviewedNow" xml:space="preserve">
+    <value>Dit interventieplan nu als nagekeken markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextReviewDue" xml:space="preserve">
+    <value>Volgende herziening gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePreplan" xml:space="preserve">
+    <value>Interventieplan opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PremiseHazards" xml:space="preserve">
+    <value>Gevaren ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PremiseHazardsInfo" xml:space="preserve">
+    <value>Gevaren per type, met een ernst. Gevaren die als waarschuwing zijn gemarkeerd, worden aan dispatchers getoond wanneer dit contact aan een interventie wordt toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddHazard" xml:space="preserve">
+    <value>Gevaar toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditHazard" xml:space="preserve">
+    <value>Gevaar bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveHazard" xml:space="preserve">
+    <value>Gevaar opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteHazardConfirm" xml:space="preserve">
+    <value>Dit gevaar verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HazardSaveError" xml:space="preserve">
+    <value>Het gevaar kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HazardTitleRequired" xml:space="preserve">
+    <value>Een gevaar moet een titel hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HazardShouldAlert" xml:space="preserve">
+    <value>Dispatchers waarschuwen wanneer dit contact aan een interventie wordt toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Ernst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert" xml:space="preserve">
+    <value>Alarm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHazards" xml:space="preserve">
+    <value>Geen gevaren ter plaatse geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GpsCoordinates" xml:space="preserve">
+    <value>GPS-coördinaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanReviewOverdue" xml:space="preserve">
+    <value>De herzieningsdatum van het interventieplan is verstreken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanReviewDue" xml:space="preserve">
+    <value>Nazicht interventieplan nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanRecordsOwnedNotice" xml:space="preserve">
+    <value>Interventieplannen van deze organisatie worden nu als panden in Dossiers bijgehouden. Deze pagina is alleen-lezen; bewerk het pand onder Dossiers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactHasOpenBillingNotice" xml:space="preserve">
+    <value>Dit contact kan niet worden verwijderd zolang het een facturatieprofiel heeft met facturen die niet ongeldig zijn gemaakt. Maak de facturen eerst ongeldig of vereffen ze.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreplanOpenOccupancy" xml:space="preserve">
+    <value>Pand openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatePreplan" xml:space="preserve">
+    <value>Interventieplan aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPreplan" xml:space="preserve">
+    <value>Interventieplan bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPreplan" xml:space="preserve">
+    <value>Voor deze contactpersoon is geen interventieplan geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFiles" xml:space="preserve">
+    <value>Er zijn geen bestanden aan dit contact toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UploadFile" xml:space="preserve">
+    <value>Bestand uploaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UploadFileInfo" xml:space="preserve">
+    <value>Afbeeldingen, pdf, Office-documenten, tekst, CSV, DWG of DXF tot 30 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileType" xml:space="preserve">
+    <value>Bestandstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTitle" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTitlePlaceholder" xml:space="preserve">
+    <value>Optionele titel (standaard de bestandsnaam)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>Bestandsnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Uploaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteFileConfirm" xml:space="preserve">
+    <value>Dit bestand verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Grootte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddedOn" xml:space="preserve">
+    <value>Toegevoegd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

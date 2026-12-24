@@ -871,6 +871,10 @@ ChecklistReminderSettingsUpdated,
 		CallbackListReset,
 		CallbackChargeCorrected,
 		ForcedHireAssigned,
-		CallbackOrderOverridden
+		CallbackOrderOverridden,
+		// Department announcements (M0511): one was published, edited or withdrawn (ids, times, audience and flags; never the text).
+		AnnouncementPublished,
+		AnnouncementEdited,
+		AnnouncementWithdrawn
 	}
 }

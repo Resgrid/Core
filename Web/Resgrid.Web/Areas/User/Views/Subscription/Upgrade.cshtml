@@ -37,13 +37,13 @@
                                 @if (Model.Plan.Frequency == (int)PlanFrequency.Yearly)
                                 {
                                     <p class="text-info">
-                                        <strong>@Model.Plan.Name for $@Model.Plan.Cost<small>/@localizer["Year"]</small></strong>
+                                        <strong>@Model.Plan.Name @localizer["For"] $@Model.Plan.Cost<small>/@localizer["Year"]</small></strong>
                                     </p>
                                 }
                                 else
                                 {
                                     <p class="text-info">
-                                        <strong>@Model.Plan.Name for $@Model.Plan.Cost<small>/@localizer["Month"]</small></strong>
+                                        <strong>@Model.Plan.Name @localizer["For"] $@Model.Plan.Cost<small>/@localizer["Month"]</small></strong>
                                     </p>
                                 }
                             </div>
@@ -56,13 +56,13 @@
                                 @if (Model.Payment.Plan.Frequency == (int)PlanFrequency.Yearly)
                                 {
                                     <p class="text-info">
-                                        <strong>@Model.Payment.Plan.Name for $@Model.Payment.Plan.Cost<small>/@localizer["Year"]</small></strong>
+                                        <strong>@Model.Payment.Plan.Name @localizer["For"] $@Model.Payment.Plan.Cost<small>/@localizer["Year"]</small></strong>
                                     </p>
                                 }
                                 else
                                 {
                                     <p class="text-info">
-                                        <strong>@Model.Payment.Plan.Name for $@Model.Payment.Plan.Cost<small>/@localizer["Month"]</small></strong>
+                                        <strong>@Model.Payment.Plan.Name @localizer["For"] $@Model.Payment.Plan.Cost<small>/@localizer["Month"]</small></strong>
                                     </p>
                                 }
                             </div>

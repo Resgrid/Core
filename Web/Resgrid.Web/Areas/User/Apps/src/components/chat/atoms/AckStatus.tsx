@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import { getAcks, type ChatAckDto } from '../chatApi';
+import { formatShortDateTime } from '../chatFormat';
 import { useChatStore } from '../useChatStore';
+import { screenText } from '../../../runtime/screenText';
 
 interface AckStatusProps {
   messageId: string;
-}
-
-function formatAckTime(value: string): string {
-  const date = new Date(value);
-  return date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 /**
@@ -56,20 +53,20 @@ export default function AckStatus({ messageId }: AckStatusProps) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
       >
-        ✔ {acked.length}/{acks.length} acknowledged
+        ✔ {screenText('Chat.AckProgress', '{0}/{1} acknowledged', acked.length, acks.length)}
       </button>
       {open && (
         <div className="rgchat-ackstatus__list">
           {acked.map((ack) => (
             <div key={ack.ChatMessageAckId} className="rgchat-ackstatus__row">
               <span className="rgchat-ackstatus__name">{ack.DisplayName || ack.UserId}</span>
-              <span className="rgchat-ackstatus__time">{ack.AcknowledgedOn ? formatAckTime(ack.AcknowledgedOn) : ''}</span>
+              <span className="rgchat-ackstatus__time">{ack.AcknowledgedOn ? formatShortDateTime(ack.AcknowledgedOn) : ''}</span>
             </div>
           ))}
           {pending.map((ack) => (
             <div key={ack.ChatMessageAckId} className="rgchat-ackstatus__row rgchat-ackstatus__row--pending">
               <span className="rgchat-ackstatus__name">{ack.DisplayName || ack.UserId}</span>
-              <span className="rgchat-ackstatus__time">pending</span>
+              <span className="rgchat-ackstatus__time">{screenText('Chat.AckPending', 'pending')}</span>
             </div>
           ))}
         </div>

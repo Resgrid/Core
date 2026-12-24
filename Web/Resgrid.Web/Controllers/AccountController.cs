@@ -31,6 +31,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Resgrid.Web.Attributes;
 using Microsoft.Extensions.Localization;
 using Resgrid.Model.Security;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Controllers
 {
@@ -194,6 +195,17 @@ namespace Resgrid.Web.Controllers
 		private string FormLimitedMessage(PublicFormLimit form, string what, string then) =>
 			$"Too many {what} have come from your network. Please wait up to {WindowPhrase(_formLimits.WindowOf(form))}, then {then}.";
 
+		/// <summary>What a refused form says, with how long to wait, in the visitor's language: one full sentence per form.</summary>
+		private string FormLimitedMessage(PublicFormLimit form)
+		{
+			var window = _formLimits.WindowOf(form);
+			var wait = window >= TimeSpan.FromDays(1) ? ScreenTexts.Get("Msg.Account.WaitDay")
+				: window >= TimeSpan.FromHours(1) ? ScreenTexts.Get("Msg.Account.WaitHour")
+				: ScreenTexts.Get("Msg.Account.WaitMinutes", window.TotalMinutes.ToString("0"));
+
+			return ScreenTexts.Get("Msg.Account.FormLimited." + form, wait);
+		}
+
 		/// <summary>The form again, refused for its per-address limit: 429, with only the limit's message.</summary>
 		private IActionResult FormLimited(object model, string message, string viewName = null)
 		{
@@ -232,7 +244,7 @@ namespace Resgrid.Web.Controllers
 			if (ViewData["LoginMfaMessage"] == null && string.Equals(Request.Query["reason"], "shift_ended", StringComparison.Ordinal))
 				ViewData["LoginMfaMessage"] = _twoFactorLocalizer["SharedShiftEnded"].Value;
 			if (ViewData["LoginMfaMessage"] == null && string.Equals(Request.Query["reason"], "password-changed", StringComparison.Ordinal))
-				ViewData["LoginMfaMessage"] = "Your password was changed and every session was signed out. Sign in with your new password.";
+				ViewData["LoginMfaMessage"] = ScreenTexts.Get("Msg.Account.PasswordChanged");
 			return View();
 		}
 
@@ -289,7 +301,7 @@ namespace Resgrid.Web.Controllers
 							Data = $"Web LogOn blocked by SSO policy {Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}"
 						}, cancellationToken);
 						await _loginThrottle.RecordFailureAsync(ipAddress, model.Username, cancellationToken);
-						ModelState.AddModelError(string.Empty, "Invalid username or password, please check them and try again.");
+						ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.InvalidLogin"));
 						return View(model);
 					}
 
@@ -347,7 +359,7 @@ namespace Resgrid.Web.Controllers
 								new VerifiedFactor(MfaEvidenceKind.FirstFactor, MfaEvidenceMethod.Password, DateTime.UtcNow)))
 							{
 								ModelState.AddModelError(string.Empty,
-									"Your department's maximum number of active sessions has been reached. Revoke an existing session or contact your administrator.");
+									ScreenTexts.Get("Msg.Account.MaxSessionsRevoke"));
 								return View(model);
 							}
 
@@ -365,7 +377,7 @@ namespace Resgrid.Web.Controllers
 						}
 						else
 						{
-							ModelState.AddModelError(string.Empty, "You do not have any active departments for this user. To log into Resgrid you need at least one active department. You can have a department add you by sending an email based invite to your Resgrid accounts email address.");
+							ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.NoDepartmentInvite"));
 							return View(model);
 						}
 					}
@@ -375,7 +387,7 @@ namespace Resgrid.Web.Controllers
 					}
 					else
 					{
-						ModelState.AddModelError(string.Empty, "Invalid username or password, please check them and try again.");
+						ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.InvalidLogin"));
 						return View(model);
 					}
 				}
@@ -403,18 +415,18 @@ namespace Resgrid.Web.Controllers
 					{
 						// The same outage that failed the sign-in: say so rather than turn the page into an error page.
 						Logging.LogException(lookupException);
-						ModelState.AddModelError(string.Empty, "We couldn't sign you in right now because of a problem on our side. Please wait a minute and try again.");
+						ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.SignInFailed"));
 						return View(model);
 					}
 
 					if (!hasActiveDepartment)
 					{
-						ModelState.AddModelError(string.Empty, "You do not have any active departments for this user. This usually happens when you only belong to one department and you have been removed (deleted) from that department. To log into Resgrid you need at least one active department. You can have a department add you by sending an email based invite to your Resgrid accounts email address.");
+						ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.NoDepartmentRemoved"));
 						return View(model);
 					}
 					else
 					{
-						ModelState.AddModelError(string.Empty, "An unknown login error has occurred, please check your credentials, ensure you are an active member of a department and have a department to log into.");
+						ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.UnknownLoginError"));
 						return View(model);
 					}
 				}
@@ -425,7 +437,7 @@ namespace Resgrid.Web.Controllers
 		}
 
 		private string LoginThrottledMessage =>
-			$"Too many failed sign-in attempts have come from your network, so signing in from it is paused for up to {_loginThrottle.Window.TotalMinutes:0} minutes. Please wait, then try again.";
+			ScreenTexts.Get("Msg.Account.LoginThrottled", _loginThrottle.Window.TotalMinutes.ToString("0"));
 
 		//
 		// GET: /Account/Register
@@ -488,16 +500,16 @@ namespace Resgrid.Web.Controllers
 			// Every post counts against the address, valid or not: a script failing reCAPTCHA over and over is stopped here too.
 			var clientIp = ClientIp();
 			if (!await _formLimits.TryAcquireAsync(PublicFormLimit.Register, clientIp, cancellationToken))
-				return FormLimited(model, FormLimitedMessage(PublicFormLimit.Register, "registration attempts", "try again"));
+				return FormLimited(model, FormLimitedMessage(PublicFormLimit.Register));
 
 			// The picker only offers catalog types; store the catalog spelling and refuse anything else.
 			if (DepartmentTypeCatalog.TryResolveSelection(null, model.DepartmentType, out var departmentType))
 				model.DepartmentType = departmentType;
 			else
-				ModelState.AddModelError(nameof(model.DepartmentType), "Choose an organization type from the list.");
+				ModelState.AddModelError(nameof(model.DepartmentType), ScreenTexts.Get("Msg.Account.OrganizationTypeRequired"));
 
 			if (!string.IsNullOrWhiteSpace(model.Email) && !StringHelpers.IsPlainEmailAddress(model.Email))
-				ModelState.AddModelError(nameof(model.Email), "Enter just the email address, for example name@example.com.");
+				ModelState.AddModelError(nameof(model.Email), ScreenTexts.Get("Msg.Account.EmailFormat"));
 
 			// One registration per username at a time. A second post of this form (a double click, Enter pressed again, a resend)
 			// is told the first is under way, instead of racing it into "username is already taken" or a reCAPTCHA failure (its
@@ -507,12 +519,12 @@ namespace Resgrid.Web.Controllers
 			{
 				if (submission.AlreadyCreated)
 				{
-					TempData["LoginMfaMessage"] = "Your account was created. Sign in with the username and password you just chose.";
+					TempData["LoginMfaMessage"] = ScreenTexts.Get("Msg.Account.AccountCreated");
 					return RedirectToAction(nameof(LogOn));
 				}
 
 				ModelState.Clear();
-				ModelState.AddModelError(string.Empty, "This registration form was sent more than once and the first submission is still being processed. Wait a moment, then sign in with the username and password you chose; if you can't sign in, register again.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.RegisterRepeated"));
 				return View(model);
 			}
 
@@ -526,7 +538,7 @@ namespace Resgrid.Web.Controllers
 			if (await _formLimits.IsLimitedAsync(PublicFormLimit.RegisterCreated, clientIp, cancellationToken))
 			{
 				await ReleaseAccountSubmissionAsync(submission.Key);
-				return FormLimited(model, "Too many new departments have been registered from your network today. Please try again tomorrow, or contact Resgrid support if you need to register more.");
+				return FormLimited(model, ScreenTexts.Get("Msg.Account.TooManyDepartments"));
 			}
 
 			var user = new IdentityUser { UserName = model.Username, Email = model.Email, SecurityStamp = Guid.NewGuid().ToString() };
@@ -539,7 +551,7 @@ namespace Resgrid.Web.Controllers
 			{
 				Logging.LogException(ex, "Registration could not create the account.");
 				await ReleaseAccountSubmissionAsync(submission.Key);
-				ModelState.AddModelError(string.Empty, "We couldn't create your account right now because of a problem on our side. Please wait a minute and try again.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.CreateFailed"));
 				return View(model);
 			}
 
@@ -597,7 +609,7 @@ namespace Resgrid.Web.Controllers
 				// The account exists, so registering again would only say the username is taken: say what happened instead.
 				Logging.LogException(ex, $"Registration created account {user.Id} but its department setup did not finish.");
 				await ReleaseAccountSubmissionAsync(submission.Key);
-				ModelState.AddModelError(string.Empty, "Your account was created, but setting up your department didn't finish because of a problem on our side. Please don't register again: sign in with the username and password you just chose, and if your department is missing, contact Resgrid support.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.SetupUnfinished"));
 				return View(model);
 			}
 
@@ -626,7 +638,7 @@ namespace Resgrid.Web.Controllers
 						new VerifiedFactor(MfaEvidenceKind.FirstFactor, MfaEvidenceMethod.Password, DateTime.UtcNow)))
 					{
 						ModelState.AddModelError(string.Empty,
-							"Your department's maximum number of active sessions has been reached.");
+							ScreenTexts.Get("Msg.Account.MaxSessions"));
 						return View(model);
 					}
 
@@ -652,7 +664,7 @@ namespace Resgrid.Web.Controllers
 			await HoldSignupDiscountCodeAsync(department.DepartmentId, user.Id, model.DiscountCode);
 
 			// Registered, but not signed in: the sign-in page says so, rather than this form coming back as if nothing happened.
-			TempData["LoginMfaMessage"] = "Your account was created. Sign in with the username and password you just chose.";
+			TempData["LoginMfaMessage"] = ScreenTexts.Get("Msg.Account.AccountCreated");
 			return RedirectToAction(nameof(LogOn));
 		}
 
@@ -814,7 +826,7 @@ namespace Resgrid.Web.Controllers
 			{
 				if (user == null || !await _usersService.DoesUserHaveAnyActiveDepartments(user.UserName))
 				{
-					ModelState.AddModelError(string.Empty, "You do not have any active departments for this user. To log into Resgrid you need at least one active department.");
+					ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.NoDepartment"));
 					return View(model);
 				}
 
@@ -827,7 +839,7 @@ namespace Resgrid.Web.Controllers
 					new VerifiedFactor(MfaEvidenceKind.SecondFactor, MfaEvidenceMethod.Totp, secondFactorAt)))
 				{
 					ModelState.AddModelError(string.Empty,
-						"Your department's maximum number of active sessions has been reached. Revoke an existing session or contact your administrator.");
+						ScreenTexts.Get("Msg.Account.MaxSessionsRevoke"));
 					return View(model);
 				}
 
@@ -841,7 +853,7 @@ namespace Resgrid.Web.Controllers
 			if (result.IsLockedOut)
 				return View("Lockout");
 
-			ModelState.AddModelError(string.Empty, "Invalid authenticator code.");
+			ModelState.AddModelError(string.Empty, _twoFactorLocalizer["InvalidCodeLogin"]);
 			return View(model);
 		}
 
@@ -916,7 +928,7 @@ namespace Resgrid.Web.Controllers
 			{
 				if (user == null || !await _usersService.DoesUserHaveAnyActiveDepartments(user.UserName))
 				{
-					ModelState.AddModelError(string.Empty, "You do not have any active departments for this user. To log into Resgrid you need at least one active department.");
+					ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.NoDepartment"));
 					return View(model);
 				}
 
@@ -929,7 +941,7 @@ namespace Resgrid.Web.Controllers
 					new VerifiedFactor(MfaEvidenceKind.Recovery, MfaEvidenceMethod.RecoveryCode, recoveredAt)))
 				{
 					ModelState.AddModelError(string.Empty,
-						"Your department's maximum number of active sessions has been reached. Revoke an existing session or contact your administrator.");
+						ScreenTexts.Get("Msg.Account.MaxSessionsRevoke"));
 					return View(model);
 				}
 
@@ -940,13 +952,13 @@ namespace Resgrid.Web.Controllers
 				if (!string.IsNullOrWhiteSpace(redirect) && Url.IsLocalUrl(redirect))
 					return Redirect(redirect);
 
-				TempData["StatusMessage"] = "You signed in with a recovery code. If you no longer have your authenticator app, replace it now.";
+				TempData["StatusMessage"] = _twoFactorLocalizer["LoginMfaRecoveryUsed"].Value;
 				return RedirectToAction("Index", "TwoFactor", new { Area = "User" });
 			}
 			if (result.IsLockedOut)
 				return View("Lockout");
 
-			ModelState.AddModelError(string.Empty, "Invalid recovery code.");
+			ModelState.AddModelError(string.Empty, _twoFactorLocalizer["InvalidRecoveryCode"]);
 			return View(model);
 		}
 
@@ -1731,8 +1743,7 @@ namespace Resgrid.Web.Controllers
 			return View(model);
 		}
 
-		private const string ForgotPasswordLimitedMessage =
-			"Too many password reset requests have come from your network. Please wait up to an hour, then try again.";
+		private static string ForgotPasswordLimitedMessage => ScreenTexts.Get("Msg.Account.ForgotPasswordLimited");
 
 		//
 		// GET: /Account/ForgotPasswordConfirmation
@@ -1949,8 +1960,7 @@ namespace Resgrid.Web.Controllers
 		{
 			Response.StatusCode = StatusCodes.Status429TooManyRequests;
 			model.RateLimited = true;
-			model.RateLimitedMessage = FormLimitedMessage(PublicFormLimit.PasswordReset, "password reset attempts",
-				"open the link from your email again");
+			model.RateLimitedMessage = FormLimitedMessage(PublicFormLimit.PasswordReset);
 			return View(nameof(ResetPassword), model);
 		}
 
@@ -2145,19 +2155,19 @@ namespace Resgrid.Web.Controllers
 					return RedirectToAction("CompletedInvite");
 
 				ModelState.Clear();
-				ModelState.AddModelError(string.Empty, "This invitation form was sent more than once and the first submission is still being processed. Wait a moment, then sign in with the username and password you chose; if you can't sign in, open the invitation link again.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.InviteRepeated"));
 				return View(model);
 			}
 
 			if (!StringHelpers.ValidateEmail(model.Email) || !StringHelpers.IsPlainEmailAddress(model.Email))
 			{
-				ModelState.AddModelError("EmailAddresses", string.Format("{0} does not appear to be valid. Check the address and try again.", model.Email));
+				ModelState.AddModelError("EmailAddresses", ScreenTexts.Get("Msg.Account.EmailInvalid", model.Email));
 			}
 
 			var existingUser = _usersService.GetUserByEmail(model.Email);
 			if (existingUser != null)
 			{
-				ModelState.AddModelError("EmailAddresses", string.Format("{0} already belongs to a Resgrid account, so this invitation can't create another one (an email address can only be used by one account). Sign in with that account instead, using Forgot Password if you don't remember it, and ask the {1} administrator to add your existing account to the department.", model.Email, model.DepartmentName));
+				ModelState.AddModelError("EmailAddresses", ScreenTexts.Get("Msg.Account.InviteEmailInUse", model.Email, model.DepartmentName));
 			}
 
 			// The new member would take a personnel seat: at the plan's limit no account is created (fresh counts, not the 14-day cache).
@@ -2188,7 +2198,7 @@ namespace Resgrid.Web.Controllers
 			{
 				Logging.LogException(ex, "Completing an invitation could not create the account.");
 				await ReleaseAccountSubmissionAsync(submission.Key);
-				ModelState.AddModelError(string.Empty, "We couldn't create your account right now because of a problem on our side. Please wait a minute and try again.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.CreateFailed"));
 				return View(model);
 			}
 
@@ -2234,7 +2244,7 @@ namespace Resgrid.Web.Controllers
 				// The account exists, so sending the form again would only say the email is in use: say what happened instead.
 				Logging.LogException(ex, $"Invitation {model.Invite.InviteId} created account {user.Id} but adding it to department {model.Invite.DepartmentId} did not finish.");
 				await ReleaseAccountSubmissionAsync(submission.Key);
-				ModelState.AddModelError(string.Empty, "Your account was created, but adding it to the department didn't finish because of a problem on our side. Please don't send this form again: sign in with the username and password you just chose, and if you aren't in the department, ask its administrator to add you.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.Account.JoinUnfinished"));
 				return View(model);
 			}
 
@@ -2255,7 +2265,7 @@ namespace Resgrid.Web.Controllers
 					new VerifiedFactor(MfaEvidenceKind.FirstFactor, MfaEvidenceMethod.Password, DateTime.UtcNow)))
 				{
 					ModelState.AddModelError(string.Empty,
-						"Your department's maximum number of active sessions has been reached.");
+						ScreenTexts.Get("Msg.Account.MaxSessions"));
 					return View(model);
 				}
 
@@ -2266,7 +2276,7 @@ namespace Resgrid.Web.Controllers
 				Logging.LogException(ex, $"Account {user.Id} joined through invitation {model.Invite.InviteId} but could not be signed in.");
 			}
 
-			TempData["LoginMfaMessage"] = "Your account was created. Sign in with the username and password you just chose.";
+			TempData["LoginMfaMessage"] = ScreenTexts.Get("Msg.Account.AccountCreated");
 			return RedirectToAction(nameof(LogOn));
 		}
 
@@ -2274,7 +2284,7 @@ namespace Resgrid.Web.Controllers
 		private IActionResult InviteLimited()
 		{
 			Response.StatusCode = StatusCodes.Status429TooManyRequests;
-			ViewData["LimitMessage"] = FormLimitedMessage(PublicFormLimit.Invite, "invitation attempts", "open your invitation link again");
+			ViewData["LimitMessage"] = FormLimitedMessage(PublicFormLimit.Invite);
 			return View("MissingInvite");
 		}
 

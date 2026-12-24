@@ -1,5 +1,6 @@
 ﻿@model List<Resgrid.Model.WorkflowRun>
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Workflows.Workflows> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewData["Title"] = "Resgrid | " + localizer["PendingRunningWorkflows"];
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
@@ -58,7 +59,7 @@
                                     <tr>
                                         <td><small>@run.WorkflowRunId</small></td>
                                         <td>@run.WorkflowId</td>
-                                        <td><span class="badge @statusClass">@((Resgrid.Model.WorkflowRunStatus)run.Status)</span></td>
+                                        <td><span class="badge @statusClass">@screenText["Workflows.RunStatus." + (Resgrid.Model.WorkflowRunStatus)run.Status]</span></td>
                                         <td>@run.QueuedOn.ToString("yyyy-MM-dd HH:mm:ss")</td>
                                         <td>@run.AttemptNumber</td>
                                         <td>

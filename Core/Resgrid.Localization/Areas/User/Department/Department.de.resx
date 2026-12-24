@@ -746,6 +746,12 @@
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>Gilt für Empfehlungen der nächsten Einheit und die Liste der nächsten Einheiten. „Schnellstes Eintreffen“ addiert die Ausrückzeit zur Fahrzeit und nutzt Fahrzeiten, wenn die Sortierung nach Fahrzeit-ETA aktiv ist. „Kürzeste Entfernung“ wählt die Einheit, die in Luftlinie am nächsten am Einsatzort ist, unabhängig von Ausrückzeit oder Fahrzeit.</value>
   </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Eigene Einsatzmittel zuerst</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Einsatzkarten wählen Einheiten und Personen aus externen Gruppen nur für das, was die eigenen nicht abdecken können, auch wenn eine externe Einheit näher ist. Eigene Einsatzmittel in der Ruhezeit gehen weiterhin vor. Eine Gruppe wird auf ihrer Bearbeitungsseite als extern markiert.</value>
+  </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Mindestabdeckung der Wachen</value>
   </data>
@@ -2924,5 +2930,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Ihre Abteilung hat ihr Limit für das Senden von Einladungen vorerst erreicht, daher wurden die Einladungen nicht gesendet. Versuchen Sie es später erneut oder wenden Sie sich an den Resgrid-Support, wenn Sie mehr senden müssen.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Sortierung</value>
   </data>
 </root>

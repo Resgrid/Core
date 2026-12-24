@@ -1,0 +1,1348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AnyApprover" xml:space="preserve">
+    <value>elke goedkeurder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BindsToContentHelp" xml:space="preserve">
+    <value>De handtekening geldt voor exact deze tekst. Als de tekst wijzigt, komt ze niet meer overeen en is een nieuwe handtekening nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationVerificationStatement" xml:space="preserve">
+    <value>Ik verifieer attest {0} ({1}, ontvangen {2}, vervalt {3}): ik heb het gecontroleerd en het is echt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CommentLabel" xml:space="preserve">
+    <value>Opmerking (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentCodeLabel" xml:space="preserve">
+    <value>Inhoudscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntentApprove" xml:space="preserve">
+    <value>Goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntentAttest" xml:space="preserve">
+    <value>Verklaring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntentColumn" xml:space="preserve">
+    <value>Betekenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntentReview" xml:space="preserve">
+    <value>Nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntentVerify" xml:space="preserve">
+    <value>Verificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntentWitness" xml:space="preserve">
+    <value>Getuige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelAttest" xml:space="preserve">
+    <value>aangemelde sessie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelBadge" xml:space="preserve">
+    <value>Niveau {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelColumn" xml:space="preserve">
+    <value>Niveau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelStepUp" xml:space="preserve">
+    <value>identiteit opnieuw gecontroleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodPasskey" xml:space="preserve">
+    <value>Passkey</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodSession" xml:space="preserve">
+    <value>Aangemelde sessie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodStepUp" xml:space="preserve">
+    <value>Controle met tweede factor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSignatures" xml:space="preserve">
+    <value>Nog geen handtekeningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OthersToSignLabel" xml:space="preserve">
+    <value>Moeten na u nog ondertekenen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyCancelled" xml:space="preserve">
+    <value>Het passkeyvenster is gesloten. Er is niets ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyFailed" xml:space="preserve">
+    <value>De passkey kon niet worden geverifieerd. Er is niets ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyOnlyHelp" xml:space="preserve">
+    <value>Uw organisatie vereist een passkey voor deze handtekening.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyRequiredHelp" xml:space="preserve">
+    <value>Een passkey is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyUnsupported" xml:space="preserve">
+    <value>Deze browser ondersteunt geen passkeys. Gebruik in plaats daarvan Ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolApprovalStatement" xml:space="preserve">
+    <value>Ik keur deze revisie van protocol {0} "{1}" (inhoud {2}) goed voor publicatie, als stap {3} van {4} van het nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolReviewStatement" xml:space="preserve">
+    <value>Ik heb protocol {0} "{1}" versie {2} (inhoud {3}) nagekeken en het blijft zonder wijziging correct.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignApproveButton" xml:space="preserve">
+    <value>Ondertekenen en goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignReviewButton" xml:space="preserve">
+    <value>Nazicht ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignWithPasskeyButton" xml:space="preserve">
+    <value>Ondertekenen met passkey</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedOnColumn" xml:space="preserve">
+    <value>Ondertekend op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignerColumn" xml:space="preserve">
+    <value>Ondertekenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementLabel" xml:space="preserve">
+    <value>U ondertekent deze verklaring:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpHelp" xml:space="preserve">
+    <value>Bij Ondertekenen wordt u gevraagd uw identiteit te bevestigen met uw tweede factor, als u dat niet net hebt gedaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationChanged" xml:space="preserve">
+    <value>Inhoud gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationColumn" xml:space="preserve">
+    <value>Controle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationMissing" xml:space="preserve">
+    <value>Inhoud niet gevonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationValid" xml:space="preserve">
+    <value>Komt overeen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationVoided" xml:space="preserve">
+    <value>Ongeldig gemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdoptTypedButton" xml:space="preserve">
+    <value>Naam in drukletters als handtekening gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditDepartment" xml:space="preserve">
+    <value>Organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditDocument" xml:space="preserve">
+    <value>Document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditEvidence" xml:space="preserve">
+    <value>Bewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditMethod" xml:space="preserve">
+    <value>Methode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditNoSigners" xml:space="preserve">
+    <value>Op dit document zijn geen handtekeningen geregistreerd; het is verzegeld zoals uitgegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditPageTitle" xml:space="preserve">
+    <value>Resgrid-auditpagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditPreparedOn" xml:space="preserve">
+    <value>Opgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditRevisionHash" xml:space="preserve">
+    <value>Inhoudshash (SHA-256)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditRole" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditSealNote" xml:space="preserve">
+    <value>Deze pagina maakt deel uit van het verzegelde document. Het zegel (PAdES met een RFC 3161-tijdstempel) toont aan dat het bestand niet is gewijzigd sinds het werd verzegeld; controleer het via Document verifiëren in Resgrid of in een pdf-lezer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditSigners" xml:space="preserve">
+    <value>Ondertekenaars</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditSubject" xml:space="preserve">
+    <value>Onderwerp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackLink" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelLink" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelInPerson" xml:space="preserve">
+    <value>Ter plekke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelLabel" xml:space="preserve">
+    <value>Hoe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelRemote" xml:space="preserve">
+    <value>Via link</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearSignatureButton" xml:space="preserve">
+    <value>Wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedText" xml:space="preserve">
+    <value>Deze ondertekeningslink is niet meer geldig. Hij is mogelijk al gebruikt, ingetrokken of vervallen. Vraag de afzender om een nieuwe link.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeAttemptsLeft" xml:space="preserve">
+    <value>Nog {0} pogingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHeading" xml:space="preserve">
+    <value>Voer uw code in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Zescijferige code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeNotSent" xml:space="preserve">
+    <value>Er kon momenteel geen code worden verzonden. Wacht een minuut en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeSentEmail" xml:space="preserve">
+    <value>We hebben een zescijferige code verzonden naar {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeSentSms" xml:space="preserve">
+    <value>We hebben een zescijferige code per sms verzonden naar {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeWrong" xml:space="preserve">
+    <value>Die code is niet juist of is vervallen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletedPdfButton" xml:space="preserve">
+    <value>Voltooid document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsentButton" xml:space="preserve">
+    <value>Akkoord gaan en mijn code verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsentCheckbox" xml:space="preserve">
+    <value>Ik ga ermee akkoord dit document elektronisch te ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsentCodeNote" xml:space="preserve">
+    <value>Hierna verzenden we een eenmalige code naar {0} om te bevestigen dat u het bent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsentHeading" xml:space="preserve">
+    <value>Toestemming om elektronisch te ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsentRequired" xml:space="preserve">
+    <value>Vink het vakje aan om akkoord te gaan voordat u verdergaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsentText" xml:space="preserve">
+    <value>U wordt gevraagd een document elektronisch te ondertekenen. Door akkoord te gaan, stemt u ermee in om voor dit document elektronisch zaken te doen en aanvaardt u dat uw elektronische handtekening even geldig is als een handgeschreven handtekening. U kunt de afzender om een papieren exemplaar van het document vragen, en u kunt deze toestemming intrekken door niet te ondertekenen. Uw naam, het tijdstip waarop u ondertekent en de code die we u sturen, worden bij uw handtekening geregistreerd, en het ondertekende document wordt verzegeld zodat het niet kan worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContinueButton" xml:space="preserve">
+    <value>Doorgaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContinueInPersonLink" xml:space="preserve">
+    <value>Persoonlijk ter plaatse verdergaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailIntro" xml:space="preserve">
+    <value>Een extern ondertekeningsverzoek: de status, de ondertekenaar en de documenten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoneHeading" xml:space="preserve">
+    <value>Bedankt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoneText" xml:space="preserve">
+    <value>Uw handtekening is geregistreerd. U kunt deze pagina sluiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawSignatureHelp" xml:space="preserve">
+    <value>Onderteken met een vinger, pen of muis. Zonder aanwijsapparaat typt u de naam in drukletters en gebruikt u die als handtekening.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawSignatureLabel" xml:space="preserve">
+    <value>Handtekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawSignatureRequired" xml:space="preserve">
+    <value>Onderteken in het vak of gebruik de naam in drukletters als handtekening.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignClusterHeading" xml:space="preserve">
+    <value>Ondertekeningsdiensten op deze installatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignClusterHelp" xml:space="preserve">
+    <value>Deze worden ingesteld door de beheerder van deze Resgrid-installatie. Zonder het e-handtekeningplatform zijn ondertekeningslinks niet beschikbaar; ter plekke ondertekenen werkt dan nog wel. Zonder verzegeling worden documenten ondertekend en blijven ze op verzegeling wachten tot die is geconfigureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignIntro" xml:space="preserve">
+    <value>Of documenten via een link ter ondertekening kunnen worden verzonden, en de status van de documentverzegeling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHeading" xml:space="preserve">
+    <value>Ondertekenen via link</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHelp" xml:space="preserve">
+    <value>De beheerder van deze installatie beheert het account voor e-handtekeningen, dus u hoeft hier niets in te voeren. Om een document via een link te verzenden is ook de add-on nodig waartoe dat type document behoort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkShared" xml:space="preserve">
+    <value>Beschikbaar, via het gedeelde e-handtekeningteam van deze installatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkUnavailable" xml:space="preserve">
+    <value>Niet beschikbaar: ondertekenen via link is niet ingesteld op deze installatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignPlatformConfigured" xml:space="preserve">
+    <value>E-handtekeningplatform</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignTab" xml:space="preserve">
+    <value>Status e-handtekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignTitle" xml:space="preserve">
+    <value>Status e-handtekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmbedFrameTitle" xml:space="preserve">
+    <value>Document ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmbedUnavailable" xml:space="preserve">
+    <value>De ondertekeningsdienst is momenteel niet beschikbaar. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresLabel" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalPanelHelp" xml:space="preserve">
+    <value>Een klant, gebruiker van het pand of externe partij kan dit document ter plekke op dit toestel ondertekenen, of via een Resgrid-ondertekeningslink waar die beschikbaar is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalPanelTitle" xml:space="preserve">
+    <value>Externe handtekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishedButton" xml:space="preserve">
+    <value>Ik ben klaar met ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandDeviceButton" xml:space="preserve">
+    <value>Toestel aan ondertekenaar geven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandDeviceHelp" xml:space="preserve">
+    <value>Opent op dit toestel een ondertekenpagina voor de andere persoon: toestemming, naam in drukletters en een getekende handtekening, met optioneel een getuige.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandDeviceTitle" xml:space="preserve">
+    <value>Ter plekke ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomeLink" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InPersonSignedMessage" xml:space="preserve">
+    <value>Ter plekke ondertekend. Het ondertekende document wordt verzegeld wanneer verzegeling beschikbaar is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LandingExpires" xml:space="preserve">
+    <value>Deze link vervalt op {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LandingIntro" xml:space="preserve">
+    <value>{0}, {1} vraagt u een document na te lezen en te ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelExternal" xml:space="preserve">
+    <value>Externe ondertekenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelSealed" xml:space="preserve">
+    <value>Verzegeld document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkOnceHelp" xml:space="preserve">
+    <value>De ondertekeningslink kon niet worden bezorgd. U kunt hem zelf aan de ondertekenaar doorgeven; hij wordt alleen nu getoond en kan één keer worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodExternalLink" xml:space="preserve">
+    <value>Ondertekeningslink en code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodInPersonOffline" xml:space="preserve">
+    <value>Ter plekke (offline)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodInPersonOnline" xml:space="preserve">
+    <value>Ter plekke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRightToRequest" xml:space="preserve">
+    <value>U kunt voor dit item geen handtekeningen vragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRequestStatus" xml:space="preserve">
+    <value>Handtekeningaanvraag: {0} ({1}), verloopt op {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtpChannelEmail" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtpChannelLabel" xml:space="preserve">
+    <value>De eenmalige code verzenden via</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtpChannelSms" xml:space="preserve">
+    <value>Sms-bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PdfFailed" xml:space="preserve">
+    <value>De pdf kon niet worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintedNameLabel" xml:space="preserve">
+    <value>Naam in drukletters</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolPdfButton" xml:space="preserve">
+    <value>PDF</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNone" xml:space="preserve">
+    <value>Klaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalInvalidRequest" xml:space="preserve">
+    <value>Sommige gegevens ontbreken of zijn niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalSubjectNotFound" xml:space="preserve">
+    <value>Het item is niet gevonden of u kunt het niet openen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalRemoteNeedsAddon" xml:space="preserve">
+    <value>Ondertekenen via link maakt deel uit van de add-on waartoe dit document behoort. Ter plekke ondertekenen is beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalProviderUnavailable" xml:space="preserve">
+    <value>Ondertekenen via link is niet ingesteld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalRevisionChanged" xml:space="preserve">
+    <value>Het document is gewijzigd nadat het ter ondertekening werd getoond. Begin opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalRequestClosed" xml:space="preserve">
+    <value>Dit verzoek staat niet meer open.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalProviderFailed" xml:space="preserve">
+    <value>Het e-handtekeningplatform kon het document niet voorbereiden. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalContactRequired" xml:space="preserve">
+    <value>Voer een geldig e-mailadres of een telefoonnummer in internationaal formaat in voor de eenmalige code.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteRequestButton" xml:space="preserve">
+    <value>Handtekening via link vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteRequestHelp" xml:space="preserve">
+    <value>Resgrid stuurt de ondertekenaar een link die één keer kan worden gebruikt. Vóór het ondertekenen stemt de ondertekenaar in met elektronisch ondertekenen en voert die een eenmalige code in die naar het bovenstaande e-mailadres of telefoonnummer is gestuurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteUnavailableNone" xml:space="preserve">
+    <value>Ondertekenen via een link is beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteUnavailableInvalidRequest" xml:space="preserve">
+    <value>Ondertekenen via een link wordt niet aangeboden voor dit item.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteUnavailableSubjectNotFound" xml:space="preserve">
+    <value>Ondertekenen via een link wordt niet aangeboden voor dit item.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteUnavailableRemoteNeedsAddon" xml:space="preserve">
+    <value>Ondertekenen via een link hoort bij de add-on waartoe dit document behoort; persoonlijk ter plaatse ondertekenen is gratis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteUnavailableProviderUnavailable" xml:space="preserve">
+    <value>Ondertekenen via een link is niet beschikbaar op deze installatie; persoonlijk ter plaatse ondertekenen is wel mogelijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteUnavailableRevisionChanged" xml:space="preserve">
+    <value>Ondertekenen via een link is momenteel niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteUnavailableRequestClosed" xml:space="preserve">
+    <value>Ondertekenen via een link is momenteel niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteUnavailableProviderFailed" xml:space="preserve">
+    <value>Ondertekenen via een link is momenteel niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoteUnavailableContactRequired" xml:space="preserve">
+    <value>Ondertekenen via een link is momenteel niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestHeading" xml:space="preserve">
+    <value>Ondertekeningsverzoek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestNotDeliveredMessage" xml:space="preserve">
+    <value>Het verzoek is aangemaakt, maar de link kon niet worden bezorgd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestSentMessage" xml:space="preserve">
+    <value>De ondertekeningslink is verzonden naar {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestVoidedMessage" xml:space="preserve">
+    <value>Het verzoek is ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResendButton" xml:space="preserve">
+    <value>Nieuwe link verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResendCodeButton" xml:space="preserve">
+    <value>Nieuwe code verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleCustomer" xml:space="preserve">
+    <value>Klant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleOccupant" xml:space="preserve">
+    <value>Gebruiker van het pand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleExternalParty" xml:space="preserve">
+    <value>Externe partij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleWitness" xml:space="preserve">
+    <value>Getuige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleCounterparty" xml:space="preserve">
+    <value>Tegenpartij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealedPdfButton" xml:space="preserve">
+    <value>Verzegelde pdf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealingKey" xml:space="preserve">
+    <value>Ondertekeningscertificaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealingPendingState" xml:space="preserve">
+    <value>wacht op verzegeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealingSidecar" xml:space="preserve">
+    <value>Verzegelingsdienst (EU DSS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealingStore" xml:space="preserve">
+    <value>Opslag van verzegelde documenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealingTsa" xml:space="preserve">
+    <value>Tijdstempelautoriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendCodeButton" xml:space="preserve">
+    <value>Mijn code verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendRequestButton" xml:space="preserve">
+    <value>Aanvraag versturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignNowButton" xml:space="preserve">
+    <value>Ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePageTitle" xml:space="preserve">
+    <value>Handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturesHeading" xml:space="preserve">
+    <value>Handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturesModuleTitle" xml:space="preserve">
+    <value>Handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedByNote" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="SignedState" xml:space="preserve">
+    <value>Ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignerEmailLabel" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignerNameLabel" xml:space="preserve">
+    <value>Naam van de ondertekenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignerPhoneLabel" xml:space="preserve">
+    <value>Mobiele telefoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignerStatusPending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignerStatusOpened" xml:space="preserve">
+    <value>Geopend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignerStatusVerified" xml:space="preserve">
+    <value>Code geverifieerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignerStatusSigned" xml:space="preserve">
+    <value>Ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignerStatusDeclined" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SigningBeingConfirmed" xml:space="preserve">
+    <value>Uw handtekening wordt bevestigd. Dit kan een minuut duren; u kunt deze pagina sluiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SigningLinkLabel" xml:space="preserve">
+    <value>Ondertekeningslink</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SigningPageTitle" xml:space="preserve">
+    <value>Een document ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementTimeReport" xml:space="preserve">
+    <value>Ik bevestig dat de tijd geregistreerd op {0} juist is (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementBid" xml:space="preserve">
+    <value>Ik aanvaard {0} (inhoudscode {1}) namens de klant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementServiceContract" xml:space="preserve">
+    <value>Ik ga akkoord met {0} (inhoudscode {1}) namens mijn organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementRecordsInspection" xml:space="preserve">
+    <value>Ik bevestig dat ik de resultaten van {0} heb ontvangen (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementCustodyTransfer" xml:space="preserve">
+    <value>Ik bevestig dat ik de bewijsstukken in {0} heb ontvangen (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusSent" xml:space="preserve">
+    <value>Wacht op handtekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPartiallySigned" xml:space="preserve">
+    <value>Gedeeltelijk ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusCompleted" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDeclined" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusExpired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusVoided" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectUnavailable" xml:space="preserve">
+    <value>Dit item kan momenteel niet worden ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TooManyRequests" xml:space="preserve">
+    <value>Te veel aanvragen. Wacht een minuut en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyButton" xml:space="preserve">
+    <value>Verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyCodeButton" xml:space="preserve">
+    <value>Code bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyFileLabel" xml:space="preserve">
+    <value>Pdf-document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyFileRequired" xml:space="preserve">
+    <value>Kies een pdf-bestand van maximaal 25 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyFormatColumn" xml:space="preserve">
+    <value>Formaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyIndicationColumn" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyIntro" xml:space="preserve">
+    <value>Upload een pdf om de handtekeningen en tijdstempels te controleren, en om na te gaan of Resgrid exact dit bestand heeft uitgegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyIssuedElsewhere" xml:space="preserve">
+    <value>Resgrid heeft exact dit bestand uitgegeven, voor een andere organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyIssuedHere" xml:space="preserve">
+    <value>Resgrid heeft exact dit bestand uitgegeven voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyIssuedLabel" xml:space="preserve">
+    <value>Uitgegeven door Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyNoSignatures" xml:space="preserve">
+    <value>Het document bevat geen handtekeningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyNotIssued" xml:space="preserve">
+    <value>Resgrid heeft geen registratie dat exact dit bestand werd uitgegeven. Een gewijzigd bestand komt niet overeen, zelfs al verschilt het maar één byte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyNotPdf" xml:space="preserve">
+    <value>Het bestand is geen pdf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyResultHeading" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifySidecarMissing" xml:space="preserve">
+    <value>De validatiedienst is niet geconfigureerd op deze installatie, dus alleen de eigen gegevens van Resgrid worden gecontroleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifySignaturesLabel" xml:space="preserve">
+    <value>Geldige handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyTab" xml:space="preserve">
+    <value>Een document verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyTimestampColumn" xml:space="preserve">
+    <value>Tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyTimestampedOn" xml:space="preserve">
+    <value>tijdstempel van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyTitle" xml:space="preserve">
+    <value>Een document verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyUploadHeading" xml:space="preserve">
+    <value>Document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyValidationUnavailable" xml:space="preserve">
+    <value>De validatiedienst heeft niet geantwoord.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewRequestLink" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidButton" xml:space="preserve">
+    <value>Verzoek intrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessNameLabel" xml:space="preserve">
+    <value>Getuige (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionsColumn" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMySignaturesLink" xml:space="preserve">
+    <value>Al mijn handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyEligibleMember" xml:space="preserve">
+    <value>elk lid dat in aanmerking komt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclineButton" xml:space="preserve">
+    <value>Weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclineConfirmButton" xml:space="preserve">
+    <value>Ondertekening weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclineHelp" xml:space="preserve">
+    <value>Als u weigert, eindigt het verzoek voor iedereen; de aanvrager krijgt uw reden te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclineReasonLabel" xml:space="preserve">
+    <value>Waarom weigert u?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentColumn" xml:space="preserve">
+    <value>Document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueByLabel" xml:space="preserve">
+    <value>uiterlijk {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssueReceiptButton" xml:space="preserve">
+    <value>Ontvangstbewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssueReceiptTitle" xml:space="preserve">
+    <value>Ontvangstbewijs van uitgereikt materiaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberFallbackName" xml:space="preserve">
+    <value>een lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberRequestButton" xml:space="preserve">
+    <value>{0} vragen om te ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberRequestHelp" xml:space="preserve">
+    <value>Het lid ondertekent in Resgrid met een nieuwe extra verificatie (niveau 2); het verzoek verschijnt onder Mijn handtekeningen en op de startpagina van het lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberRequestSentMessage" xml:space="preserve">
+    <value>Het ondertekeningsverzoek is verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySignaturesIntro" xml:space="preserve">
+    <value>Documenten die op uw handtekening wachten, met de stap die voor u is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySignaturesTab" xml:space="preserve">
+    <value>Mijn handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySignaturesTitle" xml:space="preserve">
+    <value>Mijn handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingToSign" xml:space="preserve">
+    <value>Er wacht niets op uw handtekening.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDocumentLink" xml:space="preserve">
+    <value>Het document openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenSigningPageLink" xml:space="preserve">
+    <value>Ondertekenpagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenStepButton" xml:space="preserve">
+    <value>Nalezen en ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderedHelp" xml:space="preserve">
+    <value>Ondertekenaars tekenen in de volgorde van het stapnummer; stappen met hetzelfde nummer kunnen tegelijk ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideSignerFallbackName" xml:space="preserve">
+    <value>externe ondertekenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingSignaturesHeader" xml:space="preserve">
+    <value>Wacht op uw handtekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProRequiredMessage" xml:space="preserve">
+    <value>Aanvaarding van werkorders door leveranciers en ontvangstbewijzen van uitgereikt materiaal maken deel uit van Readiness Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedCountLabel" xml:space="preserve">
+    <value>Ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignStepButton" xml:space="preserve">
+    <value>Ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepDeclinedMessage" xml:space="preserve">
+    <value>U hebt geweigerd te ondertekenen. Het verzoek is gesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepOrderColumn" xml:space="preserve">
+    <value>Stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepPageIntro" xml:space="preserve">
+    <value>Lees de verklaring, controleer de inhoudscode en onderteken uw stap.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepPanelTitle" xml:space="preserve">
+    <value>Uw handtekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepsHeading" xml:space="preserve">
+    <value>Ondertekenaars</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepSignedMessage" xml:space="preserve">
+    <value>Uw handtekening is geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnorderedHelp" xml:space="preserve">
+    <value>Elke ondertekenaar kan op elk moment ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VendorAcceptanceHeading" xml:space="preserve">
+    <value>Aanvaarding door leverancier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessNotYouNote" xml:space="preserve">
+    <value>De persoon die de checklist heeft ingevuld, kan er geen getuige van zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessPanelTitle" xml:space="preserve">
+    <value>Handtekening van getuige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessSignatureHelp" xml:space="preserve">
+    <value>Schrijf in het vak waarvan u getuige was. Uw handtekening is gebonden aan de getoonde resultaten (niet aan notities of vrije tekst), en de checklist is voltooid wanneer u ondertekent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessSignButton" xml:space="preserve">
+    <value>Als getuige ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessSignedMessage" xml:space="preserve">
+    <value>Uw handtekening als getuige is geregistreerd en de checklist is voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessSignFailedMessage" xml:space="preserve">
+    <value>De handtekening van de getuige kon niet worden geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourStepColumn" xml:space="preserve">
+    <value>Uw stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourStepNote" xml:space="preserve">
+    <value>Uw stap: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNotYourTurn" xml:space="preserve">
+    <value>U bent nog niet aan de beurt: niet alle eerdere ondertekenaars hebben ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNotEligible" xml:space="preserve">
+    <value>U hebt geen attest of rol die voor deze stap vereist is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalStepUpRequired" xml:space="preserve">
+    <value>Voor deze stap is niveau 2 nodig: bevestig uw identiteit met uw tweede factor of een passkey en onderteken daarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalPasskeyRequired" xml:space="preserve">
+    <value>Deze stap moet met een passkey worden ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNotASigner" xml:space="preserve">
+    <value>U bent geen ondertekenaar van deze stap.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalArtifactMismatch" xml:space="preserve">
+    <value>De bevestiging met de passkey was voor andere inhoud. Laad de pagina opnieuw en onderteken nogmaals.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleMember" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleCertifyingOfficial" xml:space="preserve">
+    <value>Certificerende functionaris</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleEvaluator" xml:space="preserve">
+    <value>Beoordelaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleVendor" xml:space="preserve">
+    <value>Leverancier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleRecipient" xml:space="preserve">
+    <value>Ontvanger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntentEvaluate" xml:space="preserve">
+    <value>Evalueren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntentCertify" xml:space="preserve">
+    <value>Certificeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntentAccept" xml:space="preserve">
+    <value>Aanvaarding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutcomeStepUpRequired" xml:space="preserve">
+    <value>Bevestig uw identiteit met uw tweede factor en onderteken daarna opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutcomePasskeyRequired" xml:space="preserve">
+    <value>Een passkey is vereist om te ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutcomeArtifactMismatch" xml:space="preserve">
+    <value>De bevestiging met de passkey was voor andere inhoud.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutcomeInvalidRequest" xml:space="preserve">
+    <value>De handtekening kon niet worden geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementWorkOrderVendorAcceptance" xml:space="preserve">
+    <value>Ik aanvaard het uitgevoerde werk op {0} (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementInventoryIssueReceipt" xml:space="preserve">
+    <value>Ik bevestig dat ik {0} heb ontvangen (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementSkillEvaluation" xml:space="preserve">
+    <value>Ik bevestig de beoordeling die voor {0} is geregistreerd (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementChecklistWitness" xml:space="preserve">
+    <value>Ik was getuige van de checklist {0} voor {1} en bevestig dat de getoonde resultaten zijn wat werd geregistreerd (inhoudscode {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementPurchaseRequisitionApproval" xml:space="preserve">
+    <value>Ik keur de aankoopaanvraag {0} goed (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementIncidentPlanApproval" xml:space="preserve">
+    <value>Ik keur het incidentactieplan {0} goed (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementInvoiceApproval" xml:space="preserve">
+    <value>Ik keur goed dat {0} wordt verzonden (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementPayrollRunApproval" xml:space="preserve">
+    <value>Ik keur de loonverwerking {0} goed (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementCalOesMarsPackageApproval" xml:space="preserve">
+    <value>Ik keur het Cal OES MARS-pakket {0} goed voor indiening (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementMutualAidAgreementApproval" xml:space="preserve">
+    <value>Ik keur de bijstandsovereenkomst {0} goed namens de organisatie (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsTab" xml:space="preserve">
+    <value>Goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementMutualAidAgreementCountersignature" xml:space="preserve">
+    <value>Ik onderteken de bijstandsovereenkomst {0} mede namens onze organisatie als partner (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementRecordDeploymentPartnerAcceptance" xml:space="preserve">
+    <value>Ik aanvaard de toewijzing {0} namens onze organisatie, als de gekoppelde partner voor wie ze is ingevuld (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementDepartmentLinkAcceptance" xml:space="preserve">
+    <value>Ik aanvaard de koppeling met {0} namens onze organisatie, met de getoonde gegevensdeling (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerDeploymentFrom" xml:space="preserve">
+    <value>Verzendende organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerDeploymentOrder" xml:space="preserve">
+    <value>Aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerDeploymentRequest" xml:space="preserve">
+    <value>Aanvraag / invulling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerDeploymentResource" xml:space="preserve">
+    <value>Middel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerDeploymentPosition" xml:space="preserve">
+    <value>Positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerDeploymentFilledOn" xml:space="preserve">
+    <value>Aanvaard door de afzender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustTitle" xml:space="preserve">
+    <value>Resgrid-documentzegels vertrouwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustIntro" xml:space="preserve">
+    <value>Resgrid verzegelt de documenten die het ondertekent met een eigen certificaat. Adobe Acrobat en Reader tonen "Signature validity is unknown" (geldigheid van de handtekening onbekend) voor deze zegels totdat u dat certificaat vertrouwt. Vertrouw het één keer en elk document dat deze site verzegelt, wordt als geldig getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustNotConfigured" xml:space="preserve">
+    <value>Documentverzegeling is nog niet ingesteld op deze site.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustCertificateHeading" xml:space="preserve">
+    <value>Het zegelcertificaat van deze site</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustName" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustIssuer" xml:space="preserve">
+    <value>Uitgereikt door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustValidFrom" xml:space="preserve">
+    <value>Geldig vanaf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustValidUntil" xml:space="preserve">
+    <value>Geldig tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustFingerprint" xml:space="preserve">
+    <value>SHA-256-vingerafdruk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustDownload" xml:space="preserve">
+    <value>Certificaat downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStepsHeading" xml:space="preserve">
+    <value>Vertrouwen in Adobe Acrobat of Reader</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep1" xml:space="preserve">
+    <value>Download het certificaat met de knop hierboven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep2" xml:space="preserve">
+    <value>Open in Acrobat of Reader Bewerken &gt; Voorkeuren (op een Mac: Acrobat &gt; Instellingen), kies Handtekeningen en selecteer Meer naast Identiteiten en vertrouwde certificaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep3" xml:space="preserve">
+    <value>Kies Vertrouwde certificaten, selecteer Importeren, blader naar het gedownloade bestand en selecteer opnieuw Importeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep4" xml:space="preserve">
+    <value>Selecteer het geïmporteerde certificaat, open Certificaatdetails en controleer of de SHA-256-hash overeenkomt met de vingerafdruk op deze pagina (negeer spaties en dubbele punten). Stop als ze niet overeenkomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep5" xml:space="preserve">
+    <value>Terwijl het certificaat nog geselecteerd is, kiest u Vertrouwen bewerken, vinkt u "Dit certificaat gebruiken als vertrouwde root" en "Ondertekende documenten of gegevens" aan, laat u de andere opties uitgevinkt en selecteert u OK.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep6" xml:space="preserve">
+    <value>Sluit het verzegelde document en open het opnieuw. Het handtekeningpaneel toont het zegel nu als geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustScope" xml:space="preserve">
+    <value>Adobe houdt een eigen lijst van vertrouwde certificaten bij, dus er hoeft niets te worden geïnstalleerd in Windows, macOS of uw browser. Elke Resgrid-regio verzegelt met een eigen certificaat: volg voor een document uit een andere regio deze stappen op de site van die regio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustMeaning" xml:space="preserve">
+    <value>Een geldig zegel toont aan dat Resgrid het document heeft uitgegeven en dat het niet is gewijzigd sinds het werd verzegeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustLink" xml:space="preserve">
+    <value>Resgrid-verzegelingen vertrouwen in Adobe Acrobat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementTimeOffRequestApproval" xml:space="preserve">
+    <value>Ik keur de verlofaanvraag {0} goed (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatementTimecardApproval" xml:space="preserve">
+    <value>Ik keur de urenstaat {0} goed (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalSendLimitReached" xml:space="preserve">
+    <value>Uw organisatie heeft voorlopig haar verzendlimiet bereikt, dus de ondertekeningslink is niet verzonden. Probeer het later opnieuw, of neem contact op met de support van Resgrid als u meer moet verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

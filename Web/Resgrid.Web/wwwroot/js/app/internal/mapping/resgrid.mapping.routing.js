@@ -13,7 +13,11 @@ var resgrid;
                     return resgrid.escapeHtml(maneuver.instruction);
                 }
 
-                return resgrid.escapeHtml(maneuver.type || '') + (step.name ? ' onto ' + resgrid.escapeHtml(step.name) : '');
+                // The provider's own maneuver word ("turn", "end of road") when it is not one we have text for.
+                var type = maneuver.type || '';
+                var key = type.replace(/ (\w)/g, function (match, letter) { return letter.toUpperCase(); });
+                var word = type ? resgrid.text('Mapping.Step.' + key, type) : '';
+                return resgrid.escapeHtml(step.name ? resgrid.text('Mapping.StepOnto', '{0} onto {1}', word, step.name) : word);
             }
 
             /** Draws the route from start to end ([lat, lng] each) and fills the distance and steps panels. */

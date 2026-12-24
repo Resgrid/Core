@@ -122,7 +122,7 @@
                                 {
                                     <tr>
                                         <td>
-                                            @c.Name
+                                            @c.DisplayText()
                                         </td>
                                         <td>
                                             <span style="color: @c.Color;">@c.Color</span>
@@ -130,17 +130,17 @@
                                         <td>
                                             @if (c.IsDefault)
                                             {
-                                                <span style="color: green;">Yes</span>
+                                                <span style="color: green;">@commonLocalizer["Yes"]</span>
                                             }
                                             else
                                             {
-                                                <span style="color: gray;">No</span>
+                                                <span style="color: gray;">@commonLocalizer["No"]</span>
                                             }
                                         </td>
                                         <td>
                                             @if (c.Tone > 0)
                                             {
-                                                var name = ((CustomAudioTypes)c.Tone).ToString();
+                                                var name = BuiltInNames.ForEnum((CustomAudioTypes)c.Tone);
                                                 <span>@name</span>
                                             }
                                             else

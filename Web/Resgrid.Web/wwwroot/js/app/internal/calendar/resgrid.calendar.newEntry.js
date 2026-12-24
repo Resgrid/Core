@@ -92,7 +92,7 @@ var resgrid;
                 });
 
                 $("#entities").select2({
-                    placeholder: "Select department or groups...",
+                    placeholder: resgrid.text('Calendar.SelectDepartmentOrGroups', 'Select department or groups...'),
                     allowClear: true,
                     multiple: true,
                     ajax: {

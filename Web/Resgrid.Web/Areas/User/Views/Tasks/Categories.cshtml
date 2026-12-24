@@ -57,7 +57,7 @@
                                 <tr>
                                     <td>
                                         @if (color != null) { <i class="fa fa-circle" style="color: @color" aria-hidden="true"></i> }
-                                        @category.Name
+                                        @BuiltInNames.Translate(category.Name)
                                         @if (category.IsArchived) { <span class="label label-default">@localizer["ArchivedLabel"]</span> }
                                     </td>
                                     <td>@await Html.PartialAsync("_Priority", category.DefaultPriority)</td>
@@ -76,7 +76,7 @@
                                     <td class="rgw-row-actions">
                                         @if (Model.CanWrite)
                                         {
-                                            <a asp-action="EditCategory" asp-route-id="@category.Id" class="btn btn-white btn-xs"><i class="fa fa-pencil" aria-hidden="true"></i> @localizer["Edit"]<span class="sr-only">: @category.Name</span></a>
+                                            <a asp-action="EditCategory" asp-route-id="@category.Id" class="btn btn-white btn-xs"><i class="fa fa-pencil" aria-hidden="true"></i> @localizer["Edit"]<span class="sr-only">: @BuiltInNames.Translate(category.Name)</span></a>
                                         }
                                     </td>
                                 </tr>

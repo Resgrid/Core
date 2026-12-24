@@ -2679,4 +2679,348 @@
   <data name="PermRecordsManageCallbackListsNote" xml:space="preserve">
     <value>إنشاء قوائم الترتيب وتعديلها، وتحديد المستويات والإعفاءات، ونقل الأعضاء، وإعادة ضبط القوائم، وتصحيح القيود (وليس قيودك أبدًا)، والتكليف الإلزامي (Workforce Pro؛ ويحتاج العضو أيضًا إلى مقعد Workforce Pro). يرى الأعضاء موقعهم في القائمة دون هذا الإذن.</value>
   </data>
+  <data name="PermRecordsPublishAnnouncementsLabel" xml:space="preserve">
+    <value>نشر الإعلانات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsPublishAnnouncementsNote" xml:space="preserve">
+    <value>نشر الإعلانات التي يراها الأعضاء بملء الشاشة عند فتح التطبيقات وتعديلها وسحبها، ومعرفة من أغلقها. على مستوى القسم بأكمله.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAnnouncementPublished" xml:space="preserve">
+    <value>نشر إعلان</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAnnouncementEdited" xml:space="preserve">
+    <value>تعديل إعلان</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAnnouncementWithdrawn" xml:space="preserve">
+    <value>سحب إعلان</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeDepartmentImportApproved" xml:space="preserve">
+    <value>تمت الموافقة على استيراد القسم</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportCommitted" xml:space="preserve">
+    <value>تم تنفيذ استيراد القسم</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportRolledBack" xml:space="preserve">
+    <value>تم التراجع عن استيراد القسم</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportActivated" xml:space="preserve">
+    <value>تم تفعيل استيراد القسم</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportInvitationsSent" xml:space="preserve">
+    <value>تم إرسال دعوات استيراد القسم</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportSupportAccessGranted" xml:space="preserve">
+    <value>تم منح الدعم حق الوصول إلى استيراد القسم</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportSupportAccessRevoked" xml:space="preserve">
+    <value>تم إلغاء وصول الدعم إلى استيراد القسم</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportStaffValuesViewed" xml:space="preserve">
+    <value>تم عرض قيم استيراد القسم من قبل فريق Resgrid</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportArtifactDownloaded" xml:space="preserve">
+    <value>تم تنزيل ملف استيراد القسم</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportArtifactsPurged" xml:space="preserve">
+    <value>تم محو ملفات استيراد القسم نهائيًا</value>
+  </data>
+  <data name="AuditLogTypeIncidentActivationOpened" xml:space="preserve">
+    <value>تم فتح تفعيل الحادث</value>
+  </data>
+  <data name="AuditLogTypeIncidentActivationUpdated" xml:space="preserve">
+    <value>تم تحديث تفعيل الحادث</value>
+  </data>
+  <data name="AuditLogTypeIncidentActivationStatusChanged" xml:space="preserve">
+    <value>تم تغيير حالة تفعيل الحادث</value>
+  </data>
+  <data name="AuditLogTypeIncidentRecordCreated" xml:space="preserve">
+    <value>تم إنشاء سجل Incident Back Office</value>
+  </data>
+  <data name="AuditLogTypeIncidentRecordUpdated" xml:space="preserve">
+    <value>تم تحديث سجل Incident Back Office</value>
+  </data>
+  <data name="AuditLogTypeIncidentRecordDeleted" xml:space="preserve">
+    <value>تم حذف سجل Incident Back Office</value>
+  </data>
+  <data name="AuditLogTypeIncidentStatusTransition" xml:space="preserve">
+    <value>انتقال حالة في Incident Back Office</value>
+  </data>
+  <data name="AuditLogTypeIncidentTeamActivated" xml:space="preserve">
+    <value>تم تفعيل فريق الحادث</value>
+  </data>
+  <data name="AuditLogTypeIncidentFinancialCommitment" xml:space="preserve">
+    <value>التزام مالي للحادث</value>
+  </data>
+  <data name="AuditLogTypeIncidentSelfServiceLinkIssued" xml:space="preserve">
+    <value>تم إصدار رابط الخدمة الذاتية للحادث</value>
+  </data>
+  <data name="AuditLogTypeIncidentSelfServiceLinkRevoked" xml:space="preserve">
+    <value>تم إلغاء رابط الخدمة الذاتية للحادث</value>
+  </data>
+  <data name="AuditLogTypeIncidentSelfServiceAccessed" xml:space="preserve">
+    <value>تم الوصول إلى الخدمة الذاتية للحادث</value>
+  </data>
+  <data name="AuditLogTypeCoordinationBoardShared" xml:space="preserve">
+    <value>تمت مشاركة لوحة التنسيق</value>
+  </data>
+  <data name="AuditLogTypeCoordinationBoardShareRevoked" xml:space="preserve">
+    <value>تم إلغاء مشاركة لوحة التنسيق</value>
+  </data>
+  <data name="AuditLogTypeCoordinationBoardShareAccessed" xml:space="preserve">
+    <value>تم الوصول إلى لوحة التنسيق المشتركة</value>
+  </data>
+  <data name="AuditLogTypeIncidentProtectedAccessDenied" xml:space="preserve">
+    <value>تم رفض الوصول إلى بيانات الحادث المحمية</value>
+  </data>
+  <data name="AuditLogTypeIncidentBackOfficeSettingsChanged" xml:space="preserve">
+    <value>تم تغيير إعدادات Incident Back Office</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordVerified" xml:space="preserve">
+    <value>تم التحقق من سجل التدريب</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordRejected" xml:space="preserve">
+    <value>تم رفض سجل التدريب</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordVoided" xml:space="preserve">
+    <value>تم إبطال سجل التدريب</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordsCategorized" xml:space="preserve">
+    <value>تم تصنيف سجلات التدريب</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordDuplicateResolved" xml:space="preserve">
+    <value>تمت معالجة سجل تدريب مكرر</value>
+  </data>
+  <data name="AuditLogTypeExternalTrainingSubmitted" xml:space="preserve">
+    <value>تم تقديم تدريب خارجي</value>
+  </data>
+  <data name="AuditLogTypeTrainingCategoryChanged" xml:space="preserve">
+    <value>تم تغيير فئة التدريب</value>
+  </data>
+  <data name="AuditLogTypeCategoryCreditMappingChanged" xml:space="preserve">
+    <value>تم تغيير ربط أرصدة التدريب</value>
+  </data>
+  <data name="AuditLogTypeTrainingHistoryApplied" xml:space="preserve">
+    <value>تم احتساب سجل التدريب السابق ضمن الأرصدة</value>
+  </data>
+  <data name="AuditLogTypeTrainingHistoryBackfillRequested" xml:space="preserve">
+    <value>تم طلب استكمال سجل التدريب السابق</value>
+  </data>
+  <data name="AuditLogTypeTrainingHistoryImported" xml:space="preserve">
+    <value>تم استيراد سجل التدريب السابق</value>
+  </data>
+  <data name="AuditLogTypeTrainingRecordSettingsChanged" xml:space="preserve">
+    <value>تم تغيير إعدادات سجلات التدريب</value>
+  </data>
+  <data name="AuditLogTypeLmsSeatsChanged" xml:space="preserve">
+    <value>تم تغيير مقاعد LMS</value>
+  </data>
+  <data name="AuditLogTypeLmsPacksChanged" xml:space="preserve">
+    <value>تم تغيير حزم LMS</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureRecorded" xml:space="preserve">
+    <value>تم تسجيل إدخال تعرض</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureUpdated" xml:space="preserve">
+    <value>تم تحديث إدخال تعرض</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureConfirmed" xml:space="preserve">
+    <value>تم تأكيد إدخال تعرض</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureDismissed" xml:space="preserve">
+    <value>تم تجاهل اقتراح تعرض</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureVoided" xml:space="preserve">
+    <value>تم إبطال إدخال تعرض</value>
+  </data>
+  <data name="AuditLogTypeResponderExposuresExported" xml:space="preserve">
+    <value>تم تصدير إدخالات التعرض</value>
+  </data>
+  <data name="AuditLogTypeCallExposureFlagChanged" xml:space="preserve">
+    <value>تم تغيير إشارة التعرض للبلاغ</value>
+  </data>
+  <data name="AuditLogTypeResponderScreeningFlagChanged" xml:space="preserve">
+    <value>تم تغيير إشارة الفحص</value>
+  </data>
+  <data name="AuditLogTypeResponderFollowUpChanged" xml:space="preserve">
+    <value>تم تغيير متابعة الفحص</value>
+  </data>
+  <data name="AuditLogTypeWellnessSettingsChanged" xml:space="preserve">
+    <value>تم تغيير إعدادات الرفاهية</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentReported" xml:space="preserve">
+    <value>تم الإبلاغ عن حالة تعرض</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentStageChanged" xml:space="preserve">
+    <value>تم تغيير مرحلة حالة التعرض</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentUpdated" xml:space="preserve">
+    <value>تم تحديث حالة التعرض</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentFollowUpChanged" xml:space="preserve">
+    <value>تم تغيير متابعة حالة التعرض</value>
+  </data>
+  <data name="AuditLogTypeMemberInjuryReported" xml:space="preserve">
+    <value>تم الإبلاغ عن إصابة</value>
+  </data>
+  <data name="AuditLogTypeMemberInjuryUpdated" xml:space="preserve">
+    <value>تم تحديث إصابة</value>
+  </data>
+  <data name="AuditLogTypeMemberDutyStatusChanged" xml:space="preserve">
+    <value>تم تغيير حالة الخدمة</value>
+  </data>
+  <data name="AuditLogTypeMemberReturnedToDuty" xml:space="preserve">
+    <value>تمت العودة إلى الخدمة</value>
+  </data>
+  <data name="AuditLogTypeMemberInjuryVoided" xml:space="preserve">
+    <value>تم إبطال إصابة</value>
+  </data>
+  <data name="AuditLogTypeMedicalClearanceRecorded" xml:space="preserve">
+    <value>تم تسجيل الإجازة الطبية</value>
+  </data>
+  <data name="AuditLogTypeMedicalClearanceVoided" xml:space="preserve">
+    <value>تم إبطال الإجازة الطبية</value>
+  </data>
+  <data name="AuditLogTypeOshaLogExported" xml:space="preserve">
+    <value>تم تصدير سجل OSHA</value>
+  </data>
+  <data name="AuditLogTypeKnowledgeSettingsChanged" xml:space="preserve">
+    <value>تم تغيير إعدادات المعرفة</value>
+  </data>
+  <data name="AuditLogTypeKnowledgeIndexRebuildRequested" xml:space="preserve">
+    <value>تم طلب إعادة بناء فهرس المعرفة</value>
+  </data>
+  <data name="AuditLogTypeKnowledgeGapStatusChanged" xml:space="preserve">
+    <value>تم تغيير حالة فجوة المعرفة</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestCreated" xml:space="preserve">
+    <value>تم إنشاء طلب توقيع</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestResent" xml:space="preserve">
+    <value>تمت إعادة إرسال طلب توقيع</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestVoided" xml:space="preserve">
+    <value>تم إبطال طلب توقيع</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestCompleted" xml:space="preserve">
+    <value>تم إكمال طلب توقيع</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestDeclined" xml:space="preserve">
+    <value>تم رفض طلب توقيع</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestExpired" xml:space="preserve">
+    <value>انتهت صلاحية طلب توقيع</value>
+  </data>
+  <data name="AuditLogTypeExternalSignatureCaptured" xml:space="preserve">
+    <value>تم التقاط توقيع خارجي</value>
+  </data>
+  <data name="AuditLogTypeDocumentSealed" xml:space="preserve">
+    <value>تم ختم المستند</value>
+  </data>
+  <data name="AuditLogTypeDocumentSealingFailed" xml:space="preserve">
+    <value>فشل ختم المستند</value>
+  </data>
+  <data name="AuditLogTypeESignAccountChanged" xml:space="preserve">
+    <value>تم تغيير حساب التوقيع الإلكتروني</value>
+  </data>
+  <data name="AuditLogTypeProtocolDocumentUploaded" xml:space="preserve">
+    <value>تم رفع مستند بروتوكول</value>
+  </data>
+  <data name="AuditLogTypeProtocolDocumentMoved" xml:space="preserve">
+    <value>تم نقل مستند إلى البروتوكولات</value>
+  </data>
+  <data name="AuditLogTypeProtocolAcknowledged" xml:space="preserve">
+    <value>تم الإقرار ببروتوكول</value>
+  </data>
+  <data name="AuditLogTypeProtocolAcknowledgmentSettingsChanged" xml:space="preserve">
+    <value>تم تغيير إعدادات الإقرار بالبروتوكولات</value>
+  </data>
+  <data name="AuditLogTypeProtocolBulletinIssued" xml:space="preserve">
+    <value>تم إصدار نشرة أولوية</value>
+  </data>
+  <data name="AuditLogTypeProtocolBulletinCountersigned" xml:space="preserve">
+    <value>تمت المصادقة على نشرة أولوية</value>
+  </data>
+  <data name="AuditLogTypeProtocolBulletinWithdrawn" xml:space="preserve">
+    <value>تم سحب نشرة أولوية</value>
+  </data>
+  <data name="AuditLogTypeSignatureStepSigned" xml:space="preserve">
+    <value>تم توقيع خطوة التوقيع</value>
+  </data>
+  <data name="AuditLogTypeSignatureStepDeclined" xml:space="preserve">
+    <value>تم رفض خطوة التوقيع</value>
+  </data>
+  <data name="AuditLogTypeChecklistWitnessSigned" xml:space="preserve">
+    <value>تم توقيع شاهد قائمة التحقق</value>
+  </data>
+  <data name="AuditLogTypeContentSetChanged" xml:space="preserve">
+    <value>تم تغيير مجموعة المحتوى</value>
+  </data>
+  <data name="AuditLogTypeContentSetSubscriptionChanged" xml:space="preserve">
+    <value>تم تغيير الاشتراك في مجموعة المحتوى</value>
+  </data>
+  <data name="AuditLogTypeContentSetUpdateDecided" xml:space="preserve">
+    <value>تم البت في تحديث مجموعة المحتوى</value>
+  </data>
+  <data name="AuditLogTypeLmsSponsorshipChanged" xml:space="preserve">
+    <value>تم تغيير رعاية LMS</value>
+  </data>
+  <data name="AuditLogTypeRecordDeploymentPartnerChanged" xml:space="preserve">
+    <value>تم تغيير قبول شريك الانتشار</value>
+  </data>
+  <data name="AuditLogTypeProtocolDeterminantOverridden" xml:space="preserve">
+    <value>تم تجاوز الرمز المحدِّد للبروتوكول</value>
+  </data>
+  <data name="AuditLogTypeProtocolCallerInstructionSent" xml:space="preserve">
+    <value>تم إرسال تعليمة البروتوكول إلى المتصل برسالة نصية</value>
+  </data>
+  <data name="AuditLogTypeProtocolAiSuggestionConfirmed" xml:space="preserve">
+    <value>تم تأكيد اقتراح الذكاء الاصطناعي للبروتوكول</value>
+  </data>
+  <data name="AuditLogTypeProtocolPublicLinkCreated" xml:space="preserve">
+    <value>تم إنشاء صفحة عامة للبروتوكول</value>
+  </data>
+  <data name="AuditLogTypeProtocolPublicLinkRevoked" xml:space="preserve">
+    <value>تم إلغاء الصفحة العامة للبروتوكول</value>
+  </data>
+  <data name="AuditLogTypeProtocolTemplateCloned" xml:space="preserve">
+    <value>تم استنساخ مجموعة قوالب البروتوكولات</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingSubmitted" xml:space="preserve">
+    <value>تم تقديم عنصر إلى تبادل المجتمع</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingDecided" xml:space="preserve">
+    <value>تمت مراجعة عنصر في تبادل المجتمع</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingWithdrawn" xml:space="preserve">
+    <value>تم سحب عنصر من تبادل المجتمع</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingImported" xml:space="preserve">
+    <value>تم استيراد عنصر من تبادل المجتمع</value>
+  </data>
+  <data name="AuditLogTypeExchangeCommentHidden" xml:space="preserve">
+    <value>تم إخفاء تعليق في تبادل المجتمع</value>
+  </data>
+  <data name="AuditLogTypeProtocolAnalyticsExported" xml:space="preserve">
+    <value>تم تصدير تحليلات البروتوكولات</value>
+  </data>
+  <data name="AuditLogTypeLmsContentPackageUploaded" xml:space="preserve">
+    <value>تم رفع حزمة محتوى</value>
+  </data>
+  <data name="AuditLogTypeLmsContentPackageDeleted" xml:space="preserve">
+    <value>تمت إزالة حزمة محتوى</value>
+  </data>
+  <data name="AuditLogTypeLmsLtiToolChanged" xml:space="preserve">
+    <value>تم تغيير أداة LTI</value>
+  </data>
+  <data name="AuditLogTypeLmsLtiPlatformKeyRotated" xml:space="preserve">
+    <value>تم تدوير مفتاح منصة LTI</value>
+  </data>
+  <data name="AuditLogTypeLmsStandardsSettingsChanged" xml:space="preserve">
+    <value>تم تغيير إعدادات xAPI</value>
+  </data>
 </root>

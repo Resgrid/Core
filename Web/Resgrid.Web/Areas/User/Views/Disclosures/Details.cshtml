@@ -4,16 +4,22 @@
 @model Resgrid.Web.Areas.User.Models.Records.DisclosureDetailView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Signatures.Signatures> sealedText
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["Disclosure"];
 	var request = Model.Request;
 	string When(DateTime? value) => value.HasValue ? value.Value.TimeConverterToString(Model.Department) : "-";
 	string Name(string userId) => string.IsNullOrEmpty(userId) ? "-" : (Model.PersonnelNames.TryGetValue(userId, out var n) ? n : userId);
+	string ProfileName(string profile)
+	{
+		var name = screenText["Admin.RedactionProfile." + profile];
+		return name.ResourceNotFound ? profile : name.Value;
+	}
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-8">
-		<h2>@request.RequestNumber <span class="label label-primary">@Model.State</span></h2>
+		<h2>@request.RequestNumber <span class="label label-primary">@BuiltInNames.ForEnum(Model.State)</span></h2>
 		<ol class="breadcrumb">
 			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
 			<li><a asp-controller="Records" asp-action="Index" asp-route-area="User">@localizer["RecordsHeader"]</a></li>
@@ -57,7 +63,7 @@
 						<dt>@localizer["StatutoryDueOn"]</dt><dd>@When(request.StatutoryDueOn)</dd>
 						<dt>@localizer["JurisdictionProfile"]</dt><dd>@(request.JurisdictionProfile ?? "-")</dd>
 						<dt>@localizer["AssignedTo"]</dt><dd>@Name(request.AssignedToUserId)</dd>
-						<dt>@localizer["RedactionProfile"]</dt><dd>@(request.RedactionProfile ?? RmsRedactionProfiles.Standard)</dd>
+						<dt>@localizer["RedactionProfile"]</dt><dd>@ProfileName(request.RedactionProfile ?? RmsRedactionProfiles.Standard)</dd>
 						@if (request.ClosedOn.HasValue)
 						{
 							<dt>@localizer["ClosedOn"]</dt><dd>@When(request.ClosedOn) — @Name(request.ClosedByUserId)</dd>
@@ -192,7 +198,7 @@
 									{
 										<tr>
 											<td>@production.ProductionNumber</td>
-											<td>@production.RedactionProfile</td>
+											<td>@ProfileName(production.RedactionProfile)</td>
 											<td>@production.RecordCount</td>
 											<td>@production.WithheldFieldCount</td>
 											<td>@When(production.PreparedOn) — @Name(production.PreparedByUserId)</td>
@@ -215,10 +221,10 @@
 														@Html.AntiForgeryToken()
 														<input type="hidden" name="id" value="@request.RmsDisclosureRequestId" />
 														<input type="hidden" name="productionId" value="@production.RmsDisclosureProductionId" />
-														<details><summary>Record delivery</summary>
-														<label>Delivery method<input class="form-control" name="deliveryMethod" required maxlength="200" /></label>
-														<label>Receipt or delivery reference<input class="form-control" name="deliveryReference" required maxlength="1000" /></label>
-														<p>Records the delivery you completed. Requests with outstanding scope items remain open.</p>
+														<details><summary>@screenText["Admin.Disclosure.RecordDelivery"]</summary>
+														<label>@screenText["Admin.Disclosure.DeliveryMethod"]<input class="form-control" name="deliveryMethod" required maxlength="200" /></label>
+														<label>@screenText["Admin.Disclosure.DeliveryReference"]<input class="form-control" name="deliveryReference" required maxlength="1000" /></label>
+														<p>@screenText["Admin.Disclosure.DeliveryHelp"]</p>
 														<button type="submit" class="btn btn-xs btn-primary">@localizer["Release"]</button></details>
 													</form>
 												}
@@ -248,7 +254,7 @@
 									<option value="@profile.Value" selected="@(profile.Value == (request.RedactionProfile ?? RmsRedactionProfiles.Standard))">@profile.Text</option>
 								}
 							</select>
-							<button type="submit" class="btn btn-primary btn-block" style="margin-top:8px">Review revisions and attachments</button>
+							<button type="submit" class="btn btn-primary btn-block" style="margin-top:8px">@screenText["Admin.Disclosure.ReviewRevisions"]</button>
 						</form>
 					</div>
 				</div>

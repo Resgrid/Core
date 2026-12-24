@@ -18,6 +18,7 @@ using Resgrid.Providers.Claims;
 using Resgrid.Web.Areas.User.Models.Records;
 using Resgrid.Web.Helpers;
 using Resgrid.WebCore.Areas.User.Models.Search;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -361,28 +362,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			switch (entityType)
 			{
-				case SearchEntityTypes.Call: return "Calls";
-				case SearchEntityTypes.Unit: return "Units";
-				case SearchEntityTypes.Personnel: return "Personnel";
-				case SearchEntityTypes.Contact: return "Contacts";
-				case SearchEntityTypes.Message: return "Messages";
-				case SearchEntityTypes.Document: return "Documents";
-				case SearchEntityTypes.Note: return "Notes";
-				case SearchEntityTypes.Record: return "Records";
-				case SearchEntityTypes.Invoice: return "Invoices";
-				case SearchEntityTypes.RateCard: return "Rate Cards";
-				case SearchEntityTypes.Bid: return "Bids";
-				case SearchEntityTypes.ServiceContract: return "Contracts";
-				case SearchEntityTypes.Deployment: return "Deployments";
-				case SearchEntityTypes.CertificationType: return "Certification Types";
-				case SearchEntityTypes.Protocol: return "Protocols";
-				case SearchEntityTypes.Training: return "Trainings";
-				case SearchEntityTypes.CalendarEvent: return "Calendar";
-				case SearchEntityTypes.Log: return "Logs";
-				case SearchEntityTypes.Poi: return "Points of Interest";
-				case SearchEntityTypes.Shift: return "Shifts";
-				case SearchEntityTypes.Group: return "Groups & Stations";
-				case SearchEntityTypes.Occupancy: return "Occupancies";
+				case SearchEntityTypes.Call: return ScreenTexts.Get("Msg.Search.Calls");
+				case SearchEntityTypes.Unit: return ScreenTexts.Get("Msg.Search.Units");
+				case SearchEntityTypes.Personnel: return ScreenTexts.Get("Msg.Search.Personnel");
+				case SearchEntityTypes.Contact: return ScreenTexts.Get("Msg.Search.Contacts");
+				case SearchEntityTypes.Message: return ScreenTexts.Get("Msg.Search.Messages");
+				case SearchEntityTypes.Document: return ScreenTexts.Get("Msg.Search.Documents");
+				case SearchEntityTypes.Note: return ScreenTexts.Get("Msg.Search.Notes");
+				case SearchEntityTypes.Record: return ScreenTexts.Get("Msg.Search.Records");
+				case SearchEntityTypes.Invoice: return ScreenTexts.Get("Msg.Search.Invoices");
+				case SearchEntityTypes.RateCard: return ScreenTexts.Get("Msg.Search.RateCards");
+				case SearchEntityTypes.Bid: return ScreenTexts.Get("Msg.Search.Bids");
+				case SearchEntityTypes.ServiceContract: return ScreenTexts.Get("Msg.Search.Contracts");
+				case SearchEntityTypes.Deployment: return ScreenTexts.Get("Msg.Search.Deployments");
+				case SearchEntityTypes.CertificationType: return ScreenTexts.Get("Msg.Search.CertificationTypes");
+				case SearchEntityTypes.Protocol: return ScreenTexts.Get("Msg.Search.Protocols");
+				case SearchEntityTypes.Training: return ScreenTexts.Get("Msg.Search.Trainings");
+				case SearchEntityTypes.CalendarEvent: return ScreenTexts.Get("Msg.Search.Calendar");
+				case SearchEntityTypes.Log: return ScreenTexts.Get("Msg.Search.Logs");
+				case SearchEntityTypes.Poi: return ScreenTexts.Get("Msg.Search.Pois");
+				case SearchEntityTypes.Shift: return ScreenTexts.Get("Msg.Search.Shifts");
+				case SearchEntityTypes.Group: return ScreenTexts.Get("Msg.Search.Groups");
+				case SearchEntityTypes.Occupancy: return ScreenTexts.Get("Msg.Search.Occupancies");
 				default: return entityType;
 			}
 		}

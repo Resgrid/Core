@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Sms-gesprek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateClosed" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandlerAssistant" xml:space="preserve">
+    <value>De AI-assistent stelt vragen aan de afzender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandlerUnassisted" xml:space="preserve">
+    <value>Wacht op antwoord van een dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandlerDispatcher" xml:space="preserve">
+    <value>Verbonden met {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandlerDispatcherYou" xml:space="preserve">
+    <value>U bent verbonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Texter" xml:space="preserve">
+    <value>Afzender: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptedOut" xml:space="preserve">
+    <value>De afzender heeft zich uitgeschreven (STOP). Er kunnen geen sms-berichten meer verzonden worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedReason" xml:space="preserve">
+    <value>Beëindigd: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthorCaller" xml:space="preserve">
+    <value>Melder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthorAssistant" xml:space="preserve">
+    <value>AI-assistent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthorSystem" xml:space="preserve">
+    <value>Automatisch bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthorDispatcher" xml:space="preserve">
+    <value>Dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusQueued" xml:space="preserve">
+    <value>Wordt verzonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusSent" xml:space="preserve">
+    <value>Verzonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusFailed" xml:space="preserve">
+    <value>Niet afgeleverd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextUnavailable" xml:space="preserve">
+    <value>(tekst niet beschikbaar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMessages" xml:space="preserve">
+    <value>Nog geen berichten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Take" xml:space="preserve">
+    <value>Gesprek overnemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TakeOverConfirm" xml:space="preserve">
+    <value>Een andere dispatcher is met dit gesprek verbonden. Overnemen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Release" xml:space="preserve">
+    <value>Vrijgeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Dit sms-gesprek beëindigen? De interventie blijft open.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyTexter" xml:space="preserve">
+    <value>De afzender informeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPlaceholder" xml:space="preserve">
+    <value>Stuur de melder een sms…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnterToSend" xml:space="preserve">
+    <value>Enter verzendt, Shift+Enter voegt een regel toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromResgridNumber" xml:space="preserve">
+    <value>Sms-berichten gaan naar de melder vanaf het Resgrid-nummer, niet vanaf het nummer van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NotFound" xml:space="preserve">
+    <value>Dit gesprek is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Closed" xml:space="preserve">
+    <value>Dit gesprek is beëindigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.HeldByAnotherDispatcher" xml:space="preserve">
+    <value>Een andere dispatcher is verbonden met dit gesprek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.OptedOut" xml:space="preserve">
+    <value>De afzender heeft zich uitgeschreven. Er kan niets worden verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.SendFailed" xml:space="preserve">
+    <value>Het sms-bericht kon niet worden afgeleverd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.InvalidMessage" xml:space="preserve">
+    <value>Voer een bericht van 1 tot {0} tekens in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>De aanvraag is mislukt. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseReason.OptedOut" xml:space="preserve">
+    <value>De afzender heeft zich uitgeschreven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseReason.Idle" xml:space="preserve">
+    <value>Al een tijdje geen berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseReason.CallClosed" xml:space="preserve">
+    <value>De interventie is afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

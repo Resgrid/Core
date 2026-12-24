@@ -6819,6 +6819,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Come i suggerimenti dell'unità più vicina e l'elenco delle unità più vicine ordinano i candidati: risposta più rapida (tempo di uscita più viaggio, con i tempi di guida calcolati quando attivi; predefinito) o distanza in linea d'aria più breve.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Configurazione raccomandazioni di dispaccio / Prima le risorse proprie</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Se le schede di risposta scelgono unità e persone di gruppi esterni solo per ciò che le risorse proprie del dipartimento non possono coprire, per quanto vicine siano quelle esterne. Le risorse proprie nel periodo di riposo hanno comunque la precedenza. Disattivato per impostazione predefinita: le risorse esterne vengono allora classificate insieme a tutte le altre.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Tieni premuto per impostare lo stato</value>
   </data>
@@ -11755,5 +11761,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Impostata da Resgrid quando un dipartimento viene creato tramite registrazione e rimossa quando il membro che lo ha registrato verifica il proprio indirizzo email. Finché è impostata, il dipartimento non è attivo. Sola lettura, non una preferenza modificabile dall'amministratore.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Pubblicare annunci</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Chi può pubblicare, modificare e ritirare gli annunci e vedere chi li ha chiusi. Senza una regola salvata, solo gli amministratori del dipartimento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Annunci</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Messaggi che i membri vedono a schermo intero alla successiva apertura dell'app, una volta ciascuno, per tutto il dipartimento o per i gruppi, ruoli, turni, tipi di unità o certificazioni scelti.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Raggiungere chiunque apra l'app senza una valanga di messaggi e vedere per nome chi ha letto e chi no.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Aprire Annunci, scegliere Nuovo annuncio, scrivere un titolo e un messaggio, scegliere a chi è rivolto e pubblicare. L'autorizzazione Pubblicare annunci consente ad altri di pubblicare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Livelli sulle mappe delle chiamate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Con quali livelli si aprono le mappe per inserire e aprire le chiamate, impostati in Mappe, Livelli. Gli idranti e ogni livello del dipartimento possono seguire le altre mappe, partire sempre visibili o sempre nascosti, così il segnaposto della chiamata non resta coperto. Vale per le chiamate nuove, aggiornate, archiviate e programmate sul sito web e per la mappa di scelta della posizione nelle app. Un livello nascosto si può attivare mentre la mappa è aperta; la chiamata successiva riparte dall'impostazione.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

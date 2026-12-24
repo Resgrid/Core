@@ -1163,6 +1163,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>No unit has started this route yet.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Map layers</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>Facility maps</value>
   </data>

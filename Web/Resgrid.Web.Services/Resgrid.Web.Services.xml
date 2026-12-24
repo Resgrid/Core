@@ -842,6 +842,12 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.AdminAssistController.#ctor(Resgrid.Model.AdminAssist.IAdminAssistService,Resgrid.Model.AdminAssist.IAdminAssistAccessService,Resgrid.Model.AdminAssist.IAdminAssistCatalog,Microsoft.Extensions.Localization.IStringLocalizer{Resgrid.Localization.Areas.User.AdminAssist.AdminAssist},Resgrid.Model.AdminAssist.IAdminAssistReferenceSearch,Resgrid.Model.AdminAssist.IAdminAssistAskService,Resgrid.Model.AdminAssist.IAdminAssistDiagnostics,Resgrid.Model.AdminAssist.IAdminAssistPlans,Resgrid.Model.AdminAssist.IAdminAssistPlanQueries,Resgrid.Model.AdminAssist.IAdminAssistWorklistService,Resgrid.Model.AdminAssist.IAdminAssistMaintenanceStore,Resgrid.Model.AdminAssist.IConfigurationImpactService,Resgrid.Model.AdminAssist.IDispatchImpactService,Resgrid.Model.AdminAssist.IPermissionImpactService,Resgrid.Model.AdminAssist.IModuleImpactService,Resgrid.Model.AdminAssist.ITextImportImpactService,Resgrid.Model.AdminAssist.IRetentionImpactService,Resgrid.Model.AdminAssist.INotificationImpactService,Resgrid.Model.AdminAssist.ISecurityImpactService)">
             <summary>Deterministic department setup and configuration guidance. Source configuration remains read-only; Ask is separately gated.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.AdminAssistController.EnglishActor">
+            <summary>
+            For what stays English whatever the page's language: the evidence Ask puts before the model (its prompt and checks are
+            English) and the weekly digest, which goes out as a message.
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.AdminAssistController.Overview(System.Boolean,System.Threading.CancellationToken)">
             <summary>Read fresh, authorized configuration evidence and setup progress.</summary>
         </member>
@@ -998,6 +1004,33 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.AiDestinationsController.ConvertAdvice(Resgrid.Model.AiDestinationAdvice,Resgrid.Model.AiDestinationAdviceDetails)">
             <summary>The v4 shape of an advice row with its display names.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.AnnouncementsController">
+            <summary>
+            Department announcements: a message the apps show full screen when they are opened, once per member. Every member reads and closes
+            their own; publishing, withdrawing and receipts need Publish Announcements (157) or a department admin, checked by the service.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.GetActive(System.Threading.CancellationToken)">
+            <summary>The announcements showing now that are for the calling member and that they have not closed, oldest first.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.Acknowledge(Resgrid.Web.Services.Models.v4.Announcements.AcknowledgeAnnouncementInput,System.Threading.CancellationToken)">
+            <summary>
+            Records that the calling member closed an announcement. Safe to repeat, and accepted late: a device that was offline may report it
+            after the announcement ended or was withdrawn. Data.Success is false only when the department has no such announcement or revision.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.GetAll(System.Threading.CancellationToken)">
+            <summary>Every announcement of the department, newest first (publishers).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.GetReceipts(System.Int32,System.Threading.CancellationToken)">
+            <summary>Who has and has not closed one announcement (publishers).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.Save(Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput,System.Threading.CancellationToken)">
+            <summary>Publishes a new announcement, or edits one that is scheduled or showing (publishers). A refusal says why in Data.ErrorCode.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.Withdraw(Resgrid.Web.Services.Models.v4.Announcements.WithdrawAnnouncementInput,System.Threading.CancellationToken)">
+            <summary>Stops an announcement showing (publishers). It cannot be started again.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ApprovalsController">
             <summary>
@@ -4330,6 +4363,12 @@
             <param name="departmentId">Optional department scope. In SystemApiKey mode: if provided, validates the group belongs to this department. If omitted, returns any group matching the code. In OAuth mode: ignored, always validates against the token.</param>
             <returns>GroupResult with the matching group (including its DepartmentId), or a not-found response.</returns>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.GroupsController.ConvertGroupData(Resgrid.Model.DepartmentGroup,System.Collections.Generic.ICollection{System.Int32})">
+            <summary>
+            The group for a caller. Pass externalGroupIds (IDepartmentGroupsService.GetExternalGroupIdsAsync) so a group under an
+            external one reports external too; without it only the group's own flag shows.
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.GuidanceController">
             <summary>
             A3 in-product guidance for Omni (protocols-training-knowledge-plan §15): the member's role tour and the release's "What's new" lesson,
@@ -6127,11 +6166,24 @@
             <param name="newNoteInput">Input data to send a new note</param>
             <returns>Created result if the note was saved</returns>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.NotesController.DeleteNote(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Deletes a note. Department administrators can delete any note of the department, everyone else the notes they wrote.
+            </summary>
+            <param name="noteId">Id of the note to delete</param>
+            <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+            <returns>Deleted result with the id of the note, or not found when the note no longer exists</returns>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.NotesController.GetNoteCategories">
             <summary>
             Get's all the note Categories for a Department
             </summary>
             <returns>List of string of distinct note category.</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.NotesController.CanDelete(Resgrid.Model.Note,Resgrid.Model.Department)">
+            <summary>
+            What <see cref="M:Resgrid.Web.Services.Controllers.v4.NotesController.DeleteNote(System.Int32,System.Threading.CancellationToken)"/> would answer for the caller, so an app offers Delete only where it works.
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.PasskeysController">
             <summary>
@@ -6205,6 +6257,12 @@
             Gets all the options available to filter personnel against compatible Resgrid APIs
             </summary>
             <returns>GetPersonnelFilterOptionsResult with information pertaining to each filter option</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PersonnelController.IsExternalMember(Resgrid.Model.DepartmentGroup,System.Collections.Generic.ICollection{System.Int32})">
+            <summary>
+            Whether the person's group is external (externalGroupIds from IDepartmentGroupsService.GetExternalGroupIdsAsync). A
+            person in no group never is.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.PersonnelController.ConvertPersonnelInfo(Resgrid.Model.Identity.IdentityUser,Resgrid.Model.Department,Resgrid.Model.UserProfile,Resgrid.Model.DepartmentGroup,System.Collections.Generic.List{Resgrid.Model.PersonnelRole},Resgrid.Model.ActionLog,Resgrid.Model.UserState,System.Boolean,System.Boolean,Resgrid.Model.CustomStateDetail)">
             <summary>
@@ -9859,6 +9917,15 @@
             </summary>
             <returns></returns>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.UnitsController.WithListDetails(Resgrid.Web.Services.Models.v4.Units.UnitsInfoResultData,Resgrid.Model.Unit,System.Collections.Generic.IReadOnlyDictionary{System.Int32,System.Int32},System.Collections.Generic.ICollection{System.Int32})">
+            <summary>Adds what is read once for the whole list: the call each unit is working, and which units are external.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.UnitsController.IsExternalUnit(Resgrid.Model.Unit,System.Collections.Generic.ICollection{System.Int32})">
+            <summary>
+            Whether the unit's own station is in an external group (externalGroupIds from
+            IDepartmentGroupsService.GetExternalGroupIdsAsync). A unit in no group never is.
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.UnitsController.GetUnitsFilterOptions">
             <summary>
             Gets all the options available to filter units against compatible Resgrid APIs
@@ -12786,6 +12853,84 @@
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.AiDestinations.DismissAiDestinationAdviceInput">
             <summary>Dismiss the advice; the reason (optional) is written to the call's notes when the advice was a change.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.GetActiveAnnouncementsResult">
+            <summary>Announcements the calling member still has to close, oldest start first.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData">
+            <summary>What the apps show full screen.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData.Revision">
+            <summary>Send this back when the member closes it. A higher revision of the same announcement is shown again.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData.Body">
+            <summary>Plain text with line breaks. Never markup: show it as typed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData.StartsOn">
+            <summary>UTC.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData.EndsOn">
+            <summary>UTC time it stops showing; null = until it is withdrawn.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AcknowledgeAnnouncementInput.AcknowledgedOn">
+            <summary>When the member closed it, with Z or an offset, for a device that was offline. Left out = now.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementActionResult">
+            <summary>The outcome of an acknowledgement, a publish, an edit or a withdrawal.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementActionResultData.ErrorCode">
+            <summary>
+            Empty on success. not_found, title_required, title_too_long, body_required, body_too_long, end_before_start, end_in_past,
+            audience_required, audience_unknown, too_many_open, closed or push_limit.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementResultData">
+            <summary>One announcement as its publishers see it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementResultData.State">
+            <summary>Scheduled, Active, Ended or Withdrawn.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementResultData.PushedOn">
+            <summary>UTC time the push went out; null while it has not.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementResultData.AcknowledgedCount">
+            <summary>Members who closed the current revision.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementAudienceData.Kind">
+            <summary>0 everyone, 1 group, 2 role, 3 certification type, 4 unit type, 5 shift.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementAudienceData.RefId">
+            <summary>The id of the group, role, certification type, unit type or shift; empty for everyone.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput">
+            <summary>A new announcement, or the whole of an edited one (what is left out is cleared, except the start).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.AnnouncementId">
+            <summary>Leave out (or 0) to publish a new one.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.Title">
+            <summary>Up to 150 characters.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.Body">
+            <summary>Plain text with line breaks, up to 4000 characters.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.StartsOn">
+            <summary>With Z or an offset. Left out = now, or unchanged on an edit.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.EndsOn">
+            <summary>With Z or an offset. Left out = until it is withdrawn.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.SendPush">
+            <summary>Send an ordinary push notification when it starts. On an edit after the push went out, true sends another.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.ShowAgain">
+            <summary>Edits: show it again to members who already closed it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementReceiptsResultData.Acknowledged">
+            <summary>Members who closed the current revision, newest first.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementReceiptsResultData.Waiting">
+            <summary>Members it is for who have not closed it, by name.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Authentication.LoginTransactionInput">
             <summary>
@@ -20140,6 +20285,12 @@
             Display color for the boundary
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Groups.GroupResultData.IsExternal">
+            <summary>
+            The group's units and people belong to another organization and are listed so run cards can call on them: the
+            group is marked external, or a group above it is. Dispatch and big board overviews leave them out by default.
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Groups.GroupResults">
             <summary>
             A list of groups in the Resgrid system
@@ -21341,6 +21492,9 @@
             map has bounds); null for pixel-only layers. The pixel-pyramid tiles above are unchanged.
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Mapping.ActiveLayerResultData.IsOnForCallMaps">
+            <summary>Whether the maps for entering a call start with the layer switched on (the department's choice for call maps).</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Mapping.GetCustomMapRegionsGeoJSONResult.GeoJson">
             <summary>
             GeoJSON FeatureCollection string ready for direct rnmapbox ShapeSource consumption
@@ -21431,6 +21585,12 @@
             The style of a call's priority or a unit's or person's status: available, dispatched, responding, onscene,
             transporting, returning, staging, delayed, unavailable (statuses), low, medium, high, emergency (priorities) or
             unknown (no meaning, or no status). Null for every other marker type.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Mapping.MapMakerInfoData.IsExternal">
+            <summary>
+            A station (Type=2), unit (Type=1) or person (Type=3) in an external group (another organization's resources) or in
+            a group beneath one. Dispatch and big board maps leave these out by default. Always false for other marker types.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Mapping.PoiLayerData.PoiImage">
@@ -21628,6 +21788,12 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Mapping.GetMapLayersData.IsOnByDefault">
             <summary>
             Whether maps start with the layer switched on: the department's setting, or (event layers) the event running now.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Mapping.GetMapLayersData.IsOnForCallMaps">
+            <summary>
+            Whether the maps for entering a call start with the layer switched on: the department's choice for call maps, or
+            <see cref="P:Resgrid.Web.Services.Models.v4.Mapping.GetMapLayersData.IsOnByDefault"/> when it made none.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Mapping.GetMapLayersData.Description">
@@ -22302,6 +22468,16 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Mfa.VerifyStepUpResultData.ExpiresAt">
             <summary>When this verification stops serving the operation (ISO 8601 UTC).</summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Notes.DeleteNoteResult">
+            <summary>
+            The result of deleting a note
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Notes.DeleteNoteResult.Id">
+            <summary>
+            Identifier of the deleted note
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Notes.GetAllNotesResult">
             <summary>
             Result containing all the data required to populate the Notes form
@@ -22355,6 +22531,11 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Notes.NotesResultData.AddedOn">
             <summary>
             When the note was added on
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Notes.NotesResultData.CanDelete">
+            <summary>
+            Whether the caller may delete this note (DeleteNote)
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Notes.GetNoteCategoriesResult">
@@ -23108,6 +23289,12 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.GroupName">
             <summary>
             Name of the group the user is assigned to
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.IsExternal">
+            <summary>
+            The person is in an external group (another organization's resources, listed so run cards can call on them), or in a
+            group beneath one. Dispatch and big board overviews leave these out by default.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Roles">
@@ -29303,6 +29490,12 @@
             Name of the station the unit is under
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitResultData.IsExternal">
+            <summary>
+            The unit is in an external group (another organization's resources, listed so run cards can call on them), or in a
+            group beneath one. Dispatch and big board overviews leave these out by default.
+            </summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitResultData.Vin">
             <summary>
             Vehicle Identification Number for the unit
@@ -29458,6 +29651,12 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitsInfoResultData.GroupName">
             <summary>
             Name of the station the unit is under
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitsInfoResultData.IsExternal">
+            <summary>
+            The unit is in an external group (another organization's resources, listed so run cards can call on them), or in a
+            group beneath one. Dispatch and big board overviews leave these out by default.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitsInfoResultData.Vin">
@@ -30340,6 +30539,16 @@
             <c>client_app</c> claim, which the app asserted at sign-in; a token without it reads as a plain API client.
             Anonymous endpoints (SMS, voice) open their own scopes.
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.UseCallerLanguageAttribute">
+            <summary>
+            Runs an endpoint whose answer is screen text in the caller's language: the first language of <c>Accept-Language</c> that
+            Resgrid supports. The API itself has no request language, so without this such an endpoint always answers in English.
+            Only the language of the texts changes; numbers and dates keep the server's format.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Filters.UseCallerLanguageAttribute.LanguageOf(Microsoft.AspNetCore.Http.HttpRequest)">
+            <summary>The caller's preferred supported language, or null when none of theirs is supported.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Filters.ValidatePrivateVoiceFallbackRequestAttribute">
             <summary>

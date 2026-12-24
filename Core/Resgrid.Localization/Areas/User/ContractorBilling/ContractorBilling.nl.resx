@@ -1,0 +1,1747 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AcceptedOn" xml:space="preserve">
+    <value>Aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivateNow" xml:space="preserve">
+    <value>Nu activeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddBand" xml:space="preserve">
+    <value>Tariefcategorie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddComplianceDocument" xml:space="preserve">
+    <value>Nalevingsdocument toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddEntry" xml:space="preserve">
+    <value>Vermelding toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLine" xml:space="preserve">
+    <value>Regel toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPerson" xml:space="preserve">
+    <value>Persoon toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPremium" xml:space="preserve">
+    <value>Toeslag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRequirement" xml:space="preserve">
+    <value>Vereiste toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedBid" xml:space="preserve">
+    <value>Deze offerte bevat beschermde klantgegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedCompliance" xml:space="preserve">
+    <value>Nummers en bestanden van nalevingsdocumenten zijn beschermd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedContract" xml:space="preserve">
+    <value>Dit contract bevat beschermde klantgegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Air" xml:space="preserve">
+    <value>Lucht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertLeadDays" xml:space="preserve">
+    <value>Waarschuwing vooraf (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>Alle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Bedrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandCustom" xml:space="preserve">
+    <value>Aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandDailyDeployment" xml:space="preserve">
+    <value>Inzet per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandDailyStandby" xml:space="preserve">
+    <value>Stand-by per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandDeployment" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandMileagePerKm" xml:space="preserve">
+    <value>Kilometervergoeding per km</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandOutOfProvincePerPersonDaily" xml:space="preserve">
+    <value>Buiten de provincie per persoon/dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandOvertime1" xml:space="preserve">
+    <value>Overuren 1</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandOvertime2" xml:space="preserve">
+    <value>Overuren 2</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandPerDiemMeal" xml:space="preserve">
+    <value>Dagvergoeding maaltijden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandPrivateAccommodationDaily" xml:space="preserve">
+    <value>Privélogies/dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandStandby" xml:space="preserve">
+    <value>Stand-by</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandType" xml:space="preserve">
+    <value>Tariefcategorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bands" xml:space="preserve">
+    <value>Tariefcategorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BandsHelp" xml:space="preserve">
+    <value>Drempels voor inzet/OT1/OT2, dagniveaus, gratis eenheden en maaltijdcodes zijn hier gegevens — nooit code.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseRate" xml:space="preserve">
+    <value>Basistarief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisDaily" xml:space="preserve">
+    <value>Dagelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisFixed" xml:space="preserve">
+    <value>Vast bedrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisHourly" xml:space="preserve">
+    <value>Per uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisPerKilometer" xml:space="preserve">
+    <value>Per kilometer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisPerPersonPerDay" xml:space="preserve">
+    <value>Per persoon per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bid" xml:space="preserve">
+    <value>Offerte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidAccepted" xml:space="preserve">
+    <value>Offerte aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidContactHelp" xml:space="preserve">
+    <value>De offerte is gericht aan het facturatieprofiel van dit contact.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidContractHelp" xml:space="preserve">
+    <value>Een contract levert de tarievenlijst, korting en voorwaarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidCreated" xml:space="preserve">
+    <value>Offerte aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidDeclined" xml:space="preserve">
+    <value>Offerte geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidExpired" xml:space="preserve">
+    <value>Offerte verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidLine" xml:space="preserve">
+    <value>Offerteregel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidNumber" xml:space="preserve">
+    <value>Offertenr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidScheduleHelp" xml:space="preserve">
+    <value>Regels leggen hun tarief uit deze lijst vast op het moment dat ze worden toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidSent" xml:space="preserve">
+    <value>Offerte verzonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidStatusAccepted" xml:space="preserve">
+    <value>Aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidStatusDeclined" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidStatusDraft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidStatusExpired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidStatusSubmitted" xml:space="preserve">
+    <value>Ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidStatusWithdrawn" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bids" xml:space="preserve">
+    <value>Offertes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidsIntro" xml:space="preserve">
+    <value>Geprijsde ramingen voor klantcontacten en contracten; een aanvaarde offerte plant de interventie voor de inzet in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Billing" xml:space="preserve">
+    <value>Facturatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingBasis" xml:space="preserve">
+    <value>Facturatiebasis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallName" xml:space="preserve">
+    <value>Interventienaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNature" xml:space="preserve">
+    <value>Aard van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSign" xml:space="preserve">
+    <value>Roepnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallType" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancellationMinimumHours" xml:space="preserve">
+    <value>Minimum bij annulering (uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancellationVehiclesFullDay" xml:space="preserve">
+    <value>Voertuigen worden op een annuleringsdag voor een volledige dag aangerekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertExpired" xml:space="preserve">
+    <value>Attest vervallen of geschorst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertExpiring" xml:space="preserve">
+    <value>Attest vervalt tijdens de inzetperiode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationCode" xml:space="preserve">
+    <value>Attestcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargePreview" xml:space="preserve">
+    <value>Voorbeeld van aanrekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningaccommodation_agency_supplied" xml:space="preserve">
+    <value>Er is logies aangevraagd op een dag waarop de instantie dit voorzag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningband_missing" xml:space="preserve">
+    <value>Een tariefregel mist de tariefcategorie die voor sommige uren nodig is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningcrew_size_fallback" xml:space="preserve">
+    <value>Geen tariefregel voor de ingevulde bemanningsgrootte; het dichtstbijzijnde lagere tarief is gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningno_reports" xml:space="preserve">
+    <value>Geen goedgekeurde, niet-gefactureerde tijdrapporten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningper_diem_agency_meals" xml:space="preserve">
+    <value>Er is een dagvergoeding aangevraagd op een dag waarop de instantie maaltijden voorzag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningper_diem_ineligible" xml:space="preserve">
+    <value>Er is een dagvergoeding aangevraagd buiten de periode waarin ze is toegestaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningper_diem_mismatch" xml:space="preserve">
+    <value>Het bedrag van een dagvergoeding verschilt van het tarief in de tarievenlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningrate_entry_missing" xml:space="preserve">
+    <value>Een persoon of middel heeft geen tariefregel en is overgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningschedule_missing" xml:space="preserve">
+    <value>Er is geen tarievenlijst van toepassing op deze inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeWarningtravel_capped" xml:space="preserve">
+    <value>De reisuren zijn door het beleid begrensd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargesUnavailable" xml:space="preserve">
+    <value>De aanrekening kon niet worden voorbereid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Clone" xml:space="preserve">
+    <value>Klonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloneHelp" xml:space="preserve">
+    <value>Maakt een nieuwe tarievenlijst met kopieën van elke regel, tariefcategorie en toeslag — het gebruikelijke begin van een verlenging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceChecklist" xml:space="preserve">
+    <value>Nalevingschecklist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceDocumentType" xml:space="preserve">
+    <value>Documenttype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceDocuments" xml:space="preserve">
+    <value>Nalevingsdocumenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceExpiringBanner" xml:space="preserve">
+    <value>{0} nalevingsdocument(en) vervallen binnenkort of zijn vervallen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceFileHelp" xml:space="preserve">
+    <value>Pdf of afbeelding tot 30 MB; laat leeg om het opgeslagen bestand te behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceIntro" xml:space="preserve">
+    <value>Verzekering, arbeidsongevallenverzekering, SAM/CAGE, vergunningen en borgstellingen met waarschuwingen voor vervaldatums; ze voldoen aan contractvereisten en gaan mee in het documentenpakket van de factuur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Dit item verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeleteBid" xml:space="preserve">
+    <value>Deze conceptofferte verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeleteContract" xml:space="preserve">
+    <value>Dit contract verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeleteSchedule" xml:space="preserve">
+    <value>Deze tarievenlijst verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmGenerateInvoice" xml:space="preserve">
+    <value>Een conceptfactuur aanmaken op basis van deze aanrekeningen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmWithdraw" xml:space="preserve">
+    <value>Deze offerte intrekken?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictBadge" xml:space="preserve">
+    <value>Overlappende inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContinuousRunGapMinutes" xml:space="preserve">
+    <value>Onderbreking bij doorlopende inzet (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Contract" xml:space="preserve">
+    <value>Contract</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractDetailIntro" xml:space="preserve">
+    <value>Gekoppelde offertes, inzetten, facturen en de nalevingsstatus van dit contract.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractExpiring" xml:space="preserve">
+    <value>Contract vervalt binnenkort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractNumber" xml:space="preserve">
+    <value>Contractnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractScheduleHelp" xml:space="preserve">
+    <value>Contract → standaard van het contactprofiel → eerste actieve tarievenlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractStatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractStatusChanged" xml:space="preserve">
+    <value>Contractstatus gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractStatusDraft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractStatusExpired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractStatusSuspended" xml:space="preserve">
+    <value>Opgeschort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractStatusTerminated" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractType" xml:space="preserve">
+    <value>Contracttype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractTypeMasterServices" xml:space="preserve">
+    <value>Raamcontract voor diensten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractTypeOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractTypeProject" xml:space="preserve">
+    <value>Project</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractTypeStandingArrangement" xml:space="preserve">
+    <value>Doorlopende afspraak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractorBilling" xml:space="preserve">
+    <value>Facturatie aannemers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>Contracten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractsIntro" xml:space="preserve">
+    <value>Dienstcontracten met hun tarievenlijst, voorwaarden, indieningsadres en documentvereisten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Converted" xml:space="preserve">
+    <value>Omgezet in een inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>kopie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateCalendarItem" xml:space="preserve">
+    <value>Toevoegen aan de organisatiekalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateCallAndDeployment" xml:space="preserve">
+    <value>Interventie en inzet aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateDraft" xml:space="preserve">
+    <value>Concept aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewIndicator" xml:space="preserve">
+    <value>koppige bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewSize" xml:space="preserve">
+    <value>Bemanningsgrootte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Munteenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Klant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomerEmail" xml:space="preserve">
+    <value>E-mailadres van klant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DailyGuaranteeHours" xml:space="preserve">
+    <value>Gegarandeerde uren per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>Dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclineReason" xml:space="preserve">
+    <value>Reden van weigering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclinedOn" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteSchedule" xml:space="preserve">
+    <value>Planning verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeliveryLocation" xml:space="preserve">
+    <value>Leveringslocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deployment" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentAttachment" xml:space="preserve">
+    <value>Bijlage bij inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deployments" xml:space="preserve">
+    <value>Inzetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Discount" xml:space="preserve">
+    <value>Korting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscountCascade" xml:space="preserve">
+    <value>Volgorde van kortingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscountPercent" xml:space="preserve">
+    <value>Korting %</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocTypeBond" xml:space="preserve">
+    <value>Borgstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocTypeBusinessLicense" xml:space="preserve">
+    <value>Bedrijfsvergunning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocTypeCageCode" xml:space="preserve">
+    <value>CAGE-code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocTypeInsuranceCertificate" xml:space="preserve">
+    <value>Verzekeringsattest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocTypeOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocTypeSamRegistration" xml:space="preserve">
+    <value>SAM-registratie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocTypeTaxRegistration" xml:space="preserve">
+    <value>Btw- of belastingregistratie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocTypeWorkersCompClearance" xml:space="preserve">
+    <value>Attest arbeidsongevallenverzekering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentNumber" xml:space="preserve">
+    <value>Documentnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentRequirements" xml:space="preserve">
+    <value>Documentvereisten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentRequirementsHelp" xml:space="preserve">
+    <value>Wat de klant in elke fase verwacht; aan een type nalevingsdocument is voldaan met een geldig document van de organisatie, anders met een bijlage bij de inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentTemplateKey" xml:space="preserve">
+    <value>Documentsjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditBid" xml:space="preserve">
+    <value>Offerte bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditBidIntro" xml:space="preserve">
+    <value>Koptekst, regels met vastgelegde tarieven, toeslagen en de raming.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditComplianceDocument" xml:space="preserve">
+    <value>Nalevingsdocument bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditContract" xml:space="preserve">
+    <value>Contract bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditContractIntro" xml:space="preserve">
+    <value>Koptekst, commerciële voorwaarden en de documentvereisten per fase.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRateSchedule" xml:space="preserve">
+    <value>Tarievenlijst bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRateScheduleIntro" xml:space="preserve">
+    <value>Tarieven zijn expliciete bedragen per tariefcategorie; bemanningsgroepen delen een groepssleutel en verschillen in bemanningsgrootte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOn" xml:space="preserve">
+    <value>Van kracht op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndOn" xml:space="preserve">
+    <value>Einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Tariefregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntriesHelp" xml:space="preserve">
+    <value>Tariefregels voor personeel worden gekoppeld via een attestcode; regels voor bemanningen delen een groepssleutel, met één regel per bemanningsgrootte; regels voor voertuigen en materieel zijn aan het item op het rooster vastgemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entry" xml:space="preserve">
+    <value>Tariefregel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryType" xml:space="preserve">
+    <value>Type vermelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryTypeCrew" xml:space="preserve">
+    <value>Bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryTypeEquipment" xml:space="preserve">
+    <value>Materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryTypePersonnelCertification" xml:space="preserve">
+    <value>Personeel (attest)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryTypeService" xml:space="preserve">
+    <value>Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryTypeVehicle" xml:space="preserve">
+    <value>Voertuig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Equipment" xml:space="preserve">
+    <value>Materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Estimate" xml:space="preserve">
+    <value>Schatting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimateHelp" xml:space="preserve">
+    <value>De btw volgt het facturatieprofiel van de klant; de werkelijke aanrekening volgt de dagelijkse tijdrapporten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedDailyCharge" xml:space="preserve">
+    <value>Geraamde aanrekening aan de klant per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedTotal" xml:space="preserve">
+    <value>Geraamd totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresOn" xml:space="preserve">
+    <value>Vervalt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportJson" xml:space="preserve">
+    <value>JSON exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="File" xml:space="preserve">
+    <value>Bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FreeTextEquipment" xml:space="preserve">
+    <value>Naam van het item</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FreeUnits" xml:space="preserve">
+    <value>Gratis/dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FuelDeductionRatePerLitre" xml:space="preserve">
+    <value>Brandstofaftrek per liter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GenerateInvoice" xml:space="preserve">
+    <value>Factuur aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GenerateInvoiceHelp" xml:space="preserve">
+    <value>Maakt een conceptfactuur op basis van de bovenstaande aanrekeningen; de gefactureerde tijdrapporten krijgen de status Gefactureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupKey" xml:space="preserve">
+    <value>Groepssleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupKeyHelp" xml:space="preserve">
+    <value>bijv. type6-crew</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpBids" xml:space="preserve">
+    <value>Stel een offerte op uit de tarievenlijst van de klant, verzend ze als pdf en aanvaard ze daarna om de inzetwizard te starten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpCompliance" xml:space="preserve">
+    <value>Elk document heeft een eigen waarschuwingstermijn; organisatiebeheerders krijgen een melding wanneer het document die termijn ingaat of vervalt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpContracts" xml:space="preserve">
+    <value>Een contract legt de tarievenlijst, de korting en de betalingsvoorwaarden vast voor elke offerte en inzet die eronder valt; documentvereisten bepalen de nalevingschecklist en het documentenpakket van de factuur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpRateSchedules" xml:space="preserve">
+    <value>Een contract verwijst naar een tarievenlijst; anders geldt de standaard van het contactprofiel of de eerste actieve tarievenlijst. Kloon een tarievenlijst voor het volgende seizoen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursPerDay" xml:space="preserve">
+    <value>Uren/dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportJson" xml:space="preserve">
+    <value>JSON importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportJsonHelp" xml:space="preserve">
+    <value>Plak of upload een tarievenlijst die uit Resgrid is geëxporteerd; id's en koppelingen met de organisatie worden weggelaten, zodat een lijst tussen organisaties kan worden gedeeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentNumber" xml:space="preserve">
+    <value>Incidentnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryItemId" xml:space="preserve">
+    <value>ID voorraadartikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvoiceSubmissionEmail" xml:space="preserve">
+    <value>E-mailadres voor indienen van facturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvoiceSubmissionEmailHelp" xml:space="preserve">
+    <value>Waar facturen voor inzetten en hun documentenpakket standaard naartoe worden verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invoices" xml:space="preserve">
+    <value>Facturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issuer" xml:space="preserve">
+    <value>Uitgever</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label" xml:space="preserve">
+    <value>Label</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineType" xml:space="preserve">
+    <value>Type regel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineTypeCrew" xml:space="preserve">
+    <value>Bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineTypeEquipment" xml:space="preserve">
+    <value>Materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineTypeFreeForm" xml:space="preserve">
+    <value>Vrije invoer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineTypePersonnelCertification" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineTypeService" xml:space="preserve">
+    <value>Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineTypeVehicle" xml:space="preserve">
+    <value>Voertuig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Lines" xml:space="preserve">
+    <value>Regels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinesHelp" xml:space="preserve">
+    <value>Kies een tariefregel om het tarief ervan vast te leggen, of typ een vrije regel. Hoeveelheid × tarief × uren/dag × dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageBids" xml:space="preserve">
+    <value>Offertes beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageBidsNote" xml:space="preserve">
+    <value>Offertes aanmaken, bewerken, verzenden, aanvaarden en omzetten. Organisatiebeheerders kunnen dit altijd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageContracts" xml:space="preserve">
+    <value>Contracten beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageContractsNote" xml:space="preserve">
+    <value>Servicecontracten, documentvereisten en conformiteitsdocumenten aanmaken en bewerken. Organisatiebeheerders kunnen dit altijd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mandatory" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkAccepted" xml:space="preserve">
+    <value>Markeren als aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkDeclined" xml:space="preserve">
+    <value>Markeren als geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkSubmitted" xml:space="preserve">
+    <value>Markeren als ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDeploymentDays" xml:space="preserve">
+    <value>Maximaal aantal inzetdagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealCode" xml:space="preserve">
+    <value>Maaltijdcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealEligibility" xml:space="preserve">
+    <value>Recht op maaltijden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealEligibilityHelp" xml:space="preserve">
+    <value>Voeg een regel toe voor elke maaltijdcode (bijvoorbeeld B voor ontbijt). Voer de grenstijden van de shift in lokale tijd in; laat een tijd leeg voor geen limiet. Aanvragen buiten deze grenzen tonen een waarschuwing en kunnen toch worden ingediend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Missing" xml:space="preserve">
+    <value>Ontbreekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MultiplierPrefill" xml:space="preserve">
+    <value>Vooraf invullen met vermenigvuldigers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MultiplierPrefillHelp" xml:space="preserve">
+    <value>Basistarief + vermenigvuldigers voor stand-by en overuren vullen de uurtarieven als concept in; de opgeslagen waarden blijven expliciete bedragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestLowerRate" xml:space="preserve">
+    <value>dichtstbijzijnde lagere tarief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewBid" xml:space="preserve">
+    <value>Nieuwe offerte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewBidIntro" xml:space="preserve">
+    <value>Kies de klant en, indien van toepassing, het contract; de tarievenlijst en de korting volgen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewContract" xml:space="preserve">
+    <value>Nieuw contract</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRateSchedule" xml:space="preserve">
+    <value>Nieuwe tarievenlijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBids" xml:space="preserve">
+    <value>Nog geen offertes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCharges" xml:space="preserve">
+    <value>Geen goedgekeurde, niet-gefactureerde tijdrapporten om aan te rekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoClear8CarryOver" xml:space="preserve">
+    <value>Zonder 8 uur aaneengesloten rust begint de dag door overdracht in het overurentarief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoComplianceDocuments" xml:space="preserve">
+    <value>Nog geen nalevingsdocumenten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoContract" xml:space="preserve">
+    <value>Geen contract</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoContracts" xml:space="preserve">
+    <value>Nog geen contracten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDeployments" xml:space="preserve">
+    <value>Geen inzetten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoEntries" xml:space="preserve">
+    <value>Nog geen tariefregels.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoInvoices" xml:space="preserve">
+    <value>Geen facturen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRateSchedules" xml:space="preserve">
+    <value>Nog geen tarievenlijsten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRequirements" xml:space="preserve">
+    <value>Geen documentvereisten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSchedule" xml:space="preserve">
+    <value>Geen tarievenlijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoScheduleWarning" xml:space="preserve">
+    <value>Er is geen tarievenlijst van toepassing: voer voor elke regel zelf een tarief in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrPasteJson" xml:space="preserve">
+    <value>…of plak JSON</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutOfProvince" xml:space="preserve">
+    <value>Buiten de provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeBasis" xml:space="preserve">
+    <value>Basis voor overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeConsecutive" xml:space="preserve">
+    <value>Opeenvolgende uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeDailyTotal" xml:space="preserve">
+    <value>Totaal aantal uren per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pdf" xml:space="preserve">
+    <value>PDF</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerDeployment" xml:space="preserve">
+    <value>per inzet gecontroleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Person" xml:space="preserve">
+    <value>Persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Personnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointOfHire" xml:space="preserve">
+    <value>Plaats van aanwerving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Policy" xml:space="preserve">
+    <value>Facturatiebeleid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyHelp" xml:space="preserve">
+    <value>Afronding, minima, basis voor overuren en reislimieten die het systeem toepast op elk tijdrapport onder deze tarievenlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PortalToPortal" xml:space="preserve">
+    <value>Van deur tot deur (reistijd wordt als inzettijd gefactureerd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Prefill" xml:space="preserve">
+    <value>Vooraf invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Premium" xml:space="preserve">
+    <value>Premium</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Premiums" xml:space="preserve">
+    <value>Toeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PremiumsHelp" xml:space="preserve">
+    <value>Vaste uurtoeslagen per tariefcategorie (nacht, gevaar, leiding); ze worden opgeteld en nooit vermenigvuldigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Qualified" xml:space="preserve">
+    <value>Gekwalificeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Aantal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Tarief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateEntry" xml:space="preserve">
+    <value>Tariefregel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSchedule" xml:space="preserve">
+    <value>Tarievenlijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSchedules" xml:space="preserve">
+    <value>Tarievenlijsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSchedulesIntro" xml:space="preserve">
+    <value>Tarieftabellen voor contractanten: attesten, bemanningen, voertuigen, materieel, toeslagen en het facturatiebeleid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reopen" xml:space="preserve">
+    <value>Heropenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requested" xml:space="preserve">
+    <value>Aangevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestedEndOn" xml:space="preserve">
+    <value>Gevraagd einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestedStartOn" xml:space="preserve">
+    <value>Gevraagd begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredCertifications" xml:space="preserve">
+    <value>Vereiste attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredCertificationsHelp" xml:space="preserve">
+    <value>JSON-lijst met code + minimumaantal dat een bemanning van deze grootte moet hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResendBid" xml:space="preserve">
+    <value>Offerte opnieuw verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseTimeMinutes" xml:space="preserve">
+    <value>Opkomsttijd (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleMissing" xml:space="preserve">
+    <value>Heeft de functie niet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundingMinutes" xml:space="preserve">
+    <value>Afronding (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Satisfied" xml:space="preserve">
+    <value>Voldaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>De wijziging kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule" xml:space="preserve">
+    <value>Tarieflijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleDeploymentCall" xml:space="preserve">
+    <value>Interventie voor inzet inplannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Seat" xml:space="preserve">
+    <value>Plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Seats" xml:space="preserve">
+    <value>Plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectContact" xml:space="preserve">
+    <value>Kies een contact…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendBid" xml:space="preserve">
+    <value>Offerte verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendTo" xml:space="preserve">
+    <value>Verzenden naar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SentOn" xml:space="preserve">
+    <value>Verzonden op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ServiceRequestNumber" xml:space="preserve">
+    <value>Nummer dienstaanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStatusActive" xml:space="preserve">
+    <value>Activeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStatusDraft" xml:space="preserve">
+    <value>Terug naar concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStatusExpired" xml:space="preserve">
+    <value>Markeren als vervallen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStatusSuspended" xml:space="preserve">
+    <value>Opschorten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStatusTerminated" xml:space="preserve">
+    <value>Beëindigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowActive" xml:space="preserve">
+    <value>Actieve tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Alles tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stage" xml:space="preserve">
+    <value>Fase</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StageBidSubmission" xml:space="preserve">
+    <value>Indiening van offerte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StageDailyTimeReport" xml:space="preserve">
+    <value>Dagelijks tijdrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StageDeploymentStart" xml:space="preserve">
+    <value>Begin van inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StageInvoiceSubmission" xml:space="preserve">
+    <value>Indiening van factuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartOn" xml:space="preserve">
+    <value>Begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Staat/provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Subtotal" xml:space="preserve">
+    <value>Subtotaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaxEstimated" xml:space="preserve">
+    <value>Btw (geraamd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Taxable" xml:space="preserve">
+    <value>Belastbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermsNetDays" xml:space="preserve">
+    <value>Betalingstermijn (dagen netto)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermsText" xml:space="preserve">
+    <value>Voorwaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdEnd" xml:space="preserve">
+    <value>Tot (u)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdStart" xml:space="preserve">
+    <value>Vanaf (u)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThroughDate" xml:space="preserve">
+    <value>Tot en met datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TierMax" xml:space="preserve">
+    <value>Niveau max. (u)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TierMin" xml:space="preserve">
+    <value>Niveau min. (u)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalBeforeTax" xml:space="preserve">
+    <value>Totaal zonder btw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelDayCapHours" xml:space="preserve">
+    <value>Reislimiet per dag (uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelViaAir" xml:space="preserve">
+    <value>Reis per vliegtuig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnassignedHelp" xml:space="preserve">
+    <value>Mensen die worden ingezet zonder plaats in een eenheid, worden volgens de tariefregel van hun eigen attest gefactureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnassignedPersonnel" xml:space="preserve">
+    <value>Niet-toegewezen personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitType" xml:space="preserve">
+    <value>Eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnsafeStandDownHours" xml:space="preserve">
+    <value>Stilstand wegens onveiligheid (uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseDefaultSchedule" xml:space="preserve">
+    <value>De standaardtarievenlijst gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidUntil" xml:space="preserve">
+    <value>Geldig tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewBid" xml:space="preserve">
+    <value>Offerte bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningalready_rostered" xml:space="preserve">
+    <value>Staat al op dit rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningcertification_expiring" xml:space="preserve">
+    <value>Een vereist attest vervalt tijdens de inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningcertification_missing" xml:space="preserve">
+    <value>Een persoon op een plaats mist een vereist attest.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warninginventory_issue_failed" xml:space="preserve">
+    <value>Uitreiken uit voorraad mislukt; het artikel is als vrije tekst toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningrole_not_held" xml:space="preserve">
+    <value>Een persoon heeft niet de functie die bij de plaats hoort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warningschedule_conflict" xml:space="preserve">
+    <value>Iemand of een eenheid is al ingedeeld bij een overlappende inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window" xml:space="preserve">
+    <value>Periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Terugtrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardEquipmentHelp" xml:space="preserve">
+    <value>Per eenheid: items als vrije tekst of id's van middelen uit de voorraad, met een dagtarief uit de tarievenlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardIntro" xml:space="preserve">
+    <value>Offerte nr. {0} — {1}: gegevens van de interventie, eenheden, bemanningsplaatsen, materieel, tarieven, nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardRatesHelp" xml:space="preserve">
+    <value>Bevestig de attesttariefregel en de toeslagen per persoon, de bemanningsgroep per eenheid en de tariefregel per materieelitem; het dagbedrag is een raming.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardSeatsHelp" xml:space="preserve">
+    <value>Vul plaatsen in vanuit het rooster: status, beschikbaarheid, functies en attesten met hun type worden per persoon getoond; vervallen of geschorste attesten zijn rood, attesten die binnen de periode vervallen oranje, en overlappende inzetten worden gemarkeerd. Onvolledige bemanningen worden volgens de ingevulde grootte gefactureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardStepCall" xml:space="preserve">
+    <value>Interventiegegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardStepEquipment" xml:space="preserve">
+    <value>Materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardStepRates" xml:space="preserve">
+    <value>Tarieven en toeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardStepReview" xml:space="preserve">
+    <value>Nakijken en aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardStepSeats" xml:space="preserve">
+    <value>Bemanningsplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardStepUnits" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardUnitsHelp" xml:space="preserve">
+    <value>Vink de in te zetten eenheden aan en koppel elk aan een bemanningsregel van de offerte; de bemanningsgroep van de regel bepaalt het tarief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_already_converted" xml:space="preserve">
+    <value>Deze offerte heeft al een inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_call_name_required" xml:space="preserve">
+    <value>De interventie heeft een naam nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_contact_not_found" xml:space="preserve">
+    <value>Het klantcontact is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_contact_required" xml:space="preserve">
+    <value>Kies het klantcontact.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_contract_contact_mismatch" xml:space="preserve">
+    <value>Het contract hoort bij een ander contact.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_contract_not_found" xml:space="preserve">
+    <value>Het contract is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_dates_invalid" xml:space="preserve">
+    <value>Het gevraagde einde ligt voor het gevraagde begin.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_discount_invalid" xml:space="preserve">
+    <value>De korting moet tussen 0 en 100 procent liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_email_not_sent" xml:space="preserve">
+    <value>De e-mail is niet verzonden; controleer het adres en de e-mailinstellingen van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_line_invalid" xml:space="preserve">
+    <value>Een regel vereist een omschrijving, een positieve hoeveelheid en een tarief dat niet negatief is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_locked" xml:space="preserve">
+    <value>Alleen conceptoffertes of ingediende offertes kunnen worden bewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_no_lines" xml:space="preserve">
+    <value>Voeg minstens één regel toe voordat u indient.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_no_recipient_email" xml:space="preserve">
+    <value>Geen e-mailadres van een ontvanger: typ er een of stel het e-mailadres voor facturatie van het contact in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_not_accepted" xml:space="preserve">
+    <value>Alleen een aanvaarde offerte kan worden ingepland.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_not_found" xml:space="preserve">
+    <value>De offerte is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_pdf_unavailable" xml:space="preserve">
+    <value>De offerte-pdf kon niet worden aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_protected_write_refused" xml:space="preserve">
+    <value>Advanced Data Protection heeft het opslaan geweigerd; controleer de beveiligingsstatus van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_schedule_not_found" xml:space="preserve">
+    <value>De tarievenlijst is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_status_transition_invalid" xml:space="preserve">
+    <value>Die statuswijziging is niet toegestaan vanuit de huidige status van de offerte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_title_required" xml:space="preserve">
+    <value>De offerte heeft een titel nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="compliance_dates_invalid" xml:space="preserve">
+    <value>De vervaldatum ligt voor de ingangsdatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="compliance_file_protected" xml:space="preserve">
+    <value>Het bestand is beschermd; toon het eerst met toegang tot Beschermde gegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="compliance_file_too_large" xml:space="preserve">
+    <value>Het bestand is groter dan 30 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="compliance_file_type" xml:space="preserve">
+    <value>Dat bestandstype is niet toegestaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="compliance_name_required" xml:space="preserve">
+    <value>Het document heeft een naam nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="compliance_not_found" xml:space="preserve">
+    <value>Het nalevingsdocument is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="compliance_type_invalid" xml:space="preserve">
+    <value>Het documenttype is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contractor_deployment_no_contact" xml:space="preserve">
+    <value>De inzet heeft geen klantcontact om te factureren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contractor_deployment_not_billable" xml:space="preserve">
+    <value>Alleen een factureerbare inzet kan worden gefactureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contractor_no_charges" xml:space="preserve">
+    <value>Er is niets te factureren: er waren geen goedgekeurde, niet-gefactureerde tijdrapporten die een aanrekening opleverden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_active" xml:space="preserve">
+    <value>Een actief contract kan niet worden verwijderd; beëindig het eerst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_contact_not_found" xml:space="preserve">
+    <value>Het klantcontact is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_contact_required" xml:space="preserve">
+    <value>Kies het klantcontact.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_dates_invalid" xml:space="preserve">
+    <value>De einddatum ligt vóór de startdatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_discount_invalid" xml:space="preserve">
+    <value>De korting moet tussen 0 en 100 procent liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_ended" xml:space="preserve">
+    <value>De einddatum van het contract is voorbij; verleng het voordat u het activeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_name_required" xml:space="preserve">
+    <value>Het contract heeft een naam nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_not_found" xml:space="preserve">
+    <value>Het contract is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_protected_write_refused" xml:space="preserve">
+    <value>Advanced Data Protection heeft het opslaan geweigerd; controleer de beveiligingsstatus van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_requirement_invalid" xml:space="preserve">
+    <value>Een documentvereiste heeft een onbekende fase of een onbekend documenttype.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_status_transition_invalid" xml:space="preserve">
+    <value>Die statuswijziging is niet toegestaan vanuit de huidige status van het contract.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="contracts_type_invalid" xml:space="preserve">
+    <value>Het contracttype is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_band_duplicate" xml:space="preserve">
+    <value>Hetzelfde type tariefcategorie komt twee keer voor in de tariefregel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_band_invalid" xml:space="preserve">
+    <value>Een tariefcategorie heeft een onbekend type of een negatief tarief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_crew_size_required" xml:space="preserve">
+    <value>Een tariefregel voor een bemanning heeft een bemanningsgrootte nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_dates_invalid" xml:space="preserve">
+    <value>De vervaldatum ligt voor de ingangsdatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_entry_invalid" xml:space="preserve">
+    <value>Het type tariefregel of de facturatiebasis is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_entry_name_required" xml:space="preserve">
+    <value>De tariefregel heeft een naam nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_entry_not_found" xml:space="preserve">
+    <value>De tariefregel is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_import_invalid" xml:space="preserve">
+    <value>De JSON is geen geldige export van een tarievenlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_in_use" xml:space="preserve">
+    <value>De tarievenlijst wordt gebruikt door een actief contract of een conceptcontract en kan niet worden verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_name_required" xml:space="preserve">
+    <value>De tarievenlijst heeft een naam nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_not_found" xml:space="preserve">
+    <value>De tarievenlijst is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_policy_invalid" xml:space="preserve">
+    <value>De JSON van het beleid is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_premium_invalid" xml:space="preserve">
+    <value>Toeslagen kunnen niet negatief zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_premium_name_required" xml:space="preserve">
+    <value>De toeslag heeft een naam nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="rateschedules_premium_not_found" xml:space="preserve">
+    <value>De toeslag is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealEligibilityEmpty" xml:space="preserve">
+    <value>Geen regels voor het recht op maaltijden. Voeg een regel toe om tijdslimieten in te stellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddMealEligibility" xml:space="preserve">
+    <value>Maaltijdregel toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveMealEligibility" xml:space="preserve">
+    <value>Maaltijdregel verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealStartsBefore" xml:space="preserve">
+    <value>Shift begint op of voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealEndsAfter" xml:space="preserve">
+    <value>Shift eindigt op of na</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealCodeInvalid" xml:space="preserve">
+    <value>Voer een maaltijdcode van 1 tot 10 tekens in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealCodeDuplicate" xml:space="preserve">
+    <value>Elke maaltijdcode kan maar één regel voor het recht op maaltijden hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MealTimeInvalid" xml:space="preserve">
+    <value>Voer een geldige tijd in van 00:00 tot 23:59.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_send_limit_reached" xml:space="preserve">
+    <value>Uw organisatie heeft voorlopig haar verzendlimiet bereikt, dus deze offerte is niet verzonden. Probeer het later opnieuw, of neem contact op met Resgrid-support als u er meer moet verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="bids_recipient_invalid" xml:space="preserve">
+    <value>Voer één geldig e-mailadres in. Om naar meer mensen te verzenden, verzendt u één keer naar elk adres.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

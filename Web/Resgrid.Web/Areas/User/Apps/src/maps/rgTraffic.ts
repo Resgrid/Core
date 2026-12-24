@@ -5,6 +5,7 @@
  * own traffic tile URL (Mapping Settings, e.g. TomTom flow tiles) is a raster overlay instead. MapLibre maps only.
  */
 
+import { screenText } from '../runtime/screenText';
 import { ensureControlStyles } from './rgControlStyles';
 
 type GlMap = import('maplibre-gl').Map;
@@ -151,7 +152,7 @@ export function addTrafficToggle(map: GlMap, options: TrafficOptions): TrafficHa
     button.setAttribute('aria-pressed', on ? 'true' : 'false');
   };
 
-  const label = options.label || 'Traffic';
+  const label = options.label || screenText('Map.Traffic', 'Traffic');
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'rg-traffic-toggle';

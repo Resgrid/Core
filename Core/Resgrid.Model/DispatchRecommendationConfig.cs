@@ -139,6 +139,15 @@ namespace Resgrid.Model
 		[ProtoMember(15)]
 		public ClosestUnitRankingModes ClosestUnitRanking { get; set; }
 
+		/// <summary>
+		/// Run cards use the department's own units and people first: those in an external group
+		/// (<see cref="DepartmentGroup.IsExternal"/>) are picked only for what the department's own cannot fill, however close
+		/// they are, and even when an own unit is inside its rest period. Off by default: external resources then rank with
+		/// everything else.
+		/// </summary>
+		[ProtoMember(16)]
+		public bool OwnResourcesFirst { get; set; }
+
 		/// <summary>True when candidates are ranked on distance alone, so routed drive times can't change the order.</summary>
 		public bool RanksByDistance => ClosestUnitRanking == ClosestUnitRankingModes.ShortestDistance;
 	}

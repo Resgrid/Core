@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.EditProfileModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + @localizer["StaffingSchedulesHeader"];
 }
@@ -16,7 +17,7 @@
 			}
 			else
 			{
-				<h1>@Model.Name's @localizer["StaffingSchedulesHeader"]</h1>
+				<h1>@screenText["Profile.PersonStaffingSchedules", Model.Name]</h1>
 			}
 		</h2>
 		<ol class="breadcrumb">
@@ -38,16 +39,16 @@
 		<div class="wrapper wrapper-content">
 			<div class="ibox float-e-margins">
 				<div class="ibox-title">
-					<h5>Schedules</h5>
+					<h5>@localizer["Schedules"]</h5>
 					<div class="ibox-tools">
 						<div class="buttons-actions">
 							@if (Model.Self)
 							{
-								<a title="Add a new scheduled report" class="btn btn-success" asp-controller="Profile" asp-action="AddNewStaffingSchedule" asp-route-area="User">@localizer["AddStaffingSchedule"]</a>
+								<a title="@localizer["AddStaffingSchedule"]" class="btn btn-success" asp-controller="Profile" asp-action="AddNewStaffingSchedule" asp-route-area="User">@localizer["AddStaffingSchedule"]</a>
 							}
 							else
 							{
-								<a title="Add a new scheduled report" class="btn btn-success" asp-controller="Profile" asp-action="AddNewStaffingSchedule" asp-route-area="User" asp-route-userId="@Model.User.UserId">@localizer["AddStaffingSchedule"]</a>
+								<a title="@localizer["AddStaffingSchedule"]" class="btn btn-success" asp-controller="Profile" asp-action="AddNewStaffingSchedule" asp-route-area="User" asp-route-userId="@Model.User.UserId">@localizer["AddStaffingSchedule"]</a>
 							}
 						</div>
 					</div>

@@ -6819,6 +6819,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Façon dont les recommandations d'unité la plus proche et la liste des unités les plus proches ordonnent les candidats : arrivée la plus rapide (délai de départ plus trajet, avec les temps de conduite calculés lorsqu'ils sont activés ; par défaut) ou distance à vol d'oiseau la plus courte.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Configuration des recommandations de régulation / Ressources propres d'abord</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Indique si les cartes d'engagement ne choisissent des unités et des personnes de groupes externes que pour ce que les ressources propres du service ne peuvent pas couvrir, quelle que soit la proximité des externes. Les ressources propres en période de repos passent quand même en premier. Désactivé par défaut : les ressources externes sont alors classées avec toutes les autres.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Maintenir appuyé pour définir le statut</value>
   </data>
@@ -11755,5 +11761,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Définie par Resgrid lorsqu'un service est créé par l'inscription et supprimée dès que le membre qui l'a inscrit vérifie son adresse e-mail. Tant qu'elle est définie, le service n'est pas actif. Lecture seule, pas une préférence modifiable par l'administrateur.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Publier des annonces</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Qui peut publier, modifier et retirer des annonces et voir qui les a fermées. Sans règle enregistrée, seuls les administrateurs du service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Annonces</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Des messages que les membres voient en plein écran à la prochaine ouverture de l'application, une fois chacun, pour tout le service ou pour des groupes, rôles, quarts, types d'unité ou certifications choisis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Touchez tous ceux qui ouvrent l'application sans multiplier les messages, et voyez nommément qui l'a lu ou non.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Ouvrez Annonces, choisissez Nouvelle annonce, saisissez un titre et un message, choisissez les destinataires et publiez. L'autorisation Publier des annonces permet à d'autres de publier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Couches sur les cartes d'appel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Couches affichées au départ sur les cartes de saisie et d'ouverture des appels, réglées dans Cartographie, Couches. Les bornes d'incendie et chaque couche du département peuvent suivre les autres cartes, être toujours affichées ou toujours masquées au départ, pour que le repère de l'appel reste visible. S'applique aux appels nouveaux, modifiés, archivés et planifiés du site web et à la carte de choix du lieu d'un appel dans les applications. Une couche masquée peut être activée pendant que la carte est ouverte ; l'appel suivant repart du réglage.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

@@ -1,0 +1,818 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Tweestapsverificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupPageTitle" xml:space="preserve">
+    <value>Tweestapsverificatie inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisablePageTitle" xml:space="preserve">
+    <value>Tweestapsverificatie uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCodesPageTitle" xml:space="preserve">
+    <value>Herstelcodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyPageTitle" xml:space="preserve">
+    <value>Identiteit verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreadcrumbTwoFactor" xml:space="preserve">
+    <value>Tweestapsverificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreadcrumbSetup" xml:space="preserve">
+    <value>Instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreadcrumbDisable" xml:space="preserve">
+    <value>Uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreadcrumbRecoveryCodes" xml:space="preserve">
+    <value>Herstelcodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthenticatorAppHeader" xml:space="preserve">
+    <value>Authenticator-app (TOTP)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwoFactorEnabledAlert" xml:space="preserve">
+    <value>Tweestapsverificatie is &lt;strong&gt;ingeschakeld&lt;/strong&gt; voor uw account.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwoFactorDisabledAlert" xml:space="preserve">
+    <value>Tweestapsverificatie is &lt;strong&gt;niet ingeschakeld&lt;/strong&gt;. Schakel ze nu in om uw account te beveiligen met een authenticator-app zoals Google Authenticator, Microsoft Authenticator of Authy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCodesRemainingText" xml:space="preserve">
+    <value>U hebt nog {0} herstelcode(s).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCodesWarningText" xml:space="preserve">
+    <value>U hebt nog maar {0} herstelcode(s). Genereer nieuwe herstelcodes voordat ze op zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegenerateRecoveryCodesButton" xml:space="preserve">
+    <value>Herstelcodes opnieuw genereren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Disable2FAButton" xml:space="preserve">
+    <value>2FA uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableAuthenticatorButton" xml:space="preserve">
+    <value>Authenticator-app inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupHeader" xml:space="preserve">
+    <value>Authenticator-app instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnforcedWarning" xml:space="preserve">
+    <value>Uw organisatie vereist tweestapsverificatie voor beheerders. Voltooi de instelling voordat u doorgaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupInstructions" xml:space="preserve">
+    <value>Volg deze stappen om een authenticator-app te gebruiken:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupStep1" xml:space="preserve">
+    <value>Download een authenticator-app zoals {0}, {1} of {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupStep2QR" xml:space="preserve">
+    <value>Scan de onderstaande QR-code met uw app of voer de sleutel handmatig in:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupStep3" xml:space="preserve">
+    <value>Voer na het scannen de 6-cijferige code in die in uw authenticator-app staat:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationCodeLabel" xml:space="preserve">
+    <value>Verificatiecode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationCodePlaceholder" xml:space="preserve">
+    <value>000000</value>
+  </data>
+  <data name="VerifyAndEnableButton" xml:space="preserve">
+    <value>Verifiëren &amp; inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidCodeError" xml:space="preserve">
+    <value>De verificatiecode is ongeldig. Controleer uw authenticator-app en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRecoveryCodesHeader" xml:space="preserve">
+    <value>Sla uw herstelcodes op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRecoveryCodesWarning" xml:space="preserve">
+    <value>Belangrijk: bewaar deze herstelcodes op een veilige plaats. Elke code kan maar één keer worden gebruikt. Verliest u de toegang tot uw authenticator-app, dan kunt u met een herstelcode aanmelden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoneButton" xml:space="preserve">
+    <value>Klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisableWarning" xml:space="preserve">
+    <value>Als u 2FA uitschakelt, is uw account minder goed beveiligd. Uw authenticatorsleutel wordt opnieuw ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisableConfirmationText" xml:space="preserve">
+    <value>Voer uw huidige authenticatorcode in om te bevestigen dat u 2FA wilt uitschakelen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisableBlockedByPasskeys" xml:space="preserve">
+    <value>U kunt 2FA niet uitschakelen zolang u passkeys hebt. Verwijder eerst uw passkeys en schakel daarna 2FA uit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthenticatorCodeLabel" xml:space="preserve">
+    <value>Authenticatorcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Disable2FAConfirmButton" xml:space="preserve">
+    <value>2FA uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyIdentityHeader" xml:space="preserve">
+    <value>Bevestig uw identiteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyIdentityDescription" xml:space="preserve">
+    <value>Voor deze bewerking is een recente tweestapsverificatie vereist. Voer de huidige code uit uw authenticator-app in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyButton" xml:space="preserve">
+    <value>Verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginTwoFactorHeader" xml:space="preserve">
+    <value>Tweestapsverificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginTwoFactorDescription" xml:space="preserve">
+    <value>Uw aanmelding is beveiligd met een authenticator-app. Voer hieronder de 6-cijferige code uit uw app in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthenticatorCodeInputLabel" xml:space="preserve">
+    <value>Authenticatorcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RememberBrowserLabel" xml:space="preserve">
+    <value>30 dagen niet meer vragen op dit apparaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyCodeButton" xml:space="preserve">
+    <value>Code verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseRecoveryCodeLink" xml:space="preserve">
+    <value>Geen toegang meer tot uw app? Gebruik een herstelcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCodeLoginHeader" xml:space="preserve">
+    <value>Aanmelden met herstelcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCodeLoginDescription" xml:space="preserve">
+    <value>U hebt geen toegang meer tot uw authenticator-app. Voer hieronder een van uw herstelcodes in. Elke herstelcode kan maar één keer worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCodeInputLabel" xml:space="preserve">
+    <value>Herstelcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCodePlaceholder" xml:space="preserve">
+    <value>xxxx-xxxx-xxxx</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginWithRecoveryCodeButton" xml:space="preserve">
+    <value>Aanmelden met herstelcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseAuthenticatorAppLink" xml:space="preserve">
+    <value>Toch de authenticator-app gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidCodeLogin" xml:space="preserve">
+    <value>Ongeldige authenticatorcode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidRecoveryCode" xml:space="preserve">
+    <value>Ongeldige herstelcode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceAuthenticatorButton" xml:space="preserve">
+    <value>Authenticator vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceHeader" xml:space="preserve">
+    <value>Uw authenticator-app vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceInstructions" xml:space="preserve">
+    <value>Scan deze nieuwe sleutel met de authenticator-app die u wilt gebruiken en voer dan een code uit die app in. Zodra u bevestigt, werkt uw oude authenticator niet meer, worden nieuwe herstelcodes uitgegeven en wordt elk apparaat afgemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceAndSignOutButton" xml:space="preserve">
+    <value>Verifiëren, vervangen en overal afmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignInAgainNotice" xml:space="preserve">
+    <value>Uw authenticator is vervangen en alle sessies zijn afgemeld. Sla deze herstelcodes op en meld u daarna opnieuw aan met uw nieuwe authenticator.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignInAgainButton" xml:space="preserve">
+    <value>Opnieuw aanmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeysHeader" xml:space="preserve">
+    <value>Passkeys</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeysDescription" xml:space="preserve">
+    <value>Een passkey verifieert u met de schermvergrendeling van uw apparaat of een beveiligingssleutel. Elke passkey werkt alleen in de app waarin hij is toegevoegd; voeg er hier een toe voor het web. Een verwijderde passkey werkt meteen niet meer bij Resgrid, maar kan nog op het apparaat of in uw wachtwoordbeheerder staan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeysNone" xml:space="preserve">
+    <value>U hebt nog geen passkeys.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeysAddButton" xml:space="preserve">
+    <value>Een passkey voor het web toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeysUnavailable" xml:space="preserve">
+    <value>Passkeys voor het web toevoegen is nog niet mogelijk in deze installatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeysNeedAuthenticator" xml:space="preserve">
+    <value>Stel een authenticator-app in en bewaar herstelcodes voordat u een passkey toevoegt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyNameLabel" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyAppLabel" xml:space="preserve">
+    <value>Werkt in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyCreatedLabel" xml:space="preserve">
+    <value>Toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyLastUsedLabel" xml:space="preserve">
+    <value>Laatst gebruikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyNeverUsed" xml:space="preserve">
+    <value>Nog niet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeySharedWarning" xml:space="preserve">
+    <value>Toegevoegd op een gedeelde installatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyRenameButton" xml:space="preserve">
+    <value>Naam wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyRemoveButton" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyRenamePrompt" xml:space="preserve">
+    <value>Nieuwe naam voor deze passkey:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyRemoveConfirm" xml:space="preserve">
+    <value>Deze passkey verwijderen? Hij werkt meteen niet meer bij Resgrid en sessies die ermee zijn aangemeld, worden beëindigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyAdded" xml:space="preserve">
+    <value>Passkey toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyRemoved" xml:space="preserve">
+    <value>Passkey verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyCancelled" xml:space="preserve">
+    <value>Het passkeyvenster is gesloten. Er is niets gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyNotSupported" xml:space="preserve">
+    <value>Deze browser ondersteunt geen passkeys. Gebruik in plaats daarvan uw authenticator-app.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyFailed" xml:space="preserve">
+    <value>De passkey kon niet worden gebruikt. Probeer het opnieuw of gebruik uw authenticator-app.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyLimitReached" xml:space="preserve">
+    <value>U hebt al het maximumaantal passkeys voor het web. Verwijder er eerst een.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyWithPasskeyButton" xml:space="preserve">
+    <value>Een passkey gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyAppWeb" xml:space="preserve">
+    <value>Web</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyAppResponder" xml:space="preserve">
+    <value>Responder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyAppUnit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyAppDispatch" xml:space="preserve">
+    <value>Dispatch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyAppCommand" xml:space="preserve">
+    <value>IC</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyRenamed" xml:space="preserve">
+    <value>Naam van passkey gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasskeyAlreadyRegistered" xml:space="preserve">
+    <value>Dit apparaat of deze beveiligingssleutel bevat al een passkey voor uw account in deze app.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaDescription" xml:space="preserve">
+    <value>Uw wachtwoord is aanvaard. Voltooi het aanmelden met een van uw verificatiemethoden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveWithResponderButton" xml:space="preserve">
+    <value>Goedkeuren met Responder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalNumberLabel" xml:space="preserve">
+    <value>Open Responder op uw telefoon en keur het verzoek goed. Controleer of dit nummer wordt getoond:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalWaiting" xml:space="preserve">
+    <value>Wachten op uw goedkeuring in Responder…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalDenied" xml:space="preserve">
+    <value>Het verzoek is geweigerd in Responder. Gebruik een andere methode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalExpired" xml:space="preserve">
+    <value>Het verzoek is beëindigd voordat het was goedgekeurd. Begin opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalCancelButton" xml:space="preserve">
+    <value>Niet langer wachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalUnavailable" xml:space="preserve">
+    <value>Goedkeuren met Responder is momenteel niet mogelijk. Gebruik een andere methode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaFailed" xml:space="preserve">
+    <value>Dat is niet gelukt. Probeer het opnieuw of gebruik een andere methode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaExpired" xml:space="preserve">
+    <value>Het aanmelden duurde te lang. Meld u opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaTooManyAttempts" xml:space="preserve">
+    <value>Te veel mislukte pogingen. Wacht enkele minuten en meld u opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaPolicyChanged" xml:space="preserve">
+    <value>Het aanmeldbeleid van uw organisatie is gewijzigd. Meld u opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaSignInChanged" xml:space="preserve">
+    <value>De aanmeldgegevens van uw account zijn gewijzigd. Meld u opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaUnavailable" xml:space="preserve">
+    <value>Aanmelden is tijdelijk niet beschikbaar. Probeer het straks opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaInvalid" xml:space="preserve">
+    <value>Deze aanmelding is niet meer geldig. Meld u opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaMethodUnavailable" xml:space="preserve">
+    <value>Die verificatiemethode is niet beschikbaar voor deze aanmelding. Gebruik een andere methode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaMaximumSessions" xml:space="preserve">
+    <value>Het maximumaantal actieve sessies van uw organisatie is bereikt. Beëindig een van uw sessies of neem contact op met uw beheerder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaRecoveryUsed" xml:space="preserve">
+    <value>U hebt aangemeld met een herstelcode. Hebt u uw authenticator-app niet meer, vervang die dan nu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseAnotherMethodLink" xml:space="preserve">
+    <value>Een andere methode gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoSignInLink" xml:space="preserve">
+    <value>Aanmelden met single sign-on</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoLogOnHeader" xml:space="preserve">
+    <value>Single sign-on</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoLogOnDescription" xml:space="preserve">
+    <value>Voer uw gebruikersnaam of de code van uw organisatie in. U meldt aan met de identiteitsprovider van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoUsernameLabel" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoOr" xml:space="preserve">
+    <value>of</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoDepartmentCodeLabel" xml:space="preserve">
+    <value>Organisatiecode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoContinueButton" xml:space="preserve">
+    <value>Doorgaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoUsePasswordLink" xml:space="preserve">
+    <value>Toch met een wachtwoord aanmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoLogOnNeedsEntry" xml:space="preserve">
+    <value>Voer uw gebruikersnaam of de code van uw organisatie in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoUnavailable" xml:space="preserve">
+    <value>Single sign-on is niet beschikbaar voor deze aanmelding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoRestart" xml:space="preserve">
+    <value>Die aanmelding kon niet aan deze browser worden gekoppeld. Begin opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoDeniedByProvider" xml:space="preserve">
+    <value>Uw identiteitsprovider heeft u niet aangemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoFailed" xml:space="preserve">
+    <value>Single sign-on kon niet worden voltooid. Begin opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoExpired" xml:space="preserve">
+    <value>Single sign-on duurde te lang. Begin opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoAccessDenied" xml:space="preserve">
+    <value>Dit account kan hier niet aanmelden met single sign-on. Behoort u tot meer dan één organisatie, meld dan aan met uw Resgrid-wachtwoord, open Uw organisaties en sta eerst single sign-on toe voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoAccountMismatch" xml:space="preserve">
+    <value>Uw identiteitsprovider heeft een ander account aangemeld. Begin opnieuw met het account dat u hier gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoNotFresh" xml:space="preserve">
+    <value>Uw identiteitsprovider heeft geen nieuwe aanmelding bevestigd. Begin opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoProviderMfaNotConfirmed" xml:space="preserve">
+    <value>Uw identiteitsprovider heeft geen meervoudige verificatie bevestigd. Gebruik een andere methode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoMfaEnrollmentRequired" xml:space="preserve">
+    <value>Uw organisatie vereist meervoudige verificatie en dit account heeft die nog niet. Vraag uw beheerder hoe u die instelt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyWithProviderButton" xml:space="preserve">
+    <value>Verifiëren bij uw identiteitsprovider</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReauthenticateWithSsoButton" xml:space="preserve">
+    <value>Bevestigen met single sign-on</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FederatedMfaNeedsResgridMfaShort" xml:space="preserve">
+    <value>Voor het testen van de toewijzing is een recente verificatie met uw authenticator-app of een passkey nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FederatedMfaTestFailed" xml:space="preserve">
+    <value>De testaanmelding bevatte geen waarde die de toewijzing als MFA telt. Controleer de toewijzing en uw identiteitsprovider en test opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FederatedMfaTestChanged" xml:space="preserve">
+    <value>De toewijzing is tijdens de test gewijzigd. Test ze opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FederatedMfaTestPassed" xml:space="preserve">
+    <value>De toewijzing is geslaagd voor de test en is nu van kracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaSetupHeader" xml:space="preserve">
+    <value>Stel uw authenticator-app in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMfaSetupDescription" xml:space="preserve">
+    <value>Uw organisatie vereist een tweede factor en dit account heeft er nog geen. Stel een authenticator-app in om het aanmelden te voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupCompleteButton" xml:space="preserve">
+    <value>Verifiëren en aanmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupExpired" xml:space="preserve">
+    <value>De instelcode is verlopen. Er wordt een nieuwe getoond; scan die opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToSignInLink" xml:space="preserve">
+    <value>Terug naar aanmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LostFactorLink" xml:space="preserve">
+    <value>Ik ben mijn authenticator kwijt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LostFactorHeader" xml:space="preserve">
+    <value>Uw authenticator kwijt?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LostFactorWithCodeDescription" xml:space="preserve">
+    <value>Hebt u uw herstelcodes bewaard, voer er dan een in om een nieuwe authenticator-app in te stellen en verloren passkeys te verwijderen. Alle sessies worden afgemeld, waarna u opnieuw aanmeldt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRecoveryButton" xml:space="preserve">
+    <value>Mijn authenticator vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LostFactorSignInFirst" xml:space="preserve">
+    <value>Om een herstelcode te gebruiken, meldt u eerst aan met uw wachtwoord of single sign-on en kiest u daarna "Ik ben mijn authenticator kwijt".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LostFactorNoCodeHeader" xml:space="preserve">
+    <value>Geen herstelcode?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LostFactorNoCodeDescription" xml:space="preserve">
+    <value>Resgrid kan een verloren authenticator niet automatisch opnieuw instellen. Vraag de beheerders van uw organisatie om contact op te nemen met Resgrid-support, die uw identiteit samen met uw organisatie controleert voordat er iets wordt gewijzigd. Blijf tot dan de eigen procedures van uw organisatie volgen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryHeader" xml:space="preserve">
+    <value>Uw authenticator vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryDescription" xml:space="preserve">
+    <value>Stel uw nieuwe authenticator-app in en voer de code in die ze toont. Kies de passkeys die u kwijt bent; die worden verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryPasskeysLabel" xml:space="preserve">
+    <value>Passkeys die als verloren worden verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCompleteButton" xml:space="preserve">
+    <value>Vervangen en overal afmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCancelButton" xml:space="preserve">
+    <value>Herstel annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCompleteHeader" xml:space="preserve">
+    <value>Uw authenticator is vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryCompleteDescription" xml:space="preserve">
+    <value>Alle sessies zijn afgemeld. Sla uw nieuwe herstelcodes op en meld u daarna opnieuw aan met uw nieuwe authenticator.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoverySignInAgainButton" xml:space="preserve">
+    <value>Aanmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryEnded" xml:space="preserve">
+    <value>Dit herstel is niet meer geldig. Meld u aan en begin opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryUnavailable" xml:space="preserve">
+    <value>Herstel is tijdelijk niet beschikbaar. Meld u aan en probeer het opnieuw met een andere herstelcode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryPasskeyNotFound" xml:space="preserve">
+    <value>Een van de te verwijderen passkeys is niet van u of is al verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoReturnContinuing" xml:space="preserve">
+    <value>Terugkeren van de aanmelding van uw organisatie…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SsoReturnContinue" xml:space="preserve">
+    <value>Doorgaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationTitle" xml:space="preserve">
+    <value>Gedeeld werkstation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationDescription" xml:space="preserve">
+    <value>Op een gedeeld werkstation wordt elke aanmelding in deze browser vergrendeld bij inactiviteit, eindigt ze bij de shiftlimiet en wordt de browser nooit onthouden. Elke operator meldt aan met een eigen account.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationUseLabel" xml:space="preserve">
+    <value>Deze browser als gedeeld werkstation gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationLabelLabel" xml:space="preserve">
+    <value>Naam van het werkstation (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationLabelHelp" xml:space="preserve">
+    <value>Een naam voor support, zoals "Dispatchpost 2". Hij identificeert het werkstation, niet een persoon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationSaveButton" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationSaved" xml:space="preserve">
+    <value>Deze browser is nu een gedeeld werkstation. Dit geldt vanaf de volgende aanmelding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationRemoved" xml:space="preserve">
+    <value>Deze browser is geen gedeeld werkstation meer. Dit geldt vanaf de volgende aanmelding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationUnavailable" xml:space="preserve">
+    <value>De modus gedeeld werkstation is niet beschikbaar in deze Resgrid-installatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationLink" xml:space="preserve">
+    <value>Instellingen gedeeld werkstation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationNotice" xml:space="preserve">
+    <value>Gedeeld werkstation: aanmeldingen hier worden vergrendeld bij inactiviteit en onthouden deze browser nooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedWorkstationNoticeNamed" xml:space="preserve">
+    <value>Gedeeld werkstation ({0}): aanmeldingen hier worden vergrendeld bij inactiviteit en onthouden deze browser nooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedLockedHeader" xml:space="preserve">
+    <value>Werkstation vergrendeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedLockedIdle" xml:space="preserve">
+    <value>Dit werkstation is vergrendeld wegens inactiviteit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedLockedExplicit" xml:space="preserve">
+    <value>Dit werkstation is vergrendeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedLockedOperator" xml:space="preserve">
+    <value>Aangemeld als {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedLockedInstruction" xml:space="preserve">
+    <value>Alleen {0} kan het ontgrendelen. Iemand anders: wissel van operator of beëindig de shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedUnlockButton" xml:space="preserve">
+    <value>Ontgrendelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedSwitchOperatorButton" xml:space="preserve">
+    <value>Van operator wisselen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedEndShiftButton" xml:space="preserve">
+    <value>Shift beëindigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedLockButton" xml:space="preserve">
+    <value>Vergrendelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedStaySignedInButton" xml:space="preserve">
+    <value>Aangemeld blijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedBarLocksIn" xml:space="preserve">
+    <value>Vergrendelt over {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedIdleWarning" xml:space="preserve">
+    <value>Dit werkstation wordt over {0} seconden vergrendeld wegens inactiviteit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedShiftEndsSoon" xml:space="preserve">
+    <value>De shift eindigt over {0} minuten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedUnlockNeedsAuthenticator" xml:space="preserve">
+    <value>Snel ontgrendelen vereist een authenticator-app of een andere verificatiemethode. Beëindig de shift en meld opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedUnlockNeedsSso" xml:space="preserve">
+    <value>Uw organisatie vereist single sign-on. Beëindig de shift en meld aan met SSO.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedUnlockLockChanged" xml:space="preserve">
+    <value>Het werkstation is opnieuw vergrendeld. Ontgrendel het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedUnlockSessionEnded" xml:space="preserve">
+    <value>Deze sessie is beëindigd. Beëindig de shift en meld opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedUnlockTooManyAttempts" xml:space="preserve">
+    <value>Te veel ontgrendelpogingen. Wacht enkele minuten of beëindig de shift en meld opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedSessionUpdateFailed" xml:space="preserve">
+    <value>De sessie kon niet worden bijgewerkt. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedShiftEnded" xml:space="preserve">
+    <value>De shift op dit gedeelde werkstation is beëindigd. Meld u opnieuw aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedShiftEndedByOperator" xml:space="preserve">
+    <value>Shift beëindigd. Dit werkstation is klaar voor de volgende aanmelding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedSwitchOperatorDone" xml:space="preserve">
+    <value>Afgemeld. De volgende operator kan nu aanmelden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpHoldingSubmission" xml:space="preserve">
+    <value>Wat u aan het opslaan was, wordt vastgehouden. Verifieer hieronder en het wordt opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpSubmissionNotHeld" xml:space="preserve">
+    <value>Wat u hebt ingediend, kon niet worden vastgehouden. Ga na het verifiëren terug en dien het opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumePageTitle" xml:space="preserve">
+    <value>Uw opslag wordt voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumeSaving" xml:space="preserve">
+    <value>Bezig met voltooien van wat u aan het opslaan was...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumeContinueButton" xml:space="preserve">
+    <value>Doorgaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumeUnavailable" xml:space="preserve">
+    <value>Deze opslag is al verzonden of is verlopen. Ga terug en dien opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumeScriptFailed" xml:space="preserve">
+    <value>Uw wijziging kon niet worden opgeslagen. Ga terug en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumeGoBack" xml:space="preserve">
+    <value>Teruggaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpUseReauthenticationLink" xml:space="preserve">
+    <value>Toch uw wachtwoord of de aanmelding van uw organisatie gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpReauthenticateIntro" xml:space="preserve">
+    <value>Bevestig voor uw veiligheid dat u het bent om door te gaan: voer uw wachtwoord in of meld opnieuw aan met de identiteitsprovider van uw organisatie. U wordt niet afgemeld en uw sessie wordt niet verlengd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReauthenticateEntryIntro" xml:space="preserve">
+    <value>U hebt aangemeld via de single sign-on van een andere organisatie. Bevestig uw Resgrid-wachtwoord om naar deze organisatie over te schakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLockedOutError" xml:space="preserve">
+    <value>Te veel mislukte pogingen. Wacht enkele minuten en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

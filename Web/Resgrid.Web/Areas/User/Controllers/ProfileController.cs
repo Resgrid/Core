@@ -36,6 +36,7 @@ using Newtonsoft.Json;
 using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
 using Resgrid.Web.Attributes;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -158,7 +159,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				ReportTypes.ChecklistCompliance => Resgrid.Services.ChecklistReportDocuments.Text("ChecklistComplianceReport"),
 				ReportTypes.ChecklistMissed => Resgrid.Services.ChecklistReportDocuments.Text("ChecklistMissedReport"),
-				ReportTypes.CertificationCompliance => "Certification Compliance",
+				ReportTypes.Staffing => ScreenTexts.Get("Msg.Profile.Report.Staffing"),
+				ReportTypes.Personnel => ScreenTexts.Get("Msg.Profile.Report.Personnel"),
+				ReportTypes.Certifications => ScreenTexts.Get("Msg.Profile.Report.Certifications"),
+				ReportTypes.ShiftReadiness => ScreenTexts.Get("Msg.Profile.Report.ShiftReadiness"),
+				ReportTypes.CertificationCompliance => ScreenTexts.Get("Msg.Profile.Report.CertificationCompliance"),
+				ReportTypes.IncidentSituationReport => ScreenTexts.Get("Msg.Profile.Report.IncidentSituationReport"),
+				ReportTypes.IncidentDailyCost => ScreenTexts.Get("Msg.Profile.Report.IncidentDailyCost"),
 				ReportTypes.ErtManagement => Resgrid.Services.FireProtectionService.Localized("MrTitle", culture),
 				ReportTypes.DepartmentTaskCompletion => Resgrid.Services.DepartmentTasksService.Localized("CompletionReport", "Task completion and overdue", culture),
 				ReportTypes.UslaAnnualStatistics => Resgrid.Services.Records.UslaStatisticsService.Localized("UslaTitle", "USLA annual statistics", culture),
@@ -273,9 +280,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ScheduledTasksForJson st = new ScheduledTasksForJson();
 				st.ScheduleId = task.ScheduledTaskId;
 				if (task.ScheduleType == (int)ScheduleTypes.Weekly)
-					st.ScheduleType = "Weekly";
+					st.ScheduleType = ScreenTexts.Get("Msg.Profile.Weekly");
 				else
-					st.ScheduleType = "Specific Date";
+					st.ScheduleType = _profileLocalizer["SpecificDate"];
 
 				if (task.SpecifcDate.HasValue)
 					st.SpecifcDate = task.SpecifcDate; // already department-local
@@ -285,25 +292,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 				StringBuilder days = new StringBuilder();
 
 				if (task.Monday)
-					days.Append("M");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayMonday"));
 
 				if (task.Tuesday)
-					days.Append("T");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayTuesday"));
 
 				if (task.Wednesday)
-					days.Append("W");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayWednesday"));
 
 				if (task.Thursday)
-					days.Append("Th");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayThursday"));
 
 				if (task.Friday)
-					days.Append("F");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayFriday"));
 
 				if (task.Saturday)
-					days.Append("S");
+					days.Append(ScreenTexts.Get("Msg.Profile.DaySaturday"));
 
 				if (task.Sunday)
-					days.Append("Su");
+					days.Append(ScreenTexts.Get("Msg.Profile.DaySunday"));
 
 				days.Append(" @ " + task.Time);
 
@@ -372,15 +379,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 					daysCount++;
 
 				if (daysCount == 0)
-					ModelState.AddModelError("", "You need to select at least one day for a days of the week schedule.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.ScheduleDayRequired"));
 
 				if (String.IsNullOrWhiteSpace(model.Time))
-					ModelState.AddModelError("", "You need to supply a time of day that the report will run.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.ReportTimeRequired"));
 			}
 			else
 			{
 				if (String.IsNullOrWhiteSpace(model.SpecifcDate))
-					ModelState.AddModelError("", "You need to supply a date and time that the report will run.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.ReportDateRequired"));
 			}
 
 			if (ModelState.IsValid)
@@ -513,15 +520,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 					daysCount++;
 
 				if (daysCount == 0)
-					ModelState.AddModelError("", "You need to select at least one day for a days of the week schedule.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.ScheduleDayRequired"));
 
 				if (String.IsNullOrWhiteSpace(model.Time))
-					ModelState.AddModelError("", "You need to supply a time of day that the report will run.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.ReportTimeRequired"));
 			}
 			else
 			{
 				if (String.IsNullOrWhiteSpace(model.SpecifcDate))
-					ModelState.AddModelError("", "You need to supply a date and time that the report will run.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.ReportDateRequired"));
 			}
 
 			if (ModelState.IsValid)
@@ -699,15 +706,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 					daysCount++;
 
 				if (daysCount == 0)
-					ModelState.AddModelError("", "You need to select at least one day for a days of the week schedule.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.ScheduleDayRequired"));
 
 				if (String.IsNullOrWhiteSpace(model.Time))
-					ModelState.AddModelError("", "You need to supply a time of day that the staffing level will change.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.StaffingTimeRequired"));
 			}
 			else
 			{
 				if (String.IsNullOrWhiteSpace(model.SpecifcDate))
-					ModelState.AddModelError("", "You need to supply a date and time that the staffing level will change.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.StaffingDateRequired"));
 			}
 
 			if (ModelState.IsValid)
@@ -774,9 +781,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var st = new ScheduledTasksForJson();
 				st.ScheduleId = task.ScheduledTaskId;
 				if (task.ScheduleType == (int)ScheduleTypes.Weekly)
-					st.ScheduleType = "Weekly";
+					st.ScheduleType = ScreenTexts.Get("Msg.Profile.Weekly");
 				else
-					st.ScheduleType = "Specific Date";
+					st.ScheduleType = _profileLocalizer["SpecificDate"];
 
 				if (task.SpecifcDate.HasValue)
 					st.SpecifcDate = task.SpecifcDate; // already department-local
@@ -786,25 +793,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var days = new StringBuilder();
 
 				if (task.Monday)
-					days.Append("M");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayMonday"));
 
 				if (task.Tuesday)
-					days.Append("T");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayTuesday"));
 
 				if (task.Wednesday)
-					days.Append("W");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayWednesday"));
 
 				if (task.Thursday)
-					days.Append("Th");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayThursday"));
 
 				if (task.Friday)
-					days.Append("F");
+					days.Append(ScreenTexts.Get("Msg.Profile.DayFriday"));
 
 				if (task.Saturday)
-					days.Append("S");
+					days.Append(ScreenTexts.Get("Msg.Profile.DaySaturday"));
 
 				if (task.Sunday)
-					days.Append("Su");
+					days.Append(ScreenTexts.Get("Msg.Profile.DaySunday"));
 
 				days.Append(" @ " + task.Time);
 
@@ -816,11 +823,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var stateDetail = StatusOptionIds.FindCustom(await _customStateService.GetAllCustomStatesForDepartmentAsync(DepartmentId), CustomStateTypes.Staffing, state);
 
 				if (stateDetail != null)
-					st.Data = stateDetail.ButtonText;
+					st.Data = stateDetail.DisplayText();
 				else if (state <= CallStatusLinkage.MaxBuiltInStatusId)
-					st.Data = ((UserStateTypes)state).ToString();
+					st.Data = BuiltInNames.ForEnum((UserStateTypes)state);
 				else
-					st.Data = "Unknown";
+					st.Data = ScreenTexts.Get("Msg.Unknown");
 
 				scheduleJson.Add(st);
 			}
@@ -912,15 +919,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 					daysCount++;
 
 				if (daysCount == 0)
-					ModelState.AddModelError("", "You need to select at least one day for a days of the week schedule.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.ScheduleDayRequired"));
 
 				if (String.IsNullOrWhiteSpace(model.Time))
-					ModelState.AddModelError("", "You need to supply a time of day that the staffing level will change.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.StaffingTimeRequired"));
 			}
 			else
 			{
 				if (String.IsNullOrWhiteSpace(model.SpecifcDate))
-					ModelState.AddModelError("", "You need to supply a date and time that the staffing level will change.");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Profile.StaffingDateRequired"));
 			}
 
 			if (ModelState.IsValid)
@@ -1084,10 +1091,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (extenion != "jpg" && extenion != "jpeg" && extenion != "png" && extenion != "gif" && extenion != "gif" && extenion != "pdf" && extenion != "doc"
 					&& extenion != "docx" && extenion != "ppt" && extenion != "pptx" && extenion != "pps" && extenion != "ppsx" && extenion != "odt"
 					&& extenion != "xls" && extenion != "xlsx" && extenion != "txt")
-					ModelState.AddModelError("fileToUpload", string.Format("File type ({0}) is not importable.", extenion));
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Msg.Profile.FileTypeInvalid", extenion));
 
 				if (fileToUpload.Length > 10000000)
-					ModelState.AddModelError("fileToUpload", "Document is too large, must be smaller then 10MB.");
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Msg.Profile.FileTooLarge"));
 			}
 
 			var types = await PersonCertificationTypesAsync();
@@ -1171,10 +1178,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (extenion != "jpg" && extenion != "jpeg" && extenion != "png" && extenion != "gif" && extenion != "gif" && extenion != "pdf" && extenion != "doc"
 					&& extenion != "docx" && extenion != "ppt" && extenion != "pptx" && extenion != "pps" && extenion != "ppsx" && extenion != "odt"
 					&& extenion != "xls" && extenion != "xlsx" && extenion != "txt")
-					ModelState.AddModelError("fileToUpload", string.Format("File type ({0}) is not importable.", extenion));
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Msg.Profile.FileTypeInvalid", extenion));
 
 				if (fileToUpload.Length > 10000000)
-					ModelState.AddModelError("fileToUpload", "Document is too large, must be smaller then 10MB.");
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Msg.Profile.FileTooLarge"));
 			}
 
 			if (ModelState.IsValid)
@@ -1450,7 +1457,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (string.IsNullOrWhiteSpace(user.Email) || !await _userManager.IsEmailConfirmedAsync(user))
 				{
 					ModelState.AddModelError(string.Empty,
-						"A reset link cannot be sent until this user has a confirmed email address.");
+						ScreenTexts.Get("Msg.Profile.ResetEmailNotConfirmed"));
 					return View(model);
 				}
 
@@ -1458,7 +1465,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!await IsAccountEmailVerifiedAsync(user.Id))
 				{
 					ModelState.AddModelError(string.Empty,
-						"A reset link cannot be sent until this user has verified their email address. They can use Forgot Password on the sign-in page.");
+						ScreenTexts.Get("Msg.Profile.ResetEmailNotVerified"));
 					return View(model);
 				}
 
@@ -1653,14 +1660,24 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!issued || !emailSent)
 			{
 				ModelState.AddModelError(string.Empty,
-					"The password reset email could not be sent. Wait before trying again or verify the user's email configuration.");
+					ScreenTexts.Get("Msg.Profile.ResetEmailFailed"));
 				return View(model);
 			}
 
 			TempData["PasswordResetMessage"] = linkLifetime.HasValue
-				? $"A single-use password reset link was sent to the user's confirmed email address. It works for {Resgrid.Services.EmailService.DescribeLinkLifetime(linkLifetime.Value)}."
-				: "A single-use password reset link was sent to the user's confirmed email address.";
+				? ScreenTexts.Get("Msg.Profile.ResetLinkSentFor", LinkLifetimeText(linkLifetime.Value))
+				: ScreenTexts.Get("Msg.Profile.ResetLinkSent");
 			return RedirectToAction(nameof(ResetPasswordForUser), new { userId = user.Id });
+		}
+
+		/// <summary>"2 hours", "45 minutes" in the member's language; the reset email's own wording is EmailService.DescribeLinkLifetime.</summary>
+		private static string LinkLifetimeText(TimeSpan lifetime)
+		{
+			var minutes = Math.Max(1, (int)Math.Round(lifetime.TotalMinutes));
+			if (minutes >= 60 && minutes % 60 == 0)
+				return minutes == 60 ? ScreenTexts.Get("Msg.Profile.LifetimeHour") : ScreenTexts.Get("Msg.Profile.LifetimeHours", minutes / 60);
+
+			return minutes == 1 ? ScreenTexts.Get("Msg.Profile.LifetimeMinute") : ScreenTexts.Get("Msg.Profile.LifetimeMinutes", minutes);
 		}
 
 		private bool TryGetMfaVerifiedAtUtc(out DateTime verifiedAtUtc)
@@ -1764,14 +1781,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<string> JoinDepartment(int id, string code)
 		{
 			if (id == 0 || String.IsNullOrWhiteSpace(code))
-				return "Department Id and Code are required.";
+				return ScreenTexts.Get("Msg.Profile.JoinIdAndCodeRequired");
 
 			var refused = await CheckJoinCodeAsync(id, code);
 			if (refused != null)
 				return refused;
 
 			if (await _departmentsService.IsMemberOfDepartmentAsync(id, UserId))
-				return "You are already a member of this department and cannot join it again.";
+				return ScreenTexts.Get("Msg.Profile.JoinAlreadyMember");
 
 			if (!await _limitsService.CanDepartmentAddNewUserAsync(id, true))
 				return _profileLocalizer["JoinDepartmentFull"];
@@ -2326,13 +2343,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> _Upload(ICollection<IFormFile> files)
 		{
-			if (files == null || !files.Any()) return Json(new { success = false, errorMessage = "No file uploaded." });
+			if (files == null || !files.Any()) return Json(new { success = false, errorMessage = ScreenTexts.Get("Msg.Profile.UploadMissing") });
 
 			var file = files.FirstOrDefault();  // get ONE only
 
-			if (file == null || !IsImage(file)) return Json(new { success = false, errorMessage = "File is of wrong format." });
+			if (file == null || !IsImage(file)) return Json(new { success = false, errorMessage = ScreenTexts.Get("Msg.Profile.UploadWrongFormat") });
 
-			if (file.Length <= 0) return Json(new { success = false, errorMessage = "File cannot be zero length." });
+			if (file.Length <= 0) return Json(new { success = false, errorMessage = ScreenTexts.Get("Msg.Profile.UploadEmpty") });
 
 			return Json(new { success = true }); // success
 		}

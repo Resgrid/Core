@@ -50,7 +50,8 @@
                 var overlays = {};
                 overlays[config.label] = layer;
                 control = L.control.layers(null, overlays, { collapsed: true }).addTo(map);
-                layer.addTo(map);
+                // startOff: the department keeps hydrants off its call maps until they are asked for.
+                if (!config.startOff) layer.addTo(map);
             }
         }
         function refresh() {

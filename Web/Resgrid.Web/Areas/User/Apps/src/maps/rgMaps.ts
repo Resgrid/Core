@@ -154,6 +154,8 @@ declare global {
       outOfService: string;
       failure: string;
       retry: string;
+      /** The department keeps hydrants off its call maps until they are asked for: offered, not drawn. */
+      startOff?: boolean;
     };
   }
 }
@@ -669,6 +671,7 @@ function addMapLibreHydrants(maplibre: MapLibreModule, map: import('maplibre-gl'
         id: 'rg-hydrants',
         type: 'circle',
         source: 'rg-hydrants',
+        layout: { visibility: config.startOff ? 'none' : 'visible' },
         paint: {
           'circle-radius': 7,
           'circle-color': ['get', 'color'],
@@ -696,7 +699,7 @@ function addMapLibreHydrants(maplibre: MapLibreModule, map: import('maplibre-gl'
       label.style.cssText = 'margin:0;font-weight:normal;cursor:pointer;';
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
-      checkbox.checked = true;
+      checkbox.checked = !config.startOff;
       checkbox.style.marginRight = '4px';
       checkbox.addEventListener('change', () => map.setLayoutProperty('rg-hydrants', 'visibility', checkbox.checked ? 'visible' : 'none'));
       label.appendChild(checkbox);

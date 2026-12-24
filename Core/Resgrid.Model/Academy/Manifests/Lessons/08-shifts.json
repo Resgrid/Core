@@ -55,6 +55,7 @@
     "es": "Planificar la cobertura y mantener informada a la central",
     "fr": "Planifier la couverture et tenir le centre d’alerte informé",
     "it": "Pianificare la copertura e tenere allineata la centrale",
+    "nl": "De bezetting plannen en de dispatching op de hoogte houden",
     "pl": "Planuj obsadę i informuj dyspozytornię",
     "sv": "Planera bemanningen och håll larmcentralen uppdaterad",
     "uk": "Плануйте покриття та тримайте диспетчерів в курсі"
@@ -72,6 +73,7 @@
         "es": "¿Para qué sirven los turnos?",
         "fr": "À quoi servent les gardes ?",
         "it": "A che cosa servono i turni?",
+        "nl": "Waarvoor dienen shifts?",
         "pl": "Do czego służą zmiany?",
         "sv": "Vad är pass till för?",
         "uk": "Для чого потрібні зміни?"
@@ -87,6 +89,7 @@
             "es": "Registrar el consumo de combustible",
             "fr": "Suivre la consommation de carburant",
             "it": "Tracciare il consumo di carburante",
+            "nl": "Het brandstofverbruik bijhouden",
             "pl": "Śledzenie zużycia paliwa",
             "sv": "Följa bränsleförbrukning",
             "uk": "Облік пального"
@@ -102,6 +105,7 @@
             "es": "Guardar fotos de incidentes",
             "fr": "Stocker les photos d’intervention",
             "it": "Archiviare le foto degli interventi",
+            "nl": "Foto's van interventies opslaan",
             "pl": "Przechowywanie zdjęć ze zdarzeń",
             "sv": "Lagra händelsefoton",
             "uk": "Зберігання фото подій"
@@ -117,6 +121,7 @@
             "es": "Planificar quién está de servicio y cuándo",
             "fr": "Planifier qui est de service et quand",
             "it": "Pianificare chi è in servizio e quando",
+            "nl": "Plannen wie wanneer van dienst is",
             "pl": "Planowanie, kto i kiedy pełni służbę",
             "sv": "Planera vem som är i tjänst och när",
             "uk": "Планування, хто і коли чергує"
@@ -136,6 +141,7 @@
         "es": "¿Cómo ayudan los turnos a la central?",
         "fr": "Comment les gardes aident-elles le centre d’alerte ?",
         "it": "In che modo i turni aiutano la centrale?",
+        "nl": "Hoe helpen shifts de dispatching?",
         "pl": "Jak zmiany pomagają dyspozytorni?",
         "sv": "Hur hjälper pass larmcentralen?",
         "uk": "Як зміни допомагають диспетчерам?"
@@ -151,6 +157,7 @@
             "es": "La central sabe quién está de servicio ahora",
             "fr": "Le centre d’alerte sait qui est de service maintenant",
             "it": "La centrale sa chi è in servizio in questo momento",
+            "nl": "De dispatching weet wie er nu van dienst is",
             "pl": "Dyspozytornia wie, kto teraz pełni służbę",
             "sv": "Larmcentralen vet vem som är i tjänst just nu",
             "uk": "Диспетчер знає, хто чергує саме зараз"
@@ -166,6 +173,7 @@
             "es": "Sustituyen a las llamadas",
             "fr": "Elles remplacent les interventions",
             "it": "Sostituiscono le chiamate",
+            "nl": "Ze vervangen interventies",
             "pl": "Zastępują zgłoszenia",
             "sv": "De ersätter larm",
             "uk": "Вони замінюють виклики"
@@ -181,6 +189,7 @@
             "es": "Ocultan miembros de las alertas",
             "fr": "Elles masquent des membres des alertes",
             "it": "Nascondono i membri dagli allarmi",
+            "nl": "Ze verbergen leden voor waarschuwingen",
             "pl": "Ukrywają członków przed alarmami",
             "sv": "De döljer medlemmar från larm",
             "uk": "Вони приховують учасників від сповіщень"
@@ -200,6 +209,7 @@
         "es": "Los miembros pueden apuntarse a turnos o cambiarlos donde el departamento lo permita.",
         "fr": "Les membres peuvent s’inscrire à des gardes ou les échanger si le service le permet.",
         "it": "I membri possono iscriversi ai turni o scambiarli dove il dipartimento lo consente.",
+        "nl": "Leden kunnen zich inschrijven voor shifts of ze ruilen waar de organisatie dat toelaat.",
         "pl": "Członkowie mogą zapisywać się na zmiany lub się nimi wymieniać, jeśli jednostka na to pozwala.",
         "sv": "Medlemmar kan anmäla sig till eller byta pass där organisationen tillåter det.",
         "uk": "Учасники можуть записуватися на зміни чи обмінюватися ними, якщо підрозділ це дозволяє."

@@ -551,6 +551,13 @@ Manage Callback Lists. Allows creating, editing, archiving and restoring the Hir
 
 Default: No permission row: department admins only. Source: PermissionTypes.ManageCallbackLists.
 
+<a id="permission-publishannouncements"></a>
+## Publish Announcements
+
+Publish Announcements. Allows publishing, editing and withdrawing department announcements, the messages members see full screen the next time they open the app, and reading who has closed each one and who has not. With no saved rule only department admins may; it can be widened to group admins or chosen roles, never to everyone. Announcements are department-wide, so there is no group lock: a holder may address the whole department or any group. Every member reads and closes the announcements meant for them without it. Publishing, edits and withdrawals are audited with their times and audience, never the text.
+
+Default: No permission row: department admins only. Source: PermissionTypes.PublishAnnouncements.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 
@@ -2074,6 +2081,13 @@ Dispatch Recommendation Config / Closest Unit Ranking. How closest-unit picks an
 
 Default: FastestResponse. Source: DispatchRecommendationConfig.ClosestUnitRanking.
 
+<a id="field-dispatchrecommendationconfig-ownresourcesfirst"></a>
+## Dispatch Recommendation Config / Own Resources First
+
+Dispatch Recommendation Config / Own Resources First. Whether run cards pick units and people from external groups only for what the department's own resources cannot fill, however close the external ones are. Own resources inside their rest period still go first. Off by default: external resources then rank with everything else. A group is marked external on its edit page, and the groups under it follow it. External units are never suggested for a move-up and never sent to a waiting call automatically, whatever this setting is.
+
+Default: false. Source: DispatchRecommendationConfig.OwnResourcesFirst.
+
 <a id="field-dispatchrecommendationconfig-etashortlistsize"></a>
 ## Dispatch Recommendation Config / ETA Shortlist Size
 
@@ -2633,6 +2647,11 @@ Marine conditions Water temperature, waves, wind, tides and the surf zone foreca
 
 People counts. How many people are in each beach zone, hall, entrance or field, from people counters, camera systems that count on the device, or head counts. People Counts lists each active area with the newest count of people in it, its capacity and how full it is (normal, nearly full, full), and today's entries, exits and highest count. An area is any counted place: a beach zone, a convention hall, an arena entrance, a festival field; it may belong to a station or venue group. Department administrators add areas under Areas with a name, a code that counting systems send, an optional capacity and the percent of capacity at which the area is nearly full (85 by default). Counting systems send counts to the v4 API (PeopleCounts/SubmitCounts) with a department API key holding the scope Send people counts: occupancy (people in the area at a time) and entries and exits over 1 to 60 minutes; up to 1000 counts a request, up to 30 days late; a repeated count replaces the first. Displays and partner dashboards read the newest counts with the scope Read people counts. Members with the Record People Counts permission (department and group admins by default, each for their own group) enter head counts on the page. When a fresh occupancy count reaches the nearly-full threshold or the capacity, or falls back below nearly full, a workflow trigger fires once per crossing (People count area nearly full, full, back to normal), so a workflow can message the people who should act. The report shows a period's counts by area, day, hour and weekday with a heat map and a CSV. Counts only: the API has no field for an image, a device or a person, and individual counts are kept 35 days while the hourly figures stay for the report. The menu link shows for every member once the department has an active area, and for department administrators always.
 
+<a id="announcements"></a>
+## Announcements
+
+Announcements. A message from the department that each member sees full screen the next time they open the app, or when the app comes back to the screen, and closes with Tap to continue. Each member sees it once, whatever number of devices they use; one closed without a connection is recorded when the connection returns. Holders of Publish Announcements (department admins by default) write a title (up to 150 characters) and a plain-text message (up to 4,000), and choose who it is for: everyone, or the members of any chosen group, role, shift, unit type or certification. A group means its own members, not those of groups under it, and members who join later see the announcement while it is showing. It starts now or at a set department time and ends at a set time or when any publisher withdraws it. An edit can show it again to members who already closed it. A push notification when it starts is optional and off by default; it is an ordinary notification, never a dispatch tone, and goes only to members who have not closed it. Several announcements show one after another, oldest first. An incoming call or a call the member opened from a notification always comes first. A BigBoard shows an announcement for 60 seconds and then returns to the board, which does not count as closed. The announcement's page lists by name who has closed it and when, and who has not. At most 20 announcements may be scheduled or showing at once. Free, no add-on.
+
 <a id="setting-bigboardmapzoomlevel"></a>
 ## Big Board Map Zoom Level
 
@@ -2887,6 +2906,13 @@ Default: none (Resgrid's providers). Source: DepartmentSettingTypes.MappingProvi
 Destination suggestions. Suggests the best destination for a call, and for a unit's status destination, from the department's destination rules (Mapping, Manage POIs, Destination Rules) and the incident location, with drive time and distance. Suggest and fill also fills a new call's empty destination with the best one; dispatchers and crews can still choose another. Off by default, because each suggestion looks up drive times.
 
 Default: off (preferred capability window 3 minutes). Source: DepartmentSettingTypes.DestinationSuggestions.
+
+<a id="setting-callmaplayers"></a>
+## Layers on call maps
+
+Layers on call maps. Which layers the maps for entering and opening calls start with, set under Mapping, Layers. Hydrants and each of the department's map layers can follow the other maps, always start shown or always start hidden, so a call's pin is not buried. It covers new, updated, archived and scheduled calls on the website and the map for picking a call's location in the apps. Anyone can still switch a hidden layer on while the map is open; the next call starts from the setting again.
+
+Default: hydrants shown, each map layer by its own default. Source: DepartmentSettingTypes.CallMapLayers.
 
 <a id="setting-mappingmapstyle"></a>
 ## Mapping Map Style

@@ -1,21 +1,22 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Command.NewCommandView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-	ViewBag.Title = "Resgrid | Edit Command Board";
+	ViewBag.Title = "Resgrid | " + screenText["Command.EditBoard"];
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-4">
-		<h2>Edit Command Board</h2>
+		<h2>@screenText["Command.EditBoard"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
-				<a asp-controller="Command" asp-action="Index" asp-route-area="User">Command Boards</a>
+				<a asp-controller="Command" asp-action="Index" asp-route-area="User">@screenText["Command.Boards"]</a>
 			</li>
 			<li class="active">
-				<strong>Edit Command Board</strong>
+				<strong>@screenText["Command.EditBoard"]</strong>
 			</li>
 		</ol>
 	</div>
@@ -46,8 +47,8 @@
 
 						<div class="form-group">
 							<div class="col-sm-4 col-sm-offset-2">
-								<a class="btn btn-white" asp-controller="Command" asp-action="Index" asp-route-area="User">Cancel</a>
-								<button class="btn btn-primary" type="submit">Save Command Board</button>
+								<a class="btn btn-white" asp-controller="Command" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
+								<button class="btn btn-primary" type="submit">@screenText["Command.SaveBoard"]</button>
 							</div>
 						</div>
 					</form>

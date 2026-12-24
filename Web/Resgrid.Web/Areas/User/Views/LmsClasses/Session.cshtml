@@ -16,7 +16,8 @@
     var culture = CultureInfo.CurrentCulture;
     ViewBag.Title = "Resgrid | " + session.Title;
     ViewData["Title"] = session.Title;
-    ViewData["Subtitle"] = Model.Local(session.StartsOn).ToString("f", culture) + " – " + Model.Local(session.EndsOn).ToString("t", culture);
+    // "f" spells out the day and month, so both times follow the page's language.
+    ViewData["Subtitle"] = Model.Local(session.StartsOn).ToString("f", CultureInfo.CurrentUICulture) + " – " + Model.Local(session.EndsOn).ToString("t", CultureInfo.CurrentUICulture);
     ViewData["Message"] = Model.Message;
     ViewData["Error"] = Model.Error;
     var scheduled = session.Status == (int)LmsClassSessionStatuses.Scheduled;

@@ -165,7 +165,7 @@
 							<p class="lead"><strong>@number.PhoneNumber</strong> <small>@DedicatedNumberView.CountryName(number.CountryCode)</small></p>
 							@if (number.ProvisionedOn.HasValue)
 							{
-								<p class="text-muted">@string.Format(localizer["ProvisionedOn"].Value, number.ProvisionedOn.Value.ToString("D"))</p>
+								<p class="text-muted">@string.Format(localizer["ProvisionedOn"].Value, number.ProvisionedOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</p>
 							}
 							@if (Model.ActiveSchedule != null)
 							{

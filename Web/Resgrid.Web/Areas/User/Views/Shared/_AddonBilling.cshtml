@@ -123,7 +123,7 @@
                             <p>@string.Format(addonLocalizer["PacksNextMonth"].Value, Money(packs.NextMonthly))</p>
                             @if (packs.ScheduledPacks.HasValue && packs.ScheduledPacks.Value != packs.Packs && packs.NextBillingUtc.HasValue)
                             {
-                                <p class="text-muted">@string.Format(addonLocalizer["PacksScheduledNote"].Value, packs.NextBillingUtc.Value.ToString("D"), packs.ScheduledPacks.Value)</p>
+                                <p class="text-muted">@string.Format(addonLocalizer["PacksScheduledNote"].Value, packs.NextBillingUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture), packs.ScheduledPacks.Value)</p>
                             }
                         }
                         <ul class="rg-addon-features">
@@ -189,11 +189,11 @@
                             }
                             @if (status.Cancelled && status.PaidThroughUtc.HasValue)
                             {
-                                <p class="text-warning">@string.Format(addonLocalizer["BillingStatusCancelled"].Value, status.PaidThroughUtc.Value.ToString("D"))</p>
+                                <p class="text-warning">@string.Format(addonLocalizer["BillingStatusCancelled"].Value, status.PaidThroughUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</p>
                             }
                             else if (status.PaidThroughUtc.HasValue)
                             {
-                                <p class="text-muted">@string.Format(addonLocalizer["BillingPaidThrough"].Value, status.PaidThroughUtc.Value.ToString("D"))</p>
+                                <p class="text-muted">@string.Format(addonLocalizer["BillingPaidThrough"].Value, status.PaidThroughUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</p>
                             }
                         }
                         else if (!Model.AwaitingActivation)

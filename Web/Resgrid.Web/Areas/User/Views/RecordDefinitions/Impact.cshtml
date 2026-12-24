@@ -1,4 +1,5 @@
 @using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.Records
 @model Resgrid.Web.Areas.User.Models.Records.RecordDefinitionImpactView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
 @{
@@ -26,7 +27,7 @@
 			<p class="text-muted">@localizer["DefinitionImpactIntro"]</p>
 			<dl class="dl-horizontal">
 				<dt>@localizer["DefinitionCapability"]</dt><dd><code>@p.MinimumClientCapability</code></dd>
-				<dt>@localizer["FieldType"]</dt><dd>@string.Join(", ", p.FieldTypesUsed) @if (p.UsesRepeatingGroups) { <span class="label label-info">@localizer["DefinitionRepeating"]</span> }</dd>
+				<dt>@localizer["FieldType"]</dt><dd>@string.Join(", ", p.FieldTypesUsed.Select(RmsEnumDisplay.Named<RmsFieldType>)) @if (p.UsesRepeatingGroups) { <span class="label label-info">@localizer["DefinitionRepeating"]</span> }</dd>
 				<dt>@localizer["DefinitionPublishedVersion"]</dt><dd>@(p.CurrentPublishedVersion?.ToString() ?? "-")</dd>
 				<dt>@localizer["DefinitionOpenDrafts"]</dt><dd>@p.OpenDraftsOnCurrentVersion</dd>
 				<dt>@localizer["DefinitionFinalizedEarlier"]</dt><dd>@p.FinalizedRecordsOnEarlierVersions</dd>
@@ -35,12 +36,12 @@
 			@if (p.Issues.Count > 0)
 			{
 				<div class="alert @(p.Issues.Any(i => i.Severity == "error") ? "alert-danger" : "alert-warning")">
-					<ul>@foreach (var issue in p.Issues) { <li><span class="label @(issue.Severity == "error" ? "label-danger" : "label-warning")">@issue.Severity</span> <code>@issue.Path</code> @issue.Message</li> }</ul>
+					<ul>@foreach (var issue in p.Issues) { <li><span class="label @(issue.Severity == "error" ? "label-danger" : "label-warning")">@RmsEnumDisplay.Code("IssueSeverity", issue.Severity)</span> <code>@issue.Path</code> @issue.Message</li> }</ul>
 				</div>
 			}
 			<h4>@localizer["DefinitionClients"]</h4>
 			<table class="table table-condensed">
-				<thead><tr><th>App</th><th>@localizer["Enabled"]</th><th>@localizer["DefinitionClientSurface"]</th><th>@localizer["DefinitionCapability"]</th><th></th></tr></thead>
+				<thead><tr><th>@localizer["SourceApp"]</th><th>@localizer["Enabled"]</th><th>@localizer["DefinitionClientSurface"]</th><th>@localizer["DefinitionCapability"]</th><th></th></tr></thead>
 				<tbody>
 					@foreach (var c in p.Clients)
 					{
@@ -52,7 +53,7 @@
 			{
 				<h4>@localizer["DefinitionDiff"] v@(Model.Diff.FromVersion) → v@(Model.Diff.ToVersion)</h4>
 				<table class="table table-condensed">
-					<tbody>@foreach (var e in Model.Diff.Entries) { <tr class="@(e.Breaking ? "danger" : "")"><td>@e.Kind</td><td>@e.Change</td><td><code>@e.Key</code></td><td>@e.Detail</td></tr> }</tbody>
+					<tbody>@foreach (var e in Model.Diff.Entries) { <tr class="@(e.Breaking ? "danger" : "")"><td>@RmsEnumDisplay.Code("DiffKind", e.Kind)</td><td>@RmsEnumDisplay.Code("DiffChange", e.Change)</td><td><code>@e.Key</code></td><td>@e.Detail</td></tr> }</tbody>
 				</table>
 			}
 			@if (canPublish)

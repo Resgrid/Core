@@ -1,0 +1,1645 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionFailed" xml:space="preserve">
+    <value>Dat kon niet worden uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCost" xml:space="preserve">
+    <value>Kosten toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddInstructor" xml:space="preserve">
+    <value>Lesgever toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonNotice" xml:space="preserve">
+    <value>Lessen maken deel uit van de add-on LMS, die niet actief is voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonRequired" xml:space="preserve">
+    <value>Hiervoor is een actieve add-on LMS nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPeople" xml:space="preserve">
+    <value>Personen toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddWalkIn" xml:space="preserve">
+    <value>Niet-ingeschreven deelnemer aanwezig melden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllTags" xml:space="preserve">
+    <value>Alle tags</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlreadySignedIn" xml:space="preserve">
+    <value>U bent aangemeld om</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Bedrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedMessage" xml:space="preserve">
+    <value>Goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attendance.Absent" xml:space="preserve">
+    <value>Afwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attendance.Attended" xml:space="preserve">
+    <value>Aanwezig geweest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attendance.Excused" xml:space="preserve">
+    <value>Vrijgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attendance.Unmarked" xml:space="preserve">
+    <value>Niet aangeduid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Reserveren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookedMessage" xml:space="preserve">
+    <value>Gereserveerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookingsHeader" xml:space="preserve">
+    <value>Faciliteiten en oefenmiddelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BookResource" xml:space="preserve">
+    <value>Reserveren voor deze les</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarIsClass" xml:space="preserve">
+    <value>Dit kalenderitem is een les: inschrijving, aanmelding en aanwezigheid staan op de pagina van de les.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelClass" xml:space="preserve">
+    <value>Les annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>De les is geannuleerd en de deelnemers op de lijst zijn verwittigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelReason" xml:space="preserve">
+    <value>Reden van annulering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClassesIntro" xml:space="preserve">
+    <value>Sessies met een lesgever op de kalender: inschrijving, wachtlijst, aanmelding en de afgetekende deelnemerslijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClassesTitle" xml:space="preserve">
+    <value>Lessen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Absent" xml:space="preserve">
+    <value>Afwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Attendance" xml:space="preserve">
+    <value>Aanwezigheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AttendanceRate" xml:space="preserve">
+    <value>Aanwezigheidsgraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Attended" xml:space="preserve">
+    <value>Aanwezig geweest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Attendee" xml:space="preserve">
+    <value>Deelnemer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Attendees" xml:space="preserve">
+    <value>Deelnemers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Bookings" xml:space="preserve">
+    <value>Reservaties (komende 90 dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Capacity" xml:space="preserve">
+    <value>Capaciteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Class" xml:space="preserve">
+    <value>Les</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.ClassCost" xml:space="preserve">
+    <value>Kosten van les</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Classes" xml:space="preserve">
+    <value>Lessen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.ContentSummary" xml:space="preserve">
+    <value>Samenvatting van de inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Course" xml:space="preserve">
+    <value>Cursus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Enrolled" xml:space="preserve">
+    <value>Ingeschreven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Exception" xml:space="preserve">
+    <value>Uitzondering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.HoursTaught" xml:space="preserve">
+    <value>Gegeven uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Instructor" xml:space="preserve">
+    <value>Lesgever</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Instructors" xml:space="preserve">
+    <value>Lesgevers en kwalificaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.JobTitle" xml:space="preserve">
+    <value>Functie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Published" xml:space="preserve">
+    <value>Gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Qualifications" xml:space="preserve">
+    <value>Kwalificaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.RequestCost" xml:space="preserve">
+    <value>Kosten van opleidingsaanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Resource" xml:space="preserve">
+    <value>Middel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Role" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Seats" xml:space="preserve">
+    <value>Plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Series" xml:space="preserve">
+    <value>Reeks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Sessions" xml:space="preserve">
+    <value>Sessies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SignIn" xml:space="preserve">
+    <value>Aangemeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Title" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Waitlisted" xml:space="preserve">
+    <value>Wachtlijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WalkIns" xml:space="preserve">
+    <value>Niet-ingeschreven deelnemers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Year" xml:space="preserve">
+    <value>Jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cost.BackfillOvertime" xml:space="preserve">
+    <value>Overuren voor vervanging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cost.Instructor" xml:space="preserve">
+    <value>Lesgever</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cost.Materials" xml:space="preserve">
+    <value>Materiaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cost.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cost.OutsideFees" xml:space="preserve">
+    <value>Externe kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostKind" xml:space="preserve">
+    <value>Kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostsHeader" xml:space="preserve">
+    <value>Kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostsIntro" xml:space="preserve">
+    <value>Lesgever, materiaal, externe kosten en overuren voor vervanging per cursus, lid of jaar, naast de kosten van opleidingsaanvragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostsTitle" xml:space="preserve">
+    <value>Kosten van lessen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateClass" xml:space="preserve">
+    <value>Les aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecisionNote" xml:space="preserve">
+    <value>Notitie (verplicht om terug te sturen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Decline" xml:space="preserve">
+    <value>Weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclinedMessage" xml:space="preserve">
+    <value>Afgewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteClass" xml:space="preserve">
+    <value>Les verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>Verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteLessonPlan" xml:space="preserve">
+    <value>Lesplan verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DraftOnly" xml:space="preserve">
+    <value>Alleen concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditClass" xml:space="preserve">
+    <value>Les bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditIntro" xml:space="preserve">
+    <value>Tijden zijn in de tijdzone van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditResource" xml:space="preserve">
+    <value>Faciliteit of oefenmiddel bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enroll" xml:space="preserve">
+    <value>Inschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnrolledMessage" xml:space="preserve">
+    <value>Ingeschreven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnrollMember" xml:space="preserve">
+    <value>Lid inschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enrollment.Declined" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enrollment.Enrolled" xml:space="preserve">
+    <value>Ingeschreven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enrollment.PendingApproval" xml:space="preserve">
+    <value>Wacht op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enrollment.Removed" xml:space="preserve">
+    <value>Verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enrollment.Waitlisted" xml:space="preserve">
+    <value>Op de wachtlijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enrollment.Withdrawn" xml:space="preserve">
+    <value>Uitgeschreven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Evaluation.CourseAssessment" xml:space="preserve">
+    <value>De gekoppelde cursus (de quiz ervan) aan elke deelnemer toewijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Evaluation.None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exception.Excused" xml:space="preserve">
+    <value>Gewettigd afwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exception.Inactive" xml:space="preserve">
+    <value>Geen actief lid meer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exception.NeverPromoted" xml:space="preserve">
+    <value>Op de wachtlijst gebleven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exception.NoShow" xml:space="preserve">
+    <value>Niet aanwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exception.OnShift" xml:space="preserve">
+    <value>Had op dat moment shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exception.Pending" xml:space="preserve">
+    <value>Nog geen beslissing over aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exception.Waitlisted" xml:space="preserve">
+    <value>Op de wachtlijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.AllowSelfUnenroll" xml:space="preserve">
+    <value>Leden mogen zichzelf uitschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Capacity" xml:space="preserve">
+    <value>Capaciteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CapacityHelp" xml:space="preserve">
+    <value>0 voor geen limiet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Category" xml:space="preserve">
+    <value>Opleidingscategorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ChangeSummary" xml:space="preserve">
+    <value>Samenvatting van wijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CompetencyItems" xml:space="preserve">
+    <value>Behandelde competenties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ContentSummary" xml:space="preserve">
+    <value>Samenvatting van de inhoud (deelnemerslijst)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ContentSummaryHelp" xml:space="preserve">
+    <value>Wat er is behandeld, zoals de ondertekende deelnemerslijst het vastlegt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Course" xml:space="preserve">
+    <value>LMS-cursus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CourseCode" xml:space="preserve">
+    <value>Cursuscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Currency" xml:space="preserve">
+    <value>Munteenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CutoffDays" xml:space="preserve">
+    <value>Inschrijving sluit (dagen vooraf)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Duration" xml:space="preserve">
+    <value>Duur (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.End" xml:space="preserve">
+    <value>Eindigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.EnrollmentOpen" xml:space="preserve">
+    <value>Leden mogen zichzelf inschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.GpsRequired" xml:space="preserve">
+    <value>Vereisen dat de telefoon zich binnen de straal bevindt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Instructors" xml:space="preserve">
+    <value>Instructeurs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Latitude" xml:space="preserve">
+    <value>Breedtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.LessonPlan" xml:space="preserve">
+    <value>Lesplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Location" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Longitude" xml:space="preserve">
+    <value>Lengtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Materials" xml:space="preserve">
+    <value>Materiaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.MeetingUrl" xml:space="preserve">
+    <value>Vergaderlink</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.MeetingUrlHelp" xml:space="preserve">
+    <value>Een link van Teams, Zoom of Meet voor een virtuele of hybride les.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Objectives" xml:space="preserve">
+    <value>Leerdoelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Occurrences" xml:space="preserve">
+    <value>Aantal sessies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.PostEvaluation" xml:space="preserve">
+    <value>Na de les</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.PostEvaluationHelp" xml:space="preserve">
+    <value>Start voor elke deelnemer bij de eerste aftekening.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.PreBrief" xml:space="preserve">
+    <value>Checklist voor briefing vooraf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Props" xml:space="preserve">
+    <value>Oefenmiddelen en faciliteiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.QrEnabled" xml:space="preserve">
+    <value>Aanmelden met wisselende QR-code (een foto ervan werkt na korte tijd niet meer)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Radius" xml:space="preserve">
+    <value>Straal (meter)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Ratio" xml:space="preserve">
+    <value>Cursisten per lesgever</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ReminderHours" xml:space="preserve">
+    <value>Herinnering (uren vooraf; 0 voor geen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Repeat" xml:space="preserve">
+    <value>Herhalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.RequiresApproval" xml:space="preserve">
+    <value>Een lesbeheerder keurt elke aanvraag goed</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.RestrictGroups" xml:space="preserve">
+    <value>Alleen deze groepen mogen inschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.RestrictGroupsHelp" xml:space="preserve">
+    <value>Geen gekozen: elk lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.RetentionYears" xml:space="preserve">
+    <value>Deelnemerslijst bewaren (jaren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.RetentionYearsHelp" xml:space="preserve">
+    <value>Leeg: de bewaartermijn van de categorie (bv. 3 jaar voor opleiding over bloedoverdraagbare ziekteverwekkers).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Roles" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.SafetyPlan" xml:space="preserve">
+    <value>Veiligheidsplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Start" xml:space="preserve">
+    <value>Begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Tags" xml:space="preserve">
+    <value>Tags</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Title" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.TitleHelp" xml:space="preserve">
+    <value>Laat leeg om de naam van de cursus of opleiding te gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Training" xml:space="preserve">
+    <value>Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VisibleGroups" xml:space="preserve">
+    <value>Alleen deze groepen zien dit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VisibleGroupsHelp" xml:space="preserve">
+    <value>Geen gekozen: zichtbaar voor elk lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.WaitlistEnabled" xml:space="preserve">
+    <value>Wachtlijst als de les vol is (doorschuiven op volgorde)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fingerprint" xml:space="preserve">
+    <value>Vingerafdruk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Footer.Costs" xml:space="preserve">
+    <value>Kosten van lessen {0}, opleidingsaanvragen {1} ({2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Footer.Exceptions" xml:space="preserve">
+    <value>{0} uitzonderingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Footer.Sessions" xml:space="preserve">
+    <value>{0} sessies, {1} personen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromStarter" xml:space="preserve">
+    <value>Van een startplan van Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GpsRequiredNotice" xml:space="preserve">
+    <value>De locatie van uw telefoon wordt bij het aanmelden gecontroleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy" xml:space="preserve">
+    <value>Groeperen op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursOverride" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportAttendance" xml:space="preserve">
+    <value>Aanwezigheidsrapport van vergadering importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportAttendanceHelp" xml:space="preserve">
+    <value>Het CSV-aanwezigheidsrapport van Teams, Zoom of Google Meet. Personen worden gekoppeld op e-mail en daarna op naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportedMessage" xml:space="preserve">
+    <value>Het vergaderrapport is geïmporteerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportResultFormat" xml:space="preserve">
+    <value>Vergaderrapport: {0} personen, {1} gekoppeld, {2} toegevoegd als niet-ingeschreven deelnemer, {3} niet gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Niet actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InstructorsHeader" xml:space="preserve">
+    <value>Instructeurs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KioskInstruction" xml:space="preserve">
+    <value>Scan deze code met uw telefoon om u aan te melden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KioskTitle" xml:space="preserve">
+    <value>Aanmelden voor les</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LapsedNotice" xml:space="preserve">
+    <value>De add-on LMS is beëindigd: lessen blijven leesbaar en bestaande lessen kunnen nog worden gegeven en afgetekend, maar er kan niets nieuws worden aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LessonPlanIntro" xml:space="preserve">
+    <value>Een plan wordt gegeven op basis van de gepubliceerde versie; elke ingediende versie wordt bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LessonPlansIntro" xml:space="preserve">
+    <value>Doelstellingen, competenties, materiaal, verhouding, veiligheidsplan en checklist voor de briefing vooraf, met versiebeheer en goedgekeurd vóór gebruik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LessonPlansTitle" xml:space="preserve">
+    <value>Lesplannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_addon_required" xml:space="preserve">
+    <value>Hiervoor is een actieve add-on LMS nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_calendar_failed" xml:space="preserve">
+    <value>Het kalenderitem kon niet worden aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_cancelled" xml:space="preserve">
+    <value>Deze les is geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_capacity_invalid" xml:space="preserve">
+    <value>De capaciteit moet tussen 0 en 10.000 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_category_invalid" xml:space="preserve">
+    <value>Kies een van de opleidingscategorieën van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_change_summary_required" xml:space="preserve">
+    <value>Beschrijf wat er gewijzigd is voordat u indient.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_code_expired" xml:space="preserve">
+    <value>Die code is verlopen. Scan de code op het scherm opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_cost_invalid" xml:space="preserve">
+    <value>Voer een kostensoort en een bedrag van 0 of meer in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_course_invalid" xml:space="preserve">
+    <value>Kies een van de gepubliceerde cursussen of opleidingen van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_enrollment_closed" xml:space="preserve">
+    <value>Inschrijven gebeurt via een lesbeheerder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_enrollment_cutoff" xml:space="preserve">
+    <value>De inschrijving voor deze les is gesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_full" xml:space="preserve">
+    <value>Deze les is volzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_gps_location_required" xml:space="preserve">
+    <value>Stel de locatie van de les in (breedte- en lengtegraad) om gps te vereisen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_gps_required" xml:space="preserve">
+    <value>Voor deze les is de locatie van uw telefoon nodig om u aan te melden. Sta locatietoegang toe en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_gps_too_far" xml:space="preserve">
+    <value>Uw telefoon is te ver van de locatie van de les om u aan te melden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_hours_invalid" xml:space="preserve">
+    <value>Het aantal uren moet tussen 0 en 9.999 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_import_empty" xml:space="preserve">
+    <value>Er zijn geen aanwezigheidsrijen gevonden in dat bestand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_instructor_invalid" xml:space="preserve">
+    <value>Kies een lid of voer de naam van een externe lesgever in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_lesson_plan_invalid" xml:space="preserve">
+    <value>Kies een gepubliceerd lesplan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_meeting_url_invalid" xml:space="preserve">
+    <value>De vergaderlink moet een webadres zijn (https://...).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_name_required" xml:space="preserve">
+    <value>Voer een naam in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_not_eligible" xml:space="preserve">
+    <value>Deze les is voor andere groepen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_not_enrolled" xml:space="preserve">
+    <value>U staat niet op de deelnemerslijst van deze les.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_not_found" xml:space="preserve">
+    <value>De les is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_not_member" xml:space="preserve">
+    <value>Alleen huidige leden van de organisatie kunnen op een deelnemerslijst staan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_not_open" xml:space="preserve">
+    <value>Dat kan nu niet voor deze les.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_not_pending" xml:space="preserve">
+    <value>Over die aanvraag is al beslist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_not_signed_in" xml:space="preserve">
+    <value>U hebt zich niet voor deze les aangemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_not_started" xml:space="preserve">
+    <value>Een les kan worden afgetekend zodra ze begonnen is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_plan_changed" xml:space="preserve">
+    <value>De inhoud van het plan is gewijzigd nadat het was ingediend; dien het opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_plan_not_approved" xml:space="preserve">
+    <value>Alleen een goedgekeurde versie kan worden gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_plan_not_draft" xml:space="preserve">
+    <value>Alleen een concept kan worden gewijzigd of ingediend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_plan_not_found" xml:space="preserve">
+    <value>Het lesplan is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_plan_not_in_review" xml:space="preserve">
+    <value>Die versie wacht niet op een beslissing.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_reason_required" xml:space="preserve">
+    <value>Geef aan waarom het wordt teruggestuurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_resource_conflict" xml:space="preserve">
+    <value>Die faciliteit of dat oefenmiddel is op dit tijdstip al gereserveerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_retention_hold" xml:space="preserve">
+    <value>De deelnemerslijst wordt bewaard tot het einde van de bewaartermijn en kan nog niet definitief worden gewist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_rules_invalid" xml:space="preserve">
+    <value>Controleer de inschrijvingsregels (sluiting 0–365 dagen, herinnering 0–336 uur, 1–52 sessies).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_sign_in_closed" xml:space="preserve">
+    <value>Aanmelden voor deze les is nu niet mogelijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_signed_off" xml:space="preserve">
+    <value>De les is afgetekend; de deelnemerslijst kan niet meer op die manier worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_times_invalid" xml:space="preserve">
+    <value>De les moet eindigen nadat ze begint en mag niet langer dan 14 dagen duren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_title_required" xml:space="preserve">
+    <value>Voer een titel in, of koppel een cursus of opleiding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_unenroll_closed" xml:space="preserve">
+    <value>Vraag een lesbeheerder om u van deze les uit te schrijven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MajorChange" xml:space="preserve">
+    <value>Grote wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkPresent" xml:space="preserve">
+    <value>Aanwezig melden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageRoster" xml:space="preserve">
+    <value>Bericht naar deelnemers sturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method.Calendar" xml:space="preserve">
+    <value>Inchecken via kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method.Import" xml:space="preserve">
+    <value>Vergaderrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method.Manual" xml:space="preserve">
+    <value>Door de lesgever</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method.None" xml:space="preserve">
+    <value>Niet aangemeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method.Qr" xml:space="preserve">
+    <value>Aanmelden met QR-code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyClassesIntro" xml:space="preserve">
+    <value>Lessen waarvoor u bent ingeschreven of die u geeft, en lessen waaraan u nog kunt deelnemen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyClassesTitle" xml:space="preserve">
+    <value>Mijn lessen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewClass" xml:space="preserve">
+    <value>Nieuwe les</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDraft" xml:space="preserve">
+    <value>Nieuw concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLessonPlan" xml:space="preserve">
+    <value>Nieuw lesplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewQrSecret" xml:space="preserve">
+    <value>Nieuwe QR-code uitgeven (oude foto's werken niet meer)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewResource" xml:space="preserve">
+    <value>Nieuwe faciliteit of nieuw oefenmiddel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoClasses" xml:space="preserve">
+    <value>Geen lessen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoConflicts" xml:space="preserve">
+    <value>Niemand heeft shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCosts" xml:space="preserve">
+    <value>Geen kosten van lessen in deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoInstructors" xml:space="preserve">
+    <value>Nog geen lesgevers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLessonPlans" xml:space="preserve">
+    <value>Nog geen lesplannen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMyClasses" xml:space="preserve">
+    <value>Momenteel geen lessen voor u.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoResources" xml:space="preserve">
+    <value>Nog geen faciliteiten of oefenmiddelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoster" xml:space="preserve">
+    <value>Nog niemand is ingeschreven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnCalendar" xml:space="preserve">
+    <value>Openen op de kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnePerLine" xml:space="preserve">
+    <value>Eén per regel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnShift" xml:space="preserve">
+    <value>In shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnShiftHelp" xml:space="preserve">
+    <value>Heeft een shift die met de les overlapt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenClass" xml:space="preserve">
+    <value>Les openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenReport" xml:space="preserve">
+    <value>Openen als rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outside" xml:space="preserve">
+    <value>extern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideInstructor" xml:space="preserve">
+    <value>Externe lesgever (voer de naam in)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideName" xml:space="preserve">
+    <value>Naam van externe lesgever</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingHeader" xml:space="preserve">
+    <value>Aanvragen in afwachting van goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresentHeader" xml:space="preserve">
+    <value>Aangemeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Publiceren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishedMessage" xml:space="preserve">
+    <value>Gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QrAlt" xml:space="preserve">
+    <value>QR-code om aan te melden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QrRotated" xml:space="preserve">
+    <value>Er is een nieuwe QR-code uitgegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QrRotates" xml:space="preserve">
+    <value>De code verandert om de 30 seconden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentHeader" xml:space="preserve">
+    <value>Recent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Release" xml:space="preserve">
+    <value>Vrijgeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovedMessage" xml:space="preserve">
+    <value>Van de deelnemerslijst verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Repeat.Daily" xml:space="preserve">
+    <value>Elke dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Repeat.None" xml:space="preserve">
+    <value>Eenmalig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Repeat.Weekly" xml:space="preserve">
+    <value>Elke week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestPlace" xml:space="preserve">
+    <value>Plaats aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resource.Apparatus" xml:space="preserve">
+    <value>Voertuig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resource.Equipment" xml:space="preserve">
+    <value>Materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resource.Facility" xml:space="preserve">
+    <value>Faciliteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resource.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resource.Prop" xml:space="preserve">
+    <value>Oefenmiddel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResourcesIntro" xml:space="preserve">
+    <value>Oefenterreinen, leslokalen, oefenmiddelen, voertuigen en materieel; een middel wordt nooit dubbel gereserveerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResourcesTitle" xml:space="preserve">
+    <value>Faciliteiten en oefenmiddelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetainUntil" xml:space="preserve">
+    <value>Deelnemerslijst bewaard tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetentionHelpFormat" xml:space="preserve">
+    <value>De ondertekende deelnemerslijst wordt bewaard tot {0}; als u de les verwijdert, wordt ze verborgen en pas na die datum definitief gewist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Role.Assistant" xml:space="preserve">
+    <value>Assistent-lesgever</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Role.Lead" xml:space="preserve">
+    <value>Hoofdlesgever</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Role.Safety" xml:space="preserve">
+    <value>Veiligheidsverantwoordelijke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHeader" xml:space="preserve">
+    <value>Deelnemerslijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.Approval" xml:space="preserve">
+    <value>goedkeuring vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.Closed" xml:space="preserve">
+    <value>alleen door lesbeheerders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.CutoffFormat" xml:space="preserve">
+    <value>sluit {0} dagen vooraf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.Open" xml:space="preserve">
+    <value>open voor leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.Waitlist" xml:space="preserve">
+    <value>wachtlijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>Inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveDraft" xml:space="preserve">
+    <value>Concept opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatsFormat" xml:space="preserve">
+    <value>{0} van {1} plaatsen bezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Details" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Enrolment" xml:space="preserve">
+    <value>Inschrijvingsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Records" xml:space="preserve">
+    <value>Registratie en evaluatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.SignIn" xml:space="preserve">
+    <value>Aanmelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.What" xml:space="preserve">
+    <value>Wat er wordt gegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.When" xml:space="preserve">
+    <value>Wanneer en waar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.You" xml:space="preserve">
+    <value>U</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendBack" xml:space="preserve">
+    <value>Terugsturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeriesFormat" xml:space="preserve">
+    <value>Sessie {0} van {1} in een reeks.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeriesIntro" xml:space="preserve">
+    <value>De aanwezigheid van elk lid in alle sessies van deze les.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeriesReport" xml:space="preserve">
+    <value>Aanwezigheid in reeks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeriesTitle" xml:space="preserve">
+    <value>Aanwezigheid in reeks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftPanelHeader" xml:space="preserve">
+    <value>Opleidingen op de shiftkalender (komende 14 dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowQr" xml:space="preserve">
+    <value>QR-code om aan te melden tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedInAt" xml:space="preserve">
+    <value>Aangemeld om</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedInMessage" xml:space="preserve">
+    <value>U bent aangemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedOffFormat" xml:space="preserve">
+    <value>Afgetekend: {0} aanwezig, {1} afwezig; {2} registraties aangemaakt, {3} vervangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedOffOn" xml:space="preserve">
+    <value>Afgetekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedOutMessage" xml:space="preserve">
+    <value>U bent afgemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignInButton" xml:space="preserve">
+    <value>Mij aanmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignInClosed" xml:space="preserve">
+    <value>Aanmelden voor deze les is nu niet mogelijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignInConfirm" xml:space="preserve">
+    <value>Nu aanmelden voor deze les?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>Aanmelden voor de les</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignOff" xml:space="preserve">
+    <value>Deelnemerslijst aftekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignOffAgain" xml:space="preserve">
+    <value>Opnieuw aftekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignOffHelp" xml:space="preserve">
+    <value>Bij het aftekenen wordt voor elke deelnemer een opleidingsregistratie aangemaakt (niet voor afwezigen) en wordt de deelnemerslijst bewaard gedurende de bewaartermijn. Leden bij wie niemand iets heeft aangeduid, zijn afwezig tenzij ze zich hebben aangemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Afmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.evoc" xml:space="preserve">
+    <value>Prioritair rijden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.evoc.Help" xml:space="preserve">
+    <value>Controle vóór vertrek, achteruitrijden met een gids, oefeningen op het parcours; uren achter het stuur en gereden afstand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.hose-evolutions" xml:space="preserve">
+    <value>Jaarlijkse slangenoefeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.hose-evolutions.Help" xml:space="preserve">
+    <value>Voorgekoppelde leidingen, oprukken via trappenhuis en stijgleiding, slangen opbergen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.ladder-evolutions" xml:space="preserve">
+    <value>Jaarlijkse ladderoefeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.ladder-evolutions.Help" xml:space="preserve">
+    <value>Dragen, oprichten, plaatsen voor redding en ventilatie, beklimmen en vastzetten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.live-fire" xml:space="preserve">
+    <value>Oefening met echt vuur (brandplan)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.live-fire.Help" xml:space="preserve">
+    <value>Controles vóór het ontsteken, rollen, verhoudingen en het veiligheidsplan dat een organisatie vastlegt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.physical-ability" xml:space="preserve">
+    <value>Fysieke geschiktheidsproef</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.physical-ability.Help" xml:space="preserve">
+    <value>Proeven op tijd met de eigen tijdsnormen van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.pump-evolutions" xml:space="preserve">
+    <value>Jaarlijkse pompoefeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.pump-evolutions.Help" xml:space="preserve">
+    <value>Voeding via hydrant, aanzuigen uit open water, drukken voor de gebruikte leidingen, relaispompen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.scba" xml:space="preserve">
+    <value>Vaardigheid met ademluchttoestel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.scba.Help" xml:space="preserve">
+    <value>Inspectie, omhangen op tijd, controle van de afdichting, luchtbeheer en noodprocedures.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartersHeader" xml:space="preserve">
+    <value>Startplannen van Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartersIntro" xml:space="preserve">
+    <value>Structuur en checklists, door Resgrid in eenvoudige taal geschreven (geen tekst uit normen). Een kopie wordt een concept van uw organisatie dat u kunt aanpassen en goedkeuren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stat.Pending" xml:space="preserve">
+    <value>Wacht op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stat.Seats" xml:space="preserve">
+    <value>Bezette plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stat.Upcoming" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stat.Waitlisted" xml:space="preserve">
+    <value>Op wachtlijsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Cancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Scheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.SignedOff" xml:space="preserve">
+    <value>Afgetekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StripLabel" xml:space="preserve">
+    <value>Lessen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitForApproval" xml:space="preserve">
+    <value>Ter goedkeuring indienen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedMessage" xml:space="preserve">
+    <value>Ingediend ter goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Classes" xml:space="preserve">
+    <value>Lessen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Costs" xml:space="preserve">
+    <value>Kosten van lessen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.LessonPlans" xml:space="preserve">
+    <value>Lesplannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.My" xml:space="preserve">
+    <value>Mijn lessen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Resources" xml:space="preserve">
+    <value>Faciliteiten en oefenmiddelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagFilter" xml:space="preserve">
+    <value>Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaughtHeader" xml:space="preserve">
+    <value>Lessen die u hebt gegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimecardOff" xml:space="preserve">
+    <value>Nog geen enkele urenstaat in deze organisatie neemt opleidingstijd op (Workforce Pro).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimecardOn" xml:space="preserve">
+    <value>De uren van deelnemers worden bij de aftekening aan hun urenstaten aangeboden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Uncategorized" xml:space="preserve">
+    <value>Zonder categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingHeader" xml:space="preserve">
+    <value>Komende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseMyLocation" xml:space="preserve">
+    <value>Mijn locatie gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseStarter" xml:space="preserve">
+    <value>Kopiëren als concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionsHeader" xml:space="preserve">
+    <value>Versies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatus.Approved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatus.Draft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatus.InReview" xml:space="preserve">
+    <value>In nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatus.Legacy" xml:space="preserve">
+    <value>Verouderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatus.Published" xml:space="preserve">
+    <value>Gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatus.Retired" xml:space="preserve">
+    <value>Niet meer geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionStatus.Superseded" xml:space="preserve">
+    <value>Vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Virtual" xml:space="preserve">
+    <value>Virtueel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitlistHeader" xml:space="preserve">
+    <value>Wachtlijst (op volgorde)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitlistPositionFormat" xml:space="preserve">
+    <value>positie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WalkIn" xml:space="preserve">
+    <value>Niet-ingeschreven deelnemer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WalkInMessage" xml:space="preserve">
+    <value>Aanwezig gemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Uitschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawnMessage" xml:space="preserve">
+    <value>U hebt zich uitgeschreven voor de les.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouTeach" xml:space="preserve">
+    <value>U geeft deze les</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CurrencyHelp" xml:space="preserve">
+    <value>Laat leeg voor de opleidingsmunt van de organisatie ({0}). Gebruik een ISO-code zoals CAD, EUR, GBP of USD.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.TrainingCurrencyHelp" xml:space="preserve">
+    <value>De opleidingsmunt van de organisatie, als ISO-code zoals CAD, EUR, GBP of USD. De kosten van opleidingsaanvragen worden in deze munt ingevoerd, en nieuwe lessen, kosten van lessen en deelnameprijzen van openbare lessen gebruiken deze munt tenzij een les een andere vermeldt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.evacuation-drill" xml:space="preserve">
+    <value>Evacuatieoefening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.evacuation-drill.Help" xml:space="preserve">
+    <value>Evacuatieverantwoordelijken, controlerondes en de telling op de verzamelplaats, voor elke werkplek of elk gebouw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.confined-space-rescue-drill" xml:space="preserve">
+    <value>Reddingsoefening in besloten ruimte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.confined-space-rescue-drill.Help" xml:space="preserve">
+    <value>Reddingssysteem, luchtmeting en evacuatie van het slachtoffer, met een veiligheidsverantwoordelijke en een stopsignaal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.sar-field-exercise" xml:space="preserve">
+    <value>Terreinoefening opsporing en redding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.sar-field-exercise.Help" xml:space="preserve">
+    <value>Een zoekactie van de eerste melding tot het aantreffen, met opdrachten, sporen en meldtijden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.scenario-de-escalation" xml:space="preserve">
+    <value>Scenariotraining de-escalatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.scenario-de-escalation.Help" xml:space="preserve">
+    <value>Scenariotraining met rollenspelers, een stopwoord en uitsluitend ongevaarlijk oefenmateriaal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_no_seat" xml:space="preserve">
+    <value>U hebt een LMS-licentieplaats nodig om uzelf in te schrijven of aan te melden. Vraag uw beheerder om LMS-toegang voor u in te schakelen, of vraag de lesgever om u toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>Zoekoefening naar slachtoffer onder water</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>Een oefening op het strand of in open water met een oefenpop als slachtoffer, met veiligheidszwemmers en een reddingsvaartuig stand-by.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

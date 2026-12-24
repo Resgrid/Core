@@ -98,5 +98,30 @@ namespace Resgrid.Tests.Services
 		{
 			DepartmentGroupHierarchy.IsValidParent(Groups(), 0, ServiceArea2).Should().BeTrue();
 		}
+
+		[Test]
+		public void an_external_group_makes_every_group_beneath_it_external()
+		{
+			var groups = Groups();
+			groups.Find(g => g.DepartmentGroupId == ServiceArea1).IsExternal = true;
+
+			DepartmentGroupHierarchy.GetExternalGroupIds(groups).Should().BeEquivalentTo(new[] { ServiceArea1, StationA, OfficeB, OfficeBNight });
+		}
+
+		[Test]
+		public void an_external_station_leaves_its_parent_and_siblings_alone()
+		{
+			var groups = Groups();
+			groups.Find(g => g.DepartmentGroupId == StationA).IsExternal = true;
+
+			DepartmentGroupHierarchy.GetExternalGroupIds(groups).Should().BeEquivalentTo(new[] { StationA });
+		}
+
+		[Test]
+		public void no_flag_or_no_groups_means_nothing_is_external()
+		{
+			DepartmentGroupHierarchy.GetExternalGroupIds(Groups()).Should().BeEmpty();
+			DepartmentGroupHierarchy.GetExternalGroupIds(null).Should().BeEmpty();
+		}
 	}
 }

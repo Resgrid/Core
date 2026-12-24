@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.CommunicationTests.EditCommunicationTestView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CommunicationTest.CommunicationTest> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["EditTest"];
 
@@ -219,7 +220,7 @@
             function updatePreviewNames() {
                 var name = $('#Test_Name').val();
                 if (!name) {
-                    name = 'Your Test Name';
+                    name = '@JsEncoder.Encode(screenText["Admin2.CommTest.YourTestName"])';
                 }
 
                 $('[data-preview-template]').each(function () {

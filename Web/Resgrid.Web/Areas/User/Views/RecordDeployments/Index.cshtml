@@ -27,7 +27,7 @@
     @if (Model.Orders.Count > 0) {
     <div class="ibox"><div class="ibox-title"><h5>@localizer["ExternalOrders"]</h5></div><div class="ibox-content table-responsive">
         <table class="table table-striped"><thead><tr><th>@localizer["ResourceOrderNumber"]</th><th>@localizer["Name"]</th><th>@localizer["Status"]</th></tr></thead><tbody>
-        @foreach (var order in Model.Orders) { <tr><td><a asp-action="Details" asp-route-id="@order.RmsExternalOrderId">@order.OrderNumber</a></td><td>@order.IncidentName</td><td>@((Resgrid.Model.RmsExternalOrderStatus)order.Status)</td></tr> }
+        @foreach (var order in Model.Orders) { <tr><td><a asp-action="Details" asp-route-id="@order.RmsExternalOrderId">@order.OrderNumber</a></td><td>@order.IncidentName</td><td>@BuiltInNames.ForEnum((Resgrid.Model.RmsExternalOrderStatus)order.Status)</td></tr> }
         </tbody></table>
     </div></div> }
 </div>

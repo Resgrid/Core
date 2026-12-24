@@ -178,6 +178,8 @@ namespace Resgrid.Services
 			if (course != null && course.ManifestVersion >= definition.Revision)
 			{
 				await RelinkMediaAsync(course, definition, mediaBase, published, cancellationToken);
+				if (course.ManifestVersion == definition.Revision)
+					await RefreshTranslationsAsync(definition, cancellationToken);
 				return false;
 			}
 
@@ -353,9 +355,63 @@ namespace Resgrid.Services
 			}
 		}
 
+		/// <summary>
+		/// The stored questions of an up-to-date course follow the manifest's translations: a language added, or a wording corrected, after the
+		/// first seed is written in place. The English text, the answers and the course version stay as they are, so nobody retakes anything.
+		/// </summary>
+		private async Task RefreshTranslationsAsync(AcademyCourseDefinition definition, CancellationToken cancellationToken)
+		{
+			var bank = await _banks.GetBySystemKeyAsync(definition.SystemKey);
+			if (bank == null)
+				return;
+			var stored = await _questions.GetForBankAsync(0, bank.LmsQuestionBankId) ?? new List<LmsQuestion>();
+			foreach (var definitionQuestion in definition.Questions)
+			{
+				var question = stored.FirstOrDefault(q => string.Equals(q.SystemKey, definition.LessonId + "." + definitionQuestion.Key, StringComparison.OrdinalIgnoreCase));
+				if (question == null || question.IsRetired)
+					continue;
+				var translations = Compose(definition, definitionQuestion).TranslationsJson;
+				if (string.Equals(question.TranslationsJson, translations, StringComparison.Ordinal))
+					continue;
+				question.TranslationsJson = translations;
+				question.UpdatedOn = DateTime.UtcNow;
+				await _questions.UpdateAsync(question, cancellationToken, true);
+			}
+		}
+
+		/// <summary>A manifest question as it is stored: English text and options, and the other locales as translations.</summary>
+		private (string Text, List<LmsQuestionOption> Options, string TranslationsJson) Compose(AcademyCourseDefinition definition, AcademyQuestionDefinition definitionQuestion)
+		{
+			var key = definition.LessonId + "." + definitionQuestion.Key;
+			var (text, textTranslations) = Localized(key);
+			var options = new List<LmsQuestionOption>();
+			var optionTranslations = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+			foreach (var optionKey in definitionQuestion.OptionKeys)
+			{
+				var resource = definitionQuestion.Kind == LmsQuestionKinds.TrueFalse ? "TrueFalse." + optionKey : key + "." + optionKey;
+				var (optionText, translated) = Localized(resource);
+				options.Add(new LmsQuestionOption { Key = optionKey, Text = optionText, IsCorrect = string.Equals(optionKey, definitionQuestion.Correct, StringComparison.Ordinal) });
+				foreach (var pair in translated)
+				{
+					if (!optionTranslations.TryGetValue(pair.Key, out var map))
+						optionTranslations[pair.Key] = map = new Dictionary<string, string>(StringComparer.Ordinal);
+					map[optionKey] = pair.Value;
+				}
+			}
+
+			var translations = new Dictionary<string, LmsQuestionTranslation>(StringComparer.OrdinalIgnoreCase);
+			foreach (var locale in textTranslations.Keys.Union(optionTranslations.Keys, StringComparer.OrdinalIgnoreCase))
+				translations[locale] = new LmsQuestionTranslation
+				{
+					Text = textTranslations.TryGetValue(locale, out var t) ? t : null,
+					Options = optionTranslations.TryGetValue(locale, out var o) ? o : new Dictionary<string, string>()
+				};
+			return (text, options, translations.Count == 0 ? null : JsonConvert.SerializeObject(translations));
+		}
+
 		private static string Truncate(string value, int max) => string.IsNullOrEmpty(value) || value.Length <= max ? value : value.Substring(0, max);
 
-		/// <summary>The lesson's question bank and its three questions (English text with the 9 other locales as translations).</summary>
+		/// <summary>The lesson's question bank and its three questions (English text with the other locales as translations).</summary>
 		private async Task<LmsQuestionBank> EnsureBankAsync(AcademyCourseDefinition definition, DateTime now, CancellationToken cancellationToken)
 		{
 			var bank = await _banks.GetBySystemKeyAsync(definition.SystemKey);
@@ -386,34 +442,11 @@ namespace Resgrid.Services
 					SystemKey = key,
 					CreatedOn = now
 				};
-				var (text, textTranslations) = Localized(key);
-				var options = new List<LmsQuestionOption>();
-				var optionTranslations = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-				foreach (var optionKey in definitionQuestion.OptionKeys)
-				{
-					var resource = definitionQuestion.Kind == LmsQuestionKinds.TrueFalse ? "TrueFalse." + optionKey : key + "." + optionKey;
-					var (optionText, translated) = Localized(resource);
-					options.Add(new LmsQuestionOption { Key = optionKey, Text = optionText, IsCorrect = string.Equals(optionKey, definitionQuestion.Correct, StringComparison.Ordinal) });
-					foreach (var pair in translated)
-					{
-						if (!optionTranslations.TryGetValue(pair.Key, out var map))
-							optionTranslations[pair.Key] = map = new Dictionary<string, string>(StringComparer.Ordinal);
-						map[optionKey] = pair.Value;
-					}
-				}
-
-				var translations = new Dictionary<string, LmsQuestionTranslation>(StringComparer.OrdinalIgnoreCase);
-				foreach (var locale in textTranslations.Keys.Union(optionTranslations.Keys, StringComparer.OrdinalIgnoreCase))
-					translations[locale] = new LmsQuestionTranslation
-					{
-						Text = textTranslations.TryGetValue(locale, out var t) ? t : null,
-						Options = optionTranslations.TryGetValue(locale, out var o) ? o : new Dictionary<string, string>()
-					};
-
+				var (text, options, translationsJson) = Compose(definition, definitionQuestion);
 				question.Kind = (int)definitionQuestion.Kind;
 				question.Text = text;
 				question.Options = options;
-				question.TranslationsJson = translations.Count == 0 ? null : JsonConvert.SerializeObject(translations);
+				question.TranslationsJson = translationsJson;
 				question.Points = 1;
 				question.SortOrder = order;
 				question.IsRetired = false;

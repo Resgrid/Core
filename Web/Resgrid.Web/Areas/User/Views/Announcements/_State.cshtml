@@ -1,0 +1,7 @@
+@using Resgrid.Model.Announcements
+@model DepartmentAnnouncementStates
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Announcements.Announcements> localizer
+@{
+    var css = Model == DepartmentAnnouncementStates.Active ? "label-primary" : Model == DepartmentAnnouncementStates.Scheduled ? "label-info" : "label-default";
+}
+<span class="label @css">@localizer["State." + Model]</span>

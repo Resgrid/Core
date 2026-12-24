@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Localization.Areas.User.Signatures;
 using Resgrid.Model;
 using Resgrid.Model.Services;
@@ -177,7 +178,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// P3: a block version keeps its tables and block anchors (the structured allow-list), so a medication table is never dropped.
 			sb.Append("<div>").Append(ProtocolContentDocument.DisplayHtml(version.ContentHtml ?? string.Empty)).Append("</div>");
 			if (!string.IsNullOrWhiteSpace(version.ChangeSummary))
-				sb.Append("<h2>Change summary</h2><p>").Append(E(version.ChangeSummary)).Append("</p>");
+				sb.Append("<h2>").Append(E(ScreenTexts.Get("SealedDocuments.ChangeSummary"))).Append("</h2><p>").Append(E(version.ChangeSummary)).Append("</p>");
 			sb.Append("</body></html>");
 			return sb.ToString();
 		}

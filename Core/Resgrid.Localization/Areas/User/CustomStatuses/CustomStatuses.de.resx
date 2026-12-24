@@ -278,6 +278,12 @@
   <data name="NextStatusesLabel" xml:space="preserve">
     <value>Nächste Status</value>
   </data>
+  <data name="TurnoutLabel" xml:space="preserve">
+    <value>Ausrückzeit (Sekunden)</value>
+  </data>
+  <data name="TurnoutHelp" xml:space="preserve">
+    <value>Wie lange eine Einheit in diesem Status nach der Alarmierung bis zur Abfahrt braucht, zum Beispiel 180, wenn die Besatzung auf der Wache ist, oder 420, wenn sie von zu Hause kommt. Einsatzpläne, die Übersicht der nächsten Einheiten und Ankunftsschätzungen verwenden diesen Wert anstelle der Ausrückzeiten der Organisation. Leer lassen, um die Zeiten der Organisation zu verwenden.</value>
+  </data>
   <data name="NextStatusesHelp" xml:space="preserve">
     <value>Solange dieser Status aktuell ist, bieten die Unit- und Responder-Apps nur die markierten Status an, dazu einen Link „Alle Status anzeigen“ für alles außerhalb der Reihenfolge. Lassen Sie alle Kästchen leer, um alle Status anzubieten. Disponenten und die Website können weiterhin jeden Status setzen.</value>
   </data>

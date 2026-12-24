@@ -30,6 +30,7 @@ using IdentityUser = Resgrid.Model.Identity.IdentityUser;
 using Resgrid.WebCore.Areas.User.Models;
 using System.Web;
 using Resgrid.Web.Attributes;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -210,7 +211,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (!profiles.ContainsKey(user.UserId))
 				{
-					person.Name = "Unknown User";
+					person.Name = ScreenTexts.Get("Msg.Personnel.UnknownUser");
 				}
 				else
 				{
@@ -263,21 +264,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					if (member.IsAdmin.HasValue && member.IsAdmin.Value ||
 							department.ManagingUserId == user.UserId)
-						sb.Append("Admin");
+						sb.Append(ScreenTexts.Get("Msg.Personnel.MemberAdmin"));
 					else
-						sb.Append("Normal");
+						sb.Append(ScreenTexts.Get("Msg.Personnel.MemberNormal"));
 
 					if (member.IsDisabled.HasValue && member.IsDisabled.Value)
-						sb.Append(sb.Length > 0 ? ", Disabled" : "Disabled");
+						sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberDisabled"));
 
 					if (member.IsHidden.HasValue && member.IsHidden.Value)
-						sb.Append(sb.Length > 0 ? ", Hidden" : "Hidden");
+						sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberHidden"));
 
 					person.State = sb.ToString();
 				}
 				else
 				{
-					person.State = "Normal";
+					person.State = ScreenTexts.Get("Msg.Personnel.MemberNormal");
 				}
 
 				if (actionLog != null)
@@ -329,13 +330,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// The tree renders labels as HTML; the department's words are encoded like the group names.
 			var tree0 = new BSTreeModel();
 			tree0.id = "TreeGroup_-1";
-			tree0.text = System.Net.WebUtility.HtmlEncode(HttpContext.WithDepartmentTerms("All Personnel"));
+			tree0.text = System.Net.WebUtility.HtmlEncode(TextWithTerms("Msg.Personnel.AllPersonnel"));
 			tree0.icon = "";
 			trees.Add(tree0);
 
 			var tree1 = new BSTreeModel();
 			tree1.id = "TreeGroup_0";
-			tree1.text = System.Net.WebUtility.HtmlEncode(HttpContext.WithDepartmentTerms("Ungrouped Personnel"));
+			tree1.text = System.Net.WebUtility.HtmlEncode(TextWithTerms("Msg.Personnel.UngroupedPersonnel"));
 			tree1.icon = "";
 			trees.Add(tree1);
 
@@ -366,7 +367,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var groups = new List<DepartmentGroup>();
 			var defaultGroup = new DepartmentGroup();
-			defaultGroup.Name = "No Group";
+			defaultGroup.Name = ScreenTexts.Get("Msg.NoGroup");
 			groups.Add(defaultGroup);
 			groups.AddRange(await  _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId));
 
@@ -434,7 +435,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				model.Roles = "None";
+				model.Roles = _localizer["None"];
 			}
 
 			StringBuilder sb = new StringBuilder();
@@ -442,15 +443,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				if (member.IsAdmin.HasValue && member.IsAdmin.Value ||
 						model.Department.ManagingUserId == userId)
-					sb.Append("Admin");
+					sb.Append(ScreenTexts.Get("Msg.Personnel.MemberAdmin"));
 				else
-					sb.Append("Normal");
+					sb.Append(ScreenTexts.Get("Msg.Personnel.MemberNormal"));
 
 				if (member.IsDisabled.HasValue && member.IsDisabled.Value)
-					sb.Append(sb.Length > 0 ? ", Disabled" : "Disabled");
+					sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberDisabled"));
 
 				if (member.IsHidden.HasValue && member.IsHidden.Value)
-					sb.Append(sb.Length > 0 ? ", Hidden" : "Hidden");
+					sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberHidden"));
 
 				model.State = sb.ToString();
 			}
@@ -548,7 +549,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var groups = new List<DepartmentGroup>();
 			var defaultGroup = new DepartmentGroup();
-			defaultGroup.Name = "No Group";
+			defaultGroup.Name = ScreenTexts.Get("Msg.NoGroup");
 			groups.Add(defaultGroup);
 			groups.AddRange(await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId));
 
@@ -579,29 +580,29 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!String.IsNullOrEmpty(model.Profile.MobileNumber))
 			{
 				if (model.Carrier == MobileCarriers.None)
-					ModelState.AddModelError("Carrier", "If you entered a mobile phone, you need to select your mobile carrier. If you carrier is not listed select one and contact us to have your carrier added.");
+					ModelState.AddModelError("Carrier", ScreenTexts.Get("Msg.Phone.CarrierRequired"));
 				else
 				{
 					if (model.Carrier == MobileCarriers.VirginMobileUk && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "Virgin Mobile Uk requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "Virgin Mobile UK", "0"));
 
 					if (model.Carrier == MobileCarriers.O2 && !model.Profile.MobileNumber.StartsWith("44"))
-						ModelState.AddModelError("Profile.MobileNumber", "O2 requires your phone number to start with 44.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "O2", "44"));
 
 					if (model.Carrier == MobileCarriers.Orange && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "Orange requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "Orange", "0"));
 
 					if (model.Carrier == MobileCarriers.TMobileUk && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "T-Mobile Uk requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "T-Mobile UK", "0"));
 
 					if (model.Carrier == MobileCarriers.Vodafone && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "Vodafone requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "Vodafone", "0"));
 				}
 			}
 
 			if ((model.Profile.SendSms || model.Profile.SendMessageSms) && String.IsNullOrEmpty(model.Profile.MobileNumber))
 			{
-				ModelState.AddModelError("Profile.MobileNumber", "You have selected you want SMS/Text notifications but have not supplied a mobile number.");
+				ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.SmsNeedsMobile"));
 			}
 
 			// Server-side phone backstop: validate + normalize to E.164 so the saved number is Twilio-sendable
@@ -626,7 +627,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var existingUsername = await _usersService.GetUserByNameAsync(model.Username);
 			if (existingUsername != null)
 			{
-				ModelState.AddModelError("Username", $"The username {model.Username} has already been taken, please try another.");
+				ModelState.AddModelError("Username", ScreenTexts.Get("Msg.Personnel.UsernameTaken", model.Username));
 			}
 
 			// The plan's personnel limit is enforced here, not only by hiding the Add button (fresh counts: the cached ones live 14 days).
@@ -764,7 +765,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 				else
 				{
-					ModelState.AddModelError("", "Unable to create user, please check the form and try again");
+					ModelState.AddModelError("", ScreenTexts.Get("Msg.Personnel.CreateFailed"));
 				}
 			}
 
@@ -833,7 +834,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.User = _usersService.GetUserById(model.UserId);
 
 			if (model.Department.ManagingUserId == model.UserId)
-				ModelState.AddModelError("", "Cannot delete the Managing User");
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Personnel.CannotDeleteManagingUser"));
 
 			if (ModelState.IsValid)
 			{
@@ -856,13 +857,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 					}
 
 					if (result == DeleteUserResults.UserIsManagingDepartmentAdmin)
-						ModelState.AddModelError("", "Cannot delete the Managing User");
+						ModelState.AddModelError("", ScreenTexts.Get("Msg.Personnel.CannotDeleteManagingUser"));
 					else
-						ModelState.AddModelError("", "Error while trying to delete this person, please try again later.");
+						ModelState.AddModelError("", ScreenTexts.Get("Msg.Personnel.DeleteFailed"));
 				}
 				else
 				{
-					ModelState.AddModelError("AreYouSure", "You need to confirm the delete.");
+					ModelState.AddModelError("AreYouSure", ScreenTexts.Get("Msg.Personnel.ConfirmDelete"));
 				}
 			}
 
@@ -967,13 +968,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (staffing != null)
 					{
-						person.Staffing = staffing.ButtonText;
+						person.Staffing = staffing.DisplayText();
 						person.StaffingColor = staffing.ButtonClassToColor();
 					}
 				}
 				else
 				{
-					person.Staffing = "Available";
+					person.Staffing = _localizer["Available"];
 					person.StaffingColor = "#000";
 				}
 
@@ -983,14 +984,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var status = await CustomStatesHelper.GetCustomPersonnelStatus(DepartmentId, currentStatus);
 					if (status != null)
 					{
-						person.Status = status.ButtonText;
+						person.Status = status.DisplayText();
 						person.StatusColor = status.ButtonClassToColor();
 						person.StatusTextColor = UnitStatusColors.ToHexColor(status.TextColor);
 					}
 				}
 				else
 				{
-					person.Status = defaultStatus?.ButtonText ?? "Standing By";
+					person.Status = defaultStatus?.DisplayText() ?? _localizer["StandingBy"];
 					person.StatusColor = defaultStatus?.ButtonClassToColor() ?? "#777";
 					person.StatusTextColor = UnitStatusColors.ToHexColor(defaultStatus?.TextColor);
 				}
@@ -998,7 +999,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// The ETA is worked out from the member's last status position, so it needs Security > See Personnel Locations.
 				if (String.IsNullOrWhiteSpace(callLat) || String.IsNullOrWhiteSpace(callLong) || currentStatus == null || String.IsNullOrWhiteSpace(currentStatus.GeoLocationData) ||
 				    !await _authorizationService.CanUserViewPersonLocationViaMatrixAsync(user.UserId, UserId, DepartmentId))
-					person.Eta = "N/A";
+					person.Eta = ScreenTexts.Get("Msg.NotAvailable");
 				else
 				{
 					var eta = await _geoService.GetEtaInSecondsAsync(currentStatus.GeoLocationData, String.Format("{0},{1}", callLat, callLong));
@@ -1006,7 +1007,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					if (eta > 0)
 						person.Eta = $"{Math.Round(eta / 60, MidpointRounding.AwayFromZero)}m";
 					else
-						person.Eta = "N/A";
+						person.Eta = ScreenTexts.Get("Msg.NotAvailable");
 				}
 
 				if (currentStatus != null)
@@ -1131,7 +1132,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (!profiles.ContainsKey(user.UserId))
 				{
-					person.Name = "Unknown User";
+					person.Name = ScreenTexts.Get("Msg.Personnel.UnknownUser");
 				}
 				else
 				{
@@ -1193,22 +1194,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					if (member.IsAdmin.HasValue && member.IsAdmin.Value ||
 							department.ManagingUserId == user.UserId)
-						sb.Append("Admin");
+						sb.Append(ScreenTexts.Get("Msg.Personnel.MemberAdmin"));
 					else
-						sb.Append("Normal");
+						sb.Append(ScreenTexts.Get("Msg.Personnel.MemberNormal"));
 
 					if (member.IsDisabled.HasValue && member.IsDisabled.Value)
-						sb.Append(sb.Length > 0 ? ", Disabled" : "Disabled");
+						sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberDisabled"));
 
 					if (member.IsHidden.HasValue && member.IsHidden.Value)
-						sb.Append(sb.Length > 0 ? ", Hidden" : "Hidden");
+						sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberHidden"));
 
 					person.State = sb.ToString();
 					//person.EmailAddress = membership.Email;
 				}
 				else
 				{
-					person.State = "Normal";
+					person.State = ScreenTexts.Get("Msg.Personnel.MemberNormal");
 				}
 
 				//if (actionLog != null)
@@ -1283,7 +1284,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (!profiles.ContainsKey(user.UserId))
 				{
-					person.Name = "Unknown User";
+					person.Name = ScreenTexts.Get("Msg.Personnel.UnknownUser");
 				}
 				else
 				{
@@ -1343,22 +1344,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					if (member.IsAdmin.HasValue && member.IsAdmin.Value ||
 							department.ManagingUserId == user.UserId)
-						sb.Append("Admin");
+						sb.Append(ScreenTexts.Get("Msg.Personnel.MemberAdmin"));
 					else
-						sb.Append("Normal");
+						sb.Append(ScreenTexts.Get("Msg.Personnel.MemberNormal"));
 
 					if (member.IsDisabled.HasValue && member.IsDisabled.Value)
-						sb.Append(sb.Length > 0 ? ", Disabled" : "Disabled");
+						sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberDisabled"));
 
 					if (member.IsHidden.HasValue && member.IsHidden.Value)
-						sb.Append(sb.Length > 0 ? ", Hidden" : "Hidden");
+						sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberHidden"));
 
 					person.State = sb.ToString();
 					//person.EmailAddress = membership.Email;
 				}
 				else
 				{
-					person.State = "Normal";
+					person.State = ScreenTexts.Get("Msg.Personnel.MemberNormal");
 				}
 
 				//if (actionLog != null)
@@ -1434,7 +1435,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			foreach (var state in activeDetails.OrderBy(x => x.Order))
 			{
-				sb.Append($"<option value='{state.CustomStateDetailId}'>{System.Net.WebUtility.HtmlEncode(state.ButtonText)}</option>");
+				sb.Append($"<option value='{state.CustomStateDetailId}'>{System.Net.WebUtility.HtmlEncode(state.DisplayText())}</option>");
 			}
 
 			buttonHtml = sb.ToString();
@@ -1455,7 +1456,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			foreach (var state in activeDetails.OrderBy(x => x.Order))
 			{
-				sb.Append($"<option value='{state.CustomStateDetailId}'>{System.Net.WebUtility.HtmlEncode(state.ButtonText)}</option>");
+				sb.Append($"<option value='{state.CustomStateDetailId}'>{System.Net.WebUtility.HtmlEncode(state.DisplayText())}</option>");
 			}
 
 			buttonHtml = sb.ToString();
@@ -1726,7 +1727,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (al != null)
 					{
-						person.Status = al.GetActionText();
+						person.Status = BuiltInNames.Translate(al.GetActionText());
 						person.StatusCss = al.GetActionCss();
 						person.LastActionDate = al.Timestamp;
 					}
@@ -1735,7 +1736,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (level != null)
 					{
-						person.Staffing = level.GetStaffingText();
+						person.Staffing = BuiltInNames.Translate(level.GetStaffingText());
 						person.StaffingCss = level.GetStaffingCss();
 					}
 
@@ -1821,7 +1822,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (al != null)
 					{
-						person.Status = al.GetActionText();
+						person.Status = BuiltInNames.Translate(al.GetActionText());
 						person.StatusCss = al.GetActionCss();
 						person.LastActionDate = al.Timestamp;
 					}
@@ -1830,7 +1831,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (level != null)
 					{
-						person.Staffing = level.GetStaffingText();
+						person.Staffing = BuiltInNames.Translate(level.GetStaffingText());
 						person.StaffingCss = level.GetStaffingCss();
 					}
 
@@ -1866,7 +1867,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (al != null)
 					{
-						person.Status = al.GetActionText();
+						person.Status = BuiltInNames.Translate(al.GetActionText());
 						person.StatusCss = al.GetActionCss();
 						person.LastActionDate = al.Timestamp;
 					}
@@ -1875,7 +1876,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (level != null)
 					{
-						person.Staffing = level.GetStaffingText();
+						person.Staffing = BuiltInNames.Translate(level.GetStaffingText());
 						person.StaffingCss = level.GetStaffingCss();
 					}
 
@@ -2106,7 +2107,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				model.Roles = "None";
+				model.Roles = _localizer["None"];
 			}
 
 			StringBuilder sb = new StringBuilder();
@@ -2114,15 +2115,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				if (member.IsAdmin.HasValue && member.IsAdmin.Value ||
 						model.Department.ManagingUserId == id)
-					sb.Append("Admin");
+					sb.Append(ScreenTexts.Get("Msg.Personnel.MemberAdmin"));
 				else
-					sb.Append("Normal");
+					sb.Append(ScreenTexts.Get("Msg.Personnel.MemberNormal"));
 
 				if (member.IsDisabled.HasValue && member.IsDisabled.Value)
-					sb.Append(sb.Length > 0 ? ", Disabled" : "Disabled");
+					sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberDisabled"));
 
 				if (member.IsHidden.HasValue && member.IsHidden.Value)
-					sb.Append(sb.Length > 0 ? ", Hidden" : "Hidden");
+					sb.Append(sb.Length > 0 ? ", " : "").Append(ScreenTexts.Get("Msg.Personnel.MemberHidden"));
 
 				model.State = sb.ToString();
 			}
@@ -2214,7 +2215,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Role.Users = null;
 
 			if (await _personnelRolesService.GetRoleByDepartmentAndNameAsync(model.Role.DepartmentId, model.Role.Name) != null)
-				ModelState.AddModelError("Role.Name", "Role with that name already exists in the department.");
+				ModelState.AddModelError("Role.Name", ScreenTexts.Get("Msg.Personnel.RoleNameExists"));
 
 			var iconData = await ReadRoleIconAsync(model.IconFile, cancellationToken);
 
@@ -2263,7 +2264,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var existingRole = await _personnelRolesService.GetRoleByDepartmentAndNameAsync(model.Role.DepartmentId, model.Role.Name);
 			if (existingRole != null && existingRole.PersonnelRoleId != model.Role.PersonnelRoleId)
-				ModelState.AddModelError("Role.Name", "Role with that name already exists in the department.");
+				ModelState.AddModelError("Role.Name", ScreenTexts.Get("Msg.Personnel.RoleNameExists"));
 
 			// Phase D4: members the role is gaining are checked against its certification requirements before anything is
 			// removed. Enforce blocks the save and names the members; WarnOnly lets it through with a notice.
@@ -2323,6 +2324,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			model.Users = await _departmentsService.GetAllUsersForDepartmentAsync(DepartmentId);
 			return View(model);
+		}
+
+		/// <summary>A <see cref="ScreenTexts"/> string in the member's language with the department's own words for renamed terms.</summary>
+		private string TextWithTerms(string key)
+		{
+			var text = ScreenTexts.Get(key);
+			var terms = DepartmentTerminology.CurrentSubstitution(HttpContext);
+			return terms == null || terms.IsEmpty ? text : terms.Apply(text, match => DepartmentTermScopes.Applies(null, null, match));
 		}
 
 		private async Task<List<string>> PersonnelDisplayNamesAsync(IEnumerable<string> userIds)
@@ -2591,7 +2600,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				personnelEvent.PersonName = profile != null ? profile.FullName.AsFirstNameLastName : actionLog.UserId;
 
 				var statusDetail = await CustomStatesHelper.GetCustomPersonnelStatus(DepartmentId, actionLog);
-				personnelEvent.State = statusDetail?.ButtonText;
+				personnelEvent.State = statusDetail?.DisplayText();
 				personnelEvent.Timestamp = actionLog.Timestamp.TimeConverterToString(model.Department);
 				personnelEvent.Note = actionLog.Note;
 
@@ -2643,7 +2652,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				personnelEvent.PersonName = personName;
 
 				var statusDetail = await CustomStatesHelper.GetCustomPersonnelStatus(DepartmentId, actionLog);
-				personnelEvent.State = statusDetail?.ButtonText;
+				personnelEvent.State = statusDetail?.DisplayText();
 				personnelEvent.Timestamp = actionLog.Timestamp.TimeConverterToString(department);
 				personnelEvent.Note = actionLog.Note;
 

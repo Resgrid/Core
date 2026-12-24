@@ -837,6 +837,12 @@
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>Used for closest-unit recommendations and the nearest units list. Fastest response adds the turnout time to the travel time, using drive times when routed ETAs are on. Shortest distance picks the unit nearest the call in a straight line, whatever its turnout or drive time.</value>
   </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Use own resources first</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Run cards pick units and people from external groups only for what your own cannot fill, even when an external unit is closer. Your own resources inside their rest period still go first. Mark a group as external on its edit page.</value>
+  </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Station Coverage Minimums</value>
   </data>
@@ -2925,5 +2931,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Your department has reached its invite sending limit for now, so the invites were not sent. Try again later, or contact Resgrid support if you need to send more.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Sorting</value>
   </data>
 </root>

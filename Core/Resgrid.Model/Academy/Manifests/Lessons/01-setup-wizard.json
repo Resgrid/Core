@@ -46,6 +46,7 @@
     "es": "Configurar un departamento con el asistente de nueve pasos",
     "fr": "Configurer un service avec l’assistant en neuf étapes",
     "it": "Configurare un dipartimento con la procedura in nove passi",
+    "nl": "Een organisatie instellen met de wizard in negen stappen",
     "pl": "Skonfiguruj jednostkę kreatorem w dziewięciu krokach",
     "sv": "Sätt upp en organisation med guiden i nio steg",
     "uk": "Налаштуйте підрозділ за допомогою майстра з дев’яти кроків"
@@ -63,6 +64,7 @@
         "es": "¿En qué ayuda el asistente de configuración a un departamento nuevo?",
         "fr": "À quoi l’assistant de configuration aide-t-il un nouveau service ?",
         "it": "In che cosa aiuta la procedura di configurazione un nuovo dipartimento?",
+        "nl": "Waarbij helpt de configuratiewizard een nieuwe organisatie?",
         "pl": "W czym kreator konfiguracji pomaga nowej jednostce?",
         "sv": "Vad hjälper installationsguiden en ny organisation med?",
         "uk": "У чому майстер налаштування допомагає новому підрозділу?"
@@ -78,6 +80,7 @@
             "es": "Configurar lo básico paso a paso",
             "fr": "Configurer l’essentiel pas à pas",
             "it": "Configurare le basi passo dopo passo",
+            "nl": "De basis stap voor stap configureren",
             "pl": "Skonfigurować podstawy krok po kroku",
             "sv": "Ställa in grunderna steg för steg",
             "uk": "Налаштувати основне крок за кроком"
@@ -93,6 +96,7 @@
             "es": "Eliminar el departamento",
             "fr": "Supprimer le service",
             "it": "Eliminare il dipartimento",
+            "nl": "De organisatie verwijderen",
             "pl": "Usunąć jednostkę",
             "sv": "Radera organisationen",
             "uk": "Видалити підрозділ"
@@ -108,6 +112,7 @@
             "es": "Pagar facturas",
             "fr": "Payer des factures",
             "it": "Pagare fatture",
+            "nl": "Facturen betalen",
             "pl": "Opłacić faktury",
             "sv": "Betala fakturor",
             "uk": "Оплатити рахунки"
@@ -127,6 +132,7 @@
         "es": "¿Se pueden cambiar después los ajustes del asistente?",
         "fr": "Peut-on modifier plus tard les réglages de l’assistant ?",
         "it": "Le impostazioni della procedura si possono cambiare in seguito?",
+        "nl": "Kunnen instellingen uit de wizard later worden gewijzigd?",
         "pl": "Czy ustawienia z kreatora można później zmienić?",
         "sv": "Kan inställningarna från guiden ändras senare?",
         "uk": "Чи можна згодом змінити налаштування з майстра?"
@@ -142,6 +148,7 @@
             "es": "Nunca",
             "fr": "Jamais",
             "it": "Mai",
+            "nl": "Nooit",
             "pl": "Nigdy",
             "sv": "Aldrig",
             "uk": "Ніколи"
@@ -157,6 +164,7 @@
             "es": "Solo el personal de Resgrid",
             "fr": "Seulement par l’équipe Resgrid",
             "it": "Solo dal personale Resgrid",
+            "nl": "Alleen door medewerkers van Resgrid",
             "pl": "Tylko przez pracowników Resgrid",
             "sv": "Bara av Resgrids personal",
             "uk": "Лише працівниками Resgrid"
@@ -172,6 +180,7 @@
             "es": "Sí, en los ajustes del departamento",
             "fr": "Oui, dans les paramètres du service",
             "it": "Sì, nelle impostazioni del dipartimento",
+            "nl": "Ja, in de organisatie-instellingen",
             "pl": "Tak, w ustawieniach jednostki",
             "sv": "Ja, i organisationens inställningar",
             "uk": "Так, у налаштуваннях підрозділу"
@@ -191,6 +200,7 @@
         "es": "El asistente cubre lo básico, como zona horaria, grupos y unidades.",
         "fr": "L’assistant couvre l’essentiel, comme le fuseau horaire, les groupes et les unités.",
         "it": "La procedura copre le basi come fuso orario, gruppi e mezzi.",
+        "nl": "De wizard behandelt basiszaken zoals tijdzone, groepen en eenheden.",
         "pl": "Kreator obejmuje podstawy, takie jak strefa czasowa, grupy i jednostki.",
         "sv": "Guiden täcker grunder som tidszon, grupper och enheter.",
         "uk": "Майстер охоплює основне: часовий пояс, групи та підрозділи."

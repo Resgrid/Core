@@ -1,0 +1,561 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AllFilter" xml:space="preserve">
+    <value>Alle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskButton" xml:space="preserve">
+    <value>Vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskHeader" xml:space="preserve">
+    <value>Stel een vraag aan de kennis van uw organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskHeaderCall" xml:space="preserve">
+    <value>Vraag over het protocol van deze interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskHeaderProtocol" xml:space="preserve">
+    <value>Vraag over dit protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskHeaderTraining" xml:space="preserve">
+    <value>Vraag over deze opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskHelp" xml:space="preserve">
+    <value>Antwoorden komen alleen uit de gepubliceerde protocollen en opleidingen van uw organisatie en de Resgrid Academy, en elk antwoord verwijst naar zijn bronnen. Controleer de bron voordat u handelt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Asking" xml:space="preserve">
+    <value>De protocollen en opleidingen van uw organisatie worden doorzocht...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskLabel" xml:space="preserve">
+    <value>Uw vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskPlaceholder" xml:space="preserve">
+    <value>Stel een vraag over uw protocollen of opleidingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetNotice" xml:space="preserve">
+    <value>Uw organisatie heeft het AI-tegoed van deze maand opgebruikt. Deze bronnen sluiten aan bij uw vraag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusyNotice" xml:space="preserve">
+    <value>Het is momenteel druk bij de antwoorden. Probeer het zo meteen opnieuw. Deze bronnen sluiten aan bij uw vraag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnActions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnAsked" xml:space="preserve">
+    <value>Gesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnNearest" xml:space="preserve">
+    <value>Meest verwante bronnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnQuestion" xml:space="preserve">
+    <value>Vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnReason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictLabel" xml:space="preserve">
+    <value>Deze bronnen spreken elkaar tegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorpusHeader" xml:space="preserve">
+    <value>Bronnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorpusHelp" xml:space="preserve">
+    <value>Gepubliceerde protocollen en gestarte opleidingen worden altijd meegenomen, behalve items die gemarkeerd zijn als niet te gebruiken voor AI. Concepten, quizzen, opleidingsoverzichten en opleidingsregistraties worden nooit gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissButton" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissedTile" xml:space="preserve">
+    <value>Genegeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoseNotice" xml:space="preserve">
+    <value>Doses worden exact weergegeven zoals de bron ze vermeldt. Er is niets berekend. Controleer de bron en uw doseringshulpmiddel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DosingToolLink" xml:space="preserve">
+    <value>Het doseringshulpmiddel van de organisatie openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DosingToolUrlHelp" xml:space="preserve">
+    <value>Een https-link naar het doseringshulpmiddel van uw organisatie. Antwoorden die een dosis vermelden, verwijzen ernaar. Resgrid berekent nooit een dosis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DosingToolUrlLabel" xml:space="preserve">
+    <value>Link naar doseringshulpmiddel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DraftFailed" xml:space="preserve">
+    <value>Er kon geen concept worden geopend voor dit protocol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DraftProtocolButton" xml:space="preserve">
+    <value>Protocolwijziging opstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveLabel" xml:space="preserve">
+    <value>van kracht sinds {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotice" xml:space="preserve">
+    <value>Er is iets misgegaan. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeedbackGap" xml:space="preserve">
+    <value>Bedankt. De vraag is toegevoegd aan het rapport met kennislacunes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeedbackThanks" xml:space="preserve">
+    <value>Bedankt voor uw feedback.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterButton" xml:space="preserve">
+    <value>Filteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapsIntro" xml:space="preserve">
+    <value>Vragen waarop uw protocollen en opleidingen geen antwoord gaven, en antwoorden die leden als niet nuttig hebben gemarkeerd. Maak van een lacune een concept voor een protocolwijziging of een nieuwe opleiding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapsLink" xml:space="preserve">
+    <value>Kennislacunes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapsTab" xml:space="preserve">
+    <value>Kennislacunes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapsTitle" xml:space="preserve">
+    <value>Kennislacunes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapSuggestionBody" xml:space="preserve">
+    <value>Kennislacune: leden vroegen "{0}" en de protocollen gaven er geen antwoord op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapTrainingNoQuestion" xml:space="preserve">
+    <value>Kennislacune (vraag niet bewaard)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapUpdated" xml:space="preserve">
+    <value>De lacune is bijgewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Helpful" xml:space="preserve">
+    <value>Nuttig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeDocumentsHelp" xml:space="preserve">
+    <value>Documenten worden toegevoegd aan de bronnen voor antwoorden. Documenten die alleen voor beheerders bestemd zijn, worden alleen voor beheerders gebruikt. Wordt niet gebruikt zolang Advanced Data Protection is ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeDocumentsLabel" xml:space="preserve">
+    <value>De module Documenten opnemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexHeader" xml:space="preserve">
+    <value>Index</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexNotBuilt" xml:space="preserve">
+    <value>De index is nog niet opgebouwd. Dat gebeurt op de achtergrond na de eerste vraag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexStatus" xml:space="preserve">
+    <value>{0} secties geïndexeerd, {1} met embeddings. Laatst bijgewerkt: {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexWarning" xml:space="preserve">
+    <value>Sommige items konden niet worden geïndexeerd of de embeddingsdienst was niet beschikbaar; bij de volgende doorloop wordt het opnieuw geprobeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidUrl" xml:space="preserve">
+    <value>Voer een https-link in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KeptLocalNotice" xml:space="preserve">
+    <value>Uw organisatie gebruikt Advanced Data Protection, dus uw vraag blijft binnen Resgrid. Deze bronnen sluiten erbij aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KeptLocalStatus" xml:space="preserve">
+    <value>Uw organisatie gebruikt Advanced Data Protection: uw vraag blijft in Resgrid en u krijgt de overeenkomende bronnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KeywordOnlyNotice" xml:space="preserve">
+    <value>De zoekdienst antwoordde niet op tijd, dus de bronnen zijn alleen op trefwoorden gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindAcademy" xml:space="preserve">
+    <value>Resgrid Academy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindCourse" xml:space="preserve">
+    <value>Cursus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindDocument" xml:space="preserve">
+    <value>Document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindProtocol" xml:space="preserve">
+    <value>Protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindProtocolFile" xml:space="preserve">
+    <value>Protocolbestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindTraining" xml:space="preserve">
+    <value>Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindTrainingFile" xml:space="preserve">
+    <value>Opleidingsbestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KnowledgeHeader" xml:space="preserve">
+    <value>Kennis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MatchedNotice" xml:space="preserve">
+    <value>Deze bronnen sluiten aan bij uw vraag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestLabel" xml:space="preserve">
+    <value>Meest verwante items</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTrainingButton" xml:space="preserve">
+    <value>Nieuwe opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextPage" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>Geen kennislacunes hier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNearest" xml:space="preserve">
+    <value>Geen gevonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRole" xml:space="preserve">
+    <value>Geen rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotCovered" xml:space="preserve">
+    <value>De protocollen en opleidingen van uw organisatie behandelen dit niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteLabel" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotHelpful" xml:space="preserve">
+    <value>Niet nuttig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenSource" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenTile" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviousPage" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolsCrumb" xml:space="preserve">
+    <value>Protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionNotKept" xml:space="preserve">
+    <value>Vraag niet bewaard (Advanced Data Protection)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionRequired" xml:space="preserve">
+    <value>Typ eerst een vraag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonNotCovered" xml:space="preserve">
+    <value>Niet behandeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonThumbsDown" xml:space="preserve">
+    <value>Als niet nuttig gemarkeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RebuildButton" xml:space="preserve">
+    <value>De index opnieuw opbouwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RebuildQueued" xml:space="preserve">
+    <value>De index wordt binnen enkele minuten op de achtergrond opnieuw opgebouwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReopenButton" xml:space="preserve">
+    <value>Heropenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResolveButton" xml:space="preserve">
+    <value>Afhandelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResolvedTile" xml:space="preserve">
+    <value>Afgehandeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Wat de kennisantwoorden van de organisatie mogen gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Kennisinstellingen opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTab" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Kennisinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcesLabel" xml:space="preserve">
+    <value>Bronnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaleCopyNotice" xml:space="preserve">
+    <value>Uw offline kopie van een geciteerd item is ouder dan de geciteerde versie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusFilterLabel" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfaceApi" xml:space="preserve">
+    <value>Mobiele app</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfaceAssistant" xml:space="preserve">
+    <value>Assistent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfaceCall" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfaceLibrary" xml:space="preserve">
+    <value>Protocolbibliotheek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfaceProtocol" xml:space="preserve">
+    <value>Protocolpagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfaceTraining" xml:space="preserve">
+    <value>Opleidingspagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnavailableNotice" xml:space="preserve">
+    <value>Antwoorden zijn momenteel niet beschikbaar. Probeer het over enkele minuten opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>versie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfaceHelp" xml:space="preserve">
+    <value>Zoeken in Help</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfaceCourse" xml:space="preserve">
+    <value>Cursus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskHeaderCallWide" xml:space="preserve">
+    <value>Vraag over deze interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskHelpCallWide" xml:space="preserve">
+    <value>Antwoorden komen alleen uit de protocollen waarnaar deze interventie verwijst en uit haar type, prioriteit, determinant en locatietype. Gegevens van patiënten en melders worden nooit gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskHeaderCourse" xml:space="preserve">
+    <value>Stel een vraag aan deze cursus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AskHelpCourse" xml:space="preserve">
+    <value>Antwoorden komen alleen uit de versie van de cursus die u volgt, en elk deel verwijst naar de bijbehorende les.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallContextNotice" xml:space="preserve">
+    <value>Beantwoord voor deze interventie: haar protocollen, type, prioriteit, determinant en locatietype.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeHeader" xml:space="preserve">
+    <value>Oefening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeHelp" xml:space="preserve">
+    <value>Oefen met een kort scenario op basis van de versie van dit protocol die van kracht is. Uw antwoorden worden alleen aan het protocol getoetst en er wordt niets geregistreerd in uw opleidingsoverzicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeStart" xml:space="preserve">
+    <value>Een scenario starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeStarting" xml:space="preserve">
+    <value>Scenario wordt geschreven…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeScenarioLabel" xml:space="preserve">
+    <value>Scenario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeAnswerLabel" xml:space="preserve">
+    <value>Uw antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeSubmit" xml:space="preserve">
+    <value>Mijn antwoorden scoren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeScoring" xml:space="preserve">
+    <value>Uw antwoorden worden gescoord…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeAgain" xml:space="preserve">
+    <value>Ander scenario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeScoreFormat" xml:space="preserve">
+    <value>Score: {0} van {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeItemScoreFormat" xml:space="preserve">
+    <value>{0} van {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeNotScored" xml:space="preserve">
+    <value>Dit antwoord kon niet worden beoordeeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeExcluded" xml:space="preserve">
+    <value>Dit protocol wordt niet met AI gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeKeptLocal" xml:space="preserve">
+    <value>Advanced Data Protection houdt de inhoud van deze organisatie lokaal, dus oefenen is niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeNoContent" xml:space="preserve">
+    <value>Dit protocol bevat te weinig tekst om mee te oefenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeRefused" xml:space="preserve">
+    <value>Het scenario kon niet aan het protocol worden getoetst. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeStale" xml:space="preserve">
+    <value>Het protocol is gewijzigd sinds dit scenario is geschreven. Begin een nieuw scenario.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeAnswerRequired" xml:space="preserve">
+    <value>Beantwoord minstens één vraag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PracticeOnlyNotice" xml:space="preserve">
+    <value>Alleen oefening: er wordt niets geregistreerd in uw opleidingsoverzicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindQuestionExplanation" xml:space="preserve">
+    <value>Uitleg bij vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

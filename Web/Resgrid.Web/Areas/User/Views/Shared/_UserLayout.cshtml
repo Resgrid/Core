@@ -2,6 +2,7 @@
 @using System.Web
 @inject IHttpContextAccessor HttpContextAccessor
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Moderation.Moderation> moderationLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @{
     // ViewData["Title"] also supplies module headings; normalize only the browser title.
@@ -12,7 +13,8 @@
     }
 }
 <!DOCTYPE html>
-<html>
+@* The on/off switches draw their words in CSS, so the translated words travel as custom properties. *@
+<html style="--switch-on: '@screenText["Shell.SwitchOn"]'; --switch-off: '@screenText["Shell.SwitchOff"]'">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,6 +28,10 @@
 
     <link rel="stylesheet" href="/css/int-bundle.css" />
     <link rel="stylesheet" href="~/css/admin-assist-guidance.css" asp-append-version="true" />
+    <style>
+        .onoffswitch-inner:before { content: var(--switch-on, "ON"); }
+        .onoffswitch-inner:after { content: var(--switch-off, "OFF"); }
+    </style>
 
 	<link rel="stylesheet" href="~/js/ng/react-elements.css" asp-append-version="true" />
 
@@ -163,6 +169,11 @@
             }));</text>
         }
 
+        resgrid.screenText = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(screenText.GetAllStrings(true)
+            .Where(x => x.Name.StartsWith(Resgrid.Localization.Areas.User.ScreenText.ScreenText.ScriptPrefix, StringComparison.Ordinal)).ToDictionary(x => x.Name, x => x.Value)));
+        resgrid.localizeLibraries();
+        // The page language, for month and weekday names built in scripts (chat times).
+        resgrid.culture = "@System.Globalization.CultureInfo.CurrentUICulture.Name";
         resgrid.absoluteBaseUrl = "@Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl";
         resgrid.absoluteApiBaseUrl = "@Resgrid.Config.SystemBehaviorConfig.ResgridApiBaseUrl";
         resgrid.absoluteEventingBaseUrl = "@Resgrid.Config.SystemBehaviorConfig.ResgridEventingBaseUrl";

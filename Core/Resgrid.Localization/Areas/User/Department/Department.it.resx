@@ -746,6 +746,12 @@
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>Si applica ai suggerimenti dell'unità più vicina e all'elenco delle unità più vicine. «Risposta più rapida» somma il tempo di uscita al tempo di viaggio, usando i tempi di guida quando l'ordinamento per tempo di guida stimato è attivo. «Distanza più breve» sceglie l'unità più vicina all'intervento in linea d'aria, indipendentemente dal tempo di uscita o di guida.</value>
   </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Usa prima le risorse proprie</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Le schede di risposta scelgono unità e persone di gruppi esterni solo per ciò che le proprie non possono coprire, anche quando un'unità esterna è più vicina. Le risorse proprie nel periodo di riposo hanno comunque la precedenza. Un gruppo si contrassegna come esterno nella sua pagina di modifica.</value>
+  </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Minimi di copertura delle stazioni</value>
   </data>
@@ -2924,5 +2930,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Il tuo dipartimento ha raggiunto per ora il limite di invio degli inviti, quindi gli inviti non sono stati inviati. Riprova più tardi o contatta l'assistenza Resgrid se devi inviarne altri.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Ordinamento</value>
   </data>
 </root>

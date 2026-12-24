@@ -746,6 +746,12 @@
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>S'applique aux recommandations d'unité la plus proche et à la liste des unités les plus proches. « Arrivée la plus rapide » ajoute le délai de départ au temps de trajet, avec les temps de conduite lorsque le tri par temps de trajet estimé est activé. « Distance la plus courte » choisit l'unité la plus proche de l'intervention à vol d'oiseau, quels que soient son délai de départ ou son temps de conduite.</value>
   </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Utiliser d'abord nos propres ressources</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Les cartes d'engagement ne choisissent des unités et des personnes de groupes externes que pour ce que les vôtres ne peuvent pas couvrir, même si une unité externe est plus proche. Vos propres ressources en période de repos passent quand même en premier. Un groupe se marque comme externe sur sa page de modification.</value>
+  </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Minimums de couverture des casernes</value>
   </data>
@@ -2924,5 +2930,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Votre service a atteint sa limite d'envoi d'invitations pour le moment ; les invitations n'ont donc pas été envoyées. Réessayez plus tard ou contactez le support Resgrid si vous devez en envoyer davantage.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Tri</value>
   </data>
 </root>

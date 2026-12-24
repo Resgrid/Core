@@ -525,7 +525,13 @@ ViewChecklistResults = 113,
 		/// seat, D33). No-row default: department admins; offered Department admins, Department and group admins, Select roles; no group lock
 		/// (lists are department-wide).
 		/// </summary>
-		ManageCallbackLists = 156
+		ManageCallbackLists = 156,
+
+		/// <summary>
+		/// Department announcements (M0511, free): publish, edit and withdraw announcements the apps show full screen, and see who has closed
+		/// them. No-row default: department admins; offered Department admins, Department and group admins, Select roles; no group lock.
+		/// </summary>
+		PublishAnnouncements = 157
 	}
 
 }

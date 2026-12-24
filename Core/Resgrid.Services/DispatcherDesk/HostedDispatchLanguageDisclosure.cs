@@ -18,7 +18,7 @@ public static class HostedDispatchLanguageDisclosure
 	internal static string Locale(string requested)
 	{
 		var language = requested?.Split('-', 2)[0].ToLowerInvariant();
-		return SupportedLocales.SupportedLanguagesMap.ContainsKey(language ?? "") ? language : "en";
+		return SupportedLocales.IsComplete(language) ? language : "en"; // the recorded locale must be the one the text is in
 	}
 
 	private static string Text(string locale, string key) =>

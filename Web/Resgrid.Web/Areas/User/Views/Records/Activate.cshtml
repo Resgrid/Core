@@ -1,8 +1,34 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Records.RecordsActivateView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Security.Security> securityLocalizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["ActivateHeader"];
+
+	// The names the Permissions page gives these permissions and choices.
+	string Permission(PermissionTypes type) => securityLocalizer[type switch
+	{
+		PermissionTypes.CreateLog => "PermCreateLogLabel",
+		PermissionTypes.DeleteLog => "PermDeleteLogLabel",
+		_ => "PermRecords" + type + "Label"
+	}].Value;
+	string Audience(PermissionActions action) => securityLocalizer[action switch
+	{
+		PermissionActions.DepartmentAdminsOnly => "PermOptionDepartmentAdmins",
+		PermissionActions.DepartmentAndGroupAdmins => "PermOptionDepartmentAndGroupAdmins",
+		PermissionActions.DepartmentAdminsAndSelectRoles => "PermOptionDepartmentAdminsAndSelectRoles",
+		PermissionActions.DepartmentAndGroupAdminsAndSelectRoles => "PermOptionDepartmentGroupAdminsAndSelectRoles",
+		_ => "PermOptionEveryone"
+	}].Value;
+	// The same cases as RecordsCutoverService.BuildPermissionMapping, whose own note is English.
+	string MappingNote(RecordsPermissionMappingRow row) => row.SourceRowExists
+		? screenText["Records.MapCopied"].Value
+		: row.Source != row.Target
+			? screenText["Records.MapNoRowLogs", Audience(row.EffectiveAction)].Value
+			: row.Target == PermissionTypes.ViewGroupRecords
+				? screenText["Records.MapDepartmentWide"].Value
+				: screenText["Records.MapNoRow", Audience(row.EffectiveAction)].Value;
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
@@ -49,8 +75,8 @@
 							<dd>@Model.Preview.LegacyUnitLogCount</dd>
 							<dt>@localizer["Provenance"]</dt>
 							<dd><code>@Model.Preview.SourceChecksum</code></dd>
-							<dt>Protected Data</dt>
-							<dd>@Model.Preview.ProtectedDataPreflight</dd>
+							<dt>@screenText["Records.ProtectedData"]</dt>
+							<dd>@(Model.Preview.ProtectedDataPreflight == "NotApplicable" ? screenText["Records.PreflightNotUsed"].Value : Model.Preview.ProtectedDataPreflight)</dd>
 						</dl>
 
 						<h4>@localizer["PermissionMapping"]</h4>
@@ -67,10 +93,10 @@
 								@foreach (var row in Model.Preview.PermissionMapping)
 								{
 									<tr>
-										<td>@(row.SourceRowExists ? row.Source.ToString() : "-")</td>
-										<td>@row.Target</td>
-										<td>@row.EffectiveAction@(row.SourceLockToGroup ? " (group)" : string.Empty)</td>
-										<td class="text-muted small">@row.Note</td>
+										<td>@(row.SourceRowExists ? Permission(row.Source) : "-")</td>
+										<td>@Permission(row.Target)</td>
+										<td>@Audience(row.EffectiveAction)@(row.SourceLockToGroup ? " " + screenText["Records.LockedToGroup"].Value : string.Empty)</td>
+										<td class="text-muted small">@MappingNote(row)</td>
 									</tr>
 								}
 							</tbody>

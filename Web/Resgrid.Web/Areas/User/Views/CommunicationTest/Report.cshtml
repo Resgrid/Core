@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.CommunicationTests.CommunicationTestReportView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CommunicationTest.CommunicationTest> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["ReportHeader"];
 
@@ -9,7 +10,7 @@
         .ToDictionary(g => g.Key, g => g.ToList());
 
     var allUserIds = userResults.Keys.ToList();
-    var statusLabel = ((CommunicationTestRunStatus)Model.Run.Status).ToString();
+    var statusLabel = screenText["Admin2.CommTest.RunStatus." + (CommunicationTestRunStatus)Model.Run.Status].Value;
 
     int totalSmsResponded = Model.Results.Count(r => r.Channel == (int)CommunicationTestChannel.Sms && r.Responded);
     int totalSmsSent = Model.Results.Count(r => r.Channel == (int)CommunicationTestChannel.Sms && r.SendSucceeded);

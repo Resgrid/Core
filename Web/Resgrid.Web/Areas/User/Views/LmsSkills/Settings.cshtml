@@ -13,7 +13,7 @@
     ViewData["Message"] = Model.Message;
     ViewData["Error"] = Model.Error;
     var settings = Model.Settings;
-    var days = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.DayNames;
+    var days = System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.DayNames;
 }
 
 @await Html.PartialAsync("~/Areas/User/Views/Trainings/_Shell.cshtml")

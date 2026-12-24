@@ -132,6 +132,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var allRoles = await _personnelRolesService.GetRolesForDepartmentAsync(DepartmentId);
 			var allProfiles = await _userProfileService.GetAllProfilesForDepartmentAsync(DepartmentId);
 			var allGroups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId);
+			// Another organization's resources: the new call pickers leave them out until a run card or the dispatcher asks.
+			var externalGroupIds = await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId);
 			var units = await _unitsService.GetUnitsForDepartmentAsync(DepartmentId);
 			var unitTypes = await _unitsService.GetUnitTypesForDepartmentAsync(DepartmentId);
 			var callPriorites = await _callsService.GetActiveCallPrioritiesForDepartmentAsync(DepartmentId);
@@ -173,13 +175,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// Security > See Personnel Locations, the rule the map applies: the last status position is withheld otherwise.
 				var canViewLocation = await _authorizationService.CanUserViewPersonLocationViaMatrixAsync(user.UserId, UserId, DepartmentId);
 				var personnelInfo = await PersonnelController.ConvertPersonnelInfo(user, department, profile, group, roles, action, userState, canViewPII, canViewLocation, defaultPersonnelStatus);
+				personnelInfo.IsExternal = PersonnelController.IsExternalMember(group, externalGroupIds);
 
 				result.Personnel.Add(personnelInfo);
 			}
 
 			foreach (var group in allGroups)
 			{
-				result.Groups.Add(GroupsController.ConvertGroupData(group));
+				result.Groups.Add(GroupsController.ConvertGroupData(group, externalGroupIds));
 			}
 
 			var unitStatuses = await _unitsService.GetAllLatestStatusForUnitsByDepartmentIdAsync(DepartmentId);
@@ -205,6 +208,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				{
 					result.Units.Add(await UnitWithLocationIfVisibleAsync(UnitsController.ConvertUnitsData(unit, unitStatuses.FirstOrDefault(x => x.UnitId == unit.UnitId), null, TimeZone), unit.UnitId));
 				}
+
+				result.Units[^1].IsExternal = UnitsController.IsExternalUnit(unit, externalGroupIds);
 
 				// Add unit roles for this unit
 				var roles = await _unitsService.GetRolesForUnitAsync(unit.UnitId);

@@ -17,6 +17,7 @@ import NewConversationDialog from './NewConversationDialog';
 import FlagDialog from './FlagDialog';
 import { getMyModerationRequest, type ModerationRequestDto } from './moderationApi';
 import { NoticeToast, AuthErrorNotice } from './atoms/StatusBanners';
+import { screenText } from '../../runtime/screenText';
 
 type AsideTab = 'members' | 'pins' | 'thread';
 
@@ -95,7 +96,7 @@ export default function ChatPageElement(_props: ChatPageElementProps) {
   if (loaded && !available) {
     return (
       <div className="rgchat-root">
-        <div className="rgchat-empty">Chat is not enabled for this department.</div>
+        <div className="rgchat-empty">{screenText('Chat.NotEnabled', 'Chat is not enabled for this department.')}</div>
       </div>
     );
   }
@@ -108,7 +109,7 @@ export default function ChatPageElement(_props: ChatPageElementProps) {
           <div className="rgchat-page__sidebar-head">
             <input
               className="rgchat-input"
-              placeholder="Search messages / channels"
+              placeholder={screenText('Chat.SearchMessagesChannels', 'Search messages / channels')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               onKeyDown={(event) => {
@@ -117,7 +118,7 @@ export default function ChatPageElement(_props: ChatPageElementProps) {
                 }
               }}
             />
-            <button type="button" className="rgchat-iconbtn rgchat-iconbtn--dark" title="New conversation" aria-label="New conversation" onClick={() => setShowNew(true)}>
+            <button type="button" className="rgchat-iconbtn rgchat-iconbtn--dark" title={screenText('Chat.NewConversation', 'New conversation')} aria-label={screenText('Chat.NewConversation', 'New conversation')} onClick={() => setShowNew(true)}>
               ＋
             </button>
           </div>
@@ -137,15 +138,19 @@ export default function ChatPageElement(_props: ChatPageElementProps) {
             <div className="rgchat-convo">
               <div className="rgchat-convo__head">
                 <div className="rgchat-convo__head-body">
-                  <div className="rgchat-convo__title">Search results</div>
-                  <div className="rgchat-convo__sub">{results.length} match{results.length === 1 ? '' : 'es'}</div>
+                  <div className="rgchat-convo__title">{screenText('Chat.SearchResults', 'Search results')}</div>
+                  <div className="rgchat-convo__sub">
+                    {results.length === 1
+                      ? screenText('Chat.MatchOne', '{0} match', results.length)
+                      : screenText('Chat.MatchOther', '{0} matches', results.length)}
+                  </div>
                 </div>
-                <button type="button" className="rgchat-iconbtn" title="Close search" aria-label="Close search" onClick={() => setResults(null)}>
+                <button type="button" className="rgchat-iconbtn" title={screenText('Chat.CloseSearch', 'Close search')} aria-label={screenText('Chat.CloseSearch', 'Close search')} onClick={() => setResults(null)}>
                   ✕
                 </button>
               </div>
               <div className="rgchat-convo__scroll">
-                {results.length === 0 && <div className="rgchat-convo__sub">No messages found.</div>}
+                {results.length === 0 && <div className="rgchat-convo__sub">{screenText('Chat.NoMessagesFound', 'No messages found.')}</div>}
                 {results.map((message) => {
                   const channel = channels.find((item) => item.ChatChannelId === message.ChatChannelId);
                   return (
@@ -157,7 +162,7 @@ export default function ChatPageElement(_props: ChatPageElementProps) {
                     >
                       <div className="rgchat-chan__body">
                         <div className="rgchat-chan__name">
-                          {channel ? channelDisplayName(channel) : 'Channel'} · {message.SenderDisplayName ?? 'Unknown'}
+                          {channel ? channelDisplayName(channel) : screenText('Chat.Channel', 'Channel')} · {message.SenderDisplayName ?? screenText('Chat.UnknownSender', 'Unknown')}
                         </div>
                         <div className="rgchat-chan__preview">{message.Body}</div>
                       </div>
@@ -178,7 +183,7 @@ export default function ChatPageElement(_props: ChatPageElementProps) {
           ) : (
             <div className="rgchat-empty">
               <div className="rgchat-empty__icon" aria-hidden="true">💬</div>
-              <div>Select a conversation to start chatting.</div>
+              <div>{screenText('Chat.SelectConversation', 'Select a conversation to start chatting.')}</div>
             </div>
           )}
         </div>
@@ -193,7 +198,11 @@ export default function ChatPageElement(_props: ChatPageElementProps) {
                   className={`rgchat-aside__tab${asideTab === tab ? ' rgchat-aside__tab--active' : ''}`}
                   onClick={() => setAsideTab(tab)}
                 >
-                  {tab === 'members' ? 'Members' : tab === 'pins' ? 'Pins' : 'Thread'}
+                  {tab === 'members'
+                    ? screenText('Chat.Members', 'Members')
+                    : tab === 'pins'
+                      ? screenText('Chat.Pins', 'Pins')
+                      : screenText('Chat.Thread', 'Thread')}
                 </button>
               ))}
             </div>
@@ -206,7 +215,7 @@ export default function ChatPageElement(_props: ChatPageElementProps) {
               (thread ? (
                 <ThreadPanel channel={activeChannel} rootMessage={thread} currentUserId={currentUserId} onClose={() => setThread(null)} />
               ) : (
-                <div className="rgchat-aside__section rgchat-convo__sub">Open a message thread to view replies here.</div>
+                <div className="rgchat-aside__section rgchat-convo__sub">{screenText('Chat.OpenThreadHint', 'Open a message thread to view replies here.')}</div>
               ))}
           </div>
         )}

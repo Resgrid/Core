@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
 using Resgrid.Model.Helpers;
 using Resgrid.Localization;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Web.Areas.User.Models.Calls;
 using Resgrid.Web.Areas.User.Models.Contacts;
 using Resgrid.WebCore.Areas.User.Models;
@@ -117,13 +118,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// The tree renders labels as HTML; the department's words are encoded like the group names.
 			var tree0 = new BSTreeModel();
 			tree0.id = "TreeGroup_-1";
-			tree0.text = System.Net.WebUtility.HtmlEncode(HttpContext.WithDepartmentTerms("All Contacts", "Contacts"));
+			tree0.text = System.Net.WebUtility.HtmlEncode(HttpContext.WithDepartmentTerms(ScreenTexts.Get("Contacts.AllContacts"), "Contacts"));
 			tree0.icon = "";
 			trees.Add(tree0);
 
 			var tree1 = new BSTreeModel();
 			tree1.id = "TreeGroup_0";
-			tree1.text = System.Net.WebUtility.HtmlEncode(HttpContext.WithDepartmentTerms("No Category Contacts", "Contacts"));
+			tree1.text = System.Net.WebUtility.HtmlEncode(HttpContext.WithDepartmentTerms(ScreenTexts.Get("Contacts.NoCategoryContacts"), "Contacts"));
 			tree1.icon = "";
 			trees.Add(tree1);
 
@@ -157,7 +158,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Contact = await _contactsService.GetContactByIdAsync(contactId);
 
 			var noteTypes = new List<ContactNoteType>();
-			noteTypes.Add(new ContactNoteType { ContactNoteTypeId = "", Name = "No Type" });
+			noteTypes.Add(new ContactNoteType { ContactNoteTypeId = "", Name = ScreenTexts.Get("Lists.NoType") });
 			noteTypes.AddRange(await _contactsService.GetContactNoteTypesByDepartmentIdAsync(DepartmentId));
 			model.NoteTypes = noteTypes;
 
@@ -271,9 +272,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Add(AddContactView model, CancellationToken cancellationToken)
 		{
 			if (model.Contact.ContactType == 0 && (string.IsNullOrWhiteSpace(model.Contact.FirstName) || string.IsNullOrWhiteSpace(model.Contact.LastName)))
-				ModelState.AddModelError("Contact.ContactType", "For the Person Contact Type you must supply and First Name and Last Name.");
+				ModelState.AddModelError("Contact.ContactType", ScreenTexts.Get("Contacts.PersonNameRequired"));
 			else if (model.Contact.ContactType == 1 && string.IsNullOrWhiteSpace(model.Contact.CompanyName))
-				ModelState.AddModelError("Contact.ContactType", "For the Company Contact Type you must supply a Company Name.");
+				ModelState.AddModelError("Contact.ContactType", ScreenTexts.Get("Contacts.CompanyNameRequired"));
 
 			ViewBag.Countries = new SelectList(Countries.CountryNames);
 			ViewBag.TimeZones = new SelectList(TimeZones.Zones, "Key", "Value");
@@ -287,61 +288,61 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!String.IsNullOrWhiteSpace(model.PhysicalAddress1))
 			{
 				if (String.IsNullOrEmpty(model.PhysicalCity))
-					ModelState.AddModelError("City", string.Format("The Physical City field is required"));
+					ModelState.AddModelError("City", ScreenTexts.Get("Msg.Home.PhysicalCityRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalCountry))
-					ModelState.AddModelError("Country", string.Format("The Physical Country field is required"));
+					ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Home.PhysicalCountryRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalPostalCode))
-					ModelState.AddModelError("PostalCode", string.Format("The Physical Postal Code field is required"));
+					ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Home.PhysicalPostalCodeRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalState))
-					ModelState.AddModelError("State", string.Format("The Physical State/Provence field is required"));
+					ModelState.AddModelError("State", ScreenTexts.Get("Msg.Home.PhysicalStateRequired"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.MailingAddress1) && !model.MailingAddressSameAsPhysical)
 			{
 				if (String.IsNullOrEmpty(model.MailingCity))
-					ModelState.AddModelError("City", string.Format("The Mailing City field is required"));
+					ModelState.AddModelError("City", ScreenTexts.Get("Msg.Home.MailingCityRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingCountry))
-					ModelState.AddModelError("Country", string.Format("The Mailing Country field is required"));
+					ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Home.MailingCountryRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingPostalCode))
-					ModelState.AddModelError("PostalCode", string.Format("The Mailing Postal Code field is required"));
+					ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Home.MailingPostalCodeRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingState))
-					ModelState.AddModelError("State", string.Format("The Mailing State/Provence field is required"));
+					ModelState.AddModelError("State", ScreenTexts.Get("Msg.Home.MailingStateRequired"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.LocationGpsLatitude) && !LocationHelpers.IsValidLatitude(model.LocationGpsLatitude))
 			{
-				ModelState.AddModelError("LocationGpsLatitude", "Location Latitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("LocationGpsLatitude", ScreenTexts.Get("Contacts.LocationLatitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.LocationGpsLongitude) && !LocationHelpers.IsValidLongitude(model.LocationGpsLongitude))
 			{
-				ModelState.AddModelError("LocationGpsLongitude", "Location Longitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("LocationGpsLongitude", ScreenTexts.Get("Contacts.LocationLongitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.EntranceGpsLatitude) && !LocationHelpers.IsValidLatitude(model.EntranceGpsLatitude))
 			{
-				ModelState.AddModelError("EntranceGpsLatitude", "Entrance Latitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("EntranceGpsLatitude", ScreenTexts.Get("Contacts.EntranceLatitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.EntranceGpsLongitude) && !LocationHelpers.IsValidLongitude(model.EntranceGpsLongitude))
 			{
-				ModelState.AddModelError("EntranceGpsLongitude", "Entrance Longitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("EntranceGpsLongitude", ScreenTexts.Get("Contacts.EntranceLongitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.ExitGpsLatitude) && !LocationHelpers.IsValidLatitude(model.ExitGpsLatitude))
 			{
-				ModelState.AddModelError("ExitGpsLatitude", "Exit Latitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("ExitGpsLatitude", ScreenTexts.Get("Contacts.ExitLatitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.ExitGpsLongitude) && !LocationHelpers.IsValidLongitude(model.ExitGpsLongitude))
 			{
-				ModelState.AddModelError("ExitGpsLongitude", "Exit Longitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("ExitGpsLongitude", ScreenTexts.Get("Contacts.ExitLongitudeInvalid"));
 			}
 
 			// Server-side phone backstop: validate + normalize each number to E.164 so saved values are
@@ -562,9 +563,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Edit(EditContactView model, CancellationToken cancellationToken)
 		{
 			if (model.Contact.ContactType == 0 && (string.IsNullOrWhiteSpace(model.Contact.FirstName) || string.IsNullOrWhiteSpace(model.Contact.LastName)))
-				ModelState.AddModelError("Contact.ContactType", "For the Person Contact Type you must supply and First Name and Last Name.");
+				ModelState.AddModelError("Contact.ContactType", ScreenTexts.Get("Contacts.PersonNameRequired"));
 			else if (model.Contact.ContactType == 1 && string.IsNullOrWhiteSpace(model.Contact.CompanyName))
-				ModelState.AddModelError("Contact.ContactType", "For the Company Contact Type you must supply a Company Name.");
+				ModelState.AddModelError("Contact.ContactType", ScreenTexts.Get("Contacts.CompanyNameRequired"));
 
 			ViewBag.Countries = new SelectList(Countries.CountryNames);
 			ViewBag.TimeZones = new SelectList(TimeZones.Zones, "Key", "Value");
@@ -578,61 +579,61 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!String.IsNullOrWhiteSpace(model.PhysicalAddress1))
 			{
 				if (String.IsNullOrEmpty(model.PhysicalCity))
-					ModelState.AddModelError("City", string.Format("The Physical City field is required"));
+					ModelState.AddModelError("City", ScreenTexts.Get("Msg.Home.PhysicalCityRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalCountry))
-					ModelState.AddModelError("Country", string.Format("The Physical Country field is required"));
+					ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Home.PhysicalCountryRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalPostalCode))
-					ModelState.AddModelError("PostalCode", string.Format("The Physical Postal Code field is required"));
+					ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Home.PhysicalPostalCodeRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalState))
-					ModelState.AddModelError("State", string.Format("The Physical State/Provence field is required"));
+					ModelState.AddModelError("State", ScreenTexts.Get("Msg.Home.PhysicalStateRequired"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.MailingAddress1) && !model.MailingAddressSameAsPhysical)
 			{
 				if (String.IsNullOrEmpty(model.MailingCity))
-					ModelState.AddModelError("City", string.Format("The Mailing City field is required"));
+					ModelState.AddModelError("City", ScreenTexts.Get("Msg.Home.MailingCityRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingCountry))
-					ModelState.AddModelError("Country", string.Format("The Mailing Country field is required"));
+					ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Home.MailingCountryRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingPostalCode))
-					ModelState.AddModelError("PostalCode", string.Format("The Mailing Postal Code field is required"));
+					ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Home.MailingPostalCodeRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingState))
-					ModelState.AddModelError("State", string.Format("The Mailing State/Provence field is required"));
+					ModelState.AddModelError("State", ScreenTexts.Get("Msg.Home.MailingStateRequired"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.LocationGpsLatitude) && !LocationHelpers.IsValidLatitude(model.LocationGpsLatitude))
 			{
-				ModelState.AddModelError("LocationGpsLatitude", "Location Latitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("LocationGpsLatitude", ScreenTexts.Get("Contacts.LocationLatitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.LocationGpsLongitude) && !LocationHelpers.IsValidLongitude(model.LocationGpsLongitude))
 			{
-				ModelState.AddModelError("LocationGpsLongitude", "Location Longitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("LocationGpsLongitude", ScreenTexts.Get("Contacts.LocationLongitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.EntranceGpsLatitude) && !LocationHelpers.IsValidLatitude(model.EntranceGpsLatitude))
 			{
-				ModelState.AddModelError("EntranceGpsLatitude", "Entrance Latitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("EntranceGpsLatitude", ScreenTexts.Get("Contacts.EntranceLatitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.EntranceGpsLongitude) && !LocationHelpers.IsValidLongitude(model.EntranceGpsLongitude))
 			{
-				ModelState.AddModelError("EntranceGpsLongitude", "Entrance Longitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("EntranceGpsLongitude", ScreenTexts.Get("Contacts.EntranceLongitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.ExitGpsLatitude) && !LocationHelpers.IsValidLatitude(model.ExitGpsLatitude))
 			{
-				ModelState.AddModelError("ExitGpsLatitude", "Exit Latitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("ExitGpsLatitude", ScreenTexts.Get("Contacts.ExitLatitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.ExitGpsLongitude) && !LocationHelpers.IsValidLongitude(model.ExitGpsLongitude))
 			{
-				ModelState.AddModelError("ExitGpsLongitude", "Exit Longitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("ExitGpsLongitude", ScreenTexts.Get("Contacts.ExitLongitudeInvalid"));
 			}
 
 			// Server-side phone backstop: validate + normalize each number to E.164 so saved values are
@@ -1187,12 +1188,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (priority != null)
 					{
-						callJson.PriorityName = priority.Name;
+						callJson.PriorityName = priority.DisplayText();
 						callJson.PriorityColor = priority.Color;
 					}
 					else
 					{
-						callJson.PriorityName = "Unknown Priority";
+						callJson.PriorityName = ScreenTexts.Get("Contacts.UnknownPriority");
 						callJson.PriorityColor = "#000000";
 					}
 
@@ -1251,7 +1252,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!Enum.IsDefined(typeof(ContactPreplanConstructionTypes), posted.ConstructionType) ||
 				!Enum.IsDefined(typeof(ContactPreplanRoofTypes), posted.RoofType) ||
 				!Enum.IsDefined(typeof(ContactPreplanOccupancyTypes), posted.OccupancyType))
-				ModelState.AddModelError("Preplan", "Unknown construction, roof or occupancy type.");
+				ModelState.AddModelError("Preplan", ScreenTexts.Get("Contacts.PreplanTypeUnknown"));
 
 			if (!ModelState.IsValid)
 			{
@@ -1343,15 +1344,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> SaveHazard([FromBody] SaveContactHazardInput input, CancellationToken cancellationToken)
 		{
 			if (input == null || !ModelState.IsValid)
-				return Json(new { success = false, error = "A title is required." });
+				return Json(new { success = false, error = ScreenTexts.Get("Contacts.HazardTitleRequired") });
 
 			var contact = await _contactsService.GetContactByIdAsync(input.ContactId);
 			if (contact == null || contact.IsDeleted || contact.DepartmentId != DepartmentId)
-				return Json(new { success = false, error = HttpContext.WithDepartmentTerms("Contact not found.", "Contacts") });
+				return Json(new { success = false, error = HttpContext.WithDepartmentTerms(ScreenTexts.Get("Contacts.ContactNotFound"), "Contacts") });
 
 			if (!Enum.IsDefined(typeof(ContactPreplanHazardTypes), input.HazardType) ||
 				!Enum.IsDefined(typeof(ContactPreplanHazardSeverities), input.Severity))
-				return Json(new { success = false, error = "Unknown hazard type or severity." });
+				return Json(new { success = false, error = ScreenTexts.Get("Contacts.HazardTypeUnknown") });
 
 			var hazard = new ContactPreplanHazard
 			{
@@ -1380,7 +1381,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			catch (InvalidOperationException)
 			{
-				return Json(new { success = false, error = "Hazard not found." });
+				return Json(new { success = false, error = ScreenTexts.Get("Contacts.HazardNotFound") });
 			}
 		}
 
@@ -1425,13 +1426,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			string error = null;
 			if (file == null || file.Length == 0)
-				error = "Choose a file to upload.";
+				error = ScreenTexts.Get("Contacts.ChooseFile");
 			else if (!Enum.IsDefined(typeof(ContactAttachmentTypes), attachmentType))
-				error = "Unknown file type.";
+				error = ScreenTexts.Get("Contacts.UnknownFileType");
 			else if (!AllowedAttachmentExtensions.Contains(FileHelper.GetFileExtensionWithoutDot(file.FileName) ?? string.Empty))
-				error = $"File type ({FileHelper.GetFileExtensionWithoutDot(file.FileName)}) is not importable.";
+				error = ScreenTexts.Get("Msg.Profile.FileTypeInvalid", FileHelper.GetFileExtensionWithoutDot(file.FileName));
 			else if (file.Length > ContactAttachment.MaxSizeBytes)
-				error = "Attachment is too large, must be smaller than 30MB.";
+				error = ScreenTexts.Get("Contacts.AttachmentTooLarge");
 
 			if (error != null)
 			{
@@ -1658,11 +1659,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private static SelectList EnumSelectList<TEnum>(int selected) where TEnum : struct, Enum
 		{
 			var items = Enum.GetValues(typeof(TEnum)).Cast<TEnum>()
-				.Select(v => new SelectListItem { Value = Convert.ToInt32(v).ToString(), Text = SplitPascalCase(v.ToString()) })
+				.Select(v => new SelectListItem { Value = Convert.ToInt32(v).ToString(), Text = EnumText(v) })
 				.ToList();
 
 			return new SelectList(items, "Value", "Text", selected.ToString());
 		}
+
+		/// <summary>The enum member's name in the page's language ("Enum.{Type}.{Member}"), or its split name when no such text exists.</summary>
+		public static string EnumText(Enum value) =>
+			ScreenTexts.Find($"Enum.{value.GetType().Name}.{value}") ?? SplitPascalCase(value.ToString());
 
 		/// <summary>"TypeIFireResistive" → "Type I Fire Resistive"; keeps roman numerals and acronyms readable without a resource per enum member.</summary>
 		public static string SplitPascalCase(string value)
@@ -1693,9 +1698,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			json.ContactPreplanHazardId = hazard.ContactPreplanHazardId;
 			json.ContactId = hazard.ContactId;
 			json.HazardType = hazard.HazardType;
-			json.HazardTypeName = Enum.IsDefined(typeof(ContactPreplanHazardTypes), hazard.HazardType) ? SplitPascalCase(((ContactPreplanHazardTypes)hazard.HazardType).ToString()) : hazard.HazardType.ToString();
+			json.HazardTypeName = Enum.IsDefined(typeof(ContactPreplanHazardTypes), hazard.HazardType) ? EnumText((ContactPreplanHazardTypes)hazard.HazardType) : hazard.HazardType.ToString();
 			json.Severity = hazard.Severity;
-			json.SeverityName = Enum.IsDefined(typeof(ContactPreplanHazardSeverities), hazard.Severity) ? ((ContactPreplanHazardSeverities)hazard.Severity).ToString() : hazard.Severity.ToString();
+			json.SeverityName = Enum.IsDefined(typeof(ContactPreplanHazardSeverities), hazard.Severity) ? EnumText((ContactPreplanHazardSeverities)hazard.Severity) : hazard.Severity.ToString();
 			json.SeverityColor = HazardSeverityColor(hazard.Severity);
 			json.Title = ProtectedDataEnvelope.SafeDisplay(hazard.Title);
 			json.Description = ProtectedDataEnvelope.SafeDisplay(hazard.Description);
@@ -1728,7 +1733,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			json.ContactAttachmentId = attachment.ContactAttachmentId;
 			json.ContactId = attachment.ContactId;
 			json.Type = attachment.ContactAttachmentType;
-			json.TypeName = Enum.IsDefined(typeof(ContactAttachmentTypes), attachment.ContactAttachmentType) ? SplitPascalCase(((ContactAttachmentTypes)attachment.ContactAttachmentType).ToString()) : attachment.ContactAttachmentType.ToString();
+			json.TypeName = Enum.IsDefined(typeof(ContactAttachmentTypes), attachment.ContactAttachmentType) ? EnumText((ContactAttachmentTypes)attachment.ContactAttachmentType) : attachment.ContactAttachmentType.ToString();
 			json.Name = ProtectedDataEnvelope.SafeDisplay(attachment.Name);
 			json.FileName = ProtectedDataEnvelope.SafeDisplay(attachment.FileName);
 			json.Mime = attachment.FileType;

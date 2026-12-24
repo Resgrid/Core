@@ -23,7 +23,7 @@
                 <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
             </li>
             <li>
-                <a asp-controller="Contacts" asp-action="Index" asp-route-area="User">@localizer["Contacts"]</a>
+                <a asp-controller="Contacts" asp-action="Index" asp-route-area="User">@commonLocalizer["ContactsModule"]</a>
             </li>
             <li>
                 <a asp-controller="Contacts" asp-action="View" asp-route-area="User" asp-route-contactId="@Model.Contact.ContactId">@contactName</a>
@@ -305,7 +305,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="@commonLocalizer["Close"]"><span aria-hidden="true">&times;</span></button>
                 <h4 class="modal-title" id="hazardModalLabel">@localizer["AddHazard"]</h4>
             </div>
             <div class="modal-body">

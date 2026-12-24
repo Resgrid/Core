@@ -58,7 +58,7 @@ public sealed class ReporterLocationController(IReporterLocationService location
 
 	private void SetPageHeaders(string language)
 	{
-		if (!string.IsNullOrEmpty(language) && SupportedLocales.SupportedLanguagesMap.ContainsKey(language))
+		if (SupportedLocales.IsComplete(language))
 			CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
 		Response.Headers["Referrer-Policy"] = "no-referrer";
 		Response.Headers["Permissions-Policy"] = "geolocation=(self), camera=(), microphone=()";

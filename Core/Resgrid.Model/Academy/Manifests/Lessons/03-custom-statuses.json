@@ -48,6 +48,7 @@
     "es": "Crear estados con un significado operativo útil",
     "fr": "Créer des statuts au sens opérationnel utile",
     "it": "Creare stati con un significato operativo utile",
+    "nl": "Statussen maken met een nuttige operationele betekenis",
     "pl": "Twórz statusy o przydatnym znaczeniu operacyjnym",
     "sv": "Skapa statusar med användbar operativ betydelse",
     "uk": "Створюйте статуси з корисним оперативним значенням"
@@ -65,6 +66,7 @@
         "es": "¿Qué hace bueno a un estado personalizado?",
         "fr": "Qu’est-ce qu’un bon statut personnalisé ?",
         "it": "Che cosa rende valido uno stato personalizzato?",
+        "nl": "Wat maakt een eigen status goed?",
         "pl": "Co cechuje dobry status niestandardowy?",
         "sv": "Vad kännetecknar en bra egen status?",
         "uk": "Що робить власний статус вдалим?"
@@ -80,6 +82,7 @@
             "es": "Un chiste largo",
             "fr": "Une longue blague",
             "it": "Una lunga battuta",
+            "nl": "Een lange mop",
             "pl": "Długi żart",
             "sv": "Ett långt skämt",
             "uk": "Довгий жарт"
@@ -95,6 +98,7 @@
             "es": "Un estado que nadie usa",
             "fr": "Un statut que personne n’utilise",
             "it": "Uno stato che nessuno usa",
+            "nl": "Een status die niemand gebruikt",
             "pl": "Status, którego nikt nie używa",
             "sv": "En status som ingen använder",
             "uk": "Статус, яким ніхто не користується"
@@ -110,6 +114,7 @@
             "es": "Una etiqueta clara que dice algo útil a la central",
             "fr": "Un libellé clair qui apprend quelque chose d’utile au centre d’alerte",
             "it": "Un’etichetta chiara che dice qualcosa di utile alla centrale",
+            "nl": "Een duidelijk label dat de dispatching iets nuttigs vertelt",
             "pl": "Jasna etykieta, która mówi dyspozytorni coś przydatnego",
             "sv": "En tydlig etikett som säger larmcentralen något användbart",
             "uk": "Чітка назва, що повідомляє диспетчеру щось корисне"
@@ -129,6 +134,7 @@
         "es": "¿Para qué se pueden definir estados personalizados?",
         "fr": "Pour quoi peut-on définir des statuts personnalisés ?",
         "it": "Per che cosa si possono definire stati personalizzati?",
+        "nl": "Waarvoor kunnen eigen statussen worden ingesteld?",
         "pl": "Dla czego można ustawić statusy niestandardowe?",
         "sv": "Vad kan egna statusar anges för?",
         "uk": "Для чого можна задати власні статуси?"
@@ -144,6 +150,7 @@
             "es": "Facturas",
             "fr": "Les factures",
             "it": "Fatture",
+            "nl": "Facturen",
             "pl": "Faktur",
             "sv": "Fakturor",
             "uk": "Рахунків"
@@ -159,6 +166,7 @@
             "es": "Personal y unidades",
             "fr": "Le personnel et les unités",
             "it": "Personale e mezzi",
+            "nl": "Personeel en eenheden",
             "pl": "Personelu i jednostek",
             "sv": "Personal och enheter",
             "uk": "Персоналу та підрозділів"
@@ -174,6 +182,7 @@
             "es": "Bancos de preguntas",
             "fr": "Les banques de questions",
             "it": "Banche di domande",
+            "nl": "Vragenbanken",
             "pl": "Banków pytań",
             "sv": "Frågebanker",
             "uk": "Банків питань"
@@ -193,6 +202,7 @@
         "es": "Los estados personalizados pueden sustituir a los botones de estado predeterminados en las aplicaciones.",
         "fr": "Les statuts personnalisés peuvent remplacer les boutons de statut par défaut dans les applications.",
         "it": "Gli stati personalizzati possono sostituire i pulsanti di stato predefiniti nelle app.",
+        "nl": "Eigen statussen kunnen de standaardstatusknoppen in de apps vervangen.",
         "pl": "Statusy niestandardowe mogą zastąpić domyślne przyciski statusu w aplikacjach.",
         "sv": "Egna statusar kan ersätta standardknapparna för status i apparna.",
         "uk": "Власні статуси можуть замінити стандартні кнопки статусу в застосунках."

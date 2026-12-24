@@ -36,6 +36,7 @@ using System.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Resgrid.Model.Security;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -312,7 +313,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var groups = new List<DepartmentGroup>();
 			var defaultGroup = new DepartmentGroup();
-			defaultGroup.Name = "No Group";
+			defaultGroup.Name = ScreenTexts.Get("Msg.NoGroup");
 			groups.Add(defaultGroup);
 			groups.AddRange(await _departmentGroupsService.GetAllGroupsForDepartmentAsync(model.Department.DepartmentId));
 
@@ -618,7 +619,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var groups = new List<DepartmentGroup>();
 			var defaultGroup = new DepartmentGroup();
-			defaultGroup.Name = "No Group";
+			defaultGroup.Name = ScreenTexts.Get("Msg.NoGroup");
 			groups.Add(defaultGroup);
 			groups.AddRange(await _departmentGroupsService.GetAllGroupsForDepartmentAsync(model.Department.DepartmentId));
 			model.Groups = new SelectList(groups, "DepartmentGroupId", "Name");
@@ -633,29 +634,29 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!contactDetailsKept && !String.IsNullOrEmpty(model.Profile.MobileNumber))
 			{
 				if (model.Carrier == MobileCarriers.None)
-					ModelState.AddModelError("Carrier", "If you entered a mobile phone, you need to select your mobile carrier. If you carrier is not listed select one and contact us to have your carrier added.");
+					ModelState.AddModelError("Carrier", ScreenTexts.Get("Msg.Phone.CarrierRequired"));
 				else
 				{
 					if (model.Carrier == MobileCarriers.VirginMobileUk && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "Virgin Mobile Uk requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "Virgin Mobile UK", "0"));
 
 					if (model.Carrier == MobileCarriers.O2 && !model.Profile.MobileNumber.StartsWith("44"))
-						ModelState.AddModelError("Profile.MobileNumber", "O2 requires your phone number to start with 44.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "O2", "44"));
 
 					if (model.Carrier == MobileCarriers.Orange && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "Orange requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "Orange", "0"));
 
 					if (model.Carrier == MobileCarriers.TMobileUk && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "T-Mobile Uk requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "T-Mobile UK", "0"));
 
 					if (model.Carrier == MobileCarriers.Vodafone && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "Vodafone requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "Vodafone", "0"));
 				}
 			}
 
 			if (!model.IsSharedAccount && (model.Profile.SendSms || model.Profile.SendMessageSms || model.Profile.SendMessageSms) && String.IsNullOrEmpty(model.Profile.MobileNumber))
 			{
-				ModelState.AddModelError("Profile.MobileNumber", "You have selected you want SMS/Text notifications but have not supplied a mobile number.");
+				ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.SmsNeedsMobile"));
 			}
 
 			// Validate phone numbers to a sendable E.164 form (Twilio rejects non-E.164 'To' numbers). Use the user's
@@ -668,59 +669,59 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				mobileResult = _phoneNumberProcesser.Process(model.Profile.MobileNumber, phoneRegion);
 				if (mobileResult == null || !mobileResult.IsValid)
-					ModelState.AddModelError("Profile.MobileNumber", "This mobile number doesn't look valid for sending texts. Enter it in full international format, starting with your country code (for example +27 82 446 1783).");
+					ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Home.MobileInvalid"));
 			}
 
 			if (!contactDetailsKept && !String.IsNullOrWhiteSpace(model.Profile.HomeNumber))
 			{
 				homeResult = _phoneNumberProcesser.Process(model.Profile.HomeNumber, phoneRegion);
 				if (homeResult == null || !homeResult.IsValid)
-					ModelState.AddModelError("Profile.HomeNumber", "This home/phone number doesn't look valid for calls. Enter it in full international format, starting with your country code.");
+					ModelState.AddModelError("Profile.HomeNumber", ScreenTexts.Get("Msg.Home.HomePhoneInvalid"));
 			}
 
 			// They specified a street address for physical
 			if (!String.IsNullOrWhiteSpace(model.PhysicalAddress1))
 			{
 				if (String.IsNullOrEmpty(model.PhysicalCity))
-					ModelState.AddModelError("City", string.Format("The Physical City field is required"));
+					ModelState.AddModelError("City", ScreenTexts.Get("Msg.Home.PhysicalCityRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalCountry))
-					ModelState.AddModelError("Country", string.Format("The Physical Country field is required"));
+					ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Home.PhysicalCountryRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalPostalCode))
-					ModelState.AddModelError("PostalCode", string.Format("The Physical Postal Code field is required"));
+					ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Home.PhysicalPostalCodeRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalState))
-					ModelState.AddModelError("State", string.Format("The Physical State/Provence field is required"));
+					ModelState.AddModelError("State", ScreenTexts.Get("Msg.Home.PhysicalStateRequired"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.MailingAddress1) && !model.MailingAddressSameAsPhysical)
 			{
 				if (String.IsNullOrEmpty(model.MailingCity))
-					ModelState.AddModelError("City", string.Format("The Mailing City field is required"));
+					ModelState.AddModelError("City", ScreenTexts.Get("Msg.Home.MailingCityRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingCountry))
-					ModelState.AddModelError("Country", string.Format("The Mailing Country field is required"));
+					ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Home.MailingCountryRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingPostalCode))
-					ModelState.AddModelError("PostalCode", string.Format("The Mailing Postal Code field is required"));
+					ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Home.MailingPostalCodeRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingState))
-					ModelState.AddModelError("State", string.Format("The Mailing State/Provence field is required"));
+					ModelState.AddModelError("State", ScreenTexts.Get("Msg.Home.MailingStateRequired"));
 			}
 
 			if (emailChanged)
 			{
 				if (model.IsEmailExternallyManaged)
 				{
-					ModelState.AddModelError("Email", "This email address is managed by the linked SSO provider and cannot be changed in Resgrid.");
+					ModelState.AddModelError("Email", ScreenTexts.Get("Msg.Home.EmailManagedBySso"));
 				}
 				// SECURITY: Email changes are high-privilege — only the account owner or a department
 				// admin may change an email address.  A group admin must NOT be able to change a
 				// member's email because that enables account-takeover via the password-reset flow.
 				else if (!model.IsOwnProfile && !callerIsDepartmentAdmin)
 				{
-					ModelState.AddModelError("Email", "You do not have permission to change this user's email address.");
+					ModelState.AddModelError("Email", ScreenTexts.Get("Msg.Home.EmailChangeNotAllowed"));
 				}
 				else if (!StringHelpers.IsPlainEmailAddress(model.Email))
 				{
@@ -731,20 +732,20 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var currentEmail = _usersService.GetUserByEmail(model.Email);
 
 					if (currentEmail != null && currentEmail.Id != model.User.UserId.ToString())
-						ModelState.AddModelError("Email", "Email Address Already in Use. Please use another one.");
+						ModelState.AddModelError("Email", ScreenTexts.Get("Msg.Home.EmailInUse"));
 				}
 			}
 
 			if (!model.IsSharedAccount && model.Profile.VoiceForCall)
 			{
 				if (model.Profile.VoiceCallHome && String.IsNullOrWhiteSpace(model.Profile.HomeNumber))
-					ModelState.AddModelError("VoiceForCall", "You selected to Enable Telephone alerting for your home phone number but have not supplied a home phone number. Please supply one.");
+					ModelState.AddModelError("VoiceForCall", ScreenTexts.Get("Msg.Home.VoiceNeedsHomeNumber"));
 
 				if (model.Profile.VoiceCallMobile && String.IsNullOrWhiteSpace(model.Profile.MobileNumber))
-					ModelState.AddModelError("VoiceForCall", "You selected to Enable Telephone alerting for your mobile phone number but have not supplied a mobile phone number. Please supply one.");
+					ModelState.AddModelError("VoiceForCall", ScreenTexts.Get("Msg.Home.VoiceNeedsMobileNumber"));
 
 				if (!model.Profile.VoiceCallHome && !model.Profile.VoiceCallMobile)
-					ModelState.AddModelError("VoiceForCall", "You selected to Enable Telephone alerting, but you didn't select a number to call you at. Please select either/both home phone or mobile phone.");
+					ModelState.AddModelError("VoiceForCall", ScreenTexts.Get("Msg.Home.VoiceNeedsNumberChoice"));
 			}
 
 			if (model.IsOwnProfile)
@@ -755,9 +756,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 					model.SecurityPin = model.SecurityPin.Trim();
 
 					if (!SecurityPinUtility.IsValidFormat(model.SecurityPin))
-						ModelState.AddModelError("SecurityPin", "The security PIN must be exactly 4 digits.");
+						ModelState.AddModelError("SecurityPin", ScreenTexts.Get("Msg.Home.PinFormat"));
 					else if (SecurityPinUtility.IsWeak(model.SecurityPin))
-						ModelState.AddModelError("SecurityPin", "That security PIN is too easy to guess. Avoid repeated digits (like 0000) and sequences (like 1234 or 4321).");
+						ModelState.AddModelError("SecurityPin", ScreenTexts.Get("Msg.Home.PinWeak"));
 				}
 			}
 
@@ -896,7 +897,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						catch (InvalidOperationException ex) when (ex.Message == "certifications_role_requirements_unmet")
 						{
 							// Phase D4 Enforce: the profile saved; the roles the member is not certified for were not applied.
-							TempData["RoleMembersWarning"] = "One or more roles were not assigned: the member does not hold the certifications those roles require.";
+							TempData["RoleMembersWarning"] = ScreenTexts.Get("Msg.Home.RolesNotAssigned");
 						}
 					}
 				}
@@ -1366,7 +1367,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public IActionResult ValidatePhoneNumber([FromBody] ValidatePhoneNumberRequest request)
 		{
 			if (request == null || string.IsNullOrWhiteSpace(request.Number))
-				return Json(new { isValid = false, formatted = (string)null, message = "Please enter a phone number." });
+				return Json(new { isValid = false, formatted = (string)null, message = ScreenTexts.Get("Msg.Home.PhoneRequired") });
 
 			var iso = PhoneRegionHelper.ToIso(request.Country);
 			var result = _phoneNumberProcesser.Process(request.Number, iso);
@@ -1378,7 +1379,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				isValid = false,
 				formatted = (result != null && !string.IsNullOrWhiteSpace(result.InternationalNumber)) ? result.InternationalNumber : null,
-				message = "This number doesn't look valid for sending. Enter it in full international format, starting with your country code (for example +27 82 446 1783)."
+				message = ScreenTexts.Get("Msg.Home.PhoneInvalid")
 			});
 		}
 
@@ -1399,7 +1400,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var existing = await _gdprDataExportService.GetActiveRequestByUserIdAsync(UserId);
 			if (existing != null)
 			{
-				TempData["GdprError"] = "You already have a pending or in-progress data export request. Please wait for it to complete.";
+				TempData["GdprError"] = ScreenTexts.Get("Msg.Home.ExportPending");
 				return RedirectToAction("EditUserProfile", new { userId = UserId });
 			}
 
@@ -1419,7 +1420,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Data = $"GDPR data export requested. {Request.Headers["User-Agent"]}"
 			}, cancellationToken);
 
-			TempData["GdprSuccess"] = "Your data export request has been submitted. You will receive an email when it is ready.";
+			TempData["GdprSuccess"] = ScreenTexts.Get("Msg.Home.ExportSubmitted");
 
 			return RedirectToAction("EditUserProfile", new { userId = UserId });
 		}
@@ -1440,7 +1441,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (request.TokenExpiresAt.HasValue && request.TokenExpiresAt.Value < DateTime.UtcNow)
 			{
-				TempData["GdprError"] = "This download link has expired. Please submit a new data export request.";
+				TempData["GdprError"] = ScreenTexts.Get("Msg.Home.ExportLinkExpired");
 				return RedirectToAction("EditUserProfile", new { userId = UserId });
 			}
 

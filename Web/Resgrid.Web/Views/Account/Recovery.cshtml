@@ -1,6 +1,7 @@
 @using Microsoft.Extensions.Localization
 @model Resgrid.Web.Models.AccountViewModels.FactorRecoveryViewModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.TwoFactor.TwoFactor> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewData["Title"] = "Resgrid | " + localizer["RecoveryHeader"];
     Layout = null;
@@ -38,7 +39,7 @@
                             <li>@localizer["SetupStep2QR"]</li>
                         </ol>
                         <div class="text-center m-b">
-                            <img src="@Model.QrCodeDataUrl" alt="QR code" style="max-width: 220px;" />
+                            <img src="@Model.QrCodeDataUrl" alt="@screenText["Shared.QrCode"]" style="max-width: 220px;" />
                             <p><kbd id="setupKey">@Model.SharedKey</kbd></p>
                         </div>
                         <p>@localizer["SetupStep3"]</p>

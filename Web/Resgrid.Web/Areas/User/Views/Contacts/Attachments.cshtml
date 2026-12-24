@@ -1,6 +1,7 @@
 @model Resgrid.Web.Areas.User.Models.Contacts.ContactAttachmentsView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Contacts.Contacts> localizer
 @inject IStringLocalizer<Resgrid.Localization.Common> commonLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewData["Title"] = "Resgrid | " + @localizer["SiteFiles"];
     var contactName = Resgrid.Model.ProtectedDataEnvelope.SafeDisplay(Model.Contact.Name);
@@ -16,7 +17,7 @@
                 <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
             </li>
             <li>
-                <a asp-controller="Contacts" asp-action="Index" asp-route-area="User">@localizer["Contacts"]</a>
+                <a asp-controller="Contacts" asp-action="Index" asp-route-area="User">@commonLocalizer["ContactsModule"]</a>
             </li>
             <li>
                 <a asp-controller="Contacts" asp-action="View" asp-route-area="User" asp-route-contactId="@Model.Contact.ContactId">@contactName</a>
@@ -61,7 +62,7 @@
                                 <div class="col-sm-10"><input type="text" name="name" class="form-control" maxlength="500" placeholder="@localizer["FileTitlePlaceholder"]" /></div>
                             </div>
                             <div class="form-group">
-                                <label class="col-sm-2 control-label">@commonLocalizer["File"]</label>
+                                <label class="col-sm-2 control-label">@screenText["Files.File"]</label>
                                 <div class="col-sm-10">
                                     <input type="file" name="file" required />
                                     <small class="form-text text-muted">@localizer["UploadFileInfo"]</small>
@@ -105,7 +106,7 @@
                                 @foreach (var attachment in Model.Attachments)
                                 {
                                     var typeName = Enum.IsDefined(typeof(Resgrid.Model.ContactAttachmentTypes), attachment.ContactAttachmentType)
-                                        ? Resgrid.Web.Areas.User.Controllers.ContactsController.SplitPascalCase(((Resgrid.Model.ContactAttachmentTypes)attachment.ContactAttachmentType).ToString())
+                                        ? Resgrid.Web.Areas.User.Controllers.ContactsController.EnumText((Resgrid.Model.ContactAttachmentTypes)attachment.ContactAttachmentType)
                                         : attachment.ContactAttachmentType.ToString();
                                     <tr>
                                         <td>@typeName</td>

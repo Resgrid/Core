@@ -261,6 +261,15 @@
   <data name="PrintCallsToPrinterHint" xml:space="preserve">
     <value>Η ενεργοποίηση αυτής της επιλογής θα εκτυπώνει μια κλήση στον επιλεγμένο Εκτυπωτή όταν μια μονάδα ή άτομο από αυτή την ομάδα συνδέεται (αποστέλλεται) σε μια κλήση</value>
   </data>
+  <data name="IsExternal" xml:space="preserve">
+    <value>Εξωτερικοί πόροι</value>
+  </data>
+  <data name="IsExternalHint" xml:space="preserve">
+    <value>Οι μονάδες και τα άτομα αυτής της ομάδας, και κάθε ομάδας κάτω από αυτήν, ανήκουν σε άλλον οργανισμό (αμοιβαία συνδρομή, κέντρο έκτακτης ανάγκης). Το Dispatch και το BigBoard τα αφήνουν εκτός από λίστες, χάρτες και μετρήσεις, εκτός αν κάποιος επιλέξει να εμφανίζονται. Οι κάρτες απόκρισης μπορούν ακόμη να τα επιλέξουν και εμφανίζονται σε κάθε κλήση στην οποία αποστέλλονται. Δεν αποστέλλονται ποτέ αυτόματα σε κλήση που περιμένει.</value>
+  </data>
+  <data name="ExternalBadge" xml:space="preserve">
+    <value>Εξωτερική</value>
+  </data>
 
   <!-- Geofence page -->
   <data name="GeofencePageTitle" xml:space="preserve">

@@ -1,6 +1,8 @@
 ﻿@using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.DepartmentSettingsModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> customStatuses
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.ShiftStaffingAutomation> shiftStaffingAutomation
 @inject Resgrid.Model.Services.IFeatureToggleService featureToggleService
 @{
@@ -98,7 +100,7 @@
                         <div class="form-group">
                             <label class="col-sm-2 control-label required">@localizer["DepartmentName"]</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" placeholder="Name of the Department" asp-for="Department.Name">
+                                <input type="text" class="form-control" placeholder="@screenText["Department.NamePlaceholder"]" asp-for="Department.Name">
                             </div>
                         </div>
                         <div class="form-group">
@@ -406,24 +408,24 @@
                                     {
                                         if (Model.SuppressStaffingInfo.StaffingLevelsToSupress.Contains(level.CustomStateDetailId))
                                         {
-                                            <option value="@level.CustomStateDetailId" selected="true">@level.ButtonText</option>
+                                            <option value="@level.CustomStateDetailId" selected="true">@level.DisplayText()</option>
                                         }
                                         else
                                         {
-                                            <option value="@level.CustomStateDetailId">@level.ButtonText</option>
+                                            <option value="@level.CustomStateDetailId">@level.DisplayText()</option>
                                         }
                                     }
                                     @* Every staffing level with a meaning, built-in or the department's own (StatusMatch.MeaningListValue). *@
                                     @foreach (var meaning in Enum.GetValues(typeof(Resgrid.Model.StaffingBaseTypes)).Cast<Resgrid.Model.StaffingBaseTypes>().Where(x => x != Resgrid.Model.StaffingBaseTypes.None))
                                     {
                                         var meaningValue = Resgrid.Model.StatusMatch.MeaningListValue((int)meaning);
-                                        <option value="@meaningValue" selected="@(Model.SuppressStaffingInfo.StaffingLevelsToSupress.Contains(meaningValue))">@string.Format(localizer["StatusMeaningOption"].Value, Resgrid.Framework.StringHelpers.GetDisplayString(meaning))</option>
+                                        <option value="@meaningValue" selected="@(Model.SuppressStaffingInfo.StaffingLevelsToSupress.Contains(meaningValue))">@string.Format(localizer["StatusMeaningOption"].Value, customStatuses["Staffing" + meaning])</option>
                                     }
                                     @* A saved level that is no longer offered (deleted, or a built-in level saved before the department moved to its own
                                        levels) stays listed and selected, so saving the page doesn't silently drop it from the mute list. *@
                                     @foreach (var savedLevel in Model.SuppressStaffingInfo.StaffingLevelsToSupress.Where(x => !Resgrid.Model.StatusMatch.MeaningFromListValue(x).HasValue && Model.Staffings.All(s => s.CustomStateDetailId != x)).Distinct())
                                     {
-                                        var savedName = Enum.IsDefined(typeof(Resgrid.Model.UserStateTypes), savedLevel) ? Resgrid.Framework.StringHelpers.GetDisplayString((Resgrid.Model.UserStateTypes)savedLevel) : "#" + savedLevel;
+                                        var savedName = Enum.IsDefined(typeof(Resgrid.Model.UserStateTypes), savedLevel) ? BuiltInNames.Translate(Resgrid.Framework.StringHelpers.GetDisplayString((Resgrid.Model.UserStateTypes)savedLevel)) : "#" + savedLevel;
                                         <option value="@savedLevel" selected="true">@string.Format(localizer["ResetTargetSavedOption"].Value, savedName)</option>
                                     }
                                 </select>

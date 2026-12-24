@@ -101,6 +101,64 @@ var resgrid;
     resgrid.escapeHtml = escapeHtml;
 
     /**
+     * Text built in page scripts, in the member's language: the "Js." keys of Areas/User/ScreenText, written to
+     * resgrid.screenText by the layout. English is the fallback for pages without the layout. {0}, {1}... take the values.
+     * The result is plain text: escape it (escapeHtml) before splicing it into markup.
+     */
+    function text(key, english) {
+        var values = Array.prototype.slice.call(arguments, 2);
+        var found = resgrid.screenText && resgrid.screenText['Js.' + key];
+        return String(found || english).replace(/\{(\d+)\}/g, function (match, index) {
+            return index < values.length ? String(values[index]) : match;
+        });
+    }
+    resgrid.text = text;
+
+    /** The table and drop-down libraries' own text (search box, paging, "no results") in the member's language. */
+    function localizeLibraries() {
+        if (!resgrid.screenText || !window.jQuery) { return; }
+        if ($.fn.dataTable) {
+            $.extend(true, $.fn.dataTable.defaults, {
+                oLanguage: {
+                    sEmptyTable: text('Table.Empty', 'No data available in table'),
+                    sInfo: text('Table.Info', 'Showing _START_ to _END_ of _TOTAL_ entries'),
+                    sInfoEmpty: text('Table.InfoEmpty', 'Showing 0 to 0 of 0 entries'),
+                    sInfoFiltered: text('Table.InfoFiltered', '(filtered from _MAX_ total entries)'),
+                    sLengthMenu: text('Table.LengthMenu', 'Show _MENU_ entries'),
+                    sLoadingRecords: text('Table.Loading', 'Loading...'),
+                    sProcessing: text('Table.Processing', 'Processing...'),
+                    sSearch: text('Table.Search', 'Search:'),
+                    sZeroRecords: text('Table.NoMatch', 'No matching records found'),
+                    oPaginate: {
+                        sFirst: text('Table.First', 'First'),
+                        sLast: text('Table.Last', 'Last'),
+                        sNext: text('Table.Next', 'Next'),
+                        sPrevious: text('Table.Previous', 'Previous')
+                    }
+                }
+            });
+        }
+        if ($.fn.select2 && $.fn.select2.defaults) {
+            $.fn.select2.defaults.set('language', {
+                errorLoading: function () { return text('Select.LoadError', 'The results could not be loaded.'); },
+                loadingMore: function () { return text('Select.LoadingMore', 'Loading more results…'); },
+                noResults: function () { return text('Select.NoResults', 'No results found'); },
+                searching: function () { return text('Select.Searching', 'Searching…'); },
+                inputTooShort: function (args) {
+                    return text('Select.TooShort', 'Please enter {0} or more characters', args.minimum - args.input.length);
+                },
+                inputTooLong: function (args) {
+                    return text('Select.TooLong', 'Please remove {0} characters', args.input.length - args.maximum);
+                },
+                maximumSelected: function (args) {
+                    return text('Select.Maximum', 'You can only select {0} items', args.maximum);
+                }
+            });
+        }
+    }
+    resgrid.localizeLibraries = localizeLibraries;
+
+    /**
      * DataTables render for a plain-text column ({ data: 'Name', render: resgrid.textCell }). DataTables writes cells with
      * innerHTML, hidden columns included, so a column without a render inserts the value as markup.
      */

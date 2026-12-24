@@ -1,17 +1,24 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.CustomStatuses.CustomStateTemplatesView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-	ViewBag.Title = "Resgrid | Custom Status Templates";
+	ViewBag.Title = "Resgrid | " + screenText["CustomStatuses.TemplatesTitle"].Value;
 
-	string typeName = Model.Type == CustomStateTypes.Unit
-		? "Unit"
-		: Model.Type == CustomStateTypes.Personnel ? "Personnel" : "Staffing";
+	string headerText = Model.Type == CustomStateTypes.Unit
+		? screenText["CustomStatuses.TemplatesHeaderUnit"].Value
+		: Model.Type == CustomStateTypes.Personnel ? screenText["CustomStatuses.TemplatesHeaderPersonnel"].Value : screenText["CustomStatuses.TemplatesHeaderStaffing"].Value;
+	string crumbText = Model.Type == CustomStateTypes.Unit
+		? screenText["CustomStatuses.TemplatesCrumbUnit"].Value
+		: Model.Type == CustomStateTypes.Personnel ? screenText["CustomStatuses.TemplatesCrumbPersonnel"].Value : screenText["CustomStatuses.TemplatesCrumbStaffing"].Value;
+	string chooseText = Model.Type == CustomStateTypes.Unit
+		? screenText["CustomStatuses.TemplatesChooseUnit"].Value
+		: Model.Type == CustomStateTypes.Personnel ? screenText["CustomStatuses.TemplatesChoosePersonnel"].Value : screenText["CustomStatuses.TemplatesChooseStaffing"].Value;
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-8">
-		<h2>@typeName Status Templates</h2>
+		<h2>@headerText</h2>
 		<ol class="breadcrumb">
 			<li>
 				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
@@ -20,7 +27,7 @@
 				<a asp-controller="CustomStatuses" asp-action="Index" asp-route-area="User">@localizer["CustomStatusesHeader"]</a>
 			</li>
 			<li class="active">
-				<strong>@typeName Templates</strong>
+				<strong>@crumbText</strong>
 			</li>
 		</ol>
 	</div>
@@ -31,23 +38,22 @@
 		<div class="col-lg-12">
 			<div class="ibox float-e-margins">
 				<div class="ibox-title">
-					<h5>Choose a starting point for your @typeName.ToLower() statuses</h5>
+					<h5>@chooseText</h5>
 					<div class="ibox-tools">
 						<a class="btn btn-white btn-sm" asp-controller="CustomStatuses" asp-action="New" asp-route-area="User" asp-route-type="@((int)Model.Type)">
-							<i class="fa fa-file-o"></i> Start from Blank
+							<i class="fa fa-file-o"></i> @screenText["CustomStatuses.StartFromBlank"]
 						</a>
 					</div>
 				</div>
 				<div class="ibox-content">
 					<p>
-						Pick a predefined set below and we'll pre-fill the options for you. You can rename the text, change colors,
-						remove options you don't need or add your own before saving &mdash; nothing is saved until you click Add.
-						Prefer to build your own? Use <strong>Start from Blank</strong>.
+						@screenText["CustomStatuses.TemplatesIntro"]
+						@screenText["CustomStatuses.TemplatesOwn"] <strong>@screenText["CustomStatuses.StartFromBlank"]</strong>.
 					</p>
 
 					<div class="input-group" style="max-width: 420px; margin-bottom: 18px;">
 						<span class="input-group-addon"><i class="fa fa-search"></i></span>
-						<input type="text" id="templateSearch" class="form-control" placeholder="Search templates (e.g. EMS, patrol, delivery)..." autocomplete="off" />
+						<input type="text" id="templateSearch" class="form-control" placeholder="@screenText["CustomStatuses.TemplatesSearch"]" autocomplete="off" />
 					</div>
 
 					<div class="row" id="templateGrid">
@@ -70,11 +76,11 @@
 										</div>
 
 										<div class="clearfix">
-											<small class="text-muted pull-left" style="line-height: 30px;">@template.ButtonCount options</small>
+											<small class="text-muted pull-left" style="line-height: 30px;">@screenText["CustomStatuses.TemplateOptionCount", template.ButtonCount]</small>
 											<a class="btn btn-primary btn-sm pull-right"
 											   asp-controller="CustomStatuses" asp-action="New" asp-route-area="User"
 											   asp-route-type="@((int)Model.Type)" asp-route-templateId="@template.Id">
-												Use this template
+												@screenText["CustomStatuses.UseTemplate"]
 											</a>
 										</div>
 									</div>
@@ -84,7 +90,7 @@
 					</div>
 
 					<div id="noTemplateResults" class="alert alert-warning" style="display: none;">
-						No templates match your search. Try a different term, or <a asp-controller="CustomStatuses" asp-action="New" asp-route-area="User" asp-route-type="@((int)Model.Type)">start from blank</a>.
+						@screenText["CustomStatuses.TemplatesNoResults"] <a asp-controller="CustomStatuses" asp-action="New" asp-route-area="User" asp-route-type="@((int)Model.Type)">@screenText["CustomStatuses.StartFromBlankLink"]</a>.
 					</div>
 				</div>
 			</div>

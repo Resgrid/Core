@@ -58,7 +58,7 @@
 						{
 							<tr>
 								<td>@When(run.GeneratedOn) <small class="text-muted">@run.FileName</small></td>
-								<td>@((RmsExportTrigger)run.Trigger) @if (run.Redacted) { <span class="label label-warning" title="@localizer["ExportRunRedacted"]"><i class="fa fa-shield"></i></span> }</td>
+								<td>@BuiltInNames.ForEnum((RmsExportTrigger)run.Trigger) @if (run.Redacted) { <span class="label label-warning" title="@localizer["ExportRunRedacted"]"><i class="fa fa-shield"></i></span> }</td>
 								<td>@run.RecordCount</td>
 								<td>@run.ByteSize</td>
 								<td><small>@run.Checksum?.Substring(0, Math.Min(12, run.Checksum.Length))</small></td>

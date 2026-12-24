@@ -1,4 +1,5 @@
 using System;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Localization.Areas.User.Signatures;
 using Resgrid.Web.Attributes;
 using Resgrid.Framework;
@@ -109,7 +110,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!await _limitsService.CanDepartmentUseLinksAsync(DepartmentId))
 			{
-				model.Message = $"Unable to a created a link while on the Free Plan.";
+				model.Message = ScreenTexts.Get("Lists.LinkFreePlan");
 				return View(model);
 			}
 			
@@ -117,19 +118,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (linkedDepartment == null)
 			{
-				model.Message = $"Unable to find a department with a link code of {model.LinkCode}, please check the code and try again.";
+				model.Message = ScreenTexts.Get("Lists.LinkCodeNotFound", model.LinkCode);
 				return View(model);
 			}
 
 			if (linkedDepartment.DepartmentId == DepartmentId)
 			{
-				model.Message = $"Unable to a link to your own department.";
+				model.Message = ScreenTexts.Get("Lists.LinkOwnDepartment");
 				return View(model);
 			}
 
 			if (!await _limitsService.CanDepartmentUseLinksAsync(linkedDepartment.DepartmentId))
 			{
-				model.Message = $"Unable to a link to a department on the Free Plan.";
+				model.Message = ScreenTexts.Get("Lists.LinkOtherFreePlan");
 				return View(model);
 			}
 

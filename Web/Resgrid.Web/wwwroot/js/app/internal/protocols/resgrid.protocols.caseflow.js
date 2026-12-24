@@ -93,7 +93,7 @@ var resgrid;
                     html += '<div class="checkbox"><label><input type="checkbox" data-field="caller"' + (node.caller ? ' checked' : '') + ' /> ' + esc(t('caller')) + '</label></div>';
                 } else {
                     var priorities = '<option value="">' + esc(t('noPriority')) + '</option>' + (data.priorities || []).map(function (p) {
-                        return '<option value="' + p.id + '"' + (node.priority === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+                        return '<option value="' + p.id + '"' + (node.priority === p.id ? ' selected' : '') + '>' + esc(p.label || p.name) + '</option>';
                     }).join('');
                     html += field(id + '-det', t('determinant'), '<input class="form-control rgw-mono" id="' + id + '-det" data-field="determinant" maxlength="32" value="' + esc(node.determinant) + '" />') +
                         field(id + '-prio', t('priority'), '<select class="form-control" id="' + id + '-prio" data-field="priority">' + priorities + '</select>') +

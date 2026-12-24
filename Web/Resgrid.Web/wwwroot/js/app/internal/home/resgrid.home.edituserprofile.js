@@ -33,7 +33,7 @@ var resgrid;
                     disableMailingAddressControls();
                 }
                 $("#roles").select2({
-                    placeholder: "Select roles...",
+                    placeholder: resgrid.text('SelectRoles', 'Select roles...'),
                     allowClear: true,
                     multiple: true,
                     ajax: {
@@ -87,7 +87,7 @@ var resgrid;
                     if (!w) return;
 
                     var $btn = $(w.sendBtn);
-                    $btn.prop('disabled', true).text('Sending…');
+                    $btn.prop('disabled', true).text(resgrid.text('Profile.Sending', 'Sending…'));
                     $(w.msgSpan).hide().text('');
 
                     $.ajax({
@@ -104,11 +104,11 @@ var resgrid;
                             $btn.hide();
                         } else {
                             $(w.msgSpan).text(getSendFailureLabel(result && result.errorCode)).css('color', '#a94442').show();
-                            $btn.prop('disabled', false).text('Verify');
+                            $btn.prop('disabled', false).text(resgrid.text('Verify', 'Verify'));
                         }
                     }).fail(function () {
                         $(w.msgSpan).text(rgVerifyLabels.failed).css('color', '#a94442').show();
-                        $btn.prop('disabled', false).text('Verify');
+                        $btn.prop('disabled', false).text(resgrid.text('Verify', 'Verify'));
                     });
                 });
 
@@ -125,7 +125,7 @@ var resgrid;
                     }
 
                     var $btn = $(w.confirmBtn);
-                    $btn.prop('disabled', true).text('Checking…');
+                    $btn.prop('disabled', true).text(resgrid.text('Profile.Checking', 'Checking…'));
                     $(w.msgSpan).hide().text('');
 
                     $.ajax({
@@ -149,11 +149,11 @@ var resgrid;
                                 .addClass('fa-check-circle text-success');
                         } else {
                             $(w.msgSpan).text(rgVerifyLabels.failed).css('color', '#a94442').show();
-                            $btn.prop('disabled', false).text('Save');
+                            $btn.prop('disabled', false).text(resgrid.text('Save', 'Save'));
                         }
                     }).fail(function () {
                         $(w.msgSpan).text(rgVerifyLabels.failed).css('color', '#a94442').show();
-                        $btn.prop('disabled', false).text('Save');
+                        $btn.prop('disabled', false).text(resgrid.text('Save', 'Save'));
                     });
                 });
                 // ── End Contact Verification ──────────────────────────────────────────

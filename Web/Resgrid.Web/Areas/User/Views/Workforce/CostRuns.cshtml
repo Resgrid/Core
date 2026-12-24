@@ -2,6 +2,7 @@
 @using Resgrid.Model
 @using Resgrid.Model.Workforce
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Workforce.Workforce> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var departmentTime = DepartmentTime.From(ViewData);
     ViewBag.Title = "Resgrid | " + localizer["CostRuns"];
@@ -25,7 +26,7 @@
                         <tbody>
                         @foreach (var r in Model.Runs)
                         {
-                            var label = r.ContextType == (int)FieldCostContextTypes.Deployment ? (Model.ContextLabels.TryGetValue("D:" + r.DeploymentId, out var d) ? d : r.DeploymentId) : r.ContextType == (int)FieldCostContextTypes.Bid ? (Model.ContextLabels.TryGetValue("B:" + r.BidId, out var b) ? b : r.BidId) : "Call #" + r.CallId;
+                            var label = r.ContextType == (int)FieldCostContextTypes.Deployment ? (Model.ContextLabels.TryGetValue("D:" + r.DeploymentId, out var d) ? d : r.DeploymentId) : r.ContextType == (int)FieldCostContextTypes.Bid ? (Model.ContextLabels.TryGetValue("B:" + r.BidId, out var b) ? b : r.BidId) : screenText["Workforce.CallNumber", r.CallId].Value;
                             <tr>
                                 <td>@departmentTime.Date(r.AddedOn)</td>
                                 <td>@localizer["Context" + (FieldCostContextTypes)r.ContextType]: @label</td>

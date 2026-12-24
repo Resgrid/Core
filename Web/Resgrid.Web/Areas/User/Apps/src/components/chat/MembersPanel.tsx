@@ -6,6 +6,7 @@ import { setChannelMembers } from './chatStore';
 import { useChatStore, shallowArrayEqual } from './useChatStore';
 import Avatar from './atoms/Avatar';
 import type { ChatMemberDto } from './types';
+import { screenText } from '../../runtime/screenText';
 
 interface MembersPanelProps {
   channelId: string;
@@ -51,7 +52,7 @@ export default function MembersPanel({ channelId, canModerate, currentUserId }: 
   }, [load]);
 
   const nameFor = (member: ChatMemberDto): string =>
-    member.DisplayNameOverride || (member.UserId ? names[member.UserId] : undefined) || 'Member';
+    member.DisplayNameOverride || (member.UserId ? names[member.UserId] : undefined) || screenText('Chat.Member', 'Member');
 
   const runAction = async (userId: string, action: () => Promise<void>) => {
     setBusyUserId(userId);
@@ -69,7 +70,7 @@ export default function MembersPanel({ channelId, canModerate, currentUserId }: 
 
   return (
     <div className="rgchat-aside__section">
-      {members.length === 0 && <div className="rgchat-convo__sub">No members.</div>}
+      {members.length === 0 && <div className="rgchat-convo__sub">{screenText('Chat.NoMembers', 'No members.')}</div>}
       {members.map((member) => {
         const userId = member.UserId ?? '';
         const isMuted = !!member.MutedUntil && new Date(member.MutedUntil).getTime() > Date.now();
@@ -77,15 +78,15 @@ export default function MembersPanel({ channelId, canModerate, currentUserId }: 
           <div key={member.ChatChannelMemberId} className="rgchat-member">
             <Avatar name={nameFor(member)} userId={member.UserId} size="sm" showPresence online={onlineSet.has(userId)} />
             <span className="rgchat-member__name">{nameFor(member)}</span>
-            {member.IsModerator && <span className="rgchat-tag">Mod</span>}
-            {member.IsBanned && <span className="rgchat-tag">Banned</span>}
-            {isMuted && <span className="rgchat-tag">Muted</span>}
+            {member.IsModerator && <span className="rgchat-tag">{screenText('Chat.ModeratorTag', 'Mod')}</span>}
+            {member.IsBanned && <span className="rgchat-tag">{screenText('Chat.Banned', 'Banned')}</span>}
+            {isMuted && <span className="rgchat-tag">{screenText('Chat.Muted', 'Muted')}</span>}
             {canModerate && userId && userId !== currentUserId && (
               <div className="rgchat-member__actions">
                 <button
                   type="button"
                   className="rgchat-iconbtn"
-                  title={isMuted ? 'Unmute' : 'Mute (24h)'}
+                  title={isMuted ? screenText('Chat.Unmute', 'Unmute') : screenText('Chat.MuteDay', 'Mute (24h)')}
                   disabled={busyUserId === userId}
                   onClick={() =>
                     void runAction(userId, () =>
@@ -98,7 +99,7 @@ export default function MembersPanel({ channelId, canModerate, currentUserId }: 
                 <button
                   type="button"
                   className="rgchat-iconbtn"
-                  title={member.IsBanned ? 'Unban' : 'Ban'}
+                  title={member.IsBanned ? screenText('Chat.Unban', 'Unban') : screenText('Chat.Ban', 'Ban')}
                   disabled={busyUserId === userId}
                   onClick={() => void runAction(userId, () => banUser(channelId, userId, !member.IsBanned))}
                 >
@@ -107,7 +108,7 @@ export default function MembersPanel({ channelId, canModerate, currentUserId }: 
                 <button
                   type="button"
                   className="rgchat-iconbtn"
-                  title="Remove"
+                  title={screenText('Remove', 'Remove')}
                   disabled={busyUserId === userId}
                   onClick={() => void runAction(userId, () => removeMember(channelId, userId))}
                 >

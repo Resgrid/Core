@@ -71,7 +71,7 @@
                             <select name="callPriority" class="form-control">
                                 @foreach (var priority in Model.Priorities)
                                 {
-                                    <option value="@priority.DepartmentCallPriorityId">@priority.Name</option>
+                                    <option value="@priority.DepartmentCallPriorityId">@priority.DisplayText()</option>
                                 }
                             </select>
                         </div></div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchAttachmentObjectUrl } from '../chatApi';
+import { screenText } from '../../../runtime/screenText';
 
 interface AttachmentImageProps {
   attachmentId: string;
@@ -53,7 +54,7 @@ export default function AttachmentImage({ attachmentId, fileName, onOpen }: Atta
   };
 
   if (failed) {
-    return <span className="rgchat-convo__sub">Unable to load image</span>;
+    return <span className="rgchat-convo__sub">{screenText('Chat.ImageLoadFailed', 'Unable to load image')}</span>;
   }
 
   if (!objectUrl) {

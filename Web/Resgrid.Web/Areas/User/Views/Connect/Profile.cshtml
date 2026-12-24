@@ -1,8 +1,9 @@
 ﻿@using Resgrid.Model
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Connect.ProfileView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-    ViewBag.Title = "Resgrid | Connect Profile";
+    ViewBag.Title = "Resgrid | " + screenText["Connect.ConnectProfile"];
 }
 
 <form id="edit_user" class="form-horizontal" role="form" asp-controller="Connect" asp-action="Profile" asp-route-area="User" method="post">
@@ -15,16 +16,16 @@
 
     <div class="row wrapper border-bottom white-bg page-heading">
         <div class="col-sm-4">
-            <h2>Connect Profile</h2>
+            <h2>@screenText["Connect.ConnectProfile"]</h2>
             <ol class="breadcrumb">
                 <li>
-                    <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+                    <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
                 </li>
                 <li>
-                    <a asp-controller="Connect" asp-action="Index" asp-route-area="User">Connect</a>
+                    <a asp-controller="Connect" asp-action="Index" asp-route-area="User">@commonLocalizer["Connect"]</a>
                 </li>
                 <li class="active">
-                    <strong>Connect Profile</strong>
+                    <strong>@screenText["Connect.ConnectProfile"]</strong>
                 </li>
             </ol>
         </div>
@@ -36,27 +37,27 @@
                     <div class="ibox-content">
                         <div class="row">
                             <div class="col-md-10 col-md-offset-1">
-                                <p>This form allows you to configure how your department looks to people using the Resgrid Connect app. You can hide your department from Connect users by checking the Disable Profile checkbox and saving the form. Fields in <span class="required">blue italics</span> are required.</p>
+                                <p>@screenText["Connect.ProfileIntro"] @screenText["Lists.RequiredFieldsBefore"] <span class="required">@screenText["Lists.RequiredFieldsMark"]</span> @screenText["Lists.RequiredFieldsAfter"]</p>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">Disable Public Profile</label>
+                            <label class="col-sm-2 control-label">@screenText["Connect.DisablePublicProfile"]</label>
                             <div class="col-sm-10">
                                 <input type="checkbox" asp-for="Profile.Disabled">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">Name</label>
-                            <div class="col-sm-10"><input type="text" class="form-control" placeholder="First Name" asp-for="Profile.Name" required=""></div>
+                            <label class="col-sm-2 control-label">@commonLocalizer["Name"]</label>
+                            <div class="col-sm-10"><input type="text" class="form-control" placeholder="@screenText["Connect.FirstName"]" asp-for="Profile.Name" required=""></div>
                         </div>
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">Short Name</label>
-                            <div class="col-sm-10"><input type="text" class="form-control" placeholder="Last Name" asp-for="Profile.ShortName" required=""></div>
+                            <label class="col-sm-2 control-label">@screenText["Connect.ShortName"]</label>
+                            <div class="col-sm-10"><input type="text" class="form-control" placeholder="@screenText["Connect.LastName"]" asp-for="Profile.ShortName" required=""></div>
                         </div>
 
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Description
+                                @commonLocalizer["Description"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -68,7 +69,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                In Case Of Emergency
+                                @screenText["Connect.InCaseOfEmergency"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row" style="margin-bottom: 0px;">
@@ -78,14 +79,14 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <span class="help-block text-left">Resgrid Connect is not intended for life threatening or emergency communications. How can your users communicate in emergency situations?</span>
+                                        <span class="help-block text-left">@screenText["Connect.InCaseOfEmergencyHelp"]</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Founded
+                                @screenText["Connect.Founded"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -97,7 +98,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Keywords
+                                @screenText["Connect.Keywords"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row" style="margin-bottom: 0px;">
@@ -107,14 +108,14 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <span class="help-block text-left">Tags or Keywords that describe your department separated by commas i.e.: Fire, Firefighters, New York, NYC, EMS</span>
+                                        <span class="help-block text-left">@screenText["Connect.KeywordsHelp"]</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Services Provided
+                                @screenText["Connect.ServicesProvided"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -126,10 +127,10 @@
                         </div>
                         <div class="hr-line-dashed"></div>
 
-                        <h3>Location</h3>
+                        <h3>@commonLocalizer["Location"]</h3>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Service Area
+                                @screenText["Connect.ServiceArea"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -146,14 +147,14 @@
                             <div class="col-sm-10">
                                 <div class="row">
                                     <div class="col-sm-8">
-                                        Supply a location that will help users find your department based on location/proximity. Please enter an Address or GPS Coordinates or a <a href="https://what3words.com/about/" target="_blank">what3words address.</a>
+                                        @screenText["Connect.LocationHelp"] <a href="https://what3words.com/about/" target="_blank">@screenText["Groups.What3WordsAddress"]</a>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Street
+                                @screenText["Connect.Street"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -165,7 +166,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                City
+                                @screenText["Connect.City"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -177,7 +178,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                State/Province
+                                @screenText["Connect.StateProvince"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -189,7 +190,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Zip/Postal Code
+                                @screenText["Connect.PostalCode"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -201,7 +202,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Country
+                                @screenText["Connect.Country"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -213,36 +214,36 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                GPS Coordinates
+                                @screenText["Connect.GpsCoordinates"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="col-md-4">
                                     @Html.TextBoxFor(m => m.Profile.Latitude, new { @class = "form-control" })
-                                    <span class="help-inline">Latitude (Decimal Notation: i.e. 39.1517)</span>
+                                    <span class="help-inline">@screenText["Connect.LatitudeHelp"]</span>
                                 </div>
                                 <div class="col-md-4">
                                     @Html.TextBoxFor(m => m.Profile.Longitude, new { @class = "form-control" })
-                                    <span class="help-inline">Longitude (Decimal Notation: i.e. -119.4571)</span>
+                                    <span class="help-inline">@screenText["Connect.LongitudeHelp"]</span>
                                 </div>
                             </div>
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                what3words Address
+                                @screenText["Connect.What3WordsAddress"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="col-md-8">
                                     @Html.TextBoxFor(m => m.Profile.What3Words, new { @class = "form-control", @style = "width:250px;", autocomplete = "off", placeholder = "what.three.words", tabindex = "8" })
-                                    <span class="help-inline">w3w Address (i.e. humble.echo.sticky)</span>
+                                    <span class="help-inline">@screenText["Connect.What3WordsHelp"]</span>
                                 </div>
                             </div>
                         </div>
                         <div class="hr-line-dashed"></div>
 
-                        <h3>Volunteer Info</h3>
+                        <h3>@screenText["Connect.VolunteerInfo"]</h3>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Volunteer Positions Available
+                                @screenText["Connect.VolunteerPositions"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -254,7 +255,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Volunteer Contact Name
+                                @screenText["Connect.VolunteerContactName"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -266,7 +267,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Volunteer Contact Info
+                                @screenText["Connect.VolunteerContactInfo"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -278,7 +279,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Volunteer Description
+                                @screenText["Connect.VolunteerDescription"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row">
@@ -290,7 +291,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">
-                                Volunteer Keywords
+                                @screenText["Connect.VolunteerKeywords"]
                             </label>
                             <div class="col-sm-10">
                                 <div class="row" style="margin-bottom: 0px;">
@@ -300,7 +301,7 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <span class="help-block text-left">Tags or Keywords that describe your volunteer opportunities separated by commas i.e.: Firefighter, CERT, SAR, EMT</span>
+                                        <span class="help-block text-left">@screenText["Connect.VolunteerKeywordsHelp"]</span>
                                     </div>
                                 </div>
                             </div>
@@ -311,8 +312,8 @@
 
                         <div class="form-group">
                             <div class="col-sm-4 col-sm-offset-2">
-                                <a class="btn btn-white" asp-controller="Connect" asp-action="Index" asp-route-area="User">Cancel</a>
-                                <button class="btn btn-primary" type="submit">Save Profile</button>
+                                <a class="btn btn-white" asp-controller="Connect" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
+                                <button class="btn btn-primary" type="submit">@screenText["Connect.SaveProfile"]</button>
                             </div>
                         </div>
                     </div>
@@ -331,11 +332,11 @@
                             <div>&nbsp;</div>
                             @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
                             {
-                                <a id="departmentLogoLink" asp-controller="Department" asp-action="Profile" asp-route-area="User">Change the department logo in Department Profile</a>
+                                <a id="departmentLogoLink" asp-controller="Department" asp-action="Profile" asp-route-area="User">@screenText["Connect.ChangeLogo"]</a>
                             }
                             else
                             {
-                                <div style="color: #777">The department logo is set by a department administrator in Department Profile.</div>
+                                <div style="color: #777">@screenText["Connect.LogoSetByAdmin"]</div>
                             }
                         </div>
                     </div>
@@ -343,11 +344,11 @@
 
                 <div class="ibox">
                     <div class="ibox-title">
-                        <h5>Features</h5>
+                        <h5>@screenText["Connect.Features"]</h5>
                     </div>
                     <div class="ibox-content">
                         <div class="form-group">
-                            <label class="col-sm-4 control-label">Allow Messages</label>
+                            <label class="col-sm-4 control-label">@screenText["Connect.AllowMessages"]</label>
                             <div class="col-sm-8">
                                 <div class="switch">
                                     <div class="onoffswitch">
@@ -361,7 +362,7 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="col-sm-4 control-label">Share Stats</label>
+                            <label class="col-sm-4 control-label">@screenText["Connect.ShareStats"]</label>
                             <div class="col-sm-8">
                                 <div class="switch">
                                     <div class="onoffswitch">
@@ -375,7 +376,7 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="col-sm-4 control-label">Invite Only</label>
+                            <label class="col-sm-4 control-label">@screenText["Connect.InviteOnly"]</label>
                             <div class="col-sm-8">
                                 <div class="switch">
                                     <div class="onoffswitch">
@@ -386,7 +387,7 @@
                                         </label>
                                     </div>
                                 </div>
-                                <span class="help-block m-b-none">If your department is private people will need to use your access code (@Model.Profile.Code) to follow your department.</span>
+                                <span class="help-block m-b-none">@screenText["Connect.InviteOnlyHelp", Model.Profile.Code]</span>
                             </div>
                         </div>
                     </div>

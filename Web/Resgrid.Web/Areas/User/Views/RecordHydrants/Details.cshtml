@@ -43,7 +43,7 @@
 					<dt>@L["StaticPressure"]</dt><dd>@h.StaticPressurePsi psi · @L["ResidualPressure"] @h.ResidualPressurePsi psi</dd>
 					<dt>@L["LastTestedOn"]</dt><dd>@departmentTime.Date(h.LastTestedOn)</dd>
 					<dt>@L["LastMaintainedOn"]</dt><dd>@departmentTime.Date(h.LastMaintainedOn)</dd>
-					<dt>@L["Source"]</dt><dd>@h.Source</dd>
+					<dt>@L["Source"]</dt><dd>@RmsEnumDisplay.Code("HydrantSource", h.Source)</dd>
 					@if (!h.InService) { <dt>@L["OutOfServiceReason"]</dt><dd>@h.OutOfServiceReason (@departmentTime.Format(h.OutOfServiceSince))</dd> }
 				</dl>
 				@if (!string.IsNullOrWhiteSpace(h.Notes)) { <p style="white-space:pre-wrap">@h.Notes</p> }

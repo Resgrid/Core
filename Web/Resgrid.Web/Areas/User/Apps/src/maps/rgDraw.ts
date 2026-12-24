@@ -1,4 +1,5 @@
 import type { Feature, FeatureCollection, Geometry, MultiPolygon, Point, Polygon, Position } from 'geojson';
+import { screenText } from '../runtime/screenText';
 import { ensureControlStyles } from './rgControlStyles';
 
 /**
@@ -176,7 +177,7 @@ export async function startDrawing(map: import('maplibre-gl').Map, options: Draw
   ]);
   const martinez = options.cut ? await import('martinez-polygon-clipping') : null;
   const color = (options.color ?? '#3388ff') as `#${string}`;
-  const label = (name: ToolName | 'textPrompt' | 'selectFirst') => options.labels?.[name] ?? TITLES[name];
+  const label = (name: ToolName | 'textPrompt' | 'selectFirst') => options.labels?.[name] ?? screenText(`Map.Draw.${name}`, TITLES[name]);
   const styles = { fillColor: color, outlineColor: color, fillOpacity: 0.1, outlineWidth: 2 };
   const snapping = options.snapping ? { toCoordinate: true, toLine: true } : undefined;
   const circleAsPoint = !!options.circleAsPoint;

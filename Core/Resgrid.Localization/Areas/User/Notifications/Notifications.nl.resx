@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewNotification" xml:space="preserve">
+    <value>Nieuwe melding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BeforeState" xml:space="preserve">
+    <value>Vorige status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>Huidige status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notify" xml:space="preserve">
+    <value>Verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteNotificationConfirm" xml:space="preserve">
+    <value>WAARSCHUWING: Dit verwijdert deze melding definitief. Weet u zeker dat u wilt doorgaan?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeToMonitor" xml:space="preserve">
+    <value>Te bewaken eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleToMonitor" xml:space="preserve">
+    <value>Te bewaken rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcceptableStates" xml:space="preserve">
+    <value>Aanvaardbare statussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LowerLimit" xml:space="preserve">
+    <value>Ondergrens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsersToNotify" xml:space="preserve">
+    <value>Te verwittigen gebruikers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Everyone" xml:space="preserve">
+    <value>Iedereen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentAdmins" xml:space="preserve">
+    <value>Beheerders organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockToGroup" xml:space="preserve">
+    <value>Beperken tot groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupAdminsOnly" xml:space="preserve">
+    <value>Alleen groepsbeheerders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarNoticeText" xml:space="preserve">
+    <value>Agendameldingen worden nu gestuurd op basis van het type agenda-evenement (Geen, Toegewezen, RSVP) en de entiteiten die bij het evenement horen. Bij het type Geen worden de gebruikers in de selectie Entiteiten (de organisatie of een groep) verwittigd. Bij RSVP-evenementen worden alle gebruikers in de organisatie verwittigd en bij toegewezen evenementen alleen de verplichte en operationele deelnemers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftNoticeText" xml:space="preserve">
+    <value>Shiftmeldingen worden nu gestuurd op basis van acties op een shift (aangemaakt, bijgewerkt, dagen toegevoegd). Gebruikers die aan een bestaande shift gekoppeld zijn, worden verwittigd van wijzigingen, alle gebruikers in de organisatie worden verwittigd van nieuwe shiften, bij inschrijfshiften worden alle gebruikers verwittigd van nieuwe dagen, en bij toegewezen shiften alleen de personen in die shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveNotificationRole" xml:space="preserve">
+    <value>Meldingsrol opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

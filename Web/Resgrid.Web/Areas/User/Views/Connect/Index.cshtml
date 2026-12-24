@@ -2,19 +2,20 @@
 @using Resgrid.Model.Helpers
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Connect.IndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-	ViewBag.Title = "Resgrid | Connect";
+	ViewBag.Title = "Resgrid | " + commonLocalizer["Connect"];
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-4">
-		<h2>Connect</h2>
+		<h2>@commonLocalizer["Connect"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li class="active">
-				<strong>Connect</strong>
+				<strong>@commonLocalizer["Connect"]</strong>
 			</li>
 		</ol>
 	</div>
@@ -22,8 +23,8 @@
 	{
 		<div class="col-sm-8">
 			<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-				<a title="Manage Profile" class="btn btn-info" href="@Url.Action("Profile", "Connect", new {Area = "User"})">Profile</a>
-				<a title="Manage Posts" class="btn btn-primary" href="@Url.Action("Posts", "Connect", new {Area = "User"})">Posts</a>
+				<a title="@screenText["Connect.ManageProfile"]" class="btn btn-info" href="@Url.Action("Profile", "Connect", new {Area = "User"})">@commonLocalizer["Profile"]</a>
+				<a title="@screenText["Connect.ManagePosts"]" class="btn btn-primary" href="@Url.Action("Posts", "Connect", new {Area = "User"})">@screenText["Connect.Posts"]</a>
 				@*<a title="Manage Messages" class="btn" href="@Url.Action("Messages", "Connect", new {Area = "User"})"><i class="icon-comment-alt"></i><span class="label label-danger">@Model.UnReadMessages</span></a>*@
 				@*<a title="View Users" class="btn"><i class="icon-folder-close-alt"></i></a>*@
 			</div>
@@ -36,7 +37,7 @@
 		<div class="wrapper wrapper-content animated fadeInUp">
 			<div class="ibox">
 				<div class="ibox-title">
-					<h5>Recent Posts</h5>
+					<h5>@screenText["Connect.RecentPosts"]</h5>
 					<span class="label label-info">@Model.VisiblePosts</span>
 				</div>
 				<div class="ibox-content">
@@ -50,11 +51,11 @@
 										<img style="width: 40px; height: 40px;" src="@Model.ImageUrl" onerror="this.src = '@Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl/images/defaultProfile.png'" />
 									</div>
 									<div class="article-post">
-										<span class="user-info"> By @(await UserHelper.GetFullNameForUser(post.CreatedByUserId)) on @post.CreatedOn.FormatForDepartment(Model.Department, true)</span>
+										<span class="user-info"> @screenText["Connect.PostedByOn", await UserHelper.GetFullNameForUser(post.CreatedByUserId), post.CreatedOn.FormatForDepartment(Model.Department, true)]</span>
 										<p>
 											<a href="#">@post.Title</a>
 										</p>
-										<a class="btn btn-info btn-xs" href="#">View</a> <a class="btn btn-primary btn-xs" href="#">Edit</a> <a class="btn btn-danger btn-xs" href="#">Delete</a>
+										<a class="btn btn-info btn-xs" href="#">@commonLocalizer["View"]</a> <a class="btn btn-primary btn-xs" href="#">@commonLocalizer["Edit"]</a> <a class="btn btn-danger btn-xs" href="#">@commonLocalizer["Delete"]</a>
 									</div>
 								</li>
 							}
@@ -64,13 +65,13 @@
 							<li>
 								<div class="article-post">
 									<p>
-										No Posts
+										@screenText["Connect.NoPosts"]
 									</p>
 								</div>
 							</li>
 						}
 						<li class="viewall">
-							<a title="" class="tip-top" href="@Url.Action("Posts", "Connect", new {Area = "User"})" data-original-title="View all posts"> + View all + </a>
+							<a title="" class="tip-top" href="@Url.Action("Posts", "Connect", new {Area = "User"})" data-original-title="@screenText["Connect.ViewAllPosts"]"> + @screenText["Connect.ViewAll"] + </a>
 						</li>
 					</ul>
 
@@ -83,21 +84,21 @@
 		<div class="wrapper wrapper-content animated fadeInUp">
 			<div class="ibox">
 				<div class="ibox-title">
-					<h5>Department Profile</h5>
+					<h5>@commonLocalizer["DepartmentProfile"]</h5>
 				</div>
 				<div class="ibox-content">
 					<div class="table-responsive">
 						<table class="table table-striped">
 							<thead>
 								<tr>
-									<th>Type</th>
-									<th>Info</th>
-									<th>Actions</th>
+									<th>@commonLocalizer["Type"]</th>
+									<th>@commonLocalizer["Info"]</th>
+									<th>@commonLocalizer["Actions"]</th>
 								</tr>
 							</thead>
 							<tbody>
 								<tr>
-									<td class="taskDesc"><i class="icon-info-sign"></i> Connect Code</td>
+									<td class="taskDesc"><i class="icon-info-sign"></i> @screenText["Connect.ConnectCode"]</td>
 									<td class="taskStatus"><span>@Model.Profile.Code</span></td>
 									<td class="taskOptions"></td>
 								</tr>

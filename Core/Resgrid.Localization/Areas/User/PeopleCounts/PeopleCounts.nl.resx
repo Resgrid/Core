@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Personentellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Personentellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Areas" xml:space="preserve">
+    <value>Zones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Hoeveel personen er nu in elke zone zijn, ten opzichte van de capaciteit, met het aantal personen dat vandaag binnenkwam en buitenging. De tellingen komen van personentellers en camerasystemen die op het toestel zelf tellen, of van tellingen die hier worden ingevoerd. Alleen aantallen: geen beelden, en niets dat een persoon of telefoon identificeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAreas" xml:space="preserve">
+    <value>Er zijn nog geen zones ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpAreas" xml:space="preserve">
+    <value>Zones instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Andere zones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationNow" xml:space="preserve">
+    <value>nu {0} personen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>Gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Nu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Capacity" xml:space="preserve">
+    <value>Capaciteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntriesToday" xml:space="preserve">
+    <value>Vandaag binnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExitsToday" xml:space="preserve">
+    <value>Vandaag buiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeakToday" xml:space="preserve">
+    <value>Hoogste vandaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeadCount" xml:space="preserve">
+    <value>Handmatige telling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutOfDate" xml:space="preserve">
+    <value>verouderd, {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCountYet" xml:space="preserve">
+    <value>Nog geen telling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CapacityOf" xml:space="preserve">
+    <value>van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.Normal" xml:space="preserve">
+    <value>Normaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.NearlyFull" xml:space="preserve">
+    <value>Bijna vol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.Full" xml:space="preserve">
+    <value>Volledig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCapacity" xml:space="preserve">
+    <value>Geen capaciteit ingesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Bijgewerkt {0}; de pagina wordt elke minuut vernieuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountsOnly" xml:space="preserve">
+    <value>Een telling die ouder is dan 30 minuten, wordt als verouderd getoond en bepaalt het niveau niet meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeadCountSaved" xml:space="preserve">
+    <value>Handmatige telling opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorHeadCount" xml:space="preserve">
+    <value>Voer het aantal personen in dat nu in de zone is (0 of meer).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreasTitle" xml:space="preserve">
+    <value>Zones voor personentelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreasIntro" xml:space="preserve">
+    <value>Een zone is een plaats waarvan de personen worden geteld: een strandzone, een zaal, een ingang, een veld. Geef elke zone een code die telsystemen met hun tellingen meesturen, en een capaciteit om te zien hoe vol ze is en om workflows te starten wanneer ze bijna vol of vol is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Post of locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearlyFullAt" xml:space="preserve">
+    <value>Bijna vol vanaf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Deze zone en al haar tellingen verwijderen? Dit kan niet ongedaan worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendingCounts" xml:space="preserve">
+    <value>Tellingen verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendingCountsIntro" xml:space="preserve">
+    <value>Telsystemen verzenden tellingen naar de Resgrid-API met een API-sleutel van de organisatie die het bereik Personentellingen verzenden heeft. Het aantal aanwezigen is het aantal personen dat op dat tijdstip in de zone is; binnen en buiten zijn de personen die binnenkwamen en buitengingen tijdens de minuten die op dat tijdstip beginnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendingCountsRules" xml:space="preserve">
+    <value>Maximaal 1000 tellingen per aanvraag, tijden in UTC (Z of een offset), tellingen tot 30 dagen oud. Minuten voor binnen en buiten: 1, 5, 10, 15, 20, 30 of 60, beginnend op een veelvoud daarvan na het hele uur. Een telling opnieuw verzenden vervangt de vorige. Al het andere in de aanvraag wordt genegeerd en nooit bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApiKeysLink" xml:space="preserve">
+    <value>API-sleutels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditArea" xml:space="preserve">
+    <value>Zone bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddArea" xml:space="preserve">
+    <value>Zone toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Letters, cijfers, punten, streepjes en onderstrepingstekens; wordt in kleine letters bewaard en is uniek binnen de organisatie, bijvoorbeeld zaal-a of strand-noord.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStationChoice" xml:space="preserve">
+    <value>(geen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CapacityHelp" xml:space="preserve">
+    <value>Het maximale aantal personen dat in de zone mag zijn. Laat leeg voor geen capaciteit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearlyFullHelp" xml:space="preserve">
+    <value>Percentage van de capaciteit waarbij de zone bijna vol is (50 tot 100).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveHelp" xml:space="preserve">
+    <value>Actief (aanvaardt tellingen en staat op de livepagina)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreaSaved" xml:space="preserve">
+    <value>Zone opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreaDeleted" xml:space="preserve">
+    <value>Zone verwijderd met haar tellingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>De zone is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Voer een naam in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameTooLong" xml:space="preserve">
+    <value>De naam is te lang (maximaal 100 tekens).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCode" xml:space="preserve">
+    <value>Voer een code in van letters, cijfers, punten, streepjes of onderstrepingstekens (maximaal 50 tekens), beginnend met een letter of cijfer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCodeTaken" xml:space="preserve">
+    <value>Een andere zone heeft deze code al.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCapacity" xml:space="preserve">
+    <value>De capaciteit moet tussen 1 en 1.000.000 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWarningPercent" xml:space="preserve">
+    <value>Bijna vol moet tussen 50 en 100 procent liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroup" xml:space="preserve">
+    <value>Kies een van de groepen van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooManyAreas" xml:space="preserve">
+    <value>Een organisatie kan maximaal 500 zones hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPeriod" xml:space="preserve">
+    <value>Kies een periode van hoogstens {0} dagen die vandaag of eerder eindigt. De laatste 30 dagen worden getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Personentellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>CSV downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllStations" xml:space="preserve">
+    <value>Alle posten en locaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllAreas" xml:space="preserve">
+    <value>Alle zones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Uitvoeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Samenvatting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Measure" xml:space="preserve">
+    <value>Meetwaarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysWithCounts" xml:space="preserve">
+    <value>Dagen met tellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Binnengekomen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exits" xml:space="preserve">
+    <value>Buiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusiestHour" xml:space="preserve">
+    <value>Drukste uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusiestHourOccupancy" xml:space="preserve">
+    <value>Aanwezigen in het drukste uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByArea" xml:space="preserve">
+    <value>Per zone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Peak" xml:space="preserve">
+    <value>Hoogste telling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeakAt" xml:space="preserve">
+    <value>Hoogste telling op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AverageOccupancy" xml:space="preserve">
+    <value>Gemiddeld aantal aanwezigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursAtCapacity" xml:space="preserve">
+    <value>Uren op volle capaciteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByDay" xml:space="preserve">
+    <value>Per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByHour" xml:space="preserve">
+    <value>Per uur van de dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hour" xml:space="preserve">
+    <value>Uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysCounted" xml:space="preserve">
+    <value>Getelde dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AverageEntriesPerDay" xml:space="preserve">
+    <value>Gemiddeld aantal personen binnen per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeatMap" xml:space="preserve">
+    <value>Gemiddeld aantal aanwezigen per dag van de week en uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Weekday" xml:space="preserve">
+    <value>Dag van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trend.Day" xml:space="preserve">
+    <value>Per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trend.Week" xml:space="preserve">
+    <value>Per week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trend.Month" xml:space="preserve">
+    <value>Per maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportFooter" xml:space="preserve">
+    <value>Het aantal aanwezigen voor meerdere zones samen is de som van hun uurgemiddelden; de hoogste telling van een zone is haar hoogste afzonderlijke telling. Uren en dagen zijn in de tijdzone van de organisatie. Alleen aantallen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

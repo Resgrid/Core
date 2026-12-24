@@ -157,7 +157,7 @@
 											{
 												<span class="rg-legend-swatch" style="background: @priority.Color;"></span>
 											}
-											@priority.Name
+											@priority.DisplayText()
 										</th>
 									}
 									@if (Model.CanEditTypes)
@@ -174,7 +174,7 @@
 										@foreach (var state in row.States)
 										{
 											var icon = MapLegendIcon.From(state.Icon);
-											var title = $"{row.Name} · {state.Name} · {(state.FollowsUnitStatus ? legendStrings["KeyOnUnit"].Value : IconKind(icon, legendStrings))}";
+											var title = $"{row.Name} · {state.DisplayText()} · {(state.FollowsUnitStatus ? legendStrings["KeyOnUnit"].Value : IconKind(icon, legendStrings))}";
 											<td><img class="rg-legend-icon @(icon.IsUploaded ? "upload" : "pin")" src="@icon.Url" alt="@title" title="@title" /></td>
 										}
 										@if (Model.CanEditTypes)
@@ -216,10 +216,10 @@
 											@foreach (var state in row.States)
 											{
 												var icon = MapLegendIcon.From(state.Icon);
-												var title = $"{row.Name} · {state.Name} · {(state.FollowsUnitStatus ? legendStrings["KeyOnUnit"].Value : IconKind(icon, legendStrings))}";
+												var title = $"{row.Name} · {state.DisplayText()} · {(state.FollowsUnitStatus ? legendStrings["KeyOnUnit"].Value : IconKind(icon, legendStrings))}";
 												<div class="rg-legend-state">
 													<img class="rg-legend-icon @(icon.IsUploaded ? "upload" : "pin")" src="@icon.Url" alt="@title" title="@title" />
-													<span>@state.Name</span>
+													<span>@state.DisplayText()</span>
 												</div>
 											}
 										</div>
@@ -242,7 +242,7 @@
 									<th>@legendStrings["Role"]</th>
 									@foreach (var status in Model.Legend.PersonnelRows.FirstOrDefault()?.States ?? new List<MapIconLegendState>())
 									{
-										<th>@status.Name</th>
+										<th>@status.DisplayText()</th>
 									}
 									@if (Model.CanEditRoles)
 									{
@@ -258,7 +258,7 @@
 										@foreach (var state in row.States)
 										{
 											var icon = MapLegendIcon.From(state.Icon);
-											var title = $"{row.Name} · {state.Name} · {(state.FollowsUnitStatus ? legendStrings["KeyOnUnit"].Value : IconKind(icon, legendStrings))}";
+											var title = $"{row.Name} · {state.DisplayText()} · {(state.FollowsUnitStatus ? legendStrings["KeyOnUnit"].Value : IconKind(icon, legendStrings))}";
 											<td><img class="rg-legend-icon @(icon.IsUploaded ? "upload" : "pin")" src="@icon.Url" alt="@title" title="@title" /></td>
 										}
 										@if (Model.CanEditRoles)

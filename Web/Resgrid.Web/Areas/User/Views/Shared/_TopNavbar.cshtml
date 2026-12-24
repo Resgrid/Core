@@ -1,5 +1,6 @@
 ﻿@using Resgrid.Framework
 @inject Resgrid.Model.Services.IFeatureToggleService featureToggleService
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.AdminAssist.AdminAssist> aaLocalizer
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.Search.Search> searchLocalizer
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.DepartmentImport.DepartmentImport> importLocalizer
@@ -12,6 +13,8 @@
 @inject Resgrid.Model.Services.IMarineConditionsService marineConditionsService
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.PeopleCounts.PeopleCounts> peopleCountsLocalizer
 @inject Resgrid.Model.Services.IPeopleCountsService peopleCountsService
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.Announcements.Announcements> announcementsLocalizer
+@inject Resgrid.Model.Services.IDepartmentAnnouncementsService announcementsService
 @{
 	// Admin Assist opens on its setup tabs (Admin.Setup), or on its Admin AI tab once Admin.Assist and Ai.AdminAssist are on.
 	var adminAssistVisible = ClaimsAuthorizationHelper.IsUserDepartmentAdmin() &&
@@ -40,6 +43,10 @@
 	var peopleCountsVisible = false;
 	try { peopleCountsVisible = await peopleCountsService.ShowInMenuAsync(ClaimsAuthorizationHelper.GetDepartmentId(), ClaimsAuthorizationHelper.IsUserDepartmentAdmin()); }
 	catch (Exception ex) { Resgrid.Framework.Logging.LogException(ex, "People counts menu check failed."); }
+	// Announcements: only those who may publish them; members read them in the apps.
+	var announcementsVisible = false;
+	try { announcementsVisible = await announcementsService.CanPublishAsync(ClaimsAuthorizationHelper.GetDepartmentId(), ClaimsAuthorizationHelper.GetUserId()); }
+	catch (Exception ex) { Resgrid.Framework.Logging.LogException(ex, "Announcements menu check failed."); }
 	// Intake Channels (Intake.Channels): department administrators; Text Messaging Settings links to it whatever the flag.
 	var intakeChannelsVisible = ClaimsAuthorizationHelper.IsUserDepartmentAdmin() &&
 		await featureToggleService.IsEnabledAsync(FeatureFlagKeys.IntakeChannels, ClaimsAuthorizationHelper.GetDepartmentId());
@@ -112,7 +119,7 @@
                         <li class="@Html.IsSelected(controller: "Templates", action: "Index")"><a asp-controller="Templates" asp-action="Index" asp-route-area="User">@commonLocalizer["Templates"]</a></li>
                         <li class="@Html.IsSelected(controller: "Department", action: "Types")"><a asp-controller="Department" asp-action="Types" asp-route-area="User">@commonLocalizer["Types"]</a></li>
                         <li class="@Html.IsSelected(controller: "DistributionLists", action: "Index")"><a asp-controller="DistributionLists" asp-action="Index" asp-route-area="User">@commonLocalizer["DistributionLists"]</a></li>
-                        <li class="@Html.IsSelected(controller: "Workflows", action: "Index")"><a asp-controller="Workflows" asp-action="Index" asp-route-area="User">Workflows</a></li>
+                        <li class="@Html.IsSelected(controller: "Workflows", action: "Index")"><a asp-controller="Workflows" asp-action="Index" asp-route-area="User">@screenText["Shared.Workflows"]</a></li>
                         <li class="@Html.IsSelected(controller: "UserDefinedFields", action: "Index")"><a asp-controller="UserDefinedFields" asp-action="Index" asp-route-area="User">@commonLocalizer["UserDefinedFields"]</a></li>
                         <li class="@Html.IsSelected(controller: "Security", action: "Index")"><a asp-controller="Security" asp-action="Index" asp-route-area="User">@commonLocalizer["SecurityAndPermissions"]</a></li>
                         @if (chatModerationVisible)
@@ -146,6 +153,10 @@
                     @if (peopleCountsVisible)
                     {
                         <li class="@Html.IsSelected(controller: "PeopleCounts")"><a asp-controller="PeopleCounts" asp-action="Index" asp-route-area="User">@peopleCountsLocalizer["MenuLink"]</a></li>
+                    }
+                    @if (announcementsVisible)
+                    {
+                        <li class="@Html.IsSelected(controller: "Announcements")"><a asp-controller="Announcements" asp-action="Index" asp-route-area="User">@announcementsLocalizer["MenuLink"]</a></li>
                     }
                     @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
                     {
@@ -198,7 +209,7 @@
                     <input type="hidden" id="returnUrl" name="returnUrl" value="" />
                     <div class="dropdown">
                         <a href="#" id="languageDropdown" data-toggle="dropdown" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">
-                            <img id="languageDropdownCurrentLang" src="/images/flags/32/United-States.png" width="32" height="32" alt="Language">
+                            <img id="languageDropdownCurrentLang" src="/images/flags/32/United-States.png" width="32" height="32" alt="@commonLocalizer["Language"]">
                         </a>
                         <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
                             <li class="dropdown-item">
@@ -218,6 +229,9 @@
                             </li>
                             <li class="dropdown-item">
                                 <a href="#" class="langDropdownSelection" data-locale="it"><img src="/images/flags/32/Italy.png" width="32" height="32" alt="Italian"> Italian</a>
+                            </li>
+                            <li class="dropdown-item">
+                                <a href="#" class="langDropdownSelection" data-locale="nl"><img src="/images/flags/32/Netherlands.png" width="32" height="32" alt="Dutch"> Dutch</a>
                             </li>
                             <li class="dropdown-item">
                                 <a href="#" class="langDropdownSelection" data-locale="pl"><img src="/images/flags/32/Poland.png" width="32" height="32" alt="Polish"> Polish</a>

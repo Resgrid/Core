@@ -1,6 +1,7 @@
 @model Resgrid.Web.Areas.User.Models.Invoicing.InvoiceDetailView
 @using Resgrid.Model.Invoicing
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Invoicing.Invoicing> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @functions {
     public static class InvoicePaymentStatusesHelper
     {
@@ -121,7 +122,7 @@
                                 @foreach (var line in lines)
                                 {
                                     <tr>
-                                        <td><span>@line.Description</span> @if (line.CallId.HasValue) { <small class="text-muted">(Call @line.CallId)</small> } @if (!string.IsNullOrWhiteSpace(line.DeploymentTimeReportId)) { <a asp-controller="Deployments" asp-action="TimeReport" asp-route-area="User" asp-route-id="@line.DeploymentTimeReportId" class="label label-default" title="@localizer["TimeReportProvenance"]"><i class="fa fa-clock-o"></i> DTR</a> }
+                                        <td><span>@line.Description</span> @if (line.CallId.HasValue) { <small class="text-muted">(@screenText["Invoicing.CallNumber", line.CallId])</small> } @if (!string.IsNullOrWhiteSpace(line.DeploymentTimeReportId)) { <a asp-controller="Deployments" asp-action="TimeReport" asp-route-area="User" asp-route-id="@line.DeploymentTimeReportId" class="label label-default" title="@localizer["TimeReportProvenance"]"><i class="fa fa-clock-o"></i> DTR</a> }
                                             @if (line.TimeSource == (int)InvoiceLineTimeSources.UnitStatus) { <span class="label label-success" title="@localizer["TimeSourceUnitStatusHelp"]">@localizer["TimeSourceUnitStatus"]</span> }
                                             else if (line.TimeSource == (int)InvoiceLineTimeSources.AutoLinkedStatus) { <span class="label label-info" title="@localizer["TimeSourceAutoLinkedHelp"]">@localizer["TimeSourceAutoLinked"]</span> }
                                             else if (line.TimeSource == (int)InvoiceLineTimeSources.InferredStatus) { <span class="label label-warning" title="@localizer["TimeSourceInferredHelp"]">@localizer["TimeSourceInferred"]</span> }

@@ -6819,6 +6819,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Hur rekommendationer av närmaste enhet och listan över närmaste enheter ordnar kandidater: snabbaste insats (utryckningstid plus restid, med beräknade körtider när de är på; standard) eller kortaste avstånd fågelvägen.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Inställningar för utlarmningsrekommendationer / Egna resurser först</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Om larmplaner väljer enheter och personer från externa grupper endast för det som organisationens egna resurser inte kan täcka, hur nära de externa än är. Egna resurser inom sin viloperiod går ändå först. Av som standard: externa resurser rangordnas då tillsammans med alla andra.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Håll in för att sätta status</value>
   </data>
@@ -11755,5 +11761,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Sätts av Resgrid när en avdelning skapas via registrering och tas bort när medlemmen som registrerade den verifierar sin e-postadress. Så länge den är satt är avdelningen inte aktiv. Skrivskyddad, inte en inställning som administratören kan ändra.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Publicera meddelanden till alla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Vem som får publicera, redigera och dra tillbaka meddelanden och se vem som har stängt dem. Utan en sparad regel endast avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Meddelanden till alla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Meddelanden som medlemmar ser i helskärm nästa gång de öppnar appen, en gång var, för hela avdelningen eller för valda grupper, roller, skift, enhetstyper eller certifieringar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Nå alla som öppnar appen utan en flod av meddelanden och se med namn vem som har läst och vem som inte har det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Öppna Meddelanden till alla, välj Nytt meddelande, skriv en rubrik och en text, välj vem det är till för och publicera. Behörigheten Publicera meddelanden till alla låter andra publicera.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Lager på larmkartor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Vilka lager kartorna för att registrera och öppna larm börjar med, inställt under Kartor, Lager. Brandposter och varje kartlager i avdelningen kan följa de andra kartorna, alltid börja synliga eller alltid börja dolda, så att larmets markör inte döljs. Gäller nya, uppdaterade, arkiverade och schemalagda larm på webbplatsen och kartan för att välja ett larms plats i apparna. Ett dolt lager kan slås på medan kartan är öppen; nästa larm börjar med inställningen igen.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

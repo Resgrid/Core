@@ -24,6 +24,7 @@ using Resgrid.Repositories.DataRepository.Stores;
 using Resgrid.Web.Areas.User.Models.TwoFactor;
 using Resgrid.Web.Attributes;
 using Resgrid.Web.Helpers;
+using Resgrid.Localization.Areas.User.ScreenText;
 using IdentityUser = Resgrid.Model.Identity.IdentityUser;
 
 namespace Resgrid.Web.Areas.User.Controllers
@@ -223,7 +224,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, TwoFactorConfig.DefaultRecoveryCodeCount);
 
 			TempData["RecoveryCodes"] = recoveryCodes.ToArray();
-			TempData["StatusMessage"] = "Your authenticator app has been verified. Save your recovery codes below.";
+			TempData["StatusMessage"] = ScreenTexts.Get("Msg.TwoFactor.AppVerified");
 
 			return RedirectToAction(nameof(ShowRecoveryCodes));
 		}
@@ -356,7 +357,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, TwoFactorConfig.DefaultRecoveryCodeCount);
 			await NoticeAsync(user, SecurityNoticeKind.RecoveryCodesRegenerated, HttpContext.RequestAborted);
 			TempData["RecoveryCodes"] = recoveryCodes.ToArray();
-			TempData["StatusMessage"] = "Your recovery codes have been regenerated.";
+			TempData["StatusMessage"] = ScreenTexts.Get("Msg.TwoFactor.RecoveryCodesRegenerated");
 
 			return RedirectToAction(nameof(ShowRecoveryCodes));
 		}
@@ -765,7 +766,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// already holds the password does not get unlimited guesses at the second factor.
 			if (await _userManager.IsLockedOutAsync(user))
 			{
-				ModelState.AddModelError(nameof(model.Code), "Too many failed attempts. Wait a few minutes and try again.");
+				ModelState.AddModelError(nameof(model.Code), _localizer["CodeLockedOutError"]);
 				return await StepUpViewAsync(model, cancellationToken);
 			}
 
@@ -781,7 +782,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					UserId = user.Id, Method = MfaEvidenceMethod.Totp, Purpose = MfaEvidencePurpose.StepUp, Successful = false,
 					ClientApplication = UserSessionClientApplication.Web, SessionId = MfaEvidence.TrackedSessionId(MfaEvidenceSession.KeyFor(User, HttpContext))
 				}, cancellationToken);
-				ModelState.AddModelError(nameof(model.Code), "Verification code is invalid.");
+				ModelState.AddModelError(nameof(model.Code), ScreenTexts.Get("Msg.TwoFactor.CodeInvalid"));
 				return await StepUpViewAsync(model, cancellationToken);
 			}
 
@@ -792,7 +793,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var verifiedAt = DateTime.UtcNow;
 			if (!await RecordEvidenceAsync(user, MfaEvidenceKind.SecondFactor, MfaEvidenceMethod.Totp, MfaEvidencePurpose.StepUp, verifiedAt, cancellationToken))
 			{
-				ModelState.AddModelError(nameof(model.Code), "Your verification could not be recorded. Wait for the next code and try again.");
+				ModelState.AddModelError(nameof(model.Code), ScreenTexts.Get("Msg.TwoFactor.NotRecorded"));
 				return await StepUpViewAsync(model, cancellationToken);
 			}
 

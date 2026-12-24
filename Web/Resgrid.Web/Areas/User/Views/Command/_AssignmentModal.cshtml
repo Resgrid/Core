@@ -1,107 +1,108 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Command.NewCommandView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 
 <div class="modal fade" id="newAssignmentModal" tabindex="-1" role="dialog" aria-labelledby="newAssignmentModalLabel" aria-hidden="true">
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-				<h4 class="modal-title" id="newAssignmentModalLabel">New Lane / Assignment</h4>
+				<button type="button" class="close" data-dismiss="modal" aria-label="@commonLocalizer["Close"]"><span aria-hidden="true">&times;</span></button>
+				<h4 class="modal-title" id="newAssignmentModalLabel">@screenText["Command.NewLane"]</h4>
 			</div>
 			<div class="modal-body">
 				<form>
 					<div class="form-group">
-						<label for="assignment-name" class="control-label">Name:</label>
-						<input type="text" class="form-control" id="assignment-name" placeholder="i.e. Interior Search, RIT, Water Supply, Staging">
+						<label for="assignment-name" class="control-label">@commonLocalizer["Name"]:</label>
+						<input type="text" class="form-control" id="assignment-name" placeholder="@screenText["Command.LaneNamePlaceholder"]">
 					</div>
 					<div class="form-group">
-						<label for="assignment-lanetype" class="control-label">Lane Type:</label>
+						<label for="assignment-lanetype" class="control-label">@screenText["Command.LaneType"]:</label>
 						<select class="form-control" id="assignment-lanetype">
 							@foreach (CommandNodeType nodeType in Enum.GetValues(typeof(CommandNodeType)))
 							{
-								<option value="@((int)nodeType)">@nodeType.ToString()</option>
+								<option value="@((int)nodeType)">@screenText["Command.NodeType." + nodeType]</option>
 							}
 						</select>
 					</div>
 					<div class="form-group">
-						<label for="description-text" class="control-label">Description:</label>
+						<label for="description-text" class="control-label">@commonLocalizer["Description"]:</label>
 						<textarea class="form-control" id="description-text"></textarea>
 					</div>
 					<div class="form-group">
-						<label for="assignment-unittypes" class="control-label">Required Unit Types:</label>
+						<label for="assignment-unittypes" class="control-label">@screenText["Command.RequiredUnitTypes"]:</label>
 						<select class="form-control" id="assignment-unittypes" multiple="multiple" style="width:100%;">
 							@foreach (var unitType in Model.UnitTypes)
 							{
 								<option value="@unitType.UnitTypeId">@unitType.Type</option>
 							}
 						</select>
-						<span class="help-block m-b-none">Unit types that fit this lane. Leave empty for any unit.</span>
+						<span class="help-block m-b-none">@screenText["Command.RequiredUnitTypesHelp"]</span>
 					</div>
 					<div class="form-group">
-						<label for="assignment-personnelroles" class="control-label">Required Personnel Roles:</label>
+						<label for="assignment-personnelroles" class="control-label">@screenText["Command.RequiredPersonnelRoles"]:</label>
 						<select class="form-control" id="assignment-personnelroles" multiple="multiple" style="width:100%;">
 							@foreach (var role in Model.PersonnelRoles)
 							{
 								<option value="@role.PersonnelRoleId">@role.Name</option>
 							}
 						</select>
-						<span class="help-block m-b-none">Personnel must hold one of these roles to fit this lane. Leave empty for anyone.</span>
+						<span class="help-block m-b-none">@screenText["Command.RequiredPersonnelRolesHelp"]</span>
 					</div>
 					<div class="form-group">
-						<label for="assignment-color" class="control-label">Lane Color:</label>
+						<label for="assignment-color" class="control-label">@screenText["Command.LaneColor"]:</label>
 						<select class="form-control" id="assignment-color">
-							<option value="">None</option>
-							<option value="#e74c3c" style="background-color:#e74c3c;color:#fff;">Red</option>
-							<option value="#e67e22" style="background-color:#e67e22;color:#fff;">Orange</option>
-							<option value="#f1c40f" style="background-color:#f1c40f;">Yellow</option>
-							<option value="#2ecc71" style="background-color:#2ecc71;color:#fff;">Green</option>
-							<option value="#1abc9c" style="background-color:#1abc9c;color:#fff;">Teal</option>
-							<option value="#3498db" style="background-color:#3498db;color:#fff;">Blue</option>
-							<option value="#9b59b6" style="background-color:#9b59b6;color:#fff;">Purple</option>
-							<option value="#7f8c8d" style="background-color:#7f8c8d;color:#fff;">Gray</option>
+							<option value="">@commonLocalizer["None"]</option>
+							<option value="#e74c3c" style="background-color:#e74c3c;color:#fff;">@screenText["Command.Color.Red"]</option>
+							<option value="#e67e22" style="background-color:#e67e22;color:#fff;">@screenText["Command.Color.Orange"]</option>
+							<option value="#f1c40f" style="background-color:#f1c40f;">@screenText["Command.Color.Yellow"]</option>
+							<option value="#2ecc71" style="background-color:#2ecc71;color:#fff;">@screenText["Command.Color.Green"]</option>
+							<option value="#1abc9c" style="background-color:#1abc9c;color:#fff;">@screenText["Command.Color.Teal"]</option>
+							<option value="#3498db" style="background-color:#3498db;color:#fff;">@screenText["Command.Color.Blue"]</option>
+							<option value="#9b59b6" style="background-color:#9b59b6;color:#fff;">@screenText["Command.Color.Purple"]</option>
+							<option value="#7f8c8d" style="background-color:#7f8c8d;color:#fff;">@screenText["Command.Color.Gray"]</option>
 						</select>
-						<span class="help-block m-b-none">Identification color for this lane — board lanes and the map markers of assigned units/personnel are tinted with it.</span>
+						<span class="help-block m-b-none">@screenText["Command.LaneColorHelp"]</span>
 					</div>
 					<div class="form-group">
-						<label class="control-label">Lane Limits (all optional):</label>
+						<label class="control-label">@screenText["Command.LaneLimitsOptional"]:</label>
 						<div class="row" style="margin-bottom:5px;">
 							<div class="col-xs-6">
-								<label style="font-weight:normal;">Min Units <input id="assignment-minunits" type="number" min="0" class="form-control" placeholder="None" /></label>
+								<label style="font-weight:normal;">@screenText["Command.MinUnits"] <input id="assignment-minunits" type="number" min="0" class="form-control" placeholder="@commonLocalizer["None"]" /></label>
 							</div>
 							<div class="col-xs-6">
-								<label style="font-weight:normal;">Max Units <input id="assignment-maxunits" type="number" min="0" class="form-control" placeholder="Unlimited" /></label>
+								<label style="font-weight:normal;">@screenText["Command.MaxUnits"] <input id="assignment-maxunits" type="number" min="0" class="form-control" placeholder="@screenText["Subscription.Unlimited"]" /></label>
 							</div>
 						</div>
-						<span class="help-block m-b-none">How many units this lane should have. Below Min Units the lane shows as under-filled (never blocks). At Max Units further unit assignments are blocked (Force on) or warned (Force off).</span>
+						<span class="help-block m-b-none">@screenText["Command.UnitLimitsHelp"]</span>
 						<div class="row" style="margin:5px 0;">
 							<div class="col-xs-6">
-								<label style="font-weight:normal;">Min Unit Personnel <input id="assignment-minunitpersonnel" type="number" min="0" class="form-control" placeholder="None" /></label>
+								<label style="font-weight:normal;">@screenText["Command.MinUnitPersonnel"] <input id="assignment-minunitpersonnel" type="number" min="0" class="form-control" placeholder="@commonLocalizer["None"]" /></label>
 							</div>
 							<div class="col-xs-6">
-								<label style="font-weight:normal;">Max Unit Personnel <input id="assignment-maxunitpersonnel" type="number" min="0" class="form-control" placeholder="Unlimited" /></label>
+								<label style="font-weight:normal;">@screenText["Command.MaxUnitPersonnel"] <input id="assignment-maxunitpersonnel" type="number" min="0" class="form-control" placeholder="@screenText["Subscription.Unlimited"]" /></label>
 							</div>
 						</div>
-						<span class="help-block m-b-none">Personnel riding a unit for it to fit this lane (e.g. an interior attack lane may require at least 2 on the truck). Checked when a unit is assigned; blocked or warned per Force Requirements.</span>
+						<span class="help-block m-b-none">@screenText["Command.UnitPersonnelHelp"]</span>
 						<div class="row" style="margin:5px 0;">
 							<div class="col-xs-6">
-								<label style="font-weight:normal;">Min Time in Role (min) <input id="assignment-mintimeinrole" type="number" min="0" class="form-control" placeholder="None" /></label>
+								<label style="font-weight:normal;">@screenText["Command.MinTimeInRole"] <input id="assignment-mintimeinrole" type="number" min="0" class="form-control" placeholder="@commonLocalizer["None"]" /></label>
 							</div>
 							<div class="col-xs-6">
-								<label style="font-weight:normal;">Max Time in Role (min) <input id="assignment-maxtimeinrole" type="number" min="0" class="form-control" placeholder="None" /></label>
+								<label style="font-weight:normal;">@screenText["Command.MaxTimeInRole"] <input id="assignment-maxtimeinrole" type="number" min="0" class="form-control" placeholder="@commonLocalizer["None"]" /></label>
 							</div>
 						</div>
-						<span class="help-block m-b-none">Rotation guidance in minutes. Rotating a resource out before Min Time flags the move (advisory only). Past Max Time the resource shows as rotation-due on the board — assignments are never auto-removed.</span>
+						<span class="help-block m-b-none">@screenText["Command.RotationHelp"]</span>
 					</div>
 					<div class="form-group">
-						<label class="control-label">Force Requirements:</label>
+						<label class="control-label">@screenText["Command.ForceRequirements"]:</label>
 						<input id="forceRequirements" type="checkbox" />
-						<span class="help-block m-b-none">When checked the system blocks assigning units/personnel that don't meet the requirements above. Unchecked, the requirements are advisory only.</span>
+						<span class="help-block m-b-none">@screenText["Command.ForceRequirementsHelp"]</span>
 					</div>
 				</form>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-				<button type="button" class="btn btn-primary" onclick="resgrid.commands.newcommand.addAssignment();">Add Lane</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">@commonLocalizer["Close"]</button>
+				<button type="button" class="btn btn-primary" onclick="resgrid.commands.newcommand.addAssignment();">@screenText["Command.AddLane"]</button>
 			</div>
 		</div>
 	</div>

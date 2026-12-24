@@ -32,6 +32,19 @@ namespace Resgrid.Tests.Workers
 
 			(await steps.RetryFailedAsync()).Should().Be(1);
 			paged.Should().Equal("group 2");
+			steps.Completed.Should().Be(1);
+		}
+
+		[Test]
+		public async Task Nothing_completed_when_every_step_kept_failing()
+		{
+			var steps = Steps();
+
+			await steps.RunAsync("recipient 1", () => throw new TimeoutException());
+			await steps.RunAsync("recipient 2", () => throw new TimeoutException());
+
+			(await steps.RetryFailedAsync()).Should().Be(2);
+			steps.Completed.Should().Be(0, "a message queue may then safely deliver the message again");
 		}
 
 		[Test]

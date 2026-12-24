@@ -94,6 +94,20 @@ namespace Resgrid.Tests.Security
 		}
 
 		[Test]
+		public async Task A_password_confirmed_to_link_a_provider_counts_for_that_department_and_nothing_else()
+		{
+			var link = new MfaEvidence { Method = (int)MfaEvidenceMethod.Password, Purpose = (int)MfaEvidencePurpose.SsoLink, DepartmentId = 42, VerifiedOnUtc = Now };
+			_repository.Setup(r => r.GetLatestAsync("user-1", "sid:abc", MfaEvidenceKind.FirstFactor, 7, Now, It.IsAny<CancellationToken>())).ReturnsAsync(link);
+			_repository.Setup(r => r.GetLatestForPurposeAsync("user-1", "sid:abc", MfaEvidenceKind.FirstFactor, MfaEvidencePurpose.SsoLink, 7, Now,
+				It.IsAny<CancellationToken>())).ReturnsAsync(link);
+
+			(await _service.HasSsoLinkConfirmationAsync("user-1", "sid:abc", 7, 42)).Should().BeTrue();
+			(await _service.HasSsoLinkConfirmationAsync("user-1", "sid:abc", 7, 43)).Should().BeFalse();
+			(await _service.HasFreshFirstFactorAsync("user-1", "sid:abc", 7, TimeSpan.FromMinutes(5), Now)).Should().BeFalse("it must not open MFA or passkey management");
+			(await _service.GetLatestReauthenticationAsync("user-1", "sid:abc", 7)).Should().BeNull();
+		}
+
+		[Test]
 		public async Task No_session_means_no_evidence()
 		{
 			(await _service.HasFreshFirstFactorAsync("user-1", null, 7, TimeSpan.FromMinutes(5), Now)).Should().BeFalse();

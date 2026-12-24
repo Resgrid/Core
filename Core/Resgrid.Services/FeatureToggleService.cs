@@ -266,10 +266,18 @@ namespace Resgrid.Services
 		/// SetOverride) rather than by an operator acting from outside it. Membership rows of removed members still count:
 		/// the override was written from inside the department either way.
 		/// </summary>
-		private async Task<bool> IsSelfServiceOverrideAsync(FeatureFlagOverride departmentOverride, int departmentId)
-		{
-			var authorUserId = !string.IsNullOrWhiteSpace(departmentOverride.UpdatedByUserId) ? departmentOverride.UpdatedByUserId : departmentOverride.CreatedByUserId;
+		private Task<bool> IsSelfServiceOverrideAsync(FeatureFlagOverride departmentOverride, int departmentId) =>
+			IsWrittenInsideDepartmentAsync(!string.IsNullOrWhiteSpace(departmentOverride.UpdatedByUserId) ? departmentOverride.UpdatedByUserId : departmentOverride.CreatedByUserId, departmentId);
 
+		/// <summary>
+		/// True when an operator created the override or wrote it last. An opt-out by the department's own admin is the last write but keeps
+		/// the operator as creator (SetDepartmentOverrideAsyncCore), so it does not make the override the department's.
+		/// </summary>
+		private async Task<bool> IsOperatorOwnedAsync(FeatureFlagOverride departmentOverride, int departmentId) =>
+			!await IsWrittenInsideDepartmentAsync(departmentOverride.CreatedByUserId, departmentId) || !await IsSelfServiceOverrideAsync(departmentOverride, departmentId);
+
+		private async Task<bool> IsWrittenInsideDepartmentAsync(string authorUserId, int departmentId)
+		{
 			if (string.IsNullOrWhiteSpace(authorUserId))
 				return false;
 
@@ -698,7 +706,7 @@ namespace Resgrid.Services
 			if (existing == null || (existing.ExpiresOn.HasValue && existing.ExpiresOn.Value <= DateTime.UtcNow))
 				return null;
 
-			return await IsSelfServiceOverrideAsync(existing, departmentId) ? null : existing;
+			return await IsOperatorOwnedAsync(existing, departmentId) ? existing : null;
 		}
 
 		public Task<FeatureFlagOverride> SetDepartmentOverrideAsync(string key, int departmentId, bool isEnabled, string value, string reason, DateTime? expiresOn, string userId, CancellationToken cancellationToken = default(CancellationToken)) => MutateFlagAsync(() => SetDepartmentOverrideAsyncCore(key, departmentId, isEnabled, value, reason, expiresOn, userId, cancellationToken), cancellationToken);
@@ -719,17 +727,40 @@ namespace Resgrid.Services
 				CreatedByUserId = userId
 			};
 
+			var optsOutOfOperators = false;
+
 			if (existing != null)
 			{
 				before = existing?.CloneJsonToString();
+
+				if (await IsWrittenInsideDepartmentAsync(userId, departmentId))
+				{
+					if (existing.ExpiresOn.HasValue && existing.ExpiresOn.Value <= DateTime.UtcNow)
+					{
+						// Whoever wrote the expired one, this is a new override of the department's own.
+						ovr.CreatedByUserId = userId;
+					}
+					else if (await IsOperatorOwnedAsync(existing, departmentId))
+					{
+						optsOutOfOperators = !isEnabled;
+						if (await IsWrittenInsideDepartmentAsync(existing.CreatedByUserId, departmentId))
+							ovr.CreatedByUserId = existing.UpdatedByUserId;
+					}
+				}
+
 				ovr.UpdatedOn = DateTime.UtcNow;
 				ovr.UpdatedByUserId = userId;
 			}
 
 			ovr.IsEnabled = isEnabled;
-			ovr.FlagValue = value;
 			ovr.Reason = reason;
-			ovr.ExpiresOn = expiresOn;
+
+			// An opt-out changes nothing else of the operator's: an expiry of its own would hand the flag over once it passed.
+			if (!optsOutOfOperators)
+			{
+				ovr.FlagValue = value;
+				ovr.ExpiresOn = expiresOn;
+			}
 
 			var saved = await _featureFlagOverrideRepository.SaveOrUpdateAsync(ovr, cancellationToken);
 			await InvalidateDepartmentOverrideCacheAsync(departmentId);

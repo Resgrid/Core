@@ -621,6 +621,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var existingEmailAddress = _usersService.GetUserByEmail(model.Email);
 			if (existingEmailAddress != null)
 			{
+				RememberMatchedAccount(existingEmailAddress.Id);
 				return RedirectToAction("AddExistingUser", "Personnel", new { area = "User", id = existingEmailAddress.Id });
 			}
 
@@ -1973,6 +1974,24 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private const string ReactivatedUserTempDataKey = "ReactivatedUserId";
 		private const string JoinInviteTempDataKey = "JoinInviteResult";
+		private const string MatchedAccountsTempDataKey = "AddPersonMatchedAccounts";
+		private const int MaxMatchedAccounts = 5;
+
+		/// <summary>
+		/// The accounts whose email address this administrator typed on AddPerson, for this department. AddExistingUser shows an address only
+		/// for these: an account id alone (from a link or another department) must not reveal whose it is.
+		/// </summary>
+		private List<string> MatchedAccounts()
+		{
+			var parts = (TempData.Peek(MatchedAccountsTempDataKey) as string)?.Split('|');
+			return parts?.Length > 1 && parts[0] == DepartmentId.ToString() ? parts.Skip(1).ToList() : new List<string>();
+		}
+
+		private void RememberMatchedAccount(string id) =>
+			TempData[MatchedAccountsTempDataKey] = string.Join("|",
+				MatchedAccounts().Where(x => !string.Equals(x, id, StringComparison.OrdinalIgnoreCase)).Append(id).TakeLast(MaxMatchedAccounts).Prepend(DepartmentId.ToString()));
+
+		private bool IsMatchedAccount(string id) => MatchedAccounts().Contains(id, StringComparer.OrdinalIgnoreCase);
 
 		/// <summary>
 		/// Where a person brought in by reactivation or by adding an existing account lands, by the rule AddPerson applies:
@@ -2029,6 +2048,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 					: RedirectToAction("ViewPerson", "Personnel", new { area = "User", userId = id });
 			}
 
+			if (!IsMatchedAccount(id))
+				return NotFound();
+
 			// Only the email address the administrator typed is shown: the rest of the profile is the person's until they join.
 			var model = new ViewPersonView
 			{
@@ -2072,7 +2094,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 
 			// A member (or a removed one) is sent on by the page itself, and so is a department at its personnel limit.
-			if (await _departmentsService.GetDepartmentMemberAsync(id, DepartmentId) == null &&
+			var isMember = await _departmentsService.GetDepartmentMemberAsync(id, DepartmentId) != null;
+			if (!isMember && !IsMatchedAccount(id))
+				return NotFound();
+
+			if (!isMember &&
 			    await _limitsService.CanDepartmentAddNewUserAsync(DepartmentId, true))
 			{
 				// The account belongs to the person, not to this department: they join by accepting, never by being added.

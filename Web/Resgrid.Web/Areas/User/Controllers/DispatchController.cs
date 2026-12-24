@@ -102,6 +102,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IWebHostEnvironment _hostEnvironment;
 		private readonly ICallPrintDirectionsService _callPrintDirections;
 		private readonly IDepartmentAbuseLimiter _abuseLimiter;
+		private readonly ISubscriptionsService _subscriptionsService;
 
 		/// <summary>Station printout renders running at once on this server; each one is a wkhtmltopdf process.</summary>
 		private static readonly SemaphoreSlim CallExportPdfRenders = new SemaphoreSlim(2, 2);
@@ -126,8 +127,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IOutstandingRequirementsService outstandingRequirementsService, ICallResourceReleaseService callResourceReleaseService,
 			ICallBroadcastOutboxService callBroadcastOutboxService, ICallRoutesService callRoutesService, IRouteService routeService,
 			IPublicFormRateLimiter formLimits, ICompositeViewEngine viewEngine, IWebHostEnvironment hostEnvironment,
-			ICallPrintDirectionsService callPrintDirections, IDepartmentAbuseLimiter abuseLimiter)
+			ICallPrintDirectionsService callPrintDirections, IDepartmentAbuseLimiter abuseLimiter, ISubscriptionsService subscriptionsService)
 		{
+			_subscriptionsService = subscriptionsService;
 			_abuseLimiter = abuseLimiter;
 			_callPrintDirections = callPrintDirections;
 			_viewEngine = viewEngine;
@@ -4419,12 +4421,32 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetCoordinatesFromW3W(string words)
 		{
 			// Each new lookup is paid. Without words, or past the department's day, the answer is the one an unknown address gives.
-			if (string.IsNullOrWhiteSpace(words) || words.Length > 200 || !await _abuseLimiter.TryAcquireInteractiveLookupAsync(DepartmentId, isFreePlan: false))
+			if (string.IsNullOrWhiteSpace(words) || words.Length > 200 || !await MayLookUpAsync())
 				return Json(new Coordinates());
 
 			var result = await _geoLocationProvider.GetCoordinatesFromW3W(words) ?? new Coordinates();
 
 			return Json(result);
+		}
+
+		/// <summary>Counts one paid lookup against the department's day, with the plan's own budget as on v4 Geocoding.</summary>
+		private async Task<bool> MayLookUpAsync()
+		{
+			// A self-hosted installation runs on the free plan and pays its own providers.
+			var isFreePlan = false;
+			if (Config.InfoConfig.IsResgridOperated())
+			{
+				try
+				{
+					isFreePlan = (await _subscriptionsService.GetCurrentPlanForDepartmentAsync(DepartmentId, byPassCache: false))?.IsFree ?? false;
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Department {DepartmentId}'s plan could not be read; the paid lookup budget applies.");
+				}
+			}
+
+			return await _abuseLimiter.TryAcquireInteractiveLookupAsync(DepartmentId, isFreePlan);
 		}
 
 		/// <summary>

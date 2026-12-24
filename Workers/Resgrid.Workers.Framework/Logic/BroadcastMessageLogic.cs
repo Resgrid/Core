@@ -103,7 +103,9 @@ namespace Resgrid.Workers.Framework.Logic
 						}
 					}
 
-					await steps.RetryFailedAsync();
+					// Only a message no recipient's turn got through for may go back to the queue: there is no one it could reach twice.
+					if (await steps.RetryFailedAsync() > 0 && steps.Completed == 0)
+						throw new InvalidOperationException($"Message {mqi.Message.MessageId} broadcast reached nobody and had failed steps; the queue will try it again.");
 				}
 			}
 

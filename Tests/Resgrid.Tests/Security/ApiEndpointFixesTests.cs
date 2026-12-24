@@ -127,6 +127,20 @@ namespace Resgrid.Tests.Security
 		}
 
 		[Test]
+		public void A_position_time_is_stored_as_utc()
+		{
+			var now = new DateTime(2026, 12, 23, 12, 0, 0, DateTimeKind.Utc);
+			var sent = now.AddHours(-3);
+
+			foreach (var timestamp in new[] { sent, sent.ToLocalTime(), DateTime.SpecifyKind(sent, DateTimeKind.Unspecified) })
+			{
+				var stored = StatusTimestampHelper.ResolveLocationTime(timestamp, now);
+				stored.Should().Be(sent);
+				stored.Kind.Should().Be(DateTimeKind.Utc);
+			}
+		}
+
+		[Test]
 		public async Task Seats_of_a_unit_the_member_may_not_see_are_neither_read_nor_written()
 		{
 			M<IDepartmentsService>().Setup(x => x.GetAllMembersForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentMember>());

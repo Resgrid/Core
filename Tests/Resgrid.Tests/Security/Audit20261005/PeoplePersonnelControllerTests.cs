@@ -113,7 +113,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 			http.Connection.RemoteIpAddress = System.Net.IPAddress.Loopback;
 			ClaimsAuthorizationHelper._httpContextAccessor = new HttpContextAccessor { HttpContext = http };
 			controller.ControllerContext = new ControllerContext { HttpContext = http };
-			controller.TempData = new TempDataDictionary(http, Mock.Of<ITempDataProvider>());
+			controller.TempData = new TempDataDictionary(http, Mock.Of<ITempDataProvider>()) { ["AddPersonMatchedAccounts"] = $"{DepartmentId}|existing" };
 			return controller;
 		}
 

@@ -576,19 +576,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Messages_Delete)]
 		public async Task<IActionResult> DeleteMessages(string messageIds, CancellationToken cancellationToken)
 		{
-			var messages = messageIds.Split(char.Parse(","));
+			var ids = ParseMessageIds(messageIds);
 
-			foreach (var messageId in messages)
+			foreach (var id in ids)
 			{
-				var id = int.Parse(messageId);
-
 				if (!await _authorizationService.CanUserViewMessageAsync(UserId, id))
 					return Unauthorized();
 			}
 
-			await _messageService.MarkMessagesAsDeletedAsync(UserId, messages.ToList(), cancellationToken);
+			if (ids.Count > 0)
+				await _messageService.MarkMessagesAsDeletedAsync(UserId, ids.Select(x => x.ToString()).ToList(), cancellationToken);
 
-			return RedirectToAction("Inbox");
+			// Called by script: a redirect would be followed as another DELETE, which the Inbox page does not answer.
+			return Ok();
 		}
 
 		[HttpPut]
@@ -596,19 +596,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Messages_Update)]
 		public async Task<IActionResult> MarkMessagesAsRead(string messageIds, CancellationToken cancellationToken)
 		{
-			var messages = messageIds.Split(char.Parse(","));
+			var ids = ParseMessageIds(messageIds);
 
-			foreach (var messageId in messages)
+			foreach (var id in ids)
 			{
-				var id = int.Parse(messageId);
-
 				if (!await _authorizationService.CanUserViewMessageAsync(UserId, id))
 					return Unauthorized();
 			}
 
-			await _messageService.MarkMessagesAsReadAsync(UserId, messages.ToList(), cancellationToken);
+			if (ids.Count > 0)
+				await _messageService.MarkMessagesAsReadAsync(UserId, ids.Select(x => x.ToString()).ToList(), cancellationToken);
 
-			return RedirectToAction("Inbox");
+			// Called by script, as DeleteMessages is: a redirect would be followed as another PUT.
+			return Ok();
 		}
 
 		[HttpPost]
@@ -629,7 +629,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Messages_Delete)]
 		public async Task<IActionResult> DeleteOutboxMessages(string messageIds, CancellationToken cancellationToken)
 		{
-			var ids = (messageIds ?? string.Empty).Split(',').Select(x => int.TryParse(x, out var id) ? id : 0).Where(x => x > 0).Distinct().ToList();
+			var ids = ParseMessageIds(messageIds);
 
 			foreach (var id in ids)
 			{
@@ -643,6 +643,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// Called by script: a redirect would be followed as another DELETE, which the Outbox page does not answer.
 			return Ok();
 		}
+
+		private static List<int> ParseMessageIds(string messageIds) =>
+			(messageIds ?? string.Empty).Split(',').Select(x => int.TryParse(x, out var id) ? id : 0).Where(x => x > 0).Distinct().ToList();
 
 		/// <summary>Deleting a sent message removes it for every recipient, so only its sender may; a recipient deletes their own copy.</summary>
 		private async Task<bool> IsSentByUserAsync(int messageId)

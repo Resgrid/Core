@@ -34,6 +34,9 @@ namespace Resgrid.Web.Areas.User.Models.Security
 		/// <summary>The department the member is switching to: its own rules decide whether a password may confirm the account.</summary>
 		public int? EntryDepartmentId { get; set; }
 
+		/// <summary>The department whose provider the member is about to let link to this account. The confirmation counts for that only.</summary>
+		public int? LinkDepartmentId { get; set; }
+
 		[Required, DataType(DataType.Password)]
 		[Display(Name = "Password")]
 		public string Password { get; set; }

@@ -72,19 +72,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 		// for it. It cannot switch accounts, does not extend the session, and a refresh or remembered browser never counts.
 
 		[HttpGet]
-		public async Task<IActionResult> Reauthenticate(string returnUrl, CancellationToken cancellationToken, bool resubmit = false, string stepUpArea = null, int? entry = null)
+		public async Task<IActionResult> Reauthenticate(string returnUrl, CancellationToken cancellationToken, bool resubmit = false, string stepUpArea = null, int? entry = null, int? link = null)
 		{
 			var user = await _userManager.FindByIdAsync(UserId);
 			if (user == null)
 				return NotFound();
 
+			var linkDepartmentId = await LinkDepartmentAsync(user, link, cancellationToken);
 			return View(new ReauthenticateView
 			{
 				StepUpArea = Resgrid.Model.Security.StepUpAreas.TryParse(stepUpArea, out var area) ? Resgrid.Model.Security.StepUpAreas.Name(area) : null,
 				ReturnUrl = SafeReturnUrl(returnUrl),
 				SubmissionNotHeld = resubmit,
 				EntryDepartmentId = entry,
-				PasswordNotAllowed = !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken, entry),
+				LinkDepartmentId = linkDepartmentId,
+				PasswordNotAllowed = linkDepartmentId == null && !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken, entry),
 				SsoAvailable = await SsoReauthenticationAvailableAsync(cancellationToken)
 			});
 		}
@@ -98,7 +100,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 
 			model.ReturnUrl = SafeReturnUrl(model.ReturnUrl);
-			model.PasswordNotAllowed = !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken, model.EntryDepartmentId);
+			model.LinkDepartmentId = await LinkDepartmentAsync(user, model.LinkDepartmentId, cancellationToken);
+			model.PasswordNotAllowed = model.LinkDepartmentId == null && !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken, model.EntryDepartmentId);
 			model.SsoAvailable = await SsoReauthenticationAvailableAsync(cancellationToken);
 			if (model.PasswordNotAllowed)
 			{
@@ -129,8 +132,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (sessionKey != null)
 			{
 				await _mfaEvidenceService.RecordAsync(user.Id, sessionKey, UserSessionClientApplication.Web, MfaEvidenceKind.FirstFactor,
-					MfaEvidenceMethod.Password, MfaEvidencePurpose.Reauthentication, DateTime.UtcNow, user.AuthenticationGeneration,
-					cancellationToken: cancellationToken);
+					MfaEvidenceMethod.Password, model.LinkDepartmentId == null ? MfaEvidencePurpose.Reauthentication : MfaEvidencePurpose.SsoLink,
+					DateTime.UtcNow, user.AuthenticationGeneration, departmentId: model.LinkDepartmentId, cancellationToken: cancellationToken);
 			}
 
 			return Redirect(model.ReturnUrl);
@@ -338,6 +341,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var requiresSso = await _departmentSsoService.IsRequireSsoPolicyActiveAsync(departmentId.Value, cancellationToken);
 			return !requiresSso || !await _departmentSsoService.IsSsoEnabledForDepartmentAsync(departmentId.Value, cancellationToken);
 		}
+
+		/// <summary>
+		/// The department to confirm the password for so its provider may link to this account (Profile/AllowSingleSignOn), or null when that
+		/// is not what is asked. RequireSso does not stand in the way: it governs signing in, and the member cannot use that sign-in before
+		/// the link exists. It is recorded for that alone (MfaEvidencePurpose.SsoLink) and opens nothing else.
+		/// </summary>
+		private async Task<int?> LinkDepartmentAsync(IdentityUser user, int? link, CancellationToken cancellationToken) =>
+			link is int target && target > 0 && await _departmentsService.IsMemberOfDepartmentAsync(target, user.Id) &&
+			await _departmentSsoService.IsSsoEnabledForDepartmentAsync(target, cancellationToken) &&
+			await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, target, cancellationToken)
+				? target
+				: null;
 
 		private string SafeReturnUrl(string returnUrl)
 			=> !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : Url.Action("Index", "TwoFactor", new { area = "User" });

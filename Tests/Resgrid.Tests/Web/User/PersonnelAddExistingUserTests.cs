@@ -35,6 +35,8 @@ namespace Resgrid.Tests.Web.User
 		private const int DepartmentId = 77;
 		private const string Manager = "manager";
 		private const string Existing = "existing-user";
+		/// <summary>What AddPerson leaves behind when the typed email address matches an account.</summary>
+		private const string MatchedAccounts = "AddPersonMatchedAccounts";
 		private IHttpContextAccessor _previousAccessor;
 		private DefaultHttpContext _http;
 		private Mock<IDepartmentsService> _departments;
@@ -86,7 +88,7 @@ namespace Resgrid.Tests.Web.User
 				invitesService: _invites.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http },
-				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>())
+				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>()) { [MatchedAccounts] = $"{DepartmentId}|{Existing}" }
 			};
 		}
 
@@ -227,6 +229,18 @@ namespace Resgrid.Tests.Web.User
 			var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
 			redirect.ActionName.Should().Be("ViewPerson");
 			redirect.RouteValues["userId"].Should().Be(Existing);
+		}
+
+		[TestCase(null)]
+		[TestCase("77|someone-else")]
+		[TestCase("78|existing-user")]
+		public async Task an_account_id_alone_neither_shows_the_address_nor_invites(string matched)
+		{
+			_controller.TempData[MatchedAccounts] = matched;
+
+			(await _controller.AddExistingUser(Existing, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+			(await _controller.AddExistingUserPost(Existing, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+			VerifyInvited(Times.Never());
 		}
 
 		[TestCase("unknown-user")]

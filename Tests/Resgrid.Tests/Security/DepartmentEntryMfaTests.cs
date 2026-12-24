@@ -78,6 +78,9 @@ namespace Resgrid.Tests.Security
 			url.Setup(u => u.Action(It.IsAny<UrlActionContext>())).Callback((UrlActionContext c) => _urls.Add(c))
 				.Returns((UrlActionContext c) => $"/User/{c.Controller}/{c.Action}");
 
+			var localizer = new Mock<Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile>>();
+			localizer.Setup(l => l[It.IsAny<string>()]).Returns((string key) => new Microsoft.Extensions.Localization.LocalizedString(key, key));
+
 			_controller = new ProfileController(
 				departmentsService: _departments.Object, usersService: Mock.Of<IUsersService>(), authorizationService: null,
 				userProfileService: null, scheduledTasksService: null, certificationService: null,
@@ -87,11 +90,12 @@ namespace Resgrid.Tests.Security
 				externalIdentityLinkService: links.Object, userSessionService: _sessions.Object, systemAuditsService: null,
 				departmentGroupsService: null, departmentSettingsService: null, passwordRecoveryService: null,
 				eventAggregator: null, protectedReadService: null, businessOperationsAccess: Mock.Of<IBusinessOperationsAccessService>(),
-				limitsService: null, profileLocalizer: null, mfaPolicyService: _policy.Object, mfaEvidenceService: _evidence.Object, ssoBroker: _broker.Object,
+				limitsService: null, profileLocalizer: localizer.Object, mfaPolicyService: _policy.Object, mfaEvidenceService: _evidence.Object, ssoBroker: _broker.Object,
 				ssoReturnTargets: _returnTargets.Object, joinCodeThrottle: null)
 			{
 				ControllerContext = new ControllerContext { HttpContext = http },
-				Url = url.Object
+				Url = url.Object,
+				TempData = new Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionary(http, Mock.Of<Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider>())
 			};
 		}
 
@@ -187,11 +191,33 @@ namespace Resgrid.Tests.Security
 			// The provider confirming itself again is not the account's own password.
 			_evidence.Setup(e => e.GetLatestReauthenticationAsync(UserId, It.IsAny<string>(), 4, It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new MfaEvidence { Method = (int)MfaEvidenceMethod.Sso });
-			(await EntryRedirectAsync()).Should().Be("/User/AccountSecurity/Reauthenticate");
+			_evidence.Setup(e => e.HasSsoLinkConfirmationAsync(UserId, It.IsAny<string>(), 4, Target, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			(await EntryRedirectAsync()).Should().Be("/User/AccountSecurity/Reauthenticate", "a confirmation made to link the provider does not enter the department");
 
 			_evidence.Setup(e => e.GetLatestReauthenticationAsync(UserId, It.IsAny<string>(), 4, It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new MfaEvidence { Method = (int)MfaEvidenceMethod.Password });
 			(await EntryRedirectAsync()).Should().Be("/User/TwoFactor/Verify2FA", "the password is confirmed; the department's own second-factor rule still applies");
+		}
+
+		[Test]
+		public async Task Allowing_a_departments_sso_asks_for_the_password_to_link_not_to_enter()
+		{
+			_sessions.Setup(s => s.GetActiveForUserAsync(UserId, It.IsAny<CancellationToken>())).ReturnsAsync(new List<UserSessionSummary>
+			{
+				new() { UserSessionId = "session-9", DepartmentId = 3, AuthenticationMethod = UserSessionAuthenticationMethod.OidcSso, DepartmentSsoConfigId = "cfg-of-3" }
+			});
+			_sso.Setup(s => s.IsSsoEnabledForDepartmentAsync(Target, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+			(await _controller.AllowSingleSignOn(Target, CancellationToken.None)).Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/User/AccountSecurity/Reauthenticate");
+
+			var confirm = _urls.Last(c => c.Action == "Reauthenticate");
+			Value(confirm, "link").Should().Be(Target);
+			Value(confirm, "entry").Should().BeNull();
+			_sso.Verify(s => s.AllowSharedAccountLinkAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+
+			_evidence.Setup(e => e.HasSsoLinkConfirmationAsync(UserId, It.IsAny<string>(), 4, Target, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			await _controller.AllowSingleSignOn(Target, CancellationToken.None);
+			_sso.Verify(s => s.AllowSharedAccountLinkAsync(Target, UserId, It.IsAny<CancellationToken>()), Times.Once);
 		}
 
 		[Test]

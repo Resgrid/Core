@@ -65,7 +65,7 @@ namespace Resgrid.Model.Services
 
 		/// <summary>
 		/// The department's live override for a flag when an operator wrote it (from outside the department), otherwise null. A department's
-		/// own admins may not undo one.
+		/// own admins may switch one off, which leaves it the operator's, but not undo it.
 		/// </summary>
 		Task<FeatureFlagOverride> GetOperatorOverrideAsync(string key, int departmentId);
 

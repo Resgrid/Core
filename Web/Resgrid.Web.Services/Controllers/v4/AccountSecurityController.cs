@@ -230,7 +230,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			Purpose = (MfaEvidencePurpose)activity.Purpose switch
 			{
 				MfaEvidencePurpose.Login => "login",
-				MfaEvidencePurpose.Reauthentication => "reauthentication",
+				MfaEvidencePurpose.Reauthentication or MfaEvidencePurpose.SsoLink => "reauthentication",
 				MfaEvidencePurpose.StepUp => "step_up",
 				MfaEvidencePurpose.AdpStepUp => "adp_step_up",
 				MfaEvidencePurpose.SharedUnlock => "shared_unlock",

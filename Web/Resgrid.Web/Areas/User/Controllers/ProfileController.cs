@@ -2014,6 +2014,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			Url.Action("Reauthenticate", "AccountSecurity", new { area = "User", returnUrl = Url.Action("YourDepartments", "Profile", new { area = "User" }),
 				entry = departmentId });
 
+		private string PasswordToAllowSsoUrl(int departmentId) =>
+			Url.Action("Reauthenticate", "AccountSecurity", new { area = "User", returnUrl = Url.Action("YourDepartments", "Profile", new { area = "User" }),
+				link = departmentId });
+
 		private readonly ISsoBrokerService _ssoBroker;
 		private readonly ISsoReturnTargetRegistry _ssoReturnTargets;
 
@@ -2093,6 +2097,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return evidence?.Method == (int)MfaEvidenceMethod.Password;
 		}
 
+		/// <summary>Whether the account's password was confirmed in this session to let this department's provider link to it.</summary>
+		private async Task<bool> HasConfirmedPasswordToLinkAsync(int departmentId, CancellationToken cancellationToken)
+		{
+			var user = await _userManager.FindByIdAsync(UserId);
+			var sessionKey = MfaEvidenceSession.KeyFor(User, HttpContext);
+			return user != null && sessionKey != null &&
+				await _mfaEvidenceService.HasSsoLinkConfirmationAsync(user.Id, sessionKey, user.AuthenticationGeneration, departmentId, cancellationToken);
+		}
+
 		/// <summary>
 		/// The account owner lets one department's provider link to this account at its next sign-in there. Without it a provider
 		/// cannot attach itself to an account other departments use too, whatever email address it asserts.
@@ -2108,8 +2121,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			// The owner has to have signed in on their own: a session some provider opened proves only what that provider says.
 			var current = await CurrentSessionAsync(cancellationToken);
-			if ((current == null || IsSsoSession(current)) && !await HasConfirmedPasswordAsync(cancellationToken))
-				return Redirect(PasswordThenYourDepartmentsUrl(departmentId));
+			if ((current == null || IsSsoSession(current)) && !await HasConfirmedPasswordAsync(cancellationToken) &&
+				!await HasConfirmedPasswordToLinkAsync(departmentId, cancellationToken))
+				return Redirect(PasswordToAllowSsoUrl(departmentId));
 
 			var recorded = await _departmentSsoService.AllowSharedAccountLinkAsync(departmentId, UserId, cancellationToken);
 			TempData[recorded ? "YourDepartmentsMessage" : JoinDepartmentErrorTempDataKey] =

@@ -402,7 +402,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				var crewTokens = newMessageInput.Recipients.Select(x => CrewAudience.FromRecipientId(x?.Id)).Where(x => x != null).ToList();
 
 				// Current members only, however a recipient is named: a disabled one keeps their group and role rows.
-				var activeUserIds = departmentUsers.Where(x => !x.IsDisabled.GetValueOrDefault() && !x.IsDeleted).Select(x => x.UserId).ToHashSet();
+				var activeUserIds = departmentUsers.Where(x => !x.IsDisabled.GetValueOrDefault() && !x.IsDeleted).Select(x => x.UserId).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
 				if (newMessageInput.Recipients.Any(IsEveryone))
 				{

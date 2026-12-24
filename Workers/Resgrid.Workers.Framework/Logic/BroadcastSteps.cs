@@ -24,6 +24,9 @@ namespace Resgrid.Workers.Framework.Logic
 			_retryDelay = retryDelay ?? TimeSpan.FromMilliseconds(500);
 		}
 
+		/// <summary>How many steps ran to their end.</summary>
+		public int Completed { get; private set; }
+
 		/// <summary>True while the steps that failed are getting their last turn.</summary>
 		public bool IsLastPass { get; private set; }
 
@@ -64,6 +67,7 @@ namespace Resgrid.Workers.Framework.Logic
 				try
 				{
 					await action();
+					Completed++;
 					return true;
 				}
 				catch (Exception ex)

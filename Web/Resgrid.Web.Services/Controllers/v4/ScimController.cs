@@ -394,6 +394,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private static bool TryReadActive(ScimPatchOperation op, out bool active)
 		{
 			active = true;
+			// Removing the attribute names no state; read as one, it would enable a disabled person.
+			if (string.Equals(op?.Op, "remove", StringComparison.OrdinalIgnoreCase))
+				return false;
+
 			var value = op?.Value;
 
 			if (string.IsNullOrWhiteSpace(op?.Path))

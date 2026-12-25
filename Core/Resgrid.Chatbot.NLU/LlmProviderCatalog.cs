@@ -231,6 +231,13 @@ namespace Resgrid.Chatbot.NLU
 					request.Headers.Add("Authorization", $"Bearer {apiKey}");
 					break;
 			}
+
+			if (request.RequestUri != null &&
+				string.Equals(request.RequestUri.Host, "api.perplexity.ai", StringComparison.OrdinalIgnoreCase) &&
+				!request.Headers.Contains("X-Pplx-Integration"))
+			{
+				request.Headers.Add("X-Pplx-Integration", "resgrid");
+			}
 		}
 
 		/// <summary>The answer text: the first text block for Anthropic (a thinking block may come first), else the first choice's message.</summary>

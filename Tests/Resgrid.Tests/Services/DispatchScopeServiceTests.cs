@@ -248,6 +248,25 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task a_member_keeps_calls_they_were_dispatched_to_through_a_role_or_as_unit_crew()
+		{
+			_roles[Ungrouped] = new List<PersonnelRole> { new PersonnelRole { PersonnelRoleId = ClinicianRoleId } };
+			_unitsService.Setup(x => x.GetAllActiveRolesForUnitsByDepartmentIdAsync(DepartmentId)).ReturnsAsync(new List<UnitActiveRole>
+			{
+				new UnitActiveRole { UnitId = 2, DepartmentId = DepartmentId, UserId = StationAMember }
+			});
+			var service = BuildService();
+
+			var roleCall = NewCall(1, InArea2);
+			roleCall.RoleDispatches = new List<CallDispatchRole> { new CallDispatchRole { CallId = 1, RoleId = ClinicianRoleId } };
+
+			(await service.CanUserAccessCallAsync(DepartmentId, Ungrouped, roleCall)).Should().BeTrue("their role was dispatched");
+			(await service.CanUserAccessCallAsync(DepartmentId, StationCMember, roleCall)).Should().BeFalse("they do not hold the role");
+			(await service.CanUserAccessCallAsync(DepartmentId, StationAMember, NewCall(2, InArea2, unitDispatch: 2))).Should().BeTrue("they ride the dispatched unit");
+			(await service.CanUserAccessCallAsync(DepartmentId, StationAMember, NewCall(3, InArea2))).Should().BeFalse();
+		}
+
+		[Test]
 		public async Task a_call_without_a_location_is_only_in_scope_through_its_dispatches()
 		{
 			var service = BuildService();

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.DepartmentTasks;
 using Resgrid.Model.Events;
+using Resgrid.Services.Records;
 
 namespace Resgrid.Services
 {
@@ -110,10 +111,14 @@ namespace Resgrid.Services
 			{
 				var current = await _definitions.GetCurrentPublishedAsync(departmentId, ShiftLogRules.DefinitionKey);
 				if (current != null) return current;
+				// Installed in the language of the administrator who sets the log up; the department can reword it afterwards.
+				var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+				var text = RecordTemplateCatalog.TextFor(culture);
 				var aggregate = await _definitions.GetAsync(departmentId, ShiftLogRules.DefinitionKey)
 					?? await _definitions.CreateFromAddOnTemplateAsync(departmentId, userId, new RecordDefinitionCreateInput
 					{
-						DefinitionKey = ShiftLogRules.DefinitionKey, Name = "Shift log", Category = "Workforce", TemplateKey = ShiftLogRules.TemplateKey, JurisdictionProfileKey = "generic"
+						DefinitionKey = ShiftLogRules.DefinitionKey, Name = text("Shift log"), Category = text("Workforce"), TemplateKey = ShiftLogRules.TemplateKey, JurisdictionProfileKey = "generic",
+						Locale = SeedContentLocalization.Ships(SeedContentLocalization.RecordTemplates, culture) ? culture : null
 					});
 				if (aggregate?.Definition == null || aggregate.Definition.IsRetired) throw Fail(409, "RecordsDefinitionUnavailable");
 				var draft = aggregate.Draft;

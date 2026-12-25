@@ -3,6 +3,7 @@
 @model Resgrid.Web.Areas.User.Models.Records.IncidentReportEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.ReportSources> sourcesLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["EditIncidentReport"];
 	var reference = string.IsNullOrWhiteSpace(Model.RecordNumber) ? Model.DraftReference : Model.RecordNumber;
@@ -89,7 +90,7 @@
 						<ul style="margin-bottom:0">
 							@foreach (var i in Model.Issues.OrderBy(i => i.Severity))
 							{
-								<li data-neris-issue="@i.FieldPath" title="@i.FieldPath"><span class="label @(i.Severity == (int)RmsValidationSeverity.Error ? "label-danger" : "label-warning")">@(((RmsValidationSeverity)i.Severity).ToString())</span> @i.Message</li>
+								<li data-neris-issue="@i.FieldPath" title="@i.FieldPath"><span class="label @(i.Severity == (int)RmsValidationSeverity.Error ? "label-danger" : "label-warning")">@BuiltInNames.ForEnum((RmsValidationSeverity)i.Severity)</span> @i.Message</li>
 							}
 						</ul>
 					</div>
@@ -207,7 +208,7 @@
 							<label class="col-sm-1 control-label">@localizer["Country"]</label>
 							<div class="col-sm-1"><input type="text" class="form-control" asp-for="Country" maxlength="2" /></div>
 							<label class="col-sm-2 control-label">@localizer["Coordinates"] @badge(NerisFactKeys.Point)</label>
-							<div class="col-sm-3"><div class="input-group"><input type="number" step="any" class="form-control" asp-for="Latitude" placeholder="lat" /><span class="input-group-addon">,</span><input type="number" step="any" class="form-control" asp-for="Longitude" placeholder="lon" /></div></div>
+							<div class="col-sm-3"><div class="input-group"><input type="number" step="any" class="form-control" asp-for="Latitude" placeholder="@screenText["IncidentReports.LatShort"]" /><span class="input-group-addon">,</span><input type="number" step="any" class="form-control" asp-for="Longitude" placeholder="@screenText["IncidentReports.LonShort"]" /></div></div>
 						</div>
 						<div class="form-group">
 							<label class="col-sm-3 control-label">@localizer["PlaceType"]</label>
@@ -643,7 +644,7 @@
 			</div>
 		</div>
 	</div>
-<noscript><p role="alert">Enable JavaScript to load the report fields and save this form.</p></noscript>
+<noscript><p role="alert">@screenText["IncidentReports.EnableJavaScript"]</p></noscript>
 </form>
 @if (needsGrant)
 {

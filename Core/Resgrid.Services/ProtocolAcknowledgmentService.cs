@@ -1365,7 +1365,17 @@ namespace Resgrid.Services
 		public async Task<int> CompletePassedQuizzesAsync(DateTime utcNow, CancellationToken cancellationToken = default)
 		{
 			var completed = 0;
-			foreach (var row in await _acks.GetAwaitingQuizAsync(QuizBatch) ?? new List<ProtocolAcknowledgment>())
+			// Every waiting row, a page at a time: a page full of members who have not passed must not hide a later one who has.
+			var rows = new List<ProtocolAcknowledgment>();
+			while (true)
+			{
+				var page = await _acks.GetAwaitingQuizAsync(rows.Count == 0 ? 0 : rows[^1].ProtocolAcknowledgmentId, QuizBatch) ?? new List<ProtocolAcknowledgment>();
+				rows.AddRange(page);
+				if (page.Count < QuizBatch)
+					break;
+			}
+
+			foreach (var row in rows)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 				try

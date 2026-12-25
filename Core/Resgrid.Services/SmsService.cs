@@ -45,6 +45,18 @@ namespace Resgrid.Services
 		private static bool IsMemberMobileVerified(UserProfile profile) => profile != null && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending();
 
 		/// <summary>
+		/// Whether the sending department's plan pays for texts. The member's own flags cannot answer it: they belong to the person,
+		/// who may also be in a paid department, and stay on after a downgrade. Billing that cannot be reached never holds back a text.
+		/// </summary>
+		private async Task<bool> DoesPlanIncludeTextsAsync(int departmentId, Payment payment = null, Func<int, bool> canPlanSend = null)
+		{
+			if (payment != null && canPlanSend != null)
+				return canPlanSend(payment.PlanId);
+
+			return await _subscriptionsService.GetTextAndVoiceAccessAsync(departmentId) != TextAndVoiceAccess.NotIncluded;
+		}
+
+		/// <summary>
 		/// The number to hand a direct provider send (Twilio/SignalWire), in E.164.
 		/// <para>
 		/// Not <see cref="UserProfile.GetPhoneNumber"/>: that returns the display form, which strips the
@@ -101,7 +113,7 @@ namespace Resgrid.Services
 			 * to the sms providers out there. Beacuse of that I have to turn off SMS functionality
 			 * for the free departments and limit message functionality for some paid departments. -SJ 6-20-2023
 			 */
-			if (payment != null && !_subscriptionsService.CanPlanSendMessageSms(payment.PlanId))
+			if (!await DoesPlanIncludeTextsAsync(departmentId, payment, _subscriptionsService.CanPlanSendMessageSms))
 				return true;
 
 			if (profile != null && profile.SendMessageSms && IsMemberMobileVerified(profile))
@@ -150,8 +162,8 @@ namespace Resgrid.Services
 			 * to the sms providers out there. Beacuse of that I have to turn off SMS functionality
 			 * for the free departments and limit message functionality for some paid departments. -SJ 6-20-2023
 			 */
-			if (payment != null && !_subscriptionsService.CanPlanSendCallSms(payment.PlanId))
-				return true;
+			if (!await DoesPlanIncludeTextsAsync(departmentId, payment, _subscriptionsService.CanPlanSendCallSms))
+				return false;
 
 			if (profile != null && profile.SendSms && IsMemberMobileVerified(profile))
 			{
@@ -243,15 +255,16 @@ namespace Resgrid.Services
 					//	text = text + " " + call.ShortenedCallUrl;
 					//}
 
-					await _textMessageProvider.SendTextMessage(ResolveDirectSendNumber(profile), FormatTextForMessage(call.Name, text, ShouldDiscloseOptOut(profile.UserId)), departmentNumber, (MobileCarriers)profile.MobileCarrier, departmentId, false, true);
+					return await _textMessageProvider.SendTextMessage(ResolveDirectSendNumber(profile), FormatTextForMessage(call.Name, text, ShouldDiscloseOptOut(profile.UserId)), departmentNumber, (MobileCarriers)profile.MobileCarrier, departmentId, false, true);
 				}
 				else
 				{
 					await SendCallViaEmailSmsGatewayAsync(call, address, profile);
+					return true;
 				}
 			}
 
-			return true;
+			return false;
 		}
 
 		public async Task<bool> SendCancelCallAsync(Call call, CallDispatch dispatch, string departmentNumber, int departmentId, UserProfile profile = null, string address = null, Payment payment = null)
@@ -262,7 +275,7 @@ namespace Resgrid.Services
 			if (profile == null)
 				profile = await _userProfileService.GetProfileByUserIdAsync(dispatch.UserId);
 
-			if (payment != null && !_subscriptionsService.CanPlanSendCallSms(payment.PlanId))
+			if (!await DoesPlanIncludeTextsAsync(departmentId, payment, _subscriptionsService.CanPlanSendCallSms))
 				return true;
 
 			if (profile != null && profile.SendSms && IsMemberMobileVerified(profile))
@@ -392,7 +405,7 @@ namespace Resgrid.Services
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(unit.DepartmentId))
 				return;
 
-			if (profile != null && profile.SendSms && IsMemberMobileVerified(profile))
+			if (profile != null && profile.SendSms && IsMemberMobileVerified(profile) && await DoesPlanIncludeTextsAsync(departmentId))
 			{
 				string text = $"for {unit.Name} at {unitAddress}";
 
@@ -431,6 +444,9 @@ namespace Resgrid.Services
 
 			if (profile != null && profile.SendMessageSms && IsMemberMobileVerified(profile))
 			{
+				if (!await DoesPlanIncludeTextsAsync(departmentId))
+					return false;
+
 				if (Carriers.DirectSendCarriers.Contains((MobileCarriers)profile.MobileCarrier))
 				{
 					//string departmentNumber = _departmentSettingsService.GetTextToCallNumberForDepartment(departmentId);
@@ -468,6 +484,9 @@ namespace Resgrid.Services
 
 			if (profile != null && profile.SendNotificationSms && IsMemberMobileVerified(profile))
 			{
+				if (!await DoesPlanIncludeTextsAsync(departmentId))
+					return false;
+
 				if (Config.SystemBehaviorConfig.DepartmentsToForceSmsGateway.Contains(departmentId))
 				{
 					await _textMessageProvider.SendTextMessage(ResolveDirectSendNumber(profile), FormatNotificationForMessage(message, ShouldDiscloseOptOut(profile.UserId)),
@@ -502,7 +521,7 @@ namespace Resgrid.Services
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
 				return false;
 
-			if (payment != null && !_subscriptionsService.CanPlanSendCallSms(payment.PlanId))
+			if (!await DoesPlanIncludeTextsAsync(departmentId, payment, _subscriptionsService.CanPlanSendCallSms))
 				return false;
 
 			if (profile == null || !profile.SendSms || profile.MobileNumberVerified != true || string.IsNullOrWhiteSpace(challengeText))

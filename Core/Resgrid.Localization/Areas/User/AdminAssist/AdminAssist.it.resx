@@ -2221,7 +2221,8 @@
     <value>Profilo di oscuramento predefinito nel flusso di lavoro di divulgazione del proprietario. Esamina il rilascio effettivamente proposto prima dell'approvazione.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Membro autorizzato responsabile dell'approvazione del rilascio della divulgazione. La selezione di un approvatore non concede permessi mancanti o accesso ai dati protetti.</value>
+    <value>Membro autorizzato responsabile dell'approvazione del rilascio della divulgazione. La selezione di un approvatore non concede permessi mancanti o accesso ai dati protetti. Se impostato, l'approvatore firma ogni produzione al livello 2 prima che possa essere rilasciata.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Termine configurato per la revisione della divulgazione. Verifica gli obblighi locali con il responsabile; il valore predefinito non stabilisce una scadenza legale.</value>
@@ -6819,6 +6820,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Come i suggerimenti dell'unità più vicina e l'elenco delle unità più vicine ordinano i candidati: risposta più rapida (tempo di uscita più viaggio, con i tempi di guida calcolati quando attivi; predefinito) o distanza in linea d'aria più breve.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Configurazione raccomandazioni di dispaccio / Prima le risorse proprie</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Se le schede di risposta scelgono unità e persone di gruppi esterni solo per ciò che le risorse proprie del dipartimento non possono coprire, per quanto vicine siano quelle esterne. Le risorse proprie nel periodo di riposo hanno comunque la precedenza. Disattivato per impostazione predefinita: le risorse esterne vengono allora classificate insieme a tutte le altre.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Tieni premuto per impostare lo stato</value>
   </data>
@@ -6836,6 +6843,12 @@
   </data>
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>Quando lo stato In trasporto o In ospedale di un'unità va verso una destinazione diversa da quella assegnata alla sua chiamata, le app richiedono un motivo e la modifica viene annotata sulla chiamata.</value>
+  </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Allerta le risorse esterne</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Se le unità e le persone di gruppi esterni vengono allertate per le chiamate. Disattivato per impostazione predefinita: compaiono nella chiamata e un operatore le richiede alla loro organizzazione.</value>
   </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Configurazione della numerazione delle chiamate</value>
@@ -7993,7 +8006,7 @@
     <value>Scegli e attiva il numero del dipartimento, decidi se gli SMS e le telefonate ricevute creano chiamate in attesa e rilascialo quando non ti serve più.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Quando il componente aggiuntivo è attivo, apri il menu del dipartimento, poi Private Inbound Dispatch Number. Cerca per paese, prefisso o cifre, attiva il numero che vuoi, abilita Crea chiamate in attesa dagli SMS e salva. Poi invia un SMS di prova al numero e controlla Chiamate in attesa.</value>
+    <value>Quando il componente aggiuntivo è attivo, apri il menu del dipartimento, poi Impostazioni chiamate, poi Private Inbound Dispatch Number. Cerca per paese, prefisso o cifre, attiva il numero che vuoi, abilita Crea chiamate in attesa dagli SMS e salva. Poi invia un SMS di prova al numero e controlla Chiamate in attesa.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8023,7 +8036,7 @@
     <value>L'ufficio trasferimenti di un ospedale pubblica le richieste in un canale Teams condiviso, e ogni messaggio diventa una chiamata in attesa con il tipo di chiamata e la priorità predefiniti del canale.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Apri il menu del dipartimento, poi Canali di ricezione, e aggiungi un canale per ogni origine. Scegli l'elaborazione Modello di chiamata o Enhanced AI, limita i Mittenti consentiti, imposta priorità e tipo di chiamata predefiniti, poi invia un messaggio di prova e controlla Chiamate in attesa.</value>
+    <value>Apri il menu del dipartimento, poi Impostazioni chiamate, poi Canali di ricezione, e aggiungi un canale per ogni origine. Scegli l'elaborazione Modello di chiamata o Enhanced AI, limita i Mittenti consentiti, imposta priorità e tipo di chiamata predefiniti, poi invia un messaggio di prova e controlla Chiamate in attesa.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Ricezione delle chiamate con Enhanced AI</value>
@@ -8937,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Apri il documento e usa Consegna il dispositivo al firmatario, oppure richiedi una firma tramite link. I link sono inclusi nel componente aggiuntivo del documento e usano il servizio di firma elettronica condiviso di questa installazione; non c'è nulla da configurare per reparto.</value>
+    <value>Apri il documento e usa Consegna il dispositivo al firmatario, oppure richiedi una firma tramite link. I link sono inclusi nel componente aggiuntivo del documento e usano il servizio di firma elettronica condiviso di questa installazione; non c'è nulla da configurare per reparto. Se la persona ha firmato una copia cartacea, usa Firmato su carta per registrarne il nome con la tua attestazione; i nomi digitati non sono più accettati su rapporti ore e ispezioni.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9913,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Clona nella libreria, come bozze nella tua lingua, i set iniziali scritti da Resgrid (SOG antincendio, ricerca e soccorso, rischi industriali, continuità operativa, politiche per le forze dell'ordine, ordini di servizio per la vigilanza, politiche aziendali e uno schema EMS senza testo clinico), con fonte, licenza e versione conservate in ogni versione.</value>
+    <value>Clona nella libreria, come bozze nella tua lingua, i set iniziali scritti da Resgrid (SOG antincendio, ricerca e soccorso, rischi industriali, continuità operativa, politiche per le forze dell'ordine, ordini di servizio per la vigilanza, politiche aziendali e uno schema EMS senza testo clinico), con fonte, licenza e versione conservate in ogni versione. Le NASEMSO National Model EMS Clinical Guidelines v3.0 vengono clonate come pubblicate, solo in inglese, con dosi da confermare con il tuo direttore sanitario.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">
@@ -11755,5 +11768,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Impostata da Resgrid quando un dipartimento viene creato tramite registrazione e rimossa quando il membro che lo ha registrato verifica il proprio indirizzo email. Finché è impostata, il dipartimento non è attivo. Sola lettura, non una preferenza modificabile dall'amministratore.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Pubblicare annunci</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Chi può pubblicare, modificare e ritirare gli annunci e vedere chi li ha chiusi. Senza una regola salvata, solo gli amministratori del dipartimento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Annunci</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Messaggi che i membri vedono a schermo intero alla successiva apertura dell'app, una volta ciascuno, per tutto il dipartimento o per i gruppi, ruoli, turni, tipi di unità o certificazioni scelti.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Raggiungere chiunque apra l'app senza una valanga di messaggi e vedere per nome chi ha letto e chi no.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Aprire Annunci, scegliere Nuovo annuncio, scrivere un titolo e un messaggio, scegliere a chi è rivolto e pubblicare. L'autorizzazione Pubblicare annunci consente ad altri di pubblicare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Livelli sulle mappe delle chiamate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Con quali livelli si aprono le mappe per inserire e aprire le chiamate, impostati in Mappe, Livelli. Gli idranti e ogni livello del dipartimento possono seguire le altre mappe, partire sempre visibili o sempre nascosti, così il segnaposto della chiamata non resta coperto. Vale per le chiamate nuove, aggiornate, archiviate e programmate sul sito web e per la mappa di scelta della posizione nelle app. Un livello nascosto si può attivare mentre la mappa è aperta; la chiamata successiva riparte dall'impostazione.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

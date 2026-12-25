@@ -50,8 +50,7 @@ namespace Resgrid.Services
 			Image image;
 			try
 			{
-				using var input = new MemoryStream(data, writable: false);
-				image = Image.Load(new DecoderOptions { MaxFrames = 1 }, input);
+				image = SafeImages.Load(data);
 			}
 			catch (Exception ex)
 			{

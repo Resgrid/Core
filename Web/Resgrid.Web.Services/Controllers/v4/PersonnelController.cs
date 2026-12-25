@@ -93,16 +93,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return result;
 			}
 
-			var department = await _departmentsService.GetDepartmentByUserIdAsync(user.UserId);
+			// The membership in this department decides, not the department the person has active: someone in two departments is
+			// listed in both.
+			var member = await _departmentsService.GetDepartmentMemberAsync(user.UserId, DepartmentId);
+			if (member == null || member.IsDeleted)
+				return Unauthorized();
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			if (department == null)
 			{
 				ResponseHelper.PopulateV4ResponseNotFound(result);
 
 				return result;
 			}
-
-			if (department.DepartmentId != DepartmentId)
-				return Unauthorized();
 
 			if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(user.UserId, UserId, DepartmentId))
 			{
@@ -112,7 +115,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 
 			// A hidden or disabled person only for department admins, the admins of their group, and themselves (GitHub #311).
-			var member = await _departmentsService.GetDepartmentMemberAsync(user.UserId, DepartmentId);
 			var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, DepartmentId);
 			if (!PersonnelListVisibilityHelper.CanViewMemberProfile(member, department, group, UserId))
 			{
@@ -131,6 +133,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var defaultStatus = await _customStateService.GetDefaultPersonnelStatusAsync(DepartmentId);
 			result.Data = await ConvertPersonnelInfo(user, department, profile, group, roles, action, userState, canViewPII, canViewLocation, defaultStatus);
+			result.Data.IsExternal = IsExternalMember(group, await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId));
 
 			var udfValues = await _userDefinedFieldsService.GetFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Personnel, user.UserId);
 			// Only the values the caller may see: the Udf view right (ViewUdfFields) and each field's visibility, the
@@ -195,6 +198,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var sensitiveByUser = await _memberSensitiveDataService.GetResolvedForDepartmentAsync(DepartmentId,
 				Request.Headers[DataProtectionController.GrantHeader].ToString(), UserId);
 
+			// One read each for the whole roster too, instead of one per person.
+			var groupsByUser = new Dictionary<string, DepartmentGroup>(await _departmentGroupsService.GetAllDepartmentGroupsForDepartmentAsync(DepartmentId) ?? new Dictionary<string, DepartmentGroup>(), StringComparer.OrdinalIgnoreCase);
+			var rolesByUser = new Dictionary<string, List<PersonnelRole>>(await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(DepartmentId) ?? new Dictionary<string, List<PersonnelRole>>(), StringComparer.OrdinalIgnoreCase);
+			var profilesByUser = new Dictionary<string, UserProfile>(await _userProfileService.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>(), StringComparer.OrdinalIgnoreCase);
+
+			var externalGroupIds = await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId);
+
 			foreach (var u in users)
 			{
 				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(u.UserId, UserId, DepartmentId))
@@ -204,7 +214,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// within-limits user list already leaves them out (the apps also pick dispatch targets from this list), so this
 				// holds the web personnel list's rule should that list ever widen.
 				var member = departmentMembers.FirstOrDefault(x => x.UserId == u.UserId);
-				var group = await _departmentGroupsService.GetGroupForUserAsync(u.UserId, DepartmentId);
+				groupsByUser.TryGetValue(u.UserId, out var group);
 				if (!PersonnelListVisibilityHelper.CanViewMember(member, department, group, UserId))
 					continue;
 
@@ -217,8 +227,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 							 select l).FirstOrDefault();
 
 				var name = await UserHelper.GetFullNameForUser(personnelNames, u.UserName, u.UserId);
-				var roles = await _personnelRolesService.GetRolesForUserAsync(u.UserId, DepartmentId);
-				var profile = await _userProfileService.GetProfileByUserIdAsync(u.UserId);
+				var roles = rolesByUser.TryGetValue(u.UserId, out var userRoles) && userRoles != null ? userRoles.Where(x => x != null).ToList() : new List<PersonnelRole>();
+				if (!profilesByUser.TryGetValue(u.UserId, out var profile) || profile == null)
+					profile = await _userProfileService.GetProfileByUserIdAsync(u.UserId);
 
 				// Stamped from the map fetched once above. Calling the single-profile helper here
 				// would reload and re-resolve every DepartmentMemberSensitiveData row in the
@@ -232,6 +243,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 				var canViewLocation = await _authorizationService.CanUserViewPersonLocationViaMatrixAsync(u.UserId, UserId, DepartmentId);
 				var s = await ConvertPersonnelInfo(u, department, profile, group, roles, log, state, canViewPII, canViewLocation, defaultStatus);
+				s.IsExternal = IsExternalMember(group, externalGroupIds);
 
 				if (log != null)
 				{
@@ -429,6 +441,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 			ResponseHelper.PopulateV4ResponseData(result);
 
 			return Ok(result);
+		}
+
+		/// <summary>
+		/// Whether the person's group is external (externalGroupIds from IDepartmentGroupsService.GetExternalGroupIdsAsync). A
+		/// person in no group never is.
+		/// </summary>
+		public static bool IsExternalMember(DepartmentGroup group, ICollection<int> externalGroupIds)
+		{
+			return group != null && externalGroupIds != null && externalGroupIds.Contains(group.DepartmentGroupId);
 		}
 
 		/// <summary>

@@ -2221,7 +2221,8 @@
     <value>ملف الحجب الافتراضي في سير عمل الإفصاح المعني. راجع الإفراج المقترَح الفعلي قبل الاعتماد.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>العضو المخوَّل المسؤول عن اعتماد الإفراج عن الإفصاح. اختيار معتمِد لا يمنح صلاحيات مفقودة أو وصولًا إلى بيانات محمية.</value>
+    <value>العضو المخوَّل المسؤول عن اعتماد الإفراج عن الإفصاح. اختيار معتمِد لا يمنح صلاحيات مفقودة أو وصولًا إلى بيانات محمية. عند تعيينه، يوقّع المعتمِد كل حزمة إفصاح بالمستوى 2 قبل أن يمكن الإفراج عنها.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>المهلة الزمنية المُهيَّأة لمراجعة الإفصاح. تحقق من الالتزامات المحلية مع الجهة المسؤولة؛ القيمة الافتراضية لا تُنشئ مهلة قانونية.</value>
@@ -6819,6 +6820,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>طريقة ترتيب المرشحين في توصيات أقرب وحدة وقائمة أقرب الوحدات: أسرع استجابة (زمن الانطلاق مضافًا إلى زمن الطريق، مع أزمنة القيادة المحسوبة عند تفعيلها؛ الافتراضي) أو أقصر مسافة في خط مستقيم.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>إعداد توصيات الإرسال / الموارد الذاتية أولًا</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>ما إذا كانت بطاقات الاستجابة تختار الوحدات والأشخاص من المجموعات الخارجية فقط لما لا تستطيع موارد القسم تغطيته، مهما كانت الموارد الخارجية قريبة. وتبقى الأولوية لموارد القسم حتى أثناء فترة راحتها. متوقف افتراضيًا: تُرتَّب الموارد الخارجية عندئذٍ مع جميع الموارد الأخرى.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>الضغط المطوّل لتعيين الحالة</value>
   </data>
@@ -6836,6 +6843,12 @@
   </data>
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>عندما تتجه حالة «نقل» أو «في المستشفى» لوحدة إلى وجهة غير الوجهة المحددة في بلاغها، تطلب التطبيقات سببًا ويُسجَّل التغيير على البلاغ.</value>
+  </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>تنبيه الموارد الخارجية</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>ما إذا كانت الوحدات والأشخاص في المجموعات الخارجية يُنبَّهون بشأن المكالمات. متوقف افتراضيًا: يظهرون في المكالمة ويطلبهم المُرسِل من جهتهم.</value>
   </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>إعداد ترقيم البلاغات</value>
@@ -7993,7 +8006,7 @@
     <value>اختر رقم قسمك وفعّله، وحدد ما إذا كانت الرسائل النصية والمكالمات الصوتية إليه تنشئ بلاغات معلقة، وحرّره عندما لا تعود بحاجة إليه.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>بعد تفعيل الإضافة، افتح قائمة القسم ثم Private Inbound Dispatch Number. ابحث حسب البلد أو رمز المنطقة أو الأرقام، وفعّل الرقم الذي تريده، وشغّل إنشاء بلاغات معلقة من الرسائل النصية واحفظ. ثم أرسل رسالة نصية تجريبية إلى الرقم وتحقق من البلاغات المعلقة.</value>
+    <value>بعد تفعيل الإضافة، افتح قائمة القسم، ثم إعدادات البلاغات ثم Private Inbound Dispatch Number. ابحث حسب البلد أو رمز المنطقة أو الأرقام، وفعّل الرقم الذي تريده، وشغّل إنشاء بلاغات معلقة من الرسائل النصية واحفظ. ثم أرسل رسالة نصية تجريبية إلى الرقم وتحقق من البلاغات المعلقة.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8023,7 +8036,7 @@
     <value>ينشر مكتب نقل المرضى في مستشفى طلباته في قناة Teams مشتركة، فيتحول كل منشور إلى بلاغ معلق بنوع البلاغ والأولوية الافتراضيين للقناة.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>افتح قائمة القسم، ثم قنوات الاستقبال، وأضف قناة لكل مصدر. اختر المعالجة بقالب البلاغ أو Enhanced AI، وقيّد المرسلين المسموح لهم، واضبط الأولوية ونوع البلاغ الافتراضيين، ثم أرسل رسالة تجريبية وتحقق من البلاغات المعلقة.</value>
+    <value>افتح قائمة القسم، ثم إعدادات البلاغات، ثم قنوات الاستقبال، وأضف قناة لكل مصدر. اختر المعالجة بقالب البلاغ أو Enhanced AI، وقيّد المرسلين المسموح لهم، واضبط الأولوية ونوع البلاغ الافتراضيين، ثم أرسل رسالة تجريبية وتحقق من البلاغات المعلقة.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>استقبال البلاغات بواسطة Enhanced AI</value>
@@ -8937,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>افتح المستند واستخدم «تسليم الجهاز إلى الموقّع» أو اطلب توقيعًا عبر رابط. تأتي الروابط مع الإضافة التي يتبعها المستند وتستخدم خدمة التوقيع الإلكتروني المشتركة لهذا التثبيت؛ لا يلزم أي إعداد لكل قسم.</value>
+    <value>افتح المستند واستخدم «تسليم الجهاز إلى الموقّع» أو اطلب توقيعًا عبر رابط. تأتي الروابط مع الإضافة التي يتبعها المستند وتستخدم خدمة التوقيع الإلكتروني المشتركة لهذا التثبيت؛ لا يلزم أي إعداد لكل قسم. إذا وقّع الشخص على نسخة ورقية، فاستخدم «موقّع على الورق» لتسجيل اسمه مع إقرارك؛ لم تعد الأسماء المكتوبة مقبولة في تقارير الوقت والتفتيشات.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9913,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>استنساخ المجموعات الأولية التي كتبتها Resgrid (إرشادات التشغيل القياسية للإطفاء، والبحث والإنقاذ، والمخاطر الصناعية، واستمرارية الأعمال، وسياسات إنفاذ القانون، وتعليمات نقاط الحراسة الأمنية، وسياسات مكان العمل، ومخطط EMS دون نص سريري) إلى المكتبة كمسودات بلغتك، مع الاحتفاظ بالمصدر والترخيص والإصدار في كل نسخة.</value>
+    <value>استنساخ المجموعات الأولية التي كتبتها Resgrid (إرشادات التشغيل القياسية للإطفاء، والبحث والإنقاذ، والمخاطر الصناعية، واستمرارية الأعمال، وسياسات إنفاذ القانون، وتعليمات نقاط الحراسة الأمنية، وسياسات مكان العمل، ومخطط EMS دون نص سريري) إلى المكتبة كمسودات بلغتك، مع الاحتفاظ بالمصدر والترخيص والإصدار في كل نسخة. تُستنسخ إرشادات NASEMSO National Model EMS Clinical Guidelines v3.0 كما نُشرت، باللغة الإنجليزية فقط، مع جرعات يجب تأكيدها مع مديرك الطبي.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">
@@ -11755,5 +11768,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>يضبطه Resgrid عند إنشاء إدارة عبر التسجيل ويُزال بمجرد أن يتحقق العضو الذي سجّلها من عنوان بريده الإلكتروني. ما دام مضبوطًا فإن الإدارة غير نشطة. للقراءة فقط، وليس تفضيلًا قابلًا لتعديل المسؤول.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>نشر الإعلانات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>من يجوز له نشر الإعلانات وتعديلها وسحبها ومعرفة من أغلقها. ومن دون قاعدة محفوظة، مسؤولو القسم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>الإعلانات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>رسائل يراها الأعضاء بملء الشاشة في المرة التالية التي يفتحون فيها التطبيق، مرة واحدة لكل عضو، للقسم بأكمله أو لمجموعات أو أدوار أو ورديات أو أنواع وحدات أو شهادات مختارة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>أوصل رسالتك إلى كل من يفتح التطبيق دون سيل من الرسائل، واعرف بالاسم من قرأها ومن لم يقرأها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>افتح الإعلانات، واختر إعلان جديد، واكتب عنوانًا ورسالة، واختر من يُوجَّه إليه، ثم انشر. وتتيح صلاحية نشر الإعلانات لأشخاص آخرين النشر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>الطبقات على خرائط البلاغات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>الطبقات التي تبدأ بها خرائط إدخال البلاغات وفتحها، وتُضبط في الخرائط، الطبقات. يمكن لصنابير الإطفاء ولكل طبقة من طبقات القسم أن تتبع الخرائط الأخرى أو تبدأ ظاهرة دائمًا أو مخفية دائمًا، حتى لا تُحجب علامة البلاغ. يشمل ذلك البلاغات الجديدة والمحدَّثة والمؤرشفة والمجدولة على الموقع وخريطة اختيار موقع البلاغ في التطبيقات. يمكن تشغيل الطبقة المخفية أثناء فتح الخريطة، ويبدأ البلاغ التالي من الإعداد مجددًا.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

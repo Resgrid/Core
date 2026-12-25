@@ -86,6 +86,31 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// </summary>
 		private string ProtectedGrantToken => Request.Headers[DataProtectionController.GrantHeader].ToString();
 
+		private const int MaximumPageSize = 500;
+
+		/// <summary>
+		/// The requested page (0-based), taken before anything is decrypted or converted. Clients that send no paging headers
+		/// get every message.
+		/// </summary>
+		private static List<Message> PageOf(List<Message> messages, int? page, int? pageSize)
+		{
+			if (!page.HasValue || !pageSize.HasValue)
+				return messages;
+
+			var size = Math.Clamp(pageSize.Value, 1, MaximumPageSize);
+			return messages.Skip((int)Math.Min((long)Math.Max(page.Value, 0) * size, int.MaxValue)).Take(size).ToList();
+		}
+
+		/// <summary>The "Everyone" row, known by its name. A group (2) or role (3) of that name still is that group or role.</summary>
+		private static bool IsEveryone(MessageRecipientInput recipient)
+		{
+			if (recipient?.Name != "Everyone")
+				return false;
+
+			var id = (recipient.Id ?? string.Empty).Replace("G:", "").Replace("R:", "").Trim();
+			return !((recipient.Type == 2 || recipient.Type == 3) && int.TryParse(id, out var typedId) && typedId > 0);
+		}
+
 		#endregion Members and Constructors
 
 		/// <summary>
@@ -100,34 +125,29 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new GetMessagesResult();
 			var messages =
-				(await _messageService.GetInboxMessagesByUserIdAsync(UserId)).OrderByDescending(x => x.SentOn);
+				(await _messageService.GetInboxMessagesByUserIdAsync(UserId)).OrderByDescending(x => x.SentOn).ToList();
+			var pageMessages = PageOf(messages, page, pageSize);
 
 			// ADP (catalog v7): one broker batch for the whole page. With a valid grant the subjects
 			// and bodies come back as plaintext; without one they come back as the REDACTED
 			// placeholder - never as ciphertext.
-			await _protectedReadService.ResolveMessagesForReadAsync(DepartmentId, messages.ToList(),
+			await _protectedReadService.ResolveMessagesForReadAsync(DepartmentId, pageMessages,
 				ProtectedGrantToken, UserId);
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var names = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId);
 
 			var currentMessages = new List<MessageResultData>();
-			if (messages != null && messages.Any())
+			if (messages.Any())
 			{
-				foreach (var m in messages)
+				foreach (var m in pageMessages)
 				{
 					currentMessages.Add(ConvertMessageResultData(m, department, UserId, names));
 				}
 
+				result.Data = currentMessages;
 				if (pageSize.HasValue && page.HasValue)
-				{
-					result.Data = currentMessages.Skip(pageSize.Value * page.Value).Take(pageSize.Value).ToList();
 					result.Page = page.Value;
-				}
-				else
-				{
-					result.Data = currentMessages;
-				}
 
 				result.PageSize = result.Data.Count;
 				result.Status = ResponseHelper.Success;
@@ -153,34 +173,28 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public async Task<ActionResult<GetMessagesResult>> GetOutboxMessages([FromHeader(Name = "X-RESGRID-Page")] int? page, [FromHeader(Name = "X-RESGRID-PageSize")] int? pageSize)
 		{
 			var result = new GetMessagesResult();
-			var messages = (await _messageService.GetSentMessagesByUserIdAsync(UserId)).OrderBy(x => x.SentOn)
-				.OrderByDescending(x => x.SentOn);
+			var messages = (await _messageService.GetSentMessagesByUserIdAsync(UserId)).OrderByDescending(x => x.SentOn).ToList();
+			var pageMessages = PageOf(messages, page, pageSize);
 
 			// ADP (catalog v7): one broker batch for the page. Sending a message does not exempt the
 			// sender - the row is encrypted under the department key, not theirs.
-			await _protectedReadService.ResolveMessagesForReadAsync(DepartmentId, messages.ToList(),
+			await _protectedReadService.ResolveMessagesForReadAsync(DepartmentId, pageMessages,
 				ProtectedGrantToken, UserId);
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var names = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId);
 
 			var currentMessages = new List<MessageResultData>();
-			if (messages != null && messages.Any())
+			if (messages.Any())
 			{
-				foreach (var m in messages)
+				foreach (var m in pageMessages)
 				{
 					currentMessages.Add(ConvertMessageResultData(m, department, UserId, names));
 				}
 
+				result.Data = currentMessages;
 				if (pageSize.HasValue && page.HasValue)
-				{
-					result.Data = currentMessages.Skip(pageSize.Value * page.Value).Take(pageSize.Value).ToList();
 					result.Page = page.Value;
-				}
-				else
-				{
-					result.Data = currentMessages;
-				}
 
 				result.PageSize = result.Data.Count;
 				result.Status = ResponseHelper.Success;
@@ -387,7 +401,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// whatever the Type, so no new Type number. The person, group and role branches below never match a "C:" id.
 				var crewTokens = newMessageInput.Recipients.Select(x => CrewAudience.FromRecipientId(x?.Id)).Where(x => x != null).ToList();
 
-				if (newMessageInput.Recipients.Any(x => x.Name == "Everyone"))
+				// Current members only, however a recipient is named: a disabled one keeps their group and role rows.
+				var activeUserIds = departmentUsers.Where(x => !x.IsDisabled.GetValueOrDefault() && !x.IsDeleted).Select(x => x.UserId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+				if (newMessageInput.Recipients.Any(IsEveryone))
 				{
 					foreach (var departmentMember in departmentUsers)
 					{
@@ -437,7 +454,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 									foreach (var member in members)
 									{
-										if (departmentUsers.Any(x => x.UserId == member.UserId))
+										if (activeUserIds.Contains(member.UserId))
 										{
 											if (usersToSendTo.All(x => x != member.UserId) && member.UserId != UserId)
 											{
@@ -469,7 +486,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 									foreach (var member in roleMembers)
 									{
-										if (departmentUsers.Any(x => x.UserId == member.UserId))
+										if (activeUserIds.Contains(member.UserId))
 										{
 											if (usersToSendTo.All(x => x != member.UserId) && member.UserId != UserId)
 											{
@@ -634,7 +651,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			else
 				await _messageService.MarkMessageRecipientAsDeletedAsync(messageId, UserId, cancellationToken);
 
-			return Ok();
+			var result = new DeleteMessageResult { Id = messageId.ToString(), PageSize = 0, Status = ResponseHelper.Deleted };
+			ResponseHelper.PopulateV4ResponseData(result);
+
+			return Ok(result);
 		}
 
 		public static MessageResultData ConvertMessageResultData(Message savedMessage, Department department, string currentUserId, List<PersonName> names)

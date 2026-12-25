@@ -1102,6 +1102,23 @@
   padding-inline-start: 8px !important;
 }
 
+.rg-list > li.rg-row-mine {
+  background-color: #e3f1fb;
+  padding-inline: 8px;
+}
+
+/* The badge takes room on the second line, so that line wraps rather than cutting off the address or the unit counts. */
+.rg-list > li.rg-row-mine .rg-m {
+  white-space: normal;
+}
+
+.rg-tag.rg-tag-mine {
+  border-color: var(--rg-sec-text);
+  background: var(--rg-sec-text);
+  color: #fff;
+  font-weight: 600;
+}
+
 .rg-pri {
   display: inline-flex;
   align-items: center;

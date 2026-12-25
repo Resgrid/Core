@@ -362,4 +362,22 @@
   <data name="OutstandingRecordsNote" xml:space="preserve">
     <value>Den här medlemmen äger fortfarande {0} ofärdiga poster. Öppna var och en och omfördela den till en annan medlem innan du tar bort, annars förblir den ägd av en borttagen medlem.</value>
   </data>
+  <data name="JoinInviteHeader" xml:space="preserve">
+    <value>Bjud in ett befintligt konto</value>
+  </data>
+  <data name="JoinInviteText" xml:space="preserve">
+    <value>Den här e-postadressen har redan ett Resgrid-konto. Kontot tillhör personen, så du kan bjuda in personen men inte lägga till den själv. Vi skickar en inbjudan via e-post att gå med i {0}. Personen blir medlem när den loggar in på kontot och accepterar. Till dess är namn, telefonnummer och andra profiluppgifter privata.</value>
+  </data>
+  <data name="JoinInviteButton" xml:space="preserve">
+    <value>Skicka inbjudan</value>
+  </data>
+  <data name="JoinInviteSent" xml:space="preserve">
+    <value>Inbjudan har skickats. Personen visas i din personallista när den har loggat in och accepterat.</value>
+  </data>
+  <data name="JoinInvitePending" xml:space="preserve">
+    <value>Personen har redan en inbjudan till din avdelning och har inte svarat ännu, så ingen ny skickades. En avdelningsadministratör kan skicka den igen eller ta bort den på sidan Inbjudningar.</value>
+  </data>
+  <data name="JoinInviteLimit" xml:space="preserve">
+    <value>Inbjudan skickades inte: din avdelning har nått sin sändningsgräns för tillfället. Försök igen senare.</value>
+  </data>
 </root>

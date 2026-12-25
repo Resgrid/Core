@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Events;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Invoicing;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Providers;
@@ -358,12 +359,22 @@ namespace Resgrid.Services.Invoicing
 				return enabled;
 			}
 
-			// Lapsed: Active with EndOn in the past → Expired (one status event each).
+			// EndOn is a calendar day the contract still runs on, so it is compared with the department's day, not the UTC clock.
+			var todayCache = new Dictionary<int, DateTime>();
+			async Task<DateTime> Today(int departmentId)
+			{
+				if (!todayCache.TryGetValue(departmentId, out var today))
+					todayCache[departmentId] = today = asOfUtc.TimeConverter(await _departmentsService.GetDepartmentByIdAsync(departmentId, false)).Date;
+				return today;
+			}
+
+			// Lapsed: Active with EndOn behind the department's day → Expired (one status event each).
 			foreach (var contract in (await _contracts.GetLapsedAsync(asOfUtc))?.ToList() ?? new List<ServiceContract>())
 			{
 				if (!await Enabled(contract.DepartmentId)) continue;
 				try
 				{
+					if (contract.EndOn.HasValue && contract.EndOn.Value.Date >= await Today(contract.DepartmentId)) continue;
 					var before = Snapshot(contract);
 					contract.Status = (int)ServiceContractStatuses.Expired;
 					contract.EditedOn = asOfUtc;
@@ -383,7 +394,7 @@ namespace Resgrid.Services.Invoicing
 				if (!await Enabled(contract.DepartmentId)) continue;
 				var key = HashCode.Combine(dayKey, contract.ServiceContractId);
 				lock (ExpiringAnnounced) { if (!ExpiringAnnounced.Add(key)) continue; }
-				await PublishAsync(contract, WorkflowTriggerEventType.ContractExpiring, null, cancellationToken, daysUntilEnd: contract.EndOn.HasValue ? (int)Math.Ceiling((contract.EndOn.Value - asOfUtc).TotalDays) : (int?)null);
+				await PublishAsync(contract, WorkflowTriggerEventType.ContractExpiring, null, cancellationToken, daysUntilEnd: contract.EndOn.HasValue ? (contract.EndOn.Value.Date - await Today(contract.DepartmentId)).Days : (int?)null);
 				touched++;
 			}
 

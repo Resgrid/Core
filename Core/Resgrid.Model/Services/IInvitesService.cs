@@ -5,6 +5,16 @@ using System.Threading.Tasks;
 
 namespace Resgrid.Model.Services
 {
+	/// <summary>What <see cref="IInvitesService.CreateJoinInviteAsync"/> did.</summary>
+	public enum JoinInviteResult
+	{
+		Sent = 0,
+		/// <summary>An invitation to that address is still waiting for an answer; nothing was sent.</summary>
+		AlreadyPending = 1,
+		/// <summary>The department's daily cap on emails to typed addresses refused it; nothing was saved or sent.</summary>
+		LimitReached = 2
+	}
+
 	/// <summary>
 	/// Interface IInvitesService
 	/// </summary>
@@ -29,6 +39,12 @@ namespace Resgrid.Model.Services
 		/// (<see cref="IDepartmentAbuseLimiter.TryAcquireExternalEmailAsync"/>); no invite is then saved or sent.
 		/// </returns>
 		Task<bool> CreateInvitesAsync(Department department, string addingUserId, List<string> emailAddresses, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
+		/// Invites the owner of an existing Resgrid account to join the department. They become a member only when they sign in to
+		/// that account and accept (<see cref="IImportActivationService.AcceptJoinInvitationAsync"/>).
+		/// </summary>
+		Task<JoinInviteResult> CreateJoinInviteAsync(Department department, string addingUserId, string emailAddress, CancellationToken cancellationToken = default(CancellationToken));
 
 		/// <summary>
 		/// Gets the invite by code asynchronous.

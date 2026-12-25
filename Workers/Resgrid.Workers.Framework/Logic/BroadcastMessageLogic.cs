@@ -86,16 +86,26 @@ namespace Resgrid.Workers.Framework.Logic
 					var departmentService = scope.Resolve<IDepartmentsService>();
 					var department = await departmentService.GetDepartmentByIdAsync(mqi.DepartmentId);
 
+					var steps = new BroadcastSteps($"Message {mqi.Message.MessageId}");
 					foreach (var recipient in mqi.Message.MessageRecipients)
 					{
 						var sendingToProfile = mqi.Profiles.FirstOrDefault(x => x.UserId == recipient.UserId);
-						mqi.Message.ReceivingUserId = recipient.UserId;
 
 						if (sendingToProfile != null)
 						{
-							await _communicationService.SendMessageAsync(mqi.Message, name, mqi.DepartmentTextNumber, mqi.DepartmentId, sendingToProfile, department);
+							// One recipient's fault neither stops the ones after them nor sends the message back to the queue, which would
+							// repeat it to everyone before them. SendMessageAsync guards each channel, so it only throws before it sent anything.
+							await steps.RunAsync($"recipient {recipient.UserId}", async () =>
+							{
+								mqi.Message.ReceivingUserId = recipient.UserId;
+								await _communicationService.SendMessageAsync(mqi.Message, name, mqi.DepartmentTextNumber, mqi.DepartmentId, sendingToProfile, department);
+							});
 						}
 					}
+
+					// Only a message no recipient's turn got through for may go back to the queue: there is no one it could reach twice.
+					if (await steps.RetryFailedAsync() > 0 && steps.Completed == 0)
+						throw new InvalidOperationException($"Message {mqi.Message.MessageId} broadcast reached nobody and had failed steps; the queue will try it again.");
 				}
 			}
 

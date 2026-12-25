@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="DeleteDepartmentSettingsInfo" xml:space="preserve">
-    <value>Request deletion of your department. This is a permanent and non-reversable operation that takes 25 days to complete and needs to run after hours. During the wait period you can cancel the request if you choose.</value>
+    <value>Request deletion of your department. This is a permanent and non-reversible operation that takes 25 days to complete and needs to run after hours. During the wait period you can cancel the request if you choose.</value>
   </data>
   <data name="RequestDepartmentDeletion" xml:space="preserve">
     <value>Request Department Deletion</value>
@@ -173,6 +173,12 @@
   </data>
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Also Dispatch To Entire Group</value>
+  </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Page external resources</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>When off, units and people in external groups can be put on a call, and it shows and records them, but Resgrid sends them nothing about it: a dispatcher requests them from their organization. Run cards still propose them; automatic dispatch leaves them off the call and adds a call note asking for them. Turn it on if those organizations use Resgrid too and expect to be paged.</value>
   </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shift Settings</value>
@@ -448,13 +454,13 @@
     <value>Delete Department</value>
   </data>
   <data name="DeleteDepartmentInfo" xml:space="preserve">
-    <value>Here you can request deletion of your department. Only the Account Owner can request the deletion of the department. All users and data associated with your department will be removed from the Resgrid system after the process is complete. This process is not reversable! At any time before the process is complete you can cancel the request and keep your data retained. Your department will be deleted 25 days after it’s been requested.</value>
+    <value>Here you can request deletion of your department. Only the Account Owner can request the deletion of the department. All users and data associated with your department will be removed from the Resgrid system after the process is complete. This process is not reversible! At any time before the process is complete you can cancel the request and keep your data retained. Your department will be deleted 25 days after it’s been requested.</value>
   </data>
   <data name="RequestDeletion" xml:space="preserve">
     <value>Request Deletion</value>
   </data>
   <data name="CheckToDelete" xml:space="preserve">
-    <value>Check the box below to confim your deletion request</value>
+    <value>Check the box below to confirm your deletion request</value>
   </data>
   <data name="ConfirmDelete" xml:space="preserve">
     <value>I Understand and agree to the deletion process</value>
@@ -836,6 +842,12 @@
   </data>
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>Used for closest-unit recommendations and the nearest units list. Fastest response adds the turnout time to the travel time, using drive times when routed ETAs are on. Shortest distance picks the unit nearest the call in a straight line, whatever its turnout or drive time.</value>
+  </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Use own resources first</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Run cards pick units and people from external groups only for what your own cannot fill, even when an external unit is closer. Your own resources inside their rest period still go first. Mark a group as external on its edit page.</value>
   </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Station Coverage Minimums</value>
@@ -2925,5 +2937,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Your department has reached its invite sending limit for now, so the invites were not sent. Try again later, or contact Resgrid support if you need to send more.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Sorting</value>
   </data>
 </root>

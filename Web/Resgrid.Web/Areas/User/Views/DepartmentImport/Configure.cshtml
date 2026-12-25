@@ -272,7 +272,7 @@
                                                                         <select id="@formId-month" name="Month" class="form-control input-sm">
                                                                             @for (var i = 1; i <= 12; i++)
                                                                             {
-                                                                                <option value="@i" selected="@(i == month)">@CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i)</option>
+                                                                                <option value="@i" selected="@(i == month)">@CultureInfo.CurrentUICulture.DateTimeFormat.GetMonthName(i)</option>
                                                                             }
                                                                         </select>
                                                                         <label for="@formId-day">@localizer["ConfigDay"]</label>

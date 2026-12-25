@@ -129,6 +129,12 @@ namespace Resgrid.Model.Services
 		Task<DepartmentSetting> SetOfflineMapPacksConfigAsync(int departmentId, OfflineMapPacksConfig config,
 			CancellationToken cancellationToken = default(CancellationToken));
 
+		/// <summary>Setting 160: the layers the call maps start with; an empty config (as on the other maps) when unset.</summary>
+		Task<CallMapLayersConfig> GetCallMapLayersAsync(int departmentId, bool bypassCache = false);
+
+		/// <summary>Saves setting 160; a config with nothing chosen deletes it.</summary>
+		Task SaveCallMapLayersAsync(int departmentId, CallMapLayersConfig config, CancellationToken cancellationToken = default(CancellationToken));
+
 		/// <summary>Setting 122: navigation defaults and route deviation thresholds; the defaults when unset.</summary>
 		Task<MappingNavigationConfig> GetMappingNavigationConfigAsync(int departmentId, bool bypassCache = false);
 
@@ -446,6 +452,12 @@ namespace Resgrid.Model.Services
 		/// False when unset. Cached.
 		/// </summary>
 		Task<bool> GetTransportDestinationChecksAsync(int departmentId, bool bypassCache = false);
+
+		/// <summary>
+		/// Whether units and people in external groups are paged about calls
+		/// (<see cref="DepartmentSettingTypes.PageExternalResources"/>); off by default.
+		/// </summary>
+		Task<bool> GetPageExternalResourcesAsync(int departmentId, bool bypassCache = false);
 
 		/// <summary>
 		/// Destination suggestions (<see cref="DepartmentSettingTypes.DestinationSuggestions"/>): off, suggest, or suggest and fill,

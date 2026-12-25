@@ -14,10 +14,10 @@ var resgrid;
                         $("select").not(this).find("option[value=" + selectedUserId + "]").each(function () {
                             if ($(this).is(':selected')) {
                                 swal({
-                                    title: "User Already Assigned Role",
-                                    text: "A user can only be assigned to one unit role. Please ensure a user is assigned to only one unit role before trying set the unit staffing.",
+                                    title: resgrid.text('Units.RoleTakenTitle', 'User Already Assigned Role'),
+                                    text: resgrid.text('Units.RoleTakenText', 'A user can only be assigned to one unit role. Please ensure a user is assigned to only one unit role before trying set the unit staffing.'),
                                     icon: "warning",
-                                    buttons: true,
+                                    buttons: [resgrid.text('Cancel', 'Cancel'), true],
                                     dangerMode: true
                                 }).then((done) => {
 

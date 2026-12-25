@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
@@ -290,7 +291,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (article.ExpiresOn.HasValue)
 					post.ExpiresOn = article.ExpiresOn.Value.FormatForDepartment(department, true);
 				else
-					post.ExpiresOn = "Never";
+					post.ExpiresOn = ScreenTexts.Get("Connect.Never");
 
 				post.CreatedBy = await UserHelper.GetFullNameForUser(article.CreatedByUserId);
 

@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using Resgrid.WebCore.Areas.User.Models.Types;
 using Resgrid.Model.Events;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Providers.Claims;
 using Resgrid.Web.Helpers;
 using Microsoft.AspNetCore.Authorization;
@@ -111,7 +112,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var states = new List<CustomState>();
 			states.Add(new CustomState
 			{
-				Name = "Standard Actions"
+				Name = ScreenTexts.Get("Msg.Units.StandardActions")
 			});
 			states.AddRange(await _customStateService.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId));
 			model.States = states;
@@ -154,7 +155,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (String.IsNullOrWhiteSpace(model.UnitType.Type))
-				ModelState.AddModelError("NewUnitType", "You Must specify the new unit type.");
+				ModelState.AddModelError("NewUnitType", ScreenTexts.Get("Types.UnitTypeRequired"));
 
 			model.VehicleSize ??= new VehicleSizeInput();
 			model.VehicleSize.AddErrorsTo(ModelState);
@@ -233,7 +234,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var states = new List<CustomState>();
 			states.Add(new CustomState
 			{
-				Name = "Standard Actions"
+				Name = ScreenTexts.Get("Msg.Units.StandardActions")
 			});
 			states.AddRange(await _customStateService.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId));
 
@@ -253,7 +254,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var states = new List<CustomState>();
 			states.Add(new CustomState
 			{
-				Name = "Standard Actions"
+				Name = ScreenTexts.Get("Msg.Units.StandardActions")
 			});
 			states.AddRange(await _customStateService.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId));
 			model.States = states;
@@ -278,14 +279,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var states = new List<CustomState>();
 			states.Add(new CustomState
 			{
-				Name = "Standard Actions"
+				Name = ScreenTexts.Get("Msg.Units.StandardActions")
 			});
 			states.AddRange(await _customStateService.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId));
 			model.States = states;
 
 			var unitTypes = await _unitsService.GetUnitTypesForDepartmentAsync(DepartmentId);
 			if (unitTypes.Any(x => x.Type == model.UnitType.Type && x.UnitTypeId != model.UnitType.UnitTypeId))
-				ModelState.AddModelError("Type", string.Format("A Unit Type of ({0}) already exists.", model.UnitType.Type));
+				ModelState.AddModelError("Type", ScreenTexts.Get("Types.UnitTypeExists", model.UnitType.Type));
 
 			model.VehicleSize ??= new VehicleSizeInput();
 			model.VehicleSize.AddErrorsTo(ModelState);
@@ -373,7 +374,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> NewCallType(EditCallTypeView model, CancellationToken cancellationToken)
 		{
 			if (String.IsNullOrEmpty(model.CallType.Type))
-				ModelState.AddModelError("NewCallType", "You Must specify the new call type.");
+				ModelState.AddModelError("NewCallType", ScreenTexts.Get("Types.CallTypeRequired"));
 
 			if (!await _authorizationService.CanUserAddCallTypeAsync(UserId))
 				return Unauthorized();
@@ -572,13 +573,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (model.CallPriority.IsDefault && priotiries.Any(x => x.IsDefault && x.DepartmentId == DepartmentId && x.IsDeleted == false))
 			{
-				model.Message = "ERROR: Can only have 1 default call priorty and there already is a call priority marked as default for your department.";
+				model.Message = ScreenTexts.Get("Types.PriorityDefaultExists");
 				return View(model);
 			}
 
 			if (priotiries.Any(x => x.Name == model.CallPriority.Name && x.IsDeleted == false))
 			{
-				model.Message = "ERROR: Cannot have duplicate Call Priority names.";
+				model.Message = ScreenTexts.Get("Types.PriorityNameExists");
 				return View(model);
 			}
 
@@ -624,15 +625,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 					extenion = extenion.ToLower();
 
 				if (extenion != ".wav")
-					ModelState.AddModelError("alertfileToUpload", string.Format("Audio file type ({0}) is not supported for Alert Notifications.", extenion));
+					ModelState.AddModelError("alertfileToUpload", ScreenTexts.Get("Types.AlertFileType", extenion));
 
 				if (alertfileToUpload.Length > 1000000)
-					ModelState.AddModelError("alertfileToUpload", "Push Audio file is too large, must be smaller then 1MB.");
+					ModelState.AddModelError("alertfileToUpload", ScreenTexts.Get("Types.AlertFileTooLarge"));
 			}
 
 			if (String.IsNullOrWhiteSpace(model.CallPriority.Name))
 			{
-				ModelState.AddModelError("CallPriority_Name", "You must specify a call priority name");
+				ModelState.AddModelError("CallPriority_Name", ScreenTexts.Get("Types.PriorityNameRequired"));
 			}
 
 			if (ModelState.IsValid)
@@ -752,7 +753,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var priotiries = await _callsService.GetActiveCallPrioritiesForDepartmentAsync(DepartmentId, true);
 			if (model.CallPriority.IsDefault && priotiries.Any(x => x.IsDefault && x.DepartmentCallPriorityId != model.CallPriority.DepartmentCallPriorityId))
 			{
-				model.Message = "ERROR: Can only have 1 default call priorty and there already is a call priority marked as default for your department.";
+				model.Message = ScreenTexts.Get("Types.PriorityDefaultExists");
 				return View(model);
 			}
 
@@ -922,10 +923,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (String.IsNullOrEmpty(model.Type.Type))
-				ModelState.AddModelError("NewCertificationType", "You Must specify the new certification type.");
+				ModelState.AddModelError("NewCertificationType", ScreenTexts.Get("Types.CertificationTypeRequired"));
 
 			if (await _certificationService.DoesCertificationTypeAlreadyExistAsync(DepartmentId, model.Type.Type))
-				ModelState.AddModelError("Name", "Supplied new Certification Type already exists, please change the name of the Certification Type and try again.");
+				ModelState.AddModelError("Name", ScreenTexts.Get("Types.CertificationTypeExists"));
 
 			if (ModelState.IsValid)
 			{
@@ -963,10 +964,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (String.IsNullOrEmpty(model.Name))
-				ModelState.AddModelError("Name", "You Must specify the new document category name.");
+				ModelState.AddModelError("Name", ScreenTexts.Get("Types.DocumentCategoryRequired"));
 
 			if (await _documentsService.DoesDocumentCategoryAlreadyExistAsync(DepartmentId, model.Name))
-				ModelState.AddModelError("Name", "Supplied new Document Category already exists, please change the category name and try again.");
+				ModelState.AddModelError("Name", ScreenTexts.Get("Types.DocumentCategoryExists"));
 
 			if (ModelState.IsValid)
 			{
@@ -1049,10 +1050,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (String.IsNullOrEmpty(model.Name))
-				ModelState.AddModelError("Name", "You Must specify the new note category name.");
+				ModelState.AddModelError("Name", ScreenTexts.Get("Types.NoteCategoryRequired"));
 
 			if (await _notesService.DoesNoteTypeAlreadyExistAsync(DepartmentId, model.Name))
-				ModelState.AddModelError("Name", "Supplied new Note Type already exists, please change the type name and try again.");
+				ModelState.AddModelError("Name", ScreenTexts.Get("Types.NoteTypeExists"));
 
 			if (ModelState.IsValid)
 			{
@@ -1217,10 +1218,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (String.IsNullOrEmpty(model.Name))
-				ModelState.AddModelError("Name", "You Must specify the new contact note type name.");
+				ModelState.AddModelError("Name", ScreenTexts.Get("Types.ContactNoteTypeRequired"));
 
-			if (await _contactsService.DoesContactNoteTypeAlreadyExistAsync(DepartmentId, model.Name))
-				ModelState.AddModelError("Name", "Supplied new Contact Note Type already exists, please change the type name and try again.");
+			if (!String.IsNullOrEmpty(model.Name) && await _contactsService.DoesContactNoteTypeAlreadyExistAsync(DepartmentId, model.Name))
+				ModelState.AddModelError("Name", ScreenTexts.Get("Types.ContactNoteTypeExists"));
 
 			if (ModelState.IsValid)
 			{
@@ -1229,7 +1230,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				type.AddedByUserId = UserId;
 				type.AddedOn = DateTime.UtcNow;
 				type.Name = model.Name.Trim();
-				type.Color = model.Color.Trim();
+				type.Color = model.Color?.Trim();
 
 				var auditEvent = new AuditEvent();
 				auditEvent.DepartmentId = DepartmentId;
@@ -1308,10 +1309,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (String.IsNullOrEmpty(model.Name))
-				ModelState.AddModelError("Name", "You Must specify the new contact note type name.");
+				ModelState.AddModelError("Name", ScreenTexts.Get("Types.ContactNoteTypeRequired"));
 
-			if (await _contactsService.DoesContactNoteTypeAlreadyExistAsync(DepartmentId, model.Name))
-				ModelState.AddModelError("Name", "Supplied new Contact Note Type already exists, please change the type name and try again.");
+			// The edited type is left out of the check, so its colour can change while its name stays.
+			var noteTypes = await _contactsService.GetContactNoteTypesByDepartmentIdAsync(DepartmentId);
+			if (!String.IsNullOrEmpty(model.Name) && noteTypes != null && noteTypes.Any(x => x.ContactNoteTypeId != model.TypeId && x.Name == model.Name.Trim()))
+				ModelState.AddModelError("Name", ScreenTexts.Get("Types.ContactNoteTypeExists"));
 
 			if (ModelState.IsValid)
 			{
@@ -1320,7 +1323,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				type.EditedByUserId = UserId;
 				type.EditedOn = DateTime.UtcNow;
 				type.Name = model.Name.Trim();
-				type.Color = model.Color.Trim();
+				type.Color = model.Color?.Trim();
 
 				var auditEvent = new AuditEvent();
 				auditEvent.DepartmentId = DepartmentId;

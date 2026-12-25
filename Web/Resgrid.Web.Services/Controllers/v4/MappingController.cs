@@ -157,6 +157,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var stations = await _departmentGroupsService.GetAllStationGroupsForDepartmentAsync(DepartmentId);
+			// Marked, never dropped: a map shows them when its viewer asks, and a live position for a pin the app was not sent
+			// makes it reload the whole map.
+			var externalGroupIds = await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId) ?? new HashSet<int>();
 
 			var calls = await _dispatchScopeService.FilterCallsForUserAsync(DepartmentId, UserId, await _callsService.GetActiveCallsByDepartmentAsync(DepartmentId));
 			var units = await _unitsService.GetUnitsForDepartmentAsync(DepartmentId);
@@ -198,8 +201,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 					info.ImagePath = stationIcon.ImagePath;
 					info.IconUrl = TypeIcons.ApiIconUrl(Config.SystemBehaviorConfig.ResgridApiBaseUrl, stationIcon.IconKey);
 					info.Title = station.Name;
-					info.InfoWindowContent = station.Name;
+					// Popups render this as HTML.
+					info.InfoWindowContent = System.Net.WebUtility.HtmlEncode(station.Name);
 					info.Type = 2;
+					info.IsExternal = externalGroupIds.Contains(station.DepartmentGroupId);
 
 					try
 					{
@@ -252,7 +257,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					MapMakerInfoData info = new MapMakerInfoData();
 					info.Id = $"c{call.CallId}";
 					info.Title = ProtectedDataEnvelope.SafeDisplay(call.Name);
-					info.InfoWindowContent = natureIsRedacted ? null : call.NatureOfCall;
+					// Popups render this as HTML, and anyone who can email or text the dispatch address writes it.
+					info.InfoWindowContent = natureIsRedacted ? null : StringHelpers.SanitizeHtmlForDisplay(call.NatureOfCall);
 					info.Type = 0;
 					info.IsLinkedCall = call.LinkedCallId.HasValue;
 
@@ -303,7 +309,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 						unitState, icons.ForUnit(unit, unitState), unitLocationTTL, unitAllowStatusWithNoLocationToOverwrite, DateTime.UtcNow);
 
 					if (unitMarker.Marker != null)
+					{
+						unitMarker.Marker.IsExternal = unit.StationGroupId.HasValue && externalGroupIds.Contains(unit.StationGroupId.Value);
 						result.Data.MapMakerInfos.Add(unitMarker.Marker);
+					}
 				}
 			}
 
@@ -320,7 +329,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 						icons.ForPerson(person.RoleList, personState), personnelLocationTTL, personnelAllowStatusWithNoLocationToOverwrite, DateTime.UtcNow);
 
 					if (personMarker.Marker != null)
+					{
+						personMarker.Marker.IsExternal = person.DepartmentGroupId.HasValue && externalGroupIds.Contains(person.DepartmentGroupId.Value);
 						result.Data.MapMakerInfos.Add(personMarker.Marker);
+					}
 				}
 			}
 
@@ -757,9 +769,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			if (layers != null && layers.Count > 0)
 			{
+				var callMapLayers = await _departmentSettingsService.GetCallMapLayersAsync(DepartmentId);
+
 				foreach (var layer in layers)
 				{
-					result.Data.Layers.Add(ConvertMapLayerData(layer));
+					result.Data.Layers.Add(ConvertMapLayerData(layer, callMapLayers));
 				}
 			}
 
@@ -1210,7 +1224,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(result);
 		}
 
-		public static GetMapLayersData ConvertMapLayerData(MapLayer layer)
+		public static GetMapLayersData ConvertMapLayerData(MapLayer layer, CallMapLayersConfig callMapLayers = null)
 		{
 			var result = new GetMapLayersData();
 
@@ -1223,6 +1237,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// An event layer is switched on by default while its event runs (every client reads this flag as is).
 			var now = DateTime.UtcNow;
 			result.IsOnByDefault = MapLayerEvents.IsShownByDefault(layer, now);
+			result.IsOnForCallMaps = callMapLayers?.IsShown(layer, now) ?? result.IsOnByDefault;
 			result.AddedById = layer.AddedById;
 			result.AddedOn = layer.AddedOn;
 			result.UpdatedById = layer.UpdatedById;
@@ -1558,7 +1573,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (floor.ImageData == null || floor.ImageData.Length == 0)
 				return NotFound();
 
-			return File(floor.ImageData, floor.ImageContentType ?? "image/png");
+			return File(floor.ImageData, SafeImages.ServedContentType(floor.ImageContentType));
 		}
 
 		/// <summary>
@@ -1863,7 +1878,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (layer.ImageData == null || layer.ImageData.Length == 0)
 				return NotFound();
 
-			return File(layer.ImageData, layer.ImageContentType ?? "image/png");
+			return File(layer.ImageData, SafeImages.ServedContentType(layer.ImageContentType));
 		}
 
 		/// <summary>
@@ -1949,8 +1964,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var result = new GetAllActiveLayersResult();
 
 			var mapLayers = await _mappingService.GetMapLayersForTypeDepartmentAsync(DepartmentId, MapLayerTypes.TopLevel);
-			if (mapLayers != null)
+			if (mapLayers != null && mapLayers.Count > 0)
 			{
+				var callMapLayers = await _departmentSettingsService.GetCallMapLayersAsync(DepartmentId);
 				// An event layer counts as on by default while its event runs (MapLayerEvents).
 				var now = DateTime.UtcNow;
 				foreach (var layer in mapLayers.Where(l => !l.IsDeleted && MapLayerEvents.IsShownByDefault(l, now)))
@@ -1963,7 +1979,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 						Type = layer.Type,
 						Color = layer.Color,
 						IsSearchable = layer.IsSearchable,
-						IsOnByDefault = true
+						IsOnByDefault = true,
+						IsOnForCallMaps = callMapLayers?.IsShown(layer, now) ?? true
 					});
 				}
 			}
@@ -2225,15 +2242,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (departmentId == null)
 				return Unauthorized();
 
-			if (lat < -85 || lat > 85 || lon < -180 || lon > 180 || width <= 0 || height <= 0)
+			if (!double.IsFinite(lat) || !double.IsFinite(lon) || !double.IsFinite(zoom) || lat < -85 || lat > 85 || lon < -180 || lon > 180 || width <= 0 || height <= 0)
 				return BadRequest();
 
 			var night = string.Equals(scheme, "night", StringComparison.OrdinalIgnoreCase);
 
 			// style: a preset preview (Mapping Settings) instead of the department's own style; additive, Omni never sends it.
 			var image = style.HasValue && Enum.IsDefined(typeof(MapStyleTypes), style.Value)
-				? await _staticMapService.GetStylePreviewAsync((MapStyleTypes)style.Value, night, lat, lon, zoom <= 0 ? 15 : zoom, width, height, scale, cancellationToken)
+				? await _staticMapService.GetStylePreviewAsync(departmentId.Value, (MapStyleTypes)style.Value, night, lat, lon, zoom <= 0 ? 15 : zoom, width, height, scale, cancellationToken)
 				: await _staticMapService.GetStaticMapAsync(departmentId.Value, key, lat, lon, zoom <= 0 ? 15 : zoom, width, height, scale, night, marker != 0, cancellationToken);
+
+			if (image == null)
+				return StatusCode(StatusCodes.Status429TooManyRequests);
 
 			Response.Headers["Cache-Control"] = "private, max-age=86400";
 			return File(image.Bytes, image.ContentType);

@@ -131,6 +131,7 @@ namespace Resgrid.Tests.TrainingT5
 				_runtime.Object, Mock.Of<ILmsPublicClassService>(), gate.Object, seats.Object, departments.Object, _profiles.Object, email.Object, Mock.Of<IEventAggregator>(),
 				Mock.Of<ILmsLearnerNoticesRepository>(), _userProfiles.Object, (_limiter = new Mock<IDepartmentAbuseLimiter>()).Object);
 			_limiter.Setup(l => l.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			_limiter.Setup(l => l.TryAcquireLearnerAccountEmailAsync(It.IsAny<Department>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 		}
 
 		/// <summary>The token an e-mail carried (the link's query value).</summary>
@@ -536,6 +537,21 @@ namespace Resgrid.Tests.TrainingT5
 			await _service.BeginPasswordResetAsync(DepartmentId, "pat@example.org");
 			_mail.Single().Subject.Should().Be("Réinitialisez votre mot de passe de formation");
 			_mail.Single().Body.Should().StartWith("Bonjour Pat,").And.Contain("/Learn/abcdefghjkmnpqrs/Reset?token=");
+		}
+
+		[Test]
+		public async Task Account_mail_past_its_cap_is_not_sent_and_leaves_the_link_already_mailed_working()
+		{
+			await _service.RegisterAsync(DepartmentId, new LmsLearnerRegistration { Email = "pat@example.org", FirstName = "Pat", LastName = "Lee", Password = "Str0ngPassword" });
+			var verify = TokenFrom(_mail.Single());
+			_limiter.Setup(l => l.TryAcquireLearnerAccountEmailAsync(It.IsAny<Department>(), "pat@example.org", It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+			await _service.ResendAccessEmailAsync(DepartmentId, "pat@example.org");
+
+			_mail.Should().ContainSingle("the second request is past the cap");
+			(await _service.VerifyEmailAsync(DepartmentId, verify, "Str0ngPassword", "Pat", "Lee")).Succeeded.Should().BeTrue();
+			await _service.BeginPasswordResetAsync(DepartmentId, "pat@example.org");
+			_mail.Should().ContainSingle();
 		}
 
 		[Test]

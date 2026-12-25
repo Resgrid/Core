@@ -216,6 +216,9 @@
   <data name="LayerImage" xml:space="preserve">
     <value>Layer Image</value>
   </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>The image could not be used. Upload a PNG, JPEG, GIF, BMP or WebP image of up to 150 megapixels.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve">
     <value>Images larger than 2048px will be automatically tiled.</value>
   </data>

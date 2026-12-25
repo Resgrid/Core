@@ -1,0 +1,805 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Arbeidsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Arbeidsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRuleSets" xml:space="preserve">
+    <value>Regelsets</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOptOuts" xml:space="preserve">
+    <value>Opt-outs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverrides" xml:space="preserve">
+    <value>Overschrijvingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Arbeidsregels toetsen inschrijvingen, toewijzingen en ruilen aan werk- en rustlimieten. Een regel kan informeren, waarschuwen, een reden vragen of blokkeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Name" xml:space="preserve">
+    <value>NWCG werk/rust (natuurbrand)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Description" xml:space="preserve">
+    <value>Werk/rust volgens NWCG Standards for Interagency Incident Business Management (PMS 902): 2 uur werk tegenover 1 uur rust, shifts van 16 uur, nooit meer dan 24 uur na elkaar van dienst, en 2 vrije dagen na 14 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Name" xml:space="preserve">
+    <value>EU-arbeidstijdrichtlijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Description" xml:space="preserve">
+    <value>Richtlijn 2003/88/EG: 11 uur dagelijkse rust, 24 uur wekelijkse rust, een gemiddelde week van 48 uur over 17 weken (leden mogen hiervan afzien), gemiddeld 8 uur nachtarbeid en een pauze na 6 uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Name" xml:space="preserve">
+    <value>Britse arbeidstijdregeling (Working Time Regulations)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Description" xml:space="preserve">
+    <value>Working Time Regulations 1998: 11 uur dagelijkse rust, 24 uur wekelijkse rust, een gemiddelde week van 48 uur over 17 weken (leden mogen hier schriftelijk van afzien), gemiddeld 8 uur nachtarbeid en een pauze na 6 uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Name" xml:space="preserve">
+    <value>Canada Labour Code (federaal)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Description" xml:space="preserve">
+    <value>Canada Labour Code, deel III: 8 uur rust tussen shifts en minstens één volledige rustdag per week; wie die grenzen overschrijdt, moet een reden opgeven (de Code staat uitzonderingen toe bij noodgevallen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Name" xml:space="preserve">
+    <value>Basisregels vermoeidheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Description" xml:space="preserve">
+    <value>Algemene waarschuwingen voor vermoeidheid voor elke dienst: een shift van meer dan 24 uur, minder dan 8 uur rust tussen shifts, meer dan 7 dagen na elkaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Name" xml:space="preserve">
+    <value>Aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Description" xml:space="preserve">
+    <value>Een lege regelset voor uw eigen regels.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackSourceNote" xml:space="preserve">
+    <value>De waarden in een pakket zijn voorgestelde uitgangspunten uit gepubliceerde regels; ze kunnen verouderd of onvolledig zijn of niet gelden voor uw dienst. Controleer elk getal aan de hand van de wetgeving in uw eigen rechtsgebied, uw arbeidsovereenkomsten en uw juridisch adviseur voordat u een set activeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxContinuousHours" xml:space="preserve">
+    <value>Maximale ononderbroken arbeidstijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinRestBetweenShifts" xml:space="preserve">
+    <value>Minimale rusttijd tussen shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxShiftLength" xml:space="preserve">
+    <value>Maximale duur van een shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingWindowWorkRest" xml:space="preserve">
+    <value>Verhouding werk/rust</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxConsecutiveDays" xml:space="preserve">
+    <value>Maximaal aantal dagen na elkaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinDaysOffAfter" xml:space="preserve">
+    <value>Vrije dagen na een reeks werkdagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.WeeklyRest" xml:space="preserve">
+    <value>Wekelijkse rust</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.NightWorkAverage" xml:space="preserve">
+    <value>Gemiddelde nachtarbeid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.BreakAfterHours" xml:space="preserve">
+    <value>Pauze na gewerkte uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingAverageHours" xml:space="preserve">
+    <value>Gemiddeld aantal uren per week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxContinuousHours" xml:space="preserve">
+    <value>{0} uur ononderbroken werk; de limiet is {1} uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinRestBetweenShifts" xml:space="preserve">
+    <value>Slechts {0} uur rust tussen shifts; er is minstens {1} uur nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxShiftLength" xml:space="preserve">
+    <value>Een shift van {0} uur; de langst toegestane duur is {1} uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingWindowWorkRest" xml:space="preserve">
+    <value>{0} uur gewerkt binnen het venster; hoogstens {1} uur blijft binnen de verhouding werk/rust.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxConsecutiveDays" xml:space="preserve">
+    <value>{0} dagen na elkaar gewerkt; de limiet is {1} dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinDaysOffAfter" xml:space="preserve">
+    <value>Slechts {0} vrije dagen na de reeks werkdagen; er zijn {1} vrije dagen nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.WeeklyRest" xml:space="preserve">
+    <value>De langste rust in de periode is {0} uur; er is minstens {1} uur nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.NightWorkAverage" xml:space="preserve">
+    <value>De nachtarbeid bedraagt gemiddeld {0} uur per dag; de limiet is {1} uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.BreakAfterHours" xml:space="preserve">
+    <value>Een shift van {0} uur vereist een pauze na {1} uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OverlappingShift" xml:space="preserve">
+    <value>Overlappende shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShift" xml:space="preserve">
+    <value>Overlapt {1} uur met {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShiftUnnamed" xml:space="preserve">
+    <value>Overlapt {0} uur met een andere shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingAverageHours" xml:space="preserve">
+    <value>De arbeidstijd bedraagt gemiddeld {0} uur per week over de referentieperiode; de limiet is {1} uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Hours" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Ratio" xml:space="preserve">
+    <value>Werkuren per uur rust</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowHours" xml:space="preserve">
+    <value>Venster (uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Days" xml:space="preserve">
+    <value>Dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.DaysOff" xml:space="preserve">
+    <value>Vrije dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowDays" xml:space="preserve">
+    <value>Periode (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.ReferenceWeeks" xml:space="preserve">
+    <value>Referentieperiode (weken)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.JoinGapMinutes" xml:space="preserve">
+    <value>Kortere pauzes tellen als arbeidstijd (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightStartMinute" xml:space="preserve">
+    <value>Begin van de nacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightEndMinute" xml:space="preserve">
+    <value>Einde van de nacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.MinNightHours" xml:space="preserve">
+    <value>Nachturen die een shift tot nachtshift maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Info" xml:space="preserve">
+    <value>Informatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Warn" xml:space="preserve">
+    <value>Waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Block" xml:space="preserve">
+    <value>Blokkeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.RequireReason" xml:space="preserve">
+    <value>Reden verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.SignUp" xml:space="preserve">
+    <value>Inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Assign" xml:space="preserve">
+    <value>Toewijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Trade" xml:space="preserve">
+    <value>Ruil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Offer" xml:space="preserve">
+    <value>Aanbod</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.TimeOff" xml:space="preserve">
+    <value>Verlof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Timecard" xml:space="preserve">
+    <value>Urenstaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Career" xml:space="preserve">
+    <value>Beroeps</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PartTime" xml:space="preserve">
+    <value>Deeltijds</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PerDiem" xml:space="preserve">
+    <value>Per dag betaald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Volunteer" xml:space="preserve">
+    <value>Vrijwilliger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PaidOnCall" xml:space="preserve">
+    <value>Betaald per oproep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Dispatcher" xml:space="preserve">
+    <value>Dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Contractor" xml:space="preserve">
+    <value>Externe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Custom" xml:space="preserve">
+    <value>Door de organisatie bepaald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRuleSets" xml:space="preserve">
+    <value>Nog geen regelsets. Voeg er een toe uit een pakket.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pack" xml:space="preserve">
+    <value>Pakket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>Geldig vanaf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AppliesTo" xml:space="preserve">
+    <value>Van toepassing op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Rules" xml:space="preserve">
+    <value>Regels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusInactive" xml:space="preserve">
+    <value>Niet actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Alle leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFromPack" xml:space="preserve">
+    <value>Een regelset uit een pakket toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddButton" xml:space="preserve">
+    <value>Regelset toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewActivate" xml:space="preserve">
+    <value>Voorbeeld bekijken en activeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Deactiveren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retire" xml:space="preserve">
+    <value>Buiten gebruik stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetireConfirm" xml:space="preserve">
+    <value>Deze regelset buiten gebruik stellen? De controles stoppen meteen en de set kan niet worden teruggehaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetHeading" xml:space="preserve">
+    <value>Regelset: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionNote" xml:space="preserve">
+    <value>Versie {0}. Elke wijziging verhoogt de versie; bij een afwijking wordt de versie geregistreerd waaronder ze is toegestaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToHelp" xml:space="preserve">
+    <value>Vink niets aan om de set op elk lid toe te passen. Voor een lid zonder arbeidsklasse gelden alleen sets die voor elk lid zijn bedoeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSet" xml:space="preserve">
+    <value>Regelset opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Regel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Limits" xml:space="preserve">
+    <value>Limieten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Severity" xml:space="preserve">
+    <value>Ernst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Points" xml:space="preserve">
+    <value>Gecontroleerd bij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.On" xml:space="preserve">
+    <value>Op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRule" xml:space="preserve">
+    <value>Regel opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRuleHeading" xml:space="preserve">
+    <value>Een regel toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Kies…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRules" xml:space="preserve">
+    <value>Deze set heeft nog geen regels.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakNote" xml:space="preserve">
+    <value>Een pauzeregel kan alleen informeren of waarschuwen: uit shiftgegevens blijkt niet wanneer er pauzes zijn genomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutNote" xml:space="preserve">
+    <value>Leden met een ondertekende afstandsverklaring worden niet aan deze regel getoetst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewHeading" xml:space="preserve">
+    <value>Voorbeeld van activering: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>Het rooster van de komende {0} dagen is aan deze set getoetst: {1} leden gecontroleerd, {2} met bevindingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRosterUnavailable" xml:space="preserve">
+    <value>Het rooster kon niet worden gelezen, dus er is geen voorbeeld. U kunt de set toch activeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewNoImpact" xml:space="preserve">
+    <value>Geen enkele komende shift van een lid overtreedt deze regels.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Findings" xml:space="preserve">
+    <value>Bevindingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivateButton" xml:space="preserve">
+    <value>Regelset activeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlreadyActive" xml:space="preserve">
+    <value>Deze regelset is actief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsHeading" xml:space="preserve">
+    <value>Afstandsverklaringen arbeidstijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsIntro" xml:space="preserve">
+    <value>Een lid dat een afstandsverklaring voor de gemiddelde week van 48 uur heeft ondertekend, wordt daar niet aan getoetst zolang de verklaring geldt. Bewaar de ondertekende overeenkomst in het dossier; het lid mag ze intrekken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOptOuts" xml:space="preserve">
+    <value>Geen afstandsverklaringen geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SignedOn" xml:space="preserve">
+    <value>Ondertekend op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WithdrawnOn" xml:space="preserve">
+    <value>Ingetrokken op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.RecordedBy" xml:space="preserve">
+    <value>Geregistreerd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InForce" xml:space="preserve">
+    <value>Van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordOptOut" xml:space="preserve">
+    <value>Een afstandsverklaring registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Afstandsverklaring registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Intrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutKindNote" xml:space="preserve">
+    <value>Alleen van de gemiddelde week van 48 uur kan worden afgezien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverridesIntro" xml:space="preserve">
+    <value>Bevindingen over arbeidsregels die in de laatste {0} dagen met een reden zijn genegeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOverrides" xml:space="preserve">
+    <value>Geen afwijkingen in de laatste {0} dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Measure" xml:space="preserve">
+    <value>Gemeten / limiet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Set" xml:space="preserve">
+    <value>Regelset</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Subject" xml:space="preserve">
+    <value>Voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.By" xml:space="preserve">
+    <value>Door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonWithheld" xml:space="preserve">
+    <value>Beschermd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoReasonKept" xml:space="preserve">
+    <value>Niet bewaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectShiftDay" xml:space="preserve">
+    <value>Shiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpBannerTitle" xml:space="preserve">
+    <value>Beschermde redenen voor afwijkingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsHeading" xml:space="preserve">
+    <value>Bevindingen arbeidsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Controle arbeidsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmReasonRequired" xml:space="preserve">
+    <value>Deze wijziging overtreedt een arbeidsregel. Geef een reden op om door te gaan; de reden wordt beschermd bewaard bij de afwijking.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlocked" xml:space="preserve">
+    <value>Deze wijziging overtreedt een arbeidsregel die ze blokkeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlockedHelp" xml:space="preserve">
+    <value>Iemand die voor dit lid de machtiging Arbeidsregels overschrijven heeft, kan de wijziging met een reden doorvoeren. Niemand kan een regel voor zichzelf negeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmOverride" xml:space="preserve">
+    <value>Deze wijziging overtreedt een arbeidsregel die ze blokkeert. U kunt voor dit lid met een reden van de regel afwijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GoAhead" xml:space="preserve">
+    <value>Doorgaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashWarnings" xml:space="preserve">
+    <value>Arbeidsregels: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashOverride" xml:space="preserve">
+    <value>Afwijking van arbeidsregel geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Regelset toegevoegd. Controleer de regels, bekijk het voorbeeld en activeer de set.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Activated" xml:space="preserve">
+    <value>Regelset geactiveerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivated" xml:space="preserve">
+    <value>Regelset gedeactiveerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>Regelset buiten gebruik gesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutRecorded" xml:space="preserve">
+    <value>Afstandsverklaring geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutWithdrawn" xml:space="preserve">
+    <value>Afstandsverklaring ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Arbeidsregels zijn niet ingeschakeld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>U hebt geen machtiging om dat te doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Dat item is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Voer een naam van hoogstens 100 tekens in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPack" xml:space="preserve">
+    <value>Kies een pakket.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEffectiveDate" xml:space="preserve">
+    <value>Voer een geldige ingangsdatum in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidClasses" xml:space="preserve">
+    <value>Kies arbeidsklassen uit de lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>Kies een regel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidParameters" xml:space="preserve">
+    <value>De limieten van de regel zijn niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSeverity" xml:space="preserve">
+    <value>Kies een ernst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPoints" xml:space="preserve">
+    <value>Kies waar de regel wordt gecontroleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Kies een actief lid van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidOptOutKind" xml:space="preserve">
+    <value>Alleen van de gemiddelde week van 48 uur kan worden afgezien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.OptOutExists" xml:space="preserve">
+    <value>Het lid heeft al een afstandsverklaring die van kracht is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Voer een geldige datum in (een intrekking kan niet vóór de ondertekening liggen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyWithdrawn" xml:space="preserve">
+    <value>Die afstandsverklaring is al ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.SetChanged" xml:space="preserve">
+    <value>De regelset is gewijzigd nadat het voorbeeld werd gemaakt. Bekijk opnieuw een voorbeeld voordat u de set activeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.Unreadable" xml:space="preserve">
+    <value>De limieten konden niet worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.HoursOutOfRange" xml:space="preserve">
+    <value>De uren liggen buiten het bereik voor deze regel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RatioOutOfRange" xml:space="preserve">
+    <value>De verhouding moet tussen 0,25 en 10 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowHoursOutOfRange" xml:space="preserve">
+    <value>Het venster moet tussen 4 en 168 uur liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOutOfRange" xml:space="preserve">
+    <value>Het aantal dagen moet tussen 1 en 60 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOffOutOfRange" xml:space="preserve">
+    <value>Het aantal vrije dagen moet tussen 1 en 14 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowDaysOutOfRange" xml:space="preserve">
+    <value>De periode moet tussen 1 en 28 dagen liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.ReferenceWeeksOutOfRange" xml:space="preserve">
+    <value>De referentieperiode moet tussen 1 en 17 weken liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.JoinGapOutOfRange" xml:space="preserve">
+    <value>De duur van de pauze moet tussen 0 en 240 minuten liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.NightWindowInvalid" xml:space="preserve">
+    <value>Het begin en het einde van de nacht moeten verschillen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.MinNightHoursOutOfRange" xml:space="preserve">
+    <value>Het aantal nachturen moet tussen 0,5 en 12 liggen en in de nacht passen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RestLongerThanWindow" xml:space="preserve">
+    <value>De rust moet korter zijn dan de periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.TooLong" xml:space="preserve">
+    <value>De limieten zijn te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Geen juridisch advies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>Ontario Employment Standards Act</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>Ontario Employment Standards Act, 2000: 11 uur rust per dag, 24 uur vrij per week en hoogstens 48 uur werk per week, tenzij het lid schriftelijk akkoord ging (waarschuwingen), met opmerkingen na een werkdag van 8 uur en wanneer na 5 uur een eetpauze van 30 minuten moet volgen. Brandweerlieden die onder de Fire Protection and Prevention Act vallen, zijn van deze regels vrijgesteld; ga na welke regels voor uw leden gelden.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

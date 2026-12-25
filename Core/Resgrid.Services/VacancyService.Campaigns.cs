@@ -72,6 +72,10 @@ namespace Resgrid.Services
 			return VacancyOutcome<CampaignPreview>.Ok(BuildPreview(vacancy, settings, budget, candidates, now));
 		}
 
+		/// <summary>One campaign start (single, or a whole ranked batch) counts as one message against the department's abuse caps.</summary>
+		private async Task<bool> AcquireCampaignStartAsync(int departmentId, CancellationToken cancellationToken) =>
+			await _abuseLimiter.TryAcquireMessageSendAsync(await _departments.GetDepartmentByIdAsync(departmentId, false), cancellationToken);
+
 		public async Task<VacancyOutcome<VacancyCampaign>> StartCampaignAsync(int departmentId, int staffingVacancyId, CampaignOptions options, VacancyActor actor,
 			CancellationToken cancellationToken = default)
 		{
@@ -97,6 +101,8 @@ namespace Resgrid.Services
 			var offered = candidates.Where(c => !c.IsSkipped).ToList();
 			if (offered.Count == 0)
 				return VacancyOutcome<VacancyCampaign>.Fail(VacancyErrors.NoCandidates);
+			if (!await AcquireCampaignStartAsync(departmentId, cancellationToken))
+				return VacancyOutcome<VacancyCampaign>.Fail(VacancyErrors.TooMany);
 
 			var estimate = VacancyCampaignRules.Estimate(offered);
 			var campaign = await _campaignRows.InsertAsync(new VacancyCampaign

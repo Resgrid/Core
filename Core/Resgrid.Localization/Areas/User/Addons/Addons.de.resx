@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Für diesen Abrechnungszeitraum bezahlt: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Auf diesem Server enthalten</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Nur gehostet</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Dies ist ein selbst gehosteter Server: Das Add-on ist für jede Abteilung kostenlos enthalten. Ein Abteilungsadministrator kann das Modul weiterhin ausschalten.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Benötigt einen von Resgrid gehosteten Dienst und ist daher auf einem selbst gehosteten Server nicht verfügbar.</value></data>
 </root>

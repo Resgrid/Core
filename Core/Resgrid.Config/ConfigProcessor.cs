@@ -8,8 +8,17 @@ namespace Resgrid.Config
 {
 	public static class ConfigProcessor
 	{
+		/// <summary>
+		/// Every date column is a PostgreSQL timestamp without time zone holding UTC. Without this switch Npgsql sends a UTC
+		/// DateTime as timestamptz and the server shifts it into its own time zone, so on a server not set to UTC the hosts would
+		/// store and compare different times. Npgsql reads it once, at its first use, so it is set where every host starts.
+		/// </summary>
+		private static void KeepPostgresTimestampsInUtc() => AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 		public static bool LoadAndProcessConfig(string path = null)
 		{
+			KeepPostgresTimestampsInUtc();
+
 			try
 			{
 				if (String.IsNullOrWhiteSpace(path))
@@ -75,6 +84,8 @@ namespace Resgrid.Config
 
 		public static bool LoadAndProcessEnvVariables(IEnumerable<KeyValuePair<string, string>> values)
 		{
+			KeepPostgresTimestampsInUtc();
+
 			Console.WriteLine($"Resgrid.Config: Processing Environment Variables");
 
 			bool hasSetAtLeastOneVariable = false;

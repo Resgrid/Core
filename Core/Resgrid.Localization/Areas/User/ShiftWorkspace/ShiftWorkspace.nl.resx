@@ -1,0 +1,2841 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Schedule.Loading" xml:space="preserve">
+    <value>Planning laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LoadError" xml:space="preserve">
+    <value>De planning kon niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.ZoneNote" xml:space="preserve">
+    <value>Tijden staan in de tijdzone van de organisatie ({0}, {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillFilled" xml:space="preserve">
+    <value>Ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillShort" xml:space="preserve">
+    <value>{0} tekort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillOpen" xml:space="preserve">
+    <value>{0} open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillNone" xml:space="preserve">
+    <value>Geen minima</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Mine" xml:space="preserve">
+    <value>U</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State1" xml:space="preserve">
+    <value>Van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State2" xml:space="preserve">
+    <value>Wacht op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State3" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State4" xml:space="preserve">
+    <value>Op de wachtlijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State5" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.KindStatic" xml:space="preserve">
+    <value>Statische shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.AllDay" xml:space="preserve">
+    <value>Hele dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Needed" xml:space="preserve">
+    <value>{0} nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Waitlisted" xml:space="preserve">
+    <value>{0} wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Updated" xml:space="preserve">
+    <value>De planning is gewijzigd en werd vernieuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Today" xml:space="preserve">
+    <value>Vandaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.PartError" xml:space="preserve">
+    <value>Een deel kon niet worden geladen: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.ErrorGeneric" xml:space="preserve">
+    <value>Dat is niet gelukt ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_found" xml:space="preserve">
+    <value>Die shiftdag bestaat niet meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_allowed" xml:space="preserve">
+    <value>U mag dat niet doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_signed_up" xml:space="preserve">
+    <value>U bent al ingeschreven voor deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_on_roster" xml:space="preserve">
+    <value>U staat al op deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.invalid_group" xml:space="preserve">
+    <value>Kies een groep voor deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.day_in_past" xml:space="preserve">
+    <value>Deze dag is al begonnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_on_shift" xml:space="preserve">
+    <value>U staat niet op deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_pending" xml:space="preserve">
+    <value>Dit wacht niet meer op een beslissing.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_eligible" xml:space="preserve">
+    <value>U voldoet niet aan de vereisten voor deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.group_full" xml:space="preserve">
+    <value>Deze groep is vol.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.role_required" xml:space="preserve">
+    <value>Voor deze dag is een functie nodig die u niet hebt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.invalid_request" xml:space="preserve">
+    <value>Maak eerst de ruil op deze dag ongedaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.labor_rule_blocked" xml:space="preserve">
+    <value>Een arbeidsregel blokkeert dit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.requires_reason" xml:space="preserve">
+    <value>Een arbeidsregel vraagt om een reden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_waitlisted" xml:space="preserve">
+    <value>U staat al op de wachtlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.seat_available" xml:space="preserve">
+    <value>Er is een plaats vrij: schrijf u in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_on_waitlist" xml:space="preserve">
+    <value>U staat niet op deze wachtlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.network" xml:space="preserve">
+    <value>De server is niet bereikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneSignup" xml:space="preserve">
+    <value>U bent ingeschreven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneSignupPending" xml:space="preserve">
+    <value>Uw inschrijving wacht op goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWithdraw" xml:space="preserve">
+    <value>U hebt u uitgeschreven voor de dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWaitlistJoin" xml:space="preserve">
+    <value>U staat op de wachtlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWaitlistLeave" xml:space="preserve">
+    <value>U hebt de wachtlijst verlaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborTitle" xml:space="preserve">
+    <value>Controle arbeidsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborIntro" xml:space="preserve">
+    <value>Resgrid berekent; uw organisatie bevestigt. Lees deze bevindingen voordat u doorgaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborBlocked" xml:space="preserve">
+    <value>Een regel blokkeert dit. Vraag het aan een verantwoordelijke.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborBlockedOverride" xml:space="preserve">
+    <value>Een regel blokkeert dit. U kunt dit overschrijven met een reden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborReason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborReasonHelp" xml:space="preserve">
+    <value>De regel vraagt om een reden; die wordt bij uw aanvraag geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborVersion" xml:space="preserve">
+    <value>Regelset versie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Today" xml:space="preserve">
+    <value>Vandaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Previous" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Month" xml:space="preserve">
+    <value>Maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Week" xml:space="preserve">
+    <value>Week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Agenda" xml:space="preserve">
+    <value>Lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Time" xml:space="preserve">
+    <value>Tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Event" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.NoEvents" xml:space="preserve">
+    <value>Geen shiftdagen in dit bereik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.ShowMore" xml:space="preserve">
+    <value>+{0} meer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.FilterShift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.AllShifts" xml:space="preserve">
+    <value>Alle shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.FilterGroup" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.AllGroups" xml:space="preserve">
+    <value>Alle groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.MineOnly" xml:space="preserve">
+    <value>Alleen mijn shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Subscribe" xml:space="preserve">
+    <value>Abonneren op mijn shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Filters" xml:space="preserve">
+    <value>Agendafilters</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Views" xml:space="preserve">
+    <value>Agendaweergaven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Navigation" xml:space="preserve">
+    <value>Door de agenda bladeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Showing" xml:space="preserve">
+    <value>Weergave {0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.Label" xml:space="preserve">
+    <value>Bezetting per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellFilled" xml:space="preserve">
+    <value>{0} ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellShort" xml:space="preserve">
+    <value>{0} te weinig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellOpen" xml:space="preserve">
+    <value>{0} open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellNeeded" xml:space="preserve">
+    <value>{0} personen nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellNone" xml:space="preserve">
+    <value>Geen opgevolgde shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellAlerts" xml:space="preserve">
+    <value>Bezettingsalarm: {0} tekort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellMine" xml:space="preserve">
+    <value>{0} van u</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.Summary" xml:space="preserve">
+    <value>{0} ingevuld · {1} tekort · {2} open · {3} personen nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendFilled" xml:space="preserve">
+    <value>Ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendShort" xml:space="preserve">
+    <value>Tekort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendOpen" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendNone" xml:space="preserve">
+    <value>Niets opgevolgd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.From" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.To" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.AllGroups" xml:space="preserve">
+    <value>Alle groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Role" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.AllRoles" xml:space="preserve">
+    <value>Alle functies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.EligibleOnly" xml:space="preserve">
+    <value>Alleen waarvoor ik in aanmerking kom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.ShowMine" xml:space="preserve">
+    <value>Mijn dagen tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Filters" xml:space="preserve">
+    <value>Inschrijvingsfilters</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Empty" xml:space="preserve">
+    <value>Geen open shiftdagen gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.SignUp" xml:space="preserve">
+    <value>Inschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Withdraw" xml:space="preserve">
+    <value>Terugtrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.JoinWaitlist" xml:space="preserve">
+    <value>Op de wachtlijst plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.LeaveWaitlist" xml:space="preserve">
+    <value>Wachtlijst verlaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Eligible" xml:space="preserve">
+    <value>U hebt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.NeedsRole" xml:space="preserve">
+    <value>Vereist {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.GroupFull" xml:space="preserve">
+    <value>Vol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.NoNeeds" xml:space="preserve">
+    <value>Open voor iedereen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.WithdrawTitle" xml:space="preserve">
+    <value>Uitschrijven voor deze dag?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.WithdrawText" xml:space="preserve">
+    <value>{0}, {1}. Uw plaats komt vrij voor iemand anders.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.LeaveWaitlistTitle" xml:space="preserve">
+    <value>De wachtlijst verlaten?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Started" xml:space="preserve">
+    <value>Deze dag is begonnen; wijzigingen verlopen via een verantwoordelijke.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.ApprovalRequired" xml:space="preserve">
+    <value>Goedkeuring vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.RangeTooLong" xml:space="preserve">
+    <value>Kies maximaal 62 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Upcoming" xml:space="preserve">
+    <value>Komende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Empty" xml:space="preserve">
+    <value>Niets gepland in de komende {0} dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Hours" xml:space="preserve">
+    <value>{0} uur in shift in de komende {1} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Notifications" xml:space="preserve">
+    <value>Mijn shiftmeldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Subscribe" xml:space="preserve">
+    <value>Abonneren op mijn shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RequestTimeOff" xml:space="preserve">
+    <value>Verlof aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.FindShifts" xml:space="preserve">
+    <value>Open shifts zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Window" xml:space="preserve">
+    <value>Toon de volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.WindowDays" xml:space="preserve">
+    <value>{0} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindShift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindStatic" xml:space="preserve">
+    <value>Statische shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindTimeOff" xml:space="preserve">
+    <value>Verlof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindTrade" xml:space="preserve">
+    <value>Ruil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindOffer" xml:space="preserve">
+    <value>Aanbod voor terugroeping</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeAsked" xml:space="preserve">
+    <value>{0} vroeg u om deze dag over te nemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeMine" xml:space="preserve">
+    <value>U hebt deze dag te ruil aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeOpen" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradePending" xml:space="preserve">
+    <value>Wacht op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeDone" xml:space="preserve">
+    <value>Geruild</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.OfferExpires" xml:space="preserve">
+    <value>Antwoorden vóór {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Approved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Partial" xml:space="preserve">
+    <value>Deel van de dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Actions" xml:space="preserve">
+    <value>Planningsacties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.All" xml:space="preserve">
+    <value>Alle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Signups" xml:space="preserve">
+    <value>Inschrijvingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Trades" xml:space="preserve">
+    <value>Ruilen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.TimeOff" xml:space="preserve">
+    <value>Verlof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Filter" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Empty" xml:space="preserve">
+    <value>Er wacht niets op u.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.What" xml:space="preserve">
+    <value>Shift of type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.When" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Waiting" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Approve" xml:space="preserve">
+    <value>Goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Deny" xml:space="preserve">
+    <value>Weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Note" xml:space="preserve">
+    <value>Notitie (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.ApproveTitle" xml:space="preserve">
+    <value>Goedkeuren: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.DenyTitle" xml:space="preserve">
+    <value>Weigeren: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.NoFindings" xml:space="preserve">
+    <value>Geen bevindingen voor arbeidsregels.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Approved" xml:space="preserve">
+    <value>Goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Denied" xml:space="preserve">
+    <value>Geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.TradeTo" xml:space="preserve">
+    <value>{0} tot {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Applicants" xml:space="preserve">
+    <value>{0} kandidaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Refused" xml:space="preserve">
+    <value>Niet beslist: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Count" xml:space="preserve">
+    <value>{0} wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Title" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Subtitle" xml:space="preserve">
+    <value>Elke shiftdag per maand, week, dag of lijst, met wat nog openstaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Title" xml:space="preserve">
+    <value>Inschrijvingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Subtitle" xml:space="preserve">
+    <value>Open shiftdagen en wat elke groep nog nodig heeft. Schrijf u in of uit, of ga op een wachtlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Title" xml:space="preserve">
+    <value>Mijn planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Subtitle" xml:space="preserve">
+    <value>Uw komende shifts, ruilen, verlof en aanbiedingen voor terugroeping.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Title" xml:space="preserve">
+    <value>Goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Subtitle" xml:space="preserve">
+    <value>Inschrijvingen, ruilen en verlof die op uw beslissing wachten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Title" xml:space="preserve">
+    <value>Roosterbord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Loading" xml:space="preserve">
+    <value>Rooster laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.LoadFailed" xml:space="preserve">
+    <value>Het rooster kon niet worden gelezen. Er wordt niets getoond in plaats van een leeg rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Previous" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Today" xml:space="preserve">
+    <value>Vandaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View" xml:space="preserve">
+    <value>Bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ViewDay" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ViewWeek" xml:space="preserve">
+    <value>Week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View2Weeks" xml:space="preserve">
+    <value>2 weken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View4Weeks" xml:space="preserve">
+    <value>4 weken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Shift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllShifts" xml:space="preserve">
+    <value>Alle shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllGroups" xml:space="preserve">
+    <value>Alle groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Print" xml:space="preserve">
+    <value>Afdrukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.TableView" xml:space="preserve">
+    <value>Tabelweergave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.BoardView" xml:space="preserve">
+    <value>Bordweergave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Undo" xml:space="preserve">
+    <value>Ongedaan maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Toolbar" xml:space="preserve">
+    <value>Bordhulpmiddelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatFilled" xml:space="preserve">
+    <value>Ingevuld / vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatOpen" xml:space="preserve">
+    <value>Open plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatOff" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatWarnings" xml:space="preserve">
+    <value>Waarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatPending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ClearFilter" xml:space="preserve">
+    <value>Iedereen tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pool" xml:space="preserve">
+    <value>Beschikbare leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolSearch" xml:space="preserve">
+    <value>Leden zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolRole" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllRoles" xml:space="preserve">
+    <value>Alle functies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolOnlyAvailable" xml:space="preserve">
+    <value>Alleen leden die niet op deze dag staan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolEmpty" xml:space="preserve">
+    <value>Geen leden gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolMore" xml:space="preserve">
+    <value>Nog {0} tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolHint" xml:space="preserve">
+    <value>Druk op Enter op een lid om het op te nemen, gebruik dan de pijltjestoetsen en Enter om het te plaatsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NoDays" xml:space="preserve">
+    <value>Geen shiftdagen in dit bereik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NoGroup" xml:space="preserve">
+    <value>Geen groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.DropHere" xml:space="preserve">
+    <value>Hier neerzetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AddHere" xml:space="preserve">
+    <value>Hier plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Needs" xml:space="preserve">
+    <value>Nog nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NeedLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Board.Filled" xml:space="preserve">
+    <value>Ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Seats" xml:space="preserve">
+    <value>Plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.SeatOpen" xml:space="preserve">
+    <value>Open plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.SeatShort" xml:space="preserve">
+    <value>{0} te weinig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Acting" xml:space="preserve">
+    <value>Waarnemend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.CertWarning" xml:space="preserve">
+    <value>Attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Conflict" xml:space="preserve">
+    <value>Conflict</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Partial" xml:space="preserve">
+    <value>Gedeeltelijk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Holdover" xml:space="preserve">
+    <value>Verlengde dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.EarlyRelief" xml:space="preserve">
+    <value>Vroege aflossing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Trade" xml:space="preserve">
+    <value>Ruil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Off" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Hidden" xml:space="preserve">
+    <value>Verborgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Blocked" xml:space="preserve">
+    <value>Niet gekwalificeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pick" xml:space="preserve">
+    <value>{0} opnemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Past" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Running" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.LeaveUnavailable" xml:space="preserve">
+    <value>Verlof kon niet worden gelezen: iemand met verlof kan als van dienst verschijnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.OpenDay" xml:space="preserve">
+    <value>Dag openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.GridLabel" xml:space="preserve">
+    <value>Raster van het roosterbord. Pijltjestoetsen verplaatsen, Enter neemt een lid op of plaatst het, Escape annuleert, Delete verwijdert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeTitle" xml:space="preserve">
+    <value>Deze wijziging toepassen op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeDayOnly" xml:space="preserve">
+    <value>Alleen deze dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeDayOnlyHint" xml:space="preserve">
+    <value>Alleen deze shiftdag wijzigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeFromThisDayOn" xml:space="preserve">
+    <value>Vanaf deze dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeFromThisDayOnHint" xml:space="preserve">
+    <value>Het vaste rooster wijzigt vanaf deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeSeatOnly" xml:space="preserve">
+    <value>Een plaats wordt alleen voor deze dag ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeAssign" xml:space="preserve">
+    <value>{0} toevoegen aan {1} op {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeMove" xml:space="preserve">
+    <value>{0} verplaatsen naar {1} op {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeRemove" xml:space="preserve">
+    <value>{0} verwijderen uit {1} op {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeSeat" xml:space="preserve">
+    <value>Plaats {0} in {1} op {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Apply" xml:space="preserve">
+    <value>Toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonTitle" xml:space="preserve">
+    <value>Een reden is nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonLabel" xml:space="preserve">
+    <value>Reden om door te gaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonHint" xml:space="preserve">
+    <value>Arbeidsregels vragen om een reden voor deze wijziging. Die wordt bij de overschrijving geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Findings" xml:space="preserve">
+    <value>Bevindingen arbeidsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Saving" xml:space="preserve">
+    <value>Opslaan…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceEmpty" xml:space="preserve">
+    <value>Niets hier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceMember" xml:space="preserve">
+    <value>{0}, {1}, {2}</value>
+  </data>
+  <data name="Board.AnnounceSeat" xml:space="preserve">
+    <value>Plaats {0}, {1}, {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceCell" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Board.AnnounceDropTarget" xml:space="preserve">
+    <value>Plaatsen op {0} {1} {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnouncePicked" xml:space="preserve">
+    <value>{0} opgenomen. Gebruik de pijltjestoetsen om de plek te kiezen, Enter om te plaatsen, Escape om te annuleren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceCancelled" xml:space="preserve">
+    <value>Geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceNoChange" xml:space="preserve">
+    <value>{0} staat er al.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceChooseScope" xml:space="preserve">
+    <value>Kies of de wijziging voor {0} alleen voor deze dag geldt of vanaf deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceSaved" xml:space="preserve">
+    <value>Wijziging voor {0} opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceUndone" xml:space="preserve">
+    <value>Wijziging voor {0} teruggedraaid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceReason" xml:space="preserve">
+    <value>Een reden is nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceFailed" xml:space="preserve">
+    <value>De wijziging voor {0} is niet uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.DayIsPast" xml:space="preserve">
+    <value>Deze dag is voorbij en kan niet meer wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NotAllowed" xml:space="preserve">
+    <value>U bent niet verantwoordelijk voor deze groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AlreadyOnDay" xml:space="preserve">
+    <value>Dat lid staat al op deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_found" xml:space="preserve">
+    <value>Die shiftdag is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_allowed" xml:space="preserve">
+    <value>U bent niet verantwoordelijk voor deze groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.day_in_past" xml:space="preserve">
+    <value>Deze dag is voorbij en kan niet meer wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.already_on_roster" xml:space="preserve">
+    <value>Dat lid staat al op deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_on_shift" xml:space="preserve">
+    <value>Dat lid staat niet op deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_group" xml:space="preserve">
+    <value>Die groep maakt geen deel uit van de shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.labor_rule_blocked" xml:space="preserve">
+    <value>Een arbeidsregel blokkeert deze wijziging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.requires_reason" xml:space="preserve">
+    <value>Een reden is nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.scope_not_available" xml:space="preserve">
+    <value>"Vanaf deze dag" is nog niet beschikbaar. Gebruik "Alleen deze dag".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.move_not_available" xml:space="preserve">
+    <value>Een lid van het vaste rooster kan hier nog niet worden verplaatst. Verwijder het en voeg het daarna toe aan de andere groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_scope" xml:space="preserve">
+    <value>Kies alleen deze dag of vanaf deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_request" xml:space="preserve">
+    <value>De wijziging kon niet worden uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.network" xml:space="preserve">
+    <value>De server is niet bereikbaar. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ErrorGeneric" xml:space="preserve">
+    <value>De wijziging kon niet worden uitgevoerd ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Dismiss" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.TableCaption" xml:space="preserve">
+    <value>Rooster per dag, shift en groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColDate" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColShift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColGroup" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColMember" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColStatus" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColNeeds" xml:space="preserve">
+    <value>Nog nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatusOnDuty" xml:space="preserve">
+    <value>Van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Live" xml:space="preserve">
+    <value>Het rooster is gewijzigd; vernieuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Title" xml:space="preserve">
+    <value>Shiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Loading" xml:space="preserve">
+    <value>Dag laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NotFound" xml:space="preserve">
+    <value>Deze shiftdag is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Back" xml:space="preserve">
+    <value>Terug naar het bord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Timeline" xml:space="preserve">
+    <value>Tijdlijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.TimelineLabel" xml:space="preserve">
+    <value>Wie van dienst is doorheen de dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Window" xml:space="preserve">
+    <value>{0} tot {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Members" xml:space="preserve">
+    <value>Op het rooster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NeedsRemaining" xml:space="preserve">
+    <value>Resterende behoeften</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AllFilled" xml:space="preserve">
+    <value>Elke behoefte is ingevuld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.SeatsOpen" xml:space="preserve">
+    <value>{0} vereiste plaatsen zijn open.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.OpenSlots" xml:space="preserve">
+    <value>Nog {0} personen nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AddMember" xml:space="preserve">
+    <value>Een lid toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AddTo" xml:space="preserve">
+    <value>Toevoegen aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Add" xml:space="preserve">
+    <value>Toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ChooseMember" xml:space="preserve">
+    <value>Kies een lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NoMembers" xml:space="preserve">
+    <value>Nog niemand in deze groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Warnings" xml:space="preserve">
+    <value>Waarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ConflictLine" xml:space="preserve">
+    <value>{0}: {1} tot {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.CertLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Day.ZoneNote" xml:space="preserve">
+    <value>Tijden staan in de tijdzone van de organisatie ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.TitleNew" xml:space="preserve">
+    <value>Nieuwe shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.TitleEdit" xml:space="preserve">
+    <value>Shift bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Basics" xml:space="preserve">
+    <value>Basisgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.CodeHint" xml:space="preserve">
+    <value>Een kort label dat op agenda's en borden verschijnt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Color" xml:space="preserve">
+    <value>Kleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ContrastOk" xml:space="preserve">
+    <value>Tekst op deze kleur is leesbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ContrastLow" xml:space="preserve">
+    <value>Tekst op deze kleur is moeilijk leesbaar; kies een donkerdere of lichtere kleur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Times" xml:space="preserve">
+    <value>Tijden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Start" xml:space="preserve">
+    <value>Begint om</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LengthHours" xml:space="preserve">
+    <value>Duur (uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LengthMinutes" xml:space="preserve">
+    <value>en minuten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.WindowPreview" xml:space="preserve">
+    <value>Loopt van {0} tot {1}{2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NextDay" xml:space="preserve">
+    <value> de volgende dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LaterDay" xml:space="preserve">
+    <value> na {0} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DstNote" xml:space="preserve">
+    <value>Uren zijn verstreken tijd: bij een zomer-/wintertijdwissel duurt een dag een uur langer of korter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Assigned" xml:space="preserve">
+    <value>Toegewezen (vast rooster)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Signup" xml:space="preserve">
+    <value>Inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SignupOnly" xml:space="preserve">
+    <value>U kunt alleen inschrijfshifts aanmaken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RequireApproval" xml:space="preserve">
+    <value>Inschrijvingen vereisen goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Groups" xml:space="preserve">
+    <value>Groepen en functiebehoeften</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddGroup" xml:space="preserve">
+    <value>Groep toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseGroup" xml:space="preserve">
+    <value>Kies een groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveGroup" xml:space="preserve">
+    <value>Groep verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Role" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseRole" xml:space="preserve">
+    <value>Kies een functie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Required" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddRole" xml:space="preserve">
+    <value>Functiebehoefte toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveRole" xml:space="preserve">
+    <value>Functiebehoefte verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NoGroups" xml:space="preserve">
+    <value>Nog geen groepen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Roster" xml:space="preserve">
+    <value>Vast rooster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RosterHint" xml:space="preserve">
+    <value>Leden op elke dag van de shift, per groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddMember" xml:space="preserve">
+    <value>Lid toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseMember" xml:space="preserve">
+    <value>Kies een lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveMember" xml:space="preserve">
+    <value>Lid verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NoMembers" xml:space="preserve">
+    <value>Nog niemand op het vaste rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Seats" xml:space="preserve">
+    <value>Plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatsHint" xml:space="preserve">
+    <value>In te vullen functies op elke dag (vereist rotaties).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddSeat" xml:space="preserve">
+    <value>Plaats toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatName" xml:space="preserve">
+    <value>Naam van de plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatGroup" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatAnyGroup" xml:space="preserve">
+    <value>Hele shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatRole" xml:space="preserve">
+    <value>Vereist functie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatAnyRole" xml:space="preserve">
+    <value>Elk lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatUnit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatNoUnit" xml:space="preserve">
+    <value>Geen eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatMinimum" xml:space="preserve">
+    <value>Minimum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatRequired" xml:space="preserve">
+    <value>Verplichte plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveSeat" xml:space="preserve">
+    <value>Plaats verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Days" xml:space="preserve">
+    <value>Dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DaysHint" xml:space="preserve">
+    <value>Selecteer de datums waarop de shift loopt. Begonnen dagen zijn vergrendeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DaysSelected" xml:space="preserve">
+    <value>{0} dagen geselecteerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.PrevMonth" xml:space="preserve">
+    <value>Vorige maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NextMonth" xml:space="preserve">
+    <value>Volgende maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Locked" xml:space="preserve">
+    <value>Vergrendeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysTitle" xml:space="preserve">
+    <value>Dagen verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysMessage" xml:space="preserve">
+    <value>Deze {0} dagen uit de shift verwijderen? Inschrijvingen op die dagen worden geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysConfirm" xml:space="preserve">
+    <value>Deze {0} dagen verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllTitle" xml:space="preserve">
+    <value>Geen komende dagen meer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllMessage" xml:space="preserve">
+    <value>Hierna heeft de shift geen komende dagen meer. Toch verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllConfirm" xml:space="preserve">
+    <value>Alles verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Save" xml:space="preserve">
+    <value>Shift opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Saving" xml:space="preserve">
+    <value>Opslaan…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Saved" xml:space="preserve">
+    <value>De shift is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SavedWithDays" xml:space="preserve">
+    <value>De shift is opgeslagen: {0} dagen toegevoegd, {1} verwijderd, {2} behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.BackToShifts" xml:space="preserve">
+    <value>Terug naar shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.OpenDetails" xml:space="preserve">
+    <value>Dispatchers en andere gegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NameRequired" xml:space="preserve">
+    <value>Voer een naam in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.not_found" xml:space="preserve">
+    <value>De shift is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.not_allowed" xml:space="preserve">
+    <value>U kunt deze shift niet wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.name_required" xml:space="preserve">
+    <value>Voer een naam in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.start_time_invalid" xml:space="preserve">
+    <value>De starttijd is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.end_time_invalid" xml:space="preserve">
+    <value>De eindtijd is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.duration_out_of_range" xml:space="preserve">
+    <value>De duur moet tussen 1 minuut en 336 uur liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.signup_only" xml:space="preserve">
+    <value>U kunt alleen inschrijfshifts aanmaken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.groups_outside_scope" xml:space="preserve">
+    <value>Kies minstens één groep, en alleen groepen waarvoor u verantwoordelijk bent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_group" xml:space="preserve">
+    <value>Een groep is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_role" xml:space="preserve">
+    <value>Een functie is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_user" xml:space="preserve">
+    <value>Een lid is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_date" xml:space="preserve">
+    <value>Een datum is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.too_many_days" xml:space="preserve">
+    <value>Te veel dagen in één keer opslaan (maximaal 400).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.no_days" xml:space="preserve">
+    <value>Selecteer minstens één dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_request" xml:space="preserve">
+    <value>De shift kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.network" xml:space="preserve">
+    <value>De server is niet bereikbaar. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ErrorGeneric" xml:space="preserve">
+    <value>De shift kon niet worden opgeslagen ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatError" xml:space="preserve">
+    <value>Een plaats kon niet worden opgeslagen ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Title" xml:space="preserve">
+    <value>Bemanningen van statische shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Loading" xml:space="preserve">
+    <value>Bemanningen laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.LoadFailed" xml:space="preserve">
+    <value>De bemanningen konden niet worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NotCounted" xml:space="preserve">
+    <value>Bemanningen van statische (eenheids)shifts tellen in deze organisatie niet als van dienst (Roosterinstellingen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Empty" xml:space="preserve">
+    <value>Geen statische shiftdagen deze week.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Week" xml:space="preserve">
+    <value>Week van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Unit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NoUnit" xml:space="preserve">
+    <value>Geen eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NoCrew" xml:space="preserve">
+    <value>Geen bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Edit" xml:space="preserve">
+    <value>Statische shift bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.ViewDay" xml:space="preserve">
+    <value>Dag bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Off" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.ReadOnly" xml:space="preserve">
+    <value>Bemanningen komen uit statische shifts en worden op de statische shift zelf gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.TabsLabel" xml:space="preserve">
+    <value>Shiftwerkruimte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Board" xml:space="preserve">
+    <value>Bord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Calendar" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Signups" xml:space="preserve">
+    <value>Inschrijvingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.MySchedule" xml:space="preserve">
+    <value>Mijn planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.YourShifts" xml:space="preserve">
+    <value>Uw shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Approvals" xml:space="preserve">
+    <value>Goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.OnDuty" xml:space="preserve">
+    <value>Van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Shifts" xml:space="preserve">
+    <value>Shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Crews" xml:space="preserve">
+    <value>Statische shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Templates" xml:space="preserve">
+    <value>Sjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Staffing" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.TimeOff" xml:space="preserve">
+    <value>Verlof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Trades" xml:space="preserve">
+    <value>Ruilen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Callbacks" xml:space="preserve">
+    <value>Terugroepingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Recall" xml:space="preserve">
+    <value>Wederoproeping</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Rotations" xml:space="preserve">
+    <value>Rotaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Availability" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Coverage" xml:space="preserve">
+    <value>Bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.LaborRules" xml:space="preserve">
+    <value>Arbeidsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.ShiftLogs" xml:space="preserve">
+    <value>Shiftlogboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.TimePay" xml:space="preserve">
+    <value>Tijd en loon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.DispatcherDesk" xml:space="preserve">
+    <value>Dispatchpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Sharing" xml:space="preserve">
+    <value>Delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.MyNotifications" xml:space="preserve">
+    <value>Mijn meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Notifications" xml:space="preserve">
+    <value>Meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Settings" xml:space="preserve">
+    <value>Roosterinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.StaffingAutomation" xml:space="preserve">
+    <value>Automatisering beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.NewShift" xml:space="preserve">
+    <value>Nieuwe shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.NewStaticShift" xml:space="preserve">
+    <value>Nieuwe statische shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.RequestTimeOff" xml:space="preserve">
+    <value>Verlof aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.StartCallback" xml:space="preserve">
+    <value>Terugroeping starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.OpenBoard" xml:space="preserve">
+    <value>Het bord openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.ClassicDay" xml:space="preserve">
+    <value>Klassieke dagpagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Board.Title" xml:space="preserve">
+    <value>Roosterbord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Board.Subtitle" xml:space="preserve">
+    <value>Wie waar werkt, per dag, groep en plaats. Sleep een lid of gebruik het toetsenbord: Enter om op te nemen, pijltjestoetsen om te verplaatsen, Enter om te plaatsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Title" xml:space="preserve">
+    <value>Shiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Subtitle" xml:space="preserve">
+    <value>Het dagrooster per groep en plaats, met de uren van elk lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.NewTitle" xml:space="preserve">
+    <value>Nieuwe shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.EditTitle" xml:space="preserve">
+    <value>Shift bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.Subtitle" xml:space="preserve">
+    <value>Naam, tijden, groepen en behoeften, vast rooster, plaatsen en dagen op één pagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Title" xml:space="preserve">
+    <value>Statische shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Subtitle" xml:space="preserve">
+    <value>Eenheidsbemanningen uit statische shifts, naast het shiftrooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.ListTitle" xml:space="preserve">
+    <value>Statische shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Times" xml:space="preserve">
+    <value>Tijden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.None" xml:space="preserve">
+    <value>Nog geen statische shifts.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.CrewsTitle" xml:space="preserve">
+    <value>Bemanningen deze week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Title" xml:space="preserve">
+    <value>Sjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Subtitle" xml:space="preserve">
+    <value>Opgeslagen dagroosters en shiftdefinities. Pas er een toe op een reeks dagen, eerst met een voorbeeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Empty" xml:space="preserve">
+    <value>Nog geen sjablonen. Sla het rooster van een dag op vanuit het bord, of een shift vanuit de editor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Kind" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Shift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Entries" xml:space="preserve">
+    <value>Items</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Updated" xml:space="preserve">
+    <value>Bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.KindDay" xml:space="preserve">
+    <value>Dagrooster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.KindDefinition" xml:space="preserve">
+    <value>Shiftdefinitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Apply" xml:space="preserve">
+    <value>Toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.DeleteConfirm" xml:space="preserve">
+    <value>Dit sjabloon verwijderen? Al toegepaste roosters wijzigen niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Deleted" xml:space="preserve">
+    <value>Het sjabloon is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyTitle" xml:space="preserve">
+    <value>Sjabloon toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Start" xml:space="preserve">
+    <value>Eerste dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Days" xml:space="preserve">
+    <value>Aantal dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Scope" xml:space="preserve">
+    <value>Bereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ScopeDay" xml:space="preserve">
+    <value>Alleen deze dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ScopeFrom" xml:space="preserve">
+    <value>Vanaf de eerste dag (vast rooster)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Mode" xml:space="preserve">
+    <value>Modus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ModeMerge" xml:space="preserve">
+    <value>Toevoegen aan het bestaande rooster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ModeReplace" xml:space="preserve">
+    <value>Het rooster vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Reason" xml:space="preserve">
+    <value>Reden (als een arbeidsregel erom vraagt)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Preview" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyNow" xml:space="preserve">
+    <value>Deze wijzigingen toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Applied" xml:space="preserve">
+    <value>Het sjabloon is toegepast: {0} toegevoegd, {1} verwijderd, {2} verplaatst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.PreviewTitle" xml:space="preserve">
+    <value>Wat zal wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Date" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Change" xml:space="preserve">
+    <value>Wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.State" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.NoChanges" xml:space="preserve">
+    <value>Er zou niets wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.CreateShift" xml:space="preserve">
+    <value>Nieuwe shift op basis van dit sjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Error" xml:space="preserve">
+    <value>Het sjabloon kon niet worden toegepast ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Add" xml:space="preserve">
+    <value>Toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Move" xml:space="preserve">
+    <value>Verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Apply" xml:space="preserve">
+    <value>Zal toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.NoChange" xml:space="preserve">
+    <value>Geen wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Skipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Blocked" xml:space="preserve">
+    <value>Geblokkeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Applied" xml:space="preserve">
+    <value>Toegepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Failed" xml:space="preserve">
+    <value>Mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Title" xml:space="preserve">
+    <value>Shiftdefinities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Open" xml:space="preserve">
+    <value>Openen in editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.NotFound" xml:space="preserve">
+    <value>Die shift of dag is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Hub" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Title" xml:space="preserve">
+    <value>Shiftinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Subtitle" xml:space="preserve">
+    <value>Planningstools, organisatieregels en uw eigen shiftinstellingen op één plek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Scheduling" xml:space="preserve">
+    <value>Planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Department" xml:space="preserve">
+    <value>Organisatieregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Personal" xml:space="preserve">
+    <value>Uw instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.CrewsHelp" xml:space="preserve">
+    <value>Eenheidsbemanningen die volgens een vast patroon werken, en wie ze bemant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.TemplatesHelp" xml:space="preserve">
+    <value>Opgeslagen dagroosters en shiftdefinities om te hergebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.StaffingHelp" xml:space="preserve">
+    <value>Wijzig wie een dag werkt zonder de shift te bewerken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.RotationsHelp" xml:space="preserve">
+    <value>Rotatiepatronen, ploegen en functies voor elke shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.LaborRulesHelp" xml:space="preserve">
+    <value>Arbeidsduur- en rustlimieten, opt-outs en overschrijvingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.SettingsHelp" xml:space="preserve">
+    <value>Organisatieregels over hoe het rooster wordt berekend en wie als van dienst telt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.StaffingAutomationHelp" xml:space="preserve">
+    <value>Regels die open plaatsen invullen en de bezetting automatisch aanpassen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.NotificationsHelp" xml:space="preserve">
+    <value>Welke shiftmeldingen de organisatie verstuurt, en wanneer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.MyNotificationsHelp" xml:space="preserve">
+    <value>De shiftmeldingen die u ontvangt en uw overzichtsbericht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.SharingHelp" xml:space="preserve">
+    <value>Agendafeeds en gedeelde roosterlinks.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Saved" xml:space="preserve">
+    <value>Het sjabloon is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.SaveShiftTitle" xml:space="preserve">
+    <value>Een shift als sjabloon opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.SaveButton" xml:space="preserve">
+    <value>Sjabloon opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.NewShiftName" xml:space="preserve">
+    <value>Naam van de nieuwe shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.AllGroups" xml:space="preserve">
+    <value>Alle groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ReasonRequired" xml:space="preserve">
+    <value>Een arbeidsregel vereist een reden voor deze wijzigingen. Voer er een in en bekijk het voorbeeld opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyShift" xml:space="preserve">
+    <value>Toepassen op shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.SaveTemplateTitle" xml:space="preserve">
+    <value>Deze dag als sjabloon opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.EditShift" xml:space="preserve">
+    <value>Shift bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ToolsLabel" xml:space="preserve">
+    <value>Roosterwijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.DayButton" xml:space="preserve">
+    <value>Dag kopiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.WeekButton" xml:space="preserve">
+    <value>Week kopiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Button" xml:space="preserve">
+    <value>Bulkwijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Button" xml:space="preserve">
+    <value>Sjabloon toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.DayTitle" xml:space="preserve">
+    <value>Het rooster van een dag kopiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.WeekTitle" xml:space="preserve">
+    <value>Het rooster van een week kopiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.Intro" xml:space="preserve">
+    <value>Kopieert wie op het rooster staat naar andere dagen. Er wijzigt niets totdat u het voorbeeld hebt bekeken en toegepast.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceShift" xml:space="preserve">
+    <value>Kopiëren van shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceDay" xml:space="preserve">
+    <value>Van dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceWeek" xml:space="preserve">
+    <value>Van de week die begint op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetShift" xml:space="preserve">
+    <value>Naar shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SameShift" xml:space="preserve">
+    <value>Dezelfde shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetDay" xml:space="preserve">
+    <value>Naar dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetWeek" xml:space="preserve">
+    <value>Naar de week die begint op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.Through" xml:space="preserve">
+    <value>Tot en met {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Title" xml:space="preserve">
+    <value>Roosterwijziging in bulk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Intro" xml:space="preserve">
+    <value>Leden op meerdere dagen tegelijk toevoegen, verwijderen of verplaatsen. Er wijzigt niets totdat u het voorbeeld hebt bekeken en toegepast.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Changes" xml:space="preserve">
+    <value>Wijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.RowLabel" xml:space="preserve">
+    <value>Wijziging {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Kind" xml:space="preserve">
+    <value>Actie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindAdd" xml:space="preserve">
+    <value>Toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindRemove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindMove" xml:space="preserve">
+    <value>Naar een andere groep verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ChooseMember" xml:space="preserve">
+    <value>Kies een lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.FromGroup" xml:space="preserve">
+    <value>Van groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ToGroup" xml:space="preserve">
+    <value>Naar groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.AnyGroup" xml:space="preserve">
+    <value>Om het even welke groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ChooseGroup" xml:space="preserve">
+    <value>Kies een groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.AddRow" xml:space="preserve">
+    <value>Nog een wijziging toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.RemoveRow" xml:space="preserve">
+    <value>Deze wijziging verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Title" xml:space="preserve">
+    <value>Een roostersjabloon toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Intro" xml:space="preserve">
+    <value>Zet de leden die in een dagroostersjabloon zijn opgeslagen op de dagen die u kiest. Er wijzigt niets totdat u het voorbeeld hebt bekeken en toegepast.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Template" xml:space="preserve">
+    <value>Sjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.ChooseTemplate" xml:space="preserve">
+    <value>Kies een sjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Loading" xml:space="preserve">
+    <value>Sjablonen laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.LoadFailed" xml:space="preserve">
+    <value>De sjablonen konden niet worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.None" xml:space="preserve">
+    <value>Er zijn nog geen dagroostersjablonen. Sla er eerst een op vanuit een shiftdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Option" xml:space="preserve">
+    <value>{0} ({1} leden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.ForGroup" xml:space="preserve">
+    <value>Geldt alleen voor {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Shift" xml:space="preserve">
+    <value>Toepassen op shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.TemplateShift" xml:space="preserve">
+    <value>De shift van het sjabloon ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Scope" xml:space="preserve">
+    <value>Hoelang de wijziging geldt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopeOneTime" xml:space="preserve">
+    <value>Eenmalig: alleen de gekozen dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopeOneTimeHint" xml:space="preserve">
+    <value>Het vaste rooster blijft zoals het is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopePermanent" xml:space="preserve">
+    <value>Permanent: vanaf deze dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopePermanentHint" xml:space="preserve">
+    <value>Het vaste rooster wijzigt vanaf de startdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.From" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.To" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.StartDay" xml:space="preserve">
+    <value>Vanaf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.DaysChosen" xml:space="preserve">
+    <value>{0} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Mode" xml:space="preserve">
+    <value>Leden die al op die dagen staan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeMerge" xml:space="preserve">
+    <value>Behouden en de nieuwe leden toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeReplace" xml:space="preserve">
+    <value>Vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeReplaceHint" xml:space="preserve">
+    <value>Leden die niet in de kopie of het sjabloon staan, worden van die dagen verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Note" xml:space="preserve">
+    <value>Notitie (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.NoteHint" xml:space="preserve">
+    <value>Wordt in het auditlogboek geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Preview" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Previewing" xml:space="preserve">
+    <value>Controleren…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Back" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Apply" xml:space="preserve">
+    <value>Wijzigingen toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Applying" xml:space="preserve">
+    <value>Toepassen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.PreviewHeading" xml:space="preserve">
+    <value>Wat zal wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Counts" xml:space="preserve">
+    <value>{0} te wijzigen, {1} al in orde, {2} overgeslagen, {3} geblokkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.CountsFailed" xml:space="preserve">
+    <value>{0} konden niet worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.NothingToDo" xml:space="preserve">
+    <value>Er zou niets wijzigen: elk lid staat al waar dit het zou plaatsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.BlockedNote" xml:space="preserve">
+    <value>Een arbeidsregel blokkeert deze wijziging, dus kan ze niet worden toegepast. Wijzig de dagen of de leden en bekijk het voorbeeld opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.TableCaption" xml:space="preserve">
+    <value>Geplande wijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColChange" xml:space="preserve">
+    <value>Wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColResult" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColNotes" xml:space="preserve">
+    <value>Reden of waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeAdd" xml:space="preserve">
+    <value>Toevoegen aan {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeRemove" xml:space="preserve">
+    <value>Verwijderen uit {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeMove" xml:space="preserve">
+    <value>Verplaatsen van {0} naar {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.FromDate" xml:space="preserve">
+    <value>Vanaf {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Apply" xml:space="preserve">
+    <value>Zal wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.NoChange" xml:space="preserve">
+    <value>Al in orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Skipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Blocked" xml:space="preserve">
+    <value>Geblokkeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Applied" xml:space="preserve">
+    <value>Gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Failed" xml:space="preserve">
+    <value>Mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ErrorGeneric" xml:space="preserve">
+    <value>De roosterwijziging kon niet worden uitgevoerd ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.ShiftRequired" xml:space="preserve">
+    <value>Kies een shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.DateInvalid" xml:space="preserve">
+    <value>Voer een geldige datum in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.RangeBackwards" xml:space="preserve">
+    <value>De einddatum ligt vóór de startdatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TooManyDays" xml:space="preserve">
+    <value>Kies maximaal {0} dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.SameDay" xml:space="preserve">
+    <value>Kies een andere dag of shift om naar te kopiëren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.NoChanges" xml:space="preserve">
+    <value>Voeg minstens één wijziging toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.MemberRequired" xml:space="preserve">
+    <value>Kies voor elke wijziging een lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.GroupRequired" xml:space="preserve">
+    <value>Kies de groepen voor elke toevoeging en verplaatsing.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.MoveSameGroup" xml:space="preserve">
+    <value>Voor een verplaatsing zijn twee verschillende groepen nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TooMany" xml:space="preserve">
+    <value>Dat zijn te veel wijzigingen tegelijk (maximaal {0}). Kies minder dagen of leden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TemplateRequired" xml:space="preserve">
+    <value>Kies een sjabloon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.AnnounceApplied" xml:space="preserve">
+    <value>Rooster bijgewerkt: {0} toegevoegd, {1} verwijderd, {2} verplaatst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.AnnounceAppliedFailed" xml:space="preserve">
+    <value>Rooster bijgewerkt: {0} toegevoegd, {1} verwijderd, {2} verplaatst. {3} konden niet worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_found" xml:space="preserve">
+    <value>De shift, dag of het sjabloon is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_allowed" xml:space="preserve">
+    <value>U mag deze wijziging niet uitvoeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_request" xml:space="preserve">
+    <value>De roosterwijziging kon niet worden uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_scope" xml:space="preserve">
+    <value>Kies eenmalig of permanent (een permanente wijziging heeft één startdag).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.too_many" xml:space="preserve">
+    <value>Dat zijn te veel wijzigingen tegelijk. Kies minder dagen of leden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_member" xml:space="preserve">
+    <value>Niet langer lid van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_group" xml:space="preserve">
+    <value>De groep maakt geen deel uit van deze shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.day_in_past" xml:space="preserve">
+    <value>De dag is begonnen of voorbij.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.no_shift_day" xml:space="preserve">
+    <value>De shift loopt niet op deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.already_on" xml:space="preserve">
+    <value>Staat daar al op het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_on" xml:space="preserve">
+    <value>Staat daar niet op het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_assigned_shift" xml:space="preserve">
+    <value>Alleen een toegewezen shift (vast rooster) kan vanaf een dag wijzigen. Kies eenmalig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_blocked" xml:space="preserve">
+    <value>Een arbeidsregel blokkeert deze wijziging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.requires_reason" xml:space="preserve">
+    <value>Een arbeidsregel vraagt om een reden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.failed" xml:space="preserve">
+    <value>De wijziging kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.qualification_missing" xml:space="preserve">
+    <value>Mist een kwalificatie die de groep vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.on_leave" xml:space="preserve">
+    <value>Met verlof op die dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_warning" xml:space="preserve">
+    <value>Een arbeidsregel waarschuwt voor deze wijziging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.empty_template" xml:space="preserve">
+    <value>Het sjabloon heeft geen leden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.network" xml:space="preserve">
+    <value>De server is niet bereikbaar. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ApplyToPast" xml:space="preserve">
+    <value>De nieuwe tijden ook toepassen op al begonnen dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ApplyToPastHelp" xml:space="preserve">
+    <value>Begonnen dagen behouden hun tijden tenzij dit is aangevinkt. De wijziging wordt in het auditlogboek geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeSignupOnly" xml:space="preserve">
+    <value>Een inschrijfshift heeft geen vast rooster, dus wijzigingen gelden alleen voor de dagen die u kiest.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_assigned_shift" xml:space="preserve">
+    <value>Dit is een inschrijfshift en heeft dus geen vast rooster. Gebruik "Alleen deze dag".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.already_on" xml:space="preserve">
+    <value>Dat lid staat daar al op het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_on" xml:space="preserve">
+    <value>Dat lid staat daar niet op het rooster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Tools" xml:space="preserve">
+    <value>Hulpmiddelen voor deze dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsLabel" xml:space="preserve">
+    <value>Inschrijvingen, ruilen en dispatchers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsLoading" xml:space="preserve">
+    <value>Inschrijvingen, ruilen en dispatchers laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsFailed" xml:space="preserve">
+    <value>Inschrijvingen, ruilen en dispatchers voor deze dag konden niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsRetry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Title" xml:space="preserve">
+    <value>Dispatching en automatisering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Subtitle" xml:space="preserve">
+    <value>Dispatchers van dienst en automatisering van de bezetting voor deze shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Saved" xml:space="preserve">
+    <value>Instellingen voor dispatching en automatisering opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.BackToEditor" xml:space="preserve">
+    <value>Terug naar de editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.PendingCount" xml:space="preserve">
+    <value>{0} wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.Menu" xml:space="preserve">
+    <value>Starten…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.NewShift" xml:space="preserve">
+    <value>Nieuwe shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.NewRotation" xml:space="preserve">
+    <value>Nieuwe rotatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.RequestTimeOff" xml:space="preserve">
+    <value>Verlof aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.PrintRoster" xml:space="preserve">
+    <value>Rooster afdrukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.StartCallback" xml:space="preserve">
+    <value>Terugroeping starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Views" xml:space="preserve">
+    <value>Komende of voorbije dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.History" xml:space="preserve">
+    <value>Geschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryRange" xml:space="preserve">
+    <value>Weergave van {0} tot {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryHours" xml:space="preserve">
+    <value>{0} uur in shift op deze dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryEmpty" xml:space="preserve">
+    <value>Geen voorbije shifts van {0} tot {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryOlder" xml:space="preserve">
+    <value>Oudere dagen tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryLoaded" xml:space="preserve">
+    <value>{0} tot {1} geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryEnd" xml:space="preserve">
+    <value>De geschiedenis gaat hier {0} dagen terug.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Removed" xml:space="preserve">
+    <value>Verwijderd of geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedHelp" xml:space="preserve">
+    <value>Dagen waarop een verantwoordelijke u heeft verwijderd of uw aanvraag heeft afgewezen, van een week geleden tot {0} dagen vooruit. Een dag waarop u opnieuw wordt geplaatst, verdwijnt uit deze lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedBadge" xml:space="preserve">
+    <value>Verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RefusedBadge" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedNote" xml:space="preserve">
+    <value>Notitie: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Bids" xml:space="preserve">
+    <value>Offertes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Packs" xml:space="preserve">
+    <value>Pakketten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.LaborAnalytics" xml:space="preserve">
+    <value>Arbeidsanalyses</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

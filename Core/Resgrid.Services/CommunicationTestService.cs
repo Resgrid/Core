@@ -52,6 +52,7 @@ namespace Resgrid.Services
 		private readonly IQueueService _queueService;
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
+		private readonly ISubscriptionsService _subscriptionsService;
 
 		public CommunicationTestService(
 			ICommunicationTestRepository communicationTestRepository,
@@ -72,8 +73,10 @@ namespace Resgrid.Services
 			IPhoneNumberProcesserProvider phoneNumberProcesser,
 			IQueueService queueService,
 			IUnitOfWork unitOfWork,
-			IDepartmentAbuseLimiter departmentAbuseLimiter)
+			IDepartmentAbuseLimiter departmentAbuseLimiter,
+			ISubscriptionsService subscriptionsService)
 		{
+			_subscriptionsService = subscriptionsService;
 			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_communicationTestRepository = communicationTestRepository;
 			_communicationTestRunRepository = communicationTestRunRepository;
@@ -637,6 +640,12 @@ namespace Resgrid.Services
 			if (!canTransmit)
 				Logging.LogInfo($"CommunicationTest: run {communicationTestRunId} sent nothing, DoNotBroadcast is on and department {run.DepartmentId} is not bypassed.");
 
+			// As for a real dispatch: a plan without texts and phone calls sends neither, whatever flags its members carry.
+			var planIncludesTextsAndCalls = !results.Any(r => r.Channel == (int)CommunicationTestChannel.Sms || r.Channel == (int)CommunicationTestChannel.Voice)
+				|| await _subscriptionsService.GetTextAndVoiceAccessAsync(run.DepartmentId) != TextAndVoiceAccess.NotIncluded;
+			if (!planIncludesTextsAndCalls)
+				Logging.LogInfo($"CommunicationTest: run {communicationTestRunId} sent no texts or phone calls, department {run.DepartmentId}'s plan does not include them.");
+
 			int sent = 0;
 
 			foreach (var result in results)
@@ -677,11 +686,11 @@ namespace Resgrid.Services
 								break;
 
 							case CommunicationTestChannel.Sms:
-								succeeded = await SendTestSmsAsync(result, profile, run.RunCode, test.Name, departmentNumber, run.DepartmentId);
+								succeeded = planIncludesTextsAndCalls && await SendTestSmsAsync(result, profile, run.RunCode, test.Name, departmentNumber, run.DepartmentId);
 								break;
 
 							case CommunicationTestChannel.Voice:
-								succeeded = await SendTestVoiceAsync(result, profile);
+								succeeded = planIncludesTextsAndCalls && await SendTestVoiceAsync(result, profile);
 								break;
 
 							case CommunicationTestChannel.Push:

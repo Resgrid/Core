@@ -51,6 +51,11 @@ namespace Resgrid.Tests.Services
 		private Mock<IIncidentCommandNotificationService> _commandNotificationService;
 		private IncidentCommandService _service;
 
+		private Mock<IDepartmentsService> _departments;
+		private Mock<IDepartmentLinksService> _links;
+		private readonly HashSet<string> _foreignUsers = new HashSet<string>();
+		private readonly List<DepartmentLink> _linkRows = new List<DepartmentLink>();
+
 		[SetUp]
 		public void SetUp()
 		{
@@ -82,6 +87,14 @@ namespace Resgrid.Tests.Services
 			_logRepo.Setup(x => x.InsertAsync(It.IsAny<CommandLogEntry>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 				.ReturnsAsync((CommandLogEntry e, CancellationToken ct, bool b) => e);
 
+			_departments = new Mock<IDepartmentsService>();
+			_departments.Setup(x => x.GetDepartmentMemberAsync(It.IsAny<string>(), Dept, It.IsAny<bool>()))
+				.ReturnsAsync((string userId, int departmentId, bool bypass) => _foreignUsers.Contains(userId) ? null : new DepartmentMember { UserId = userId, DepartmentId = departmentId });
+			_links = new Mock<IDepartmentLinksService>();
+			_links.Setup(x => x.GetAllLinksForDepartmentAsync(Dept)).ReturnsAsync(() => _linkRows);
+			_foreignUsers.Clear();
+			_linkRows.Clear();
+
 			_service = new IncidentCommandService(_commandRepo.Object, _nodeRepo.Object, _assignmentRepo.Object,
 				_objectiveRepo.Object, _timerRepo.Object, _annotationRepo.Object, _logRepo.Object, _transferRepo.Object,
 				_commandsService.Object, _callsService.Object, _checkInTimerService.Object, _voiceService.Object,
@@ -92,7 +105,8 @@ namespace Resgrid.Tests.Services
 				new Mock<IIncidentAdHocUnitRepository>().Object, new Mock<IIncidentAdHocPersonnelRepository>().Object,
 				new Mock<IIncidentNeedUpdateRepository>().Object,
 				new Mock<IIncidentMapRepository>().Object,
-				new Mock<IIncidentNeedEntityRepository>().Object, new Mock<ICallDispatchStatusService>().Object, new Mock<IQueueService>().Object);
+				new Mock<IIncidentNeedEntityRepository>().Object, new Mock<ICallDispatchStatusService>().Object, new Mock<IQueueService>().Object,
+				departmentsService: new Lazy<IDepartmentsService>(() => _departments.Object), departmentLinksService: new Lazy<IDepartmentLinksService>(() => _links.Object));
 		}
 
 		private void ArrangeCall(bool checkInTimersEnabled = true, int departmentId = Dept)
@@ -607,6 +621,100 @@ namespace Resgrid.Tests.Services
 			var saved = await _service.AssignResourceAsync(NewAssignment((int)ResourceAssignmentKind.LinkedDeptUnit, "77"), "user1");
 
 			saved.Should().NotBeNull();
+		}
+
+		// Tenant scope: a posted unit or user id must be the department's own or shared through an accepted, enabled link; an unchanged
+		// stored id is always accepted, so an offline replay is never refused.
+
+		private void ArrangeLink(int other, bool enabled = true, bool accepted = true, bool shares = true) => _linkRows.Add(new DepartmentLink
+		{
+			DepartmentId = Dept, LinkedDepartmentId = other, LinkEnabled = enabled, LinkAccepted = accepted ? DateTime.UtcNow : (DateTime?)null,
+			LinkedDepartmentShareUnits = shares, LinkedDepartmentSharePersonnel = shares
+		});
+
+		[TestCase(false, false, false, false)]
+		[TestCase(true, false, true, false)]
+		[TestCase(true, true, false, false)]
+		[TestCase(true, true, true, true)]
+		public async Task AssignResourceAsync_ForeignUnit_NeedsAnAcceptedSharingLink(bool enabled, bool accepted, bool shares, bool allowed)
+		{
+			ArrangeForcedLane();
+			_unitsService.Setup(x => x.GetUnitByIdAsync(77)).ReturnsAsync(new Unit { UnitId = 77, DepartmentId = Dept + 1, Name = "Foreign 77" });
+			ArrangeLink(Dept + 1, enabled, accepted, shares);
+
+			var saved = await _service.AssignResourceAsync(NewAssignment((int)ResourceAssignmentKind.LinkedDeptUnit, "77"), "user1");
+
+			(saved != null).Should().Be(allowed);
+			_logRepo.Verify(x => x.InsertAsync(It.Is<CommandLogEntry>(e => e.Description.Contains("Foreign 77")), It.IsAny<CancellationToken>(), It.IsAny<bool>()),
+				allowed ? Times.Once() : Times.Never());
+		}
+
+		[Test]
+		public async Task AssignResourceAsync_ReplayOfAStoredAssignment_IsAcceptedAfterTheLinkIsGone()
+		{
+			ArrangeForcedLane();
+			_unitsService.Setup(x => x.GetUnitByIdAsync(77)).ReturnsAsync(new Unit { UnitId = 77, DepartmentId = Dept + 1, Name = "Foreign 77" });
+			var replay = NewAssignment((int)ResourceAssignmentKind.LinkedDeptUnit, "77");
+			replay.ResourceAssignmentId = "ra-1";
+			_assignmentRepo.Setup(x => x.GetByIdAsync("ra-1")).ReturnsAsync(new ResourceAssignment
+			{
+				ResourceAssignmentId = "ra-1", DepartmentId = Dept, CallId = CallId, IncidentCommandId = "ic1",
+				ResourceKind = (int)ResourceAssignmentKind.LinkedDeptUnit, ResourceId = "77"
+			});
+
+			(await _service.AssignResourceAsync(replay, "user1")).Should().NotBeNull();
+		}
+
+		[TestCase(true)]
+		[TestCase(false)]
+		public async Task SaveNodeAsync_LeadFromAnotherDepartment_NeedsASharingLink(bool linked)
+		{
+			ArrangeForcedLane();
+			_nodeRepo.Setup(x => x.InsertAsync(It.IsAny<CommandStructureNode>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((CommandStructureNode n, CancellationToken ct, bool b) => n);
+			_foreignUsers.Add("victim");
+			_departments.Setup(x => x.GetDepartmentMemberAsync("victim", Dept + 1, It.IsAny<bool>()))
+				.ReturnsAsync(new DepartmentMember { UserId = "victim", DepartmentId = Dept + 1 });
+			if (linked)
+				ArrangeLink(Dept + 1);
+
+			var saved = await _service.SaveNodeAsync(new CommandStructureNode { IncidentCommandId = "ic1", DepartmentId = Dept, Name = "Staging", PrimaryLeadUserId = "victim" }, "user1");
+
+			(saved != null).Should().Be(linked);
+		}
+
+		[Test]
+		public async Task SaveNodeAsync_ExternalLeadAndUnchangedStoredLead_AreAccepted()
+		{
+			ArrangeForcedLane();
+			_foreignUsers.Add("left-since");
+			_nodeRepo.Setup(x => x.GetByIdAsync("node-9")).ReturnsAsync(new CommandStructureNode
+			{
+				CommandStructureNodeId = "node-9", IncidentCommandId = "ic1", DepartmentId = Dept, CallId = CallId, Name = "Staging", PrimaryLeadUserId = "left-since"
+			});
+			_nodeRepo.Setup(x => x.SaveOrUpdateAsync(It.IsAny<CommandStructureNode>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((CommandStructureNode n, CancellationToken ct, bool b) => n);
+
+			var saved = await _service.SaveNodeAsync(new CommandStructureNode
+			{
+				CommandStructureNodeId = "node-9", IncidentCommandId = "ic1", DepartmentId = Dept, Name = "Staging 2",
+				PrimaryLeadUserId = "left-since", SecondaryLeadName = "Jane External", SecondaryLeadPhone = "555-0100"
+			}, "user1");
+
+			saved.Should().NotBeNull();
+		}
+
+		[Test]
+		public async Task TransferCommandAndAssignRole_ToAStranger_AreRefused()
+		{
+			ArrangeForcedLane();
+			_foreignUsers.Add("victim");
+
+			(await _service.TransferCommandAsync(Dept, "ic1", "user1", "victim", null)).Should().BeNull();
+			(await _service.AssignIncidentRoleAsync(new IncidentRoleAssignment { IncidentCommandId = "ic1", DepartmentId = Dept, UserId = "victim" }, "user1")).Should().BeNull();
+
+			_transferRepo.Verify(x => x.InsertAsync(It.IsAny<CommandTransfer>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+			_roleRepo.Verify(x => x.InsertAsync(It.IsAny<IncidentRoleAssignment>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
 		}
 
 		[Test]

@@ -57,7 +57,7 @@
 						@foreach (var t in Model.Templates)
 						{
 							<tr>
-								<td><a asp-controller="RecordsExportTemplates" asp-action="Edit" asp-route-area="User" asp-route-id="@t.RmsExportTemplateId">@t.Name</a> @if (!t.IsEnabled) { <span class="label label-default">@commonLocalizer["Disabled"]</span> } @if (t.IncludeNarrative || t.IncludeRestricted) { <span class="label label-warning" title="@localizer["ExportEgressAcknowledgedOn"] @When(t.EgressAcknowledgedOn)"><i class="fa fa-exclamation-triangle"></i></span> }</td>
+								<td><a asp-controller="RecordsExportTemplates" asp-action="Edit" asp-route-area="User" asp-route-id="@t.RmsExportTemplateId">@t.Name</a> @if (!t.IsEnabled) { <span class="label label-default">@localizer["ConnectorDisabled"]</span> } @if (t.IncludeNarrative || t.IncludeRestricted) { <span class="label label-warning" title="@localizer["ExportEgressAcknowledgedOn"] @When(t.EgressAcknowledgedOn)"><i class="fa fa-exclamation-triangle"></i></span> }</td>
 								<td><code>@t.TemplateKey</code></td>
 								<td>@((RmsExportFormat)t.Format)</td>
 								<td>@((RmsExportScope)t.Scope == RmsExportScope.Window ? localizer["ExportScopeWindow"] : localizer["ExportScopeTriggeringRecord"])</td>

@@ -1338,6 +1338,27 @@
       "RuleIds": [],
       "Prominence": "Detail",
       "DocsPath": "/web-app/people-counts/"
+    },
+    {
+      "Id": "announcements",
+      "AreaId": "communication",
+      "LabelKey": "Feature.announcements",
+      "PurposeKey": "FeaturePurpose.announcements",
+      "ValueKey": "FeatureValue.announcements",
+      "ExampleKey": "AreaExample.communication",
+      "AdoptionKey": "FeatureSetup.announcements",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "Announcements",
+        "Action": "Index"
+      },
+      "Requirements": [],
+      "SettingIds": [
+        "permission.PublishAnnouncements"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/announcements/"
     }
   ],
   "Rules": [
@@ -1896,6 +1917,17 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-12-03T00:00:00Z"
+    },
+    {
+      "Id": "announcements",
+      "Locale": "en",
+      "TitleKey": "Feature.announcements",
+      "Body": "Announcements. A message from the department that each member sees full screen the next time they open the app, or when the app comes back to the screen, and closes with Tap to continue. Each member sees it once, whatever number of devices they use; one closed without a connection is recorded when the connection returns. Holders of Publish Announcements (department admins by default) write a title (up to 150 characters) and a plain-text message (up to 4,000), and choose who it is for: everyone, or the members of any chosen group, role, shift, unit type or certification. A group means its own members, not those of groups under it, and members who join later see the announcement while it is showing. It starts now or at a set department time and ends at a set time or when any publisher withdraws it. An edit can show it again to members who already closed it. A push notification when it starts is optional and off by default; it is an ordinary notification, never a dispatch tone, and goes only to members who have not closed it. Several announcements show one after another, oldest first. An incoming call or a call the member opened from a notification always comes first. A BigBoard shows an announcement for 60 seconds and then returns to the board, which does not count as closed. The announcement's page lists by name who has closed it and when, and who has not. At most 20 announcements may be scheduled or showing at once. Free, no add-on.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "announcements",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-23T00:00:00Z"
     }
   ]
 }

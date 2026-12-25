@@ -184,6 +184,10 @@ namespace Resgrid.Tests.TrainingT0
 			TrainingDueDates.NextRepeatOn(null, Utc(2026, 1, 31)).Should().BeNull();
 			TrainingDueDates.NextRepeatOn(0, Utc(2026, 1, 31)).Should().BeNull();
 			TrainingDueDates.NextRepeatOn(12, Utc(2026, 1, 31)).Should().Be(Utc(2027, 1, 31));
+			TrainingDueDates.FirstRepeatAfter(null, Utc(2026, 1, 31), Utc(2026, 6, 1)).Should().BeNull();
+			TrainingDueDates.FirstRepeatAfter(1, Utc(2026, 1, 31), Utc(2026, 1, 31)).Should().Be(Utc(2026, 2, 28));
+			TrainingDueDates.FirstRepeatAfter(1, Utc(2026, 1, 31), Utc(2026, 3, 1)).Should().Be(Utc(2026, 3, 31), "the day of the month does not drift through February");
+			TrainingDueDates.FirstRepeatAfter(12, Utc(2024, 2, 1), Utc(2026, 2, 1)).Should().Be(Utc(2027, 2, 1), "a repeat due now is past");
 		}
 	}
 }

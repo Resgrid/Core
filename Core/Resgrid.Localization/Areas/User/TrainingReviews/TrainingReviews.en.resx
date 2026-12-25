@@ -607,4 +607,10 @@
   <data name="Notice.AnInstructor" xml:space="preserve">
     <value>An instructor</value>
   </data>
+  <data name="training_submission_step_up_required" xml:space="preserve">
+    <value>Approving signs this submission and needs a fresh identity check. Verify your identity again, then approve.</value>
+  </data>
+  <data name="Action.ApproveSignsHelp" xml:space="preserve">
+    <value>Approving signs this submission as approved, including the hours you approve and the evidence files. You may be asked to verify your identity.</value>
+  </data>
 </root>

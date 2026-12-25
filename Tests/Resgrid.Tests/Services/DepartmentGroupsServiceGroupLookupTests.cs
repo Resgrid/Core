@@ -51,6 +51,23 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Members_of_a_group_and_every_group_above_it_are_listed_nearest_first()
+		{
+			var parents = new Dictionary<int, int?> { { 30, 20 }, { 20, 10 }, { 10, null } };
+			var groups = new Mock<IDepartmentGroupsRepository>();
+			groups.Setup(g => g.GetGroupByGroupIdAsync(It.IsAny<int>()))
+				.ReturnsAsync((int id) => new DepartmentGroup { DepartmentGroupId = id, DepartmentId = DepartmentId, ParentDepartmentGroupId = parents[id] });
+			_members.Setup(m => m.GetAllGroupMembersByGroupIdAsync(It.IsAny<int>())).ReturnsAsync((int id) => Rows.Where(r => r.DepartmentGroupId == id));
+			var service = new DepartmentGroupsService(groups.Object, _members.Object, Mock.Of<ISubscriptionsService>(), Mock.Of<IAddressService>(),
+				Mock.Of<IDepartmentsService>(), Mock.Of<IGeoLocationProvider>(), Mock.Of<IDepartmentSettingsService>(), Mock.Of<IEventAggregator>(),
+				Mock.Of<ICacheProvider>(), Mock.Of<IIdentityRepository>(), Mock.Of<IUnitOfWork>());
+
+			var members = await service.GetAllMembersForGroupAndAncestorsAsync(30);
+
+			members.Select(m => m.DepartmentGroupMemberId).Should().Equal(3, 4, 1, 2);
+		}
+
+		[Test]
 		public async Task Every_users_group_matches_the_single_lookup()
 		{
 			var groupIds = await _service.GetGroupIdsForAllUsersInDepartmentAsync(DepartmentId);

@@ -1,0 +1,23 @@
+/* Private dispatch number, language and intake pages (HostedDispatchLanguage/_Shell). The heading, tabs, cards, tables and
+   field grid come from the theme, workspace.css and module-workspace.css; this adds the two things those have no component for. */
+
+/* A label that wraps its own control, for repeated rows whose fields have no ids. */
+.rgw-field { display: block; margin: 0; }
+.rgw-field > .form-control { margin-top: 5px; font-weight: 400; }
+.rgw-grid > .form-group.rgw-field-end { align-self: end; }
+
+/* Optional settings folded under their name. */
+.rgw-disclosure { margin: 0 0 15px 0; border: 1px solid #e7eaec; border-radius: 3px; background: #ffffff; }
+.rgw-disclosure > summary { padding: 10px 15px; color: #245b7c; font-weight: 600; cursor: pointer; }
+.rgw-disclosure > summary:hover { background: #f3f7fa; }
+.rgw-disclosure > summary:focus-visible { outline: 2px solid #1c84c6; outline-offset: -2px; }
+.rgw-disclosure[open] > summary { border-bottom: 1px solid #e7eaec; }
+.rgw-disclosure-body { padding: 15px; }
+.rgw-disclosure-body > :last-child { margin-bottom: 0; }
+.rgw-disclosure .rgw-disclosure { background: #fcfcfd; }
+
+/* The exact wording a caller hears or an approver accepts. */
+.rgw-notice { margin: 0 0 10px 0; padding: 10px 15px; border-left: 3px solid #1c84c6; background: #f3f7fa; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Full-width actions in a side column wrap their label instead of overflowing it. */
+.rgw-side-action { white-space: normal; }

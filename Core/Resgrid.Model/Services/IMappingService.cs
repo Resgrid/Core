@@ -38,6 +38,12 @@ namespace Resgrid.Model.Services
 
 		Task<List<Poi>> GetPOIsForDepartmentAsync(int departmentId);
 
+		/// <summary>
+		/// The department's POIs a list of calls or statuses points at, each with its Type. Ids of another department, and null
+		/// or zero ids, are left out; with none left nothing is read.
+		/// </summary>
+		Task<List<Poi>> GetPOIsByIdsAsync(int departmentId, IEnumerable<int?> poiIds);
+
 		Task<List<Poi>> GetDestinationPOIsForDepartmentAsync(int departmentId);
 
 		Task<Poi> GetPOIByIdAsync(int poiId);

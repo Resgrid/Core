@@ -254,6 +254,15 @@
   <data name="PrintCallsToPrinterHint" xml:space="preserve">
     <value>سيؤدي تفعيل هذا الخيار إلى طباعة مكالمة على الطابعة المحددة عند إرفاق وحدة أو شخص من هذه المجموعة (إرساله) إلى مكالمة</value>
   </data>
+  <data name="IsExternal" xml:space="preserve">
+    <value>موارد خارجية</value>
+  </data>
+  <data name="IsExternalHint" xml:space="preserve">
+    <value>الوحدات والأشخاص في هذه المجموعة، وفي كل مجموعة تحتها، يتبعون جهة أخرى (مساعدة متبادلة أو مركز طوارئ). يستبعدهم Dispatch وBigBoard من القوائم والخرائط والأعداد ما لم يختر أحد إظهارهم. ما زال بإمكان بطاقات الاستجابة اختيارهم، ويظهرون في أي مكالمة يُرسلون إليها. ولا يُرسلون أبدًا تلقائيًا إلى مكالمة تنتظر. لا يُنبَّهون بشأن المكالمات ما لم يكن خيار تنبيه الموارد الخارجية مفعّلًا في إعدادات التوزيع.</value>
+  </data>
+  <data name="ExternalBadge" xml:space="preserve">
+    <value>خارجية</value>
+  </data>
   <data name="GeofencePageTitle" xml:space="preserve">
     <value>حدود المجموعة</value>
   </data>

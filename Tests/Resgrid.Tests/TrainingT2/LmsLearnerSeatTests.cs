@@ -400,6 +400,35 @@ namespace Resgrid.Tests.TrainingT2
 			(_world.SeatReads - reads).Should().Be(1, "one seat read for the department (R-L9)");
 		}
 
+		[Test]
+		public async Task The_in_progress_reminder_reaches_a_member_behind_a_full_batch_of_rows_that_cannot_be_reminded()
+		{
+			var (course, _, lessons) = await _world.PublishedCourseAsync("Idle", LmsWorld.Reading("One"), LmsWorld.Reading("Two"));
+			foreach (var user in new[] { LmsWorld.Member, LmsWorld.Member2 })
+			{
+				var enrollment = await EnrollAsync(user, course.LmsCourseId);
+				await _world.Learner.SaveProgressAsync(D, user, enrollment.LmsEnrollmentId, lessons[0].LmsLessonId, new LmsProgressInput { Seconds = 10 });
+				_world.Enrollments.Rows.Single(e => e.LmsEnrollmentId == enrollment.LmsEnrollmentId).LastActivityOn = DateTime.UtcNow.AddDays(-30);
+			}
+			Unseat(LmsWorld.Member2);
+			// 200 idle rows (one whole batch) of the member without a seat come before the seated member's.
+			var unseated = JsonConvert.SerializeObject(_world.Enrollments.Rows.Single(e => e.UserId == LmsWorld.Member2));
+			for (var i = 0; i < 200; i++)
+			{
+				var row = JsonConvert.DeserializeObject<LmsEnrollment>(unseated);
+				row.LmsEnrollmentId = 10_000 + i;
+				_world.Enrollments.Rows.Add(row);
+			}
+			var seated = _world.Enrollments.Rows.Single(e => e.UserId == LmsWorld.Member);
+			seated.LmsEnrollmentId = 20_000;
+			seated.LastActivityOn = DateTime.UtcNow.AddDays(-20);
+
+			await _world.Learner.SendInProgressRemindersAsync(DateTime.UtcNow);
+
+			_world.Enrollments.Rows.Single(e => e.UserId == LmsWorld.Member).ReminderSentOn.Should().NotBeNull();
+			_world.Enrollments.Rows.Where(e => e.UserId == LmsWorld.Member2).Should().OnlyContain(e => e.ReminderSentOn == null);
+		}
+
 		#endregion Lesson files, surveys, crew viewing and the reminder worker
 	
 		#region Assignment (§17.4: a member without a seat cannot be enrolled)

@@ -1,0 +1,636 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddOption" xml:space="preserve">
+    <value>Optie (knop) toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseType" xml:space="preserve">
+    <value>Betekenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ButtonBackgroundColorLabel" xml:space="preserve">
+    <value>Achtergrondkleur knop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ButtonColorLabel" xml:space="preserve">
+    <value>Kleur knop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ButtonPreview" xml:space="preserve">
+    <value>Voorbeeld knop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ButtonsHelp" xml:space="preserve">
+    <value>Dit zijn de knoppen die uw gebruikers zien in de mobiele apps en op de website.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ButtonText" xml:space="preserve">
+    <value>Tekst knop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ButtonTextColorLabel" xml:space="preserve">
+    <value>Tekstkleur knop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ButtonTextLabel" xml:space="preserve">
+    <value>Tekst knop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsAndStations" xml:space="preserve">
+    <value>Interventies en posten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangesWarning" xml:space="preserve">
+    <value>Het kan tot 30 minuten duren voor wijzigingen aan aangepaste statussen volledig in het Resgrid-netwerk zijn doorgevoerd. Gebruikers van de mobiele app wordt aangeraden handmatig opnieuw te synchroniseren (Instellingen-&gt;Geavanceerde instellingen-&gt;ReSync).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cleared" xml:space="preserve">
+    <value>Vrijgemeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentPersonnelStatusesHeader" xml:space="preserve">
+    <value>Aangepaste personeelsstatussen (acties)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentUnitStatusesHeader" xml:space="preserve">
+    <value>Huidige statussen van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomPersonnelStaffingLevelsHeader" xml:space="preserve">
+    <value>Aangepaste niveaus van personeelsbeschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomStatusDescPlaceholder" xml:space="preserve">
+    <value>Een beschrijving van de aangepaste statussen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomStatusesHeader" xml:space="preserve">
+    <value>Aangepaste statussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomStatusNamePlaceholder" xml:space="preserve">
+    <value>Naam van set aangepaste statussen (bv. 'Mijn aangepaste statussen')</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultPersonnelActions" xml:space="preserve">
+    <value>Standaard personeelsacties/-statussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultPersonnelStaffing" xml:space="preserve">
+    <value>Standaard personeelsbeschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteCustomStatusWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt deze statusset definitief verwijderd en keren uw knoppen terug naar de standaardknoppen voor dit type eenheid. Weet u zeker dat u deze statusset wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailTypeLabel" xml:space="preserve">
+    <value>Type detail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dispatched" xml:space="preserve">
+    <value>Gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCustomStateDetailHeader" xml:space="preserve">
+    <value>Detail van aangepaste status bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditEntryHeader" xml:space="preserve">
+    <value>Aangepaste statussen bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditingSet" xml:space="preserve">
+    <value>Set bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPersonnelStatuses" xml:space="preserve">
+    <value>Personeelsstatussen bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditStaffingLevels" xml:space="preserve">
+    <value>Beschikbaarheidsniveaus bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Investigating" xml:space="preserve">
+    <value>Verkenning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MadeContact" xml:space="preserve">
+    <value>Contact gelegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCustomStatusesHeader" xml:space="preserve">
+    <value>Nieuwe aangepaste statussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewOptionHeader" xml:space="preserve">
+    <value>Nieuwe optie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDetail" xml:space="preserve">
+    <value>Geen detail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNote" xml:space="preserve">
+    <value>Geen notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteTypeLabel" xml:space="preserve">
+    <value>Type notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotResponding" xml:space="preserve">
+    <value>Niet onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnScene" xml:space="preserve">
+    <value>Ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelActions" xml:space="preserve">
+    <value>Personeelsacties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStaffing" xml:space="preserve">
+    <value>Personeelsbeschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatusesLabel" xml:space="preserve">
+    <value>Personeelsstatussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewButton" xml:space="preserve">
+    <value>Voorbeeld van knop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequireGPSLabel" xml:space="preserve">
+    <value>GPS vereisen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Responding" xml:space="preserve">
+    <value>Onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Returning" xml:space="preserve">
+    <value>Op terugweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetCustomStaffingLevels" xml:space="preserve">
+    <value>Aangepaste beschikbaarheidsniveaus instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetCustomStatuses" xml:space="preserve">
+    <value>Aangepaste statussen instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelsLabel" xml:space="preserve">
+    <value>Beschikbaarheidsniveaus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staging" xml:space="preserve">
+    <value>In wachtpositie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stations" xml:space="preserve">
+    <value>Posten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextColorLabel" xml:space="preserve">
+    <value>Tekstkleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>Niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus" xml:space="preserve">
+    <value>Status eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enroute" xml:space="preserve">
+    <value>Onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Transporting" xml:space="preserve">
+    <value>Transport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delivering" xml:space="preserve">
+    <value>Levering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AtPatient" xml:space="preserve">
+    <value>Bij patiënt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AtHospital" xml:space="preserve">
+    <value>In ziekenhuis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Zoekactie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Laden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Standby" xml:space="preserve">
+    <value>Stand-by</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnPatrol" xml:space="preserve">
+    <value>Op patrouille</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Maintenance" xml:space="preserve">
+    <value>Onderhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnBreak" xml:space="preserve">
+    <value>Pauze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InQuarters" xml:space="preserve">
+    <value>In de kazerne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pois" xml:space="preserve">
+    <value>POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsAndPois" xml:space="preserve">
+    <value>Interventies en POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationsAndPois" xml:space="preserve">
+    <value>Posten en POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsStationsAndPois" xml:space="preserve">
+    <value>Interventies, posten en POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextStatusesLabel" xml:space="preserve">
+    <value>Volgende statussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnoutLabel" xml:space="preserve">
+    <value>Uitruktijd (seconden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnoutHelp" xml:space="preserve">
+    <value>Hoelang een eenheid in deze status erover doet om na alarmering te vertrekken, bijvoorbeeld 180 met de bemanning op de post of 420 met de bemanning thuis. Inzetvoorstellen, het bord met dichtstbijzijnde eenheden en aankomstschattingen gebruiken dit in plaats van de uitruktijden van de organisatie. Leeg laten om de tijden van de organisatie te gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextStatusesHelp" xml:space="preserve">
+    <value>Zolang deze status actief is, bieden de apps Unit en Responder alleen de aangevinkte statussen aan, plus een link "Alle statussen tonen" voor alles buiten de volgorde. Laat alle vakjes uitgevinkt om alle statussen aan te bieden. Dispatchers en de website kunnen nog altijd elke status instellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextStatusesAny" xml:space="preserve">
+    <value>Elke status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingAvailable" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingDelayed" xml:space="preserve">
+    <value>Vertraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnavailable" xml:space="preserve">
+    <value>Niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingCommitted" xml:space="preserve">
+    <value>Ingezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOnShift" xml:space="preserve">
+    <value>In shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOffDuty" xml:space="preserve">
+    <value>Niet van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOnCall" xml:space="preserve">
+    <value>Oproepbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingBaseTypeHelp" xml:space="preserve">
+    <value>Wat dit beschikbaarheidsniveau voor Resgrid betekent. Alarmeringsaanbevelingen, beschikbaarheidstellingen en het dempen van meldingen gebruiken de betekenis, ongeacht hoe de knop heet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeaningColumn" xml:space="preserve">
+    <value>Betekenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingMeaningsHeader" xml:space="preserve">
+    <value>Voor {0} optie(s) is geen betekenis ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingMeaningsHelp" xml:space="preserve">
+    <value>Resgrid gebruikt de betekenis van een optie om de beschikbaarheid te bepalen, wat bij alarmering en vrijgave wordt ingesteld, meldingen en rapporten. Opties zonder betekenis worden als onbekend behandeld. Als de naam een duidelijke aanwijzing geeft, wordt een suggestie getoond; controleer ze en sla dan op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseSuggestedMeanings" xml:space="preserve">
+    <value>Voorgestelde betekenissen gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestedMeaningsApplied" xml:space="preserve">
+    <value>Suggesties toegepast. Controleer ze en sla dan op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestedMeaning" xml:space="preserve">
+    <value>voorgesteld: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestedMeaning" xml:space="preserve">
+    <value>Suggestie van Enhanced AI: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionsWithoutMeaning" xml:space="preserve">
+    <value>{0} zonder betekenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyStatusWithMeaning" xml:space="preserve">
+    <value>Elke status "{0}"</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInStatusOption" xml:space="preserve">
+    <value>Ingebouwd: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteOptional" xml:space="preserve">
+    <value>Optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteRequired" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetTypeLabel" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplatePrefilledNote" xml:space="preserve">
+    <value>Deze opties zijn vooraf ingevuld vanuit een sjabloon. Pas de tekst en kleuren aan, verwijder wat u niet nodig hebt of voeg uw eigen opties toe; er wordt niets opgeslagen tot u op Toevoegen klikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackgroundColorShort" xml:space="preserve">
+    <value>Achtergrond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextColorShort" xml:space="preserve">
+    <value>Tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRuleAny" xml:space="preserve">
+    <value>Elke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRuleUnknown" xml:space="preserve">
+    <value>Onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRuleNone" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.none" xml:space="preserve">
+    <value>Geen systeembetekenis. De status is alleen informatief en heeft geen invloed op beschikbaarheid, rapportering of automatiseringen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.available" xml:space="preserve">
+    <value>De eenheid of hulpverlener is in dienst en beschikbaar om toegewezen of gealarmeerd te worden voor een interventie of taak.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.notresponding" xml:space="preserve">
+    <value>De hulpverlener heeft bevestigd, maar weigert of kan niet op de huidige opdracht reageren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.responding" xml:space="preserve">
+    <value>De eenheid of hulpverlener is onderweg naar een toegewezen interventie of incident.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.onscene" xml:space="preserve">
+    <value>De eenheid of hulpverlener is aangekomen en actief ter plaatse bij een interventie of incident.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.madecontact" xml:space="preserve">
+    <value>De eenheid of hulpverlener heeft contact gelegd met de betrokkene, patiënt, partij of het interessepunt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.investigating" xml:space="preserve">
+    <value>De eenheid of hulpverlener onderzoekt, beoordeelt of verkent de situatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.dispatched" xml:space="preserve">
+    <value>De eenheid of hulpverlener is gealarmeerd of toegewezen, maar is nog niet vertrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.cleared" xml:space="preserve">
+    <value>De eenheid of hulpverlener heeft de interventie of het incident vrijgemeld en wordt weer beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.returning" xml:space="preserve">
+    <value>De eenheid of hulpverlener keert terug naar de kazerne, post of basis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.staging" xml:space="preserve">
+    <value>De eenheid of hulpverlener wacht op een veilige locatie op een opdracht of bevelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.unavailable" xml:space="preserve">
+    <value>De eenheid of hulpverlener is buiten dienst en niet beschikbaar voor opdrachten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.enroute" xml:space="preserve">
+    <value>De eenheid of hulpverlener is op niet-dringende basis onderweg naar een opdracht, bestemming of locatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.transporting" xml:space="preserve">
+    <value>De eenheid of hulpverlener vervoert een patiënt, betrokkene, gevangene of lading naar een bestemming.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.delivering" xml:space="preserve">
+    <value>De eenheid of hulpverlener levert goederen, voorraden, materieel of producten af bij een ontvanger of afleverpunt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.atpatient" xml:space="preserve">
+    <value>De eenheid of hulpverlener heeft een patiënt of gezochte persoon bereikt en verleent zorg of heeft contact.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.athospital" xml:space="preserve">
+    <value>De eenheid of hulpverlener is aangekomen in een ziekenhuis of ontvangende instelling om de patiënt over te dragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.searching" xml:space="preserve">
+    <value>De eenheid of hulpverlener voert actief een zoekactie uit in een toegewezen gebied, sector of raster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.loading" xml:space="preserve">
+    <value>De eenheid of hulpverlener laadt of haalt lading, voorraden, materieel of een betrokkene op vóór transport.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.standby" xml:space="preserve">
+    <value>De eenheid of hulpverlener wordt in reserve, stand-by of oproepbaar gehouden en is klaar om te worden toegewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.onpatrol" xml:space="preserve">
+    <value>De eenheid of hulpverlener patrouilleert actief in een toegewezen gebied of ronde en blijft beschikbaar voor alarmering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.maintenance" xml:space="preserve">
+    <value>De eenheid of hulpverlener is buiten dienst voor onderhoud, tanken, bevoorrading, reiniging of nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.onbreak" xml:space="preserve">
+    <value>De eenheid of hulpverlener neemt rust, een maaltijd of een bemanningspauze en is tijdelijk niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.completed" xml:space="preserve">
+    <value>De opdracht, taak of levering is voltooid; de eenheid of hulpverlener rondt af en wordt weer beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeDescription.inquarters" xml:space="preserve">
+    <value>De eenheid of hulpverlener is in dienst en beschikbaar op de post of in de kazerne. Alarmeringsaanbevelingen meten de eenheid vanaf haar post in plaats van haar GPS-positie en tellen de uitruktijd vanaf de post erbij.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

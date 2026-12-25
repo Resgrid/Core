@@ -18,8 +18,8 @@
     var editable = Model.CanWrite && !Model.Locked;
     var priorities = new[] { DepartmentTaskPriorities.Low, DepartmentTaskPriorities.Normal, DepartmentTaskPriorities.High, DepartmentTaskPriorities.Urgent };
     var frequencies = new[] { 2, 3, 4, 5, 6, 7, 1 };
-    var days = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.DayNames;
-    var months = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.MonthNames;
+    var days = System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.DayNames;
+    var months = System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.MonthNames;
 }
 
 @await Html.PartialAsync("_Shell")
@@ -70,7 +70,7 @@
                                             <option value="">@localizer["NoCategory"]</option>
                                             @foreach (var category in Model.Categories)
                                             {
-                                                <option value="@category.Id" selected="@(category.Id == input.CategoryId)">@category.Name</option>
+                                                <option value="@category.Id" selected="@(category.Id == input.CategoryId)">@BuiltInNames.Translate(category.Name)</option>
                                             }
                                         </select>
                                     </div>

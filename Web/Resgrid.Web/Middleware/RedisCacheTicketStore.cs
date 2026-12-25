@@ -26,7 +26,7 @@ namespace Resgrid.WebCore.Middleware
 			return key;
 		}
 
-		public Task RenewAsync(string key, AuthenticationTicket ticket)
+		public async Task RenewAsync(string key, AuthenticationTicket ticket)
 		{
 			var options = new DistributedCacheEntryOptions();
 			var expiresUtc = ticket.Properties.ExpiresUtc;
@@ -35,23 +35,17 @@ namespace Resgrid.WebCore.Middleware
 				options.SetAbsoluteExpiration(expiresUtc.Value);
 			}
 			byte[] val = SerializeToBytes(ticket);
-			_cache.Set(key, val, options);
-			return Task.FromResult(0);
+			await _cache.SetAsync(key, val, options);
 		}
 
-		public Task<AuthenticationTicket> RetrieveAsync(string key)
+		public async Task<AuthenticationTicket> RetrieveAsync(string key)
 		{
-			AuthenticationTicket ticket;
-			byte[] bytes = null;
-			bytes = _cache.Get(key);
-			ticket = DeserializeFromBytes(bytes);
-			return Task.FromResult(ticket);
+			return DeserializeFromBytes(await _cache.GetAsync(key));
 		}
 
 		public Task RemoveAsync(string key)
 		{
-			_cache.Remove(key);
-			return Task.FromResult(0);
+			return _cache.RemoveAsync(key);
 		}
 
 		private static byte[] SerializeToBytes(AuthenticationTicket source)

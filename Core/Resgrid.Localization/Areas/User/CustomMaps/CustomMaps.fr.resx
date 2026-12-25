@@ -216,6 +216,9 @@
   <data name="LayerImage" xml:space="preserve">
     <value>Image de la couche</value>
   </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>L’image n’a pas pu être utilisée. Importez une image PNG, JPEG, GIF, BMP ou WebP de 150 mégapixels maximum.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve">
     <value>Les images de plus de 2048 px seront automatiquement découpées en tuiles.</value>
   </data>

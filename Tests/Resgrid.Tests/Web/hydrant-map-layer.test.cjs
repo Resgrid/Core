@@ -51,6 +51,14 @@ const leafletCss = fs.readFileSync(path.join(web, 'wwwroot/lib/leaflet/dist/leaf
         await page.locator('#map .leaflet-control-layers-selector').check();
         assert.equal(await page.locator('#map path.leaflet-interactive').count(), 2);
         assert.equal(calls, 1);
+        // The department keeps hydrants off its call maps: still offered in the control, not drawn until asked for.
+        await setup();
+        await page.evaluate(() => { window.rgHydrantMap.startOff = true; window.map = L.map('map').setView([45, -122], 12); });
+        await page.locator('#map .leaflet-control-layers-overlays label').waitFor({ state: 'attached' });
+        assert.equal(await page.locator('#map path.leaflet-interactive').count(), 0);
+        await page.locator('#map .leaflet-control-layers').hover();
+        await page.locator('#map .leaflet-control-layers-selector').check();
+        assert.equal(await page.locator('#map path.leaflet-interactive').count(), 2);
         mode = 'failure';
         await setup();
         await page.evaluate(() => { window.map = L.map('map').setView([45, -122], 12); });
@@ -73,6 +81,6 @@ const leafletCss = fs.readFileSync(path.join(web, 'wwwroot/lib/leaflet/dist/leaf
         await page.evaluate(() => { L.map('second').setView([45, -122], 12); });
         await disabledResponse;
         assert.equal(await page.locator('.leaflet-control-layers').count(), 0, 'disabled module has no overlay');
-        console.log('PASS: hydrant overlays, duplicate installation guard, shared request, toggle, status colors, safe popup, retry, empty/disabled modules and indoor exclusion.');
+        console.log('PASS: hydrant overlays, duplicate installation guard, shared request, toggle, start-off, status colors, safe popup, retry, empty/disabled modules and indoor exclusion.');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exit(1); });

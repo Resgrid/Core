@@ -135,6 +135,34 @@
         }
     }
 
+    @if (Model.Summary.PaperAvailable && Model.CanRequest && completed == null && Model.Summary.CurrentRevisionSha256 != null
+        && !Model.Summary.PaperAttestations.Any(a => a.State == SignatureVerificationStates.Valid))
+    {
+        @* Owner decision 2026-12-07: typed names are no longer taken. When the person signed a paper copy, the member records the name with
+           their own attestation (L1) bound to this revision; the module keeps the name in its existing field. *@
+        <details class="m-b-md">
+            <summary class="btn btn-default btn-sm"><i class="fa fa-file-text-o" aria-hidden="true"></i> @signatureText["PaperSignatureTitle"]</summary>
+            <form method="post" asp-area="User" asp-controller="Signatures" asp-action="RecordPaperSignature" class="m-t-sm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="kind" value="@((int)Model.Kind)" />
+                <input type="hidden" name="subjectId" value="@Model.SubjectId" />
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                <div class="form-group">
+                    <label class="control-label" for="@(formId)-paper-name">@signatureText["PaperSignatureNameLabel"]</label>
+                    <input class="form-control" id="@(formId)-paper-name" name="signerName" maxlength="200" required autocomplete="off" style="max-width:420px;" />
+                </div>
+                <p class="help-block small">@signatureText["PaperSignatureHelp"]</p>
+                <button type="submit" class="btn btn-default"><i class="fa fa-check" aria-hidden="true"></i> @signatureText["PaperSignatureSubmit"]</button>
+            </form>
+        </details>
+    }
+
+    @if (Model.Summary.PaperAttestations.Count > 0)
+    {
+        <h4 class="m-t-md">@signatureText["PaperSignatureListTitle"]</h4>
+        @await Html.PartialAsync("_SignaturesList", new Resgrid.Web.Areas.User.Models.Signatures.SignatureListModel { Items = Model.Summary.PaperAttestations })
+    }
+
     @if (Model.Summary.Signatures.Count > 0)
     {
         <h4 class="m-t-md">@signatureText["SignaturesHeading"]</h4>

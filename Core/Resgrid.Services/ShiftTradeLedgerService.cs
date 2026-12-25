@@ -323,13 +323,13 @@ namespace Resgrid.Services
 
 			var sourceShift = source.Shift ?? await _shifts.Value.GetShiftByIdAsync(source.ShiftId);
 			if (sourceShift != null)
-				legs.Add(ShiftLeg(ShiftTradeLedgerLegs.Source, requesterId, takerId, sourceShift, source, department));
+				legs.Add(ShiftLeg(ShiftTradeLedgerLegs.Source, requesterId, takerId, sourceShift, source, await SavedDayAsync(sourceShift, source), department));
 
 			if (target != null)
 			{
 				var targetShift = target.Shift ?? await _shifts.Value.GetShiftByIdAsync(target.ShiftId);
 				if (targetShift != null)
-					legs.Add(ShiftLeg(ShiftTradeLedgerLegs.SwapBack, takerId, requesterId, targetShift, target, department));
+					legs.Add(ShiftLeg(ShiftTradeLedgerLegs.SwapBack, takerId, requesterId, targetShift, target, await SavedDayAsync(targetShift, target), department));
 			}
 
 			return legs;
@@ -794,9 +794,21 @@ namespace Resgrid.Services
 			}
 		}
 
-		private static bool Matches(ShiftTradeLedgerEntry row, ShiftTradeLeg leg) =>
-			Same(row.OwedByUserId, leg.OwedByUserId) && Same(row.OwedToUserId, leg.OwedToUserId) && row.Hours == leg.Hours
-			&& row.StartsOnUtc.HasValue && Math.Abs((row.StartsOnUtc.Value - leg.StartsOnUtc).TotalMinutes) < 1;
+		/// <summary>
+		/// The row records this side: the same members and hours, or the same members and the same day once that day is over. A finished day keeps
+		/// the hours it was recorded with whatever happens to the shift's times later; a supervisor's adjustment is how it is corrected.
+		/// </summary>
+		private static bool Matches(ShiftTradeLedgerEntry row, ShiftTradeLeg leg)
+		{
+			if (!Same(row.OwedByUserId, leg.OwedByUserId) || !Same(row.OwedToUserId, leg.OwedToUserId))
+				return false;
+			if (row.Hours == leg.Hours && row.StartsOnUtc.HasValue && Math.Abs((row.StartsOnUtc.Value - leg.StartsOnUtc).TotalMinutes) < 1)
+				return true;
+			var sameDay = row.ShiftSignupId.HasValue
+				? row.ShiftSignupId == leg.ShiftSignupId
+				: !string.IsNullOrWhiteSpace(row.WorkshiftDayId) && Same(row.WorkshiftDayId, leg.WorkshiftDayId);
+			return sameDay && row.EndsOnUtc.HasValue && row.EndsOnUtc.Value <= DateTime.UtcNow;
+		}
 
 		/// <summary>A Reversed, Forgiven or OverdueNotified row about <paramref name="source"/>: it carries the same trade, side and members.</summary>
 		private static ShiftTradeLedgerEntry Derived(ShiftTradeLedgerEntry source, ShiftTradeLedgerEntryKinds kind, string key, decimal hours, string actorUserId, DateTime nowUtc) =>
@@ -819,8 +831,23 @@ namespace Resgrid.Services
 				OccurredOn = nowUtc
 			};
 
-		private static ShiftTradeLeg ShiftLeg(ShiftTradeLedgerLegs side, string owedBy, string owedTo, Shift shift, ShiftSignup signup, Department department)
+		/// <summary>The shift's saved day the signup is on (it holds the hours that day really has), or null.</summary>
+		private async Task<ShiftDay> SavedDayAsync(Shift shift, ShiftSignup signup)
 		{
+			ShiftDay On(Shift candidate) => candidate?.Days?.FirstOrDefault(d => d != null && d.Day.Date == signup.ShiftDay.Date);
+			// The shift hanging off a loaded trade carries no days.
+			return On(shift) ?? On(await _shifts.Value.GetShiftByIdAsync(signup.ShiftId));
+		}
+
+		private static ShiftTradeLeg ShiftLeg(ShiftTradeLedgerLegs side, string owedBy, string owedTo, Shift shift, ShiftSignup signup, ShiftDay day, Department department)
+		{
+			// Hours in order: the part of the day the member was assigned, the day's own stored window (kept when the shift's times are edited
+			// later), and only without either the shift's times as they are now.
+			if (signup.AssignedStartsOnUtc.HasValue && signup.AssignedEndsOnUtc > signup.AssignedStartsOnUtc)
+				return UtcLeg(side, owedBy, owedTo, shift.ShiftId, signup.ShiftSignupId, null, signup.ShiftDay, signup.AssignedStartsOnUtc.Value, signup.AssignedEndsOnUtc.Value);
+			if (day?.StartsOnUtc != null && day.EndsOnUtc > day.StartsOnUtc)
+				return UtcLeg(side, owedBy, owedTo, shift.ShiftId, signup.ShiftSignupId, null, signup.ShiftDay, day.StartsOnUtc.Value, day.EndsOnUtc.Value);
+
 			var window = ShiftTimeWindow.GetWindow(signup.ShiftDay, shift);
 			return MakeLeg(side, owedBy, owedTo, shift.ShiftId, signup.ShiftSignupId, null, signup.ShiftDay, window.Start, window.End, department);
 		}

@@ -885,4 +885,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>Twoja jednostka osiągnęła na razie limit wysyłania, więc nie można wysłać wiadomości powitalnej i ta osoba nie została dodana. Spróbuj ponownie później lub dodaj ją bez wysyłania wiadomości powitalnej.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Twoja jednostka ma już połączenie z tą jednostką.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Podaj sam adres e-mail, na przykład nazwa@example.com.</value>
+  </data>
 </root>

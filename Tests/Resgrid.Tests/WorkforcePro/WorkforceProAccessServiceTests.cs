@@ -94,7 +94,7 @@ namespace Resgrid.Tests.WorkforcePro
 			Resgrid.Config.ApiConfig.BackendInternalApikey = _billingKey;
 		}
 
-		private WorkforceProAccessService Service() => new WorkforceProAccessService(_flags.Object, _billing.Object, _seats.Object, _states.Object, _departments.Object);
+		private WorkforceProAccessService Service() => new WorkforceProAccessService(_flags.Object, new Resgrid.Services.AddonEntitlementService(_billing.Object), _seats.Object, _states.Object, _departments.Object);
 
 		private void SetFlag(bool enabled) =>
 			_flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.WorkforcePro, DepartmentId)).ReturnsAsync(new FeatureFlagEvaluation { IsEnabled = enabled });

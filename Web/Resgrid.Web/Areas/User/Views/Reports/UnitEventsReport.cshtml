@@ -4,6 +4,7 @@
 @using Microsoft.Extensions.Localization
 @model Resgrid.Web.Areas.User.Models.Reports.Units.UnitEventsReportView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Reports.Reports> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     Layout = null;
 }
@@ -52,7 +53,7 @@
 
 				@if (Model.Rows != null && Model.Rows.Count > 0)
 				{
-					<h3 style="margin-top: 10px;">@Model.Rows[0].UnitName Events Report</h3>
+					<h3 style="margin-top: 10px;">@screenText["Reports.EventsReportFor", Model.Rows[0].UnitName ?? ""]</h3>
 				}
 				else
 				{

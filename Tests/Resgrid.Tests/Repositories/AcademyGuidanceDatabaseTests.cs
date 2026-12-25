@@ -303,7 +303,7 @@ namespace Resgrid.Tests.Repositories
 			var version = IsPostgres ? "\"VersionInfo\"" : "[VersionInfo]";
 			var versionColumn = IsPostgres ? "\"Version\"" : "[Version]";
 			await using (var database = Connect(_connection))
-				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= 375");
+				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= 375 AND {versionColumn} < 468");
 			var tables = IsPostgres
 				? "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('academyguidancestates', 'academylessonupdates')"
 				: "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME IN ('AcademyGuidanceStates', 'AcademyLessonUpdates')";

@@ -26,12 +26,36 @@ namespace Resgrid.Model.Checklists
 		public static ChecklistTemplate GetById(string id) => All.FirstOrDefault(t =>
 			string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
 
-		public static IReadOnlyList<ChecklistTemplate> Search(string query)
+		/// <summary>
+		/// The template in a language: a translated copy with the same ids, or the template itself when the language ships no variant. The
+		/// legal basis stays as published. The English words stay searchable.
+		/// </summary>
+		public static ChecklistTemplate Localized(ChecklistTemplate template, string culture)
 		{
+			if (template == null || !SeedContentLocalization.Ships(SeedContentLocalization.ChecklistTemplates, culture))
+				return template;
+			var text = SeedContentLocalization.For(SeedContentLocalization.ChecklistTemplates, culture);
+			return new ChecklistTemplate(template.Id, text(template.Name), text(template.Sector), text(template.Description), template.SuggestedCategory,
+				template.SuggestedFrequency, template.SuggestedTargetType, template.RequiresIndependentWitness, template.Keywords,
+				template.Sections.Select(s => new ChecklistTemplateSection(s.SectionId, text(s.Name), s.Items.Select(i =>
+					new ChecklistTemplateItem(i.ItemId, text(i.Name), i.Type, i.Required, i.Critical, i.AllowNotApplicable, i.RequireNoteOnFail)))),
+				template.Jurisdiction, template.Basis, template.SearchText);
+		}
+
+		/// <summary>Every English text of the catalog, templates awaiting review included (what the translations cover).</summary>
+		public static IReadOnlyList<string> AllText() => WithUnreviewed.SelectMany(t => new[] { t.Name, t.Sector, t.Description }
+			.Concat(t.Sections.SelectMany(s => new[] { s.Name }.Concat(s.Items.Select(i => i.Name))))).Append(Guidance).Distinct().ToList();
+
+		public static IReadOnlyList<ChecklistTemplate> Search(string query) => Search(query, null);
+
+		/// <summary>The templates in a language that match every word of the query, in that language or in English.</summary>
+		public static IReadOnlyList<ChecklistTemplate> Search(string query, string culture)
+		{
+			var all = SeedContentLocalization.Ships(SeedContentLocalization.ChecklistTemplates, culture) ? All.Select(t => Localized(t, culture)).ToList() : All;
 			if (string.IsNullOrWhiteSpace(query))
-				return All;
+				return all;
 			var terms = query.ToLowerInvariant().Split(new[] { ' ', ',', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-			return All.Where(t => terms.All(term => t.SearchText.Contains(term))).ToList().AsReadOnly();
+			return all.Where(t => terms.All(term => t.SearchText.Contains(term))).ToList().AsReadOnly();
 		}
 
 		public static IReadOnlyList<ChecklistTemplate> GetByCategory(ChecklistCategory category) =>

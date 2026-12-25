@@ -1,18 +1,23 @@
 @model Resgrid.Web.Areas.User.Models.Security.ReauthenticateView
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.TwoFactor.TwoFactor> twoFactorLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-    ViewBag.Title = "Confirm Your Password";
+    ViewBag.Title = screenText["AccountSecurity.ConfirmPassword"].Value;
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
 }
-<div class="row wrapper border-bottom white-bg page-heading"><div class="col-lg-10"><h2>Confirm your password</h2></div></div>
+<div class="row wrapper border-bottom white-bg page-heading"><div class="col-lg-10"><h2>@screenText["AccountSecurity.ConfirmPassword"]</h2></div></div>
 <div class="wrapper wrapper-content"><div class="ibox"><div class="ibox-content">
     @if (!string.IsNullOrEmpty(Model.StepUpArea))
     {
         <div class="alert alert-info" id="reauthenticateStepUp">@twoFactorLocalizer["StepUpReauthenticateIntro"]</div>
     }
+    else if (Model.EntryDepartmentId.HasValue)
+    {
+        <div class="alert alert-info">@twoFactorLocalizer["ReauthenticateEntryIntro"]</div>
+    }
     else
     {
-        <div class="alert alert-info">For your security, confirm your password before changing how you sign in. This does not sign you out or extend your session.</div>
+        <div class="alert alert-info">@screenText["AccountSecurity.ReauthenticateIntro"]</div>
     }
     @if (TempData["StepUpMessage"] is string stepUpMessage)
     {
@@ -28,16 +33,18 @@
     }
     @if (Model.PasswordNotAllowed)
     {
-        <div class="alert alert-warning">This account signs in through your organization's single sign-on. Sign out and sign in again with single sign-on to continue.</div>
+        <div class="alert alert-warning">@screenText["AccountSecurity.ReauthenticateSso"]</div>
     }
     <form asp-area="User" asp-controller="AccountSecurity" asp-action="Reauthenticate" method="post" class="form-horizontal">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="ReturnUrl" />
         <input type="hidden" asp-for="SubmissionNotHeld" />
         <input type="hidden" asp-for="StepUpArea" />
+        <input type="hidden" asp-for="EntryDepartmentId" />
+        <input type="hidden" asp-for="LinkDepartmentId" />
         <div asp-validation-summary="All" class="text-danger"></div>
-        <div class="form-group"><label asp-for="Password" class="col-sm-2 control-label"></label><div class="col-sm-10"><input asp-for="Password" class="form-control" autocomplete="current-password" autofocus disabled="@Model.PasswordNotAllowed" /><span asp-validation-for="Password" class="text-danger"></span></div></div>
-        <div class="form-group"><div class="col-sm-10 col-sm-offset-2"><a class="btn btn-white" asp-area="User" asp-controller="TwoFactor" asp-action="Index">Cancel</a> <button class="btn btn-primary" type="submit" disabled="@Model.PasswordNotAllowed">Continue</button>
+        <div class="form-group"><label asp-for="Password" class="col-sm-2 control-label">@screenText["AccountSecurity.Password"]</label><div class="col-sm-10"><input asp-for="Password" class="form-control" autocomplete="current-password" autofocus disabled="@Model.PasswordNotAllowed" /><span asp-validation-for="Password" class="text-danger"></span></div></div>
+        <div class="form-group"><div class="col-sm-10 col-sm-offset-2"><a class="btn btn-white" asp-area="User" asp-controller="TwoFactor" asp-action="Index">@commonLocalizer["Cancel"]</a> <button class="btn btn-primary" type="submit" disabled="@Model.PasswordNotAllowed">@screenText["AccountSecurity.Continue"]</button>
             @if (Model.SsoAvailable)
             {
                 <button class="btn btn-default" type="submit" form="reauthenticateSsoForm" id="reauthenticateWithSso"><i class="fa fa-id-badge"></i> @twoFactorLocalizer["ReauthenticateWithSsoButton"]</button>

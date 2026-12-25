@@ -1,5 +1,6 @@
 @model Resgrid.Web.Areas.User.Models.Routes.ActiveRoutesView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Routes.Routes> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["ActiveRoutesPageTitle"];
 }
@@ -35,8 +36,8 @@
             <div class="col-lg-4 col-md-6">
                 <div class="ibox float-e-margins">
                     <div class="ibox-title">
-                        <h5>@(plan?.Name ?? "Unknown Route")</h5>
-                        <span class="label label-primary pull-right">@((Resgrid.Model.RouteInstanceStatus)instance.Status)</span>
+                        <h5>@(plan?.Name ?? screenText["Routes.UnknownRoute"].Value)</h5>
+                        <span class="label label-primary pull-right">@screenText["Routes.InstanceStatus." + (Resgrid.Model.RouteInstanceStatus)instance.Status]</span>
                     </div>
                     <div class="ibox-content">
                         <div class="row">

@@ -163,7 +163,9 @@ namespace Resgrid.Services
 				mail.Subject = email.Subject;
 				mail.From = new MailAddress("do-not-reply@resgrid.com");
 
-				mail.Body = string.Format("Name: {0}<br/> Email: {1}<br/> {2}", email.Name, email.From, email.Body);
+				// Anonymous visitors write all three.
+				mail.Body = string.Format("Name: {0}<br/> Email: {1}<br/> {2}", System.Net.WebUtility.HtmlEncode(email.Name),
+					System.Net.WebUtility.HtmlEncode(email.From), System.Net.WebUtility.HtmlEncode(email.Body));
 				mail.IsBodyHtml = true;
 
 				await _emailSender.SendEmail(mail);
@@ -298,6 +300,9 @@ namespace Resgrid.Services
 			else
 				dispatchedOn = call.LoggedOn.ToString("G") + " UTC";
 
+			// A local: the broadcast hands every recipient the same call, so writing to it repeats the codes once per member.
+			string nature = call.NatureOfCall;
+
 			if (call.Protocols != null && call.Protocols.Any())
 			{
 				string protocols = String.Empty;
@@ -310,13 +315,13 @@ namespace Resgrid.Services
 				}
 
 				if (!String.IsNullOrWhiteSpace(protocols))
-					call.NatureOfCall = call.NatureOfCall + " (" + protocols + ")";
+					nature = nature + " (" + protocols + ")";
 			}
 
 			if (profile != null && profile.SendEmail && !String.IsNullOrWhiteSpace(emailAddress))
 			{
 				var branding = await GetEmailBrandingAsync(call.DepartmentId);
-				await _emailProvider.SendCallMail(emailAddress, subject, call.Name, priority, call.NatureOfCall, call.MapPage,
+				await _emailProvider.SendCallMail(emailAddress, subject, call.Name, priority, nature, call.MapPage,
 																	address, dispatchedOn, call.CallId, dispatch.UserId, coordinates, call.ShortenedAudioUrl, branding);
 			}
 
@@ -543,8 +548,12 @@ namespace Resgrid.Services
 			message.To.Clear();
 			message.To.Add(new MailboxAddress(name, emailAddress));
 
-			message.Headers.Add(new MimeKit.Header(HeaderId.ReturnPath, $"{listUsername}+{emailAddress.Replace("@", "=")}@{Config.InboundEmailConfig.ListsDomain}"));
-			message.Headers.Add(new MimeKit.Header("Return-Path", $"{listUsername}+{emailAddress.Replace("@", "=")}@{Config.InboundEmailConfig.ListsDomain}"));
+			// The provider sends to every address on the message, and the list is mailed one member at a time.
+			message.Cc.Clear();
+			message.Bcc.Clear();
+
+			// The caller reuses one message for the whole list: replace, so a member never gets the addresses of those before them.
+			message.Headers.Replace(HeaderId.ReturnPath, $"{listUsername}+{emailAddress.Replace("@", "=")}@{Config.InboundEmailConfig.ListsDomain}");
 
 			await _amazonEmailSender.SendDistributionListEmail(message);
 			return true;
@@ -793,13 +802,21 @@ namespace Resgrid.Services
 
 		public async Task<bool> SendNewDepartmentLinkMailAsync(DepartmentLink link)
 		{
+			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(link.DepartmentId))
+				return false;
+
 			var sourceDepartment = await _departmentsService.GetDepartmentByIdAsync(link.DepartmentId);
-			var targetDepartment = await _departmentsService.GetDepartmentByIdAsync(link.DepartmentLinkId);
+			var targetDepartment = await _departmentsService.GetDepartmentByIdAsync(link.LinkedDepartmentId);
+
+			if (sourceDepartment == null || targetDepartment == null)
+				return false;
+
 			var managingProfile = await _userProfileService.GetProfileByUserIdAsync(targetDepartment.ManagingUserId);
 
-			await _emailProvider.SendNewDepartmentLinkMail(managingProfile.FullName.AsFirstNameLastName, sourceDepartment.Name, "", managingProfile.User.Email, targetDepartment.DepartmentId);
+			if (!IsMemberEmailVerified(managingProfile) || String.IsNullOrWhiteSpace(managingProfile.User?.Email))
+				return false;
 
-			return false;
+			return await _emailProvider.SendNewDepartmentLinkMail(managingProfile.FullName.AsFirstNameLastName, sourceDepartment.Name, "", managingProfile.User.Email, targetDepartment.DepartmentId);
 		}
 
 		public async Task<bool> SendDeleteDepartmentEmail(string sendingToEmail, string sendingToName, QueueItem queueItem)
@@ -819,6 +836,14 @@ namespace Resgrid.Services
 			return false;
 		}
 
+		/// <summary>This mail goes to an address nobody has confirmed yet, so a "first name" that is really a message or a link is left out.</summary>
+		public static string SafeGreetingName(string firstName)
+		{
+			var name = firstName?.Trim();
+			return string.IsNullOrEmpty(name) || name.Length > 50 || name.IndexOfAny(new[] { '/', '\\', '\r', '\n', '@' }) >= 0 ||
+				name.Contains("www.", StringComparison.OrdinalIgnoreCase) ? string.Empty : name;
+		}
+
 		public async Task<bool> SendEmailVerificationCodeAsync(string toEmailAddress, string firstName, string verificationCode, string culture = null)
 		{
 			if (string.IsNullOrWhiteSpace(toEmailAddress))
@@ -830,7 +855,7 @@ namespace Resgrid.Services
 				mail.To.Add(toEmailAddress);
 				mail.Subject = SystemMessagesResources.Get("VerificationCodeEmailSubject", culture);
 				mail.From = new MailAddress(Config.OutboundEmailServerConfig.FromMail, "Resgrid");
-				mail.Body = SystemMessagesResources.Get("VerificationCodeEmailBody", culture, firstName, verificationCode, Config.VerificationConfig.VerificationCodeExpiryMinutes);
+				mail.Body = SystemMessagesResources.Get("VerificationCodeEmailBody", culture, SafeGreetingName(firstName), verificationCode, Config.VerificationConfig.VerificationCodeExpiryMinutes);
 				mail.IsBodyHtml = false;
 
 				await _emailSender.SendEmail(mail);

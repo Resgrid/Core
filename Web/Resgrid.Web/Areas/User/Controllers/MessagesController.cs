@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -19,6 +18,7 @@ using System.Threading;
 using Resgrid.Framework;
 using Resgrid.Model.Messages;
 using Resgrid.Model.Rotations;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -123,7 +123,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Inbox()
 		{
 			MessagesInboxModel model = new MessagesInboxModel();
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			
 			model.User = _usersService.GetUserById(UserId);
 			model.Messages = await _messageService.GetInboxMessagesByUserIdAsync(UserId);
@@ -142,7 +142,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Outbox()
 		{
 			MessagesOutboxModel model = new MessagesOutboxModel();
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			
 			model.User = _usersService.GetUserById(UserId);
 			model.Messages = await _messageService.GetSentMessagesByUserIdAsync(UserId);
@@ -158,7 +158,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Compose()
 		{
 			ComposeMessageModel model = new ComposeMessageModel();
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			model.User = _usersService.GetUserById(UserId);
 			model.Types = model.MessageType.ToSelectList();
 
@@ -175,6 +175,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Messages_Create)]
 		public async Task<IActionResult> Compose(ComposeMessageModel model, IFormCollection collection, CancellationToken cancellationToken)
 		{
+			// Always a new message built from the fields the form shows: a posted id or recipient rows would make the save update
+			// other messages by key.
+			model.Message = new Message { Subject = model.Message?.Subject, Body = model.Message?.Body, ExpireOn = model.Message?.ExpireOn };
+
 			var roles = new List<string>();
 			var groups = new List<string>();
 			var users = new List<string>();
@@ -191,6 +195,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (collection.ContainsKey("exludedShifts"))
 				shifts.AddRange(collection["exludedShifts"].ToString().Split(char.Parse(",")));
+
+			// The member lookups below load by id alone, so only this department's groups, roles and shifts are kept.
+			if (groups.Count > 0)
+				groups = KeepOwnIds(groups, (await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId))?.Select(x => x.DepartmentGroupId));
+
+			if (roles.Count > 0)
+				roles = KeepOwnIds(roles, (await _personnelRolesService.GetAllRolesForDepartmentAsync(DepartmentId))?.Select(x => x.PersonnelRoleId));
+
+			if (shifts.Count > 0)
+				shifts = KeepOwnIds(shifts, (await _shiftsService.GetAllShiftsByDepartmentAsync(DepartmentId))?.Select(x => x.ShiftId));
 
 			// Shifts SM3 crew audience: crew labels and "*" (the on-duty crew). Resolved at send time below; a crew label never holds a comma.
 			var crews = collection.ContainsKey("crews") && !model.SendToAll
@@ -236,10 +250,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			if (!model.SendToAll && (roles.Count + groups.Count + users.Count + credentialRecipients.Count + crews.Count) == 0 && !credentialAudienceAsked && !rosterAudienceAsked)
-				ModelState.AddModelError("", "You must specify at least one Recipient.");
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Messages.RecipientRequired"));
 
 			if (model.SendToMatchOnly && (roles.Count + groups.Count) == 0)
-				ModelState.AddModelError("", "You must specify at least one Group or Role to send to.");
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Messages.GroupOrRoleRequired"));
 
 			// Counted against the department's send caps (AbuseProtectionConfig) once every other check has passed, so a form
 			// refused for another reason does not spend them.
@@ -516,13 +530,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Logging.LogException(ex,
 					$"CalendarRsvp response transaction failed. messageId={messageId}, calendarItemId={calendarItemId}, UserId={UserId}.");
 				return StatusCode(StatusCodes.Status500InternalServerError,
-					"Unable to update your attendance. Please try again.");
+					ScreenTexts.Get("Msg.Messages.AttendanceFailed"));
 			}
 
 			return RedirectToAction("ViewMessage", new { messageId });
 		}
 
-		[HttpGet]
+		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Messages_View)]
 		public async Task<IActionResult> MessageResponse(int recipientId, int response, string note, CancellationToken cancellationToken)
 		{
@@ -535,7 +550,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				messageRecipient.Response = response.ToString();
 				messageRecipient.ReadOn = DateTime.UtcNow;
-				messageRecipient.Note = HttpUtility.UrlDecode(note);
+				messageRecipient.Note = note;
 
 				await _messageService.SaveMessageRecipientAsync(messageRecipient, cancellationToken);
 			}
@@ -543,7 +558,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return RedirectToAction("Inbox");
 		}
 
-		[HttpGet]
+		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Messages_Delete)]
 		public async Task<IActionResult> DeleteMessage(int messageId, CancellationToken cancellationToken)
 		{
@@ -556,72 +572,94 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpDelete]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Messages_Delete)]
 		public async Task<IActionResult> DeleteMessages(string messageIds, CancellationToken cancellationToken)
 		{
-			var messages = messageIds.Split(char.Parse(","));
+			var ids = ParseMessageIds(messageIds);
 
-			foreach (var messageId in messages)
+			foreach (var id in ids)
 			{
-				var id = int.Parse(messageId);
-
 				if (!await _authorizationService.CanUserViewMessageAsync(UserId, id))
 					return Unauthorized();
 			}
 
-			await _messageService.MarkMessagesAsDeletedAsync(UserId, messages.ToList(), cancellationToken);
+			if (ids.Count > 0)
+				await _messageService.MarkMessagesAsDeletedAsync(UserId, ids.Select(x => x.ToString()).ToList(), cancellationToken);
 
-			return RedirectToAction("Inbox");
+			// Called by script: a redirect would be followed as another DELETE, which the Inbox page does not answer.
+			return Ok();
 		}
 
 		[HttpPut]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Messages_Update)]
 		public async Task<IActionResult> MarkMessagesAsRead(string messageIds, CancellationToken cancellationToken)
 		{
-			var messages = messageIds.Split(char.Parse(","));
+			var ids = ParseMessageIds(messageIds);
 
-			foreach (var messageId in messages)
+			foreach (var id in ids)
 			{
-				var id = int.Parse(messageId);
-
 				if (!await _authorizationService.CanUserViewMessageAsync(UserId, id))
 					return Unauthorized();
 			}
 
-			await _messageService.MarkMessagesAsReadAsync(UserId, messages.ToList(), cancellationToken);
+			if (ids.Count > 0)
+				await _messageService.MarkMessagesAsReadAsync(UserId, ids.Select(x => x.ToString()).ToList(), cancellationToken);
 
-			return RedirectToAction("Inbox");
+			// Called by script, as DeleteMessages is: a redirect would be followed as another PUT.
+			return Ok();
 		}
 
-		[HttpGet]
+		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Messages_Delete)]
-		public async Task<IActionResult> DeleteOutboxMessage(int messageId)
+		public async Task<IActionResult> DeleteOutboxMessage(int messageId, CancellationToken cancellationToken)
 		{
-			if (!await _authorizationService.CanUserViewMessageAsync(UserId, messageId))
+			if (!await IsSentByUserAsync(messageId))
 				return Unauthorized();
 
-			await _messageService.MarkMessageAsDeletedAsync(messageId);
+			await _messageService.MarkMessageAsDeletedAsync(messageId, cancellationToken);
 
 			return RedirectToAction("Outbox");
 		}
 
 		[HttpDelete]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Messages_Delete)]
 		public async Task<IActionResult> DeleteOutboxMessages(string messageIds, CancellationToken cancellationToken)
 		{
-			var messages = messageIds.Split(char.Parse(","));
+			var ids = ParseMessageIds(messageIds);
 
-			foreach (var messageId in messages)
+			foreach (var id in ids)
 			{
-				var id = int.Parse(messageId);
-
-				if (!await _authorizationService.CanUserViewMessageAsync(UserId, id))
+				if (!await IsSentByUserAsync(id))
 					return Unauthorized();
-
-				await _messageService.MarkMessageAsDeletedAsync(id, cancellationToken);
 			}
 
-			return RedirectToAction("Outbox");
+			foreach (var id in ids)
+				await _messageService.MarkMessageAsDeletedAsync(id, cancellationToken);
+
+			// Called by script: a redirect would be followed as another DELETE, which the Outbox page does not answer.
+			return Ok();
+		}
+
+		private static List<int> ParseMessageIds(string messageIds) =>
+			(messageIds ?? string.Empty).Split(',').Select(x => int.TryParse(x, out var id) ? id : 0).Where(x => x > 0).Distinct().ToList();
+
+		/// <summary>Deleting a sent message removes it for every recipient, so only its sender may; a recipient deletes their own copy.</summary>
+		private async Task<bool> IsSentByUserAsync(int messageId)
+		{
+			var message = await _messageService.GetMessageByIdAsync(messageId);
+
+			return message != null && !string.IsNullOrWhiteSpace(UserId) && string.Equals(message.SendingUserId, UserId, StringComparison.OrdinalIgnoreCase);
+		}
+
+		private static List<string> KeepOwnIds(List<string> posted, IEnumerable<int> ownIds)
+		{
+			var own = new HashSet<int>(ownIds ?? Enumerable.Empty<int>());
+
+			return posted.Select(x => int.TryParse(x, out var id) ? id : 0).Where(own.Contains).Distinct().Select(x => x.ToString()).ToList();
 		}
 
 		public async Task<IActionResult> GetTopUnreadMessages()
@@ -635,7 +673,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private async Task<ComposeMessageModel> FillComposeMessageModel(ComposeMessageModel model)
 		{
-			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			model.User = _usersService.GetUserById(UserId);
 
 			model.CredentialAudienceAvailable = await _credentialAudience.IsAvailableAsync(DepartmentId);
@@ -681,7 +719,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				json.Subject = message.Subject;
 				json.SystemGenerated = message.SystemGenerated;
 				json.Body = message.Body;
-				json.SentOn = message.SentOn.FormatForDepartment(department);
+				json.SentOn = message.SentOn.TimeConverter(department).FormatForDepartment(department);
 				json.IsDeleted = message.IsDeleted;
 				json.ReadOn = message.ReadOn;
 				json.Type = message.Type;
@@ -689,11 +727,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				json.Read = message.HasUserRead(UserId);
 
 				if (message.SystemGenerated)
-					json.SentBy = "System";
+					json.SentBy = ScreenTexts.Get("Msg.Messages.SystemSender");
 				else if (!String.IsNullOrWhiteSpace(message.SendingUserId))
 					json.SentBy = await UserHelper.GetFullNameForUser(message.SendingUserId);
 				else
-					json.SentBy = "System";
+					json.SentBy = ScreenTexts.Get("Msg.Messages.SystemSender");
 
 				messagesJson.Add(json);
 			}
@@ -717,7 +755,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				json.Subject = message.Subject;
 				json.SystemGenerated = message.SystemGenerated;
 				json.Body = message.Body;
-				json.SentOn = message.SentOn.FormatForDepartment(department);
+				json.SentOn = message.SentOn.TimeConverter(department).FormatForDepartment(department);
 				json.IsDeleted = message.IsDeleted;
 				json.ReadOn = message.ReadOn;
 				json.Type = message.Type;

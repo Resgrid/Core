@@ -460,7 +460,9 @@ namespace Resgrid.Tests.Web.Services
 			_userProfileServiceMock.Setup(x => x.GetProfileByUserIdAsync("user1", false)).ReturnsAsync(profile);
 			_customStateServiceMock.Setup(x => x.GetCustomPersonnelStatusesOrDefaultsAsync(7)).ReturnsAsync(options);
 
-			var result = await BuildController().InboundVoiceAction("user1", new VoiceRequest { Digits = "6" });
+			CallsFrom(verified: true);
+
+			var result = await BuildController().InboundVoiceAction("user1", new VoiceRequest { Digits = "6", From = "+15305550100" });
 
 			var content = ((ContentResult)result).Content;
 			content.Should().Contain("finishOnKey=\"#\"");
@@ -610,11 +612,39 @@ namespace Resgrid.Tests.Web.Services
 				.Setup(x => x.SetUserActionAsync("user1", 7, selectedOption.CustomStateDetailId, It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new ActionLog());
 
-			var result = await BuildController().InboundVoiceActionStatus("user1", new VoiceRequest { Digits = "12" });
+			CallsFrom(verified: true);
+
+			var result = await BuildController().InboundVoiceActionStatus("user1", new VoiceRequest { Digits = "12", From = "+15305550100" });
 
 			var content = ((ContentResult)result).Content;
 			content.Should().Contain(Uri.EscapeDataString(TwilioVoicePromptCatalog.StatusMarked(selectedOption.ButtonText)));
 			_actionLogsServiceMock.Verify(x => x.SetUserActionAsync("user1", 7, selectedOption.CustomStateDetailId, It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		private void CallsFrom(bool? verified) => _userProfileServiceMock.Setup(x => x.GetProfileByMobileNumberAsync("15305550100"))
+			.ReturnsAsync(new UserProfile { UserId = "user1", MobileNumber = "5305550100", MobileNumberVerified = verified });
+
+		[TestCase(false)]
+		[TestCase(null)]
+		public async System.Threading.Tasks.Task an_unverified_number_can_listen_but_not_set_status_or_staffing(bool? verified)
+		{
+			var options = new List<CustomStateDetail> { new CustomStateDetail { CustomStateDetailId = 501, ButtonText = "Available" } };
+			_departmentsServiceMock.Setup(x => x.GetDepartmentByUserIdAsync("user1", false)).ReturnsAsync(new Department { DepartmentId = 7, Name = "Dept 1" });
+			_userProfileServiceMock.Setup(x => x.GetProfileByUserIdAsync("user1", false)).ReturnsAsync(new UserProfile { UserId = "user1", FirstName = "Pat" });
+			_customStateServiceMock.Setup(x => x.GetCustomPersonnelStatusesOrDefaultsAsync(7)).ReturnsAsync(options);
+			_customStateServiceMock.Setup(x => x.GetCustomPersonnelStaffingsOrDefaultsAsync(7)).ReturnsAsync(options);
+			CallsFrom(verified);
+			var refusal = Uri.EscapeDataString(TwilioVoicePromptCatalog.UnverifiedNumberCannotSet);
+			VoiceRequest Press(string digits) => new VoiceRequest { Digits = digits, From = "+15305550100" };
+
+			((ContentResult)await BuildController().InboundVoiceAction("user1", Press("6"))).Content.Should().Contain(refusal);
+			((ContentResult)await BuildController().InboundVoiceAction("user1", Press("7"))).Content.Should().Contain(refusal);
+			((ContentResult)await BuildController().InboundVoiceActionStatus("user1", Press("1"))).Content.Should().Contain(refusal);
+			((ContentResult)await BuildController().InboundVoiceActionStaffing("user1", Press("1"))).Content.Should().Contain(refusal);
+			((ContentResult)await BuildController().InboundVoiceAction("user1", Press("0"))).Content.Should().NotContain(refusal, "the menu itself still plays");
+
+			_actionLogsServiceMock.Invocations.Should().NotContain(i => i.Method.Name.StartsWith("SetUserAction"));
+			_userStateServiceMock.Invocations.Should().NotContain(i => i.Method.Name.StartsWith("CreateUserState"));
 		}
 
 		[Test]

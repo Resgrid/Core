@@ -40,6 +40,9 @@ namespace Resgrid.Web.Areas.User.Models.Departments
 		public bool UnitDispatchAlsoDispatchToAssignedPersonnel { get; set; }
 		public bool UnitDispatchAlsoDispatchToGroup { get; set; }
 
+		/// <summary>Units and people in external groups are paged about calls like everyone else (setting 161).</summary>
+		public bool PageExternalResources { get; set; }
+
 		public bool PersonnelOnUnitSetUnitStatus { get; set; }
 
 		/// <summary>Apps set a status with a two-second press and hold (setting 114).</summary>
@@ -98,6 +101,7 @@ namespace Resgrid.Web.Areas.User.Models.Departments
 		public int RecommendationPersonnelMaxLocationAgeSeconds { get; set; }
 		public bool RecommendationUseRoutedEta { get; set; }
 		public int RecommendationClosestUnitRanking { get; set; }
+		public bool RecommendationOwnResourcesFirst { get; set; }
 		public int RecommendationEtaShortlistSize { get; set; }
 		public int RecommendationRestPeriodMinutes { get; set; }
 		public int RecommendationUnitMinimumStaffingLevel { get; set; }

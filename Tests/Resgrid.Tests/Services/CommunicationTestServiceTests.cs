@@ -41,6 +41,7 @@ namespace Resgrid.Tests.Services
 			protected Mock<IPhoneNumberProcesserProvider> _phoneNumberProcesserMock;
 			protected Mock<IQueueService> _queueServiceMock;
 			protected Mock<IUnitOfWork> _unitOfWorkMock;
+			protected Mock<ISubscriptionsService> _subscriptionsServiceMock;
 
 			protected Dictionary<Guid, CommunicationTestRun> _savedRuns;
 			protected List<CommunicationTestResult> _savedResults;
@@ -162,6 +163,7 @@ namespace Resgrid.Tests.Services
 				_phoneNumberProcesserMock = new Mock<IPhoneNumberProcesserProvider>();
 				_queueServiceMock = new Mock<IQueueService>();
 				_unitOfWorkMock = new Mock<IUnitOfWork>();
+				_subscriptionsServiceMock = new Mock<ISubscriptionsService>();
 
 				_savedRuns = new Dictionary<Guid, CommunicationTestRun>();
 				_savedResults = new List<CommunicationTestResult>();
@@ -191,7 +193,8 @@ namespace Resgrid.Tests.Services
 					_phoneNumberProcesserMock.Object,
 					_queueServiceMock.Object,
 					_unitOfWorkMock.Object,
-					Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance
+					Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance,
+					_subscriptionsServiceMock.Object
 				);
 			}
 		}
@@ -950,6 +953,22 @@ namespace Resgrid.Tests.Services
 				sent.Should().Be(0);
 				result.SendSucceeded.Should().BeFalse();
 				result.SentOn.Should().NotBeNull();
+			}
+
+			[Test]
+			public async Task should_not_text_or_call_for_a_department_whose_plan_does_not_include_it()
+			{
+				var result = SetupSingleResult(CommunicationTestChannel.Voice, "15551234567");
+				_subscriptionsServiceMock.Setup(x => x.GetTextAndVoiceAccessAsync(It.IsAny<int>())).ReturnsAsync(TextAndVoiceAccess.NotIncluded);
+				_phoneNumberProcesserMock.Setup(x => x.Process("+15551234567", null))
+					.Returns(new PhoneNumberResult { IsValid = true, InternationalNumber = "+15551234567" });
+
+				var sent = await _communicationTestService.DeliverRunAsync(_runId);
+
+				sent.Should().Be(0);
+				result.SendSucceeded.Should().BeFalse();
+				result.SentOn.Should().NotBeNull("the run still finishes");
+				_outboundVoiceProviderMock.Verify(x => x.SendCommunicationTestCallAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
 			}
 
 			[Test]

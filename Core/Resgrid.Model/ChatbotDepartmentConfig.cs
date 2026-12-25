@@ -64,6 +64,18 @@ namespace Resgrid.Model
 		[ProtoMember(13)]
 		public int? MessagesPerDepartmentPerMinute { get; set; }
 
+		/// <summary>
+		/// The per-minute limit that applies: the department's own, from 1 up to the operator's. Unset, zero and negative values give the
+		/// operator's limit, because every message can cost a paid model call or text. An operator limit of 0 or less sets no maximum.
+		/// </summary>
+		public static int EffectiveRateLimit(int? configured, int operatorMaximum)
+		{
+			if (!configured.HasValue || configured.Value <= 0)
+				return Math.Max(operatorMaximum, 0);
+
+			return operatorMaximum <= 0 ? configured.Value : Math.Min(configured.Value, operatorMaximum);
+		}
+
 		[DefaultValue(true)]
 		[ProtoMember(14)]
 		public bool RequireLinkingConfirmation { get; set; } = true;

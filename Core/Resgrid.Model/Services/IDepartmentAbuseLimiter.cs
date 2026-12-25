@@ -29,6 +29,18 @@ namespace Resgrid.Model.Services
 		/// <summary>Counts one member broadcast (compose, chatbot send or poll, communication test run) and says whether it may be sent.</summary>
 		Task<bool> TryAcquireMessageSendAsync(Department department, CancellationToken cancellationToken = default);
 
+		/// <summary>
+		/// Counts one emergency recall against its own daily cap and says whether it may start. Apart from the message caps, so ordinary
+		/// message use never blocks a real emergency.
+		/// </summary>
+		Task<bool> TryAcquireEmergencyRecallAsync(int departmentId, CancellationToken cancellationToken = default);
+
+		/// <summary>Counts one address or what3words lookup asked for by a member or app (not an import) and says whether it may be made.</summary>
+		Task<bool> TryAcquireInteractiveLookupAsync(int departmentId, bool isFreePlan, CancellationToken cancellationToken = default);
+
+		/// <summary>Counts one static map image rendered for the department and says whether it may be rendered.</summary>
+		Task<bool> TryAcquireStaticMapAsync(int departmentId, CancellationToken cancellationToken = default);
+
 		/// <summary>Counts one inbound email passed on to members (group message address, distribution list) and says whether it may be.</summary>
 		Task<bool> TryAcquireInboundMessageAsync(Department department, CancellationToken cancellationToken = default);
 
@@ -46,6 +58,12 @@ namespace Resgrid.Model.Services
 		/// phone number, compared case-insensitively) and says whether it may be sent.
 		/// </summary>
 		Task<bool> TryAcquireVerificationSendAsync(Department department, string destination, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Counts one learner portal account email (address confirmation, password reset, sign-in reminder), which anyone can ask for from
+		/// the public portal, against the department and the address, and says whether it may be sent.
+		/// </summary>
+		Task<bool> TryAcquireLearnerAccountEmailAsync(Department department, string destination, CancellationToken cancellationToken = default);
 
 		/// <summary>Counts one automatic intake acknowledgement and says whether it may be sent.</summary>
 		Task<bool> TryAcquireIntakeAcknowledgementAsync(int departmentId, CancellationToken cancellationToken = default);

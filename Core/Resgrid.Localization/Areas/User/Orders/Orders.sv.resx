@@ -385,4 +385,7 @@
   <data name="NotSuppliedLabel" xml:space="preserve">
     <value>Ej Angiven</value>
   </data>
+  <data name="OrderNeedsItems" xml:space="preserve">
+    <value>Lägg till minst en resurs i beställningen.</value>
+  </data>
 </root>

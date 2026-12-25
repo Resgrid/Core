@@ -212,6 +212,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 				try
 				{
+					result.Data.PageExternalResources = await _departmentSettingsService.GetPageExternalResourcesAsync(departmentId);
+				}
+				catch (System.Exception ex)
+				{
+					Resgrid.Framework.Logging.LogException(ex,
+						$"{nameof(BuildConfigResultAsync)}: {nameof(IDepartmentSettingsService.GetPageExternalResourcesAsync)} failed for departmentId {departmentId}.");
+				}
+
+				try
+				{
 					result.Data.DestinationSuggestionMode = (int)(await _departmentSettingsService.GetDestinationSuggestionConfigAsync(departmentId)).GetMode();
 				}
 				catch (System.Exception ex)

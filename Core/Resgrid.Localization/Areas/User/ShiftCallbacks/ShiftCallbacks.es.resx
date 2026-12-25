@@ -1410,4 +1410,7 @@
     <value>Mis listas</value>
   </data>
   <data name="Error.RetryAdmission" xml:space="preserve"><value>El personal del turno se está actualizando. Vuelva a intentarlo en breve.</value></data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Su departamento ha enviado demasiados mensajes en poco tiempo. Inténtelo más tarde.</value>
+  </data>
 </root>

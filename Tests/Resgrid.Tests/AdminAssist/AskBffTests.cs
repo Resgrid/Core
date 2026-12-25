@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -101,6 +102,25 @@ namespace Resgrid.Tests.AdminAssist
 			Assert.That(fixture.Sent[0].Grant, Is.Null);
 		}
 
+		[TestCase("api/v4/AdminAssist/Catalog", "nl")]
+		[TestCase("api/v4/Chat/Conversations", "fr-FR")]
+		public async Task Admin_Assist_gets_the_language_of_the_site_and_the_rest_the_browsers(string path, string expected)
+		{
+			var before = CultureInfo.CurrentUICulture;
+			CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("nl");
+			try
+			{
+				using var fixture = new Fixture();
+				fixture.Context.Request.Headers.AcceptLanguage = "fr-FR";
+				await fixture.Controller.Proxy(path, CancellationToken.None);
+				Assert.That(fixture.SentLanguages[^1], Is.EqualTo(expected));
+			}
+			finally
+			{
+				CultureInfo.CurrentUICulture = before;
+			}
+		}
+
 		[Test]
 		public async Task Ask_requires_antiforgery_before_any_upstream_request()
 		{
@@ -126,6 +146,7 @@ namespace Resgrid.Tests.AdminAssist
 			public readonly DefaultHttpContext Context = new();
 			public readonly Mock<IAntiforgery> Antiforgery = new();
 			public readonly List<(string Path, string Grant, string Bearer, TimeSpan Timeout)> Sent = new();
+			public readonly List<string> SentLanguages = new();
 			public readonly WebApiBffController Controller;
 			public Func<CancellationToken, Task> OnApiSend;
 			private readonly MemoryCache _cache = new(new MemoryCacheOptions());
@@ -156,6 +177,7 @@ namespace Resgrid.Tests.AdminAssist
 						Sent.Add((request.RequestUri.AbsolutePath,
 							request.Headers.TryGetValues("X-Resgrid-Protected-Grant", out var values) ? string.Join(",", values) : null,
 							request.Headers.Authorization?.ToString(), client.Timeout));
+						SentLanguages.Add(request.Headers.TryGetValues("Accept-Language", out var languages) ? string.Join(",", languages) : null);
 						if (!isExchange && OnApiSend != null) await OnApiSend(token);
 						return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(isExchange
 							? "{\"access_token\":\"server-token\",\"expires_in\":300}" : "{}") };

@@ -195,13 +195,13 @@
     <value>Recovery Code Login</value>
   </data>
   <data name="RecoveryCodeLoginDescription" xml:space="preserve">
-    <value>You have lost access to your authenticator app. Enter one of your recovery codes below. Each recovery code can only be used once.</value>
+    <value>Inserisci uno dei codici di recupero che Resgrid ti ha mostrato quando hai attivato l'autenticazione a due fattori. Hanno il formato XXXXX-XXXXX, non provengono dall'app di autenticazione e ciascuno funziona una sola volta.</value>
   </data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve">
     <value>Recovery Code</value>
   </data>
   <data name="RecoveryCodePlaceholder" xml:space="preserve">
-    <value>xxxx-xxxx-xxxx</value>
+    <value>XXXXX-XXXXX</value>
   </data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve">
     <value>Log In with Recovery Code</value>
@@ -210,10 +210,10 @@
     <value>Use authenticator app instead</value>
   </data>
   <data name="InvalidCodeLogin" xml:space="preserve">
-    <value>Invalid authenticator code.</value>
+    <value>Questo codice non è valido o è già stato usato. Attendi che l'app di autenticazione mostri un nuovo codice, poi riprova.</value>
   </data>
   <data name="InvalidRecoveryCode" xml:space="preserve">
-    <value>Invalid recovery code.</value>
+    <value>Questo codice di recupero non è valido o è già stato usato. Creare nuovi codici annulla tutti i precedenti, quindi usa la serie più recente.</value>
   </data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve">
     <value>Replace Authenticator</value>
@@ -423,7 +423,7 @@
     <value>Il single sign-on ha richiesto troppo tempo. Ricomincia.</value>
   </data>
   <data name="SsoAccessDenied" xml:space="preserve">
-    <value>Questo account non può accedere qui con il single sign-on.</value>
+    <value>Questo account non può accedere qui con il single sign-on. Se appartieni a più dipartimenti, accedi con la password di Resgrid, apri I tuoi dipartimenti e consenti prima il single sign-on per questo dipartimento.</value>
   </data>
   <data name="SsoAccountMismatch" xml:space="preserve">
     <value>Il provider di identità ha fatto accedere un altro account. Ricomincia con l'account che usi qui.</value>
@@ -663,5 +663,11 @@
   <data name="StepUpReauthenticateIntro" xml:space="preserve">
     <value>Per la tua sicurezza, conferma che sei tu per continuare: inserisci la password o accedi di nuovo con il provider di identità della tua organizzazione. Questo non ti disconnette e non prolunga la sessione.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ReauthenticateEntryIntro" xml:space="preserve">
+    <value>Hai effettuato l'accesso con il single sign-on di un altro dipartimento. Conferma la password di Resgrid per passare a questo dipartimento.</value>
+  </data>
+  <data name="CodeLockedOutError" xml:space="preserve">
+    <value>Troppi tentativi non riusciti. Attendi qualche minuto e riprova.</value>
   </data>
 </root>

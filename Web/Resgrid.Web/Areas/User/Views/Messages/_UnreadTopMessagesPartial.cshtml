@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.Messages.TopUnreadMessagesView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Messages.Messages> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @if (Model.UnreadMessages != null && Model.UnreadMessages.Count() > 0)
 {
   foreach (var message in Model.UnreadMessages.Take(4))
@@ -7,7 +8,7 @@
     <li>
       <div class="dropdown-messages-box">
         <a class="pull-left" asp-controller="Personnel" asp-action="ViewPerson" asp-route-area="User" asp-route-userId="@message.SendingUserId" style="padding: 4px;">
-                    <img alt="image" class="img-circle" src="@Resgrid.Config.SystemBehaviorConfig.ResgridApiBaseUrl/api/v4/Avatars/Get?id=@message.SendingUserId" onerror="this.src = '@Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl/images/defaultProfile.png'">
+                    <img alt="@screenText["Shared.Image"]" class="img-circle" src="@Resgrid.Config.SystemBehaviorConfig.ResgridApiBaseUrl/api/v4/Avatars/Get?id=@message.SendingUserId" onerror="this.src = '@Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl/images/defaultProfile.png'">
         </a>
         <div class="media-body">
           <a asp-controller="Messages" asp-action="ViewMessage" asp-route-area="User" asp-route-messageId="@message.MessageId">

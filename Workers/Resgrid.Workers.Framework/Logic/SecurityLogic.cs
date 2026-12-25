@@ -146,7 +146,7 @@ namespace Resgrid.Workers.Framework.Logic
 
 								if (unit.StationGroupId.HasValue)
 								{
-									var usersInGroup = await _departmentGroupsService.GetAllMembersForGroupAsync(unit.StationGroupId.Value);
+									var usersInGroup = await _departmentGroupsService.GetAllMembersForGroupAndAncestorsAsync(unit.StationGroupId.Value);
 
 									if (usersInGroup != null && usersInGroup.Any())
 									{
@@ -178,7 +178,7 @@ namespace Resgrid.Workers.Framework.Logic
 							}
 						}
 						else if (permission.Action == (int)PermissionActions.Everyone && permission.LockToGroup)
-						{ // Everyone in the same group have access to locked to group
+						{ // Everyone in the unit's station, or in a group above it, has access (locked to group)
 							foreach (var unit in units)
 							{
 								List<string> users = new List<string>();
@@ -186,7 +186,7 @@ namespace Resgrid.Workers.Framework.Logic
 
 								if (unit.StationGroupId.HasValue)
 								{
-									users.AddRange((await _departmentGroupsService.GetAllMembersForGroupAsync(unit.StationGroupId.Value)).Select(x => x.UserId));
+									users.AddRange((await _departmentGroupsService.GetAllMembersForGroupAndAncestorsAsync(unit.StationGroupId.Value)).Select(x => x.UserId));
 								}
 
 								unitsPayload.Units.Add(unit.UnitId, users);
@@ -287,7 +287,7 @@ namespace Resgrid.Workers.Framework.Logic
 
 								if (unit.StationGroupId.HasValue)
 								{
-									var usersInGroup = await _departmentGroupsService.GetAllMembersForGroupAsync(unit.StationGroupId.Value);
+									var usersInGroup = await _departmentGroupsService.GetAllMembersForGroupAndAncestorsAsync(unit.StationGroupId.Value);
 
 									if (usersInGroup != null && usersInGroup.Any())
 									{
@@ -319,7 +319,7 @@ namespace Resgrid.Workers.Framework.Logic
 							}
 						}
 						else if (permission.Action == (int)PermissionActions.Everyone && permission.LockToGroup)
-						{ // Everyone in the same group have access to locked to group
+						{ // Everyone in the unit's station, or in a group above it, has access (locked to group)
 							foreach (var unit in units)
 							{
 								List<string> users = new List<string>();
@@ -327,7 +327,7 @@ namespace Resgrid.Workers.Framework.Logic
 
 								if (unit.StationGroupId.HasValue)
 								{
-									users.AddRange((await _departmentGroupsService.GetAllMembersForGroupAsync(unit.StationGroupId.Value)).Select(x => x.UserId));
+									users.AddRange((await _departmentGroupsService.GetAllMembersForGroupAndAncestorsAsync(unit.StationGroupId.Value)).Select(x => x.UserId));
 								}
 
 								unitsPayload.Units.Add(unit.UnitId, users);

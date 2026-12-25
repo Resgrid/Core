@@ -1001,7 +1001,10 @@
   <data name="DefaultRedactionProfile" xml:space="preserve"><value>Профіль редагування за замовчуванням</value></data>
   <data name="DefaultRedactionProfileHelp" xml:space="preserve"><value>Застосовується до нового запиту, якщо посадовець не обере інший.</value></data>
   <data name="DisclosureReleaseApprover" xml:space="preserve"><value>Особа, що затверджує випуск</value></data>
-  <data name="DisclosureReleaseApproverHelp" xml:space="preserve"><value>Учасник, який випускає підготовлені пакети. Залиште порожнім для будь-якого адміністратора підрозділу.</value></data>
+  <data name="DisclosureReleaseApproverHelp" xml:space="preserve">
+    <value>Учасник, який має затвердити підписом кожен підготовлений пакет перед його випуском. Залиште порожнім, щоб будь-який адміністратор підрозділу міг випускати без такого затвердження.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DisclosureApproverAnyAdmin" xml:space="preserve"><value>Будь-який адміністратор підрозділу</value></data>
   <data name="RedactionProfileStandard" xml:space="preserve"><value>Стандартний - приховати обмежений вміст</value></data>
   <data name="RedactionProfileNoPersonalIdentifiers" xml:space="preserve"><value>Без персональних ідентифікаторів - також приховати особи учасників</value></data>
@@ -2785,5 +2788,41 @@
   </data>
   <data name="BulkDeliveryLimitReached" xml:space="preserve">
     <value>Його не надіслано на e-mail: ваш підрозділ наразі досяг ліміту надсилання. Натомість завантажте його.</value>
+  </data>
+  <data name="ApprovalSignsHelp" xml:space="preserve">
+    <value>Затвердження звіту іншого учасника є підписом: ви повторно підтверджуєте особу, і підпис прив'язується до цієї редакції.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveAndFinalize" xml:space="preserve">
+    <value>Затвердити й завершити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepUpRequired" xml:space="preserve">
+    <value>Затвердження цього звіту потребує нової перевірки особи (step-up або ключ доступу). Знову скористайтеся «Затвердити й завершити».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisclosureReleaseApprovalRequired" xml:space="preserve">
+    <value>Цей пакет не можна випустити, доки особа, що затверджує випуск, не підпише його.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueBySignature" xml:space="preserve">
+    <value>Видайте дозвіл, підписавши його на панелі видачі на сторінці дозволу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueSignatureHelp" xml:space="preserve">
+    <value>Підписання видає дозвіл. Він діє із збереженої дати початку дії (або з дня підписання) до збереженої дати закінчення (або протягом строку дії типу дозволу). Встановіть дати через редагування перед підписанням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>Залиште порожнім, щоб дозвіл діяв із дня видачі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsApproveBySignature" xml:space="preserve">
+    <value>Затвердьте висновки, підписавши їх на панелі затвердження на сторінці справи.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConnectorTermsReferenceRequired" xml:space="preserve">
+    <value>Зазначте, де розміщено умови джерела, перш ніж їх приймати.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

@@ -29,6 +29,7 @@ namespace Resgrid.Tests.Web.User
 		private static readonly Dictionary<string, string[]> SharedSpellings = new Dictionary<string, string[]>
 		{
 			["de"] = new[] { "AddonsHeader", "BillingLinks" },
+			["nl"] = new[] { "AddonsHeader", "BillingLinks" },
 		};
 
 		[Test]

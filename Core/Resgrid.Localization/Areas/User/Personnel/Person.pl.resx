@@ -362,4 +362,22 @@
   <data name="OutstandingRecordsNote" xml:space="preserve">
     <value>Ten członek nadal posiada {0} niezakończonych rekordów. Otwórz każdy z nich i przypisz go innemu członkowi przed usunięciem, w przeciwnym razie pozostanie własnością usuniętego członka.</value>
   </data>
+  <data name="JoinInviteHeader" xml:space="preserve">
+    <value>Zaproś istniejące konto</value>
+  </data>
+  <data name="JoinInviteText" xml:space="preserve">
+    <value>Ten adres e-mail ma już konto Resgrid. Konto należy do tej osoby, więc możesz ją zaprosić, ale nie możesz dodać jej samodzielnie. Wyślemy jej e-mailem zaproszenie do {0}. Zostanie członkiem, gdy zaloguje się na to konto i zaakceptuje zaproszenie. Do tego czasu jej nazwisko, numery telefonów i inne dane profilu pozostają prywatne.</value>
+  </data>
+  <data name="JoinInviteButton" xml:space="preserve">
+    <value>Wyślij zaproszenie</value>
+  </data>
+  <data name="JoinInviteSent" xml:space="preserve">
+    <value>Zaproszenie zostało wysłane. Ta osoba pojawi się na liście personelu, gdy zaloguje się i je zaakceptuje.</value>
+  </data>
+  <data name="JoinInvitePending" xml:space="preserve">
+    <value>Ta osoba ma już zaproszenie do Twojej jednostki i jeszcze na nie nie odpowiedziała, dlatego nie wysłano nowego. Administrator jednostki może je wysłać ponownie lub usunąć na stronie Zaproszenia.</value>
+  </data>
+  <data name="JoinInviteLimit" xml:space="preserve">
+    <value>Zaproszenie nie zostało wysłane: Twoja jednostka osiągnęła na razie limit wysyłania. Spróbuj ponownie później.</value>
+  </data>
 </root>

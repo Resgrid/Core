@@ -1,10 +1,12 @@
 using System;
 using System.IO;
+using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Resgrid.Model;
 using SharpKml.Base;
 using SharpKml.Dom;
-using SharpKml.Engine;
 
 namespace Resgrid.Providers.GeoLocationProvider
 {
@@ -16,6 +18,8 @@ namespace Resgrid.Providers.GeoLocationProvider
 	/// </summary>
 	public static class KmlDocumentReader
 	{
+		private const long MaxInflatedBytes = MapLayerFileLimits.MaxFileBytes * 4;
+
 		private static readonly char[] LeadingNoise = { (char)0xFEFF, ' ', '\t', '\r', '\n' };
 
 		private static readonly Regex EncodingDeclaration = new Regex(@"<\?xml[^>]*?encoding\s*=\s*[""']([A-Za-z0-9._:-]+)[""']", RegexOptions.IgnoreCase);
@@ -48,8 +52,8 @@ namespace Resgrid.Providers.GeoLocationProvider
 			string kml;
 			if (IsZip(content))
 			{
-				using (var kmz = KmzFile.Open(new MemoryStream(content)))
-					kml = kmz.ReadKml();
+				var entry = InflateKml(content);
+				kml = entry == null ? null : DecodeText(entry);
 			}
 			else
 				kml = DecodeText(content);
@@ -61,6 +65,36 @@ namespace Resgrid.Providers.GeoLocationProvider
 			parser.ParseString(kml.TrimStart(LeadingNoise), false);
 
 			return parser.Root;
+		}
+
+		/// <summary>
+		/// The first .kml in the archive, or null when there is none. A small archive can inflate a very long way, so the
+		/// inflated bytes are counted as they are read (the size an archive declares is only a claim).
+		/// </summary>
+		private static byte[] InflateKml(byte[] content)
+		{
+			using (var archive = new ZipArchive(new MemoryStream(content), ZipArchiveMode.Read))
+			{
+				var entry = archive.Entries.FirstOrDefault(e => string.Equals(Path.GetExtension(e.FullName), ".kml", StringComparison.OrdinalIgnoreCase));
+				if (entry == null)
+					return null;
+
+				using (var source = entry.Open())
+				using (var inflated = new MemoryStream())
+				{
+					var buffer = new byte[81920];
+					int read;
+					while ((read = source.Read(buffer, 0, buffer.Length)) > 0)
+					{
+						if (inflated.Length + read > MaxInflatedBytes)
+							throw new InvalidDataException("The KML inside the KMZ file is too large.");
+
+						inflated.Write(buffer, 0, read);
+					}
+
+					return inflated.ToArray();
+				}
+			}
 		}
 
 		private static bool IsZip(byte[] content) =>

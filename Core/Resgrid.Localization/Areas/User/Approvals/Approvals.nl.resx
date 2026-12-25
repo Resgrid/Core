@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AboveAmountNote" xml:space="preserve">
+    <value>(boven {0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionsColumn" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveLabel" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddDelegateHeading" xml:space="preserve">
+    <value>Gemachtigde toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementDeletedMessage" xml:space="preserve">
+    <value>De overeenkomst is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementInvalidMessage" xml:space="preserve">
+    <value>De overeenkomst kon niet worden opgeslagen. Controleer de titel en de datums; een goedgekeurde overeenkomst kan niet worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementSavedMessage" xml:space="preserve">
+    <value>De overeenkomst is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementTitleLabel" xml:space="preserve">
+    <value>Overeenkomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementsIntro" xml:space="preserve">
+    <value>Bijstandsovereenkomsten die uw organisatie goedkeurt en verzegelt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementsTab" xml:space="preserve">
+    <value>Bijstandsovereenkomsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMyApprovalsLink" xml:space="preserve">
+    <value>Al mijn goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowSelfApprovalLabel" xml:space="preserve">
+    <value>De indiener mag zelf goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AmountColumn" xml:space="preserve">
+    <value>Bedrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyErrorNote" xml:space="preserve">
+    <value>De goedkeuring blijft geldig, maar de module kon ze niet toepassen (de eigen regels van de module weigerden). Voltooi de stap in de module.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsHeading" xml:space="preserve">
+    <value>Goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsModuleTitle" xml:space="preserve">
+    <value>Goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveButton" xml:space="preserve">
+    <value>Goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovePanelTitle" xml:space="preserve">
+    <value>Uw goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedByColumn" xml:space="preserve">
+    <value>Goedgekeurd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedMessage" xml:space="preserve">
+    <value>Uw goedkeuring is geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedStepsLabel" xml:space="preserve">
+    <value>Goedgekeurde stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverColumn" xml:space="preserve">
+    <value>Goedkeurder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CandidatesHeading" xml:space="preserve">
+    <value>Klaar om in te dienen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationTypeLabel" xml:space="preserve">
+    <value>Attesttype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainDeactivatedMessage" xml:space="preserve">
+    <value>De keten is uitgeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainEditorHelp" xml:space="preserve">
+    <value>Stappen met hetzelfde nummer lopen parallel en moeten allemaal goedkeuren. Een drempelwaarde beperkt een stap tot bedragen daarboven. Opslaan maakt een nieuwe versie; aanvragen die al ingediend zijn, behouden de stappen waarmee ze begonnen zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainNameLabel" xml:space="preserve">
+    <value>Naam van de keten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainSavedMessage" xml:space="preserve">
+    <value>De goedkeuringsketen is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainsIntro" xml:space="preserve">
+    <value>Wie wat goedkeurt, in welke volgorde, boven welke bedragen, en wanneer een stap die blijft liggen wordt geëscaleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainsTab" xml:space="preserve">
+    <value>Ketens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangedSinceApproval" xml:space="preserve">
+    <value>Dit is gewijzigd na de goedkeuring. De goedkeuring geldt niet meer; dien het opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangedSinceSubmission" xml:space="preserve">
+    <value>Dit is gewijzigd nadat het werd ingediend. De eerdere goedkeuringen gelden niet meer; dien het opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentCodeLabel" xml:space="preserve">
+    <value>Inhoudscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeactivateChainButton" xml:space="preserve">
+    <value>Uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedColumn" xml:space="preserve">
+    <value>Beslist op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefineChainButton" xml:space="preserve">
+    <value>Keten instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DelegateForLabel" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DelegateHelp" xml:space="preserve">
+    <value>Terwijl het lid met verlof is, gaan de goedkeuringsstappen op zijn of haar naam ook naar de gemachtigde. Met datums vervangt de gemachtigde het lid ook in die periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DelegateInvalidMessage" xml:space="preserve">
+    <value>De gemachtigde kon niet worden opgeslagen. Kies twee verschillende actieve leden en geldige datums.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DelegateLabel" xml:space="preserve">
+    <value>Gemachtigde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DelegateRemovedMessage" xml:space="preserve">
+    <value>De gemachtigde is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DelegateSavedMessage" xml:space="preserve">
+    <value>De gemachtigde is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DelegatedNote" xml:space="preserve">
+    <value>Gedelegeerd: de aangewezen goedkeurder is afwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DelegatesIntro" xml:space="preserve">
+    <value>Wie goedkeurt voor een lid dat met verlof is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DelegatesTab" xml:space="preserve">
+    <value>Gemachtigden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAgreementButton" xml:space="preserve">
+    <value>Overeenkomst verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentLinkLabel" xml:space="preserve">
+    <value>Organisatiekoppeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadSealedLink" xml:space="preserve">
+    <value>Verzegeld document downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueByLabel" xml:space="preserve">
+    <value>uiterlijk {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueColumn" xml:space="preserve">
+    <value>Uiterste datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditChainButton" xml:space="preserve">
+    <value>Keten bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditChainTitle" xml:space="preserve">
+    <value>Goedkeuringsketen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveLabel" xml:space="preserve">
+    <value>Van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsLabel" xml:space="preserve">
+    <value>Eindigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalatedLabel" xml:space="preserve">
+    <value>Geëscaleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalatesAfterNote" xml:space="preserve">
+    <value>(escaleert na {0} u)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalationColumn" xml:space="preserve">
+    <value>Escalatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresInDaysLabel" xml:space="preserve">
+    <value>Verloopt na (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomeLink" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursPlaceholder" xml:space="preserve">
+    <value>Uren (leeg: nooit)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyApprovalsIntro" xml:space="preserve">
+    <value>Aanvragen die op uw goedkeuring wachten en aanvragen die u hebt ingediend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyApprovalsTab" xml:space="preserve">
+    <value>Mijn goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyApprovalsTitle" xml:space="preserve">
+    <value>Mijn goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySubmissionsHeader" xml:space="preserve">
+    <value>Mijn lopende aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewAgreementButton" xml:space="preserve">
+    <value>Nieuwe overeenkomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextApprovalLabel" xml:space="preserve">
+    <value>Volgende goedkeurder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAgreements" xml:space="preserve">
+    <value>Nog geen bijstandsovereenkomsten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoApprovalYet" xml:space="preserve">
+    <value>Nog niet ingediend ter goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCandidates" xml:space="preserve">
+    <value>Er is niets dat nog ingediend moet worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoChainDefined" xml:space="preserve">
+    <value>Geen keten: hiervoor is geen goedkeuring nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDelegates" xml:space="preserve">
+    <value>Geen gemachtigden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPendingSubmissions" xml:space="preserve">
+    <value>Niets in behandeling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRequests" xml:space="preserve">
+    <value>Geen aanvragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingToApprove" xml:space="preserve">
+    <value>Er wacht niets op uw goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveOnly" xml:space="preserve">
+    <value>Tijdens verlof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenInModuleLink" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRequestLink" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerLabel" xml:space="preserve">
+    <value>Partner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerSignatureOwedNote" xml:space="preserve">
+    <value>De keten van uw organisatie keurt deze overeenkomst goed en verzegelt ze. Medeondertekening door de partnerorganisatie via de organisatiekoppeling is nog niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingApprovalsHeader" xml:space="preserve">
+    <value>Wacht op uw goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingInDepartmentHeader" xml:space="preserve">
+    <value>In behandeling binnen de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingSubmittedLabel" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectButton" xml:space="preserve">
+    <value>Afwijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectHeading" xml:space="preserve">
+    <value>Afwijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectReasonLabel" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectedMessage" xml:space="preserve">
+    <value>De aanvraag is afgewezen en de indiener is op de hoogte gebracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveButton" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestsIntro" xml:space="preserve">
+    <value>Alle goedkeuringsaanvragen in de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestsTab" xml:space="preserve">
+    <value>Aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewButton" xml:space="preserve">
+    <value>Nakijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleLabel" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAgreementButton" xml:space="preserve">
+    <value>Overeenkomst opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveChainButton" xml:space="preserve">
+    <value>Keten opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveDelegateButton" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealedNote" xml:space="preserve">
+    <value>Goedgekeurd en verzegeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealingPendingNote" xml:space="preserve">
+    <value>Goedgekeurd. Wacht op verzegeling: het verzegelde document wordt gemaakt zodra de verzegelingsdienst beschikbaar is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsLabel" xml:space="preserve">
+    <value>Begint</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepApproved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepColumn" xml:space="preserve">
+    <value>Stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLabelPlaceholder" xml:space="preserve">
+    <value>Naam van de stap (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepNotYet" xml:space="preserve">
+    <value>Nog niet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepOrderColumn" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="StepRejected" xml:space="preserve">
+    <value>Afgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepWaiting" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepsHeading" xml:space="preserve">
+    <value>Stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepsHelp" xml:space="preserve">
+    <value>Stappen verlopen in volgorde; stappen met hetzelfde nummer lopen parallel. Elke goedkeuring wordt op niveau 2 ondertekend en is gebonden aan de inhoudscode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectColumn" xml:space="preserve">
+    <value>Onderwerp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectGroupOption" xml:space="preserve">
+    <value>De eigen groep van het onderwerp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectHeading" xml:space="preserve">
+    <value>Wat wordt goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitForApprovalButton" xml:space="preserve">
+    <value>Ter goedkeuring indienen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitHeading" xml:space="preserve">
+    <value>Ter goedkeuring indienen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedByLine" xml:space="preserve">
+    <value>Ingediend door {0} op {1} UTC</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedColumn" xml:space="preserve">
+    <value>Ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedMessage" xml:space="preserve">
+    <value>Ingediend ter goedkeuring. De goedkeurders zijn op de hoogte gebracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermsLabel" xml:space="preserve">
+    <value>Voorwaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdColumn" xml:space="preserve">
+    <value>Alleen boven bedrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseStepColumn" xml:space="preserve">
+    <value>Gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitingForMeLabel" xml:space="preserve">
+    <value>Wacht op mij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowColumn" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawButton" xml:space="preserve">
+    <value>Terugtrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawnMessage" xml:space="preserve">
+    <value>De aanvraag is ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindPurchaseRequisitionApproval" xml:space="preserve">
+    <value>Aankoopaanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindIncidentPlanApproval" xml:space="preserve">
+    <value>Incidentactieplannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindInvoiceApproval" xml:space="preserve">
+    <value>Facturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindPayrollRunApproval" xml:space="preserve">
+    <value>Loonverwerkingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindCalOesMarsPackageApproval" xml:space="preserve">
+    <value>Cal OES MARS-pakketten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindMutualAidAgreementApproval" xml:space="preserve">
+    <value>Bijstandsovereenkomsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusApproved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRejected" xml:space="preserve">
+    <value>Afgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusWithdrawn" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusSuperseded" xml:space="preserve">
+    <value>Vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusExpired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRole" xml:space="preserve">
+    <value>Iedereen met een rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverNamedMember" xml:space="preserve">
+    <value>Een aangewezen lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverGroupAdmin" xml:space="preserve">
+    <value>Groepsbeheerders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverCertifyingOfficial" xml:space="preserve">
+    <value>Certificerende functionaris</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverDepartmentAdmins" xml:space="preserve">
+    <value>Organisatiebeheerders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalateToDepartmentAdmins" xml:space="preserve">
+    <value>Escaleren naar organisatiebeheerders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalateToRole" xml:space="preserve">
+    <value>Escaleren naar een rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalateToNamedMember" xml:space="preserve">
+    <value>Escaleren naar een lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementStatusDraft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementStatusInApproval" xml:space="preserve">
+    <value>In goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementStatusApproved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementStatusWithdrawn" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNone" xml:space="preserve">
+    <value>Klaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalInvalidRequest" xml:space="preserve">
+    <value>De aanvraag kon niet worden verwerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalSubjectNotFound" xml:space="preserve">
+    <value>Het item bestaat niet meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalModuleUnavailable" xml:space="preserve">
+    <value>Deze module of de bijbehorende add-on is niet actief voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNoChain" xml:space="preserve">
+    <value>Uw organisatie heeft hiervoor geen goedkeuringsketen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalAlreadyPending" xml:space="preserve">
+    <value>Dit wacht al op goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalUnchanged" xml:space="preserve">
+    <value>Er is niets gewijzigd sinds de goedkeuring of afwijzing. Wijzig het voordat u het opnieuw indient.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNotSubmittable" xml:space="preserve">
+    <value>Dit kan in de huidige staat niet worden ingediend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalClosed" xml:space="preserve">
+    <value>Deze aanvraag is niet meer in behandeling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalSubjectChanged" xml:space="preserve">
+    <value>Dit is gewijzigd nadat het werd ingediend. Dien het opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNotAnApprover" xml:space="preserve">
+    <value>U bent geen goedkeurder voor deze stap.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNotYourTurn" xml:space="preserve">
+    <value>Een eerdere stap moet eerst goedkeuren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalStepUpRequired" xml:space="preserve">
+    <value>Bevestig uw identiteit (tweestapsverificatie of een passkey) om goed te keuren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalPasskeyRequired" xml:space="preserve">
+    <value>Uw organisatie vereist een passkey voor deze goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalReasonRequired" xml:space="preserve">
+    <value>Geef een reden voor de afwijzing op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNoApprover" xml:space="preserve">
+    <value>Een stap wijst niemand aan die kan goedkeuren. Controleer de rollen en leden van de keten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNotAllowed" xml:space="preserve">
+    <value>Alleen de indiener of een organisatiebeheerder kan dit doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalSignatureFailed" xml:space="preserve">
+    <value>De goedkeuring kon niet worden ondertekend. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefusalNotRequired" xml:space="preserve">
+    <value>Geen enkele stap van de keten geldt voor dit bedrag: er is geen goedkeuring nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindMutualAidAgreementCountersignature" xml:space="preserve">
+    <value>Medeondertekening van bijstandsovereenkomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerCountersignNote" xml:space="preserve">
+    <value>Kies een organisatiekoppeling en vink het vakje hieronder aan om de partnerorganisatie te laten medeondertekenen zodra uw goedkeuringsketen goedkeurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresCountersignatureLabel" xml:space="preserve">
+    <value>De partnerorganisatie ondertekent mee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresCountersignatureHelp" xml:space="preserve">
+    <value>Nadat uw keten heeft goedgekeurd, wordt de overeenkomst via de koppeling verzonden; elke organisatiebeheerder van de partner kan ze met dezelfde inhoud medeondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountersignNone" xml:space="preserve">
+    <value>De medeondertekening door de partner wordt gevraagd zodra de overeenkomst is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountersignRequested" xml:space="preserve">
+    <value>Wacht op de medeondertekening door de partnerorganisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountersignCountersigned" xml:space="preserve">
+    <value>Medeondertekend door de partnerorganisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountersignDeclined" xml:space="preserve">
+    <value>De partnerorganisatie heeft geweigerd of het verzoek laten vervallen. Kopieer de overeenkomst naar een nieuw concept om het opnieuw te proberen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountersignLapsed" xml:space="preserve">
+    <value>De organisatiekoppeling is uitgeschakeld of verwijderd voordat de partner medeondertekende.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindRecordDeploymentPartnerAcceptance" xml:space="preserve">
+    <value>Aanvaarding van inzet door partner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindDepartmentLinkAcceptance" xml:space="preserve">
+    <value>Aanvaarding van koppeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindTimeOffRequestApproval" xml:space="preserve">
+    <value>Verlofaanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindTimecardApproval" xml:space="preserve">
+    <value>Urenstaten</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

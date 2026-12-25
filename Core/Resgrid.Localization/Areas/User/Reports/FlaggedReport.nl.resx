@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Rapport gemarkeerde interventienotities, afbeeldingen en bestanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIndexDescription" xml:space="preserve">
+    <value>Dit rapport toont alle gemarkeerde interventienotities, afbeeldingen en bestanden van de organisatie, met de bijbehorende interventiegegevens, de inhoud of bestandsnaam, de details van de markering en de reden waarom elk item is gemarkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportStartDate" xml:space="preserve">
+    <value>Startdatum rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportEndDate" xml:space="preserve">
+    <value>Einddatum rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunReport" xml:space="preserve">
+    <value>Rapport uitvoeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateFilterApplied" xml:space="preserve">
+    <value>Datumfilter toegepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlaggedNotesSection" xml:space="preserve">
+    <value>Gemarkeerde notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlaggedImagesSection" xml:space="preserve">
+    <value>Gemarkeerde afbeeldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlaggedFilesSection" xml:space="preserve">
+    <value>Gemarkeerde bestanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlaggedCountSuffix" xml:space="preserve">
+    <value>gemarkeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFlaggedNotesFound" xml:space="preserve">
+    <value>Er zijn geen gemarkeerde interventienotities gevonden voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFlaggedImagesFound" xml:space="preserve">
+    <value>Er zijn geen gemarkeerde interventieafbeeldingen gevonden voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFlaggedFilesFound" xml:space="preserve">
+    <value>Er zijn geen gemarkeerde interventiebestanden gevonden voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNumberHeader" xml:space="preserve">
+    <value>Interventienr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNameHeader" xml:space="preserve">
+    <value>Naam interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeHeader" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallAddressHeader" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallLoggedOnHeader" xml:space="preserve">
+    <value>Interventie geregistreerd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteHeader" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteByHeader" xml:space="preserve">
+    <value>Notitie van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteTimestampHeader" xml:space="preserve">
+    <value>Tijdstip notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagInfoHeader" xml:space="preserve">
+    <value>Info markering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileNameHeader" xml:space="preserve">
+    <value>Bestandsnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImageByHeader" xml:space="preserve">
+    <value>Afbeelding van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImageTimestampHeader" xml:space="preserve">
+    <value>Tijdstempel afbeelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTypeHeader" xml:space="preserve">
+    <value>Bestandstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileByHeader" xml:space="preserve">
+    <value>Bestand van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTimestampHeader" xml:space="preserve">
+    <value>Tijdstempel bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlaggedByLabel" xml:space="preserve">
+    <value>Gemarkeerd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlaggedOnLabel" xml:space="preserve">
+    <value>Gemarkeerd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonLabel" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateRangeLabel" xml:space="preserve">
+    <value>Datumbereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportGeneratedLabel" xml:space="preserve">
+    <value>Rapport gegenereerd</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

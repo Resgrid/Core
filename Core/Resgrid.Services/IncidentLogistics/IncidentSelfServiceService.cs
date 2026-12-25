@@ -126,7 +126,7 @@ namespace Resgrid.Services.IncidentLogistics
 			return (link, participant, activation);
 		}
 
-		public async Task<IncidentSelfServicePage> GetPageAsync(string token, CancellationToken cancellationToken = default)
+		public async Task<IncidentSelfServicePage> GetPageAsync(string token, bool codeVerifiedHere = false, CancellationToken cancellationToken = default)
 		{
 			var resolved = await ResolveAsync(token, cancellationToken);
 			if (resolved == null)
@@ -175,7 +175,7 @@ namespace Resgrid.Services.IncidentLogistics
 
 			if ((link.Purposes & (int)IncidentSelfServicePurposes.Lodging) != 0)
 			{
-				var verified = link.VerifiedOn.HasValue;
+				var verified = codeVerifiedHere && link.VerifiedOn.HasValue;
 				page.LodgingNeedsCode = policy.RequireOneTimeCodeForLodging && !verified;
 				page.CanSendCode = page.LodgingNeedsCode && !string.IsNullOrWhiteSpace(participant.UserId);
 				page.LodgingAllowed = !page.LodgingNeedsCode;

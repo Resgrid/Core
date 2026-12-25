@@ -4084,4 +4084,348 @@
   <data name="PermRecordsManageCallbackListsNote" xml:space="preserve">
     <value>Créer et modifier les listes de classement, définir les niveaux et les exemptions, déplacer des membres, réinitialiser les listes, corriger les imputations (jamais les siennes) et procéder aux affectations obligatoires (Workforce Pro ; le membre doit aussi disposer d'un siège Workforce Pro). Les membres voient leur propre position sans cette permission.</value>
   </data>
+  <data name="PermRecordsPublishAnnouncementsLabel" xml:space="preserve">
+    <value>Publier des annonces</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsPublishAnnouncementsNote" xml:space="preserve">
+    <value>Publier, modifier et retirer les annonces que les membres voient en plein écran à l'ouverture des applications, et voir qui les a fermées. Pour tout le service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAnnouncementPublished" xml:space="preserve">
+    <value>Annonce publiée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAnnouncementEdited" xml:space="preserve">
+    <value>Annonce modifiée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAnnouncementWithdrawn" xml:space="preserve">
+    <value>Annonce retirée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeDepartmentImportApproved" xml:space="preserve">
+    <value>Import du service approuvé</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportCommitted" xml:space="preserve">
+    <value>Import du service exécuté</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportRolledBack" xml:space="preserve">
+    <value>Import du service annulé</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportActivated" xml:space="preserve">
+    <value>Import du service activé</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportInvitationsSent" xml:space="preserve">
+    <value>Invitations de l'import du service envoyées</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportSupportAccessGranted" xml:space="preserve">
+    <value>Accès du support à l'import du service accordé</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportSupportAccessRevoked" xml:space="preserve">
+    <value>Accès du support à l'import du service révoqué</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportStaffValuesViewed" xml:space="preserve">
+    <value>Valeurs de l'import du service consultées par le personnel de Resgrid</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportArtifactDownloaded" xml:space="preserve">
+    <value>Fichier de l'import du service téléchargé</value>
+  </data>
+  <data name="AuditLogTypeDepartmentImportArtifactsPurged" xml:space="preserve">
+    <value>Fichiers de l'import du service purgés</value>
+  </data>
+  <data name="AuditLogTypeIncidentActivationOpened" xml:space="preserve">
+    <value>Activation d'incident ouverte</value>
+  </data>
+  <data name="AuditLogTypeIncidentActivationUpdated" xml:space="preserve">
+    <value>Activation d'incident mise à jour</value>
+  </data>
+  <data name="AuditLogTypeIncidentActivationStatusChanged" xml:space="preserve">
+    <value>Statut d'activation d'incident modifié</value>
+  </data>
+  <data name="AuditLogTypeIncidentRecordCreated" xml:space="preserve">
+    <value>Enregistrement Incident Back Office créé</value>
+  </data>
+  <data name="AuditLogTypeIncidentRecordUpdated" xml:space="preserve">
+    <value>Enregistrement Incident Back Office mis à jour</value>
+  </data>
+  <data name="AuditLogTypeIncidentRecordDeleted" xml:space="preserve">
+    <value>Enregistrement Incident Back Office supprimé</value>
+  </data>
+  <data name="AuditLogTypeIncidentStatusTransition" xml:space="preserve">
+    <value>Changement de statut dans Incident Back Office</value>
+  </data>
+  <data name="AuditLogTypeIncidentTeamActivated" xml:space="preserve">
+    <value>Équipe de l'incident activée</value>
+  </data>
+  <data name="AuditLogTypeIncidentFinancialCommitment" xml:space="preserve">
+    <value>Engagement financier de l'incident</value>
+  </data>
+  <data name="AuditLogTypeIncidentSelfServiceLinkIssued" xml:space="preserve">
+    <value>Lien en libre-service de l'incident émis</value>
+  </data>
+  <data name="AuditLogTypeIncidentSelfServiceLinkRevoked" xml:space="preserve">
+    <value>Lien en libre-service de l'incident révoqué</value>
+  </data>
+  <data name="AuditLogTypeIncidentSelfServiceAccessed" xml:space="preserve">
+    <value>Accès au libre-service de l'incident</value>
+  </data>
+  <data name="AuditLogTypeCoordinationBoardShared" xml:space="preserve">
+    <value>Tableau de coordination partagé</value>
+  </data>
+  <data name="AuditLogTypeCoordinationBoardShareRevoked" xml:space="preserve">
+    <value>Partage du tableau de coordination révoqué</value>
+  </data>
+  <data name="AuditLogTypeCoordinationBoardShareAccessed" xml:space="preserve">
+    <value>Accès au tableau de coordination partagé</value>
+  </data>
+  <data name="AuditLogTypeIncidentProtectedAccessDenied" xml:space="preserve">
+    <value>Accès aux données protégées de l'incident refusé</value>
+  </data>
+  <data name="AuditLogTypeIncidentBackOfficeSettingsChanged" xml:space="preserve">
+    <value>Paramètres d'Incident Back Office modifiés</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordVerified" xml:space="preserve">
+    <value>Enregistrement de formation vérifié</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordRejected" xml:space="preserve">
+    <value>Enregistrement de formation rejeté</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordVoided" xml:space="preserve">
+    <value>Enregistrement de formation annulé</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordsCategorized" xml:space="preserve">
+    <value>Enregistrements de formation catégorisés</value>
+  </data>
+  <data name="AuditLogTypeLearningRecordDuplicateResolved" xml:space="preserve">
+    <value>Doublon d'enregistrement de formation résolu</value>
+  </data>
+  <data name="AuditLogTypeExternalTrainingSubmitted" xml:space="preserve">
+    <value>Formation externe soumise</value>
+  </data>
+  <data name="AuditLogTypeTrainingCategoryChanged" xml:space="preserve">
+    <value>Catégorie de formation modifiée</value>
+  </data>
+  <data name="AuditLogTypeCategoryCreditMappingChanged" xml:space="preserve">
+    <value>Correspondance des crédits de formation modifiée</value>
+  </data>
+  <data name="AuditLogTypeTrainingHistoryApplied" xml:space="preserve">
+    <value>Historique de formation appliqué aux crédits</value>
+  </data>
+  <data name="AuditLogTypeTrainingHistoryBackfillRequested" xml:space="preserve">
+    <value>Reprise de l'historique de formation demandée</value>
+  </data>
+  <data name="AuditLogTypeTrainingHistoryImported" xml:space="preserve">
+    <value>Historique de formation importé</value>
+  </data>
+  <data name="AuditLogTypeTrainingRecordSettingsChanged" xml:space="preserve">
+    <value>Paramètres des enregistrements de formation modifiés</value>
+  </data>
+  <data name="AuditLogTypeLmsSeatsChanged" xml:space="preserve">
+    <value>Places LMS modifiées</value>
+  </data>
+  <data name="AuditLogTypeLmsPacksChanged" xml:space="preserve">
+    <value>Packs LMS modifiés</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureRecorded" xml:space="preserve">
+    <value>Entrée d'exposition enregistrée</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureUpdated" xml:space="preserve">
+    <value>Entrée d'exposition mise à jour</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureConfirmed" xml:space="preserve">
+    <value>Entrée d'exposition confirmée</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureDismissed" xml:space="preserve">
+    <value>Suggestion d'exposition écartée</value>
+  </data>
+  <data name="AuditLogTypeResponderExposureVoided" xml:space="preserve">
+    <value>Entrée d'exposition annulée</value>
+  </data>
+  <data name="AuditLogTypeResponderExposuresExported" xml:space="preserve">
+    <value>Entrées d'exposition exportées</value>
+  </data>
+  <data name="AuditLogTypeCallExposureFlagChanged" xml:space="preserve">
+    <value>Signalement d'exposition de l'appel modifié</value>
+  </data>
+  <data name="AuditLogTypeResponderScreeningFlagChanged" xml:space="preserve">
+    <value>Signalement de dépistage modifié</value>
+  </data>
+  <data name="AuditLogTypeResponderFollowUpChanged" xml:space="preserve">
+    <value>Suivi de dépistage modifié</value>
+  </data>
+  <data name="AuditLogTypeWellnessSettingsChanged" xml:space="preserve">
+    <value>Paramètres bien-être modifiés</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentReported" xml:space="preserve">
+    <value>Cas d'exposition signalé</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentStageChanged" xml:space="preserve">
+    <value>Étape du cas d'exposition modifiée</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentUpdated" xml:space="preserve">
+    <value>Cas d'exposition mis à jour</value>
+  </data>
+  <data name="AuditLogTypeExposureIncidentFollowUpChanged" xml:space="preserve">
+    <value>Suivi du cas d'exposition modifié</value>
+  </data>
+  <data name="AuditLogTypeMemberInjuryReported" xml:space="preserve">
+    <value>Blessure signalée</value>
+  </data>
+  <data name="AuditLogTypeMemberInjuryUpdated" xml:space="preserve">
+    <value>Blessure mise à jour</value>
+  </data>
+  <data name="AuditLogTypeMemberDutyStatusChanged" xml:space="preserve">
+    <value>Statut de service modifié</value>
+  </data>
+  <data name="AuditLogTypeMemberReturnedToDuty" xml:space="preserve">
+    <value>Retour en service</value>
+  </data>
+  <data name="AuditLogTypeMemberInjuryVoided" xml:space="preserve">
+    <value>Déclaration de blessure annulée</value>
+  </data>
+  <data name="AuditLogTypeMedicalClearanceRecorded" xml:space="preserve">
+    <value>Aptitude médicale enregistrée</value>
+  </data>
+  <data name="AuditLogTypeMedicalClearanceVoided" xml:space="preserve">
+    <value>Aptitude médicale annulée</value>
+  </data>
+  <data name="AuditLogTypeOshaLogExported" xml:space="preserve">
+    <value>Registre OSHA exporté</value>
+  </data>
+  <data name="AuditLogTypeKnowledgeSettingsChanged" xml:space="preserve">
+    <value>Paramètres des connaissances modifiés</value>
+  </data>
+  <data name="AuditLogTypeKnowledgeIndexRebuildRequested" xml:space="preserve">
+    <value>Reconstruction de l'index des connaissances demandée</value>
+  </data>
+  <data name="AuditLogTypeKnowledgeGapStatusChanged" xml:space="preserve">
+    <value>Statut de lacune de connaissances modifié</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestCreated" xml:space="preserve">
+    <value>Demande de signature créée</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestResent" xml:space="preserve">
+    <value>Demande de signature renvoyée</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestVoided" xml:space="preserve">
+    <value>Demande de signature annulée</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestCompleted" xml:space="preserve">
+    <value>Demande de signature terminée</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestDeclined" xml:space="preserve">
+    <value>Demande de signature refusée</value>
+  </data>
+  <data name="AuditLogTypeSignatureRequestExpired" xml:space="preserve">
+    <value>Demande de signature expirée</value>
+  </data>
+  <data name="AuditLogTypeExternalSignatureCaptured" xml:space="preserve">
+    <value>Signature externe recueillie</value>
+  </data>
+  <data name="AuditLogTypeDocumentSealed" xml:space="preserve">
+    <value>Document scellé</value>
+  </data>
+  <data name="AuditLogTypeDocumentSealingFailed" xml:space="preserve">
+    <value>Échec du scellement du document</value>
+  </data>
+  <data name="AuditLogTypeESignAccountChanged" xml:space="preserve">
+    <value>Compte de signature électronique modifié</value>
+  </data>
+  <data name="AuditLogTypeProtocolDocumentUploaded" xml:space="preserve">
+    <value>Document de protocole téléversé</value>
+  </data>
+  <data name="AuditLogTypeProtocolDocumentMoved" xml:space="preserve">
+    <value>Document déplacé vers les protocoles</value>
+  </data>
+  <data name="AuditLogTypeProtocolAcknowledged" xml:space="preserve">
+    <value>Lecture du protocole confirmée</value>
+  </data>
+  <data name="AuditLogTypeProtocolAcknowledgmentSettingsChanged" xml:space="preserve">
+    <value>Paramètres de confirmation de lecture des protocoles modifiés</value>
+  </data>
+  <data name="AuditLogTypeProtocolBulletinIssued" xml:space="preserve">
+    <value>Avis prioritaire émis</value>
+  </data>
+  <data name="AuditLogTypeProtocolBulletinCountersigned" xml:space="preserve">
+    <value>Avis prioritaire contresigné</value>
+  </data>
+  <data name="AuditLogTypeProtocolBulletinWithdrawn" xml:space="preserve">
+    <value>Avis prioritaire retiré</value>
+  </data>
+  <data name="AuditLogTypeSignatureStepSigned" xml:space="preserve">
+    <value>Étape de signature signée</value>
+  </data>
+  <data name="AuditLogTypeSignatureStepDeclined" xml:space="preserve">
+    <value>Étape de signature refusée</value>
+  </data>
+  <data name="AuditLogTypeChecklistWitnessSigned" xml:space="preserve">
+    <value>Liste de contrôle signée par un témoin</value>
+  </data>
+  <data name="AuditLogTypeContentSetChanged" xml:space="preserve">
+    <value>Ensemble de contenu modifié</value>
+  </data>
+  <data name="AuditLogTypeContentSetSubscriptionChanged" xml:space="preserve">
+    <value>Abonnement à l'ensemble de contenu modifié</value>
+  </data>
+  <data name="AuditLogTypeContentSetUpdateDecided" xml:space="preserve">
+    <value>Mise à jour de l'ensemble de contenu tranchée</value>
+  </data>
+  <data name="AuditLogTypeLmsSponsorshipChanged" xml:space="preserve">
+    <value>Parrainage LMS modifié</value>
+  </data>
+  <data name="AuditLogTypeRecordDeploymentPartnerChanged" xml:space="preserve">
+    <value>Acceptation du partenaire de déploiement modifiée</value>
+  </data>
+  <data name="AuditLogTypeProtocolDeterminantOverridden" xml:space="preserve">
+    <value>Déterminant du protocole remplacé</value>
+  </data>
+  <data name="AuditLogTypeProtocolCallerInstructionSent" xml:space="preserve">
+    <value>Consigne du protocole envoyée par SMS à l'appelant</value>
+  </data>
+  <data name="AuditLogTypeProtocolAiSuggestionConfirmed" xml:space="preserve">
+    <value>Suggestion de protocole par l'IA confirmée</value>
+  </data>
+  <data name="AuditLogTypeProtocolPublicLinkCreated" xml:space="preserve">
+    <value>Page publique de protocole créée</value>
+  </data>
+  <data name="AuditLogTypeProtocolPublicLinkRevoked" xml:space="preserve">
+    <value>Page publique de protocole révoquée</value>
+  </data>
+  <data name="AuditLogTypeProtocolTemplateCloned" xml:space="preserve">
+    <value>Jeu de modèles de protocole cloné</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingSubmitted" xml:space="preserve">
+    <value>Élément de l'échange communautaire soumis</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingDecided" xml:space="preserve">
+    <value>Élément de l'échange communautaire examiné</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingWithdrawn" xml:space="preserve">
+    <value>Élément de l'échange communautaire retiré</value>
+  </data>
+  <data name="AuditLogTypeExchangeListingImported" xml:space="preserve">
+    <value>Élément de l'échange communautaire importé</value>
+  </data>
+  <data name="AuditLogTypeExchangeCommentHidden" xml:space="preserve">
+    <value>Commentaire de l'échange communautaire masqué</value>
+  </data>
+  <data name="AuditLogTypeProtocolAnalyticsExported" xml:space="preserve">
+    <value>Analyses des protocoles exportées</value>
+  </data>
+  <data name="AuditLogTypeLmsContentPackageUploaded" xml:space="preserve">
+    <value>Paquet de contenu téléversé</value>
+  </data>
+  <data name="AuditLogTypeLmsContentPackageDeleted" xml:space="preserve">
+    <value>Paquet de contenu retiré</value>
+  </data>
+  <data name="AuditLogTypeLmsLtiToolChanged" xml:space="preserve">
+    <value>Outil LTI modifié</value>
+  </data>
+  <data name="AuditLogTypeLmsLtiPlatformKeyRotated" xml:space="preserve">
+    <value>Clé de plateforme LTI renouvelée</value>
+  </data>
+  <data name="AuditLogTypeLmsStandardsSettingsChanged" xml:space="preserve">
+    <value>Paramètres xAPI modifiés</value>
+  </data>
 </root>

@@ -195,13 +195,17 @@ namespace Resgrid.Services
 					return LmsResult.Fail(LmsErrors.NotFound);
 			}
 
+			// ValidateAsync writes the input onto the existing row, so what it was is read first.
+			var before = existing == null ? null : JsonConvert.SerializeObject(existing);
+			var wasEnforcing = existing != null && existing.EnforcementEnabled;
+			var backedTypeId = existing?.BacksCertificationTypeId;
+
 			var settings = await GetSettingsAsync(departmentId);
 			var (requirement, problem) = await ValidateAsync(departmentId, input, existing, settings);
 			if (problem != null)
 				return new LmsResult { Error = LmsErrors.InvalidInput, Value = problem };
 
 			var now = DateTime.UtcNow;
-			var before = existing == null ? null : JsonConvert.SerializeObject(existing);
 			if (existing == null)
 			{
 				requirement.CreatedOn = now;
@@ -218,7 +222,7 @@ namespace Resgrid.Services
 			Audit(departmentId, actor.UserId, existing == null ? AuditLogTypes.LearningRequirementCreated : AuditLogTypes.LearningRequirementChanged, before, saved);
 
 			// Enforcement switched off on this requirement (or it stopped backing a certification): its open actions are undone now.
-			if (existing != null && existing.EnforcementEnabled && (!saved.EnforcementEnabled || !saved.IsActive || saved.BacksCertificationTypeId != existing.BacksCertificationTypeId))
+			if (wasEnforcing && (!saved.EnforcementEnabled || !saved.IsActive || saved.BacksCertificationTypeId != backedTypeId))
 				await UndoForRequirementAsync(departmentId, saved.LmsRequirementId, LmsEnforcementUndoReasons.NoLongerApplies, now, cancellationToken);
 
 			// The requirement applies at once: its members get their rows (and onboarding assignments) without waiting for worker 93.
@@ -414,7 +418,10 @@ namespace Resgrid.Services
 			snapshot.Active = new HashSet<string>(await _departments.GetActiveMemberUserIdsAsync(departmentId) ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase);
 
 			var seats = await _seats.GetForDepartmentAsync(departmentId) ?? new List<LmsMemberSeat>();
-			snapshot.Licensed = subscription.IsEntitled
+			snapshot.Licensed = subscription.SelfHosted
+				// Self-hosted (G2): every active member is seated; there are no seat rows to switch.
+				? new HashSet<string>(snapshot.Active, StringComparer.OrdinalIgnoreCase)
+				: subscription.IsEntitled
 				? LmsSeatRules.Licensed(seats, snapshot.Active, subscription.Packs * LmsAddonConfig.PackSize, true)
 				// Paused (lapsed): who held a seat, so the matrix shows the paused states rather than "not licensed" for everyone.
 				: new HashSet<string>(LmsSeatRules.CountedSeats(seats, snapshot.Active).Select(s => s.UserId), StringComparer.OrdinalIgnoreCase);
@@ -1432,8 +1439,7 @@ namespace Resgrid.Services
 			try
 			{
 				var record = await _certifications.GetCertificationByIdAsync(action.PersonnelCertificationId);
-				if (record != null && !record.IsDeleted && record.DepartmentId == departmentId && record.Status == (int)PersonnelCertificationStatuses.Expired &&
-					(record.StatusReason ?? string.Empty).StartsWith(EnforcementReasonPrefix, StringComparison.OrdinalIgnoreCase))
+				if (record != null && !record.IsDeleted && record.DepartmentId == departmentId && record.Status == (int)PersonnelCertificationStatuses.Expired && LeftByEnforcement(record, action))
 				{
 					await _certifications.RestoreCertificationStateAsync(record.PersonnelCertificationId, departmentId, (PersonnelCertificationStatuses)action.PreviousStatus,
 						action.PreviousExpiresOn, null, actingUserId ?? SystemUserId, cancellationToken);
@@ -1488,6 +1494,25 @@ namespace Resgrid.Services
 			if (requirement != null)
 				await SafeAsync(() => _notifier.NotifyEnforcementAsync(departmentId, action.UserId, requirement, null, true, cancellationToken));
 			return true;
+		}
+
+		/// <summary>
+		/// The expired record is still as the enforcement left it. Its status reason says so in plain text; with Advanced Data Protection that
+		/// column is an envelope, so the action's own row decides: the system expired it within a day of the action and the expiry is the one
+		/// the rule leaves (the previous one, or the day of the action when that is earlier). A renewal or a later expiry fits neither.
+		/// </summary>
+		private static bool LeftByEnforcement(PersonnelCertification record, LmsRequirementEnforcement action)
+		{
+			if (!ProtectedDataEnvelope.IsEnveloped(record.StatusReason))
+				return (record.StatusReason ?? string.Empty).StartsWith(EnforcementReasonPrefix, StringComparison.OrdinalIgnoreCase);
+
+			if (!string.Equals(record.StatusChangedByUserId, SystemUserId, StringComparison.OrdinalIgnoreCase) || !record.StatusChangedOn.HasValue ||
+				record.StatusChangedOn.Value < action.ActedOn.AddMinutes(-5) || record.StatusChangedOn.Value > action.ActedOn.AddDays(1) || !record.ExpiresOn.HasValue)
+				return false;
+
+			var expiry = record.ExpiresOn.Value.Date;
+			// The rule used the department's date, which is within a day of the UTC one.
+			return expiry == action.PreviousExpiresOn?.Date || Math.Abs((expiry - action.ActedOn.Date).TotalDays) <= 1;
 		}
 
 		public static List<int> ParseRoleIds(string rolesJson)

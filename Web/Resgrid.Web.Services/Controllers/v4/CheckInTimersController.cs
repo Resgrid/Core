@@ -29,6 +29,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IUserProfileService _userProfileService;
 		private readonly IIncidentCommandService _incidentCommandService;
 		private readonly Model.Services.IAuthorizationService _authorizationService;
+		private readonly IUnitsService _unitsService;
 
 		public CheckInTimersController(
 			ICheckInTimerService checkInTimerService,
@@ -37,7 +38,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IDepartmentsService departmentsService,
 			IUserProfileService userProfileService,
 			IIncidentCommandService incidentCommandService,
-			Model.Services.IAuthorizationService authorizationService)
+			Model.Services.IAuthorizationService authorizationService,
+			IUnitsService unitsService)
 		{
 			_checkInTimerService = checkInTimerService;
 			_callsService = callsService;
@@ -46,6 +48,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_userProfileService = userProfileService;
 			_incidentCommandService = incidentCommandService;
 			_authorizationService = authorizationService;
+			_unitsService = unitsService;
 		}
 
 		#region Timer Configuration
@@ -301,6 +304,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (call == null || call.DepartmentId != DepartmentId)
 				return NotFound();
 
+			if (!await _authorizationService.CanUserViewCallAsync(UserId, callId))
+				return Unauthorized();
+
 			var timers = await _checkInTimerService.ResolveAllTimersForCallAsync(call);
 
 			result.Data = timers.Select(t => new ResolvedCheckInTimerResultData
@@ -337,6 +343,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var call = await _callsService.GetCallByIdAsync(callId);
 			if (call == null || call.DepartmentId != DepartmentId)
 				return NotFound();
+
+			if (!await _authorizationService.CanUserViewCallAsync(UserId, callId))
+				return Unauthorized();
 
 			var statuses = await _checkInTimerService.GetActiveTimerStatusesForCallAsync(call);
 
@@ -382,11 +391,21 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (call == null || call.DepartmentId != DepartmentId)
 				return NotFound();
 
+			if (!await _authorizationService.CanUserViewCallAsync(UserId, call.CallId))
+				return Unauthorized();
+
 			if (!call.CheckInTimersEnabled || call.State != (int)CallStates.Active)
 				return BadRequest("Check-in timers are not enabled or call is not active.");
 
 			if (!System.Enum.IsDefined(typeof(CheckInTimerTargetType), input.CheckInType))
 				return BadRequest("Invalid check-in type.");
+
+			if (input.UnitId > 0)
+			{
+				var unit = await _unitsService.GetUnitByIdAsync(input.UnitId.Value);
+				if (unit == null || unit.DepartmentId != DepartmentId)
+					return BadRequest("Invalid unit.");
+			}
 
 			var checkInUserId = UserId;
 			if (!string.IsNullOrWhiteSpace(input.UserId) && !string.Equals(input.UserId, UserId, System.StringComparison.OrdinalIgnoreCase))
@@ -442,6 +461,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var call = await _callsService.GetCallByIdAsync(callId);
 			if (call == null || call.DepartmentId != DepartmentId)
 				return NotFound();
+
+			if (!await _authorizationService.CanUserViewCallAsync(UserId, callId))
+				return Unauthorized();
 
 			var records = await _checkInTimerService.GetCheckInsForCallAsync(callId);
 
@@ -596,6 +618,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var call = await _callsService.GetCallByIdAsync(callId);
 			if (call == null || call.DepartmentId != DepartmentId)
 				return NotFound();
+
+			if (!await _authorizationService.CanUserViewCallAsync(UserId, callId))
+				return Unauthorized();
 
 			if (!call.CheckInTimersEnabled)
 			{

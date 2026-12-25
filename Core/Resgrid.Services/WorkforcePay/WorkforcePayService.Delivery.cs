@@ -59,6 +59,15 @@ namespace Resgrid.Services
 			try { bytes = BatchFileBytes(batch); }
 			catch (WorkforcePayException) { throw new InvalidOperationException("The payroll export file no longer matches its checksum."); }
 
+			// e-Sign S4: the same approval that holds back a download holds back a file a workflow would send to payroll.
+			if (_approvalGate != null)
+			{
+				var gate = await _approvalGate.Value.CheckAsync(departmentId, SignatureSubjectKinds.PayrollRunApproval, batch.Id);
+				if (!gate.Allows)
+					throw new InvalidOperationException(gate.ChangedSinceApproval ? "The payroll run changed since it was approved. Submit it for approval again."
+						: "The payroll run needs its approval before its file can be sent.");
+			}
+
 			await AuditAsync(null, departmentId, AuditLogTypes.WorkforcePayrollExportDownloaded, batch.Id,
 				new { batch.Id, batch.Checksum, Delivery = "workflow", WorkflowRunId = workflowRunId });
 			return new WorkflowAttachment { FileName = batch.FileName, ContentType = batch.ContentType, Data = bytes, ExportRunId = batch.Id };

@@ -1,5 +1,6 @@
 @model Resgrid.Web.Areas.User.Models.ContractorBilling.WizardView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ContractorBilling.ContractorBilling> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var bid = Model.Context.Bid;
     ViewBag.Title = "Resgrid | " + localizer["ScheduleDeploymentCall"];
@@ -30,7 +31,7 @@
                 </div>
                 <div class="row">
                     <div class="col-sm-3 form-group"><label>@localizer["CallType"]</label><select id="w-callType" class="form-control"><option value="">—</option>@foreach (var t in Model.CallTypes) { <option value="@t.CallTypeId">@t.Type</option> }</select></div>
-                    <div class="col-sm-3 form-group"><label>@localizer["CallPriority"]</label><select id="w-priority" class="form-control">@foreach (var p in Model.Priorities) { <option value="@p.DepartmentCallPriorityId">@p.Name</option> }</select></div>
+                    <div class="col-sm-3 form-group"><label>@localizer["CallPriority"]</label><select id="w-priority" class="form-control">@foreach (var p in Model.Priorities) { <option value="@p.DepartmentCallPriorityId">@p.DisplayText()</option> }</select></div>
                     <div class="col-sm-3 form-group"><label>@localizer["IncidentNumber"]</label><input type="text" id="w-incident" class="form-control" maxlength="100" value="@bid.IncidentNumber" /></div>
                     <div class="col-sm-3 form-group"><label>@localizer["ServiceRequestNumber"]</label><input type="text" id="w-serviceRequest" class="form-control" maxlength="100" /></div>
                 </div>
@@ -104,7 +105,7 @@
                 conflict = localizer["ConflictBadge"].Value, expired = localizer["CertExpired"].Value, expiring = localizer["CertExpiring"].Value, roleMissing = localizer["RoleMissing"].Value, qualified = localizer["Qualified"].Value,
                 seat = localizer["Seat"].Value, person = localizer["Person"].Value, none = localizer["None"].Value, crew = localizer["CrewIndicator"].Value, nearestLower = localizer["NearestLowerRate"].Value,
                 equipment = localizer["Equipment"].Value, freeText = localizer["FreeTextEquipment"].Value, rateEntry = localizer["RateEntry"].Value, premiums = localizer["Premiums"].Value, perDay = localizer["EstimatedDailyCharge"].Value,
-                units = localizer["Units"].Value, personnel = localizer["Personnel"].Value, callNameRequired = localizer["bids_call_name_required"].Value, add = localizer["Add"].Value, remove = localizer["Remove"].Value
+                units = localizer["Units"].Value, personnel = localizer["Personnel"].Value, callNameRequired = localizer["bids_call_name_required"].Value, add = localizer["Add"].Value, remove = localizer["Remove"].Value, error = screenText["Error.Title"].Value
             });
             var state = { step: 0, units: {}, unassigned: [] };
             var entries = (ctx.schedule && ctx.schedule.entries) || [], premiums = (ctx.schedule && ctx.schedule.premiums) || [];
@@ -245,7 +246,7 @@
                 $('#wizardError').hide(); $(this).prop('disabled', true);
                 $.ajax({ url: $('#wizardForm').attr('action'), type: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, data: { BidId: $('#wizardForm input[name=BidId]').val(), RequestJson: JSON.stringify(req), __RequestVerificationToken: $('#wizardForm input[name=__RequestVerificationToken]').val() } })
                     .done(function (r) { window.location.href = r.url; })
-                    .fail(function (x) { $('#wizardCreate').prop('disabled', false); $('#wizardError').text((x.responseJSON && x.responseJSON.message) || 'Error').show(); });
+                    .fail(function (x) { $('#wizardCreate').prop('disabled', false); $('#wizardError').text((x.responseJSON && x.responseJSON.message) || L.error).show(); });
             });
             show(0);
         })();

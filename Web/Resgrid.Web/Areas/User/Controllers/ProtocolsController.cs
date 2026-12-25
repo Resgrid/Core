@@ -57,14 +57,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private readonly IMappingService _mappingService;
 		private readonly IProtocolAnalyticsService _analytics;
+		private readonly IProtocolUsageService _usage;
+		private readonly IProtocolAcknowledgmentService _acknowledgments;
+		private readonly ISavedListViewsService _savedViews;
 
 		public ProtocolsController(IProtocolsService protocolsService, ICallsService callsService, IAuthorizationService authorizationService, IDepartmentsService departmentsService,
 			IMappingService mappingService, IProtocolAnalyticsService analytics, IEventAggregator eventAggregator = null, IStringLocalizer<Resgrid.Localization.Areas.User.Protocols.Protocols> localizer = null,
 			IProtocolAccessService access = null, IProtocolLibraryService library = null, ISignatureService signatures = null, IDepartmentGroupsService groups = null,
 			IPersonnelRolesService roles = null, IShiftsService shifts = null, IUnitsService units = null, ICertificationService certifications = null,
 			IPasskeyService passkeys = null, UserManager<IdentityUser> userManager = null,
-			IStringLocalizer<Resgrid.Localization.Areas.User.Signatures.Signatures> signatureText = null)
+			IStringLocalizer<Resgrid.Localization.Areas.User.Signatures.Signatures> signatureText = null, IProtocolUsageService usage = null,
+			IProtocolAcknowledgmentService acknowledgments = null, ISavedListViewsService savedViews = null)
 		{
+			_usage = usage;
+			_acknowledgments = acknowledgments;
+			_savedViews = savedViews;
 			_protocolsService = protocolsService;
 			_callsService = callsService;
 			_authorizationService = authorizationService;
@@ -94,6 +101,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private async Task<ProtocolReader> ReaderAsync() =>
 			_access == null ? ProtocolReader.Nobody(DepartmentId) : await _access.GetReaderAsync(DepartmentId, UserId);
+
+		// The same rule as the compliance grid (ProtocolAcknowledgmentService.CanManage): administrators, acknowledgment managers and approvers.
+		private static bool ManagesAcknowledgments(ProtocolReader reader) =>
+			reader != null && reader.IsCurrentMember && (reader.IsDepartmentAdmin || reader.CanManageAcknowledgments || reader.CanApprove);
 
 		private string LifecycleError(ProtocolLifecycleErrors error) => Text("LifecycleError" + error);
 
@@ -233,11 +244,64 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Page = result.Page;
 			model.Pages = result.Pages;
 
+			// §18.2: the acknowledgment column, from the compliance overview (the version in force of each protocol that needs acknowledgment).
+			if (_acknowledgments != null && ManagesAcknowledgments(reader))
+			{
+				var overview = await _acknowledgments.GetComplianceAsync(reader, null, null, null, now);
+				model.ShowAcknowledgments = true;
+				model.Acknowledgments = (overview?.Summaries ?? new List<ProtocolComplianceSummary>()).GroupBy(s => s.ProtocolId).ToDictionary(g => g.Key, g => g.First());
+			}
+
+			// §18.2 saved views: the member's own and the department's shared views; a manager may share one.
+			model.UserId = UserId;
+			model.CanShareViews = reader.IsManager;
+			model.CurrentViewQuery = SavedListViewRules.Normalize(Request?.QueryString.Value, SavedListKeys.AllowedKeys(SavedListKeys.Protocols));
+			if (_savedViews != null)
+				model.SavedViews = await _savedViews.GetVisibleAsync(DepartmentId, UserId, SavedListKeys.Protocols);
+
 			// P5 analytics ("protocol gaps"): a library search that found nothing is counted, by query and day, never by who asked.
 			if (!string.IsNullOrWhiteSpace(model.Query) && model.Rows.Count == 0 && _analytics != null)
 				await _analytics.RecordSearchMissAsync(DepartmentId, ProtocolSearchSurfaces.Library, model.Query);
 
 			return View(model);
+		}
+
+		/// <summary>§18.2: saves the library's filters on screen as a named view (shared with the department when a manager asks).</summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Protocol_View)]
+		public async Task<IActionResult> SaveView(string name, string query, bool share = false, CancellationToken cancellationToken = default)
+		{
+			var reader = await ReaderAsync();
+			var index = Url.Action("Index", "Protocols", new { area = "User" });
+			if (_savedViews == null || reader == null || !reader.IsCurrentMember)
+				return LocalRedirect(index);
+
+			var (view, error) = await _savedViews.SaveAsync(DepartmentId, UserId, SavedListKeys.Protocols, name, query, share, reader.IsManager, cancellationToken);
+			if (error != SavedListViewErrors.None || view == null)
+			{
+				TempData["ProtocolError"] = Text("SavedViewError" + error);
+				var back = SavedListViewRules.Normalize(query, SavedListKeys.AllowedKeys(SavedListKeys.Protocols));
+				return LocalRedirect(back == null ? index : index + "?" + back);
+			}
+
+			TempData["ProtocolMessage"] = string.Format(Text("SavedViewSaved"), view.Name);
+			return LocalRedirect(index + "?" + view.QueryString);
+		}
+
+		/// <summary>§18.2: deletes a saved view (the member's own; a manager may also delete a shared one).</summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Protocol_View)]
+		public async Task<IActionResult> DeleteView(int id, CancellationToken cancellationToken = default)
+		{
+			var reader = await ReaderAsync();
+			if (_savedViews != null && reader != null && reader.IsCurrentMember &&
+				await _savedViews.DeleteAsync(DepartmentId, UserId, SavedListKeys.Protocols, id, reader.IsManager, cancellationToken))
+				TempData["ProtocolMessage"] = Text("SavedViewDeleted");
+			else
+				TempData["ProtocolError"] = Text("SavedViewNotFound");
+			return LocalRedirect(Url.Action("Index", "Protocols", new { area = "User" }));
 		}
 
 		private static HashSet<int> Descendants(List<ProtocolCategory> categories, int root)
@@ -340,8 +404,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.CanRecordReview && current != null)
 				model.ReviewPanel = await ReviewPanelAsync(protocol, current);
 
+			// §18.2: acknowledgments are a tab of the protocol. The version shown when it needs acknowledgment, otherwise the one in force.
+			model.ManagesAcknowledgments = !preview && !protocol.IsDeleted && ManagesAcknowledgments(reader);
+			if (model.ManagesAcknowledgments && _acknowledgments != null)
+				model.Compliance = await _acknowledgments.GetComplianceAsync(reader, id, shown != null && shown.RequiresAcknowledgment ? shown.ProtocolVersionId : (int?)null, null, DateTime.UtcNow);
+
 			if (_library != null && !preview)
 				await _library.RecordViewAsync(DepartmentId, UserId, id);
+			// P5: an open of the version shown (the daily rollup; never fails the page). A manager's preview is not a read.
+			if (_usage != null && !preview)
+				await _usage.RecordOpenAsync(DepartmentId, UserId, id, shown?.ProtocolVersionId, ProtocolUsageSurfaces.Web);
 
 			// P5: content from the template library or the community exchange shows where it came from (source, licence, version).
 			ViewData["Attribution"] = shown != null && _library != null ? await _library.GetAttributionAsync(DepartmentId, shown.ProtocolVersionId) : null;
@@ -544,7 +616,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			var protocol = await _protocolsService.GetProtocolByIdAsync(id);
-			if (protocol == null)
+			if (protocol == null || protocol.DepartmentId != DepartmentId)
 				return NotFound();
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
@@ -1774,6 +1846,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			var before = await _protocolsService.GetProtocolHeaderByIdAsync(id);
+			if (before != null && before.DepartmentId != DepartmentId)
+				return NotFound();
+
 			var beforeSnapshot = Snapshot(before);
 			var wasDisabled = before?.IsDisabled ?? false;
 

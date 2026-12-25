@@ -3,6 +3,7 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomMaps.CustomMaps> localizer
 @{
     ViewBag.Title = "Resgrid | " + localizer["LayersPageTitlePrefix"] + " - " + Model.Map.Name;
+    var layerError = TempData["LayerError"] as string;
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
@@ -17,6 +18,10 @@
 </div>
 
 <div class="wrapper wrapper-content animated fadeInRight">
+    @if (!string.IsNullOrEmpty(layerError))
+    {
+        <div class="alert alert-danger" role="alert">@layerError</div>
+    }
     <div class="row">
         <div class="col-lg-12">
             <div class="ibox float-e-margins">
@@ -85,12 +90,12 @@
                                         <tr>
                                             <td>@layer.FloorOrder</td>
                                             <td>@layer.Name</td>
-                                            <td>@((CustomMapLayerType)layer.LayerType)</td>
+                                            <td>@localizer["LayerType" + (CustomMapLayerType)layer.LayerType]</td>
                                             <td>@(layer.ImageData != null || layer.IsTiled ? localizer["Yes"].Value : localizer["No"].Value)</td>
                                             <td>
                                                 @if (layer.IsTiled)
                                                 {
-                                                    <span class="label label-info">Tiled (z@(layer.TileMinZoom)-@(layer.TileMaxZoom))</span>
+                                                    <span class="label label-info">@localizer["Tiled"] (z@(layer.TileMinZoom)-@(layer.TileMaxZoom))</span>
                                                 }
                                                 else
                                                 {

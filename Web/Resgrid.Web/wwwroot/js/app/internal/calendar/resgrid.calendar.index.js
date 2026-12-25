@@ -21,6 +21,35 @@ var resgrid;
                         right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
                     },
                     height: 'auto',
+                    // Dates and headings in the page's language. No FullCalendar locale bundles are shipped, so its own labels are given here.
+                    locale: calendarEl.getAttribute('data-locale') || undefined,
+                    buttonText: {
+                        today: resgrid.text('Calendar.Today', 'today'),
+                        month: resgrid.text('Calendar.Month', 'month'),
+                        week: resgrid.text('Calendar.Week', 'week'),
+                        day: resgrid.text('Calendar.Day', 'day'),
+                        list: resgrid.text('Calendar.List', 'list')
+                    },
+                    buttonHints: {
+                        prev: resgrid.text('Calendar.PreviousHint', 'Previous $0'),
+                        next: resgrid.text('Calendar.NextHint', 'Next $0'),
+                        today: function (unitText, unit) {
+                            return unit === 'day'
+                                ? resgrid.text('Calendar.TodayHint', 'Today')
+                                : resgrid.text('Calendar.ThisHint', 'This $0').replace('$0', function () { return unitText; });
+                        }
+                    },
+                    viewHint: resgrid.text('Calendar.ViewHint', '$0 view'),
+                    navLinkHint: resgrid.text('Calendar.GoToHint', 'Go to $0'),
+                    allDayText: resgrid.text('Calendar.AllDay', 'all-day'),
+                    noEventsText: resgrid.text('Calendar.NoEvents', 'No events to display'),
+                    closeHint: resgrid.text('Close', 'Close'),
+                    moreLinkText: function (count) { return resgrid.text('Calendar.More', '+{0} more', count); },
+                    moreLinkHint: function (count) {
+                        return count === 1
+                            ? resgrid.text('Calendar.ShowMoreOne', 'Show 1 more event')
+                            : resgrid.text('Calendar.ShowMore', 'Show {0} more events', count);
+                    },
                     nowIndicator: true,
                     navLinks: true,
                     editable: false,

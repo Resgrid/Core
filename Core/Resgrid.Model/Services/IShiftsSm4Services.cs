@@ -210,6 +210,15 @@ namespace Resgrid.Model.Services
 		/// <summary>A shift day the member is already on that the proposal replaces (a trade gives it away): left out of their work.</summary>
 		public int? ReplacesShiftDayId { get; set; }
 
+		/// <summary>
+		/// Shifts whose standing roster the proposal takes the member off, from <see cref="LeavesFromLocalDate"/> (a shift bid moves them to another
+		/// shift): their standing work on those shifts from that day is left out. Sign-ups, trades and earlier days on them still count.
+		/// </summary>
+		public IReadOnlyCollection<int> LeavesStandingShiftIds { get; set; }
+
+		/// <summary>The department-local day the member leaves <see cref="LeavesStandingShiftIds"/>.</summary>
+		public DateTime? LeavesFromLocalDate { get; set; }
+
 		/// <summary>The shift day proposed (sign-up, assignment, trade), when there is one: a segment the member already has on it is not counted twice.</summary>
 		public int? ShiftDayId { get; set; }
 

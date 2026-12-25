@@ -35,7 +35,7 @@ namespace Resgrid.Tests.Onboarding
 			Mock.Of<IImportExternalIdsRepository>(), Mock.Of<IImportReconciliationsRepository>(), Mock.Of<IImportStagedRowsRepository>(), Mock.Of<IImportInvitesRepository>(),
 			Mock.Of<IImportValidationService>(), Mock.Of<IDepartmentsService>(), Mock.Of<IUserProfileService>(), Mock.Of<IMemberAccountService>(), Mock.Of<IEmailService>(),
 			Mock.Of<IUsersService>(), Mock.Of<ILimitsService>(), _access.Object, Mock.Of<IDepartmentSettingsService>(), _timeline.Object, null, _queue.Object,
-			Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance);
+			Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance, Mock.Of<IDepartmentGroupsService>());
 
 		[SetUp]
 		public void SetUp()

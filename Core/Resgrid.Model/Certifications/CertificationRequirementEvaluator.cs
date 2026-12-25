@@ -107,10 +107,17 @@ namespace Resgrid.Model.Certifications
 			var mandatory = failing.Where(f => f.IsMandatory).ToList();
 			evaluation.Qualified = mandatory.Count == 0;
 			evaluation.WarningsOnly = mandatory.Count == 0 && failing.Count > 0;
+			// Any alternative of an OR-set would do, so the set is only past grace when its latest deadline is: a member whose card lapsed today is
+			// not judged by an alternative they never held. Across sets and AND rows the soonest deadline counts.
 			evaluation.RemovalDueOn = mandatory.Where(f => f.ViolationStartedOn.HasValue)
-				.Select(f => (DateTime?)f.ViolationStartedOn.Value.Date.AddDays(f.GraceDays)).Min();
+				.GroupBy(f => f.AnyOfGroup.HasValue ? "g" + f.AnyOfGroup.Value : "r" + f.PersonnelRoleCertificationRequirementId + "-" + f.DepartmentCertificationTypeId)
+				.Select(g => g.Max(GraceDeadline)).Min();
 			return evaluation;
 		}
+
+		/// <summary>The last day of grace of one failed requirement; null when its violation has no start.</summary>
+		public static DateTime? GraceDeadline(CertificationRequirementOutcome outcome)
+			=> outcome?.ViolationStartedOn.HasValue == true ? outcome.ViolationStartedOn.Value.Date.AddDays(outcome.GraceDays) : (DateTime?)null;
 
 		/// <summary>True once the evaluation date is past the grace deadline (removal happens on day grace + 1, plan D5.3).</summary>
 		public static bool IsPastGrace(DateTime? removalDueOn, DateTime onDate)

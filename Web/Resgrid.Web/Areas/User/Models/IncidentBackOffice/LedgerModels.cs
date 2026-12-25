@@ -131,6 +131,8 @@ namespace Resgrid.Web.Areas.User.Models.IncidentBackOffice
 		public string ChildParentField { get; set; }
 		/// <summary>Domain actions on this row (end an assignment, check a participant in), posted to the desk with the row id.</summary>
 		public List<LedgerDeskAction> RowActions { get; set; } = new List<LedgerDeskAction>();
+		/// <summary>The row's e-Sign point (§20), shown as the shared signature panel beside an existing row; null when the table has none.</summary>
+		public SignatureSubjectKinds? SignatureKind { get; set; }
 	}
 
 	/// <summary>A desk's landing page: each table it hosts with its row count in the selected incident.</summary>

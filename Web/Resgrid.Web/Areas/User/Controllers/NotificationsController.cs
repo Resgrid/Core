@@ -12,6 +12,7 @@ using Resgrid.Model.Events;
 using Resgrid.Model.Services;
 using Resgrid.Web.Areas.User.Models.Notifications;
 using Resgrid.Web.Helpers;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -55,11 +56,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			foreach (var notification in model.Notifications)
 			{
 				if (notification.Everyone)
-					model.NotifyUsers.Add(notification.DepartmentNotificationId, "Everyone");
+					model.NotifyUsers.Add(notification.DepartmentNotificationId, ScreenTexts.Get("Msg.Notifications.Everyone"));
 				else if (notification.DepartmentAdmins)
-					model.NotifyUsers.Add(notification.DepartmentNotificationId, "Department Admins");
+					model.NotifyUsers.Add(notification.DepartmentNotificationId, ScreenTexts.Get("Msg.Notifications.DepartmentAdmins"));
 				else if (notification.SelectedGroupsAdminsOnly)
-					model.NotifyUsers.Add(notification.DepartmentNotificationId, "Selected Group(s) Admins");
+					model.NotifyUsers.Add(notification.DepartmentNotificationId, ScreenTexts.Get("Msg.Notifications.SelectedGroupAdmins"));
 				else
 				{
 					var sb = new StringBuilder();
@@ -104,6 +105,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 						foreach (var userId in users)
 						{
 							var user = _usersService.GetUserById(userId);
+							if (user == null)
+								continue;
 
 							if (sb.Length > 0)
 								sb.Append("," + await UserHelper.GetFullNameForUser(user.UserId));

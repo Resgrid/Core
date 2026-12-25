@@ -84,6 +84,9 @@ namespace Resgrid.Model.Security
 		Reauthentication = 2,
 		StepUp = 3,
 		AdpStepUp = 4,
-		SharedUnlock = 5
+		SharedUnlock = 5,
+
+		/// <summary>The account's password, confirmed only so one department's SSO provider may link to the account. It is no reauthentication for anything else.</summary>
+		SsoLink = 6
 	}
 }

@@ -41,7 +41,7 @@ else
 			{
 				<li>
 					<a onclick="resgrid.home.dashboard.customStaffing(@Model.UserId, @state.CustomStateDetailId.ToString();">
-						@state.ButtonText
+						@state.DisplayText()
 					</a>
 				</li>
 			}
@@ -89,7 +89,7 @@ else
 			{
 				<li>
 					<a onclick="resgrid.home.dashboard.customUserAction(@Model.UserId, @state.CustomStateDetailId.ToString();">
-						@state.ButtonText
+						@state.DisplayText()
 					</a>
 				</li>
 			}

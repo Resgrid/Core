@@ -29,7 +29,16 @@ namespace Resgrid.Model
 
 		public IDictionary<string, string> Headers { get; private set; }
 
-		public string Subject { get; set; }
+		private string _subject;
+
+		/// <summary>
+		/// One line: a line break in a call name or other user text would make the mail message throw, and the e-mail would never go out.
+		/// </summary>
+		public string Subject
+		{
+			get => _subject;
+			set => _subject = value?.ReplaceLineEndings(" ");
+		}
 
 		public string HtmlBody { get; set; }
 

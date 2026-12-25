@@ -26,6 +26,7 @@ namespace Resgrid.Services
 		private static string StatusHoldToConfirmCacheKey = "DSetStatusHoldToConfirm_{0}";
 		private static string CloseCallWhenUnitsClearCacheKey = "DSetCloseCallWhenUnitsClear_{0}";
 		private static string TransportDestinationChecksCacheKey = "DSetTransportDestinationChecks_{0}";
+		private static string PageExternalResourcesCacheKey = "DSetPageExternalResources_{0}";
 		private static string DestinationSuggestionsCacheKey = "DSetDestinationSuggestions_{0}";
 		private static string EmailCallUpdatesCacheKey = "DSetEmailCallUpdates_{0}";
 		private static string EmailLabeledFieldsCacheKey = "DSetEmailLabeledFields_{0}";
@@ -36,6 +37,7 @@ namespace Resgrid.Services
 		private static string ShiftNotificationPolicyCacheKey = "DSetShiftNotificationPolicy_{0}";
 		private static string TrainingRecordSettingsCacheKey = "DSetTrainingRecords_{0}";
 		private static string RequirePasswordResetViaEmailCacheKey = "DSetRequirePasswordResetViaEmail_{0}";
+		private static string Require2FAForAdminsCacheKey = "DSetRequire2FAForAdmins_{0}";
 		private static string ForceChatbotSecurityPinCacheKey = "DSetForceChatbotSecurityPin_{0}";
 		private static string HardwareTrackingStaleAfterSecondsCacheKey = "DSetHardwareTrackingStale_{0}";
 		private static string HardwareTrackingMobileFallbackCacheKey = "DSetHardwareTrackingFallback_{0}";
@@ -52,6 +54,7 @@ namespace Resgrid.Services
 		private static string DocumentNumberingConfigCacheKey = "DSetDocumentNumbering_{0}";
 		private static string MappingNavigationConfigCacheKey = "DSetMappingNavigation_{0}";
 		private static string OfflineMapPacksConfigCacheKey = "DSetOfflineMapPacks_{0}";
+		private static string CallMapLayersCacheKey = "DSetCallMapLayers_{0}";
 		private static string DepartmentTerminologyCacheKey = "DSetTerminology_{0}";
 		private static string DispatchResponseCodesCacheKey = "DSetDispatchResponseCodes_{0}";
 		private static string DispatchRenotifyConfigCacheKey = "DSetDispatchRenotifyConfig_{0}";
@@ -66,6 +69,9 @@ namespace Resgrid.Services
 		// land after the save's invalidation (RetrieveAsync has no generation check), so the cached copy is kept short: a lost race
 		// corrects itself within a minute instead of standing for two weeks.
 		private static TimeSpan ShiftRosterPolicyCacheLength = TimeSpan.FromMinutes(1);
+		// Read on every authenticated page of the web application. Kept short for the same lost race, which here would leave
+		// two-factor enrollment unenforced.
+		private static TimeSpan Require2FAForAdminsCacheLength = TimeSpan.FromMinutes(1);
 		private static TimeSpan ThatsNotLongThisIsLongCacheLength = TimeSpan.FromDays(365);
 		private static TimeSpan TwoYearCacheLength = TimeSpan.FromDays(730);
 
@@ -1343,6 +1349,46 @@ namespace Resgrid.Services
 				DepartmentSettingTypes.OfflineMapPacksConfig, cancellationToken);
 		}
 
+		public async Task<CallMapLayersConfig> GetCallMapLayersAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var setting = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.CallMapLayers);
+				return setting?.Setting ?? string.Empty;
+			}
+
+			string value;
+			if (Config.SystemBehaviorConfig.CacheEnabled && !bypassCache)
+				value = await _cacheProvider.RetrieveAsync<string>(string.Format(CallMapLayersCacheKey, departmentId), getSetting, LongCacheLength);
+			else
+				value = await getSetting();
+
+			if (!String.IsNullOrWhiteSpace(value))
+			{
+				try
+				{
+					var config = ObjectSerialization.Deserialize<CallMapLayersConfig>(value);
+
+					if (config != null)
+						return config;
+				}
+				catch (Exception)
+				{
+					// A corrupt blob shows the layers as on the other maps; calls can still be entered.
+				}
+			}
+
+			return new CallMapLayersConfig();
+		}
+
+		public async Task SaveCallMapLayersAsync(int departmentId, CallMapLayersConfig config, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			if (config == null || config.IsEmpty)
+				await DeleteSettingAsync(departmentId, DepartmentSettingTypes.CallMapLayers, cancellationToken);
+			else
+				await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(config), DepartmentSettingTypes.CallMapLayers, cancellationToken);
+		}
+
 		public async Task<MappingNavigationConfig> GetMappingNavigationConfigAsync(int departmentId, bool bypassCache = false)
 		{
 			async Task<string> getSetting()
@@ -1858,6 +1904,22 @@ namespace Resgrid.Services
 			return bool.TryParse(value, out var enabled) && enabled;
 		}
 
+		public async Task<bool> GetPageExternalResourcesAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var s = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.PageExternalResources);
+				return s?.Setting ?? "false";
+			}
+
+			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(PageExternalResourcesCacheKey, departmentId), getSetting, LongCacheLength)
+				: await getSetting();
+
+			// A blank cached entry or a hand-edited row reads as the default.
+			return bool.TryParse(value, out var enabled) && enabled;
+		}
+
 		public async Task<DestinationSuggestionConfig> GetDestinationSuggestionConfigAsync(int departmentId, bool bypassCache = false)
 		{
 			async Task<string> getSetting()
@@ -2256,9 +2318,17 @@ namespace Resgrid.Services
 
 		public async Task<int> GetRequire2FAForAdminsAsync(int departmentId)
 		{
-			var settingValue = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.Require2FAForAdmins);
+			async Task<string> getSetting()
+			{
+				var s = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.Require2FAForAdmins);
+				return s?.Setting ?? "0";
+			}
 
-			if (settingValue != null && int.TryParse(settingValue.Setting, out var scope))
+			var value = Config.SystemBehaviorConfig.CacheEnabled
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(Require2FAForAdminsCacheKey, departmentId), getSetting, Require2FAForAdminsCacheLength)
+				: await getSetting();
+
+			if (int.TryParse(value, out var scope))
 				return scope;
 
 			return 0; // Disabled by default
@@ -2449,6 +2519,9 @@ namespace Resgrid.Services
 				case DepartmentSettingTypes.TransportDestinationChecks:
 					cacheKey = string.Format(TransportDestinationChecksCacheKey, departmentId);
 					break;
+				case DepartmentSettingTypes.PageExternalResources:
+					cacheKey = string.Format(PageExternalResourcesCacheKey, departmentId);
+					break;
 				case DepartmentSettingTypes.DestinationSuggestions:
 					cacheKey = string.Format(DestinationSuggestionsCacheKey, departmentId);
 					break;
@@ -2478,6 +2551,9 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.RequirePasswordResetViaEmail:
 					cacheKey = string.Format(RequirePasswordResetViaEmailCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.Require2FAForAdmins:
+					cacheKey = string.Format(Require2FAForAdminsCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.ForceChatbotSecurityPin:
 					cacheKey = string.Format(ForceChatbotSecurityPinCacheKey, departmentId);
@@ -2529,6 +2605,9 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.OfflineMapPacksConfig:
 					cacheKey = string.Format(OfflineMapPacksConfigCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.CallMapLayers:
+					cacheKey = string.Format(CallMapLayersCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.DepartmentTerminology:
 					cacheKey = string.Format(DepartmentTerminologyCacheKey, departmentId);

@@ -346,7 +346,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private static string Csv(string value)
 		{
 			value ??= string.Empty;
-			if (value.StartsWith("=") || value.StartsWith("+") || value.StartsWith("-") || value.StartsWith("@")) value = "'" + value;
+			if (value.Length > 0 && "=+-@\t\r".IndexOf(value[0]) >= 0) value = "'" + value;
 			return value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0 ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
 		}
 

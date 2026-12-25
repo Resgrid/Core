@@ -75,9 +75,14 @@ namespace Resgrid.Services.Dashboard.Widgets.Operations
 
 			data.TotalCount = calls.Count;
 
-			var rows = calls.OrderByDescending(c => c.LoggedOn).Take(context.GetInt("maxRows", 10)).ToList();
-			if (rows.Count == 0)
+			if (calls.Count == 0)
 				return data;
+
+			// The viewer's own calls always get a row, however old they are; the list itself stays newest first.
+			var viewerCallIds = await _callsService.GetActiveCallIdsDispatchedToUserAsync(departmentId, context.UserId) ?? new HashSet<int>();
+			var rows = calls.OrderByDescending(c => viewerCallIds.Contains(c.CallId)).ThenByDescending(c => c.LoggedOn)
+				.Take(context.GetInt("maxRows", 10))
+				.OrderByDescending(c => c.LoggedOn).ToList();
 
 			var counts = await _callsService.GetActiveCallDispatchCountsAsync(departmentId, cancellationToken) ?? new Dictionary<int, CallDispatchCounts>();
 			var commandCallIds = new HashSet<int>((await _incidentCommandService.GetActiveCommandsForDepartmentAsync(departmentId) ?? new List<IncidentCommand>())
@@ -101,6 +106,7 @@ namespace Resgrid.Services.Dashboard.Widgets.Operations
 					UnitCount = count?.UnitCount ?? 0,
 					PersonnelCount = count?.PersonnelCount ?? 0,
 					HasIncidentCommand = commandCallIds.Contains(call.CallId),
+					IsViewerOnCall = viewerCallIds.Contains(call.CallId),
 					Url = DashboardCallReads.ViewCallUrl(call.CallId)
 				});
 			}

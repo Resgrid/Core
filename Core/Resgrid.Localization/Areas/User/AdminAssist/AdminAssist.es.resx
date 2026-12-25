@@ -2221,7 +2221,8 @@
     <value>Perfil de censura predeterminado en el flujo de trabajo de divulgación correspondiente. Revise la divulgación propuesta real antes de aprobarla.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Miembro autorizado responsable de aprobar la divulgación. Seleccionar un aprobador no otorga los permisos faltantes ni acceso a datos protegidos.</value>
+    <value>Miembro autorizado responsable de aprobar la divulgación. Seleccionar un aprobador no otorga los permisos faltantes ni acceso a datos protegidos. Si se establece, el aprobador firma cada paquete en el nivel 2 antes de que pueda divulgarse.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Plazo configurado para la revisión de divulgación. Verifique las obligaciones locales con el responsable; el valor predeterminado no establece un plazo legal.</value>
@@ -6819,6 +6820,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Cómo ordenan los candidatos las recomendaciones de la unidad más cercana y la lista de unidades más cercanas: respuesta más rápida (tiempo de salida más viaje, con tiempos de conducción calculados cuando están activados; predeterminado) o distancia en línea recta más corta.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Configuración de recomendaciones de despacho / Recursos propios primero</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Si las tarjetas de respuesta eligen unidades y personas de grupos externos solo para lo que los recursos propios del departamento no pueden cubrir, por cerca que estén los externos. Los recursos propios en periodo de descanso siguen yendo primero. Desactivado de forma predeterminada: los externos se clasifican entonces con todos los demás.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Mantener pulsado para establecer el estado</value>
   </data>
@@ -6836,6 +6843,12 @@
   </data>
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>Cuando el estado Transportando o En el hospital de una unidad va a un destino distinto del asignado en su llamada, las aplicaciones exigen un motivo y el cambio se anota en la llamada.</value>
+  </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Avisar a los recursos externos</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Si las unidades y personas de grupos externos reciben avisos de las llamadas. Desactivado de forma predeterminada: aparecen en la llamada y un despachador las solicita a su organización.</value>
   </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Configuración de numeración de llamadas</value>
@@ -7993,7 +8006,7 @@
     <value>Elija y active el número de su departamento, decida si los mensajes de texto y las llamadas de voz que recibe crean llamadas pendientes y libérelo cuando ya no lo necesite.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Cuando el complemento esté activo, abra el menú del departamento y luego Private Inbound Dispatch Number. Busque por país, código de área o dígitos, active el número que quiera, encienda Crear llamadas pendientes a partir de mensajes de texto y guarde. Después envíe un mensaje de prueba al número y revise Llamadas pendientes.</value>
+    <value>Cuando el complemento esté activo, abra el menú del departamento, luego Configuración de llamadas y luego Private Inbound Dispatch Number. Busque por país, código de área o dígitos, active el número que quiera, encienda Crear llamadas pendientes a partir de mensajes de texto y guarde. Después envíe un mensaje de prueba al número y revise Llamadas pendientes.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8023,7 +8036,7 @@
     <value>La mesa de traslados de un hospital publica solicitudes en un canal compartido de Teams, y cada publicación se convierte en una llamada pendiente con el tipo de llamada y la prioridad predeterminados del canal.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Abra el menú del departamento, luego Canales de entrada, y agregue un canal para cada origen. Elija el procesamiento Plantilla de llamada o Enhanced AI, limite los Remitentes permitidos, defina una prioridad y un tipo de llamada predeterminados, y luego envíe un mensaje de prueba y revise Llamadas pendientes.</value>
+    <value>Abra el menú del departamento, luego Configuración de llamadas, luego Canales de entrada, y agregue un canal para cada origen. Elija el procesamiento Plantilla de llamada o Enhanced AI, limite los Remitentes permitidos, defina una prioridad y un tipo de llamada predeterminados, y luego envíe un mensaje de prueba y revise Llamadas pendientes.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Recepción de llamadas con Enhanced AI</value>
@@ -8937,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Abra el documento y use Entregar el dispositivo al firmante o solicite una firma por enlace. Los enlaces se incluyen en el complemento del documento y usan el servicio de firma electrónica compartido de esta instalación; no hay nada que configurar por departamento.</value>
+    <value>Abra el documento y use Entregar el dispositivo al firmante o solicite una firma por enlace. Los enlaces se incluyen en el complemento del documento y usan el servicio de firma electrónica compartido de esta instalación; no hay nada que configurar por departamento. Si la persona firmó una copia en papel, use Firmado en papel para registrar su nombre con su propia declaración; ya no se aceptan nombres escritos en informes de tiempo e inspecciones.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9913,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Clone conjuntos iniciales redactados por Resgrid (SOG de bomberos, búsqueda y rescate, peligros industriales, continuidad del negocio, políticas de fuerzas del orden, consignas de puestos de seguridad, políticas del lugar de trabajo y un esquema de EMS sin texto clínico) en la biblioteca como borradores en su idioma, conservando en cada versión la fuente, la licencia y la versión.</value>
+    <value>Clone conjuntos iniciales redactados por Resgrid (SOG de bomberos, búsqueda y rescate, peligros industriales, continuidad del negocio, políticas de fuerzas del orden, consignas de puestos de seguridad, políticas del lugar de trabajo y un esquema de EMS sin texto clínico) en la biblioteca como borradores en su idioma, conservando en cada versión la fuente, la licencia y la versión. Las NASEMSO National Model EMS Clinical Guidelines v3.0 se clonan tal como se publicaron, solo en inglés, con dosis que debe confirmar con su director médico.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">
@@ -11755,5 +11768,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Resgrid la establece cuando un departamento se crea mediante el registro y la elimina cuando el miembro que lo registró verifica su dirección de correo electrónico. Mientras está establecida, el departamento no está activo. Solo lectura, no es una preferencia editable por el administrador.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Publicar anuncios</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Quién puede publicar, editar y retirar anuncios y ver quién los ha cerrado. Sin una regla guardada, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Anuncios</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Mensajes que los miembros ven a pantalla completa la próxima vez que abren la aplicación, una vez cada uno, para todo el departamento o para los grupos, roles, turnos, tipos de unidad o certificaciones elegidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Llegue a todos los que abren la aplicación sin una avalancha de mensajes y vea por nombre quién lo ha leído y quién no.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Abra Anuncios, elija Nuevo anuncio, escriba un título y un mensaje, elija a quién va dirigido y publique. Permita publicar a otras personas con el permiso Publicar anuncios.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Capas en los mapas de llamadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Con qué capas empiezan los mapas para introducir y abrir llamadas, según Mapas, Capas. Los hidrantes y cada capa del departamento pueden seguir a los demás mapas, empezar siempre visibles o siempre ocultos, para que el marcador de la llamada no quede tapado. Se aplica a las llamadas nuevas, actualizadas, archivadas y programadas del sitio web y al mapa para elegir la ubicación de una llamada en las aplicaciones. Una capa oculta se puede activar mientras el mapa está abierto; la siguiente llamada vuelve a empezar con el ajuste.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

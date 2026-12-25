@@ -65,11 +65,10 @@ namespace Resgrid.Services
 
 		public async Task<ProcessLog> GetProcessLogForTypeTimeAsync(ProcessLogTypes type, int id, DateTime time)
 		{
-			var items = from l in await _processLogRepository.GetAllAsync()
-				where l.Type == (int) type && l.SourceId == id && l.TargetRunTime == time
-						select l;
+			// The time is compared here, not in SQL, where it would be rounded to the column's precision.
+			var items = await _processLogRepository.GetByTypeAndSourcesAsync(type, new[] { id });
 
-			return items.FirstOrDefault();
+			return items.FirstOrDefault(l => l.TargetRunTime == time);
 		}
 
 		public async Task<ProcessLog> SetProcessLogAsync(ProcessLogTypes type, int id, DateTime time, CancellationToken cancellationToken = default(CancellationToken))

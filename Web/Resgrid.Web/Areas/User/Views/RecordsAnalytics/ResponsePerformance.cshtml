@@ -39,6 +39,10 @@
 			<div class="col-md-6">@await Html.PartialAsync("_AnalyticsTimeRows", p.ByUnit, new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["Title"] = L["ByUnit"].Value, ["Chart"] = "none" })</div>
 			<div class="col-md-6">
 				@await Html.PartialAsync("_AnalyticsTimeRows", p.ByStationGroup, new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["Title"] = L["AnalyticsByStationGroup"].Value, ["Chart"] = "none" })
+				@foreach (var source in p.BySource)
+				{
+					source.Label = source.Key == "incident" ? await departmentTerms.DefinitionAsync(RmsDefinitionKeys.NerisIncidentReport) : RmsAnalyticsDisplay.Word(source.Label);
+				}
 				@await Html.PartialAsync("_AnalyticsTimeRows", p.BySource, new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["Title"] = L["AnalyticsBySource"].Value, ["Chart"] = "none" })
 			</div>
 		</div>

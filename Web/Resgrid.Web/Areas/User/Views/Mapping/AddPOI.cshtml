@@ -1,10 +1,11 @@
 @model Resgrid.Web.Areas.User.Models.Mapping.AddPOIView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Mapping.Mapping> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	var isEditing = Model?.Poi?.PoiId > 0;
-	var pageTitle = isEditing ? "Edit POI" : localizer["AddPOIPageTitle"];
-	var pageHeader = isEditing ? "Edit POI" : localizer["AddPOIHeader"];
-	var submitText = isEditing ? "Save POI" : localizer["AddPOIHeader"];
+	var pageTitle = isEditing ? screenText["Mapping.EditPoi"].Value : localizer["AddPOIPageTitle"];
+	var pageHeader = isEditing ? screenText["Mapping.EditPoi"].Value : localizer["AddPOIHeader"];
+	var submitText = isEditing ? screenText["Mapping.SavePoi"].Value : localizer["AddPOIHeader"];
 	var formAction = isEditing ? "EditPOI" : "AddPOI";
 	ViewBag.Title = "Resgrid | " + pageTitle;
 }

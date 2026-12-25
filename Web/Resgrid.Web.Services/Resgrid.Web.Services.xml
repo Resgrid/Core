@@ -511,6 +511,9 @@
             it failed (logged), so a delivery that is retried anyway can keep the step owed.
             </returns>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.EmailController.ReplyableSender(PostmarkDotNet.PostmarkInboundMessage)">
+            <summary>The sender for the dispatcher desk, which can only be answered when the email's From is authenticated.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.EmailController.ReceiveIntakeEmailAsync(PostmarkDotNet.PostmarkInboundMessage,System.String,System.Threading.CancellationToken)">
             <summary>
             Email intake (call-intake-and-ai-destinations-plan.md): null when <paramref name="localPart"/> is not an intake channel's
@@ -703,6 +706,12 @@
             normal append path already degrades those to &lt;Say&gt; or a skip.
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.TwilioController.IsCallerNumberVerifiedAsync(System.String,System.String)">
+            <summary>
+            Whether the caller's number is one this member verified. Caller id is easy to fake and the profile lookups fall back to an
+            unverified match, so an unverified number may listen to the menu but never act as the member (the text command rule too).
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.TwilioController.VoiceSelectableOptions(System.Collections.Generic.IEnumerable{Resgrid.Model.CustomStateDetail})">
             <summary>
             The status or staffing options the phone menu reads out, in order; the digit a caller presses is a position in this
@@ -832,6 +841,12 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.AdminAssistController.#ctor(Resgrid.Model.AdminAssist.IAdminAssistService,Resgrid.Model.AdminAssist.IAdminAssistAccessService,Resgrid.Model.AdminAssist.IAdminAssistCatalog,Microsoft.Extensions.Localization.IStringLocalizer{Resgrid.Localization.Areas.User.AdminAssist.AdminAssist},Resgrid.Model.AdminAssist.IAdminAssistReferenceSearch,Resgrid.Model.AdminAssist.IAdminAssistAskService,Resgrid.Model.AdminAssist.IAdminAssistDiagnostics,Resgrid.Model.AdminAssist.IAdminAssistPlans,Resgrid.Model.AdminAssist.IAdminAssistPlanQueries,Resgrid.Model.AdminAssist.IAdminAssistWorklistService,Resgrid.Model.AdminAssist.IAdminAssistMaintenanceStore,Resgrid.Model.AdminAssist.IConfigurationImpactService,Resgrid.Model.AdminAssist.IDispatchImpactService,Resgrid.Model.AdminAssist.IPermissionImpactService,Resgrid.Model.AdminAssist.IModuleImpactService,Resgrid.Model.AdminAssist.ITextImportImpactService,Resgrid.Model.AdminAssist.IRetentionImpactService,Resgrid.Model.AdminAssist.INotificationImpactService,Resgrid.Model.AdminAssist.ISecurityImpactService)">
             <summary>Deterministic department setup and configuration guidance. Source configuration remains read-only; Ask is separately gated.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.AdminAssistController.EnglishActor">
+            <summary>
+            For what stays English whatever the page's language: the evidence Ask puts before the model (its prompt and checks are
+            English) and the weekly digest, which goes out as a message.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.AdminAssistController.Overview(System.Boolean,System.Threading.CancellationToken)">
             <summary>Read fresh, authorized configuration evidence and setup progress.</summary>
@@ -989,6 +1004,33 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.AiDestinationsController.ConvertAdvice(Resgrid.Model.AiDestinationAdvice,Resgrid.Model.AiDestinationAdviceDetails)">
             <summary>The v4 shape of an advice row with its display names.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.AnnouncementsController">
+            <summary>
+            Department announcements: a message the apps show full screen when they are opened, once per member. Every member reads and closes
+            their own; publishing, withdrawing and receipts need Publish Announcements (157) or a department admin, checked by the service.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.GetActive(System.Threading.CancellationToken)">
+            <summary>The announcements showing now that are for the calling member and that they have not closed, oldest first.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.Acknowledge(Resgrid.Web.Services.Models.v4.Announcements.AcknowledgeAnnouncementInput,System.Threading.CancellationToken)">
+            <summary>
+            Records that the calling member closed an announcement. Safe to repeat, and accepted late: a device that was offline may report it
+            after the announcement ended or was withdrawn. Data.Success is false only when the department has no such announcement or revision.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.GetAll(System.Threading.CancellationToken)">
+            <summary>Every announcement of the department, newest first (publishers).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.GetReceipts(System.Int32,System.Threading.CancellationToken)">
+            <summary>Who has and has not closed one announcement (publishers).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.Save(Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput,System.Threading.CancellationToken)">
+            <summary>Publishes a new announcement, or edits one that is scheduled or showing (publishers). A refusal says why in Data.ErrorCode.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AnnouncementsController.Withdraw(Resgrid.Web.Services.Models.v4.Announcements.WithdrawAnnouncementInput,System.Threading.CancellationToken)">
+            <summary>Stops an announcement showing (publishers). It cannot be started again.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ApprovalsController">
             <summary>
@@ -1524,13 +1566,6 @@
             <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
             <returns></returns>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.CallFilesController.TryValidateSignedFileQuery(System.String,System.Int32@,System.Int32@)">
-            <summary>
-            Validates the decrypted signed-link payload: "dept|attachmentId" (legacy, accepted only
-            while SecurityConfig.AllowLegacySignedFileLinks) or "dept|attachmentId|expiresUtcTicks"
-            (current). An expired or malformed link reads as not-found — value-free.
-            </summary>
-        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.CallNotesController">
             <summary>
             Call Priorities, for example Low, Medium, High. Call Priorities can be system provided ones or custom for a department
@@ -1947,6 +1982,9 @@
             the store apps read these payloads unchanged, and a protocol the call cited stays part of its record.
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.ApplyContentCounts(Resgrid.Web.Services.Models.v4.Calls.CallResultData,System.Int32,System.Collections.Generic.Dictionary{System.Int32,Resgrid.Model.CallContentCounts})">
+            <summary>The note and attachment counts from the grouped query, for calls converted without loading either.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.ToCallUdfValues(System.Collections.Generic.IEnumerable{Resgrid.Web.Services.Models.v4.UserDefinedFields.UdfFieldValueInput})">
             <summary>
             A call save's custom field values as the service takes them. Entries with no field id name no field and are dropped:
@@ -2012,6 +2050,9 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.GetRoutePlanNamesAsync(System.Int32,System.Collections.Generic.IEnumerable{Resgrid.Model.Call})">
             <summary>Route plan names by id for the calls that name a route (M0322); empty, without a read, when none does.</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.GetCallPoisAsync(System.Collections.Generic.IEnumerable{Resgrid.Model.Call})">
+            <summary>The POIs these calls point at (destination and location), by id. A department can hold very many POIs.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.GetCallRouteInstancesAsync(Resgrid.Model.Call)">
             <summary>Runs of the call's route (M0322), newest first, with plan and unit names.</summary>
         </member>
@@ -2051,6 +2092,9 @@
             <param name="input">Video feed data</param>
             <param name="cancellationToken">The cancellation token</param>
             <returns>ActionResult.</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallVideoFeedsController.IsFeedUrl(System.String)">
+            <summary>Every member who opens the call gets this link: camera and stream addresses only, nothing a browser would run or read locally.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallVideoFeedsController.EditCallVideoFeed(Resgrid.Web.Services.Models.v4.CallVideoFeeds.EditCallVideoFeedInput,System.Threading.CancellationToken)">
             <summary>
@@ -2943,6 +2987,12 @@
         <member name="P:Resgrid.Web.Services.Controllers.v4.ConnectController.MfaEnrollmentUri">
             <summary>Where a member whose department requires MFA sets up an authenticator (plan section 7.6 rollout).</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.ConnectController.ServiceTokenLifetime">
+            <summary>
+            client_credentials tokens belong to no user session, so nothing ends one early after its secret is changed: they are
+            short, and the caller asks for the next with its secret.
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ConnectController.Token">
             <summary>
             Generates a token that is then used for subsquent requests to the API.
@@ -3048,6 +3098,12 @@
             Configure your IdP's ACS URL to point here:
               POST /api/v4/connect/saml-mobile-callback?departmentCode=DEPT
             </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.ConnectController.MaxRelayedSamlResponseLength">
+            <summary>The largest SAMLResponse (Base64 characters) the relay keeps; a response with hundreds of group claims is far below it.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ConnectController.TryAcquireSamlRelayAsync(System.Int32)">
+            <summary>Counts a relayed response against the department's minute, shared by every server; a cache fault lets it through.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ConnectController.OidcCallback(System.String,System.String,System.String,System.Threading.CancellationToken)">
             <summary>
@@ -3157,9 +3213,6 @@
             download URL; uploads are base64.
             </summary>
         </member>
-        <member name="F:Resgrid.Web.Services.Controllers.v4.ContactFilesController.SignedLinkKind">
-            <summary>Signed-link kind marker; keeps a contact-file link from validating as a call-file link and vice versa.</summary>
-        </member>
         <member name="P:Resgrid.Web.Services.Controllers.v4.ContactFilesController.ProtectedGrantToken">
             <summary>The caller's Protected Data Grant, when presented (plan section 3.1 step 6).</summary>
         </member>
@@ -3194,15 +3247,8 @@
             </summary>
             <param name="contactFileId">Id of the contact file</param>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.ContactFilesController.TryValidateSignedContactFileQuery(System.String,System.Int32@,System.Int32@)">
-            <summary>
-            Validates the decrypted signed-link payload "c|dept|attachmentId|expiresUtcTicks". The leading kind
-            marker means a call-file link never resolves here and a contact-file link never resolves on CallFiles.
-            Expired or malformed reads as not-found.
-            </summary>
-        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ContactFilesController.BuildSignedUrl(System.Int32,System.Int32)">
-            <summary>Builds the signed, expiring anonymous download URL for a contact attachment.</summary>
+            <summary>Builds the signed, expiring anonymous download URL for a contact attachment, or null when links cannot be signed.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ContactsController">
             <summary>
@@ -4241,6 +4287,12 @@
             to the client, and so that all calls pass through the configured rate limiter.
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.GeocodingController.MayLookUpAsync">
+            <summary>
+            Counts one lookup (each is paid unless cached) against the department's day. Past the cap the answer is the one a failed
+            provider gives (LookupSucceeded false), so a call can still be saved without coordinates.
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.GeocodingController.ForwardGeocode(System.String)">
             <summary>
             Converts a human-readable address string into geographic coordinates.
@@ -4310,6 +4362,12 @@
             <param name="code">The message email code (local part of the email address, e.g. a 6-char random string).</param>
             <param name="departmentId">Optional department scope. In SystemApiKey mode: if provided, validates the group belongs to this department. If omitted, returns any group matching the code. In OAuth mode: ignored, always validates against the token.</param>
             <returns>GroupResult with the matching group (including its DepartmentId), or a not-found response.</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.GroupsController.ConvertGroupData(Resgrid.Model.DepartmentGroup,System.Collections.Generic.ICollection{System.Int32})">
+            <summary>
+            The group for a caller. Pass externalGroupIds (IDepartmentGroupsService.GetExternalGroupIdsAsync) so a group under an
+            external one reports external too; without it only the group's own flag shows.
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.GuidanceController">
             <summary>
@@ -5879,6 +5937,15 @@
             REDACTED placeholder rather than plaintext.
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.MessagesController.PageOf(System.Collections.Generic.List{Resgrid.Model.Message},System.Nullable{System.Int32},System.Nullable{System.Int32})">
+            <summary>
+            The requested page (0-based), taken before anything is decrypted or converted. Clients that send no paging headers
+            get every message.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.MessagesController.IsEveryone(Resgrid.Web.Services.Models.v4.Messages.MessageRecipientInput)">
+            <summary>The "Everyone" row, known by its name. A group (2) or role (3) of that name still is that group or role.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.MessagesController.GetInboxMessages(System.Nullable{System.Int32},System.Nullable{System.Int32})">
             <summary>
             Returns all inbox messages for a user.
@@ -6099,11 +6166,24 @@
             <param name="newNoteInput">Input data to send a new note</param>
             <returns>Created result if the note was saved</returns>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.NotesController.DeleteNote(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Deletes a note. Department administrators can delete any note of the department, everyone else the notes they wrote.
+            </summary>
+            <param name="noteId">Id of the note to delete</param>
+            <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+            <returns>Deleted result with the id of the note, or not found when the note no longer exists</returns>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.NotesController.GetNoteCategories">
             <summary>
             Get's all the note Categories for a Department
             </summary>
             <returns>List of string of distinct note category.</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.NotesController.CanDelete(Resgrid.Model.Note,Resgrid.Model.Department)">
+            <summary>
+            What <see cref="M:Resgrid.Web.Services.Controllers.v4.NotesController.DeleteNote(System.Int32,System.Threading.CancellationToken)"/> would answer for the caller, so an app offers Delete only where it works.
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.PasskeysController">
             <summary>
@@ -6177,6 +6257,12 @@
             Gets all the options available to filter personnel against compatible Resgrid APIs
             </summary>
             <returns>GetPersonnelFilterOptionsResult with information pertaining to each filter option</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PersonnelController.IsExternalMember(Resgrid.Model.DepartmentGroup,System.Collections.Generic.ICollection{System.Int32})">
+            <summary>
+            Whether the person's group is external (externalGroupIds from IDepartmentGroupsService.GetExternalGroupIdsAsync). A
+            person in no group never is.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.PersonnelController.ConvertPersonnelInfo(Resgrid.Model.Identity.IdentityUser,Resgrid.Model.Department,Resgrid.Model.UserProfile,Resgrid.Model.DepartmentGroup,System.Collections.Generic.List{Resgrid.Model.PersonnelRole},Resgrid.Model.ActionLog,Resgrid.Model.UserState,System.Boolean,System.Boolean,Resgrid.Model.CustomStateDetail)">
             <summary>
@@ -6852,6 +6938,9 @@
         <member name="T:Resgrid.Web.Services.Controllers.v4.RecordPermitsController">
             <summary>RMS-5 permits, plan review, conditions, expiration and the optional fee reference (RMS plan section 4.3).</summary>
         </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.RecordPermitsController.IssueDatesOnPermit">
+            <summary>The 400 title when Transition(Issued) carries dates: issuing by signature uses the dates saved on the permit (Update) or its type's validity.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.RecordCrrController">
             <summary>RMS-5 community risk reduction activities (RMS plan section 4.3).</summary>
         </member>
@@ -7057,6 +7146,16 @@
             Shared gate for the RMS-5 prevention/investigation and RMS-4 quality/health surfaces: the Records flag first, member
             principals only (a system principal's department-scoped Record_View grant covers Records, never prevention data or
             investigation cases), and one exception-to-status mapping so every module answers the same way.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.RecordsPreventionApiControllerBase.SignatureStepUpRequired">
+            <summary>The 409 title a v4 client gets when an L2 signature point needs a fresh MFA check: step up, then retry.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.RecordsPreventionApiControllerBase.SignAtPointAsync(Resgrid.Model.Services.ISignaturePointService,Resgrid.Model.Services.IMfaEvidenceService,Resgrid.Model.Services.IMfaPolicyService,Resgrid.Model.SignatureSubjectKinds,System.String,System.Threading.CancellationToken)">
+            <summary>
+            e-Sign §20: takes a decision through its signature point (the point checks who may sign, signs through the shared layer and then
+            records the decision, voiding the signature when the module refuses). Throws as <see cref="M:Resgrid.Web.Services.Controllers.v4.RecordsPreventionApiControllerBase.Fail(System.Exception)"/> maps: step-up needed and
+            refusals are 409 (the module's reason as the title), a subject the caller cannot see is 403.
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.RecordSummariesController">
@@ -7716,6 +7815,12 @@
             Gets all active schedules for the department's route plans
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.RoutesController.MapContactToResult(Resgrid.Model.Contact,Resgrid.Model.RouteStop,System.Boolean)">
+            <param name="canViewContacts">
+            False (the View Contacts permission is restricted): the driver gets who to ask for and the phone number typed on the
+            stop itself, nothing else of the contact record.
+            </param>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.RoutesController.CurrentRouteAsync(System.String,System.Threading.CancellationToken)">
             <summary>The plan's current route, regenerating when stale; null (and logged) when routing throws.</summary>
         </member>
@@ -7892,6 +7997,12 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.ScimController.PatchUser(System.String,System.Int32,Resgrid.Web.Services.Controllers.v4.ScimPatchRequest,System.Threading.CancellationToken)">
             <summary>Applies a partial update to a user (supports active/displayName operations).</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ScimController.TryReadActive(Resgrid.Web.Services.Controllers.v4.ScimPatchOperation,System.Boolean@)">
+            <summary>
+            The active state an operation sets: with path "active", or without a path and the attribute inside the value
+            ({"active": false}). Directories use both forms, and a missed deactivation would leave the person signed in.
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ScimController.DeleteUser(System.String,System.Int32,System.Threading.CancellationToken)">
             <summary>Soft-deletes (disables and marks deleted) a user via SCIM.</summary>
         </member>
@@ -7904,6 +8015,9 @@
             request header. Returns the configuration that authorized the request, or null when the request
             is rejected; every rejection is recorded as <see cref="F:Resgrid.Model.AuditLogTypes.ScimAuthFailed"/> first.
             </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ScimController.RefuseManagingUserAsync(System.String,System.Int32,Resgrid.Model.AuditLogTypes)">
+            <summary>The department's managing member can never be disabled or removed, as in the web app: nobody could run the department.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ScimController.SaveScimAuditAsync(System.Int32,System.String,Resgrid.Model.AuditLogTypes,System.Boolean,System.String)">
             <summary>
@@ -8800,6 +8914,16 @@
             the device bound it. Every call re-checks the member's right to act on the subject in its own module.
             </summary>
             <summary>
+            "Signed on paper" for apps (owner decision 2026-12-07): typed customer and occupant names are no longer taken. A member who may act on
+            the subject records the name of the person who signed a paper copy, with their own L1 attestation bound to the subject's current
+            revision; the module keeps the name in its existing field. GetSubjectSignatures says whether a subject takes one (PaperAvailable).
+            </summary>
+            <summary>
+            e-Sign §20 signature points for apps: read a point (statement, content code, level, who signed) and sign it. The proof is the session's
+            recent step-up or reauthentication (<see cref="T:Resgrid.Web.Services.Helpers.ApiSignatureProof"/>); a use that needs L2 without one answers 403 "step_up_required"
+            so the app runs its step-up and retries. Built for Omni; the older apps are not changed.
+            </summary>
+            <summary>
             e-Signature S3 for Omni (the older apps get no client change; their members sign in the browser from the notification link):
             the member's pending steps, one request's step view (the revision hash and statement an offline in-person capture binds
             to), signing a member step (step-up from the session's server-side evidence — v4 has no passkey-bound signing) and
@@ -8818,6 +8942,15 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.SignaturesController.CanActOnAsync(Resgrid.Model.SignatureSubjectKinds,System.String)">
             <summary>The member may act on the subject in its own module (the web pages' rule).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SignaturesController.RecordPaperSignature(Resgrid.Web.Services.Controllers.v4.PaperSignatureInput,System.Threading.CancellationToken)">
+            <summary>Records who signed a paper copy of the subject, with the member's own attestation bound to its current revision.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SignaturesController.GetSignaturePoint(System.Int32,System.String)">
+            <summary>The signature point of one subject for this member; 404 when the kind has no point or the subject is not theirs to see.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SignaturesController.SignPoint(Resgrid.Web.Services.Controllers.v4.SignPointInput,System.Threading.CancellationToken)">
+            <summary>Signs the subject's current content at the point (the content code the member saw must still match).</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.SignaturesController.GetMyPendingSignatures">
             <summary>The member's steps whose turn it is, in open requests.</summary>
@@ -8840,6 +8973,12 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.SignaturesController.CanActOnReadinessAsync(Resgrid.Model.SignatureSubjectKinds,System.String)">
             <summary>The web pages' Readiness Pro rules: work-order managers of the order's group; members holding Issue Inventory.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.SubjectSignaturesData.PaperAvailable">
+            <summary>The subject takes a "signed on paper" attestation (RecordPaperSignature): typed names are no longer taken.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.SubjectSignaturesData.PaperAttestations">
+            <summary>The members' "signed on paper" attestations, newest first (the person's name stays in the module's own field).</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Controllers.v4.SubjectSignatureRequestData.ContactMasked">
             <summary>Masked ("j***@example.com"); the full contact never leaves the server.</summary>
         </member>
@@ -8860,6 +8999,18 @@
         </member>
         <member name="P:Resgrid.Web.Services.Controllers.v4.CaptureOfflineData.Refusal">
             <summary>None, RevisionChanged, SubjectNotFound, InvalidRequest…</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.PaperSignatureInput.SignerName">
+            <summary>The name of the person who signed the paper copy (up to 200 characters).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.PaperSignatureInput.BoundRevisionSha256">
+            <summary>Optional: the revision hash the app showed; a different current revision answers 409.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.PaperSignatureData.Error">
+            <summary>paper_signer_name_required, paper_signer_not_recorded, or a signature outcome (StepUpRequired, PasskeyRequired, InvalidRequest…).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.SignPointInput.ArtifactSha256">
+            <summary>The content hash the member saw (optional; a mismatch answers 409).</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Controllers.v4.PendingSignatureData.RequiredLevel">
             <summary>1 attest (session), 2 step-up.</summary>
@@ -9525,7 +9676,10 @@
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TimeReportsController.SignTimeReport(Resgrid.Web.Services.Models.v4.Deployments.SignTimeReportInput,System.Threading.CancellationToken)">
-            <summary>Crew boss / contractor signature (the acting user) and/or the customer signer's typed name.</summary>
+            <summary>
+            Retired (owner decision 2026-12-07): the contractor signs the TimeReportContractorSignature point (Signatures/SignPoint) and the
+            customer signs in Resgrid or on paper (Signatures/RecordPaperSignature, with the member's attestation). Every call is refused.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TimeReportsController.SaveExpense(Resgrid.Web.Services.Models.v4.Deployments.SaveExpenseInput,System.Threading.CancellationToken)">
             <summary>A field member adds expenses on a deployment they may write time for and edits only the ones they added; managers edit any.</summary>
@@ -9556,7 +9710,10 @@
             <summary>An evidence file's bytes, for its member or a reviewer of the member.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TrainingReviewsController.ApproveSubmission(Resgrid.Web.Services.Models.v4.Trainings.ReviewTrainingSubmissionInput,System.Threading.CancellationToken)">
-            <summary>Approves a submission (optional note, optional corrected hours); credits follow.</summary>
+            <summary>
+            Approves a submission (optional note, optional corrected hours); credits follow. The approval is the reviewer's L2 signature (e-Sign
+            §20): without fresh step-up evidence on this session it is refused with "training_submission_step_up_required" and nothing is verified.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TrainingReviewsController.DenySubmission(Resgrid.Web.Services.Models.v4.Trainings.ReviewTrainingSubmissionInput,System.Threading.CancellationToken)">
             <summary>Denies a submission; the reason is required and the member is told it.</summary>
@@ -9815,6 +9972,15 @@
             Gets all the Units for a Department
             </summary>
             <returns></returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.UnitsController.WithListDetails(Resgrid.Web.Services.Models.v4.Units.UnitsInfoResultData,Resgrid.Model.Unit,System.Collections.Generic.IReadOnlyDictionary{System.Int32,System.Int32},System.Collections.Generic.ICollection{System.Int32})">
+            <summary>Adds what is read once for the whole list: the call each unit is working, and which units are external.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.UnitsController.IsExternalUnit(Resgrid.Model.Unit,System.Collections.Generic.ICollection{System.Int32})">
+            <summary>
+            Whether the unit's own station is in an external group (externalGroupIds from
+            IDepartmentGroupsService.GetExternalGroupIdsAsync). A unit in no group never is.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.UnitsController.GetUnitsFilterOptions">
             <summary>
@@ -10137,7 +10303,7 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.WeatherAlertsController.GetAlertHistory(System.DateTime,System.DateTime)">
             <summary>
-            Gets historical weather alerts for a date range
+            Gets historical weather alerts for a date range, a year at most
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.WeatherAlertsController.GetAlertsNearLocation(System.Double,System.Double,System.Double)">
@@ -12743,6 +12909,84 @@
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.AiDestinations.DismissAiDestinationAdviceInput">
             <summary>Dismiss the advice; the reason (optional) is written to the call's notes when the advice was a change.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.GetActiveAnnouncementsResult">
+            <summary>Announcements the calling member still has to close, oldest start first.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData">
+            <summary>What the apps show full screen.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData.Revision">
+            <summary>Send this back when the member closes it. A higher revision of the same announcement is shown again.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData.Body">
+            <summary>Plain text with line breaks. Never markup: show it as typed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData.StartsOn">
+            <summary>UTC.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.ActiveAnnouncementResultData.EndsOn">
+            <summary>UTC time it stops showing; null = until it is withdrawn.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AcknowledgeAnnouncementInput.AcknowledgedOn">
+            <summary>When the member closed it, with Z or an offset, for a device that was offline. Left out = now.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementActionResult">
+            <summary>The outcome of an acknowledgement, a publish, an edit or a withdrawal.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementActionResultData.ErrorCode">
+            <summary>
+            Empty on success. not_found, title_required, title_too_long, body_required, body_too_long, end_before_start, end_in_past,
+            audience_required, audience_unknown, too_many_open, closed or push_limit.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementResultData">
+            <summary>One announcement as its publishers see it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementResultData.State">
+            <summary>Scheduled, Active, Ended or Withdrawn.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementResultData.PushedOn">
+            <summary>UTC time the push went out; null while it has not.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementResultData.AcknowledgedCount">
+            <summary>Members who closed the current revision.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementAudienceData.Kind">
+            <summary>0 everyone, 1 group, 2 role, 3 certification type, 4 unit type, 5 shift.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementAudienceData.RefId">
+            <summary>The id of the group, role, certification type, unit type or shift; empty for everyone.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput">
+            <summary>A new announcement, or the whole of an edited one (what is left out is cleared, except the start).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.AnnouncementId">
+            <summary>Leave out (or 0) to publish a new one.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.Title">
+            <summary>Up to 150 characters.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.Body">
+            <summary>Plain text with line breaks, up to 4000 characters.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.StartsOn">
+            <summary>With Z or an offset. Left out = now, or unchanged on an edit.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.EndsOn">
+            <summary>With Z or an offset. Left out = until it is withdrawn.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.SendPush">
+            <summary>Send an ordinary push notification when it starts. On an edit after the push went out, true sends another.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.SaveAnnouncementInput.ShowAgain">
+            <summary>Edits: show it again to members who already closed it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementReceiptsResultData.Acknowledged">
+            <summary>Members who closed the current revision, newest first.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Announcements.AnnouncementReceiptsResultData.Waiting">
+            <summary>Members it is for who have not closed it, by name.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Authentication.LoginTransactionInput">
             <summary>
@@ -18140,6 +18384,13 @@
             callers get it; false otherwise.
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Configs.GetConfigResultData.PageExternalResources">
+            <summary>
+            Page external resources (Dispatch Settings): when false, a unit or person whose IsExternal is true can be put on a call but
+            is sent nothing about it, so the dispatcher has to contact their organization. Null when it could not be read and for
+            callers who are not signed in; the apps then say nothing about paging.
+            </summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Configs.GetConfigResultData.DestinationSuggestionMode">
             <summary>
             Destination suggestions (Mapping → Destination Rules): 0 off, 1 suggest (show Mapping/GetSuggestedDestinations next
@@ -18627,8 +18878,7 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.ContactVerification.SendVerificationCodeInput.DepartmentNumber">
             <summary>
-            Department number used as the outbound number for SMS sends.
-            Required when Type is MobileNumber or HomeNumber.
+            Not used, kept for released apps: the code is always sent from the department's own number.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.ContactVerification.ConfirmVerificationCodeInput.Type">
@@ -20098,6 +20348,12 @@
             Display color for the boundary
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Groups.GroupResultData.IsExternal">
+            <summary>
+            The group's units and people belong to another organization and are listed so run cards can call on them: the
+            group is marked external, or a group above it is. Dispatch and big board overviews leave them out by default.
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Groups.GroupResults">
             <summary>
             A list of groups in the Resgrid system
@@ -21299,6 +21555,9 @@
             map has bounds); null for pixel-only layers. The pixel-pyramid tiles above are unchanged.
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Mapping.ActiveLayerResultData.IsOnForCallMaps">
+            <summary>Whether the maps for entering a call start with the layer switched on (the department's choice for call maps).</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Mapping.GetCustomMapRegionsGeoJSONResult.GeoJson">
             <summary>
             GeoJSON FeatureCollection string ready for direct rnmapbox ShapeSource consumption
@@ -21389,6 +21648,12 @@
             The style of a call's priority or a unit's or person's status: available, dispatched, responding, onscene,
             transporting, returning, staging, delayed, unavailable (statuses), low, medium, high, emergency (priorities) or
             unknown (no meaning, or no status). Null for every other marker type.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Mapping.MapMakerInfoData.IsExternal">
+            <summary>
+            A station (Type=2), unit (Type=1) or person (Type=3) in an external group (another organization's resources) or in
+            a group beneath one. Dispatch and big board maps leave these out by default. Always false for other marker types.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Mapping.PoiLayerData.PoiImage">
@@ -21586,6 +21851,12 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Mapping.GetMapLayersData.IsOnByDefault">
             <summary>
             Whether maps start with the layer switched on: the department's setting, or (event layers) the event running now.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Mapping.GetMapLayersData.IsOnForCallMaps">
+            <summary>
+            Whether the maps for entering a call start with the layer switched on: the department's choice for call maps, or
+            <see cref="P:Resgrid.Web.Services.Models.v4.Mapping.GetMapLayersData.IsOnByDefault"/> when it made none.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Mapping.GetMapLayersData.Description">
@@ -22260,6 +22531,16 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Mfa.VerifyStepUpResultData.ExpiresAt">
             <summary>When this verification stops serving the operation (ISO 8601 UTC).</summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Notes.DeleteNoteResult">
+            <summary>
+            The result of deleting a note
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Notes.DeleteNoteResult.Id">
+            <summary>
+            Identifier of the deleted note
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Notes.GetAllNotesResult">
             <summary>
             Result containing all the data required to populate the Notes form
@@ -22313,6 +22594,11 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Notes.NotesResultData.AddedOn">
             <summary>
             When the note was added on
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Notes.NotesResultData.CanDelete">
+            <summary>
+            Whether the caller may delete this note (DeleteNote)
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Notes.GetNoteCategoriesResult">
@@ -23066,6 +23352,12 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.GroupName">
             <summary>
             Name of the group the user is assigned to
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.IsExternal">
+            <summary>
+            The person is in an external group (another organization's resources, listed so run cards can call on them), or in a
+            group beneath one. Dispatch and big board overviews leave these out by default.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Roles">
@@ -29261,6 +29553,12 @@
             Name of the station the unit is under
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitResultData.IsExternal">
+            <summary>
+            The unit is in an external group (another organization's resources, listed so run cards can call on them), or in a
+            group beneath one. Dispatch and big board overviews leave these out by default.
+            </summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitResultData.Vin">
             <summary>
             Vehicle Identification Number for the unit
@@ -29416,6 +29714,12 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitsInfoResultData.GroupName">
             <summary>
             Name of the station the unit is under
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitsInfoResultData.IsExternal">
+            <summary>
+            The unit is in an external group (another organization's resources, listed so run cards can call on them), or in a
+            group beneath one. Dispatch and big board overviews leave these out by default.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Units.UnitsInfoResultData.Vin">
@@ -30196,6 +30500,24 @@
              worker separately refuses to proceed when it cannot verify its own lock.
              </summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Filters.InboundEmailWebhookAttribute">
+            <summary>
+            Guards the inbound email webhook: only the mail provider may post (<see cref="F:Resgrid.Config.InboundEmailConfig.WebhookSecret"/>, once set),
+            and no answer carries a body, because the action answers with the call or message it made.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.InboundEmailWebhookFilter">
+            <summary>
+            The secret is checked before the body is read. A wrong one answers 401, which the provider retries, so mail that arrives while
+            an administrator corrects the setting is not lost (a 403 would stop the retries).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Filters.InboundEmailWebhookFilter.HasSecret(Microsoft.AspNetCore.Http.HttpRequest)">
+            <summary>The secret as the password of HTTP basic authentication (any user name), or in its own header.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Filters.InboundEmailWebhookFilter.ReportRefusal">
+            <summary>At most one log entry a minute: a caller without the secret must not be able to fill the log.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Filters.MutationCancellationTokenBinder">
             <summary>
             Binds the <see cref="T:System.Threading.CancellationToken"/> an action takes. A read gets the request-aborted token, as MVC's own binder
@@ -30280,6 +30602,16 @@
             <c>client_app</c> claim, which the app asserted at sign-in; a token without it reads as a plain API client.
             Anonymous endpoints (SMS, voice) open their own scopes.
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.UseCallerLanguageAttribute">
+            <summary>
+            Runs an endpoint whose answer is screen text in the caller's language: the first language of <c>Accept-Language</c> that
+            Resgrid supports. The API itself has no request language, so without this such an endpoint always answers in English.
+            Only the language of the texts changes; numbers and dates keep the server's format.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Filters.UseCallerLanguageAttribute.LanguageOf(Microsoft.AspNetCore.Http.HttpRequest)">
+            <summary>The caller's preferred supported language, or null when none of theirs is supported.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Filters.ValidatePrivateVoiceFallbackRequestAttribute">
             <summary>
@@ -30844,6 +31176,12 @@
             usernames end in "bot"), so "@anotheruser" never does.
             </summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Middleware.ApiVersionPath">
+            <summary>
+            Routing reads <c>v4</c>, <c>v4.0</c> and <c>v04</c> as the same version, but the per-address rate rules (appsettings.json) match the
+            literal <c>/api/v4/</c>. The other spellings are rewritten to it before the rules run, so none of them skips a limit.
+            </summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Middleware.ResgridAuthenticationEvents.OnAuthenticationFailed">
             <summary>
             Gets or sets the on authentication failed.
@@ -30892,6 +31230,12 @@
             <summary>
             Writes this host's feature flag evaluation counts to FeatureFlagUsages (and LastEvaluatedOn) every
             <c>FeatureFlagsConfig.EvaluationFlushIntervalSeconds</c> and once more on shutdown; see <see cref="T:Resgrid.Services.FeatureToggleUsageFlusher"/>.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Middleware.InternalCallerRateLimitExemption">
+            <summary>
+            The Web application gets every signed-in user's API token from the token endpoint, so to the per-address rules it looks like one
+            very busy client. A token request that carries the internal key is not counted; anything else is.
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Middleware.SessionConnectionSweepService">
@@ -31092,32 +31436,6 @@
             failed primary API origin, and plays the reviewed unavailable audio before hanging up if unanswered.
             </summary>
         </member>
-        <member name="M:Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper.CanAuthorProtocols">
-            <summary>Holds Author Protocols (128): create protocols and write drafts.</summary>
-        </member>
-        <member name="M:Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper.CanApproveProtocols">
-            <summary>Holds Approve Protocols (129): approve, publish, schedule and retire versions.</summary>
-        </member>
-        <member name="M:Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper.CanAssignTraining">
-            <summary>Holds the Assign Training right somewhere (assign and report; scoped per training).</summary>
-        </member>
-        <member name="M:Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper.CanApplyTrainingCompletions">
-            <summary>Round 7B: holds Record Training Completions (135) somewhere (which members is decided per member by the recording service).</summary>
-        </member>
-        <member name="M:Resgrid.Web.ServicesCore.Startup.AddIpRateLimiting(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
-            <summary>
-            The v4 OpenAPI document settings. Shared with SwaggerDocumentTests, which generates the whole document,
-            so a conflicting method/path pair fails the test suite instead of /swagger/v4/swagger.json in production.
-            </summary>
-            <summary>
-            Registers AspNetCoreRateLimit's IP rate limiting from the "IpRateLimiting" section. The limiter counts
-            <c>Connection.RemoteIpAddress</c>, which UseResgridForwardedHeaders has already set to the client address, reading
-            client address headers only from the ingress proxy network. The library's own RealIpHeader defaults to "X-Real-IP" and
-            is read from any caller, so a client could send a new value on every request and never reach a limit: it is cleared
-            here whatever the configuration says. An empty name is used because a null one falls back to ClientRateLimitOptions,
-            whose default is "X-Real-IP" too.
-            </summary>
-        </member>
         <member name="M:Resgrid.Web.Helpers.CustomStatesHelper.FindCustomState(System.Int32,Resgrid.Model.CustomStateTypes,System.Int32)">
             <summary>
             The department's own option of one kind for a stored value (deleted ones included), or null when the value is a
@@ -31248,6 +31566,32 @@
             <summary>
             Registers <see cref="T:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1"/> when <paramref name="redisConnectionString"/>
             is configured; leaves SignalR on its default in-memory lifetime manager when blank.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper.CanAuthorProtocols">
+            <summary>Holds Author Protocols (128): create protocols and write drafts.</summary>
+        </member>
+        <member name="M:Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper.CanApproveProtocols">
+            <summary>Holds Approve Protocols (129): approve, publish, schedule and retire versions.</summary>
+        </member>
+        <member name="M:Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper.CanAssignTraining">
+            <summary>Holds the Assign Training right somewhere (assign and report; scoped per training).</summary>
+        </member>
+        <member name="M:Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper.CanApplyTrainingCompletions">
+            <summary>Round 7B: holds Record Training Completions (135) somewhere (which members is decided per member by the recording service).</summary>
+        </member>
+        <member name="M:Resgrid.Web.ServicesCore.Startup.AddIpRateLimiting(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            The v4 OpenAPI document settings. Shared with SwaggerDocumentTests, which generates the whole document,
+            so a conflicting method/path pair fails the test suite instead of /swagger/v4/swagger.json in production.
+            </summary>
+            <summary>
+            Registers AspNetCoreRateLimit's IP rate limiting from the "IpRateLimiting" section. The limiter counts
+            <c>Connection.RemoteIpAddress</c>, which UseResgridForwardedHeaders has already set to the client address, reading
+            client address headers only from the ingress proxy network. The library's own RealIpHeader defaults to "X-Real-IP" and
+            is read from any caller, so a client could send a new value on every request and never reach a limit: it is cleared
+            here whatever the configuration says. An empty name is used because a null one falls back to ClientRateLimitOptions,
+            whose default is "X-Real-IP" too.
             </summary>
         </member>
         <member name="T:System.Text.RegularExpressions.Generated.SecretPattern_0">

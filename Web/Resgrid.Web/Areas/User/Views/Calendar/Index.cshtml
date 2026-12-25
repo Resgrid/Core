@@ -6,6 +6,7 @@
 @model Resgrid.Web.Areas.User.Models.Calendar.IndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Calendar.Calendar> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Dispatch.RecurringCalls> recurringLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var moduleTitle = await departmentTerms.NameAsync(DepartmentTerms.Calendar, localizer["CalendarHeader"]);
     ViewBag.Title = "Resgrid | " + moduleTitle;
@@ -57,7 +58,7 @@
         <div class="col-lg-9">
             <div class="ibox float-e-margins">
                 <div class="ibox-content">
-                    <label><input id="include-checklists" type="checkbox" /> @checklistStrings["CalendarInclude"]</label>@if (Model.TasksOffered) { <label style="margin-left:15px;"><input id="include-tasks" type="checkbox" /> @taskStrings["CalendarInclude"]</label> }@if (ClaimsAuthorizationHelper.CanViewCalls()) { <label style="margin-left:15px;"><input id="include-scheduled-calls" type="checkbox" /> @recurringLocalizer["IncludeScheduledCalls"]</label> <span id="include-scheduled-calls-error" class="text-danger small" role="alert" style="display:none;">@recurringLocalizer["ActionFailed"]</span> }<div id="calendar"></div>
+                    <label><input id="include-checklists" type="checkbox" /> @checklistStrings["CalendarInclude"]</label>@if (Model.TasksOffered) { <label style="margin-left:15px;"><input id="include-tasks" type="checkbox" /> @taskStrings["CalendarInclude"]</label> }@if (ClaimsAuthorizationHelper.CanViewCalls()) { <label style="margin-left:15px;"><input id="include-scheduled-calls" type="checkbox" /> @recurringLocalizer["IncludeScheduledCalls"]</label> <span id="include-scheduled-calls-error" class="text-danger small" role="alert" style="display:none;">@recurringLocalizer["ActionFailed"]</span> }<div id="calendar" data-locale="@System.Globalization.CultureInfo.CurrentUICulture.Name"></div>
                 </div>
             </div>
         </div>
@@ -79,8 +80,8 @@
                                     ? plainDesc.Substring(0, 80) + "…"
                                     : plainDesc;
                                 var dateDisplay = item.IsAllDay
-                                    ? item.Start.ToString("ddd, MMM d")
-                                    : item.Start.ToString("ddd, MMM d") + " " + item.Start.ToString("h:mm tt");
+                                    ? item.Start.ToString("ddd, MMM d", System.Globalization.CultureInfo.CurrentUICulture)
+                                    : item.Start.ToString("ddd, MMM d", System.Globalization.CultureInfo.CurrentUICulture) + " " + item.Start.ToString("h:mm tt");
 
                                 <div class='external-event' style="background-color: @bgColor; padding: 8px 10px; margin-bottom: 6px; border-radius: 4px;">
                                     <a asp-controller="Calendar" asp-action="View" asp-route-area="User" asp-route-calendarItemId="@item.CalendarItemId"
@@ -193,7 +194,7 @@
                         <form asp-controller="Calendar" asp-action="RegenerateCalendarSync" asp-route-area="User" method="post" style="margin-top:8px;">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn btn-warning btn-sm"
-                                    onclick="return confirm('This will invalidate your current subscription URL. Continue?');">
+                                    onclick="return confirm('@JsEncoder.Encode(screenText["Calendar.RegenerateSyncConfirm"])');">
                                 <i class="fa fa-refresh"></i> @localizer["RegenerateCalendarSync"]
                             </button>
                         </form>

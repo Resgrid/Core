@@ -195,13 +195,13 @@
     <value>Recovery Code Login</value>
   </data>
   <data name="RecoveryCodeLoginDescription" xml:space="preserve">
-    <value>You have lost access to your authenticator app. Enter one of your recovery codes below. Each recovery code can only be used once.</value>
+    <value>Geben Sie einen der Wiederherstellungscodes ein, die Resgrid beim Einschalten der Zwei-Faktor-Authentifizierung angezeigt hat. Sie sehen aus wie XXXXX-XXXXX, stammen nicht aus Ihrer Authenticator-App und funktionieren jeweils einmal.</value>
   </data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve">
     <value>Recovery Code</value>
   </data>
   <data name="RecoveryCodePlaceholder" xml:space="preserve">
-    <value>xxxx-xxxx-xxxx</value>
+    <value>XXXXX-XXXXX</value>
   </data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve">
     <value>Log In with Recovery Code</value>
@@ -210,10 +210,10 @@
     <value>Use authenticator app instead</value>
   </data>
   <data name="InvalidCodeLogin" xml:space="preserve">
-    <value>Invalid authenticator code.</value>
+    <value>Dieser Code ist ungültig oder wurde bereits verwendet. Warten Sie, bis Ihre Authenticator-App einen neuen Code anzeigt, und versuchen Sie es erneut.</value>
   </data>
   <data name="InvalidRecoveryCode" xml:space="preserve">
-    <value>Invalid recovery code.</value>
+    <value>Dieser Wiederherstellungscode ist ungültig oder wurde bereits verwendet. Neue Codes machen alle älteren ungültig, verwenden Sie daher den neuesten Satz.</value>
   </data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve">
     <value>Replace Authenticator</value>
@@ -423,7 +423,7 @@
     <value>Das Single Sign-On hat zu lange gedauert. Beginnen Sie erneut.</value>
   </data>
   <data name="SsoAccessDenied" xml:space="preserve">
-    <value>Dieses Konto kann sich hier nicht mit Single Sign-On anmelden.</value>
+    <value>Dieses Konto kann sich hier nicht mit Single Sign-On anmelden. Wenn Sie zu mehreren Abteilungen gehören, melden Sie sich mit Ihrem Resgrid-Passwort an, öffnen Sie „Ihre Abteilungen“ und erlauben Sie dort zuerst Single Sign-On für diese Abteilung.</value>
   </data>
   <data name="SsoAccountMismatch" xml:space="preserve">
     <value>Ihr Identitätsanbieter hat ein anderes Konto angemeldet. Beginnen Sie erneut mit dem Konto, das Sie hier verwenden.</value>
@@ -663,5 +663,11 @@
   <data name="StepUpReauthenticateIntro" xml:space="preserve">
     <value>Bestätigen Sie zu Ihrer Sicherheit, dass Sie es sind, um fortzufahren: Geben Sie Ihr Passwort ein oder melden Sie sich erneut beim Identitätsanbieter Ihrer Organisation an. Sie werden dabei nicht abgemeldet und Ihre Sitzung wird nicht verlängert.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ReauthenticateEntryIntro" xml:space="preserve">
+    <value>Sie haben sich über das Single Sign-On einer anderen Abteilung angemeldet. Bestätigen Sie Ihr Resgrid-Passwort, um zu dieser Abteilung zu wechseln.</value>
+  </data>
+  <data name="CodeLockedOutError" xml:space="preserve">
+    <value>Zu viele Fehlversuche. Warten Sie einige Minuten und versuchen Sie es erneut.</value>
   </data>
 </root>

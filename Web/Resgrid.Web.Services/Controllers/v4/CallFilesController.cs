@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Resgrid.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resgrid.Framework;
@@ -12,6 +13,7 @@ using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Web.Services.Models.v4.CallFiles;
 using System;
+using System.Globalization;
 using System.IO;
 using System.Net.Mime;
 using System.Threading;
@@ -74,13 +76,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (call.DepartmentId != DepartmentId)
 				return Unauthorized();
 
+			// Group-scoped dispatch, as GetCall applies it; the system key has no member behind it.
+			if (!IsSystemApiKeyRequest && !await _authorizationService.CanUserViewCallAsync(UserId, call.CallId))
+				return Unauthorized();
+
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			call = await _callsService.PopulateCallData(call, false, true, false, false, false, false, false, false, false);
 
 			// Attended protected read (plan 7.1): attachment names/coordinates decrypt with a valid
 			// grant or read as REDACTED/null. includeData additionally decrypts the binary payload
 			// through the broker; a concealed payload serializes as null, never ciphertext bytes.
-			var attachments = call.Attachments?.Where(file => !file.IsRestrictedVoiceFile).ToList();
+			var attachments = call.Attachments?.Where(file => !file.IsRestrictedVoiceFile && !file.IsDeleted).ToList();
 			var protectedRead = await _protectedCallReadService.ResolveAttachmentsForReadAsync(DepartmentId,
 				attachments, Request.Headers[DataProtectionController.GrantHeader].ToString(), UserId,
 				includeData: includeData);
@@ -131,21 +137,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (String.IsNullOrWhiteSpace(query))
 				return NotFound();
 
-			string decryptedQuery;
-			try
-			{
-				var decodedQuery = Encoding.UTF8.GetString(Convert.FromBase64String(query));
-				decryptedQuery = SymmetricEncryption.Decrypt(decodedQuery, Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
-			}
-			catch (Exception)
-			{
-				// Malformed/foreign query: value-free not-found, never a 500.
-				return NotFound();
-			}
-
-			// Expiry-aware signed link (legacy no-expiry links honored only while the transition
-			// flag allows them).
-			if (!TryValidateSignedFileQuery(decryptedQuery, out int departmentId, out int attachmentId))
+			// Malformed, expired, or signed for anything else: value-free not-found, never a 500.
+			if (!SignedLinkTokens.TryReadIds(SignedLinkTokens.CallFile, query, out int departmentId, out int attachmentId))
 				return NotFound();
 
 			var attachment = await _callsService.GetCallAttachmentAsync(attachmentId);
@@ -224,19 +217,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (String.IsNullOrWhiteSpace(query))
 				return NotFound();
 
-			string decryptedQuery;
-			try
-			{
-				var decodedQuery = Encoding.UTF8.GetString(Convert.FromBase64String(query));
-				decryptedQuery = SymmetricEncryption.Decrypt(decodedQuery, Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
-			}
-			catch (Exception)
-			{
-				// Malformed/foreign query: value-free not-found, never a 500.
-				return NotFound();
-			}
-
-			if (!TryValidateSignedFileQuery(decryptedQuery, out int departmentId, out int attachmentId))
+			if (!SignedLinkTokens.TryReadIds(SignedLinkTokens.CallFile, query, out int departmentId, out int attachmentId))
 				return NotFound();
 
 			var attachment = await _callsService.GetCallAttachmentAsync(attachmentId);
@@ -275,10 +256,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new SaveCallFileResult();
 
-			if (!ModelState.IsValid)
+			if (!ModelState.IsValid || !int.TryParse(input.CallId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedCallId))
 				return BadRequest();
 
-			var call = await _callsService.GetCallByIdAsync(int.Parse(input.CallId));
+			var call = await _callsService.GetCallByIdAsync(parsedCallId);
 
 			if (call == null)
 			{
@@ -304,8 +285,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			    return BadRequest();
 
 			var callAttachment = new CallAttachment();
-			callAttachment.CallId = int.Parse(input.CallId);
-			callAttachment.CallAttachmentType = input.Type;
+			callAttachment.CallId = call.CallId;
+			// A type Resgrid does not know is kept as a plain file, so the upload is not lost and still shows on the call.
+			callAttachment.CallAttachmentType = Enum.IsDefined(typeof(CallAttachmentTypes), input.Type) ? input.Type : (int)CallAttachmentTypes.File;
 
 			if (String.IsNullOrWhiteSpace(input.Name))
 				callAttachment.FileName = "cameraPhoneUpload.png";
@@ -325,15 +307,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return BadRequest();
 			}
 
-			if (!String.IsNullOrWhiteSpace(input.Latitude))
-			{
-				callAttachment.Latitude = decimal.Parse(input.Latitude);
-			}
+			// Read the same whatever the request culture; a value that cannot be read is left out rather than losing the file.
+			if (decimal.TryParse(input.Latitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var latitude))
+				callAttachment.Latitude = latitude;
 
-			if (!String.IsNullOrWhiteSpace(input.Longitude))
-			{
-				callAttachment.Longitude = decimal.Parse(input.Longitude);
-			}
+			if (decimal.TryParse(input.Longitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var longitude))
+				callAttachment.Longitude = longitude;
 
 			// ADP write preflight (plan 3.3): refuse BEFORE inserting the transient plaintext row.
 			var writePreflight = await _protectedWriteService.PreflightWriteAsync(call.DepartmentId,
@@ -441,42 +420,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return CreatedAtAction(nameof(GetFile), new { departmentId, id = callAttachmentId }, result);
 		}
 
-		/// <summary>
-		/// Validates the decrypted signed-link payload: "dept|attachmentId" (legacy, accepted only
-		/// while SecurityConfig.AllowLegacySignedFileLinks) or "dept|attachmentId|expiresUtcTicks"
-		/// (current). An expired or malformed link reads as not-found — value-free.
-		/// </summary>
-		public static bool TryValidateSignedFileQuery(string decryptedQuery, out int departmentId, out int attachmentId)
-		{
-			departmentId = 0;
-			attachmentId = 0;
-
-			if (String.IsNullOrWhiteSpace(decryptedQuery))
-				return false;
-
-			var items = decryptedQuery.Split(char.Parse("|"));
-			if (items.Length < 2 || String.IsNullOrWhiteSpace(items[0]) || items[0].Trim() == "0" || String.IsNullOrWhiteSpace(items[1]))
-				return false;
-
-			if (!int.TryParse(items[0].Trim(), out departmentId) || !int.TryParse(items[1].Trim(), out attachmentId))
-				return false;
-
-			if (items.Length >= 3)
-			{
-				if (!long.TryParse(items[2].Trim(), out var expiresTicks))
-					return false;
-
-				if (DateTime.UtcNow.Ticks > expiresTicks)
-					return false;
-			}
-			else if (!Config.SecurityConfig.AllowLegacySignedFileLinks)
-			{
-				return false;
-			}
-
-			return true;
-		}
-
 		public static CallFileResultData ConvertCallFileData(CallAttachment attachment, Department department, bool includeData)
 		{
 			var file = new CallFileResultData();
@@ -485,12 +428,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 			file.FileName = attachment.FileName;
 			file.Type = attachment.CallAttachmentType;
 
-			// Signed anonymous link WITH EXPIRY (third segment, UTC ticks): links regenerate on
-			// every authenticated list call, so a leaked URL stops working after the TTL.
-			var expiresTicks = DateTime.UtcNow.AddMinutes(Math.Max(5, Config.SecurityConfig.SignedFileLinkTtlMinutes)).Ticks;
-			var query = SymmetricEncryption.Encrypt($"{department.DepartmentId}|{attachment.CallAttachmentId}|{expiresTicks}", Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
+			// Signed anonymous link WITH EXPIRY: links regenerate on every authenticated list call, so a leaked
+			// URL stops working after the TTL. Empty when no private passphrase is configured to sign with.
+			var token = SignedLinkTokens.CreateForIds(SignedLinkTokens.CallFile, department.DepartmentId, attachment.CallAttachmentId,
+				DateTime.UtcNow.AddMinutes(Math.Max(5, Config.SecurityConfig.SignedFileLinkTtlMinutes)));
 
-			file.Url = Config.SystemBehaviorConfig.ResgridApiBaseUrl + "/api/v4/CallFiles/GetFile?query=" + Convert.ToBase64String(Encoding.UTF8.GetBytes(query));
+			file.Url = token == null ? String.Empty : Config.SystemBehaviorConfig.ResgridApiBaseUrl + "/api/v4/CallFiles/GetFile?query=" + Uri.EscapeDataString(token);
 			file.Name = attachment.Name;
 			file.Size = attachment.Size.GetValueOrDefault();
 			file.Mime = FileHelper.GetContentTypeByExtension(Path.GetExtension(attachment.FileName));

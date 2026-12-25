@@ -25,11 +25,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IFireProtectionService _fire;
 		private readonly IDepartmentsService _departments;
 		private readonly IUserProfileService _profiles;
+		private readonly ISignaturePointService _signaturePoints;
 
 		public RecordPermitsController(IRecordsPermitsService permits, IRecordsOccupancyService occupancies, IRecordsCutoverService cutover, IFeatureToggleService featureToggles,
-			IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer, IFireProtectionService fire, IDepartmentsService departments, IUserProfileService profiles)
+			IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer, IFireProtectionService fire, IDepartmentsService departments, IUserProfileService profiles,
+			ISignaturePointService signaturePoints)
 			: base(cutover, featureToggles, localizer)
 		{
+			_signaturePoints = signaturePoints;
 			_permits = permits;
 			_occupancies = occupancies;
 			_fire = fire;
@@ -55,6 +58,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 					members.Add(new SelectListItem { Value = userId, Text = Name(userId) });
 			return new[] { new SelectListItem { Value = "", Text = "-" } }.Concat(members.OrderBy(i => i.Text, StringComparer.CurrentCultureIgnoreCase)).ToList();
 		}
+
+		/// <summary>e-Sign §20: a permit is issued by signing it (the PermitIssuance signature point) whenever that point is registered.</summary>
+		private bool IssueBySignature => _signaturePoints.IsRegistered(SignatureSubjectKinds.PermitIssuance);
 
 		/// <summary>Hot work: record when the work ended; with fire protection on and a watch type on the permit type, go start the post-work watch.</summary>
 		[HttpPost, ValidateAntiForgeryToken]
@@ -105,7 +111,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var aggregate = await _permits.GetAsync(DepartmentId, UserId, id);
 				if (aggregate == null) return NotFound();
-				var details = Prepare(new RecordPermitDetailsView { Aggregate = aggregate });
+				var details = Prepare(new RecordPermitDetailsView { Aggregate = aggregate, IssueBySignature = IssueBySignature });
 				var permit = aggregate.Permit;
 				var profiles = await _profiles.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>();
 				foreach (var memberId in new[] { permit.OperatorUserId, permit.AuthorizedByUserId, permit.ReviewedByUserId, permit.IssuedByUserId }.Concat((aggregate.PlanReviews ?? new List<RmsPlanReview>()).Select(r => r.ReviewerUserId)).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct())
@@ -171,6 +177,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Transition(string id, int target, string reason, string effectiveOn, string expiresOn, CancellationToken cancellationToken)
 		{
 			if (!await ModuleOnAsync(Flag)) return NotFound();
+			// e-Sign §20: issuing is an L2 signature (the PermitIssuance point on the permit page); this form issues nothing.
+			if (target == (int)RmsPermitState.Issued && IssueBySignature)
+			{
+				NotifyError(Localizer["PermitIssueBySignature"].Value);
+				return RedirectToAction(nameof(Details), new { id });
+			}
 			try { await _permits.TransitionAsync(DepartmentId, UserId, id, (RmsPermitState)target, reason, DateTime.TryParse(effectiveOn, out var effective) ? effective.Date : (DateTime?)null, DateTime.TryParse(expiresOn, out var expires) ? expires.Date : (DateTime?)null, cancellationToken); Notify("PermitTransitioned"); }
 			catch (Exception ex) { var f = Fail(ex); if (f != null) return f; }
 			return RedirectToAction(nameof(Details), new { id });

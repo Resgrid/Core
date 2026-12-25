@@ -26,7 +26,13 @@ namespace Resgrid.Web.Services.Controllers.v4
         [HttpPost("RequestWorkOrderApproval")]
         public async Task<IActionResult> RequestWorkOrderApproval([FromBody] WorkOrderOperationsInput<WorkOrderApprovalInput> input) { Required(input); await OperationsService.RequestApprovalAsync(Actor, input.Id, Required(input.Input)); return Reply(await _orders.GetAsync(Actor, input.Id)); }
         [HttpPost("DecideWorkOrderApproval")]
-        public async Task<IActionResult> DecideWorkOrderApproval([FromBody] WorkOrderOperationsInput<WorkOrderApprovalInput> input) { Required(input); await OperationsService.DecideApprovalAsync(Actor, input.Id, Required(input.Input)); return Reply(await _orders.GetAsync(Actor, input.Id)); }
+        public async Task<IActionResult> DecideWorkOrderApproval([FromBody] WorkOrderOperationsInput<WorkOrderApprovalInput> input)
+        {
+            Required(input);
+            // Approving spend is an e-signature: sign the WorkOrderSpendApproval point (Signatures/SignPoint). This endpoint only rejects.
+            if (Required(input.Input).Approve) throw new WorkOrderException(409, "SpendingApprovalSignatureRequired");
+            await OperationsService.DecideApprovalAsync(Actor, input.Id, input.Input); return Reply(await _orders.GetAsync(Actor, input.Id));
+        }
         [HttpGet("GetWorkOrderVendorCharges")]
         public async Task<IActionResult> GetWorkOrderVendorCharges(string id, string afterId = null) { var rows = await OperationsService.VendorChargesAsync(Actor, id, afterId); return Reply(rows, rows.Count, rows.Count == 50); }
         [HttpPost("AddWorkOrderVendorCharge")]

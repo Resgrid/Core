@@ -1,5 +1,7 @@
 @model Resgrid.Web.Areas.User.Models.CostRecovery.CalOesMarsWorkItemView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CalOesMars.CalOesMars> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Deployments.Deployments> deploymentText
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var departmentTime = DepartmentTime.From(ViewData);
     var w = Model.Item;
@@ -16,6 +18,9 @@
     var v = Model.Validation;
     var stateName = (Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsLocalStates)w.LocalState;
     var recordStatuses = Model.Authority.RecordStatusMap.Keys.ToList();
+    // Estimated lines store their unit and eligibility reason as codes; a code without a text is shown as stored.
+    string UnitText(string unit) => unit == "personnel $" ? screenText["CalOesMars.PersonnelDollars"].Value : Resgrid.Localization.Areas.User.ScreenText.ScreenTexts.Find("Workforce.Unit." + unit) ?? unit;
+    string ReasonText(string reason) => Resgrid.Localization.Areas.User.ScreenText.ScreenTexts.Find("CalOesMars.Reason." + reason) ?? reason;
     // JSON emitted inside <script>: personnel names and attachment names are user text, so < > & are unicode-escaped.
     var scriptJson = new Newtonsoft.Json.JsonSerializerSettings { StringEscapeHandling = Newtonsoft.Json.StringEscapeHandling.EscapeHtml };
 
@@ -80,7 +85,7 @@
                                             <td><small>@vh.LicensePlate @(string.IsNullOrWhiteSpace(vh.Vin) ? "" : "· " + vh.Vin)</small></td>
                                             <td><input type="number" step="0.01" min="0" class="form-control input-sm v-hours" value="@vh.CommittedHours" style="width:80px" disabled="@(!Model.CanEdit)" /></td>
                                             <td><input type="number" step="0.1" min="0" class="form-control input-sm v-miles" value="@vh.Miles" style="width:80px" disabled="@(!Model.CanEdit)" /></td>
-                                            <td><input type="number" step="1" min="0" class="form-control input-sm v-start" value="@vh.StartOdometer" style="width:80px" placeholder="start" disabled="@(!Model.CanEdit)" /> <input type="number" step="1" min="0" class="form-control input-sm v-end" value="@vh.EndOdometer" style="width:80px" placeholder="end" disabled="@(!Model.CanEdit)" /></td>
+                                            <td><input type="number" step="1" min="0" class="form-control input-sm v-start" value="@vh.StartOdometer" style="width:80px" placeholder="@screenText["CalOesMars.OdometerStart"]" disabled="@(!Model.CanEdit)" /> <input type="number" step="1" min="0" class="form-control input-sm v-end" value="@vh.EndOdometer" style="width:80px" placeholder="@screenText["CalOesMars.OdometerEnd"]" disabled="@(!Model.CanEdit)" /></td>
                                             <td><input type="text" class="form-control input-sm v-fema" value="@vh.FemaCode" style="width:80px" disabled="@(!Model.CanEdit)" /></td>
                                         </tr>
                                     }
@@ -131,7 +136,8 @@
                             <div class="form-group"><label class="col-sm-3 control-label">@localizer["SupplyNumbers"]</label><div class="col-sm-9"><input type="text" class="form-control f-field" data-field="SupplyNumbers" value="@f.SupplyNumbers" disabled="@(!Model.CanEdit)" /></div></div>
 
                             <h4>@localizer["BoxSignatures"]</h4>
-                            <div class="form-group"><label class="col-sm-3 control-label">@localizer["RespondingSigner"]</label><div class="col-sm-5"><input type="text" class="form-control f-field" data-field="RespondingSignerName" value="@f.RespondingSignerName" disabled="@(!Model.CanEdit)" /></div><div class="col-sm-4"><input type="datetime-local" step="0.001" class="form-control f-field" data-field="RespondingSignedOn" value="@(departmentTime.Input(f.RespondingSignedOn))" disabled="@(!Model.CanEdit)" /></div></div>
+                            @* The responding agency's signer is written by the e-signature panel below the form (CalOesF42ResponderSignature point). *@
+                            <div class="form-group"><label class="col-sm-3 control-label">@localizer["RespondingSigner"]</label><div class="col-sm-9"><p class="form-control-static">@(string.IsNullOrWhiteSpace(f.RespondingSignerName) ? "—" : f.RespondingSignerName) @(f.RespondingSignedOn.HasValue ? "· " + departmentTime.Format(f.RespondingSignedOn) : "")</p><span class="help-block">@localizer["RespondingSignerSignatureHelp"]</span></div></div>
                             <div class="form-group"><label class="col-sm-3 control-label">@localizer["IncidentAuthorizer"]</label><div class="col-sm-5"><input type="text" class="form-control f-field" data-field="IncidentAuthorizerName" value="@f.IncidentAuthorizerName" disabled="@(!Model.CanEdit)" /></div><div class="col-sm-4"><input type="datetime-local" step="0.001" class="form-control f-field" data-field="IncidentAuthorizedOn" value="@(departmentTime.Input(f.IncidentAuthorizedOn))" disabled="@(!Model.CanEdit)" /></div></div>
                             <div class="form-group"><div class="col-sm-9 col-sm-offset-3"><div class="checkbox"><label><input type="checkbox" id="docOnly" checked="@f.DocumentationOnly" disabled="@(!Model.CanEdit)" /> @localizer["DocumentationOnly"]</label></div><span class="help-block">@localizer["DocumentationOnlyHelp"]</span></div></div>
 
@@ -142,7 +148,7 @@
                                 <ul class="list-unstyled">
                                     @foreach (var a in Model.Attachments)
                                     {
-                                        <li>@if (f.AttachmentIds.Contains(a.DeploymentAttachmentId)) { <i class="fa fa-check text-navy"></i> } else { <i class="fa fa-minus text-muted"></i> } @a.Name <small class="text-muted">(@((Resgrid.Model.Invoicing.DeploymentAttachmentTypes)a.AttachmentType))</small></li>
+                                        <li>@if (f.AttachmentIds.Contains(a.DeploymentAttachmentId)) { <i class="fa fa-check text-navy"></i> } else { <i class="fa fa-minus text-muted"></i> } @a.Name <small class="text-muted">(@deploymentText["Attachment" + (Resgrid.Model.Invoicing.DeploymentAttachmentTypes)a.AttachmentType])</small></li>
                                     }
                                 </ul>
                             }
@@ -151,6 +157,9 @@
                                 <div class="form-group"><div class="col-sm-9 col-sm-offset-3"><button type="submit" class="btn btn-primary">@localizer["Save"]</button></div></div>
                             }
                         </form>
+                        @* e-Signature §20: the responding agency's signer signs the F-42 as prepared; the signature records the name and time. *@
+                        @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.CalOesF42ResponderSignature, subjectId = w.CalOesMarsWorkItemId,
+                            returnUrl = Url.Action("WorkItem", new { id = w.CalOesMarsWorkItemId }) })
                     }
                     else if (e != null)
                     {
@@ -208,7 +217,7 @@
                                 <tbody>
                                     @foreach (var line in w.Lines)
                                     {
-                                        <tr class="@(line.EligibilityState == (int)Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsEligibilityStates.Excluded ? "text-muted" : "")"><td>@localizer["LineKind" + (Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsLineKinds)line.LineKind] <small>@line.SubjectName</small></td><td class="text-right">@line.Quantity.ToString("0.##") @line.Unit × @line.Rate.ToString("N2")</td><td class="text-right">@line.ExpectedAmount.ToString("N2")</td><td>@if (line.EligibilityState != (int)Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsEligibilityStates.Eligible) { <span class="label label-warning" title="@line.EligibilityReason">@localizer["Eligibility" + (Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsEligibilityStates)line.EligibilityState]</span> }</td></tr>
+                                        <tr class="@(line.EligibilityState == (int)Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsEligibilityStates.Excluded ? "text-muted" : "")"><td>@localizer["LineKind" + (Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsLineKinds)line.LineKind] <small>@line.SubjectName</small></td><td class="text-right">@line.Quantity.ToString("0.##") @UnitText(line.Unit) × @line.Rate.ToString("N2")</td><td class="text-right">@line.ExpectedAmount.ToString("N2")</td><td>@if (line.EligibilityState != (int)Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsEligibilityStates.Eligible) { <span class="label label-warning" title="@ReasonText(line.EligibilityReason)">@localizer["Eligibility" + (Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsEligibilityStates)line.EligibilityState]</span> }</td></tr>
                                     }
                                     <tr><td colspan="2" class="text-right"><strong>@localizer["ExpectedTotal"]</strong></td><td class="text-right"><strong>@((w.ExpectedTotal ?? 0).ToString("N2"))</strong></td><td></td></tr>
                                 </tbody>

@@ -10,8 +10,8 @@
     <div class="col-sm-6">
         <h2><i class="fa fa-id-badge"></i> @localizer["FederatedMfaPageTitle"]</h2>
         <ol class="breadcrumb">
-            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a></li>
-            <li><a asp-controller="Security" asp-action="Index" asp-route-area="User">Security</a></li>
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Security" asp-action="Index" asp-route-area="User">@localizer["StepUpSecurityBreadcrumb"]</a></li>
             <li><a asp-controller="Security" asp-action="Sso" asp-route-area="User">@localizer["SsoBreadcrumb"]</a></li>
             <li class="active"><strong>@localizer["FederatedMfaPageTitle"]</strong></li>
         </ol>

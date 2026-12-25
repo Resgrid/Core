@@ -1,0 +1,541 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Wegafsluitingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Afgesloten en vertraagde wegen en gebieden. De dispatching leidt om volledige afsluitingen heen en vertraagt routes door gedeeltelijke afsluitingen bij het rangschikken van de dichtstbijzijnde eenheden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewClosure" xml:space="preserve">
+    <value>Nieuwe afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditClosure" xml:space="preserve">
+    <value>Wegafsluiting bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MappingHeader" xml:space="preserve">
+    <value>Kaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowCurrent" xml:space="preserve">
+    <value>Huidige en komende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Alle afsluitingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoClosures" xml:space="preserve">
+    <value>Nog geen wegafsluitingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoClosuresInFilter" xml:space="preserve">
+    <value>Geen huidige of komende wegafsluitingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>Afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnSeverity" xml:space="preserve">
+    <value>Afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnAppliesTo" xml:space="preserve">
+    <value>Stopplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnWhen" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnStatus" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnClosedBy" xml:space="preserve">
+    <value>Afgesloten door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateActive" xml:space="preserve">
+    <value>Van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateScheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateEnded" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateDisabled" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenAlways" xml:space="preserve">
+    <value>Tot uitschakeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenUntil" xml:space="preserve">
+    <value>Tot {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenUntilFurtherNotice" xml:space="preserve">
+    <value>Tot nader order</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenNext" xml:space="preserve">
+    <value>Volgende: {0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenNextOpen" xml:space="preserve">
+    <value>Van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenLast" xml:space="preserve">
+    <value>Laatste: {0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowCount" xml:space="preserve">
+    <value>{0} afsluitingsperiodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityFull" xml:space="preserve">
+    <value>Volledige afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityPartial" xml:space="preserve">
+    <value>Gedeeltelijke afsluiting (vertraging)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeEvent" xml:space="preserve">
+    <value>Evenement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeRoadWorks" xml:space="preserve">
+    <value>Wegenwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeIncident" xml:space="preserve">
+    <value>Incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypePolice" xml:space="preserve">
+    <value>Politie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeWeather" xml:space="preserve">
+    <value>Weer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeHazard" xml:space="preserve">
+    <value>Gevaar op de weg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeInfrastructure" xml:space="preserve">
+    <value>Brug, tunnel of overweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeDriving" xml:space="preserve">
+    <value>Voertuigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeCycling" xml:space="preserve">
+    <value>Fietsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeWalking" xml:space="preserve">
+    <value>Voetgangers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Deze wegafsluiting verwijderen? Dit kan niet ongedaan worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnOff" xml:space="preserve">
+    <value>Uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnOn" xml:space="preserve">
+    <value>Inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>Op de kaart tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionShape" xml:space="preserve">
+    <value>Waar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShapeHelp" xml:space="preserve">
+    <value>Teken de afgesloten wegen als lijnen langs de weg, of het afgesloten gebied als vorm. Een lijn dekt de weg die ze volgt; de weg kruisen op een kruispunt blijft toegestaan. Een gebied sluit elke weg erbinnen af.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShapeClear" xml:space="preserve">
+    <value>Tekening wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShapeGeoJson" xml:space="preserve">
+    <value>GeoJSON (geavanceerd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShapeGeoJsonHelp" xml:space="preserve">
+    <value>De tekening als GeoJSON. Plak hier een vorm om die op de kaart te laden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShapeGeoJsonInvalid" xml:space="preserve">
+    <value>Dat is geen GeoJSON-gebied of -lijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionDetails" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameHelp" xml:space="preserve">
+    <value>Hoe dispatchers dit zullen herkennen, bijvoorbeeld "Stadsmarathon - Hoofdstraat".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosureType" xml:space="preserve">
+    <value>Type afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityHelp" xml:space="preserve">
+    <value>Een volledige afsluiting laat geen doorgaand verkeer toe: routes gaan eromheen. Een gedeeltelijke afsluiting blijft open maar is traag (een rijstrook afgesloten, verkeersregeling, een menigte): routes mogen ze met verlaagde snelheid gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpeedPercent" xml:space="preserve">
+    <value>Snelheid binnenin (% van normaal)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpeedPercentHelp" xml:space="preserve">
+    <value>Voor een gedeeltelijke afsluiting: hoe snel het verkeer er nog doorheen gaat. Voor een volledige afsluiting: de snelheid die een eenheid haalt wanneer de interventie of het vertrekpunt binnen de afsluiting ligt en ze er toch in moet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetourMinutes" xml:space="preserve">
+    <value>Omleidingstijd (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetourMinutesHelp" xml:space="preserve">
+    <value>Wordt opgeteld bij een route die toch een volledige afsluiting kruist omdat de routeringsprovider getekende gebieden niet kan vermijden. De route wordt in beide gevallen gemarkeerd als kruisend met de afsluiting.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesTo" xml:space="preserve">
+    <value>Stopplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToHelp" xml:space="preserve">
+    <value>Voor wie de afsluiting geldt. Een marathonparcours kan de weg afsluiten voor voertuigen terwijl voetploegen die nog kruisen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Uitgeschakelde afsluitingen blijven bewaard maar worden nooit gebruikt voor routebepaling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionWho" xml:space="preserve">
+    <value>Wie en waarom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedBy" xml:space="preserve">
+    <value>Afgesloten door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedByHelp" xml:space="preserve">
+    <value>Wie de weg heeft afgesloten: politie, de stad, een evenementorganisator.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Authority" xml:space="preserve">
+    <value>Bevoegde instantie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthorityHelp" xml:space="preserve">
+    <value>De instantie die verantwoordelijk is voor de afsluiting of die de vergunning heeft afgeleverd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactName" xml:space="preserve">
+    <value>Contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactDetails" xml:space="preserve">
+    <value>Contactgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactDetailsHelp" xml:space="preserve">
+    <value>Telefoon, radiokanaal of e-mail.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionTimes" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesHelp" xml:space="preserve">
+    <value>De afsluiting is van kracht tijdens elk van deze periodes (tijd van de organisatie). Zonder periodes is ze van kracht tot ze wordt uitgeschakeld. Een weg die een week lang alleen 's nachts is afgesloten, telt zeven periodes; gebruik Herhalen om ze toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesStart" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesEnd" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesEndHelp" xml:space="preserve">
+    <value>Leeg: tot nader order.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesAdd" xml:space="preserve">
+    <value>Tijdstip toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesRemove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesClearAll" xml:space="preserve">
+    <value>Alle tijdstippen verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesNone" xml:space="preserve">
+    <value>Geen tijdstippen: van kracht tot uitschakeling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatTitle" xml:space="preserve">
+    <value>Herhalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatHelp" xml:space="preserve">
+    <value>Voegt een periode toe op elke gekozen dag tussen de twee datums. Een eindtijd vóór de starttijd loopt door tot na middernacht (22:00 tot 06:00).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatFirstDate" xml:space="preserve">
+    <value>Eerste dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatLastDate" xml:space="preserve">
+    <value>Laatste dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatDailyStart" xml:space="preserve">
+    <value>Dagelijks van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatDailyEnd" xml:space="preserve">
+    <value>Dagelijks tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatDays" xml:space="preserve">
+    <value>Dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatAdd" xml:space="preserve">
+    <value>Periodes toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatInvalid" xml:space="preserve">
+    <value>Kies de eerste en laatste dag en beide tijdstippen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatTooMany" xml:space="preserve">
+    <value>Daarmee zouden meer dan {0} periodes worden toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatNoDays" xml:space="preserve">
+    <value>Kies minstens één dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayMon" xml:space="preserve">
+    <value>ma</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayTue" xml:space="preserve">
+    <value>di</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayWed" xml:space="preserve">
+    <value>wo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayThu" xml:space="preserve">
+    <value>do</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayFri" xml:space="preserve">
+    <value>vr</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaySat" xml:space="preserve">
+    <value>za</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaySun" xml:space="preserve">
+    <value>zo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastChanged" xml:space="preserve">
+    <value>Laatst gewijzigd {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Geef de wegafsluiting een naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameTooLong" xml:space="preserve">
+    <value>De naam mag maximaal {0} tekens bevatten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorShapeRequired" xml:space="preserve">
+    <value>Teken de afgesloten weg of het gebied op de kaart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorShapeInvalid" xml:space="preserve">
+    <value>De tekening is geen geldig gebied of geldige weglijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorShapeTooLarge" xml:space="preserve">
+    <value>De tekening heeft meer dan {0} punten. Vereenvoudig ze.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTravelModeRequired" xml:space="preserve">
+    <value>Kies minstens één soort verkeer dat de afsluiting tegenhoudt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooManyWindows" xml:space="preserve">
+    <value>Een afsluiting kan maximaal {0} afsluitingsperiodes hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWindowInvalid" xml:space="preserve">
+    <value>Elke afsluitingsperiode heeft een geldige startdatum en -tijd nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWindowEndsBeforeStart" xml:space="preserve">
+    <value>Een afsluitingsperiode eindigt voor ze begint.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTextTooLong" xml:space="preserve">
+    <value>Een van de velden is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalid" xml:space="preserve">
+    <value>De wegafsluiting kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapLegendActiveFull" xml:space="preserve">
+    <value>Volledige afsluiting van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapLegendActivePartial" xml:space="preserve">
+    <value>Gedeeltelijke afsluiting van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapLegendScheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapLegendInactive" xml:space="preserve">
+    <value>Beëindigd of uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -120,7 +120,7 @@
 							}
 							else
 							{
-								<a asp-controller="IncidentReports" asp-action="Details" asp-route-area="User" asp-route-id="@r.IncidentReportId">@r.IncidentReportNumber</a> <small class="text-muted">(@r.IncidentReportState)</small>
+								<a asp-controller="IncidentReports" asp-action="Details" asp-route-area="User" asp-route-id="@r.IncidentReportId">@r.IncidentReportNumber</a> <small class="text-muted">(@(Resgrid.Web.Areas.User.Models.Records.RmsEnumDisplay.Named<RmsRecordState>(r.IncidentReportState)))</small>
 							}
 						</dd>
 						<dt>@localizer["NfirsStatusPopulated"]</dt><dd>@r.Summary.Populated / @r.Summary.TotalFields</dd>

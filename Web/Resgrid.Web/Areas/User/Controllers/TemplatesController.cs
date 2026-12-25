@@ -7,10 +7,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
 using Resgrid.Web.Areas.User.Models.Training;
+using Resgrid.Web.Helpers;
 using Resgrid.WebCore.Areas.User.Models.Templates;
 
 namespace Resgrid.Web.Areas.User.Controllers
@@ -59,26 +61,30 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Template = new CallQuickTemplate();
 
 			var priorites = await _callsService.GetActiveCallPrioritiesForDepartmentAsync(DepartmentId);
-			model.CallPriorities = new SelectList(priorites, "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault)?.DepartmentCallPriorityId);
+			model.CallPriorities = new SelectList(priorites.Select(x => new { x.DepartmentCallPriorityId, Name = x.DisplayText() }), "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault)?.DepartmentCallPriorityId);
 
 
 			List<CallType> types = new List<CallType>();
 			types.Add(new CallType { CallTypeId = 0, Type = "No Type" });
 			types.AddRange(await _callsService.GetCallTypesForDepartmentAsync(DepartmentId));
-			model.CallTypes = new SelectList(types, "Type", "Type");
+			model.CallTypes = CallTypeOptions(types);
 
 			return View(model);
 		}
 
+		// The template stores the type's name, so "No Type" stays the posted value and only its label is translated.
+		private static SelectList CallTypeOptions(List<CallType> types) =>
+			new SelectList(types.Select(x => new { Value = x.Type, Text = x.CallTypeId == 0 ? ScreenTexts.Get("Admin2.NoType") : x.Type }), "Value", "Text");
+
 		private async Task PopulateDropdowns(NewTemplateModel model)
 		{
 			var priorites = await _callsService.GetActiveCallPrioritiesForDepartmentAsync(DepartmentId);
-			model.CallPriorities = new SelectList(priorites, "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault)?.DepartmentCallPriorityId);
+			model.CallPriorities = new SelectList(priorites.Select(x => new { x.DepartmentCallPriorityId, Name = x.DisplayText() }), "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault)?.DepartmentCallPriorityId);
 
 			List<CallType> types = new List<CallType>();
 			types.Add(new CallType { CallTypeId = 0, Type = "No Type" });
 			types.AddRange(await _callsService.GetCallTypesForDepartmentAsync(DepartmentId));
-			model.CallTypes = new SelectList(types, "Type", "Type");
+			model.CallTypes = CallTypeOptions(types);
 		}
 
 		[HttpPost]
@@ -96,7 +102,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				String.IsNullOrWhiteSpace(model.Template.CallNature))
 			{
 				await PopulateDropdowns(model);
-				model.Message = "You must specify a call name and/or call nature to set to save the template";
+				model.Message = ScreenTexts.Get("Admin2.Templates.NameOrNatureRequired");
 				return View(model);
 			}
 
@@ -127,13 +133,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();	
 
 			var priorites = await _callsService.GetActiveCallPrioritiesForDepartmentAsync(DepartmentId);
-			model.CallPriorities = new SelectList(priorites, "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault));
+			model.CallPriorities = new SelectList(priorites.Select(x => new { x.DepartmentCallPriorityId, Name = x.DisplayText() }), "DepartmentCallPriorityId", "Name", priorites.FirstOrDefault(x => x.IsDefault));
 
 
 			List<CallType> types = new List<CallType>();
 			types.Add(new CallType { CallTypeId = 0, Type = "No Type" });
 			types.AddRange(await _callsService.GetCallTypesForDepartmentAsync(DepartmentId));
-			model.CallTypes = new SelectList(types, "Type", "Type");
+			model.CallTypes = CallTypeOptions(types);
 
 			return View(model);
 		}
@@ -156,7 +162,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				String.IsNullOrWhiteSpace(model.Template.CallNature))
 			{
 				await PopulateDropdowns(model);
-				model.Message = "You must specify a call name and/or call nature to set to save the template";
+				model.Message = ScreenTexts.Get("Admin2.Templates.NameOrNatureRequired");
 				return View(model);
 			}
 
@@ -191,7 +197,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (String.IsNullOrWhiteSpace(model.Name) &&
 				String.IsNullOrWhiteSpace(model.Data))
 			{
-				model.Message = "You must specify a call name and/or call nature to set to save the template";
+				model.Message = ScreenTexts.Get("Admin2.Templates.NameOrNatureRequired");
 				return View(model);
 			}
 
@@ -234,7 +240,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (String.IsNullOrWhiteSpace(model.Autofill.Name) &&
 				String.IsNullOrWhiteSpace(model.Autofill.Data))
 			{
-				model.Message = "You must specify a call name and/or call nature to set to save the template";
+				model.Message = ScreenTexts.Get("Admin2.Templates.NameOrNatureRequired");
 				return View(model);
 			}
 

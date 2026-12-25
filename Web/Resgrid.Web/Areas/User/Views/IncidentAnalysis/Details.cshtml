@@ -3,6 +3,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Records.IncidentAnalysisDetailView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["IncidentAnalysis"];
 	var a = Model.Aggregate;
@@ -13,7 +14,7 @@
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-8">
-		<h2>@localizer["IncidentAnalysis"] <span class="label label-primary">@Model.State</span></h2>
+		<h2>@localizer["IncidentAnalysis"] <span class="label label-primary">@BuiltInNames.ForEnum(Model.State)</span></h2>
 		<ol class="breadcrumb">
 			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
 			<li><a asp-controller="IncidentReports" asp-action="Index" asp-route-area="User">@localizer["IncidentReports"]</a></li>
@@ -172,7 +173,7 @@
 									@foreach (var submission in a.Submissions.OrderByDescending(s => s.QueuedOn))
 									{
 										<tr>
-											<td>@(((RmsSubmissionState)submission.State).ToString())</td>
+											<td>@localizer["SubmissionState" + (RmsSubmissionState)submission.State]</td>
 											<td>@When(submission.QueuedOn)</td>
 											<td>@When(submission.SentOn)</td>
 											<td>@submission.Attempts / @submission.MaxAttempts</td>
@@ -180,7 +181,7 @@
 										<td>@submission.ErrorSummary
 											@if (Model.CanSubmit && Model.CanViewRestricted)
 											{
-												<p><a asp-controller="RecordSubmissions" asp-action="Details" asp-route-submissionId="@submission.RmsSubmissionId">View responses and recovery actions</a></p>
+												<p><a asp-controller="RecordSubmissions" asp-action="Details" asp-route-submissionId="@submission.RmsSubmissionId">@screenText["IncidentReports.ViewResponsesAndRecovery"]</a></p>
 											}
 										</td>
 										</tr>
@@ -275,8 +276,8 @@
 							@foreach (var revision in a.Revisions.OrderByDescending(x => x.RevisionNumber))
 							{
 								<li>
-									<a asp-controller="RecordDocuments" asp-action="Revision" asp-route-id="@a.Analysis.RmsIncidentAnalysisId" asp-route-kind="IncidentAnalysis" asp-route-revisionId="@revision.RmsRevisionId"><strong>#@revision.RevisionNumber</strong></a> @(((RmsRevisionTransition)revision.Transition).ToString())
-									@if (revision.PriorRevisionId != null) { <a asp-controller="RecordDocuments" asp-action="Diff" asp-route-id="@a.Analysis.RmsIncidentAnalysisId" asp-route-kind="IncidentAnalysis" asp-route-from="@revision.PriorRevisionId" asp-route-to="@revision.RmsRevisionId">Compare</a> }
+									<a asp-controller="RecordDocuments" asp-action="Revision" asp-route-id="@a.Analysis.RmsIncidentAnalysisId" asp-route-kind="IncidentAnalysis" asp-route-revisionId="@revision.RmsRevisionId"><strong>#@revision.RevisionNumber</strong></a> @BuiltInNames.ForEnum((RmsRevisionTransition)revision.Transition)
+									@if (revision.PriorRevisionId != null) { <a asp-controller="RecordDocuments" asp-action="Diff" asp-route-id="@a.Analysis.RmsIncidentAnalysisId" asp-route-kind="IncidentAnalysis" asp-route-from="@revision.PriorRevisionId" asp-route-to="@revision.RmsRevisionId">@localizer["DefinitionCompare"]</a> }
 									@if (ClaimsAuthorizationHelper.CanExportRecords()) { <a asp-controller="RecordDocuments" asp-action="Export" asp-route-id="@a.Analysis.RmsIncidentAnalysisId" asp-route-kind="IncidentAnalysis" asp-route-revisionId="@revision.RmsRevisionId" asp-route-format="pdf">PDF</a> }
 									<small class="text-muted">@When(revision.CreatedOn) — @Name(revision.ActorUserId)</small>
 								</li>

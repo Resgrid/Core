@@ -13,6 +13,7 @@ using Resgrid.Model.Security;
 using Resgrid.Model.Services;
 using Resgrid.Web.Areas.User.Models.Security;
 using Resgrid.Web.Helpers;
+using Resgrid.Localization.Areas.User.ScreenText;
 using IdentityUser = Resgrid.Model.Identity.IdentityUser;
 
 namespace Resgrid.Web.Areas.User.Controllers
@@ -71,18 +72,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 		// for it. It cannot switch accounts, does not extend the session, and a refresh or remembered browser never counts.
 
 		[HttpGet]
-		public async Task<IActionResult> Reauthenticate(string returnUrl, CancellationToken cancellationToken, bool resubmit = false, string stepUpArea = null)
+		public async Task<IActionResult> Reauthenticate(string returnUrl, CancellationToken cancellationToken, bool resubmit = false, string stepUpArea = null, int? entry = null, int? link = null)
 		{
 			var user = await _userManager.FindByIdAsync(UserId);
 			if (user == null)
 				return NotFound();
 
+			var linkDepartmentId = await LinkDepartmentAsync(user, link, cancellationToken);
 			return View(new ReauthenticateView
 			{
 				StepUpArea = Resgrid.Model.Security.StepUpAreas.TryParse(stepUpArea, out var area) ? Resgrid.Model.Security.StepUpAreas.Name(area) : null,
 				ReturnUrl = SafeReturnUrl(returnUrl),
 				SubmissionNotHeld = resubmit,
-				PasswordNotAllowed = !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken),
+				EntryDepartmentId = entry,
+				LinkDepartmentId = linkDepartmentId,
+				PasswordNotAllowed = linkDepartmentId == null && !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken, entry),
 				SsoAvailable = await SsoReauthenticationAvailableAsync(cancellationToken)
 			});
 		}
@@ -96,11 +100,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 
 			model.ReturnUrl = SafeReturnUrl(model.ReturnUrl);
-			model.PasswordNotAllowed = !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken);
+			model.LinkDepartmentId = await LinkDepartmentAsync(user, model.LinkDepartmentId, cancellationToken);
+			model.PasswordNotAllowed = model.LinkDepartmentId == null && !await IsPasswordReauthenticationAllowedAsync(user, cancellationToken, model.EntryDepartmentId);
 			model.SsoAvailable = await SsoReauthenticationAvailableAsync(cancellationToken);
 			if (model.PasswordNotAllowed)
 			{
-				ModelState.AddModelError(string.Empty, "This account signs in through your organization. Sign out and sign in again with single sign-on to continue.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.AccountSecurity.SsoSignInRequired"));
 				return View(model);
 			}
 
@@ -113,13 +118,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (result.IsLockedOut)
 			{
-				ModelState.AddModelError(string.Empty, "Too many incorrect attempts. Your account is temporarily locked; try again later.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.AccountSecurity.TemporarilyLocked"));
 				return View(model);
 			}
 
 			if (!result.Succeeded)
 			{
-				ModelState.AddModelError(nameof(model.Password), "That password is not correct.");
+				ModelState.AddModelError(nameof(model.Password), ScreenTexts.Get("Msg.AccountSecurity.PasswordIncorrect"));
 				return View(model);
 			}
 
@@ -127,8 +132,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (sessionKey != null)
 			{
 				await _mfaEvidenceService.RecordAsync(user.Id, sessionKey, UserSessionClientApplication.Web, MfaEvidenceKind.FirstFactor,
-					MfaEvidenceMethod.Password, MfaEvidencePurpose.Reauthentication, DateTime.UtcNow, user.AuthenticationGeneration,
-					cancellationToken: cancellationToken);
+					MfaEvidenceMethod.Password, model.LinkDepartmentId == null ? MfaEvidencePurpose.Reauthentication : MfaEvidencePurpose.SsoLink,
+					DateTime.UtcNow, user.AuthenticationGeneration, departmentId: model.LinkDepartmentId, cancellationToken: cancellationToken);
 			}
 
 			return Redirect(model.ReturnUrl);
@@ -154,11 +159,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var user = await _userManager.FindByIdAsync(UserId);
 			model.CurrentUsername = user?.UserName;
 			if (model.IsSsoManaged)
-				ModelState.AddModelError(string.Empty, "This account is managed by SSO. Its username cannot be changed in Resgrid.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.AccountSecurity.SsoUsername"));
 			if (user == null || !await _userManager.CheckPasswordAsync(user, model.CurrentPassword ?? string.Empty))
-				ModelState.AddModelError(nameof(model.CurrentPassword), "The current password is incorrect.");
+				ModelState.AddModelError(nameof(model.CurrentPassword), ScreenTexts.Get("Msg.AccountSecurity.CurrentPasswordIncorrect"));
 			if (await _userManager.FindByNameAsync(model.NewUsername ?? string.Empty) is IdentityUser existing && existing.Id != UserId)
-				ModelState.AddModelError(nameof(model.NewUsername), "That username is already in use.");
+				ModelState.AddModelError(nameof(model.NewUsername), ScreenTexts.Get("Msg.AccountSecurity.UsernameInUse"));
 			if (!ModelState.IsValid)
 				return View(model);
 
@@ -197,7 +202,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.MinPasswordLength = await _departmentSsoService.GetEffectiveMinPasswordLengthAsync(DepartmentId);
 			model.IsSsoManaged = await IsSsoManagedAsync(cancellationToken);
 			if (model.IsSsoManaged)
-				ModelState.AddModelError(string.Empty, "This account is managed by SSO. Its password cannot be changed in Resgrid.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Msg.AccountSecurity.SsoPassword"));
 
 			var policyError = await _departmentSsoService.ValidatePasswordAgainstPolicyAsync(DepartmentId, model.NewPassword);
 			if (policyError != null)
@@ -255,8 +260,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			TempData["SessionMessage"] = result.RevokedSessionCount > 0
-				? "The selected session was signed out."
-				: "That session was already inactive.";
+				? ScreenTexts.Get("Msg.AccountSecurity.SessionSignedOut")
+				: ScreenTexts.Get("Msg.AccountSecurity.SessionInactive");
 			return RedirectToAction(nameof(Sessions));
 		}
 
@@ -267,14 +272,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var currentSessionId = User.FindFirstValue(SessionClaimTypes.SessionId);
 			if (string.IsNullOrWhiteSpace(currentSessionId))
 			{
-				TempData["SessionMessage"] = "This legacy session must be refreshed before other sessions can be distinguished safely.";
+				TempData["SessionMessage"] = ScreenTexts.Get("Msg.AccountSecurity.LegacySession");
 				return RedirectToAction(nameof(Sessions));
 			}
 
 			var result = await _userSessionService.RevokeOtherSessionsAsync(UserId, currentSessionId,
 				UserSessionRevocationReason.OtherSessionsRevoked, cancellationToken);
 			await AuditAsync(SystemAuditTypes.OtherSessionsRevoked, null, true, cancellationToken);
-			TempData["SessionMessage"] = $"Signed out {result.RevokedSessionCount} other session(s).";
+			TempData["SessionMessage"] = ScreenTexts.Get("Msg.AccountSecurity.OtherSessionsSignedOut", result.RevokedSessionCount);
 			return RedirectToAction(nameof(Sessions));
 		}
 
@@ -321,22 +326,33 @@ namespace Resgrid.Web.Areas.User.Controllers
 				: sessionId.Substring(sessionId.Length - 8);
 
 		// Mirrors AccountController.IsPasswordLoginAllowedAsync: if a password could not sign this account in, it cannot
-		// reauthenticate it either.
-		private async Task<bool> IsPasswordReauthenticationAllowedAsync(IdentityUser user, CancellationToken cancellationToken)
+		// reauthenticate it either. A member confirming the password to enter another of their departments is judged by that one's rules.
+		private async Task<bool> IsPasswordReauthenticationAllowedAsync(IdentityUser user, CancellationToken cancellationToken, int? entry = null)
 		{
-			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, cancellationToken))
+			var departmentId = entry is int target && target > 0 && await _departmentsService.IsMemberOfDepartmentAsync(target, user.Id)
+				? target
+				: (await _departmentsService.GetDepartmentForUserAsync(user.UserName))?.DepartmentId;
+			if (departmentId == null)
+				return await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, cancellationToken);
+
+			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, departmentId.Value, cancellationToken))
 				return false;
 
-			var department = await _departmentsService.GetDepartmentForUserAsync(user.UserName);
-			if (department == null)
-				return true;
-
-			if (!await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, department.DepartmentId, cancellationToken))
-				return false;
-
-			var requiresSso = await _departmentSsoService.IsRequireSsoPolicyActiveAsync(department.DepartmentId, cancellationToken);
-			return !requiresSso || !await _departmentSsoService.IsSsoEnabledForDepartmentAsync(department.DepartmentId, cancellationToken);
+			var requiresSso = await _departmentSsoService.IsRequireSsoPolicyActiveAsync(departmentId.Value, cancellationToken);
+			return !requiresSso || !await _departmentSsoService.IsSsoEnabledForDepartmentAsync(departmentId.Value, cancellationToken);
 		}
+
+		/// <summary>
+		/// The department to confirm the password for so its provider may link to this account (Profile/AllowSingleSignOn), or null when that
+		/// is not what is asked. RequireSso does not stand in the way: it governs signing in, and the member cannot use that sign-in before
+		/// the link exists. It is recorded for that alone (MfaEvidencePurpose.SsoLink) and opens nothing else.
+		/// </summary>
+		private async Task<int?> LinkDepartmentAsync(IdentityUser user, int? link, CancellationToken cancellationToken) =>
+			link is int target && target > 0 && await _departmentsService.IsMemberOfDepartmentAsync(target, user.Id) &&
+			await _departmentSsoService.IsSsoEnabledForDepartmentAsync(target, cancellationToken) &&
+			await _externalIdentityLinkService.IsLocalLoginAllowedAsync(user.Id, target, cancellationToken)
+				? target
+				: null;
 
 		private string SafeReturnUrl(string returnUrl)
 			=> !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : Url.Action("Index", "TwoFactor", new { area = "User" });

@@ -251,13 +251,15 @@ namespace Resgrid.Services
 			item.IsV2Schedule = true;
 			item.Description = StringHelpers.SanitizeHtmlInString(item.Description);
 
+			// Built before anything is saved, so a repeat rule that cannot be worked out does not leave a first event with no series.
+			var recurrenceItems = await CreateRecurrenceCalendarItemsAsync(item, DateTime.UtcNow);
 			var saved = await SaveCalendarItemAsync(item, cancellationToken);
-			var recurrenceItems = await CreateRecurrenceCalendarItemsAsync(saved, DateTime.UtcNow);
 
 			if (recurrenceItems != null && recurrenceItems.Count > 0)
 			{
 				foreach (var recurrenceItem in recurrenceItems)
 				{
+					recurrenceItem.RecurrenceId = saved.CalendarItemId.ToString();
 					await SaveCalendarItemAsync(recurrenceItem, cancellationToken);
 				}
 			}
@@ -445,8 +447,11 @@ namespace Resgrid.Services
 					{
 						var monthDate = monthWorkingDate.AddMonths(monthProcessed);
 
+						// Day 29 to 31 is the last day of a shorter month, as for recurring calls.
+						var dayOfMonth = Math.Min(Math.Max(item.RepeatOnDay, 1), DateTime.DaysInMonth(monthDate.Year, monthDate.Month));
+
 						var startDate = DateTimeHelpers.GetLocalDateTime(
-							DateTimeHelpers.ConvertToUtc(new DateTime(monthDate.Year, monthDate.Month, item.RepeatOnDay,
+							DateTimeHelpers.ConvertToUtc(new DateTime(monthDate.Year, monthDate.Month, dayOfMonth,
 								startTimeConverted.Hour, startTimeConverted.Minute, 0), department.TimeZone), department.TimeZone);
 
 						var endDate = startDate.Add(length);
@@ -482,10 +487,11 @@ namespace Resgrid.Services
 				}
 				else if (item.RecurrenceType == (int)RecurrenceTypes.Yearly)
 				{
+					// The local month and day (the UTC ones can be a day off); February 29 becomes the 28th.
 					DateTime yearlyWorkingDate = startTimeConverted;
 					yearlyWorkingDate = yearlyWorkingDate.AddYears(1);
 
-					var startDate = DateTimeHelpers.GetLocalDateTime(DateTimeHelpers.ConvertToUtc(new DateTime(yearlyWorkingDate.Year, item.Start.Month, item.Start.Day,
+					var startDate = DateTimeHelpers.GetLocalDateTime(DateTimeHelpers.ConvertToUtc(new DateTime(yearlyWorkingDate.Year, yearlyWorkingDate.Month, yearlyWorkingDate.Day,
 						startTimeConverted.Hour, startTimeConverted.Minute, 0), department.TimeZone), department.TimeZone);
 
 					var endDate = startDate.Add(length);
@@ -750,6 +756,8 @@ namespace Resgrid.Services
 			}
 		}
 
+		private static readonly TimeSpan ReminderLookAhead = new TimeSpan(0, 5, 30);
+
 		public async Task<List<CalendarItem>> GetCalendarItemsToNotifyAsync(DateTime timestamp)
 		{
 			List<CalendarItem> itemsToNotify = new List<CalendarItem>();
@@ -764,7 +772,9 @@ namespace Resgrid.Services
 				//var localizedDate = TimeConverterHelper.TimeConverter(currentTime, training.Department);
 				//var setToNotify = new DateTime(localizedDate.Year, localizedDate.Month, localizedDate.Day, 10, 0, 0, 0);
 
-				if (timestamp == convertedTime.Within(TimeSpan.FromMinutes(30)))
+				// Due before the next pass (the worker runs every 5 minutes), or up to 30 minutes ago when a pass was missed. Not up to 30
+				// minutes ahead, which made a "5 minutes before" reminder go out more than half an hour early.
+				if (convertedTime <= timestamp.Add(ReminderLookAhead) && convertedTime >= timestamp.AddMinutes(-30))
 					itemsToNotify.Add(calendarItem);
 			}
 

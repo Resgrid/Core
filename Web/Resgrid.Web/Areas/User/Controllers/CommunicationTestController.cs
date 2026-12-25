@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Resgrid.Framework;
 using CommunicationTestMessages = Resgrid.Localization.Areas.User.CommunicationTest.CommunicationTestMessageCatalog;
 using CommunicationTestResources = Resgrid.Localization.Areas.User.CommunicationTest.CommunicationTestResources;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
@@ -117,6 +118,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 				return Unauthorized();
+
+			// Always a new test: a posted id would make the save take over that test, whoever owns it.
+			model.Test.CommunicationTestId = Guid.Empty;
 
 			if (string.IsNullOrWhiteSpace(model.Test.Name))
 			{
@@ -447,7 +451,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private async Task<CommunicationTestPreview> BuildPreviewAsync()
 		{
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
-			var departmentName = string.IsNullOrWhiteSpace(department?.Name) ? "Your department" : department.Name;
+			var departmentName = string.IsNullOrWhiteSpace(department?.Name) ? ScreenTexts.Get("Admin2.CommTest.YourDepartment") : department.Name;
 
 			var placeholder = CommunicationTestPreview.NamePlaceholder;
 			var sampleConfirmUrl = $"{Config.SystemBehaviorConfig.ResgridApiBaseUrl}/api/v4/CommunicationTestResponse/EmailConfirm?token=...";

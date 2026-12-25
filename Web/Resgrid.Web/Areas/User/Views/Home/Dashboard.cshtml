@@ -2,10 +2,11 @@
 @using Resgrid.Localization.Areas.User.Home
 @model Resgrid.Web.Areas.User.Models.DashboardModel
 @{
-  ViewBag.Title = "Resgrid | Dashboard";
+  ViewBag.Title = "Resgrid | " + localizer["DashboardPageTitle"].Value;
   Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
 }
 @inject IStringLocalizer<HomeDashboard> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 
 @section Styles
 {
@@ -163,7 +164,7 @@
 				@foreach (var state in Model.States.GetActiveDetails())
 				{
 				  <div style="padding-top: 4px; text-align: center;">
-					<a class="btn btn-large btn-block" style="width: 85%; color: @state.TextColor; background-color: @state.ButtonColor;" onclick="resgrid.home.dashboard.customAction(@state.CustomStateDetailId.ToString());" href="#">@state.ButtonText</a>
+					<a class="btn btn-large btn-block" style="width: 85%; color: @state.TextColor; background-color: @state.ButtonColor;" onclick="resgrid.home.dashboard.customAction(@state.CustomStateDetailId.ToString());" href="#">@state.DisplayText()</a>
 				  </div>
 				}
 			  </div>
@@ -180,7 +181,7 @@
 		  {
 			@Html.HiddenFor(m => m.CustomStaffingActive)
 			<div class="col-md-12" style="padding-bottom: 4px; padding-top: 4px;">
-			  @Html.TextAreaFor(m => m.StateNote, new { placeholder = "Staffing Note (Optional)" })
+			  @Html.TextAreaFor(m => m.StateNote, new { placeholder = screenText["Home.StaffingNotePlaceholder"].Value })
 			</div>
 			if (!Model.CustomStaffingActive)
 			{
@@ -232,7 +233,7 @@
 		</p>
 	  </div>
 	  <div class="modal-footer">
-		<a href="#" class="btn btn-default" data-dismiss="modal">Close</a> <a href="#" data-post-url="@Url.Action("ResetAllToStandingBy", "Home", new { area = "User" })" class="btn btn-primary">@localizer["ResetStatusButton"]</a>
+		<a href="#" class="btn btn-default" data-dismiss="modal">@commonLocalizer["Close"]</a> <a href="#" data-post-url="@Url.Action("ResetAllToStandingBy", "Home", new { area = "User" })" class="btn btn-primary">@localizer["ResetStatusButton"]</a>
 	  </div>
 	</div>
   </div>
@@ -243,7 +244,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-        <h4 class="modal-title">@localizer["RespondToCall"]</h4>
+        <h4 class="modal-title">@commonLocalizer["RespondToCall"]</h4>
       </div>
       <div class="modal-body">
       </div>
@@ -255,7 +256,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-        <h4 class="modal-title">@localizer["RespondToStation"]</h4>
+        <h4 class="modal-title">@commonLocalizer["RespondToStation"]</h4>
       </div>
       <div class="modal-body">
       </div>

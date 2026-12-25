@@ -39,6 +39,11 @@
 		public static int InviteIpLimitPerHour = 20;          // invitation posts and lookups of codes that don't exist
 		public static int CallPrintRendersPerCallPerHour = 30; // station printout PDF renders per call (signed links; the print service fetches from shared addresses)
 		public static int RegistrationLookupIpLimitPerHour = 30; // "is this email / username / department name taken" lookups
+		public static int InboundEmailRefusedIpLimitPerHour = 60; // unknown addresses named to a caller of the inbound email webhook while it has no secret
+		// Wrong department join codes (JoinCodeThrottle): the code is four characters, so guesses are limited; 0 turns one off.
+		public static int JoinCodeFailuresPerUserPerHour = 10;
+		public static int JoinCodeFailuresPerIpPerHour = 30;
+		public static int JoinCodeFailuresPerDepartmentPerDay = 100;
 		public static int WebBffAccessTokenLifetimeMinutes = 5;
 		// Eventing tokens are deliberately longer-lived than API tokens. Every hub sets
 		// CloseOnAuthenticationExpiration, so this value is how often each connected client tears the

@@ -195,13 +195,13 @@
     <value>Recovery Code Login</value>
   </data>
   <data name="RecoveryCodeLoginDescription" xml:space="preserve">
-    <value>You have lost access to your authenticator app. Enter one of your recovery codes below. Each recovery code can only be used once.</value>
+    <value>Ange en av återställningskoderna som Resgrid visade när du slog på tvåfaktorsautentisering. De ser ut som XXXXX-XXXXX, kommer inte från din autentiseringsapp och fungerar en gång var.</value>
   </data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve">
     <value>Recovery Code</value>
   </data>
   <data name="RecoveryCodePlaceholder" xml:space="preserve">
-    <value>xxxx-xxxx-xxxx</value>
+    <value>XXXXX-XXXXX</value>
   </data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve">
     <value>Log In with Recovery Code</value>
@@ -210,10 +210,10 @@
     <value>Use authenticator app instead</value>
   </data>
   <data name="InvalidCodeLogin" xml:space="preserve">
-    <value>Invalid authenticator code.</value>
+    <value>Koden är ogiltig eller redan använd. Vänta tills autentiseringsappen visar en ny kod och försök igen.</value>
   </data>
   <data name="InvalidRecoveryCode" xml:space="preserve">
-    <value>Invalid recovery code.</value>
+    <value>Återställningskoden är ogiltig eller redan använd. Nya koder gör alla äldre ogiltiga, så använd den senaste uppsättningen.</value>
   </data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve">
     <value>Replace Authenticator</value>
@@ -423,7 +423,7 @@
     <value>Den enkla inloggningen tog för lång tid. Börja om.</value>
   </data>
   <data name="SsoAccessDenied" xml:space="preserve">
-    <value>Kontot kan inte logga in här med enkel inloggning.</value>
+    <value>Kontot kan inte logga in här med enkel inloggning. Om du tillhör flera avdelningar loggar du in med ditt Resgrid-lösenord, öppnar Dina avdelningar och tillåter först enkel inloggning för den här avdelningen.</value>
   </data>
   <data name="SsoAccountMismatch" xml:space="preserve">
     <value>Identitetsleverantören loggade in ett annat konto. Börja om med kontot du använder här.</value>
@@ -663,5 +663,11 @@
   <data name="StepUpReauthenticateIntro" xml:space="preserve">
     <value>För din säkerhet, bekräfta att det är du för att fortsätta: ange ditt lösenord eller logga in igen hos organisationens identitetsleverantör. Du loggas inte ut och sessionen förlängs inte.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ReauthenticateEntryIntro" xml:space="preserve">
+    <value>Du loggade in med en annan avdelnings enkla inloggning. Bekräfta ditt Resgrid-lösenord för att byta till den här avdelningen.</value>
+  </data>
+  <data name="CodeLockedOutError" xml:space="preserve">
+    <value>För många misslyckade försök. Vänta några minuter och försök igen.</value>
   </data>
 </root>

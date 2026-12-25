@@ -468,4 +468,7 @@
   <data name="ManageYourSubscription" xml:space="preserve">
     <value>Διαχειριστείτε τη Συνδρομή Σας</value>
   </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>Δεν βρέθηκε η συνδρομή του προγράμματος της υπηρεσίας σας στον πάροχο πληρωμών, επομένως δεν ακυρώθηκε τίποτα. Επικοινωνήστε με την υποστήριξη για να ακυρώσετε τη συνδρομή σας.</value>
+  </data>
 </root>

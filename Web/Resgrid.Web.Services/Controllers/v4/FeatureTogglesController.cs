@@ -449,6 +449,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 					return BadRequest("This feature is not available to enable for your department.");
 			}
 
+			// An override the operator wrote for this department stays theirs: a department admin may only switch off what it switched on.
+			if (!IsSystemAdmin)
+			{
+				var operatorOverride = await _featureToggleService.GetOperatorOverrideAsync(input.Key, targetDepartmentId);
+
+				if (operatorOverride != null && (input.IsEnabled || !operatorOverride.IsEnabled))
+					return BadRequest("This feature was set for your department by the system operator and cannot be changed here.");
+			}
+
 			FeatureFlagOverride saved;
 			try
 			{
@@ -475,6 +484,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return Unauthorized();
 
 			var targetDepartmentId = ResolveTargetDepartmentId(departmentId);
+
+			if (!IsSystemAdmin && await _featureToggleService.GetOperatorOverrideAsync(key, targetDepartmentId) != null)
+				return BadRequest("This feature was set for your department by the system operator and cannot be changed here.");
+
 			var ok = await _featureToggleService.RemoveDepartmentOverrideAsync(key, targetDepartmentId, UserId);
 
 			var result = new FeatureFlagOverrideResult();

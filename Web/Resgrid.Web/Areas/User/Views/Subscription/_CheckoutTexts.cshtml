@@ -1,0 +1,23 @@
+@* Messages the checkout scripts show. The registration page uses the minimal layout, so they cannot come from resgrid.text. *@
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
+<script>
+    var checkoutText = @Html.ScriptJson(new
+    {
+        purchaseError = screenText["Subscription.PurchaseError"].Value,
+        stripeRedirectError = screenText["Subscription.StripeRedirectError"].Value,
+        checkoutError = screenText["Subscription.CheckoutError"].Value,
+        sessionFailed = screenText["Subscription.CheckoutSessionFailed"].Value,
+        connectionError = screenText["Subscription.ConnectionError"].Value,
+        serverUnreachable = screenText["Subscription.ServerUnreachable"].Value,
+        cannotPurchase = screenText["Subscription.CannotPurchase"].Value,
+        selectMoreEntities = screenText["Subscription.SelectMoreEntities"].Value,
+        checkoutUnavailable = screenText["Subscription.CheckoutUnavailable"].Value,
+        paddleNotConfigured = screenText["Subscription.PaddleNotConfigured"].Value,
+        paddleLoadFailed = screenText["Subscription.PaddleLoadFailed"].Value,
+        paddleInitializeFailed = screenText["Subscription.PaddleInitializeFailed"].Value,
+        paddleUnsupportedPayload = screenText["Subscription.PaddleUnsupportedPayload"].Value,
+        activeSubscription = screenText["Subscription.ActiveSubscription"].Value,
+        alreadySubscribed = screenText["Subscription.AlreadySubscribed"].Value,
+        alreadySubscribedShort = screenText["Subscription.AlreadySubscribedShort"].Value
+    });
+</script>

@@ -191,6 +191,8 @@ namespace Resgrid.Workers.Console
 			element.SetValue(settings, true);
 
 			ConfigProcessor.LoadAndProcessEnvVariables(Configuration.AsEnumerable());
+			// G2: a self-hosted entitlement switch on a server with the Billing API must never start (REQ-G2-01).
+			Resgrid.Config.SelfHostedMode.EnsureConsistentAtStartup();
 		}
 	}
 
@@ -321,7 +323,7 @@ namespace Resgrid.Workers.Console
 				_logger.Log(LogLevel.Information, "Scheduling Calendar Notifications");
 				await Client.ScheduleAsync("Calendar Notifications",
 					new CalendarNotificationCommand(1),
-					Cron.MinuteIntervals(20),
+					Cron.MinuteIntervals(5),
 					stoppingToken);
 
 				//System.Console.WriteLine("Scheduling Calendar Notifications");
@@ -341,13 +343,15 @@ namespace Resgrid.Workers.Console
 				_logger.Log(LogLevel.Information, "Scheduling Report Delivery");
 				await Client.ScheduleAsync("Report Delivery",
 					new ReportDeliveryTaskCommand(5),
-					Cron.MinuteIntervals(14),
+					Cron.MinuteIntervals(5),
 					stoppingToken);
 
 				_logger.Log(LogLevel.Information, "Scheduling Shift Notifier");
 				await Client.ScheduleAsync("Shift Notifier",
 					new ShiftNotiferCommand(6),
-					Cron.MinuteIntervals(720),
+					// Hourly, which is also what the former 720 gave (a minute step past 59 fires on the hour). The task depends on it: a
+					// failed reminder is tried again on the next run, and a day already reminded is skipped.
+					Cron.MinuteIntervals(60),
 					stoppingToken);
 
 				_logger.Log(LogLevel.Information, "Scheduling Staffing Schedule");
@@ -702,6 +706,14 @@ namespace Resgrid.Workers.Console
 					await Client.ScheduleAsync("Release notes sync", new Commands.ReleaseNotesSyncCommand(109),
 						Cron.MinuteIntervals(Math.Clamp(ReleaseNotesConfig.SyncMinutes, 1, 59)), stoppingToken);
 				}
+
+				// Worker ID 110: department announcement pushes (M0511). One indexed query when nothing is due; each push is claimed before it is
+				// sent, so two hosts never send one twice.
+				_logger.Log(LogLevel.Information, "Scheduling Department Announcements");
+				await Client.ScheduleAsync("Department Announcements",
+					new Commands.DepartmentAnnouncementsCommand(110),
+					Cron.MinuteIntervals(1),
+					stoppingToken);
 
 				// Worker ID 80: intake maintenance (call-intake-and-ai-destinations-plan.md). Purges intake message audit rows and voice
 				// intake transcripts past retention, then lapses / releases dedicated department numbers. Two small queries when idle.

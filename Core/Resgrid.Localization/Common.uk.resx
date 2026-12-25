@@ -885,4 +885,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>Ваш підрозділ наразі досяг ліміту надсилання, тому вітальний лист не можна надіслати, і цю особу не додано. Спробуйте пізніше або додайте її без надсилання вітального листа.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Ваш підрозділ уже має зв’язок із цим підрозділом.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Введіть лише адресу електронної пошти, наприклад name@example.com.</value>
+  </data>
 </root>

@@ -62,7 +62,7 @@
                     }
                     @if (d.CanManage && c.Approval?.State == WorkOrderApprovalState.Requested)
                     {
-                        <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#approval-decide"><i class="fa fa-gavel"></i> @localizer["Decision"]</button>
+                        <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#approval-decide"><i class="fa fa-ban"></i> @localizer["RejectSpending"]</button>
                     }
                 </div>
                 @if (c.Approval != null)
@@ -75,6 +75,11 @@
                 else
                 {
                     <p class="text-muted">@localizer["ApprovalStateNone"]</p>
+                }
+                @if (c.Approval != null && c.Approval.State != WorkOrderApprovalState.None)
+                {
+                    @* Approving the requested spend is the approver's e-signature; the panel shows only to a member who may approve, or once signed. *@
+                    @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.WorkOrderSpendApproval, subjectId = id, returnUrl = Url.Action("Operations", new { id }) })
                 }
 
                 @* ── Vendor charges ─────────────────────────────────────────────── *@
@@ -260,7 +265,7 @@
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="@localizer["Cancel"]"><span aria-hidden="true">&times;</span></button>
-                                    <h4 class="modal-title" id="approval-decide-title">@localizer["Decision"]</h4>
+                                    <h4 class="modal-title" id="approval-decide-title">@localizer["RejectSpending"]</h4>
                                 </div>
                                 <div class="modal-body">
                                     <p class="text-muted">@localizer["IndependentApprovalHelp"]</p>
@@ -268,14 +273,9 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@id" />
                                         <input type="hidden" name="Revision" value="@d.Order.Revision" />
+                                        @* Approving is signed in the panel above; this form records a rejection only. *@
+                                        <input type="hidden" name="Approve" value="false" />
                                         <div class="rgw-grid">
-                                            <div class="form-group">
-                                                <label for="approval-decision">@localizer["Decision"]</label>
-                                                <select class="form-control" id="approval-decision" name="Approve">
-                                                    <option value="true">@localizer["ApproveSpending"]</option>
-                                                    <option value="false">@localizer["RejectSpending"]</option>
-                                                </select>
-                                            </div>
                                             <div class="form-group rgw-wide">
                                                 <label for="decision-reason">@localizer["Reason"]</label>
                                                 <textarea id="decision-reason" name="Reason" class="form-control" rows="3" maxlength="4000" required></textarea>

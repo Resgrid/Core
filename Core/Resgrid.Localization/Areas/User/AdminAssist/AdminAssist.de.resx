@@ -2221,7 +2221,8 @@
     <value>Standard-Schwärzungsprofil im zuständigen Offenlegungsworkflow. Prüfen Sie die tatsächlich vorgeschlagene Freigabe vor der Genehmigung.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Autorisiertes Mitglied, das für die Genehmigung der Offenlegung zuständig ist. Die Auswahl eines Genehmigenden gewährt keine fehlenden Berechtigungen oder Zugriff auf geschützte Daten.</value>
+    <value>Autorisiertes Mitglied, das für die Genehmigung der Offenlegung zuständig ist. Die Auswahl eines Genehmigenden gewährt keine fehlenden Berechtigungen oder Zugriff auf geschützte Daten. Wenn festgelegt, signiert die genehmigende Person jedes Paket auf Stufe 2, bevor es freigegeben werden kann.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Konfigurierte Frist für die Offenlegungsprüfung. Klären Sie lokale Verpflichtungen mit dem zuständigen Verantwortlichen; der Standardwert begründet keine gesetzliche Frist.</value>
@@ -6819,6 +6820,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Wie Empfehlungen der nächsten Einheit und die Liste der nächsten Einheiten Kandidaten ordnen: schnellstes Eintreffen (Ausrückzeit plus Fahrzeit, mit gerouteten Fahrzeiten, wenn aktiviert; Standard) oder kürzeste Entfernung in Luftlinie.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Konfiguration der Dispositionsempfehlungen / Eigene Einsatzmittel zuerst</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Ob Einsatzkarten Einheiten und Personen aus externen Gruppen nur für das auswählen, was die eigenen Einsatzmittel nicht abdecken können, egal wie nah die externen sind. Eigene Einsatzmittel in der Ruhezeit gehen weiterhin vor. Standardmäßig aus: Externe werden dann wie alle anderen eingereiht.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Status durch Gedrückthalten setzen</value>
   </data>
@@ -6836,6 +6843,12 @@
   </data>
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>Wenn der Status Transport oder Im Krankenhaus einer Einheit ein anderes Ziel als das im Einsatz zugewiesene hat, verlangen die Apps eine Begründung, und die Änderung wird im Einsatz vermerkt.</value>
+  </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Externe Einsatzmittel alarmieren</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Ob Einheiten und Personen in externen Gruppen zu Einsätzen alarmiert werden. Standardmäßig aus: Sie werden beim Einsatz angezeigt, und ein Disponent fordert sie bei ihrer Organisation an.</value>
   </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Konfiguration der Einsatznummerierung</value>
@@ -7993,7 +8006,7 @@
     <value>Wählen Sie die Nummer Ihrer Abteilung aus und stellen Sie sie bereit, legen Sie fest, ob SMS und Anrufe an sie ausstehende Einsätze erzeugen, und geben Sie sie frei, wenn Sie sie nicht mehr brauchen.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Sobald die Erweiterung aktiv ist, öffnen Sie das Abteilungsmenü und dann Private Inbound Dispatch Number. Suchen Sie nach Land, Vorwahl oder Ziffern, stellen Sie die gewünschte Nummer bereit, aktivieren Sie Ausstehende Einsätze aus SMS erstellen und speichern Sie. Senden Sie dann eine Test-SMS an die Nummer und prüfen Sie Ausstehende Einsätze.</value>
+    <value>Sobald die Erweiterung aktiv ist, öffnen Sie das Abteilungsmenü, dann Einsatzeinstellungen und dann Private Inbound Dispatch Number. Suchen Sie nach Land, Vorwahl oder Ziffern, stellen Sie die gewünschte Nummer bereit, aktivieren Sie Ausstehende Einsätze aus SMS erstellen und speichern Sie. Senden Sie dann eine Test-SMS an die Nummer und prüfen Sie Ausstehende Einsätze.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8023,7 +8036,7 @@
     <value>Die Verlegungsstelle eines Krankenhauses postet Anfragen in einem gemeinsamen Teams-Kanal, und jeder Beitrag wird zu einem ausstehenden Einsatz mit der Standard-Einsatzart und Standardpriorität des Kanals.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Öffnen Sie das Abteilungsmenü und dann Eingangskanäle, und legen Sie für jede Quelle einen Kanal an. Wählen Sie als Verarbeitung Einsatzvorlage oder Enhanced AI, beschränken Sie Zugelassene Absender, legen Sie Standardpriorität und Standard-Einsatzart fest, senden Sie dann eine Testnachricht und prüfen Sie Ausstehende Einsätze.</value>
+    <value>Öffnen Sie das Abteilungsmenü, dann Einsatzeinstellungen und dann Eingangskanäle, und legen Sie für jede Quelle einen Kanal an. Wählen Sie als Verarbeitung Einsatzvorlage oder Enhanced AI, beschränken Sie Zugelassene Absender, legen Sie Standardpriorität und Standard-Einsatzart fest, senden Sie dann eine Testnachricht und prüfen Sie Ausstehende Einsätze.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Enhanced-AI-Einsatzannahme</value>
@@ -8937,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Öffnen Sie das Dokument und wählen Sie „Gerät an Unterzeichner übergeben“ oder fordern Sie eine Unterschrift per Link an. Links gehören zum Add-on des Dokuments und nutzen den gemeinsamen E-Signatur-Dienst dieser Installation; pro Abteilung ist nichts einzurichten.</value>
+    <value>Öffnen Sie das Dokument und wählen Sie „Gerät an Unterzeichner übergeben“ oder fordern Sie eine Unterschrift per Link an. Links gehören zum Add-on des Dokuments und nutzen den gemeinsamen E-Signatur-Dienst dieser Installation; pro Abteilung ist nichts einzurichten. Hat die Person eine Papierfassung unterschrieben, erfassen Sie ihren Namen unter „Auf Papier unterschrieben“ mit Ihrer eigenen Bestätigung; getippte Namen werden bei Zeitberichten und Inspektionen nicht mehr angenommen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9913,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Übernehmen Sie von Resgrid verfasste Startpakete (Einsatzrichtlinien der Feuerwehr, Suche und Rettung, Industriegefahren, Betriebskontinuität, Richtlinien für Polizei und Strafverfolgung, Postenanweisungen für Sicherheitsdienste, Richtlinien für den Arbeitsplatz und eine Gliederung für den Rettungsdienst ohne medizinischen Text) als Entwürfe in Ihrer Sprache in die Bibliothek, wobei Quelle, Lizenz und Version bei jeder Fassung erhalten bleiben.</value>
+    <value>Übernehmen Sie von Resgrid verfasste Startpakete (Einsatzrichtlinien der Feuerwehr, Suche und Rettung, Industriegefahren, Betriebskontinuität, Richtlinien für Polizei und Strafverfolgung, Postenanweisungen für Sicherheitsdienste, Richtlinien für den Arbeitsplatz und eine Gliederung für den Rettungsdienst ohne medizinischen Text) als Entwürfe in Ihrer Sprache in die Bibliothek, wobei Quelle, Lizenz und Version bei jeder Fassung erhalten bleiben. Die NASEMSO National Model EMS Clinical Guidelines v3.0 werden unverändert und nur auf Englisch übernommen, mit Dosierungen, die Sie mit Ihrem ärztlichen Leiter abstimmen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">
@@ -11755,5 +11768,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Wird von Resgrid gesetzt, wenn eine Abteilung über die Registrierung angelegt wird, und entfernt, sobald das registrierende Mitglied seine E-Mail-Adresse bestätigt. Solange sie gesetzt ist, ist die Abteilung nicht aktiv. Schreibgeschützt, keine vom Administrator bearbeitbare Einstellung.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Ankündigungen veröffentlichen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Wer Ankündigungen veröffentlichen, bearbeiten und zurückziehen und sehen darf, wer sie geschlossen hat. Ohne gespeicherte Regel nur Abteilungsadministratoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Ankündigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Nachrichten, die Mitglieder beim nächsten Öffnen der App im Vollbild sehen, jedes Mitglied einmal, für die ganze Abteilung oder für gewählte Gruppen, Rollen, Schichten, Einheitentypen oder Zertifizierungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Erreichen Sie alle, die die App öffnen, ohne eine Flut von Nachrichten, und sehen Sie namentlich, wer es gelesen hat und wer nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Öffnen Sie Ankündigungen, wählen Sie Neue Ankündigung, schreiben Sie Titel und Nachricht, wählen Sie, für wen sie ist, und veröffentlichen Sie. Mit der Berechtigung Ankündigungen veröffentlichen dürfen auch andere veröffentlichen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Ebenen auf Einsatzkarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Mit welchen Ebenen die Karten zum Erfassen und Öffnen von Einsätzen beginnen, festgelegt unter Kartierung, Ebenen. Hydranten und jede Kartenebene der Abteilung können den anderen Karten folgen, immer eingeblendet oder immer ausgeblendet beginnen, damit die Markierung des Einsatzes nicht verdeckt wird. Gilt für neue, aktualisierte, archivierte und geplante Einsätze auf der Website und für die Karte zur Auswahl des Einsatzorts in den Apps. Eine ausgeblendete Ebene lässt sich bei geöffneter Karte weiterhin einschalten; der nächste Einsatz beginnt wieder mit der Einstellung.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

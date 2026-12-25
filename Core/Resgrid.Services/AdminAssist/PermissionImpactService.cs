@@ -40,7 +40,7 @@ namespace Resgrid.Services.AdminAssist
 				var input = await ReadAsync(administrator, type, ct, boundComparisons: false);
 				var requested = targetIds.ToHashSet(StringComparer.Ordinal);
 				var selected = input with { People = input.People.Where(p => p.Id == administrator.UserId).ToArray(), Targets = input.Targets.Where(t => requested.Contains(t.Id)).ToArray() };
-				var allowed = Evaluate(selected, input.Current, true, ct);
+				var allowed = Evaluate(selected, input.Current, true, UnitScope(type), ct);
 				if (Fingerprint(input) != Fingerprint(await ReadAsync(administrator, type, ct, boundComparisons: false))) return null;
 				if (!await access.CanAccessAsync(administrator, false, ct).WaitAsync(ct)) throw new UnauthorizedAccessException();
 				return requested.ToDictionary(id => id, id => allowed.Contains((administrator.UserId, id)), StringComparer.Ordinal);
@@ -58,7 +58,7 @@ namespace Resgrid.Services.AdminAssist
 				// Evaluate a single edge from fresh repository inputs. Do not trust the legacy
 				// visibility cache: a missing matrix currently fails open in that API.
 				var selected = input with { People = input.People.Where(p => p.Id == memberId).ToArray(), Targets = input.Targets.Where(t => t.Id == target).ToArray() };
-				var allowed = Evaluate(selected, input.Current, Scoped(type), ct).Contains((memberId, target));
+				var allowed = Evaluate(selected, input.Current, Scoped(type), UnitScope(type), ct).Contains((memberId, target));
 				if (Fingerprint(input) != Fingerprint(await ReadAsync(administrator, type, ct, boundComparisons: false))) return null;
 				if (!await access.CanAccessAsync(administrator, false, ct).WaitAsync(ct)) throw new UnauthorizedAccessException();
 				return allowed;
@@ -110,8 +110,8 @@ namespace Resgrid.Services.AdminAssist
 				if (request.RoleIds.Except(input.OwnedRoles).Any()) throw new ArgumentException("A selected role is unavailable in this department.");
 				var proposed = new Permission { DepartmentId = actor.DepartmentId, PermissionType = (int)type,
 					Action = request.Action, LockToGroup = request.LockToGroup, Data = string.Join(",", request.RoleIds.OrderBy(id => id)) };
-				var before = Evaluate(input, input.Current, Scoped(type), ct);
-				var after = Evaluate(input, proposed, Scoped(type), ct);
+				var before = Evaluate(input, input.Current, Scoped(type), UnitScope(type), ct);
+				var after = Evaluate(input, proposed, Scoped(type), UnitScope(type), ct);
 				if (Fingerprint(input) != Fingerprint(await ReadAsync(actor, type, ct))) throw new AdminAssistConcurrencyException();
 				void Count(string key, int oldValue, int newValue) => metrics.Add(new("Impact." + key, EvidenceState.Known, oldValue, newValue));
 				Count("PermissionActors", before.Select(p => p.Actor).Distinct().Count(), after.Select(p => p.Actor).Distinct().Count());
@@ -132,7 +132,7 @@ namespace Resgrid.Services.AdminAssist
 			return new(entry.Id, revision, now, "permission-impact-v1", entry.Impact, metrics, Array.Empty<ConfigurationImpactRule>(),
 				new[] { "Impact.NoMutation", "Impact.PermissionScope", "Impact.PermissionTiming", "Impact.Window" }, entry.Location.Url);
 		}
-		private HashSet<(string Actor, string Target)> Evaluate(Inputs input, Permission permission, bool scoped, CancellationToken ct)
+		private HashSet<(string Actor, string Target)> Evaluate(Inputs input, Permission permission, bool scoped, bool unitScope, CancellationToken ct)
 		{
 			var result = new HashSet<(string, string)>();
 			var byGroup = input.Groups.ToDictionary(g => g.Id);
@@ -141,13 +141,16 @@ namespace Resgrid.Services.AdminAssist
 				ct.ThrowIfCancellationRequested();
 				foreach (var target in input.Targets)
 				{
-					bool ancestorAdmin = false; var groupId = target.Group; var visited = new HashSet<int>();
+					bool ancestorAdmin = false, coversTarget = false; var groupId = target.Group; var visited = new HashSet<int>();
 					while (groupId.HasValue)
 					{
 						if (!visited.Add(groupId.Value) || !byGroup.TryGetValue(groupId.Value, out var group)) throw new InvalidOperationException("Invalid group hierarchy.");
-						ancestorAdmin |= group.Admins.Contains(person.Id, StringComparer.OrdinalIgnoreCase); groupId = group.Parent;
+						ancestorAdmin |= group.Admins.Contains(person.Id, StringComparer.OrdinalIgnoreCase);
+						// Units only: someone in a group above the unit's station covers it.
+						coversTarget |= unitScope && person.Group == group.Id;
+						groupId = group.Parent;
 					}
-					var allowed = scoped ? ResourceVisibilityPermission.Allows(permission, person.Admin, person.GroupAdmin, person.Group, target.Group, person.Roles, ancestorAdmin) :
+					var allowed = scoped ? ResourceVisibilityPermission.Allows(permission, person.Admin, person.GroupAdmin, person.Group, target.Group, person.Roles, ancestorAdmin, coversTarget) :
 						policy.IsUserAllowed(permission, person.Admin, person.GroupAdmin, person.Roles.Select(id => new PersonnelRole { PersonnelRoleId = id }).ToList());
 					if (allowed) result.Add((person.Id, target.Id));
 				}

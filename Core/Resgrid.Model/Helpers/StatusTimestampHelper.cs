@@ -36,6 +36,18 @@ namespace Resgrid.Model.Helpers
 			return candidate.Value > nowUtc ? nowUtc : candidate.Value;
 		}
 
+		/// <summary>
+		/// The UTC time to store for a position: what the device sent, or <paramref name="nowUtc"/> when it sent none or one more than
+		/// <see cref="MaxClientSkew"/> ahead. The newest time wins on the map, so a future one would pin the marker until that date.
+		/// Past times are kept (offline replay) and an unzoned time is read as before, as UTC.
+		/// </summary>
+		public static DateTime ResolveLocationTime(DateTime? timestamp, DateTime nowUtc)
+		{
+			var candidate = ToUtc(timestamp, unspecifiedIsUtc: true);
+
+			return !candidate.HasValue || candidate.Value > nowUtc.Add(MaxClientSkew) ? nowUtc : candidate.Value;
+		}
+
 		private static DateTime? ToUtc(DateTime? value, bool unspecifiedIsUtc)
 		{
 			if (!value.HasValue || value.Value == DateTime.MinValue || value.Value == DateTime.MaxValue)

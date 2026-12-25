@@ -1,0 +1,1438 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Checklists" xml:space="preserve">
+    <value>Checklists</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Templates" xml:space="preserve">
+    <value>Checklistsjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Checklists zijn gratis voor alle organisaties.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Guidance" xml:space="preserve">
+    <value>Pas deze basissjablonen voor gebruik aan uw materieel, de procedures van de fabrikant en de lokale vereisten aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Een sjabloon zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Sjabloon bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>Geen sjablonen gevonden voor uw zoekopdracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Critical" xml:space="preserve">
+    <value>Kritiek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailNote" xml:space="preserve">
+    <value>Bij een controle die niet in orde is, is een notitie verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Witness" xml:space="preserve">
+    <value>Een geauthenticeerde opsteller en een ander geauthenticeerd lid moeten het resultaat onafhankelijk van elkaar verifiëren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Maintenance" xml:space="preserve">
+    <value>Onderhoud en werkorders (Readiness Pro)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewChecklist" xml:space="preserve">
+    <value>Nieuwe checklist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDefinitions" xml:space="preserve">
+    <value>Geen checklists op deze pagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>Buiten gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Draft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Published" xml:space="preserve">
+    <value>Gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditChecklist" xml:space="preserve">
+    <value>Checklisteditor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DraftGuidance" xml:space="preserve">
+    <value>Sla een concept op en publiceer het daarna. Bestaande controles behouden hun oorspronkelijk gepubliceerde versie. Voer geen patiëntgegevens in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveDraft" xml:space="preserve">
+    <value>Concept opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishedVersion" xml:space="preserve">
+    <value>Gepubliceerde versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditDraft" xml:space="preserve">
+    <value>Concept bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishDraft" xml:space="preserve">
+    <value>Concept publiceren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishGuidance" xml:space="preserve">
+    <value>Bij het publiceren ontstaat een onveranderlijke versie voor nieuwe controles.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retire" xml:space="preserve">
+    <value>Buiten gebruik stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDraft" xml:space="preserve">
+    <value>Concept verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Doel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectTarget" xml:space="preserve">
+    <value>Selecteer een doel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRun" xml:space="preserve">
+    <value>Checklist starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Geschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Started" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Score" xml:space="preserve">
+    <value>Score</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Passed" xml:space="preserve">
+    <value>In orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Niet in orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Incomplete" xml:space="preserve">
+    <value>Onvolledig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunGuidance" xml:space="preserve">
+    <value>Beantwoord elk item dat van toepassing is. Voor N.v.t. is een reden verplicht. Sla de voortgang op om later verder te gaan. Ingediende antwoorden en bewijsmateriaal kunnen niet worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveProgress" xml:space="preserve">
+    <value>Voortgang opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitRun" xml:space="preserve">
+    <value>Checklist indienen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoScore" xml:space="preserve">
+    <value>Geen toepasselijke score</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Auteur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormerMember" xml:space="preserve">
+    <value>Voormalig lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>Ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessLabel" xml:space="preserve">
+    <value>Getuige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>Item</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>Antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Evidence" xml:space="preserve">
+    <value>Bewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unanswered" xml:space="preserve">
+    <value>Onbeantwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportedLocation" xml:space="preserve">
+    <value>Gemelde locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessInstructions" xml:space="preserve">
+    <value>Voor deze controle moet een ander geauthenticeerd lid de ingediende antwoorden en het bewijsmateriaal onafhankelijk verifiëren. Deel de link naar deze pagina met dat lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attestation" xml:space="preserve">
+    <value>Verklaring van onafhankelijke verificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attest" xml:space="preserve">
+    <value>Verklaren en voltooien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>JSON exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Afdrukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Checklist name" xml:space="preserve">
+    <value>Naam van checklist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Instructions (do not include patient data)" xml:space="preserve">
+    <value>Instructies (vermeld geen patiëntgegevens)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Target type" xml:space="preserve">
+    <value>Soort doel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Passing score (%)" xml:space="preserve">
+    <value>Score om te slagen (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Require reported location" xml:space="preserve">
+    <value>Gemelde locatie verplichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Require a different authenticated member to witness the submission" xml:space="preserve">
+    <value>Vereisen dat een ander aangemeld lid de inzending als getuige bevestigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section name" xml:space="preserve">
+    <value>Naam van sectie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Question / check" xml:space="preserve">
+    <value>Vraag / controle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Item instructions" xml:space="preserve">
+    <value>Instructies bij item</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer type" xml:space="preserve">
+    <value>Antwoordtype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Critical failure overrides the score" xml:space="preserve">
+    <value>Kritieke fout overschrijft de score</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Allow N/A with a reason" xml:space="preserve">
+    <value>N.v.t. met reden toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Require a note on failure" xml:space="preserve">
+    <value>Notitie verplichten bij afkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Require a photo on failure" xml:space="preserve">
+    <value>Foto verplichten bij afkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Score weight (0 excludes this item from the score)" xml:space="preserve">
+    <value>Gewicht in score (0 laat dit item buiten de score)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Passing answer" xml:space="preserve">
+    <value>Goed antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Minimum passing value (optional if maximum is set)" xml:space="preserve">
+    <value>Minimumwaarde om goed te keuren (optioneel als een maximum is ingesteld)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Maximum passing value (optional if minimum is set)" xml:space="preserve">
+    <value>Maximumwaarde om goed te keuren (optioneel als een minimum is ingesteld)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choices (one per line)" xml:space="preserve">
+    <value>Keuzes (één per regel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exact passing choice" xml:space="preserve">
+    <value>Exacte goede keuze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show only when" xml:space="preserve">
+    <value>Alleen tonen wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Also required when" xml:space="preserve">
+    <value>Ook verplicht wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Always / no condition" xml:space="preserve">
+    <value>Altijd / geen voorwaarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Move section up" xml:space="preserve">
+    <value>Sectie omhoog verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Move section down" xml:space="preserve">
+    <value>Sectie omlaag verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove section" xml:space="preserve">
+    <value>Sectie verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Move item up" xml:space="preserve">
+    <value>Item omhoog verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Move item down" xml:space="preserve">
+    <value>Item omlaag verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove item" xml:space="preserve">
+    <value>Item verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Add item" xml:space="preserve">
+    <value>Item toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Add section" xml:space="preserve">
+    <value>Sectie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer status" xml:space="preserve">
+    <value>Status van antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="N/A reason" xml:space="preserve">
+    <value>Reden voor N.v.t.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note (required on failure)" xml:space="preserve">
+    <value>Notitie (verplicht bij afkeuring)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Completion / handover note" xml:space="preserve">
+    <value>Notitie bij voltooiing / overdracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reported latitude" xml:space="preserve">
+    <value>Gemelde breedtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reported longitude" xml:space="preserve">
+    <value>Gemelde lengtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Use current location" xml:space="preserve">
+    <value>Huidige locatie gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Clear signature" xml:space="preserve">
+    <value>Handtekening wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save signature image" xml:space="preserve">
+    <value>Afbeelding van handtekening opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InProgress" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwaitingWitness" xml:space="preserve">
+    <value>Wacht op getuige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pass / Fail" xml:space="preserve">
+    <value>Goedgekeurd / Afgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes / No" xml:space="preserve">
+    <value>Ja / Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Checkbox" xml:space="preserve">
+    <value>Selectievakje</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Numeric reading" xml:space="preserve">
+    <value>Numerieke meetwaarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Free text" xml:space="preserve">
+    <value>Vrije tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Select list" xml:space="preserve">
+    <value>Keuzelijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>Foto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signature" xml:space="preserve">
+    <value>Handtekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Start of shift" xml:space="preserve">
+    <value>Begin van shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit check" xml:space="preserve">
+    <value>Controle van eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Personal gear" xml:space="preserve">
+    <value>Persoonlijke uitrusting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Annual review" xml:space="preserve">
+    <value>Jaarlijks nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Facility" xml:space="preserve">
+    <value>Faciliteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Safety audit" xml:space="preserve">
+    <value>Veiligheidsaudit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Equipment check" xml:space="preserve">
+    <value>Controle van materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Department" xml:space="preserve">
+    <value>Organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group / station" xml:space="preserve">
+    <value>Groep / post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Personnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section {0}" xml:space="preserve">
+    <value>Sectie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Item {0}" xml:space="preserve">
+    <value>Item {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove this section and its items from the draft?" xml:space="preserve">
+    <value>Deze sectie en de items ervan uit het concept verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove this item from the draft?" xml:space="preserve">
+    <value>Dit item uit het concept verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes / checked" xml:space="preserve">
+    <value>Ja / aangevinkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No / unchecked" xml:space="preserve">
+    <value>Nee / niet aangevinkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unnamed earlier item" xml:space="preserve">
+    <value>Eerder item zonder naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer that activates this condition" xml:space="preserve">
+    <value>Antwoord dat deze voorwaarde activeert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>Optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answered" xml:space="preserve">
+    <value>Beantwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="N/A" xml:space="preserve">
+    <value>N/A</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pass" xml:space="preserve">
+    <value>In orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fail" xml:space="preserve">
+    <value>Niet in orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Checked" xml:space="preserve">
+    <value>Aangevinkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unchecked" xml:space="preserve">
+    <value>Niet aangevinkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Passing range: {0} to {1}" xml:space="preserve">
+    <value>Goedgekeurd bereik: {0} tot {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No minimum" xml:space="preserve">
+    <value>Geen minimum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No maximum" xml:space="preserve">
+    <value>Geen maximum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Evidence image (PNG/JPEG, up to 10 MB)" xml:space="preserve">
+    <value>Bewijsafbeelding (PNG/JPEG, maximaal 10 MB)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Draw your signature or upload a signature image. A required independent witness must sign in separately." xml:space="preserve">
+    <value>Teken uw handtekening of upload een afbeelding ervan. Een vereiste onafhankelijke getuige moet zich afzonderlijk aanmelden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signature drawing area. Alternatively upload an image." xml:space="preserve">
+    <value>Tekengebied voor handtekening. U kunt ook een afbeelding uploaden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Draw a signature first." xml:space="preserve">
+    <value>Teken eerst een handtekening.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Site / building / room" xml:space="preserve">
+    <value>Site / gebouw / lokaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reported latitude (required)" xml:space="preserve">
+    <value>Gemelde breedtegraad (verplicht)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Location is unavailable. Enter coordinates manually." xml:space="preserve">
+    <value>De locatie is niet beschikbaar. Voer de coördinaten handmatig in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Location could not be read. Enter coordinates manually." xml:space="preserve">
+    <value>De locatie kon niet worden bepaald. Voer de coördinaten handmatig in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Earlier progress saved; unsaved changes remain." xml:space="preserve">
+    <value>Eerdere voortgang opgeslagen; er zijn nog niet-opgeslagen wijzigingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Progress saved." xml:space="preserve">
+    <value>Voortgang opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="The request could not be completed. Your changes are still on this page." xml:space="preserve">
+    <value>De aanvraag kon niet worden voltooid. Uw wijzigingen staan nog op deze pagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="The request could not be completed." xml:space="preserve">
+    <value>De aanvraag kon niet worden voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Evidence must be at most 10 MB." xml:space="preserve">
+    <value>Bewijs mag maximaal 10 MB groot zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Protected checklist data" xml:space="preserve">
+    <value>Beschermde checklistgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Protected checklists" xml:space="preserve">
+    <value>Beschermde checklists</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unlock checklist data" xml:space="preserve">
+    <value>Checklistgegevens ontgrendelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Verify your identity to view the checklist, answers and evidence." xml:space="preserve">
+    <value>Verifieer uw identiteit om de checklist, antwoorden en bewijsgegevens te bekijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Verify and open" xml:space="preserve">
+    <value>Verifiëren en openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Use this template" xml:space="preserve">
+    <value>Dit sjabloon gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Manage checklists" xml:space="preserve">
+    <value>Checklists beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View checklist results" xml:space="preserve">
+    <value>Checklistresultaten bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Create, edit, publish and retire free checklists." xml:space="preserve">
+    <value>Gratis checklists aanmaken, bewerken, publiceren en buiten gebruik stellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View results from other members. Members retain their own history." xml:space="preserve">
+    <value>Resultaten van andere leden bekijken. Leden behouden hun eigen geschiedenis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Checks" xml:space="preserve">
+    <value>Controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedules" xml:space="preserve">
+    <value>Planningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewSchedule" xml:space="preserve">
+    <value>Nieuwe planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSchedules" xml:space="preserve">
+    <value>Nog geen planningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditSchedule" xml:space="preserve">
+    <value>Planning bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Frequency" xml:space="preserve">
+    <value>Frequentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeZone" xml:space="preserve">
+    <value>Tijdzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SchedulePaused" xml:space="preserve">
+    <value>Gepauzeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleNotes" xml:space="preserve">
+    <value>Notities bij planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleStartDate" xml:space="preserve">
+    <value>Begindatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleEndDate" xml:space="preserve">
+    <value>Einddatum (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesOfDay" xml:space="preserve">
+    <value>Lokale tijdstippen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyDays" xml:space="preserve">
+    <value>Dagen voor wekelijkse controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayOfMonth" xml:space="preserve">
+    <value>Dag van de maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorMonth" xml:space="preserve">
+    <value>Beginmaand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleWorkshift" xml:space="preserve">
+    <value>Werkshift voor controles bij elke shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkshiftFallback" xml:space="preserve">
+    <value>Elke dag lokale tijdstippen gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowMinutes" xml:space="preserve">
+    <value>Tijdvenster voor voltooiing (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleEnabled" xml:space="preserve">
+    <value>Planning ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSchedule" xml:space="preserve">
+    <value>Planning opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueChecks" xml:space="preserve">
+    <value>Uit te voeren controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDueChecks" xml:space="preserve">
+    <value>Geen controles in deze lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduledFor" xml:space="preserve">
+    <value>Gepland voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowEnds" xml:space="preserve">
+    <value>Einde tijdvenster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenCheck" xml:space="preserve">
+    <value>Controle openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExcuseCheck" xml:space="preserve">
+    <value>Controle vrijstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkipReason" xml:space="preserve">
+    <value>Reden voor vrijstelling van deze controle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Scheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Missed" xml:space="preserve">
+    <value>Gemist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Vrijgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerShift" xml:space="preserve">
+    <value>Elke shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Daily" xml:space="preserve">
+    <value>Dagelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Weekly" xml:space="preserve">
+    <value>Wekelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Monthly" xml:space="preserve">
+    <value>Maandelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Quarterly" xml:space="preserve">
+    <value>Driemaandelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SemiAnnual" xml:space="preserve">
+    <value>Om de zes maanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Annual" xml:space="preserve">
+    <value>Jaarlijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleValidation" xml:space="preserve">
+    <value>Controleer de datums, tijdstippen, het doel en de herhalingsinstellingen van de planning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SchedulePermission" xml:space="preserve">
+    <value>U kunt geen checklistplanningen beheren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Deze planning is niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleRequiresPublished" xml:space="preserve">
+    <value>Publiceer de checklist voor u ze inplant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OccurrenceUnavailable" xml:space="preserve">
+    <value>Deze controle is niet beschikbaar of is al gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkipReasonRequired" xml:space="preserve">
+    <value>Voer een reden in van maximaal 4.000 tekens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChecklistCompleted" xml:space="preserve">
+    <value>Checklist voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChecklistFailed" xml:space="preserve">
+    <value>Checklist niet in orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChecklistMissed" xml:space="preserve">
+    <value>Checklist gemist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChecklistScheduleChanged" xml:space="preserve">
+    <value>Checklistplanning gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChecklistOccurrenceSkipped" xml:space="preserve">
+    <value>Checklistcontrole vrijgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleVersionGuidance" xml:space="preserve">
+    <value>Bij het opslaan wordt de huidige gepubliceerde versie vastgelegd. Wijzigingen vervangen toekomstige, niet-gestarte controles; pauzeren annuleert niet-gestarte controles.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleTimeGuidance" xml:space="preserve">
+    <value>Tijdstippen gebruiken deze tijdzone. Een overgeslagen kloktijd schuift vooruit; een herhaalde tijd komt één keer voor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesOfDayGuidance" xml:space="preserve">
+    <value>Voer maximaal acht tijdstippen in, gescheiden door komma's, in 24-uursnotatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthGuidance" xml:space="preserve">
+    <value>Voor maandelijkse of minder frequente controles. In kortere maanden geldt de laatste dag. De beginmaand bepaalt wanneer driemaandelijkse, zesmaandelijkse en jaarlijkse controles vallen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkshiftGuidance" xml:space="preserve">
+    <value>Alleen voor controles bij elke shift. Een geselecteerde werkshift gebruikt de geregistreerde begindatums; anders gelden dagelijks de lokale tijdstippen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueGuidance" xml:space="preserve">
+    <value>Controles voor de komende zeven dagen en onafgewerkte controles. Gemiste controles kunnen nog worden voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderSettings" xml:space="preserve">
+    <value>Checklistherinneringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderHelp" xml:space="preserve">
+    <value>Herinneringen gelden voor controles die beginnen nadat de herinneringen zijn ingeschakeld. Berichten bevatten een aanmeldlink en respecteren de meldingsvoorkeuren van elke persoon. Overzichtsberichten bundelen de wachtende herinneringen per ontvanger.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderEnabled" xml:space="preserve">
+    <value>Checklistherinneringen inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderBefore" xml:space="preserve">
+    <value>Minuten voor het tijdstip waarop de controle moet gebeuren (0 schakelt uit)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderMissed" xml:space="preserve">
+    <value>Verantwoordelijk personeel verwittigen van gemiste controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderDigest" xml:space="preserve">
+    <value>Wachtende herinneringen bundelen in overzichtsberichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderEscalate" xml:space="preserve">
+    <value>Na zoveel minuten achterstand escaleren naar organisatiebeheerders (leeg schakelt uit)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderValidation" xml:space="preserve">
+    <value>Voer een herinneringsinterval van 0–10080 minuten en een escalatie-interval van 1–43200 minuten in, of laat escalatie leeg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveReminders" xml:space="preserve">
+    <value>Herinneringsinstellingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssetUnavailable" xml:space="preserve">
+    <value>Materieel met serienummer is niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Assignment" xml:space="preserve">
+    <value>Toegewezen aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentAutomatic" xml:space="preserve">
+    <value>Automatische toewijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentPermission" xml:space="preserve">
+    <value>U bent niet aangewezen om deze controle uit te voeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentType1" xml:space="preserve">
+    <value>Persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentType2" xml:space="preserve">
+    <value>Personeelsrol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentType3" xml:space="preserve">
+    <value>Groep of post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentType4" xml:space="preserve">
+    <value>Bemanning van de eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentType5" xml:space="preserve">
+    <value>Shiftploeg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentType6" xml:space="preserve">
+    <value>Ploeg van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentAnyCrew" xml:space="preserve">
+    <value>Ploeg van dienst (alle)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentUnavailable" xml:space="preserve">
+    <value>Kies een beschikbare toewijzing in deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarInclude" xml:space="preserve">
+    <value>Paraatheidscontroles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarRange" xml:space="preserve">
+    <value>Kies een kalenderperiode van maximaal 93 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryAsset" xml:space="preserve">
+    <value>Materieel met serienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderFixedTime" xml:space="preserve">
+    <value>Tijdstip van dagelijks overzichtsbericht (tijdzone van de organisatie; heeft voorrang op het begin van de shift)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderShiftStart" xml:space="preserve">
+    <value>Overzichtsbericht verzenden bij het begin van de shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReminderTimeValidation" xml:space="preserve">
+    <value>Voer één tijdstip in met het formaat HH:mm.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChecklistComplianceReport" xml:space="preserve">
+    <value>Nalevingsrapport checklists</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChecklistMissedReport" xml:space="preserve">
+    <value>Rapport gemiste checklists</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessPacketReport" xml:space="preserve">
+    <value>Paraatheidspakket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpectedChecks" xml:space="preserve">
+    <value>Verwachte controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletedChecks" xml:space="preserve">
+    <value>Voltooide controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnTimeChecks" xml:space="preserve">
+    <value>Controles op tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissedChecks" xml:space="preserve">
+    <value>Gemiste termijnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExcusedChecks" xml:space="preserve">
+    <value>Vrijgestelde controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletionRate" xml:space="preserve">
+    <value>Voltooiingsgraad (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissedTrend" xml:space="preserve">
+    <value>Trend van gemiste termijnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComplianceMethod" xml:space="preserve">
+    <value>De periode selecteert controles op hun begintijd. Alleen verstreken geplande tijdvensters tellen mee voor de graad. Vrijgestelde controles worden niet meegerekend; te late voltooiingen blijven gemiste termijnen. Controles op aanvraag en open tijdvensters staan alleen in de geschiedenis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthorizedScope" xml:space="preserve">
+    <value>Alleen resultaten die u mag bekijken, zijn opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportFrom" xml:space="preserve">
+    <value>Vanaf datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportUntil" xml:space="preserve">
+    <value>Tot datum (niet inbegrepen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllTargets" xml:space="preserve">
+    <value>Alle doelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefreshReport" xml:space="preserve">
+    <value>Rapport vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>CSV exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintReport" xml:space="preserve">
+    <value>Rapport afdrukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleReport" xml:space="preserve">
+    <value>Rapport plannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallId" xml:space="preserve">
+    <value>Interventie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LookbackDays" xml:space="preserve">
+    <value>Aantal dagen terugkijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadPacket" xml:space="preserve">
+    <value>PDF en manifest downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacketMethod" xml:space="preserve">
+    <value>De bewijsgegevens beslaan het gekozen aantal dagen vóór de interventie, beoordeeld op het tijdstip van de interventie. Latere inzendingen bewijzen geen eerdere paraatheid. Brongegevens blijven bij de module waartoe ze behoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchedUnits" xml:space="preserve">
+    <value>Gealarmeerde eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedEquipment" xml:space="preserve">
+    <value>Uitgereikt materieel op het tijdstip van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduledReportProtected" xml:space="preserve">
+    <value>De geplande levering bevat een pdf-bericht en een beschermde rapportlink. Open het rapport om uw huidige toegang te verifiëren en beschermde gegevens te ontgrendelen; checklistresultaten en persoonsgegevens worden niet gemaild.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportRangeInvalid" xml:space="preserve">
+    <value>Selecteer een chronologische periode van maximaal 93 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTooLarge" xml:space="preserve">
+    <value>Dit rapport is te groot. Selecteer een kortere periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessCallUnavailable" xml:space="preserve">
+    <value>De interventie is niet beschikbaar of de toegang is geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoricalAssetInvalid" xml:space="preserve">
+    <value>De historische herkomst van het materieel is onvolledig of inconsistent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestrictedChecklistResults" xml:space="preserve">
+    <value>Sommige checklistresultaten vallen buiten uw machtigingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LifecycleHistoryUnavailable" xml:space="preserve">
+    <value>Sommige wijzigingen in de levenscyclus gebeurden na de interventie; de eerdere toestand kan niet worden gereconstrueerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestrictedUnits" xml:space="preserve">
+    <value>Sommige gealarmeerde eenheden zijn niet beschikbaar of vallen buiten uw machtigingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoricalUnitNamesUnavailable" xml:space="preserve">
+    <value>De namen van eenheden zijn de huidige; historische namen zijn niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractorEquipmentUnavailable" xml:space="preserve">
+    <value>De materieelgeschiedenis van de aannemer is niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoricalInventoryUnavailable" xml:space="preserve">
+    <value>Historische gegevens over uitgereikt materieel zijn niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrdersUnavailable" xml:space="preserve">
+    <value>Bewijsgegevens van werkorders worden in een latere fase beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacketCaptureWindow" xml:space="preserve">
+    <value>Voor het vastleggen van paraatheidsbewijs is een interventie nodig en worden de 30 dagen vóór die interventie gebruikt; aangepaste periodes worden niet ondersteund.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetType" xml:space="preserve">
+    <value>Soort doel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Post / groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChecklistsDisabled" xml:space="preserve">
+    <value>Checklists zijn uitgeschakeld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateWorkOrderOnFail" xml:space="preserve">
+    <value>Bij afkeuring een werkorder van Readiness Pro aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessFailureHelp" xml:space="preserve">
+    <value>De checklist blijft gratis. De betaalde opvolging wordt opnieuw geprobeerd wanneer Readiness Pro beschikbaar is; ingestelde veiligheidsblokkeringen moeten afzonderlijk en onafhankelijk worden opgeheven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RelatedWorkOrders" xml:space="preserve">
+    <value>Gerelateerde werkorders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrderPriority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrderPriorityLow" xml:space="preserve">
+    <value>Laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrderPriorityNormal" xml:space="preserve">
+    <value>Normaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrderPriorityHigh" xml:space="preserve">
+    <value>Hoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrderPriorityEmergency" xml:space="preserve">
+    <value>Dringend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUnitStateOnFail" xml:space="preserve">
+    <value>Eenheid buiten dienst stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldAssetOnFail" xml:space="preserve">
+    <value>Materieel buiten dienst stellen voor herstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaintenanceUnavailable" xml:space="preserve">
+    <value>De opslag voor onderhoud is niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionRequired" xml:space="preserve">
+    <value>U hebt geen machtiging om deze actie uit te voeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetUnavailable" xml:space="preserve">
+    <value>Selecteer een beschikbaar doel in uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoricalWorkOrdersUnavailable" xml:space="preserve">
+    <value>Sommige historische toestanden van werkorders konden niet worden gereconstrueerd. Het pakket beweert niet dat het onderhoud volledig is gedekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestrictedWorkOrders" xml:space="preserve">
+    <value>Bewijsgegevens van werkorders zijn beperkt tot wat de lezer momenteel mag bekijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedDataRequired" xml:space="preserve">
+    <value>Beschermde gegevens moeten worden ontgrendeld om door te gaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChecklistsIntro" xml:space="preserve">
+    <value>Stel de controles op die uw ploegen uitvoeren, plan ze in en zie wat er is gedaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>Doorgaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>Nakijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewHint" xml:space="preserve">
+    <value>Controleer de antwoorden hieronder en sla daarna op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredFieldsMissing" xml:space="preserve">
+    <value>Vul de gemarkeerde velden in voordat u doorgaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRowsHelp" xml:space="preserve">
+    <value>Hier staat nog niets. Gebruik de knoppen hierboven om het eerste item aan te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpDefinitions" xml:space="preserve">
+    <value>Een checklist is de reeks vragen die een ploeg beantwoordt. Publiceer er een voordat ze kan worden ingepland of uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRunHint" xml:space="preserve">
+    <value>Kies waarvoor deze controle wordt uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkipHint" xml:space="preserve">
+    <value>Vrijgestelde controles blijven geregistreerd met de reden die u hier opgeeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetireHint" xml:space="preserve">
+    <value>Buiten gebruik stellen stopt nieuwe uitvoeringen en toekomstige geplande controles. De bestaande geschiedenis blijft bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportRangeHint" xml:space="preserve">
+    <value>Controles worden geselecteerd op hun begintijd, niet op het moment waarop ze zijn voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldCallId" xml:space="preserve">
+    <value>De interventie waarvoor het pakket wordt samengesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepScheduleBasics" xml:space="preserve">
+    <value>De planning een naam geven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepScheduleBasicsHint" xml:space="preserve">
+    <value>Hoe deze planning heet en waarvoor ze wordt uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepScheduleTiming" xml:space="preserve">
+    <value>Wanneer ze wordt uitgevoerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepScheduleTimingHint" xml:space="preserve">
+    <value>Hoe vaak de controle opent, en in welke tijdzone die tijden gelden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepScheduleAssignment" xml:space="preserve">
+    <value>Wie ze uitvoert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepScheduleAssignmentHint" xml:space="preserve">
+    <value>Wie verantwoordelijk is voor de controle, en hoeveel tijd die persoon heeft zodra ze opent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldScheduleName" xml:space="preserve">
+    <value>Staat in de lijst met te doen controles, dus maak de naam in één oogopslag herkenbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldWindowMinutes" xml:space="preserve">
+    <value>Hoeveel tijd de ploeg heeft om de controle af te ronden zodra ze opent. Daarna telt ze als gemist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldAssignment" xml:space="preserve">
+    <value>Bij automatische toewijzing gaat de controle naar wie het doel onder zich heeft. Kies een persoon, rol, groep, eenheid of shiftploeg om daarvan af te wijken. Een ploeg wordt telkens opnieuw opgezocht: de leden ervan, of wie er op dat moment van dienst is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="The witness signs at L2 (a fresh step-up or a passkey), bound to the content of the completion" xml:space="preserve">
+    <value>De getuige ondertekent op niveau L2 (een nieuwe extra verificatie of een passkey), gebonden aan de inhoud van de voltooiing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessSignatureRequired" xml:space="preserve">
+    <value>Deze checklist moet door een getuige met een handtekening worden bevestigd. Open de uitvoering en onderteken als getuige.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessSignatureRefused" xml:space="preserve">
+    <value>De handtekening van de getuige is niet geregistreerd, dus de checklist wacht nog op de getuige.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Not scanned" xml:space="preserve">
+    <value>Niet gescand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotScannedHint" xml:space="preserve">
+    <value>Deze server werkt zonder scan van bijlagen, dus deze afbeelding is opnieuw gecodeerd en opgeslagen zonder scan op malware.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplatesOtherRegions" xml:space="preserve">
+    <value>{0} sjablonen voor andere regio's tonen (deze organisatie: {1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotYetReviewed" xml:space="preserve">
+    <value>Nog niet nagekeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotYetReviewedHint" xml:space="preserve">
+    <value>Door Resgrid geschreven voor deze regio en alleen ter beoordeling getoond. Een gekwalificeerde beoordelaar heeft dit nog niet afgetekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateBasis" xml:space="preserve">
+    <value>Ondersteunt de registratie voor: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateTaskOnFail" xml:space="preserve">
+    <value>Bij afkeuring een Workforce Pro-taak openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskCategory" xml:space="preserve">
+    <value>Taakcategorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskCategoryNone" xml:space="preserve">
+    <value>Geen categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskCategoryUnavailable" xml:space="preserve">
+    <value>Niet meer beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskAudience" xml:space="preserve">
+    <value>Taak voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskAudienceSubmitter" xml:space="preserve">
+    <value>Het lid dat de controle heeft ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskAudienceChecklistAssignee" xml:space="preserve">
+    <value>De persoon aan wie de checklist is toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskAudienceRole" xml:space="preserve">
+    <value>Een rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskAudienceRoleId" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskFailureHelp" xml:space="preserve">
+    <value>Een afgekeurd antwoord opent één taak, met de notitie bij het antwoord als privébeschrijving, zolang Workforce Pro actief is. Voor controles die zonder Workforce Pro zijn ingediend, wordt niets geopend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaskAudienceRoleRequired" xml:space="preserve">
+    <value>Kies de rol waarvoor de taak is.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

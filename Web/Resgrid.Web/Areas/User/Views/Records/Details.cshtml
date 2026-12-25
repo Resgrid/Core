@@ -3,6 +3,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Records.RecordDetailView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["ViewRecordHeader"];
 	var record = Model.Aggregate.Record;
@@ -35,11 +36,11 @@
 	</div>
 	<div class="col-sm-8">
 		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-			<a class="btn btn-default" asp-controller="RecordEvidence" asp-action="Index" asp-route-recordId="@record.RmsOperationalRecordId" asp-route-recordKind="Operational">Supporting evidence</a>
+			<a class="btn btn-default" asp-controller="RecordEvidence" asp-action="Index" asp-route-recordId="@record.RmsOperationalRecordId" asp-route-recordKind="Operational">@screenText["Records.SupportingEvidence"]</a>
 			@if (Model.CanEdit && isEditable)
 			{
 				<a class="btn btn-primary" id="adp-edit-link" asp-controller="Records" asp-action="Edit" asp-route-area="User" asp-route-id="@record.RmsOperationalRecordId">@commonLocalizer["Edit"]</a>
-				<a class="btn btn-default" asp-controller="RecordsInventory" asp-action="Edit" asp-route-area="User" asp-route-recordId="@record.RmsOperationalRecordId" asp-route-kind="Operational">@departmentTerms.Apply("Inventory usage")</a>
+				<a class="btn btn-default" asp-controller="RecordsInventory" asp-action="Edit" asp-route-area="User" asp-route-recordId="@record.RmsOperationalRecordId" asp-route-kind="Operational">@departmentTerms.Apply(localizer["InventoryUsage"].Value)</a>
 			}
 			@if (Model.CanAmend && RmsLifecycle.CanTransition((RmsLifecyclePreset)record.LifecyclePreset, Model.State, RmsRecordState.Amended) && record.AmendsRevisionId == null)
 			{
@@ -78,9 +79,11 @@
 			{
 				<div class="alert alert-info">@localizer["AmendmentOpen"]</div>
 			}
+			@* S0: approving the record is an L2 signature; signing records the approval (shown to approvers while the record can be approved). *@
+			@await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.RecordApproval, subjectId = record.RmsOperationalRecordId })
 
 			<div class="ibox">
-				<div class="ibox-title"><h5><i class="fa fa-info-circle"></i> @(Model.IsDefinitionRecord ? Model.DefinitionName + " v" + Model.Aggregate.Record.DefinitionVersion : await departmentTerms.RecordTypeAsync((int)t)) <span class="label label-primary">@Model.State</span></h5></div>
+				<div class="ibox-title"><h5><i class="fa fa-info-circle"></i> @(Model.IsDefinitionRecord ? Model.DefinitionName + " v" + Model.Aggregate.Record.DefinitionVersion : await departmentTerms.RecordTypeAsync((int)t)) <span class="label label-primary">@BuiltInNames.ForEnum(Model.State)</span></h5></div>
 				<div class="ibox-content">
 					<div class="row">
 						<div class="col-md-6">
@@ -117,7 +120,7 @@
 							<dt>@localizer["Call"]</dt><dd><a asp-controller="Dispatch" asp-action="ViewCall" asp-route-area="User" asp-route-callId="@record.CallId">@details.CallNumber <span data-adp-field="@Field("callname")">@details.CallName</span></a></dd>
 							<dt>@commonLocalizer["Type"]</dt><dd>@details.CallType</dd>
 							<dt>@localizer["Location"]</dt><dd data-adp-field="@Field("calladdress")">@details.CallAddress</dd>
-							<dt>@commonLocalizer["Nature"]</dt><dd data-adp-field="@Field("callnature")">@details.CallNature</dd>
+							<dt>@screenText["Records.Nature"]</dt><dd data-adp-field="@Field("callnature")">@details.CallNature</dd>
 						</dl>
 					</div>
 				</div>
@@ -126,6 +129,14 @@
 			@if (Model.IsDefinitionRecord)
 			{
 				@await Html.PartialAsync("_DefinitionValues", Model)
+				@* e-Sign §20: each Signature field (non-repeating sections) of the pinned definition version is an L1 signature point, bound to the
+				   record's current revision; members who may view and edit the record sign. The edit form's checkbox stays the author's own acknowledgement. *@
+				var signatureFields = (Model.Aggregate.DefinitionVersionRow?.Schema?.Sections ?? new List<RecordSectionSchema>()).Where(s => !s.Repeating).SelectMany(s => s.Fields)
+					.Where(f => f.Type == RmsFieldType.Signature && !string.IsNullOrWhiteSpace(f.Key) && (Model.DefinitionLayout == null || Model.DefinitionLayout.IsFieldVisible(f.Key))).ToList();
+				foreach (var signatureField in signatureFields)
+				{
+					@await Component.InvokeAsync("SignaturePoint", new { kind = SignatureSubjectKinds.RecordFieldSignature, subjectId = Resgrid.Services.Records.RecordFieldSignatureSource.SubjectIdFor(record.RmsOperationalRecordId, signatureField.Key) })
+				}
 			}
 			else
 			{
@@ -236,7 +247,7 @@
 						<ul class="list-unstyled">
 							@foreach (var a in Model.Aggregate.Attachments)
 							{
-								<li><a asp-controller="Records" asp-action="Attachment" asp-route-area="User" asp-route-id="@record.RmsOperationalRecordId" asp-route-attachmentId="@a.RmsRecordAttachmentId">@a.FileName</a> <span class="text-muted small">(@a.ByteSize bytes, @Name(a.UploadedByUserId), @When(a.UploadedOn))</span></li>
+								<li><a asp-controller="Records" asp-action="Attachment" asp-route-area="User" asp-route-id="@record.RmsOperationalRecordId" asp-route-attachmentId="@a.RmsRecordAttachmentId">@a.FileName</a> <span class="text-muted small">(@screenText["Records.FileSizeBytes", a.ByteSize], @Name(a.UploadedByUserId), @When(a.UploadedOn))</span></li>
 							}
 						</ul>
 					}
@@ -334,13 +345,13 @@
 					else
 					{
 						<table class="table table-condensed">
-							<thead><tr><th>#</th><th>@localizer["Transition"]</th><th>@localizer["Actor"]</th><th>@commonLocalizer["Date"]</th><th></th></tr></thead>
+							<thead><tr><th>#</th><th>@localizer["Transition"]</th><th>@localizer["Actor"]</th><th>@screenText["Records.Date"]</th><th></th></tr></thead>
 							<tbody>
 								@foreach (var rev in Model.Aggregate.Revisions)
 								{
 									<tr>
 										<td>@rev.RevisionNumber</td>
-										<td>@(((RmsRevisionTransition)rev.Transition).ToString())@(string.IsNullOrWhiteSpace(rev.ReasonCode) ? string.Empty : " (" + rev.ReasonCode + ")")</td>
+										<td>@BuiltInNames.ForEnum((RmsRevisionTransition)rev.Transition)@(string.IsNullOrWhiteSpace(rev.ReasonCode) ? string.Empty : " (" + rev.ReasonCode + ")")</td>
 										<td>@Name(rev.ActorUserId)</td>
 										<td>@When(rev.CreatedOn)</td>
 										<td class="text-right">

@@ -162,6 +162,7 @@ namespace Resgrid.Model.Services
 		/// <returns>Task&lt;List&lt;ScheduledTask&gt;&gt;.</returns>
 		Task<List<ScheduledTask>> GetAllUpcomingStatusScheduledTasksAsync();
 
+		/// <summary>The active report deliveries that have no run logged yet on their department's current local day.</summary>
 		Task<List<ScheduledTask>> GetAllUpcomingOrRecurringReportDeliveryTasksAsync();
 
 		/// <summary>

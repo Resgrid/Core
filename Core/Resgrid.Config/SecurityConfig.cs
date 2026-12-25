@@ -62,6 +62,21 @@ namespace Resgrid.Config
 		public static string EncryptionSaltValue = "CHANGEME_SALT_VALUE_HERE";
 
 		/// <summary>
+		/// The <see cref="EncryptionKey"/> used before the last change. Set it on every host when the key changes: without it every
+		/// two-factor recovery code already handed out, and every authenticator seed encrypted under the derived key, stops
+		/// working. It only reads what the old key wrote; nothing new is written with it. Blank when the key never changed.
+		/// </summary>
+		public static string PreviousEncryptionKey = "";
+
+		/// <summary>The <see cref="EncryptionSaltValue"/> that went with <see cref="PreviousEncryptionKey"/>. Blank means the salt did not change.</summary>
+		public static string PreviousEncryptionSaltValue = "";
+
+		public static bool HasPreviousEncryptionKey() => !string.IsNullOrWhiteSpace(PreviousEncryptionKey);
+
+		public static string PreviousEncryptionSalt() =>
+			string.IsNullOrWhiteSpace(PreviousEncryptionSaltValue) ? EncryptionSaltValue : PreviousEncryptionSaltValue;
+
+		/// <summary>
 		/// Number of PBKDF2-HMAC-SHA256 iterations used when deriving AES-256 encryption keys.
 		/// OWASP recommends a minimum of 600,000 iterations for PBKDF2-HMAC-SHA256 (as of 2023).
 		/// Increase this value over time as hardware capabilities improve.
@@ -75,11 +90,5 @@ namespace Resgrid.Config
 		/// </summary>
 		public static int SignedFileLinkTtlMinutes = 1440;
 
-		/// <summary>
-		/// Accept legacy signed file links that carry no expiry (issued before expiring links
-		/// shipped). Leave true through a deployment transition, then flip false so every
-		/// anonymous file link has a bounded lifetime.
-		/// </summary>
-		public static bool AllowLegacySignedFileLinks = true;
 	}
 }

@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.TwoFactor.EnableAuthenticatorViewModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.TwoFactor.TwoFactor> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["SetupPageTitle"];
     bool enforced = Context.Request.Query.ContainsKey("enforced");
@@ -39,17 +40,17 @@
                     <p>@localizer["SetupInstructions"]</p>
                     <ol>
                         <li>
-                            @string.Format(localizer["SetupStep1"].Value,
-                                Html.Raw("<a href=\"https://support.google.com/accounts/answer/1066447\" target=\"_blank\" rel=\"noopener\">Google Authenticator</a>"),
-                                Html.Raw("<a href=\"https://www.microsoft.com/en-us/security/mobile-authenticator-app\" target=\"_blank\" rel=\"noopener\">Microsoft Authenticator</a>"),
-                                Html.Raw("<a href=\"https://authy.com/\" target=\"_blank\" rel=\"noopener\">Authy</a>"))
+                            @Html.Raw(string.Format(localizer["SetupStep1"].Value,
+                                "<a href=\"https://support.google.com/accounts/answer/1066447\" target=\"_blank\" rel=\"noopener\">Google Authenticator</a>",
+                                "<a href=\"https://www.microsoft.com/en-us/security/mobile-authenticator-app\" target=\"_blank\" rel=\"noopener\">Microsoft Authenticator</a>",
+                                "<a href=\"https://authy.com/\" target=\"_blank\" rel=\"noopener\">Authy</a>"))
                         </li>
                         <li>
                             @localizer["SetupStep2QR"]
                             <br />
                             <kbd>@Model.SharedKey</kbd>
                             <div class="m-t-sm">
-                                <img src="@Model.QrCodeDataUrl" alt="QR Code" style="max-width:200px;" />
+                                <img src="@Model.QrCodeDataUrl" alt="@screenText["Shared.QrCode"]" style="max-width:200px;" />
                             </div>
                         </li>
                         <li>@localizer["SetupStep3"]</li>

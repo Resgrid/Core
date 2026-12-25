@@ -98,7 +98,7 @@
                         <div class="form-group">
                             <label class="col-sm-3 control-label">@localizer["ChatbotMessagesPerUser"]</label>
                             <div class="col-sm-9">
-                                <input type="number" min="0" class="form-control" asp-for="MessagesPerUserPerMinute">
+                                <input type="number" min="1" class="form-control" asp-for="MessagesPerUserPerMinute">
                                 <span class="help-block m-b-none">@localizer["ChatbotMessagesPerUserHelp"]</span>
                             </div>
                         </div>
@@ -106,7 +106,7 @@
                         <div class="form-group">
                             <label class="col-sm-3 control-label">@localizer["ChatbotMessagesPerDept"]</label>
                             <div class="col-sm-9">
-                                <input type="number" min="0" class="form-control" asp-for="MessagesPerDepartmentPerMinute">
+                                <input type="number" min="1" class="form-control" asp-for="MessagesPerDepartmentPerMinute">
                                 <span class="help-block m-b-none">@localizer["ChatbotMessagesPerDeptHelp"]</span>
                             </div>
                         </div>

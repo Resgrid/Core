@@ -14,7 +14,7 @@ FROM wait-${TARGETARCH} AS wait
 
 #FROM mcr.microsoft.com/dotnet/runtime:9.0.3-noble-amd64 AS base
 ## Pinned to the multi-arch index digest (linux/amd64 + linux/arm64) of the tag.
-FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:0a6e8b0922f074cfadd25a53975e9e34f2a499487e3eb06e9343ae035d4ea77f AS base
+FROM dhi.io/aspnetcore:9.0.23-debian13@sha256:01fbaf2715636f7617c6cdc475b3b34d5fc86d96c2295d81b2f400987ba9c844 AS base
 ARG BUILD_VERSION
 WORKDIR /app
 EXPOSE 80
@@ -24,7 +24,7 @@ EXPOSE 80
 ## restore and publish never run under QEMU. The publish output is portable IL (no RID, no
 ## apphost) that runs on either architecture; only the native wkhtmltopdf below is installed
 ## for the target platform.
-FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS build
+FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS build
 ARG BUILD_VERSION
 WORKDIR /src
 ## Root MSBuild files must be present for the restore layer, otherwise the
@@ -74,7 +74,7 @@ RUN chmod +x /app/publish/wait
 ## wkhtmltopdf is a native binary, so it is installed (and its libraries captured) in a stage that
 ## runs on the TARGET platform (under QEMU when cross-building), from the same SDK image as the build.
 ## TARGETARCH (amd64/arm64) matches the Debian architecture in the release .deb names.
-FROM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS wkhtmltopdf
+FROM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS wkhtmltopdf
 ARG TARGETARCH
 ## Install wkhtmltopdf and capture its runtime libraries. IPdfProvider (NRecoProvider) shells out to
 ## /usr/local/bin/wkhtmltopdf for the API's PDF endpoints (invoices, bids, time reports, records

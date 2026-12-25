@@ -160,6 +160,10 @@ namespace Resgrid.Tests.Services
 			unitsService.Setup(u => u.GetUnitsForDepartmentAsync(DeptId)).ReturnsAsync(new List<Unit> { new Unit { UnitId = 5, DepartmentId = DeptId, Name = "Engine 1" } });
 			unitsService.Setup(u => u.GetUnitsForDepartmentIncludingDeletedAsync(DeptId)).ReturnsAsync(new List<Unit> { new Unit { UnitId = 5, DepartmentId = DeptId, Name = "Engine 1" } });
 			unitsService.Setup(u => u.GetUnitByIdAsync(5)).ReturnsAsync(new Unit { UnitId = 5, DepartmentId = DeptId, Name = "Engine 1" });
+			unitsService.Setup(u => u.GetUnitByIdAsync(99)).ReturnsAsync(new Unit { UnitId = 99, DepartmentId = DeptId + 1, Name = "Foreign engine" });
+			var calls = new Mock<ICallsRepository>();
+			calls.Setup(c => c.GetByIdAsync(50)).ReturnsAsync(new Call { CallId = 50, DepartmentId = DeptId, Name = "Own call" });
+			calls.Setup(c => c.GetByIdAsync(60)).ReturnsAsync(new Call { CallId = 60, DepartmentId = DeptId + 1, Name = "Foreign call" });
 			var userProfiles = new Mock<IUserProfileService>();
 			userProfiles.Setup(p => p.GetSelectedUserProfilesAsync(It.IsAny<List<string>>())).ReturnsAsync((List<string> ids) => ids.Select(id => new UserProfile { UserId = id, FirstName = "Member", LastName = id }).ToList());
 			var departments = new Mock<IDepartmentsService>();
@@ -180,7 +184,7 @@ namespace Resgrid.Tests.Services
 			_unitOfWork = TransactionalStores(_profiles, _payComponents, _costComponents);
 			_compensation = new CompensationCostService(profiles.Object, payComponents.Object, costComponents.Object, employments.Object, assignments.Object, events.Object, _unitOfWork.Object, workers: workers.Object);
 			_costing = new FieldCostingService(resourceProfiles.Object, resourceComponents.Object, usage.Object, runs.Object, lines.Object, workers.Object, employments.Object, workEntries.Object, _compensation,
-				bids.Object, bidLines.Object, deployments.Object, personnel.Object, units.Object, reports.Object, entries.Object, expenses.Object, invoices.Object, new Lazy<ICalOesMarsService>(() => mars.Object), unitsService.Object, events.Object);
+				bids.Object, bidLines.Object, deployments.Object, personnel.Object, units.Object, reports.Object, entries.Object, expenses.Object, invoices.Object, new Lazy<ICalOesMarsService>(() => mars.Object), unitsService.Object, events.Object, calls.Object);
 			_demographicsService = new PayDataDemographicsService(demographics.Object, workers.Object, employments.Object, _workforce, events.Object);
 			_reporting = new CaPayDataReportingService(reportRuns.Object, snapshots.Object, rows.Object, artifacts.Object, employers.Object, affiliates.Object, establishments.Object, contractors.Object, workers.Object, employments.Object, assignments.Object,
 				workEntries.Object, facts.Object, demographics.Object, userProfiles.Object, departments.Object, new Lazy<ICommunicationService>(() => communication.Object), null, events.Object);
@@ -414,6 +418,26 @@ namespace Resgrid.Tests.Services
 			await _costing.FreezeCostRunAsync(again.FieldCostRunId, DeptId, User, null, null);
 			(await _costing.GetRunAsync(run.FieldCostRunId, DeptId)).Status.Should().Be((int)FieldCostRunStatuses.Superseded);
 			_audits.Should().Contain(a => a.Type == AuditLogTypes.FieldCostRunFrozen);
+		}
+
+		[TestCase(60, null, "workforce_call_not_found")]
+		[TestCase(50, 99, "workforce_unit_not_found")]
+		public async Task Usage_refuses_another_departments_call_and_unit(int callId, int? unitId, string error)
+		{
+			var entry = new ResourceUsageEntry { DepartmentId = DeptId, SubjectType = (int)ResourceSubjectTypes.Unit, UnitId = unitId ?? 5, CallId = callId, UsageDate = new DateTime(2026, 8, 1), OriginalDistance = 10, DistanceUnit = "mi", Source = (int)UsageSources.Manual };
+			Func<Task> save = () => _costing.SaveUsageEntryAsync(entry, User, null, null);
+			(await save.Should().ThrowAsync<InvalidOperationException>()).WithMessage(error);
+			_usage.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Usage_on_an_own_call_leaves_another_departments_reading_alone()
+		{
+			var foreign = new ResourceUsageEntry { ResourceUsageEntryId = "foreign", DepartmentId = DeptId + 1, SubjectType = (int)ResourceSubjectTypes.Unit, UnitId = 5, CallId = 50, UsageDate = new DateTime(2026, 8, 1), CanonicalDistanceMiles = 90, Source = (int)UsageSources.Gps };
+			_usage.Add(foreign);
+			var saved = await _costing.SaveUsageEntryAsync(new ResourceUsageEntry { DepartmentId = DeptId, SubjectType = (int)ResourceSubjectTypes.Unit, UnitId = 5, CallId = 50, UsageDate = new DateTime(2026, 8, 1), OriginalDistance = 10, DistanceUnit = "mi", Source = (int)UsageSources.Manual }, User, null, null);
+			saved.NeedsReview.Should().BeFalse();
+			foreign.NeedsReview.Should().BeFalse();
 		}
 
 		[Test]

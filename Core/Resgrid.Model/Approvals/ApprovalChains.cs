@@ -354,10 +354,12 @@ namespace Resgrid.Model.Approvals
 
 		public static bool IsApprovalKind(SignatureSubjectKinds kind) => Kinds.Contains(kind);
 
-		/// <summary>Whether amount thresholds mean anything for the kind (the IAP and agreements carry no amount).</summary>
+		/// <summary>
+		/// Whether amount thresholds mean anything for the kind (the IAP and agreements carry no amount; a payroll run's money is protected
+		/// data that the approval document never carries, so every step of its chain applies).
+		/// </summary>
 		public static bool HasAmount(SignatureSubjectKinds kind) =>
-			kind is SignatureSubjectKinds.PurchaseRequisitionApproval or SignatureSubjectKinds.InvoiceApproval or SignatureSubjectKinds.PayrollRunApproval
-				or SignatureSubjectKinds.CalOesMarsPackageApproval;
+			kind is SignatureSubjectKinds.PurchaseRequisitionApproval or SignatureSubjectKinds.InvoiceApproval or SignatureSubjectKinds.CalOesMarsPackageApproval;
 
 		public const string StatementVersion = "approval/1";
 	}

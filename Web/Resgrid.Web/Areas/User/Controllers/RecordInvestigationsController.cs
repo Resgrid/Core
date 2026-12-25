@@ -30,11 +30,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly ICallsService _calls;
 		private readonly IRecordsAuthorizationService _authorization;
 		private readonly IDepartmentsService _departments;
+		private readonly ISignaturePointService _signaturePoints;
 
 		public RecordInvestigationsController(IRecordsInvestigationsService investigations, IRecordsOccupancyService occupancies, IUserProfileService profiles,
 			IRecordsCutoverService cutover, IFeatureToggleService featureToggles, IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer,
-			ICallsService calls, IRecordsAuthorizationService authorization, IDepartmentsService departments) : base(cutover, featureToggles, localizer)
+			ICallsService calls, IRecordsAuthorizationService authorization, IDepartmentsService departments, ISignaturePointService signaturePoints) : base(cutover, featureToggles, localizer)
 		{
+			_signaturePoints = signaturePoints;
 			_departments = departments;
 			_investigations = investigations;
 			_occupancies = occupancies;
@@ -45,6 +47,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private const string Flag = FeatureFlagKeys.RecordsInvestigations;
 		private string Ip => IpAddressHelper.GetRequestIP(Request, true);
+
+		/// <summary>e-Sign §20: findings are approved by signing them (the InvestigationFindingsApproval point) whenever that point is registered.</summary>
+		private bool ApproveBySignature => _signaturePoints.IsRegistered(SignatureSubjectKinds.InvestigationFindingsApproval);
 
 		[HttpGet]
 		public async Task<IActionResult> Index(bool includeClosed = false, string number = null)
@@ -63,7 +68,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var aggregate = await _investigations.GetAsync(DepartmentId, UserId, id, Ip);
 				if (aggregate == null) return NotFound();
-				var model = Prepare(new RecordInvestigationDetailsView { Aggregate = aggregate });
+				var model = Prepare(new RecordInvestigationDetailsView { Aggregate = aggregate, ApproveBySignature = ApproveBySignature });
 				var profiles = await _profiles.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>();
 				model.UserNames = profiles.ToDictionary(p => p.Key, p => (p.Value.FirstName + " " + p.Value.LastName).Trim(), StringComparer.Ordinal);
 				// Adding a case member offers active members only; UserNames still labels everyone already on the case.
@@ -254,6 +259,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> ApproveFindings(string id, CancellationToken cancellationToken)
 		{
 			if (!await ModuleOnAsync(Flag)) return NotFound();
+			// e-Sign §20: approving findings is an L2 signature (the approval panel on the case page); this form approves nothing.
+			if (ApproveBySignature)
+			{
+				NotifyError(Localizer["FindingsApproveBySignature"].Value);
+				return RedirectToAction(nameof(Details), new { id });
+			}
 			try { await _investigations.ApproveFindingsAsync(DepartmentId, UserId, id, cancellationToken); Notify("FindingsApproved"); }
 			catch (Exception ex) { var f = Fail(ex); if (f != null) return f; }
 			return RedirectToAction(nameof(Details), new { id });

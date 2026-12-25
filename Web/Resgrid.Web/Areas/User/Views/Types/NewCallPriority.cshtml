@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Types.NewCallPriorityView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DepartmentTypes> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["NewCallPriorityHeader"];
 }
@@ -84,7 +85,7 @@
                             <div class="col-sm-2">
                                 <audio id="player" controls>
                                     <source id="mp3_src" src="horse.mp3" type="audio/mpeg">
-                                    Your browser does not support the audio element.
+                                    @screenText["Types.AudioNotSupported"]
                                 </audio>
                             </div>
                         </div>

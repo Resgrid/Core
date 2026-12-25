@@ -310,6 +310,18 @@ namespace Resgrid.Tests.TrainingT0
 		}
 
 		[Test]
+		public async Task Turning_a_repeat_on_for_an_old_training_waits_for_the_next_interval()
+		{
+			var start = DateTime.UtcNow.Date.AddYears(-2).AddDays(-10);
+			var training = new Training
+			{
+				DepartmentId = DepartmentId, Name = "Old", Description = "d", TrainingText = "t", CreatedByUserId = Creator, StartsOn = start, RepeatMonths = 12
+			};
+
+			(await _service.SaveAsync(training)).NextRepeatOn.Should().Be(start.AddYears(3), "a date already past would reset everyone on the next worker pass");
+		}
+
+		[Test]
 		public async Task Saving_bounds_the_settings_on_the_server()
 		{
 			var training = new Training

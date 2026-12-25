@@ -526,6 +526,39 @@ namespace Resgrid.Services
 			return result;
 		}
 
+		/// <summary>
+		/// May the picked person still take the slot. Someone the requester invited by name was never held to the slot's roles (the requester
+		/// chose them), so only their membership and being free that day are checked again.
+		/// </summary>
+		private static ShiftActionErrors CheckTaker(ShiftSignupTrade trade, ShiftTradeEligibility eligibility, string takerUserId)
+		{
+			var check = eligibility?.Check(takerUserId) ?? ShiftActionErrors.NotAllowed;
+
+			return check == ShiftActionErrors.NotEligible && !trade.IsOpen ? ShiftActionErrors.None : check;
+		}
+
+		/// <summary>
+		/// A signup can pay for a trade as the swap-back day: it is a day of this department that has not ended, and no other trade already
+		/// gives it away or takes it.
+		/// </summary>
+		private async Task<bool> CanSwapBackAsync(ShiftSignup signup, ShiftSignupTrade trade, int departmentId)
+		{
+			var shift = await GetShiftByIdAsync(signup.ShiftId);
+
+			if (shift == null || shift.DepartmentId != departmentId)
+				return false;
+
+			var department = shift.Department ?? await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
+
+			if (IsOver(await SavedShiftDayAsync(shift, signup.ShiftDay), department, shift))
+				return false;
+
+			bool Claims(ShiftSignupTrade other) => other != null && other.ShiftSignupTradeId != trade.ShiftSignupTradeId && other.HasSelection() && !other.Denied;
+
+			return !Claims(await _shiftSignupTradeRepository.GetShiftSignupTradeByTargetShiftSignupIdAsync(signup.ShiftSignupId)) &&
+				!Claims(await _shiftSignupTradeRepository.GetShiftSignupTradeBySourceShiftSignupIdAsync(signup.ShiftSignupId));
+		}
+
 		public async Task<List<string>> GetTradeEligibleUserIdsAsync(ShiftSignupTrade trade)
 		{
 			var eligibility = await GetTradeEligibilityAsync(trade);
@@ -542,7 +575,8 @@ namespace Resgrid.Services
 			if (!departmentId.HasValue)
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.NotFound);
 
-			if (trade.HasSelection() && !trade.Denied)
+			// Declining a request whose day was taken away from its owner is harmless; offering to take it is not possible.
+			if ((trade.HasSelection() && !trade.Denied) || (accept && !trade.IsOpenForOffers()))
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.InvalidRequest);
 
 			var participant = trade.Users?.FirstOrDefault(x => SameUser(x.UserId, userId));
@@ -597,7 +631,8 @@ namespace Resgrid.Services
 			{
 				var offered = await _shiftSignupRepository.GetByIdAsync(offerId);
 
-				if (offered == null || !SameUser(offered.UserId, userId) || !offered.IsActive() || offered.ShiftSignupId == trade.SourceShiftSignupId)
+				if (offered == null || !SameUser(offered.UserId, userId) || !offered.IsActive() || offered.ShiftSignupId == trade.SourceShiftSignupId ||
+					!await CanSwapBackAsync(offered, trade, departmentId.Value))
 					return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.InvalidOffer);
 			}
 
@@ -635,8 +670,9 @@ namespace Resgrid.Services
 			if (!asApprover && !isRequester)
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.NotAllowed);
 
-			// Once picked, the choice stands unless a supervisor denied it, in which case another offer can be picked.
-			if (trade.HasSelection() && !trade.Denied)
+			// Once picked, the choice stands unless a supervisor denied it, in which case another offer can be picked. A trade closed because its
+			// owner was taken off the day is denied too, but there is nothing left to give away.
+			if (!trade.IsOpenForOffers())
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.InvalidRequest);
 
 			if (await IsTradeDayOverAsync(trade))
@@ -644,6 +680,7 @@ namespace Resgrid.Services
 
 			var offeredUsers = (trade.Users ?? new List<ShiftSignupTradeUser>()).Where(x => x.Offered && !x.Declined).ToList();
 			string takerUserId;
+			int? swapBackSignupId = null;
 
 			if (targetShiftSignupId.HasValue && targetShiftSignupId.Value > 0)
 			{
@@ -651,11 +688,10 @@ namespace Resgrid.Services
 				var offeringUser = offeredUsers.FirstOrDefault(x => x.Shifts != null && x.Shifts.Any(y => y.ShiftSignupId == targetShiftSignupId.Value));
 				var target = offeringUser != null && !trade.IsWorkshiftTrade() ? await _shiftSignupRepository.GetByIdAsync(targetShiftSignupId.Value) : null;
 
-				if (target == null || !target.IsActive() || !SameUser(target.UserId, offeringUser.UserId))
+				if (target == null || !target.IsActive() || !SameUser(target.UserId, offeringUser.UserId) || !await CanSwapBackAsync(target, trade, departmentId.Value))
 					return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.InvalidOffer);
 
-				trade.TargetShiftSignupId = target.ShiftSignupId;
-				trade.UserId = null;
+				swapBackSignupId = target.ShiftSignupId;
 				takerUserId = target.UserId;
 			}
 			else if (!String.IsNullOrWhiteSpace(acceptedUserId))
@@ -665,14 +701,21 @@ namespace Resgrid.Services
 				if (accepted == null)
 					return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.InvalidOffer);
 
-				trade.UserId = accepted.UserId;
-				trade.TargetShiftSignupId = null;
 				takerUserId = accepted.UserId;
 			}
 			else
 			{
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.InvalidRequest);
 			}
+
+			// The taker offered some time ago: they may have left, been put on that day or lost the role since.
+			var takerCheck = CheckTaker(trade, await GetTradeEligibilityAsync(trade), takerUserId);
+
+			if (takerCheck != ShiftActionErrors.None)
+				return ShiftActionResult<ShiftSignupTrade>.Fail(takerCheck);
+
+			trade.TargetShiftSignupId = swapBackSignupId;
+			trade.UserId = swapBackSignupId.HasValue ? null : takerUserId;
 
 			var shift = trade.SourceShiftSignup?.Shift;
 
@@ -823,7 +866,7 @@ namespace Resgrid.Services
 			var trades = await _shiftSignupTradeRepository.GetShiftSignupTradesByDepartmentIdAsync(departmentId, localToday.AddDays(-1));
 			var loaded = await LoadTradesAsync((trades ?? Enumerable.Empty<ShiftSignupTrade>()).Where(x => x.IsOpen && x.IsOpenForOffers()).Select(x => x.ShiftSignupTradeId));
 
-			return loaded.Where(x => x.GetDepartmentId() == departmentId).ToList();
+			return loaded.Where(x => x.GetDepartmentId() == departmentId && x.IsOpenForOffers()).ToList();
 		}
 
 		public async Task<List<ShiftSignupTrade>> GetTradesForUserAsync(int departmentId, string userId)

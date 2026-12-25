@@ -407,4 +407,10 @@
   <data name="DepartmentActivationContinue" xml:space="preserve">
     <value>Після підтвердження перейдіть до своєї панелі.</value>
   </data>
+  <data name="SharedAccountProfileInfo" xml:space="preserve">
+    <value>Ця особа користується цим обліковим записом також в іншому підрозділі. Ім'я, електронна пошта, номери телефонів, мова та сповіщення належать особі, і змінити їх може лише вона. Усе, що зберігає ваш підрозділ (ідентифікаційний номер, група, ролі, адреси, власні поля та налаштування підрозділу), можна редагувати тут.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Введіть лише адресу електронної пошти, наприклад name@example.com.</value>
+  </data>
 </root>

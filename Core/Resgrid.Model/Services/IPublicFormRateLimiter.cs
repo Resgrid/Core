@@ -23,7 +23,9 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		CallExportPdf = 6,
 		/// <summary>Signed-out lookups of whether an email address, username or department name is already registered.</summary>
-		RegistrationLookup = 7
+		RegistrationLookup = 7,
+		/// <summary>Inbound email posts to an address that does not exist, while the webhook has no secret.</summary>
+		InboundEmailRefused = 8
 	}
 
 	/// <summary>

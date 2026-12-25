@@ -24,7 +24,7 @@ namespace Resgrid.Tests.Services
 	[TestFixture]
 	public class ContractorBillingLocalizationTests
 	{
-		public static IEnumerable<string> Cultures => SupportedLocales.GetSupportedCultures();
+		public static IEnumerable<string> Cultures => Resgrid.Tests.Localization.LanguagesInProgress.CulturesFor("Areas/User/ContractorBilling/ContractorBilling");
 
 		[Test]
 		public void Contractor_views_controllers_and_service_errors_resolve_real_resource_keys()
@@ -82,6 +82,7 @@ namespace Resgrid.Tests.Services
 			["de"] = new[] { "BandType", "Name", "Optional", "Person", "Status" },
 			["es"] = new[] { "No", "Subtotal" },
 			["fr"] = new[] { "Actions", "Code", "Date", "Description", "EntryTypePersonnelCertification", "LineTypePersonnelCertification", "Notes", "Personnel" },
+			["nl"] = new[] { "Code", "Contract", "ContractTypeProject", "Label", "Open", "Pdf", "Premium", "Status" },
 			["it"] = new[] { "File", "No" },
 			["pl"] = new[] { "Status" },
 			["sv"] = new[] { "BandType", "Person", "StartOn", "Status" },

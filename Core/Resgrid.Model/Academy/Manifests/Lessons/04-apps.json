@@ -49,6 +49,7 @@
     "es": "Instalar la aplicación de Resgrid adecuada en cada dispositivo",
     "fr": "Installer la bonne application Resgrid sur chaque appareil",
     "it": "Installare l’app Resgrid giusta su ogni dispositivo",
+    "nl": "De juiste Resgrid-app op elk toestel zetten",
     "pl": "Zainstaluj właściwą aplikację Resgrid na każdym urządzeniu",
     "sv": "Rätt Resgrid-app på varje enhet",
     "uk": "Встановіть потрібний застосунок Resgrid на кожен пристрій"
@@ -66,6 +67,7 @@
         "es": "¿Qué aplicación es para el personal sobre el terreno?",
         "fr": "Quelle application est destinée aux intervenants sur le terrain ?",
         "it": "Quale app è pensata per i soccorritori sul campo?",
+        "nl": "Welke app is bedoeld voor hulpverleners op het terrein?",
         "pl": "Która aplikacja jest przeznaczona dla ratowników w terenie?",
         "sv": "Vilken app är avsedd för utryckande personal?",
         "uk": "Який застосунок призначений для рятувальників на виїзді?"
@@ -81,6 +83,7 @@
             "es": "La aplicación de respuesta en su teléfono",
             "fr": "L’application d’intervention sur leur téléphone",
             "it": "L’app per soccorritori sul telefono",
+            "nl": "De Responder-app op hun telefoon",
             "pl": "Aplikacja dla ratowników na telefonie",
             "sv": "Responder-appen i telefonen",
             "uk": "Застосунок для рятувальників на телефоні"
@@ -96,6 +99,7 @@
             "es": "El portal de facturación",
             "fr": "Le portail de facturation",
             "it": "Il portale di fatturazione",
+            "nl": "Het facturatieportaal",
             "pl": "Portal rozliczeń",
             "sv": "Faktureringsportalen",
             "uk": "Портал оплати"
@@ -111,6 +115,7 @@
             "es": "El asistente de importación del administrador",
             "fr": "L’assistant d’importation des administrateurs",
             "it": "La procedura guidata di importazione per amministratori",
+            "nl": "De importwizard voor beheerders",
             "pl": "Kreator importu administratora",
             "sv": "Administratörens importguide",
             "uk": "Майстер імпорту для адміністратора"
@@ -130,6 +135,7 @@
         "es": "¿Por qué instalar las aplicaciones en los teléfonos de los miembros?",
         "fr": "Pourquoi installer les applications sur les téléphones des membres ?",
         "it": "Perché installare le app sui telefoni dei membri?",
+        "nl": "Waarom de apps op de telefoons van leden installeren?",
         "pl": "Po co instalować aplikacje na telefonach członków?",
         "sv": "Varför installera apparna i medlemmarnas telefoner?",
         "uk": "Навіщо встановлювати застосунки на телефони учасників?"
@@ -145,6 +151,7 @@
             "es": "Para cambiar el plan del departamento",
             "fr": "Pour changer la formule du service",
             "it": "Per cambiare il piano del dipartimento",
+            "nl": "Om het abonnement van de organisatie te wijzigen",
             "pl": "Aby zmienić plan jednostki",
             "sv": "För att byta organisationens plan",
             "uk": "Щоб змінити тариф підрозділу"
@@ -160,6 +167,7 @@
             "es": "Para recibir alertas y responder rápido",
             "fr": "Pour recevoir les alertes et répondre vite",
             "it": "Per ricevere allarmi e rispondere in fretta",
+            "nl": "Om waarschuwingen te ontvangen en snel te reageren",
             "pl": "Aby otrzymywać alarmy i szybko reagować",
             "sv": "För att få larm och svara snabbt",
             "uk": "Щоб отримувати сповіщення й швидко реагувати"
@@ -175,6 +183,7 @@
             "es": "Para borrar llamadas antiguas",
             "fr": "Pour supprimer d’anciennes interventions",
             "it": "Per eliminare chiamate vecchie",
+            "nl": "Om oude interventies te verwijderen",
             "pl": "Aby usuwać stare zgłoszenia",
             "sv": "För att radera gamla larm",
             "uk": "Щоб видаляти старі виклики"
@@ -194,6 +203,7 @@
         "es": "Todas las funciones de Resgrid solo se pueden usar desde un ordenador de escritorio.",
         "fr": "Toutes les fonctions de Resgrid ne s’utilisent que depuis un ordinateur de bureau.",
         "it": "Tutte le funzioni di Resgrid si possono usare solo da un computer fisso.",
+        "nl": "Alle functies van Resgrid kunnen alleen vanaf een desktopcomputer worden gebruikt.",
         "pl": "Wszystkie funkcje Resgrid działają tylko na komputerze stacjonarnym.",
         "sv": "Alla funktioner i Resgrid kan bara användas från en stationär dator.",
         "uk": "Усі функції Resgrid можна використовувати лише з настільного комп’ютера."

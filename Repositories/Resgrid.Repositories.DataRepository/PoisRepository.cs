@@ -39,6 +39,40 @@ namespace Resgrid.Repositories.DataRepository
 		private string Tbl(string name) => IsPostgres ? $"{_sqlConfiguration.SchemaName}.{name.ToLowerInvariant()}" : $"{_sqlConfiguration.SchemaName}.[{name}]";
 		private static string Col(string name) => IsPostgres ? name.ToLowerInvariant() : $"[{name}]";
 
+		public async Task<List<Poi>> GetByIdsAsync(int departmentId, IReadOnlyCollection<int> poiIds, CancellationToken cancellationToken = default)
+		{
+			var pois = new List<Poi>();
+			var chunks = (poiIds ?? Array.Empty<int>()).Where(id => id > 0).Distinct().Chunk(DeleteIdChunkSize).ToList();
+			if (chunks.Count == 0)
+				return pois;
+
+			var match = IsPostgres ? $"p.{Col("PoiId")} = ANY({P}Ids)" : $"p.{Col("PoiId")} IN {P}Ids";
+			var sql = $"SELECT p.*, pt.* FROM {Tbl("Pois")} p INNER JOIN {Tbl("POITypes")} pt ON pt.{Col("PoiTypeId")} = p.{Col("PoiTypeId")} WHERE pt.{Col("DepartmentId")} = {P}DepartmentId AND {match}";
+
+			async Task ReadAsync(DbConnection connection)
+			{
+				foreach (var chunk in chunks)
+				{
+					var parameters = new DynamicParameters();
+					parameters.Add("DepartmentId", departmentId);
+					parameters.Add("Ids", IsPostgres ? (object)chunk : chunk.ToList());
+					pois.AddRange(await connection.QueryAsync<Poi, PoiType, Poi>(new Dapper.CommandDefinition(sql, parameters, _unitOfWork.Transaction, cancellationToken: cancellationToken),
+						(poi, type) => { poi.Type = type; return poi; }, splitOn: "PoiTypeId"));
+				}
+			}
+
+			if (_unitOfWork?.Connection != null)
+			{
+				await ReadAsync(_unitOfWork.CreateOrGetConnection());
+				return pois;
+			}
+
+			await using var own = _connectionProvider.Create();
+			await own.OpenAsync(cancellationToken);
+			await ReadAsync(own);
+			return pois;
+		}
+
 		public async Task<IReadOnlyList<int>> DeleteForTypeAsync(int poiTypeId, IReadOnlyCollection<int> poiIds, CancellationToken cancellationToken = default)
 		{
 			var chunks = (poiIds ?? Array.Empty<int>()).Where(id => id > 0).Distinct().Chunk(DeleteIdChunkSize).ToList();

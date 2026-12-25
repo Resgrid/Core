@@ -10,6 +10,7 @@ import {
 } from '@microsoft/signalr';
 import { getEventingToken } from '../../runtime/eventingToken';
 import { getBrowserConfig } from '../../runtime/browserConfig';
+import { screenText } from '../../runtime/screenText';
 import { getMessagesAfter } from './chatApi';
 import {
   addPendingAck,
@@ -220,7 +221,7 @@ class ChatHub {
       if (payload.UserId === getCurrentUserId()) {
         this.joinedChannels.delete(payload.ChannelId);
         removeChannel(payload.ChannelId);
-        setNotice('You were removed from a chat channel.');
+        setNotice(screenText('Chat.RemovedFromChannel', 'You were removed from a chat channel.'));
       }
     });
     connection.on(CHAT_HUB_EVENTS.ChatbotTyping, (arg: unknown) => {
@@ -236,7 +237,7 @@ class ChatHub {
       }
       const channelId = pick<string>(source, 'channelId', 'ChannelId');
       const userId = pick<string>(source, 'userId', 'UserId');
-      const displayName = pick<string>(source, 'displayName', 'DisplayName') ?? 'Someone';
+      const displayName = pick<string>(source, 'displayName', 'DisplayName') ?? screenText('Chat.Someone', 'Someone');
       const isTyping = pick<boolean>(source, 'isTyping', 'IsTyping') ?? false;
       if (!channelId || !userId || userId === getCurrentUserId()) {
         return;

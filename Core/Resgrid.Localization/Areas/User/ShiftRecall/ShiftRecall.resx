@@ -532,4 +532,7 @@
   <data name="Notice.PollClosed.Message" xml:space="preserve">
     <value>The deployment availability poll is closed. Thank you for answering.</value>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Your department has started too many recalls or sent too many messages in a short time. Try again later.</value>
+  </data>
 </root>

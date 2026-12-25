@@ -1001,7 +1001,10 @@
   <data name="DefaultRedactionProfile" xml:space="preserve"><value>Προεπιλεγμένο προφίλ απόκρυψης</value></data>
   <data name="DefaultRedactionProfileHelp" xml:space="preserve"><value>Εφαρμόζεται σε νέο αίτημα εκτός αν ο υπεύθυνος επιλέξει άλλο.</value></data>
   <data name="DisclosureReleaseApprover" xml:space="preserve"><value>Εγκρίνων την έκδοση</value></data>
-  <data name="DisclosureReleaseApproverHelp" xml:space="preserve"><value>Το μέλος που εγκρίνει την έκδοση των πακέτων. Αφήστε κενό για οποιονδήποτε διαχειριστή τμήματος.</value></data>
+  <data name="DisclosureReleaseApproverHelp" xml:space="preserve">
+    <value>Το μέλος που πρέπει να εγκρίνει με υπογραφή κάθε πακέτο πριν εκδοθεί. Αφήστε κενό ώστε οποιοσδήποτε διαχειριστής τμήματος να εκδίδει χωρίς αυτή την έγκριση.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DisclosureApproverAnyAdmin" xml:space="preserve"><value>Οποιοσδήποτε διαχειριστής τμήματος</value></data>
   <data name="RedactionProfileStandard" xml:space="preserve"><value>Τυπικό - απόκρυψη περιορισμένου περιεχομένου</value></data>
   <data name="RedactionProfileNoPersonalIdentifiers" xml:space="preserve"><value>Χωρίς προσωπικά στοιχεία - απόκρυψη και των ταυτοτήτων συμμετεχόντων</value></data>
@@ -2785,5 +2788,41 @@
   </data>
   <data name="BulkDeliveryLimitReached" xml:space="preserve">
     <value>Δεν στάλθηκε με e-mail: το τμήμα σας έχει φτάσει προς το παρόν το όριο αποστολής. Κατεβάστε το αντί γι' αυτό.</value>
+  </data>
+  <data name="ApprovalSignsHelp" xml:space="preserve">
+    <value>Η έγκριση της αναφοράς άλλου μέλους είναι υπογραφή: επαληθεύετε ξανά την ταυτότητά σας και η υπογραφή δεσμεύεται σε αυτή την αναθεώρηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveAndFinalize" xml:space="preserve">
+    <value>Έγκριση και οριστικοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepUpRequired" xml:space="preserve">
+    <value>Η έγκριση αυτής της αναφοράς απαιτεί νέο έλεγχο ταυτότητας (step-up ή passkey). Χρησιμοποιήστε ξανά «Έγκριση και οριστικοποίηση».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisclosureReleaseApprovalRequired" xml:space="preserve">
+    <value>Αυτό το πακέτο δεν μπορεί να εκδοθεί μέχρι να το υπογράψει ο εγκρίνων την έκδοση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueBySignature" xml:space="preserve">
+    <value>Εκδώστε την άδεια υπογράφοντάς την στο πλαίσιο έκδοσης στη σελίδα της άδειας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueSignatureHelp" xml:space="preserve">
+    <value>Η υπογραφή εκδίδει την άδεια. Ισχύει από την αποθηκευμένη ημερομηνία έναρξης ισχύος (ή την ημέρα της υπογραφής) έως την αποθηκευμένη ημερομηνία λήξης (ή για τη διάρκεια του τύπου άδειας). Ορίστε τις ημερομηνίες με την Επεξεργασία πριν υπογράψετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>Αφήστε κενό για να ισχύσει η άδεια από την ημέρα έκδοσής της.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsApproveBySignature" xml:space="preserve">
+    <value>Εγκρίνετε τα πορίσματα υπογράφοντάς τα στο πλαίσιο έγκρισης στη σελίδα της υπόθεσης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConnectorTermsReferenceRequired" xml:space="preserve">
+    <value>Καταγράψτε πού βρίσκονται οι όροι της πηγής πριν τους αποδεχτείτε.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

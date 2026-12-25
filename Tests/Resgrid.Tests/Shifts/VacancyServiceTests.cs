@@ -55,6 +55,7 @@ namespace Resgrid.Tests.Shifts
 		private Mock<IShiftsService> _shifts;
 		private Mock<IMemberLeaveService> _leave;
 		private Mock<IEventAggregator> _events;
+		private Mock<IDepartmentAbuseLimiter> _limiter;
 		private Mock<IRosterService> _roster;
 		private Mock<IShiftPositionsService> _positions;
 		private Mock<IMemberAvailabilityService> _availability;
@@ -178,6 +179,8 @@ namespace Resgrid.Tests.Shifts
 			_leave.Setup(l => l.GetOffDutyOverlappingAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(() => _leaves.ToList());
 
 			_events = new Mock<IEventAggregator>();
+			_limiter = new Mock<IDepartmentAbuseLimiter>();
+			_limiter.Setup(l => l.TryAcquireMessageSendAsync(It.IsAny<Department>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 			_events.Setup(e => e.SendMessage(It.IsAny<VacancyWorkflowEvent>())).Callback<VacancyWorkflowEvent>(e => { lock (_gate) _workflow.Add(e); });
 			_events.Setup(e => e.SendMessage(It.IsAny<AuditEvent>())).Callback<AuditEvent>(e => { lock (_gate) _audits.Add(e); });
 
@@ -239,7 +242,7 @@ namespace Resgrid.Tests.Shifts
 				new Lazy<IShiftPositionsService>(() => _positions.Object), new Lazy<IMemberAvailabilityService>(() => _availability.Object),
 				new Lazy<ILaborRulesService>(() => _labor.Object), new Lazy<IShiftCoverageService>(() => _coverage.Object),
 				new Lazy<ICertificationService>(() => _certifications.Object), new Lazy<IShiftOutreachService>(() => _outreach.Object),
-				new Lazy<ICommunicationService>(() => _communication.Object), new Lazy<ICallbackListService>(() => _hiring), admission.Object);
+				new Lazy<ICommunicationService>(() => _communication.Object), new Lazy<ICallbackListService>(() => _hiring), admission.Object, _limiter.Object);
 		}
 
 		// ---------------------------------------------------------------- helpers
@@ -854,6 +857,32 @@ namespace Resgrid.Tests.Shifts
 			var cancelled = _vacancyRows.Get(vacancy.StaffingVacancyId);
 			cancelled.Status.Should().Be((int)VacancyStatuses.Cancelled);
 			cancelled.ReasonCode.Should().Be((int)VacancyReasonCodes.MemberReturned);
+		}
+
+		[TestCase(-30, 0)] // filled after the analyzer last looked: the alert's shortfall still includes that seat
+		[TestCase(-90, 1)] // filled before it looked: the shortfall is what is left
+		public async Task A_seat_filled_from_another_source_since_the_analyzer_looked_is_not_opened_again(int filledMinutesAgo, int expected)
+		{
+			var now = DateTime.UtcNow;
+			_policy.OpenFromAnalyzer = true;
+			_coverage.Setup(c => c.IsEnabledAsync(Dept)).ReturnsAsync(true);
+			_coverage.Setup(c => c.GetOpenAlertsAsync(Dept, It.IsAny<int>())).ReturnsAsync(new List<ShiftCoverageAlert>
+			{
+				new ShiftCoverageAlert
+				{
+					ShiftCoverageAlertId = 12, DepartmentId = Dept, ShiftId = ShiftId, ShiftDayId = DayId, DepartmentGroupId = Station1, RoleId = Firefighter,
+					Required = 2, Filled = 1, StartsOnUtc = _start, EndsOnUtc = _start.AddHours(24), LastSeenOn = now.AddMinutes(-60)
+				}
+			});
+			_vacancyRows.Change(Vacancy().StaffingVacancyId, v =>
+			{
+				v.Status = (int)VacancyStatuses.Filled;
+				v.FilledOn = now.AddMinutes(filledMinutesAgo);
+			});
+
+			await _service.SyncAnalyzerAsync(Dept, _policy, now);
+
+			_vacancyRows.All.Count(v => v.Source == (int)VacancySources.Analyzer).Should().Be(expected);
 		}
 
 		// ---------------------------------------------------------------- expiry and the unfilled alert

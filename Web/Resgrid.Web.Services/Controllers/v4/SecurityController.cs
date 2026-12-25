@@ -72,7 +72,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var departmentMembership = await _departmentsService.GetDepartmentMemberAsync(UserId, DepartmentId, false);
 			var roles = await _personnelRolesService.GetRolesForUserAsync(UserId, DepartmentId);
 
-			if (departmentMembership == null)
+			if (departmentMembership == null || department == null)
 				return Unauthorized();
 
 			if (departmentMembership.IsAdmin.HasValue)
@@ -92,8 +92,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			result.Data.NovuDispatchSubscriberHash = _novuProvider.GetDispatchUserSubscriberHash(UserId, department.Code);
 
 			var profile = await _userProfileService.GetProfileByUserIdAsync(UserId);
-			result.Data.EmailAddress = profile.MembershipEmail;
-			result.Data.FullName = profile.FullName.AsFirstNameLastName;
+			result.Data.EmailAddress = profile?.MembershipEmail;
+			result.Data.FullName = profile?.FullName.AsFirstNameLastName;
 
 			bool isGroupAdmin = false;
 			result.Data.Groups = new List<GroupRightData>();

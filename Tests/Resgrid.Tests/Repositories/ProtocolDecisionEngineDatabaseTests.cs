@@ -183,6 +183,19 @@ INSERT INTO {T("Calls")} ({T("DepartmentId")}, {T("LoggedOn")}, {T("Number")}, {
 			Migrate(P4(), r => r.MigrateUp());
 		}
 
+		[OneTimeTearDown]
+		public async Task Remove_only_this_fixture_database()
+		{
+			if (_database == null)
+				return;
+			DataConfig.DatabaseType = _previous;
+			NpgsqlConnection.ClearAllPools();
+			SqlConnection.ClearAllPools();
+			await using var master = Connect(_master);
+			await master.ExecuteAsync(IsPostgres
+				? $"DROP DATABASE IF EXISTS {_database} WITH (FORCE)"
+				: $"IF DB_ID('{_database}') IS NOT NULL BEGIN ALTER DATABASE [{_database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{_database}]; END");
+		}
 
 		private async Task<int> CountSchemaAsync()
 		{

@@ -36,6 +36,7 @@ using System.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Resgrid.Model.Security;
+using Resgrid.Localization.Areas.User.ScreenText;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -312,7 +313,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var groups = new List<DepartmentGroup>();
 			var defaultGroup = new DepartmentGroup();
-			defaultGroup.Name = "No Group";
+			defaultGroup.Name = ScreenTexts.Get("Msg.NoGroup");
 			groups.Add(defaultGroup);
 			groups.AddRange(await _departmentGroupsService.GetAllGroupsForDepartmentAsync(model.Department.DepartmentId));
 
@@ -524,7 +525,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.CanResetPassword = !model.IsOwnProfile && userId != model.Department.ManagingUserId &&
 				(model.Department.IsUserAnAdmin(UserId) ||
 				 (group != null && group.IsUserGroupAdmin(UserId) && !model.Department.IsUserAnAdmin(userId)));
-			model.RequirePasswordResetViaEmail = await _departmentSettingsService.GetRequirePasswordResetViaEmailAsync(DepartmentId);
+			model.IsSharedAccount = !model.IsOwnProfile && await _departmentsService.IsAccountSharedOutsideDepartmentAsync(DepartmentId, userId);
+			model.RequirePasswordResetViaEmail = model.IsSharedAccount ||
+				await _departmentSettingsService.GetRequirePasswordResetViaEmailAsync(DepartmentId);
 
 			if (model.IsOwnProfile)
 				model.ActiveDataExportRequest = await _gdprDataExportService.GetActiveRequestByUserIdAsync(userId);
@@ -549,6 +552,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// An attacker could submit IsOwnProfile=true to gain access to the password/username
 			// change code paths while targeting another user's profile.
 			model.IsOwnProfile = model.UserId == UserId;
+			model.Profile ??= new UserProfile();
 
 			// SECURITY: the free-plan rule (no texts) is decided from the department's plan, never the posted hidden field:
 			// posting IsFreePlan=false would otherwise switch texting back on for a free department.
@@ -571,9 +575,27 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var storedContactProfile = await _userProfileService.GetProfileByUserIdAsync(model.UserId, true);
 
 				model.Email = model.User.Email;
-				model.Profile ??= new UserProfile();
 				model.Profile.MobileNumber = storedContactProfile?.MobileNumber;
 				model.Profile.HomeNumber = storedContactProfile?.HomeNumber;
+			}
+
+			// SECURITY: the profile (name, email, phones, notification choices) belongs to the account, not to one department. When other
+			// departments use the account too, an administrator here changes only what this department keeps about the member.
+			model.IsSharedAccount = !model.IsOwnProfile && await _departmentsService.IsAccountSharedOutsideDepartmentAsync(DepartmentId, model.UserId);
+			if (model.IsSharedAccount)
+			{
+				var storedProfile = await _userProfileService.GetProfileByUserIdAsync(model.UserId, true) ?? new UserProfile { UserId = model.UserId };
+				storedProfile.IdentificationNumber = model.Profile.IdentificationNumber; // department-scoped, see SaveMemberSensitiveProfileAsync
+
+				model.Profile = storedProfile;
+				model.Email = model.User.Email;
+				model.FirstName = storedProfile.FirstName;
+				model.LastName = storedProfile.LastName;
+				model.Carrier = (MobileCarriers)storedProfile.MobileCarrier;
+
+				foreach (var key in ModelState.Keys.Where(k => k.StartsWith("Profile.", StringComparison.OrdinalIgnoreCase) ||
+					k is "Email" or "FirstName" or "LastName" or "Carrier").ToList())
+					ModelState.Remove(key);
 			}
 
 			var targetDepartmentMember = await _departmentsService.GetDepartmentMemberAsync(model.UserId, DepartmentId);
@@ -589,14 +611,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				(model.Department?.IsUserAnAdmin(UserId) == true ||
 				 (targetGroupForPasswordReset != null && targetGroupForPasswordReset.IsUserGroupAdmin(UserId) &&
 				  model.Department?.IsUserAnAdmin(model.UserId) != true));
-			model.RequirePasswordResetViaEmail = await _departmentSettingsService.GetRequirePasswordResetViaEmailAsync(DepartmentId);
-			var emailChanged = !string.Equals(model.User.Email, model.Email, StringComparison.OrdinalIgnoreCase);
+			model.RequirePasswordResetViaEmail = model.IsSharedAccount ||
+				await _departmentSettingsService.GetRequirePasswordResetViaEmailAsync(DepartmentId);
+			var emailChanged = !model.IsSharedAccount && !string.Equals(model.User.Email, model.Email, StringComparison.OrdinalIgnoreCase);
 			//model.PushUris = await _pushUriService.GetPushUrisByUserId(model.UserId);
 			model.CanEnableVoice = await _limitsService.CanDepartmentUseVoiceAsync(DepartmentId);
 
 			var groups = new List<DepartmentGroup>();
 			var defaultGroup = new DepartmentGroup();
-			defaultGroup.Name = "No Group";
+			defaultGroup.Name = ScreenTexts.Get("Msg.NoGroup");
 			groups.Add(defaultGroup);
 			groups.AddRange(await _departmentGroupsService.GetAllGroupsForDepartmentAsync(model.Department.DepartmentId));
 			model.Groups = new SelectList(groups, "DepartmentGroupId", "Name");
@@ -607,32 +630,33 @@ namespace Resgrid.Web.Areas.User.Controllers
 			ViewBag.Languages = new SelectList(SupportedLocales.SupportedLanguagesMap, "Key", "Value");
 
 			// A stored number the caller cannot see is not theirs to correct, so it is not re-validated either.
-			if (!contactDetailsHidden && !String.IsNullOrEmpty(model.Profile.MobileNumber))
+			var contactDetailsKept = contactDetailsHidden || model.IsSharedAccount;
+			if (!contactDetailsKept && !String.IsNullOrEmpty(model.Profile.MobileNumber))
 			{
 				if (model.Carrier == MobileCarriers.None)
-					ModelState.AddModelError("Carrier", "If you entered a mobile phone, you need to select your mobile carrier. If you carrier is not listed select one and contact us to have your carrier added.");
+					ModelState.AddModelError("Carrier", ScreenTexts.Get("Msg.Phone.CarrierRequired"));
 				else
 				{
 					if (model.Carrier == MobileCarriers.VirginMobileUk && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "Virgin Mobile Uk requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "Virgin Mobile UK", "0"));
 
 					if (model.Carrier == MobileCarriers.O2 && !model.Profile.MobileNumber.StartsWith("44"))
-						ModelState.AddModelError("Profile.MobileNumber", "O2 requires your phone number to start with 44.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "O2", "44"));
 
 					if (model.Carrier == MobileCarriers.Orange && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "Orange requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "Orange", "0"));
 
 					if (model.Carrier == MobileCarriers.TMobileUk && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "T-Mobile Uk requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "T-Mobile UK", "0"));
 
 					if (model.Carrier == MobileCarriers.Vodafone && !model.Profile.MobileNumber.StartsWith("0"))
-						ModelState.AddModelError("Profile.MobileNumber", "Vodafone requires your phone number to start with 0.");
+						ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.CarrierPrefix", "Vodafone", "0"));
 				}
 			}
 
-			if ((model.Profile.SendSms || model.Profile.SendMessageSms || model.Profile.SendMessageSms) && String.IsNullOrEmpty(model.Profile.MobileNumber))
+			if (!model.IsSharedAccount && (model.Profile.SendSms || model.Profile.SendMessageSms || model.Profile.SendMessageSms) && String.IsNullOrEmpty(model.Profile.MobileNumber))
 			{
-				ModelState.AddModelError("Profile.MobileNumber", "You have selected you want SMS/Text notifications but have not supplied a mobile number.");
+				ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Phone.SmsNeedsMobile"));
 			}
 
 			// Validate phone numbers to a sendable E.164 form (Twilio rejects non-E.164 'To' numbers). Use the user's
@@ -641,83 +665,87 @@ namespace Resgrid.Web.Areas.User.Controllers
 			PhoneNumberResult mobileResult = null;
 			PhoneNumberResult homeResult = null;
 
-			if (!contactDetailsHidden && !String.IsNullOrWhiteSpace(model.Profile.MobileNumber))
+			if (!contactDetailsKept && !String.IsNullOrWhiteSpace(model.Profile.MobileNumber))
 			{
 				mobileResult = _phoneNumberProcesser.Process(model.Profile.MobileNumber, phoneRegion);
 				if (mobileResult == null || !mobileResult.IsValid)
-					ModelState.AddModelError("Profile.MobileNumber", "This mobile number doesn't look valid for sending texts. Enter it in full international format, starting with your country code (for example +27 82 446 1783).");
+					ModelState.AddModelError("Profile.MobileNumber", ScreenTexts.Get("Msg.Home.MobileInvalid"));
 			}
 
-			if (!contactDetailsHidden && !String.IsNullOrWhiteSpace(model.Profile.HomeNumber))
+			if (!contactDetailsKept && !String.IsNullOrWhiteSpace(model.Profile.HomeNumber))
 			{
 				homeResult = _phoneNumberProcesser.Process(model.Profile.HomeNumber, phoneRegion);
 				if (homeResult == null || !homeResult.IsValid)
-					ModelState.AddModelError("Profile.HomeNumber", "This home/phone number doesn't look valid for calls. Enter it in full international format, starting with your country code.");
+					ModelState.AddModelError("Profile.HomeNumber", ScreenTexts.Get("Msg.Home.HomePhoneInvalid"));
 			}
 
 			// They specified a street address for physical
 			if (!String.IsNullOrWhiteSpace(model.PhysicalAddress1))
 			{
 				if (String.IsNullOrEmpty(model.PhysicalCity))
-					ModelState.AddModelError("City", string.Format("The Physical City field is required"));
+					ModelState.AddModelError("City", ScreenTexts.Get("Msg.Home.PhysicalCityRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalCountry))
-					ModelState.AddModelError("Country", string.Format("The Physical Country field is required"));
+					ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Home.PhysicalCountryRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalPostalCode))
-					ModelState.AddModelError("PostalCode", string.Format("The Physical Postal Code field is required"));
+					ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Home.PhysicalPostalCodeRequired"));
 
 				if (String.IsNullOrEmpty(model.PhysicalState))
-					ModelState.AddModelError("State", string.Format("The Physical State/Provence field is required"));
+					ModelState.AddModelError("State", ScreenTexts.Get("Msg.Home.PhysicalStateRequired"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.MailingAddress1) && !model.MailingAddressSameAsPhysical)
 			{
 				if (String.IsNullOrEmpty(model.MailingCity))
-					ModelState.AddModelError("City", string.Format("The Mailing City field is required"));
+					ModelState.AddModelError("City", ScreenTexts.Get("Msg.Home.MailingCityRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingCountry))
-					ModelState.AddModelError("Country", string.Format("The Mailing Country field is required"));
+					ModelState.AddModelError("Country", ScreenTexts.Get("Msg.Home.MailingCountryRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingPostalCode))
-					ModelState.AddModelError("PostalCode", string.Format("The Mailing Postal Code field is required"));
+					ModelState.AddModelError("PostalCode", ScreenTexts.Get("Msg.Home.MailingPostalCodeRequired"));
 
 				if (String.IsNullOrEmpty(model.MailingState))
-					ModelState.AddModelError("State", string.Format("The Mailing State/Provence field is required"));
+					ModelState.AddModelError("State", ScreenTexts.Get("Msg.Home.MailingStateRequired"));
 			}
 
 			if (emailChanged)
 			{
 				if (model.IsEmailExternallyManaged)
 				{
-					ModelState.AddModelError("Email", "This email address is managed by the linked SSO provider and cannot be changed in Resgrid.");
+					ModelState.AddModelError("Email", ScreenTexts.Get("Msg.Home.EmailManagedBySso"));
 				}
 				// SECURITY: Email changes are high-privilege — only the account owner or a department
 				// admin may change an email address.  A group admin must NOT be able to change a
 				// member's email because that enables account-takeover via the password-reset flow.
 				else if (!model.IsOwnProfile && !callerIsDepartmentAdmin)
 				{
-					ModelState.AddModelError("Email", "You do not have permission to change this user's email address.");
+					ModelState.AddModelError("Email", ScreenTexts.Get("Msg.Home.EmailChangeNotAllowed"));
+				}
+				else if (!StringHelpers.IsPlainEmailAddress(model.Email))
+				{
+					ModelState.AddModelError("Email", _editProfileLocalizer["InvalidEmailAddress"]);
 				}
 				else
 				{
 					var currentEmail = _usersService.GetUserByEmail(model.Email);
 
 					if (currentEmail != null && currentEmail.Id != model.User.UserId.ToString())
-						ModelState.AddModelError("Email", "Email Address Already in Use. Please use another one.");
+						ModelState.AddModelError("Email", ScreenTexts.Get("Msg.Home.EmailInUse"));
 				}
 			}
 
-			if (model.Profile.VoiceForCall)
+			if (!model.IsSharedAccount && model.Profile.VoiceForCall)
 			{
 				if (model.Profile.VoiceCallHome && String.IsNullOrWhiteSpace(model.Profile.HomeNumber))
-					ModelState.AddModelError("VoiceForCall", "You selected to Enable Telephone alerting for your home phone number but have not supplied a home phone number. Please supply one.");
+					ModelState.AddModelError("VoiceForCall", ScreenTexts.Get("Msg.Home.VoiceNeedsHomeNumber"));
 
 				if (model.Profile.VoiceCallMobile && String.IsNullOrWhiteSpace(model.Profile.MobileNumber))
-					ModelState.AddModelError("VoiceForCall", "You selected to Enable Telephone alerting for your mobile phone number but have not supplied a mobile phone number. Please supply one.");
+					ModelState.AddModelError("VoiceForCall", ScreenTexts.Get("Msg.Home.VoiceNeedsMobileNumber"));
 
 				if (!model.Profile.VoiceCallHome && !model.Profile.VoiceCallMobile)
-					ModelState.AddModelError("VoiceForCall", "You selected to Enable Telephone alerting, but you didn't select a number to call you at. Please select either/both home phone or mobile phone.");
+					ModelState.AddModelError("VoiceForCall", ScreenTexts.Get("Msg.Home.VoiceNeedsNumberChoice"));
 			}
 
 			if (model.IsOwnProfile)
@@ -728,16 +756,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 					model.SecurityPin = model.SecurityPin.Trim();
 
 					if (!SecurityPinUtility.IsValidFormat(model.SecurityPin))
-						ModelState.AddModelError("SecurityPin", "The security PIN must be exactly 4 digits.");
+						ModelState.AddModelError("SecurityPin", ScreenTexts.Get("Msg.Home.PinFormat"));
 					else if (SecurityPinUtility.IsWeak(model.SecurityPin))
-						ModelState.AddModelError("SecurityPin", "That security PIN is too easy to guess. Avoid repeated digits (like 0000) and sequences (like 1234 or 4321).");
+						ModelState.AddModelError("SecurityPin", ScreenTexts.Get("Msg.Home.PinWeak"));
 				}
 			}
 
 			// Disabled members do not count against the plan's personnel limit, so enabling one takes a seat. Checked
 			// before anything is saved, with fresh counts (the cached limits live 14 days). Only a department admin's
 			// change to the flag is applied (see the member save below), so only that is checked.
-			if (callerIsDepartmentAdmin && !model.IsDisabled && targetDepartmentMember is { IsDisabled: true, IsDeleted: false } &&
+			// The managing user's flags are never changed here (see the member save), so an old "disabled" on them is not enabled either.
+			var targetIsManagingUser = model.UserId == model.Department.ManagingUserId;
+			if (callerIsDepartmentAdmin && !targetIsManagingUser && !model.IsDisabled && targetDepartmentMember is { IsDisabled: true, IsDeleted: false } &&
 				!await _limitsService.CanDepartmentAddNewUserAsync(DepartmentId, true))
 			{
 				ModelState.AddModelError(nameof(model.IsDisabled), _editProfileLocalizer["EnableUserPersonnelLimitReached"]);
@@ -795,7 +825,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// fields remain read-only migration sources throughout the expand/relocate window.
 				await SaveMemberSensitiveProfileAsync(model, savedProfile, cancellationToken);
 				savedProfile.TimeZone = model.Profile.TimeZone;
-				savedProfile.Language = model.Profile.Language;
+				if (String.IsNullOrWhiteSpace(model.Profile.Language) || SupportedLocales.SupportedLanguagesMap.ContainsKey(model.Profile.Language))
+					savedProfile.Language = model.Profile.Language;
 
 				// Security PIN: only the profile owner can manage it. A blank input keeps the current
 				// PIN; enabling the option with no PIN on file generates a random one.
@@ -866,7 +897,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						catch (InvalidOperationException ex) when (ex.Message == "certifications_role_requirements_unmet")
 						{
 							// Phase D4 Enforce: the profile saved; the roles the member is not certified for were not applied.
-							TempData["RoleMembersWarning"] = "One or more roles were not assigned: the member does not hold the certifications those roles require.";
+							TempData["RoleMembersWarning"] = ScreenTexts.Get("Msg.Home.RolesNotAssigned");
 						}
 					}
 				}
@@ -885,10 +916,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 					savedProfile.SendNotificationSms = false;
 				}
 
-				savedProfile.LastUpdated = DateTime.UtcNow;
-				await _userProfileService.SaveProfileAsync(DepartmentId, savedProfile, cancellationToken);
+				// A shared account's own profile stays as its owner left it, including what this department's plan would switch off.
+				if (!model.IsSharedAccount)
+				{
+					savedProfile.LastUpdated = DateTime.UtcNow;
+					await _userProfileService.SaveProfileAsync(DepartmentId, savedProfile, cancellationToken);
+				}
 
-				auditEvent.After = savedProfile.CloneJsonToString();
+				auditEvent.After = model.IsSharedAccount ? auditEvent.Before : savedProfile.CloneJsonToString();
 				_eventAggregator.SendMessage<AuditEvent>(auditEvent);
 
 				var depMember = await _departmentsService.GetDepartmentMemberAsync(model.UserId, DepartmentId);
@@ -897,7 +932,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 					// SECURITY: Only department admins may change administrative flags on a member.
 					// Group admins can edit profile data but must not be able to promote/demote
 					// department admins, disable users, or hide them from the roster.
-					if (callerIsDepartmentAdmin)
+					// The managing user's flags are not offered on the page and stay as they are: a post without them would otherwise
+					// demote the owner, and another administrator could disable them.
+					if (callerIsDepartmentAdmin && !targetIsManagingUser)
 					{
 						// Users Department Admin status changes, invalid the department object in cache.
 						if (model.IsDepartmentAdmin != depMember.IsAdmin)
@@ -977,6 +1014,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var identityUser = await _userManager.FindByIdAsync(model.User.Id);
 					if (identityUser != null)
 					{
+						// Before the address changes, so the old "verified" state and any code sent to the old address never count for the
+						// new one, not even while the change is being made.
+						await _userProfileService.ResetEmailVerificationAsync(DepartmentId, model.UserId, cancellationToken);
+
 						var now = DateTime.UtcNow;
 						identityUser.AuthenticationGeneration++;
 						identityUser.CredentialsValidAfterUtc = now;
@@ -986,6 +1027,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						{
 							// Nothing is sent to the new address until its owner verifies it, whoever made the change. The profile
 							// was saved above with the old address, so its own contact-change check never saw this one.
+							// Again after the change: a verification that finished in between was for the old address.
 							await _userProfileService.ResetEmailVerificationAsync(DepartmentId, model.UserId, cancellationToken);
 
 							await _userSessionService.RevokeAllAfterCredentialChangeAsync(UserId, model.UserId,
@@ -1024,7 +1066,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				_departmentsService.InvalidateDepartmentMembers();
 				_usersService.ClearCacheForDepartment(DepartmentId);
 
-				if (!String.IsNullOrWhiteSpace(savedProfile.Language))
+				// The language of the person saving their own profile, never of an administrator editing someone else's.
+				if (model.IsOwnProfile && !String.IsNullOrWhiteSpace(savedProfile.Language) && SupportedLocales.SupportedLanguagesMap.ContainsKey(savedProfile.Language))
 				{
 					Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName, CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(savedProfile.Language)), new CookieOptions { Expires = DateTime.UtcNow.AddYears(1) });
 					// This guy I think is causing issues with like DateTime rendering mm/dd/yy vs dd/mm/yy, so need to look into that more. -SJ
@@ -1067,9 +1110,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> SetCustomAction(int actionType, string note)
 		{
 			if (!String.IsNullOrWhiteSpace(note))
-				await _actionLogsService.SetUserActionAsync(UserId, (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId, actionType, null, note);
+				await _actionLogsService.SetUserActionAsync(UserId, DepartmentId, actionType, null, note);
 			else
-				await _actionLogsService.SetUserActionAsync(UserId, (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId, actionType);
+				await _actionLogsService.SetUserActionAsync(UserId, DepartmentId, actionType);
 
 			return new StatusCodeResult((int)HttpStatusCode.NoContent);
 		}
@@ -1081,13 +1124,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var member = await _departmentsService.GetDepartmentMemberAsync(userId, DepartmentId);
 
-			if (member == null)
+			if (member == null || member.IsDeleted)
 				return Unauthorized();
 
 			if (userId != UserId && !ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 				return Unauthorized();
 
-			await _actionLogsService.SetUserActionAsync(userId, (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId, actionType);
+			await _actionLogsService.SetUserActionAsync(userId, DepartmentId, actionType);
 
 			return new StatusCodeResult((int)HttpStatusCode.OK);
 		}
@@ -1099,7 +1142,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var member = await _departmentsService.GetDepartmentMemberAsync(userId, DepartmentId);
 
-			if (member == null)
+			if (member == null || member.IsDeleted)
 				return Unauthorized();
 
 			if (userId != UserId && !ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
@@ -1118,7 +1161,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 				return Unauthorized();
 
-			var departmentId = (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId;
+			var departmentId = DepartmentId;
 			// The department's own Available status when it has one (StatusTargetResolver), else the built-in Standing By.
 			await _actionLogsService.SetActionForEntireDepartmentAsync(departmentId,
 				await _customStateService.ResolvePersonnelStatusAsync(departmentId, ActionBaseTypes.Available) ?? (int)ActionTypes.StandingBy, String.Empty);
@@ -1228,7 +1271,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// menu to: a department admin, or an admin of that member's group.
 			var member = await _departmentsService.GetDepartmentMemberAsync(userId, DepartmentId);
 
-			if (member == null)
+			if (member == null || member.IsDeleted)
 				return Unauthorized();
 
 			if (userId != UserId && !ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
@@ -1252,7 +1295,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// Same rule as SetCustomUserAction: members of this department only, and only an admin sets someone else's status.
 			var member = await _departmentsService.GetDepartmentMemberAsync(userId, DepartmentId);
 
-			if (member == null)
+			if (member == null || member.IsDeleted)
 				return Unauthorized();
 
 			if (userId != UserId && !ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
@@ -1324,7 +1367,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public IActionResult ValidatePhoneNumber([FromBody] ValidatePhoneNumberRequest request)
 		{
 			if (request == null || string.IsNullOrWhiteSpace(request.Number))
-				return Json(new { isValid = false, formatted = (string)null, message = "Please enter a phone number." });
+				return Json(new { isValid = false, formatted = (string)null, message = ScreenTexts.Get("Msg.Home.PhoneRequired") });
 
 			var iso = PhoneRegionHelper.ToIso(request.Country);
 			var result = _phoneNumberProcesser.Process(request.Number, iso);
@@ -1336,7 +1379,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				isValid = false,
 				formatted = (result != null && !string.IsNullOrWhiteSpace(result.InternationalNumber)) ? result.InternationalNumber : null,
-				message = "This number doesn't look valid for sending. Enter it in full international format, starting with your country code (for example +27 82 446 1783)."
+				message = ScreenTexts.Get("Msg.Home.PhoneInvalid")
 			});
 		}
 
@@ -1357,7 +1400,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var existing = await _gdprDataExportService.GetActiveRequestByUserIdAsync(UserId);
 			if (existing != null)
 			{
-				TempData["GdprError"] = "You already have a pending or in-progress data export request. Please wait for it to complete.";
+				TempData["GdprError"] = ScreenTexts.Get("Msg.Home.ExportPending");
 				return RedirectToAction("EditUserProfile", new { userId = UserId });
 			}
 
@@ -1377,7 +1420,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Data = $"GDPR data export requested. {Request.Headers["User-Agent"]}"
 			}, cancellationToken);
 
-			TempData["GdprSuccess"] = "Your data export request has been submitted. You will receive an email when it is ready.";
+			TempData["GdprSuccess"] = ScreenTexts.Get("Msg.Home.ExportSubmitted");
 
 			return RedirectToAction("EditUserProfile", new { userId = UserId });
 		}
@@ -1398,7 +1441,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (request.TokenExpiresAt.HasValue && request.TokenExpiresAt.Value < DateTime.UtcNow)
 			{
-				TempData["GdprError"] = "This download link has expired. Please submit a new data export request.";
+				TempData["GdprError"] = ScreenTexts.Get("Msg.Home.ExportLinkExpired");
 				return RedirectToAction("EditUserProfile", new { userId = UserId });
 			}
 

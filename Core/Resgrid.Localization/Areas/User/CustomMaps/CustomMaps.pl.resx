@@ -216,6 +216,9 @@
   <data name="LayerImage" xml:space="preserve">
     <value>Obraz warstwy</value>
   </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>Nie można użyć obrazu. Prześlij obraz PNG, JPEG, GIF, BMP lub WebP o rozmiarze do 150 megapikseli.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve">
     <value>Obrazy większe niż 2048 px zostaną automatycznie podzielone na kafelki.</value>
   </data>

@@ -82,7 +82,7 @@
         }
         @if (!Model.Preview && Model.IsManager && !p.IsDeleted)
         {
-            <a class="btn btn-default" asp-controller="ProtocolAcknowledgments" asp-action="Compliance" asp-route-area="User" asp-route-protocolId="@p.DispatchProtocolId"><i class="fa fa-th" aria-hidden="true"></i> @localizer["ComplianceTab"]</a>
+            @* §18.2: who acknowledged is the Acknowledgments tab below (the department overview stays under Compliance). *@
             <a class="btn btn-default" asp-controller="ProtocolAcknowledgments" asp-action="Settings" asp-route-area="User" asp-route-id="@p.DispatchProtocolId"><i class="fa fa-cog" aria-hidden="true"></i> @localizer["AckSettingsButton"]</a>
         }
         @if (Model.CanModify && !p.IsBulletin)
@@ -226,10 +226,16 @@
             }
         </div>
         <div class="col-md-6">
-            <div class="ibox">
+            <div class="ibox rgp-reading" id="protocolReading">
+                @* §18.2 reading themes: large text and night, the member's choice kept in this browser (applied before the text paints). *@
+                <script>(function () { try { var e = document.getElementById('protocolReading'); if (localStorage.getItem('rg.protocols.reading.large') === '1') { e.classList.add('rgp-large'); } if (localStorage.getItem('rg.protocols.reading.night') === '1') { e.classList.add('rgp-night'); } } catch (x) { } })();</script>
                 <div class="ibox-title">
                     <h5>@localizer["ProtocolTextDtLabel"]</h5>
                     <div class="ibox-tools">
+                        <span class="btn-group btn-group-xs hidden-print" role="group" aria-label="@localizer["ReadingThemeLabel"]">
+                            <button type="button" class="btn btn-default" data-reading-toggle="large" aria-pressed="false" title="@localizer["ReadingLargeTextHelp"]"><i class="fa fa-text-height" aria-hidden="true"></i> @localizer["ReadingLargeText"]</button>
+                            <button type="button" class="btn btn-default" data-reading-toggle="night" aria-pressed="false" title="@localizer["ReadingNightHelp"]"><i class="fa fa-moon-o" aria-hidden="true"></i> @localizer["ReadingNight"]</button>
+                        </span>
                         @if (shown != null)
                         {
                             <span class="label @(shown.Status == (int)ProtocolVersionStatuses.Published ? "label-primary" : "label-default")">@ProtocolDisplay.VersionLabel(shown, localizer)</span>
@@ -481,6 +487,10 @@
                 {
                     <li><a href="#protocol-usage" data-toggle="tab" role="tab" aria-controls="protocol-usage"><i class="fa fa-phone" aria-hidden="true"></i> @localizer["UsageTab"]</a></li>
                 }
+                @if (Model.ManagesAcknowledgments && Model.Compliance != null)
+                {
+                    <li><a href="#protocol-acknowledgments" data-toggle="tab" role="tab" aria-controls="protocol-acknowledgments"><i class="fa fa-check-square-o" aria-hidden="true"></i> @localizer["AcknowledgmentsTab"]@if (Model.Compliance.Version != null) { <text> (@Model.Compliance.Rows.Count(r => r.StateKey == "acknowledged")/@Model.Compliance.Rows.Count(r => r.StateKey != "withdrawn" && r.StateKey != "superseded"))</text> }</a></li>
+                }
                 <li><a href="#protocol-signatures" data-toggle="tab" role="tab" aria-controls="protocol-signatures"><i class="fa fa-pencil-square-o" aria-hidden="true"></i> @localizer["SignaturesTab"] (@Model.Signatures.Items.Count)</a></li>
             </ul>
             <div class="tab-content">
@@ -532,6 +542,7 @@
                                 }
                             </tbody>
                         </table>
+                        @await Html.PartialAsync("~/Areas/User/Views/Shared/_SealReaderTrustHint.cshtml")
                     </div>
                 </div>
                 <div class="tab-pane" id="protocol-triggers" role="tabpanel">
@@ -616,6 +627,62 @@
                         }
                     </div>
                 }
+                @if (Model.ManagesAcknowledgments && Model.Compliance != null)
+                {
+                    var grid = Model.Compliance;
+                    string AckStateLabel(string key) => localizer["AckState_" + key].Value;
+                    string AckStateCss(string key) => key switch { "acknowledged" => "label-primary", "overdue" => "label-danger", "awaiting_quiz" => "label-info", "open" => "label-warning", _ => "label-default" };
+                    <div class="tab-pane" id="protocol-acknowledgments" role="tabpanel">
+                        <div class="rgw-toolbar m-t-sm">
+                            @if (grid.Version != null)
+                            {
+                                var assigned = grid.Rows.Count(r => r.StateKey != "withdrawn" && r.StateKey != "superseded");
+                                var acknowledged = grid.Rows.Count(r => r.StateKey == "acknowledged");
+                                var overdue = grid.Rows.Count(r => r.StateKey == "overdue");
+                                var percent = assigned == 0 ? 0 : acknowledged >= assigned ? 100 : (int)Math.Floor(acknowledged * 100.0 / assigned);
+                                <span class="rgw-progress-honest" style="min-width: 200px;" role="progressbar" aria-valuemin="0" aria-valuemax="@assigned" aria-valuenow="@acknowledged" aria-label="@localizer["AcknowledgedLabel"]">
+                                    <span class="small">v@(grid.Version.Label) · @localizer["AcknowledgedLabel"]: @acknowledged / @assigned (@percent%)@if (overdue > 0) { <text> · </text><span class="text-danger">@localizer["OverdueLabel"]: @overdue</span> }</span>
+                                    <span class="progress m-b-none" style="display: block;"><span class="progress-bar" style="width: @(percent)%; display: block;"></span></span>
+                                </span>
+                                <a class="btn btn-xs btn-default" href="@Url.Action("ComplianceCsv", "ProtocolAcknowledgments", new { area = "User", protocolId = p.DispatchProtocolId, versionId = grid.Version.ProtocolVersionId })"><i class="fa fa-file-text-o" aria-hidden="true"></i> @localizer["ExportCsvButton"]</a>
+                                <a class="btn btn-xs btn-default" href="@Url.Action("CompliancePdf", "ProtocolAcknowledgments", new { area = "User", protocolId = p.DispatchProtocolId, versionId = grid.Version.ProtocolVersionId })"><i class="fa fa-file-pdf-o" aria-hidden="true"></i> @localizer["ExportPdfButton"]</a>
+                                <a class="btn btn-xs btn-default" asp-controller="ProtocolAcknowledgments" asp-action="Compliance" asp-route-area="User" asp-route-protocolId="@p.DispatchProtocolId" asp-route-versionId="@grid.Version.ProtocolVersionId"><i class="fa fa-filter" aria-hidden="true"></i> @localizer["AckFilterByGroupButton"]</a>
+                            }
+                            <a class="btn btn-xs btn-default" asp-controller="ProtocolAcknowledgments" asp-action="Settings" asp-route-area="User" asp-route-id="@p.DispatchProtocolId"><i class="fa fa-cog" aria-hidden="true"></i> @localizer["AckSettingsButton"]</a>
+                        </div>
+                        @if (grid.Version == null)
+                        {
+                            <p class="text-muted m-t-sm">@localizer["NoAcknowledgmentVersion"]</p>
+                        }
+                        else if (grid.Rows.Count == 0)
+                        {
+                            <p class="text-muted m-t-sm">@localizer["NoAcknowledgmentsYet"]</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-striped rgw-table">
+                                    <thead><tr><th scope="col">@localizer["MemberLabel"]</th><th scope="col">@localizer["GroupLabel"]</th><th scope="col">@localizer["StateLabel"]</th><th scope="col">@localizer["DueLabel"]</th><th scope="col">@localizer["SignedLabel"]</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var r in grid.Rows)
+                                        {
+                                            <tr>
+                                                <td>@r.Name
+                                                    @if (r.Acknowledgment.Source == (int)ProtocolAcknowledgmentSources.AudienceEntry) { <div class="rgw-sub">@localizer["AckSourceAudienceEntry"]</div> }
+                                                    @if (r.Acknowledgment.Source == (int)ProtocolAcknowledgmentSources.CarriedForward) { <div class="rgw-sub">@localizer["AckCarriedForwardLabel"]</div> }
+                                                </td>
+                                                <td>@r.GroupName</td>
+                                                <td><span class="label @AckStateCss(r.StateKey)">@AckStateLabel(r.StateKey)</span></td>
+                                                <td>@departmentTime.Date(r.Acknowledgment.DueOn)</td>
+                                                <td>@departmentTime.Format(r.Acknowledgment.SignedOn)@if (r.Acknowledgment.ViaOffline) { <div class="rgw-sub"><i class="fa fa-wifi" aria-hidden="true"></i> @localizer["AckOfflineLabel"]</div> }</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                }
                 <div class="tab-pane" id="protocol-signatures" role="tabpanel">
                     <partial name="_SignaturesList" model="Model.Signatures" />
                 </div>
@@ -634,6 +701,7 @@
 {
     <script src="~/js/app/common/passkeys/resgrid.passkeys.js" asp-append-version="true"></script>
     <script src="~/js/app/internal/signatures/resgrid.signatures.js" asp-append-version="true"></script>
+    <script src="~/js/app/internal/protocols/resgrid.protocols.reading.js" asp-append-version="true"></script>
     @if (aiTools)
     {
         <script src="~/js/app/internal/protocols/resgrid.protocols.cards.js" asp-append-version="true"></script>

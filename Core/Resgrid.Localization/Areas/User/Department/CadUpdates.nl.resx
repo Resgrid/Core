@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Updates van uw CAD</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Als uw CAD nog een e-mail stuurt voor een interventie die al is doorgestuurd (een verbeterd adres, een opschaling, een afsluiting), kan Resgrid de interventie uit de eerste e-mail bijwerken in plaats van een nieuwe aan te maken. Resgrid herkent dezelfde interventie aan het interventie-ID van de CAD.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSettingsLinkHelp" xml:space="preserve">
+    <value>De bestaande interventie bijwerken wanneer uw CAD een verbeterde of vervolg-e-mail stuurt voor hetzelfde interventie-ID.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentFormat" xml:space="preserve">
+    <value>Uw e-mailindeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInNotice" xml:space="preserve">
+    <value>Uw e-mailindeling koppelde vervolg-e-mails al aan open interventies voordat deze pagina bestond, dus Resgrid gebruikt dat ingebouwde gedrag: de notities van de interventie worden vervangen en verder wijzigt er niets. Sla deze pagina op om dat te wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseBuiltIn" xml:space="preserve">
+    <value>Terug naar het ingebouwde gedrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Bestaande interventies bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Uit: elke e-mail maakt een nieuwe interventie aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdSourceHeader" xml:space="preserve">
+    <value>Het CAD-interventie-ID vinden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdSource" xml:space="preserve">
+    <value>Interventie-ID lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdSourceFromFormat" xml:space="preserve">
+    <value>Uit de e-mailindeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdSourceLabel" xml:space="preserve">
+    <value>Na een label</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdSourcePattern" xml:space="preserve">
+    <value>Met een patroon (geavanceerd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdSourceHelp" xml:space="preserve">
+    <value>"Uit de e-mailindeling" werkt voor indelingen die een incidentnummer lezen. Voer anders het label in dat uw CAD voor het interventie-ID zet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatHasNoKey" xml:space="preserve">
+    <value>Uw e-mailindeling leest geen interventie-ID. Gebruik een label of een patroon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdLabel" xml:space="preserve">
+    <value>Label</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdLabelHelp" xml:space="preserve">
+    <value>Resgrid neemt het eerste woord na deze tekst op dezelfde regel, bijvoorbeeld "Call ID:".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdPattern" xml:space="preserve">
+    <value>Patroon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdPatternHelp" xml:space="preserve">
+    <value>Een reguliere expressie met precies één capture group rond het interventie-ID.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdSearchIn" xml:space="preserve">
+    <value>Zoeken in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchSubjectThenBody" xml:space="preserve">
+    <value>Het onderwerp, daarna de tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchSubject" xml:space="preserve">
+    <value>Alleen het onderwerp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchBody" xml:space="preserve">
+    <value>Alleen de tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldsHeader" xml:space="preserve">
+    <value>Wat een update mag wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldsIntro" xml:space="preserve">
+    <value>Alleen notitie: de interventie behoudt haar waarde en de nieuwe waarde van de CAD komt in de updatenotitie bij de interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldLocation" xml:space="preserve">
+    <value>Adres en kaartlocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldPriority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldType" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>Interventienaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNature" xml:space="preserve">
+    <value>Aard van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNotes" xml:space="preserve">
+    <value>Interventienotities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyUpdate" xml:space="preserve">
+    <value>Bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyNoteOnly" xml:space="preserve">
+    <value>Alleen notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextReplace" xml:space="preserve">
+    <value>Vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextAppend" xml:space="preserve">
+    <value>Achteraan toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherEditsWin" xml:space="preserve">
+    <value>Wijzigingen in Resgrid behouden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatcherEditsWinHelp" xml:space="preserve">
+    <value>Als iemand een veld in Resgrid heeft gewijzigd, wordt het niet door een latere CAD-e-mail overschreven. De waarde van de CAD komt in de updatenotitie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PagingHeader" xml:space="preserve">
+    <value>Alarmering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepageWhen" xml:space="preserve">
+    <value>Iedereen bij de interventie opnieuw alarmeren wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepageNever" xml:space="preserve">
+    <value>Nooit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepageLocationOrPriority" xml:space="preserve">
+    <value>Het adres of de prioriteit is gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepageAnyChange" xml:space="preserve">
+    <value>Er iets is gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepageEveryUpdate" xml:space="preserve">
+    <value>Elke update (verzonden als het volgende alarm)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageAddedResources" xml:space="preserve">
+    <value>Eenheden en groepen alarmeren die een update toevoegt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedHeader" xml:space="preserve">
+    <value>Afgesloten interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedMatchMinutes" xml:space="preserve">
+    <value>Minuten dat een afgesloten interventie nog wordt gekoppeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedMatchMinutesHelp" xml:space="preserve">
+    <value>Een e-mail voor een interventie die binnen deze tijd is afgesloten, komt als notitie bij die interventie. De interventie wordt niet heropend. 0: er wordt een nieuwe interventie aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosePhrases" xml:space="preserve">
+    <value>Afsluitzinnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosePhrasesHelp" xml:space="preserve">
+    <value>Eén per regel. Een e-mail met een van deze zinnen sluit de interventie met hetzelfde interventie-ID af. Laat leeg om interventies nooit via e-mail af te sluiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelPhrases" xml:space="preserve">
+    <value>Annuleringszinnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelPhrasesHelp" xml:space="preserve">
+    <value>Eén per regel. Een e-mail met een van deze zinnen annuleert de interventie met hetzelfde interventie-ID.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyOnClose" xml:space="preserve">
+    <value>De afsluitmelding verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelsHeader" xml:space="preserve">
+    <value>Labels voor de indeling Labeled fields</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelsIntro" xml:space="preserve">
+    <value>Wordt gebruikt als uw e-mailindeling "Labeled fields" is. Voer het label in dat uw CAD voor elke waarde zet. Scheid alternatieven met |.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.CallId" xml:space="preserve">
+    <value>Interventie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Name" xml:space="preserve">
+    <value>Interventienaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Nature" xml:space="preserve">
+    <value>Aard van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Address" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.City" xml:space="preserve">
+    <value>Gemeente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.CrossStreets" xml:space="preserve">
+    <value>Zijstraten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Coordinates" xml:space="preserve">
+    <value>Coördinaten (breedtegraad, lengtegraad)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Latitude" xml:space="preserve">
+    <value>Breedtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Longitude" xml:space="preserve">
+    <value>Lengtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Type" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestHeader" xml:space="preserve">
+    <value>Testen met een e-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestIntro" xml:space="preserve">
+    <value>Plak een e-mail die uw CAD heeft verzonden. Er wordt niets aangemaakt: Resgrid toont wat het leest met de instellingen op deze pagina, opgeslagen of niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestSubject" xml:space="preserve">
+    <value>Onderwerp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestBody" xml:space="preserve">
+    <value>Inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestButton" xml:space="preserve">
+    <value>Test</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestCallId" xml:space="preserve">
+    <value>CAD-interventie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestNoCallId" xml:space="preserve">
+    <value>Geen interventie-ID gevonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestClose" xml:space="preserve">
+    <value>Gelezen als</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestCloseNone" xml:space="preserve">
+    <value>Een nieuwe interventie of een update</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestCloseClose" xml:space="preserve">
+    <value>De interventie afsluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestCloseCancel" xml:space="preserve">
+    <value>De interventie annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestNoCall" xml:space="preserve">
+    <value>Uw e-mailindeling heeft geen interventie gevonden in deze e-mail.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestFailed" xml:space="preserve">
+    <value>De test kon niet worden uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsInvalid" xml:space="preserve">
+    <value>Sommige waarden konden niet worden gelezen. Controleer de pagina en sla opnieuw op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CadUpdatesLabelRequired" xml:space="preserve">
+    <value>Voer het label in dat uw CAD voor het interventie-ID zet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CadUpdatesPatternRequired" xml:space="preserve">
+    <value>Voer een patroon in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CadUpdatesPatternOneGroup" xml:space="preserve">
+    <value>Het patroon moet precies één capture group hebben, bijvoorbeeld Call ID: (\S+)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CadUpdatesPatternInvalid" xml:space="preserve">
+    <value>Het patroon is geen geldige reguliere expressie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CadCallIdLabel" xml:space="preserve">
+    <value>CAD-interventie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>E-mails die geen interventie zijn geworden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>De laatste {0} e-mails van de voorbije {1} dagen die uw alarmeringsadres of dat van een van uw groepen hebben bereikt en geen interventie zijn geworden omdat uw e-mailindeling er geen interventie in vond. Er is niets mee aangemaakt. Test er een om te zien wat uw indeling leest.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>In de voorbije {0} dagen is geen enkele e-mail naar uw alarmeringsadressen afgewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>De e-mails die geen interventie zijn geworden, kunnen nu niet worden getoond. Probeer het over enkele minuten opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>Ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>Onderwerp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>Verzonden naar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>E-mailindeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>Alarmeringsadres van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>Alarmeringsadres van de groep: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>Alarmeringsadres van een groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(geen onderwerp)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>Deze e-mail testen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>De tekst van deze e-mail wordt niet bewaard omdat uw organisatie Advanced Data Protection gebruikt. Plak de tekst uit de e-mail van uw CAD en selecteer dan Testen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>Alleen de eerste {0} tekens van de tekst van deze e-mail zijn bewaard, dus de test leest mogelijk minder dan uw indeling zou doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

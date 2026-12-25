@@ -119,6 +119,12 @@ namespace Resgrid.Config
 		/// </summary>
 		public static int ReauthenticationMaxAgeSeconds = 300;
 
+		/// <summary>
+		/// Most SAML responses the legacy mobile relay stores for one department in a minute; the endpoint is anonymous.
+		/// 0 or less turns the limit off.
+		/// </summary>
+		public static int SamlRelaysPerDepartmentPerMinute = 120;
+
 		// ── Feature flags ─────────────────────────────────────────────────────
 
 		/// <summary>

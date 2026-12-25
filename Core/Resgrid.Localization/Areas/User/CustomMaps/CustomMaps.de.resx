@@ -216,6 +216,9 @@
   <data name="LayerImage" xml:space="preserve">
     <value>Ebenenbild</value>
   </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>Das Bild konnte nicht verwendet werden. Laden Sie ein PNG-, JPEG-, GIF-, BMP- oder WebP-Bild mit höchstens 150 Megapixeln hoch.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve">
     <value>Bilder, die größer als 2048 px sind, werden automatisch gekachelt.</value>
   </data>

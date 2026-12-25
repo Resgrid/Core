@@ -1,6 +1,8 @@
 ﻿
 @using System.Text.Json
 @model Resgrid.Web.Areas.User.Models.UserDefinedFields.UdfPreviewModel
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.UserDefinedFields.UserDefinedFields> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     // No layout — this is loaded as a partial inside a modal
 }
@@ -47,11 +49,11 @@ else
                     @field.Label
                     @if (field.IsRequired)
                     {
-                        <span class="text-danger" title="Required">*</span>
+                        <span class="text-danger" title="@commonLocalizer["Required"]">*</span>
                     }
                     @if (field.IsReadOnly)
                     {
-                        <span class="label label-default" style="font-size:10px; vertical-align:middle; margin-left:4px;">Read-Only</span>
+                        <span class="label label-default" style="font-size:10px; vertical-align:middle; margin-left:4px;">@localizer["FieldIsReadOnly"]</span>
                     }
                 </label>
 
@@ -115,7 +117,7 @@ else
                 else if (dataType == UdfFieldDataType.Dropdown)
                 {
                     <select class="form-control" @(field.IsReadOnly ? "readonly" : "") disabled="disabled">
-                        <option value="">@(string.IsNullOrWhiteSpace(field.Placeholder) ? "— Select —" : field.Placeholder)</option>
+                        <option value="">@(string.IsNullOrWhiteSpace(field.Placeholder) ? screenText["Admin2.Udf.SelectOption"].Value : field.Placeholder)</option>
                         @if (rules?.Options != null)
                         {
                             foreach (var opt in rules.Options)

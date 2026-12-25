@@ -93,7 +93,7 @@ namespace Resgrid.Model
 		/// <summary>S4 (Business Ops): an invoice approved before it is sent. SubjectId is the InvoiceId.</summary>
 		InvoiceApproval = 22,
 
-		/// <summary>S4: a payroll run's approval. Reserved: no payroll-run entity exists yet (typed seam, no source registered).</summary>
+		/// <summary>S4 (Workforce Pro SM7): a payroll run's approval. SubjectId is the WorkforcePayrollExportBatch id; its download waits for the approval.</summary>
 		PayrollRunApproval = 23,
 
 		/// <summary>S4 (Business Ops, Cal OES MARS): an F-42 or expense claim package approved, then sealed. SubjectId is the CalOesMarsWorkItemId.</summary>
@@ -151,7 +151,84 @@ namespace Resgrid.Model
 		/// when the department has one; otherwise approvers with the Approve timecards permission decide it. SubjectId is the timecard id.
 		/// Hours only: the approval document never carries rates or amounts. Appended; renumber on merge if taken.
 		/// </summary>
-		TimecardApproval = 33
+		TimecardApproval = 33,
+
+		// e-Sign completion (protocols-esign-finish, 2026-12-07): 34-57.
+
+		/// <summary>S0: an approver finalizing another member's incident report (L2), bound to the revision's checksum. SubjectId is the report id.</summary>
+		IncidentReportApproval = 34,
+
+		/// <summary>S0: approving an operational record (L2); the signature is the approval. SubjectId is the record id.</summary>
+		RecordApproval = 35,
+
+		/// <summary>S3: an instructor's sign-off of an LMS class roster (L2), bound to the attendance. SubjectId is the class id.</summary>
+		LmsClassRosterSignOff = 36,
+
+		/// <summary>§20: a Records definition Signature field signed (L1; the department may raise it). SubjectId is "{recordId}:{fieldKey}".</summary>
+		RecordFieldSignature = 37,
+
+		/// <summary>§20: issuing an approved Records permit (L2); the signature is the issuance. SubjectId is the RmsPermitId.</summary>
+		PermitIssuance = 38,
+
+		/// <summary>§20: approving an investigation case's findings (L2); the signature is the approval. SubjectId is the case id.</summary>
+		InvestigationFindingsApproval = 39,
+
+		/// <summary>§20: the release approver approving a disclosure production (L2), bound to its checksum; release waits for it when an approver is set. SubjectId is the production id.</summary>
+		DisclosureReleaseApproval = 40,
+
+		/// <summary>§20: an administrator accepting an external order connector's terms (L1); the signature is the acknowledgment. SubjectId is the connector id.</summary>
+		ConnectorTermsAcceptance = 41,
+
+		/// <summary>§20: approving a work order's requested spending (L2); the signature is the approval. SubjectId is the work order id.</summary>
+		WorkOrderSpendApproval = 42,
+
+		/// <summary>§20: verifying a completed work order (L2); the signature closes it as verified. SubjectId is the work order id.</summary>
+		WorkOrderVerification = 43,
+
+		/// <summary>§20: witnessing an inventory count (L2); the signature is the witness step. SubjectId is the operation request id.</summary>
+		InventoryCountWitness = 44,
+
+		/// <summary>§20: the contractor's signature on a deployment time report (L2), replacing the checkbox. SubjectId is the time report id.</summary>
+		TimeReportContractorSignature = 45,
+
+		/// <summary>§20: attesting a Business Ops compliance document as current (L1). SubjectId is the document id.</summary>
+		ComplianceDocumentAttestation = 46,
+
+		/// <summary>§20: signing a reviewed Cal OES MARS rate profile (L2), replacing the typed SignedByName. SubjectId is the rate profile id.</summary>
+		CalOesRateProfileSignature = 47,
+
+		/// <summary>§20: the responding agency's signer on a Cal OES F-42 (L2), replacing the typed RespondingSignerName. SubjectId is the work item id.</summary>
+		CalOesF42ResponderSignature = 48,
+
+		/// <summary>§20: approving a certified Incident Back Office time record (L2); the signature is the approval. SubjectId is the time record id.</summary>
+		IncidentTimeApproval = 49,
+
+		/// <summary>§20: approving an Incident Back Office demobilization release (L2); the signature is the approval. SubjectId is the demob plan id.</summary>
+		DemobReleaseApproval = 50,
+
+		/// <summary>§20: the requester's conflict-of-interest attestation on a purchase requisition (L2). SubjectId is the requisition id.</summary>
+		ProcurementConflictAttestation = 51,
+
+		/// <summary>§20: accepting an Incident Back Office purchase receipt (L2); the signature is the acceptance. SubjectId is the receipt id.</summary>
+		PurchaseReceiptAcceptance = 52,
+
+		/// <summary>§20: the second approver of a department import run (L2), bound to the run's approval digest. SubjectId is the run id.</summary>
+		ImportSecondApproval = 53,
+
+		/// <summary>§20: verifying an external training submission (L2), signed inside the approval. SubjectId is the learning record id.</summary>
+		TrainingSubmissionVerification = 54,
+
+		/// <summary>§20: approving a shift trade (L1); the signature is the approval. SubjectId is the ShiftSignupTradeId.</summary>
+		ShiftTradeApproval = 55,
+
+		/// <summary>§20: a dispatcher signing off the desk at the end of duty (L1); the signature is the sign-off. SubjectId is the DispatcherPresenceId.</summary>
+		DispatcherDeskSignOff = 56,
+
+		/// <summary>
+		/// "Signed on paper" (owner decision 2026-12-07): a member's own attestation (L1) that a named person signed a paper copy of an external
+		/// signature subject, bound to that subject's revision hash. SubjectId is "{subject kind}:{subject id}" (<c>PaperSignatures.SubjectId</c>).
+		/// </summary>
+		PaperSignatureAttestation = 57
 	}
 
 	/// <summary>What the signer means by signing (SignatureRecords.Intent). Persisted: append only.</summary>
@@ -399,6 +476,78 @@ namespace Resgrid.Model
 		/// run, submission hash). Configured per review policy, so it is not in <see cref="All"/>.
 		/// </summary>
 		public static readonly SignatureUse ChecklistReview = new SignatureUse("checklist-review-approval", SignatureSubjectKinds.ChecklistReview, SignatureIntents.Review, SignatureLevels.Attest, "checklist-review-approval/1");
+
+		/// <summary>S0: an approver finalizing another member's incident report (L2, bound to the revision checksum). Not configurable.</summary>
+		public static readonly SignatureUse IncidentReportApproval = new SignatureUse("incident-report-approval", SignatureSubjectKinds.IncidentReportApproval, SignatureIntents.Approve, SignatureLevels.StepUp, "incident-report-approval/1");
+
+		/// <summary>S0: approving an operational record (L2); the signature is the approval. Not configurable.</summary>
+		public static readonly SignatureUse RecordApproval = new SignatureUse("record-approval", SignatureSubjectKinds.RecordApproval, SignatureIntents.Approve, SignatureLevels.StepUp, "record-approval/1");
+
+		/// <summary>S3: an instructor signing off an LMS class roster (L2, bound to the attendance). Not configurable.</summary>
+		public static readonly SignatureUse LmsClassRosterSignOff = new SignatureUse("lms-class-roster-sign-off", SignatureSubjectKinds.LmsClassRosterSignOff, SignatureIntents.Certify, SignatureLevels.StepUp, "lms-class-roster-sign-off/1");
+
+		/// <summary>§20: a Records definition Signature field signed (L1; the department may raise it). Not configurable.</summary>
+		public static readonly SignatureUse RecordFieldSignature = new SignatureUse("record-field-signature", SignatureSubjectKinds.RecordFieldSignature, SignatureIntents.Attest, SignatureLevels.Attest, "record-field-signature/1");
+
+		/// <summary>§20: issuing an approved Records permit (L2); the signature is the issuance. Not configurable.</summary>
+		public static readonly SignatureUse PermitIssuance = new SignatureUse("permit-issuance", SignatureSubjectKinds.PermitIssuance, SignatureIntents.Approve, SignatureLevels.StepUp, "permit-issuance/1");
+
+		/// <summary>§20: approving an investigation case's findings (L2); the signature is the approval. Not configurable.</summary>
+		public static readonly SignatureUse InvestigationFindingsApproval = new SignatureUse("investigation-findings-approval", SignatureSubjectKinds.InvestigationFindingsApproval, SignatureIntents.Approve, SignatureLevels.StepUp, "investigation-findings-approval/1");
+
+		/// <summary>§20: the release approver approving a disclosure production (L2), bound to its checksum; release waits for it when an approver is set. Not configurable.</summary>
+		public static readonly SignatureUse DisclosureReleaseApproval = new SignatureUse("disclosure-release-approval", SignatureSubjectKinds.DisclosureReleaseApproval, SignatureIntents.Approve, SignatureLevels.StepUp, "disclosure-release-approval/1");
+
+		/// <summary>§20: an administrator accepting an external order connector's terms (L1); the signature is the acknowledgment. Not configurable.</summary>
+		public static readonly SignatureUse ConnectorTermsAcceptance = new SignatureUse("connector-terms-acceptance", SignatureSubjectKinds.ConnectorTermsAcceptance, SignatureIntents.Accept, SignatureLevels.Attest, "connector-terms-acceptance/1");
+
+		/// <summary>§20: approving a work order's requested spending (L2); the signature is the approval. Not configurable.</summary>
+		public static readonly SignatureUse WorkOrderSpendApproval = new SignatureUse("work-order-spend-approval", SignatureSubjectKinds.WorkOrderSpendApproval, SignatureIntents.Approve, SignatureLevels.StepUp, "work-order-spend-approval/1");
+
+		/// <summary>§20: verifying a completed work order (L2); the signature closes it as verified. Not configurable.</summary>
+		public static readonly SignatureUse WorkOrderVerification = new SignatureUse("work-order-verification", SignatureSubjectKinds.WorkOrderVerification, SignatureIntents.Verify, SignatureLevels.StepUp, "work-order-verification/1");
+
+		/// <summary>§20: witnessing an inventory count (L2); the signature is the witness step. Not configurable.</summary>
+		public static readonly SignatureUse InventoryCountWitness = new SignatureUse("inventory-count-witness", SignatureSubjectKinds.InventoryCountWitness, SignatureIntents.Witness, SignatureLevels.StepUp, "inventory-count-witness/1");
+
+		/// <summary>§20: the contractor's signature on a deployment time report (L2), replacing the checkbox. Not configurable.</summary>
+		public static readonly SignatureUse TimeReportContractorSignature = new SignatureUse("time-report-contractor-signature", SignatureSubjectKinds.TimeReportContractorSignature, SignatureIntents.Attest, SignatureLevels.StepUp, "time-report-contractor-signature/1");
+
+		/// <summary>§20: attesting a Business Ops compliance document as current (L1). Not configurable.</summary>
+		public static readonly SignatureUse ComplianceDocumentAttestation = new SignatureUse("compliance-document-attestation", SignatureSubjectKinds.ComplianceDocumentAttestation, SignatureIntents.Attest, SignatureLevels.Attest, "compliance-document-attestation/1");
+
+		/// <summary>§20: signing a reviewed Cal OES MARS rate profile (L2), replacing the typed SignedByName. Not configurable.</summary>
+		public static readonly SignatureUse CalOesRateProfileSignature = new SignatureUse("cal-oes-rate-profile-signature", SignatureSubjectKinds.CalOesRateProfileSignature, SignatureIntents.Certify, SignatureLevels.StepUp, "cal-oes-rate-profile-signature/1");
+
+		/// <summary>§20: the responding agency's signer on a Cal OES F-42 (L2), replacing the typed RespondingSignerName. Not configurable.</summary>
+		public static readonly SignatureUse CalOesF42ResponderSignature = new SignatureUse("cal-oes-f42-responder-signature", SignatureSubjectKinds.CalOesF42ResponderSignature, SignatureIntents.Certify, SignatureLevels.StepUp, "cal-oes-f42-responder-signature/1");
+
+		/// <summary>§20: approving a certified Incident Back Office time record (L2); the signature is the approval. Not configurable.</summary>
+		public static readonly SignatureUse IncidentTimeApproval = new SignatureUse("incident-time-approval", SignatureSubjectKinds.IncidentTimeApproval, SignatureIntents.Approve, SignatureLevels.StepUp, "incident-time-approval/1");
+
+		/// <summary>§20: approving an Incident Back Office demobilization release (L2); the signature is the approval. Not configurable.</summary>
+		public static readonly SignatureUse DemobReleaseApproval = new SignatureUse("demob-release-approval", SignatureSubjectKinds.DemobReleaseApproval, SignatureIntents.Approve, SignatureLevels.StepUp, "demob-release-approval/1");
+
+		/// <summary>§20: the requester's conflict-of-interest attestation on a purchase requisition (L2). Not configurable.</summary>
+		public static readonly SignatureUse ProcurementConflictAttestation = new SignatureUse("procurement-conflict-attestation", SignatureSubjectKinds.ProcurementConflictAttestation, SignatureIntents.Attest, SignatureLevels.StepUp, "procurement-conflict-attestation/1");
+
+		/// <summary>§20: accepting an Incident Back Office purchase receipt (L2); the signature is the acceptance. Not configurable.</summary>
+		public static readonly SignatureUse PurchaseReceiptAcceptance = new SignatureUse("purchase-receipt-acceptance", SignatureSubjectKinds.PurchaseReceiptAcceptance, SignatureIntents.Accept, SignatureLevels.StepUp, "purchase-receipt-acceptance/1");
+
+		/// <summary>§20: the second approver of a department import run (L2), bound to the run's approval digest. Not configurable.</summary>
+		public static readonly SignatureUse ImportSecondApproval = new SignatureUse("import-second-approval", SignatureSubjectKinds.ImportSecondApproval, SignatureIntents.Approve, SignatureLevels.StepUp, "import-second-approval/1");
+
+		/// <summary>§20: verifying an external training submission (L2), signed inside the approval. Not configurable.</summary>
+		public static readonly SignatureUse TrainingSubmissionVerification = new SignatureUse("training-submission-verification", SignatureSubjectKinds.TrainingSubmissionVerification, SignatureIntents.Verify, SignatureLevels.StepUp, "training-submission-verification/1");
+
+		/// <summary>§20: approving a shift trade (L1); the signature is the approval. Not configurable.</summary>
+		public static readonly SignatureUse ShiftTradeApproval = new SignatureUse("shift-trade-approval", SignatureSubjectKinds.ShiftTradeApproval, SignatureIntents.Approve, SignatureLevels.Attest, "shift-trade-approval/1");
+
+		/// <summary>§20: a dispatcher signing off the desk at the end of duty (L1); the signature is the sign-off. Not configurable.</summary>
+		public static readonly SignatureUse DispatcherDeskSignOff = new SignatureUse("dispatcher-desk-sign-off", SignatureSubjectKinds.DispatcherDeskSignOff, SignatureIntents.Attest, SignatureLevels.Attest, "dispatcher-desk-sign-off/1");
+
+		/// <summary>"Signed on paper": the member attests that a named person signed a paper copy of an external signature subject (L1).</summary>
+		public static readonly SignatureUse PaperSignatureAttestation = new SignatureUse("paper-signature-attestation", SignatureSubjectKinds.PaperSignatureAttestation, SignatureIntents.Attest, SignatureLevels.Attest, "paper-signature-attestation/1");
 
 		public static IReadOnlyList<SignatureUse> All { get; } = new[] { ProtocolApproval, ProtocolReviewStamp, CertificationVerification, ReadAndSign, CourseApproval, ProtocolTranslationApproval, ChecklistWitness };
 

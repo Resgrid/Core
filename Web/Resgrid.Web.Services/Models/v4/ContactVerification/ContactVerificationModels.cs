@@ -10,8 +10,7 @@ namespace Resgrid.Web.Services.Models.v4.ContactVerification
 		public ContactVerificationType Type { get; set; }
 
 		/// <summary>
-		/// Department number used as the outbound number for SMS sends.
-		/// Required when Type is MobileNumber or HomeNumber.
+		/// Not used, kept for released apps: the code is always sent from the department's own number.
 		/// </summary>
 		public string DepartmentNumber { get; set; }
 	}

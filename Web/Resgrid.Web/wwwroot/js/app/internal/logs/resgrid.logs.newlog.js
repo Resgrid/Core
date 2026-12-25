@@ -144,12 +144,12 @@ var resgrid;
                             }
                         }
                         else {
-                            resgrid.common.notifications.showError(resgrid.terms.apply('Unit Already Exists', 'module.logs'), resgrid.terms.apply('Unit already exists in log, cannot add again.', 'module.logs'));
+                            resgrid.common.notifications.showError(resgrid.terms.apply(resgrid.text('Logs.UnitExistsTitle', 'Unit Already Exists'), 'module.logs'), resgrid.terms.apply(resgrid.text('Logs.UnitExists', 'Unit already exists in log, cannot add again.'), 'module.logs'));
                         }
                     }
                 });
                 $("#nonUnitPersonnel").select2({
-                    placeholder: resgrid.terms.apply("Select Personnel..."),
+                    placeholder: resgrid.terms.apply(resgrid.text('SelectPersonnel', 'Select Personnel...')),
                     allowClear: true,
                     multiple: true,
                     ajax: {

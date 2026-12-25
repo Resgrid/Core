@@ -1,7 +1,10 @@
 ﻿@model Resgrid.Web.Models.CompleteInviteModel
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<Resgrid.Localization.Account.Login> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
+    var termsLink = $"<a href=\"{Html.Encode(Url.Action("Terms", "Public"))}\" target=\"_blank\">{Html.Encode(screenText["Account.TermsOfUse"].Value)}</a>";
+    var privacyLink = $"<a href=\"{Html.Encode(Url.Action("Privacy", "Public"))}\" target=\"_blank\">{Html.Encode(screenText["Account.PrivacyPolicy"].Value)}</a>";
     ViewData["Title"] = "Resgrid | " + @localizer["CompleteInviteHeader"];
     Layout = null;
 }
@@ -60,8 +63,7 @@
                 }
 
                 <div class='alert alert-info'>
-                    @localizer["SignUpTerms1"] Resgrid's <a asp-controller="Public" asp-action="Terms" target="_blank">@localizer["TermsOfUse"]</a> &
-                    <a asp-controller="Public" asp-action="Privacy" target="_blank">@localizer["PrivacyPolicy"]</a>
+                    @Html.Raw(string.Format(Html.Encode(screenText["Account.SignUpTerms"].Value), termsLink, privacyLink))
                 </div>
 
                 <p>
@@ -161,7 +163,7 @@
                 Resgrid, LLC.
             </div>
             <div class="col-md-6 text-center">
-                Made with <i class="fa fa-heart text-danger"></i> in Lake Tahoe
+                @Html.Raw(string.Format(Html.Encode(screenText["Account.MadeWith"].Value), "<i class=\"fa fa-heart text-danger\"></i>"))
             </div>
             <div class="col-md-3 text-right">
                 <small>© @DateTime.Now.Year</small>

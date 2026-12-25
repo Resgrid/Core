@@ -386,10 +386,6 @@
     <value>Din avdelnings kedja godkänner och förseglar detta avtal. Partneravdelningens kontrasignering via avdelningslänken är inte tillgänglig ännu.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Lönekörningar får en godkännandekedja när lönekörningar finns i Resgrid.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>Väntar på ditt godkännande</value>
     <comment>machine-translated</comment>

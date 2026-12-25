@@ -218,7 +218,7 @@ public sealed class HostedDispatchLanguageApprovalTests
 	public async Task Every_core_locale_has_its_own_disclosure_and_its_exact_text_is_kept_on_approval()
 	{
 		var english = (await _service.PreviewAsync(Owner, Scope.WrittenTranslation, "en", Stop)).Value.Notice;
-		foreach (var locale in Resgrid.Localization.SupportedLocales.GetSupportedCultures().Where(locale => locale != "en"))
+		foreach (var locale in Resgrid.Localization.SupportedLocales.GetSupportedCultures().Where(locale => locale != "en" && Resgrid.Localization.SupportedLocales.IsComplete(locale)))
 		{
 			var preview = (await _service.PreviewAsync(Owner, Scope.WrittenTranslation, locale, Stop)).Value;
 			preview.Notice.Locale.Should().Be(locale);
@@ -226,6 +226,13 @@ public sealed class HostedDispatchLanguageApprovalTests
 			preview.Notice.Acknowledgments.Select(ack => ack.Text).Should().NotEqual(english.Acknowledgments.Select(ack => ack.Text));
 			(await ApproveAsync(preview)).Value.Notice.Should().BeEquivalentTo(preview.Notice);
 		}
+	}
+
+	[Test]
+	public async Task A_language_without_its_own_disclosure_is_recorded_as_the_English_it_shows()
+	{
+		var english = (await _service.PreviewAsync(Owner, Scope.WrittenTranslation, "en", Stop)).Value.Notice;
+		(await _service.PreviewAsync(Owner, Scope.WrittenTranslation, "nl", Stop)).Value.Notice.Should().BeEquivalentTo(english);
 	}
 
 	[Test]

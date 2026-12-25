@@ -176,7 +176,7 @@ namespace Resgrid.Workers.Framework.Logic
 
 			var now = utcNow ?? DateTime.UtcNow;
 			if (pay != null && PaySweepDue(now))
-				await ForEachDepartmentAsync("pay sweep", after => announcer.DepartmentsAsync(after, pageSize), pageSize, result, async departmentId =>
+				await ForEachDepartmentAsync("pay sweep", after => announcer.SweepDepartmentsAsync(after, pageSize), pageSize, result, async departmentId =>
 				{
 					if (isDepartmentLocked != null && await isDepartmentLocked(departmentId))
 					{
@@ -197,7 +197,7 @@ namespace Resgrid.Workers.Framework.Logic
 			// its own clock again for each round's due check and under the round's lock, so a pass reached minutes into the run never starts a turn
 			// that is already late (the round's deadline still caps every turn).
 			if (bids != null)
-				await ForEachDepartmentAsync("bid sweep", after => announcer.DepartmentsAsync(after, pageSize), pageSize, result, async departmentId =>
+				await ForEachDepartmentAsync("bid sweep", after => announcer.SweepDepartmentsAsync(after, pageSize), pageSize, result, async departmentId =>
 				{
 					if (isDepartmentLocked != null && await isDepartmentLocked(departmentId))
 					{

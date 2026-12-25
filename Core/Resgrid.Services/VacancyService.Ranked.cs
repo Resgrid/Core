@@ -302,6 +302,8 @@ namespace Resgrid.Services
 		{
 			if (plan.Seats.All(s => s.Ordered.All(c => c.IsSkipped)))
 				return HiringOutcome<List<VacancyCampaign>>.FromVacancy(VacancyErrors.NoCandidates);
+			if (!await AcquireCampaignStartAsync(plan.Seats[0].Vacancy.DepartmentId, cancellationToken))
+				return HiringOutcome<List<VacancyCampaign>>.FromVacancy(VacancyErrors.TooMany);
 			var batchKey = plan.Seats.Count(s => s.Ordered.Any(c => !c.IsSkipped)) > 1 ? Guid.NewGuid().ToString("N") : null;
 			var started = new List<(VacancyCampaign Campaign, StaffingVacancy Vacancy)>();
 

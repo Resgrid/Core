@@ -1,16 +1,18 @@
 @model Resgrid.Web.Areas.User.Models.Security.ActiveSessionsView
 @using Resgrid.Model
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> profileLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-    ViewBag.Title = "Active Sessions";
+    ViewBag.Title = screenText["AccountSecurity.ActiveSessions"].Value;
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
     <div class="col-lg-10">
-        <h2>Active Sessions</h2>
+        <h2>@screenText["AccountSecurity.ActiveSessions"]</h2>
         <ol class="breadcrumb">
-            <li><a asp-area="User" asp-controller="Home" asp-action="EditUserProfile">Edit Profile</a></li>
-            <li class="active"><strong>Active Sessions</strong></li>
+            <li><a asp-area="User" asp-controller="Home" asp-action="EditUserProfile">@profileLocalizer["EditProfile"]</a></li>
+            <li class="active"><strong>@screenText["AccountSecurity.ActiveSessions"]</strong></li>
         </ol>
     </div>
 </div>
@@ -19,9 +21,9 @@
     <div class="row">
         <div class="col-lg-12">
             <div class="ibox float-e-margins">
-                <div class="ibox-title"><h5>Where your account is signed in</h5></div>
+                <div class="ibox-title"><h5>@screenText["AccountSecurity.SignedInWhere"]</h5></div>
                 <div class="ibox-content">
-                    <p>Review the application, device, approximate network location, and last authenticated activity. Last active is not an online indicator and may lag by about five minutes. If you do not recognize a session, revoke it immediately and change your password.</p>
+                    <p>@screenText["AccountSecurity.SessionsHelp"]</p>
                     @if (TempData["SessionMessage"] != null)
                     {
                         <div class="alert alert-info">@TempData["SessionMessage"]</div>
@@ -29,7 +31,7 @@
 
                     <div class="table-responsive">
                         <table class="table table-striped table-hover">
-                            <thead><tr><th>Application / device</th><th>Last active</th><th>Network location</th><th>Started / expires</th><th></th></tr></thead>
+                            <thead><tr><th>@screenText["AccountSecurity.ApplicationDevice"]</th><th>@screenText["AccountSecurity.LastActive"]</th><th>@screenText["AccountSecurity.NetworkLocation"]</th><th>@screenText["AccountSecurity.StartedExpires"]</th><th></th></tr></thead>
                             <tbody>
                             @foreach (var session in Model.Sessions)
                             {
@@ -37,31 +39,31 @@
                                 <tr>
                                     <td>
                                         <strong>@session.ClientApplication</strong>
-                                        @if (current) { <span class="label label-primary">This session</span> }
+                                        @if (current) { <span class="label label-primary">@screenText["AccountSecurity.ThisSession"]</span> }
                                         <br />
-                                        <span>@(session.DeviceName ?? session.DeviceType ?? "Unknown device")</span>
-										<small class="text-muted"><br />Signed in with @session.AuthenticationMethod</small>
+                                        <span>@(session.DeviceName ?? session.DeviceType ?? screenText["AccountSecurity.UnknownDevice"].Value)</span>
+										<small class="text-muted"><br />@screenText["AccountSecurity.SignedInWith", session.AuthenticationMethod]</small>
 										@if (!string.IsNullOrWhiteSpace(session.ApplicationVersion))
-										{ <small class="text-muted"><br />App version @session.ApplicationVersion</small> }
+										{ <small class="text-muted"><br />@screenText["AccountSecurity.AppVersion", session.ApplicationVersion]</small> }
                                         @if (!string.IsNullOrWhiteSpace(session.OperatingSystem) || !string.IsNullOrWhiteSpace(session.Browser))
                                         { <small class="text-muted"><br />@session.OperatingSystem @session.Browser</small> }
                                         @if (session.IsLegacyAdopted)
-                                        { <small class="text-warning"><br />Existing session — some device details were unavailable.</small> }
+                                        { <small class="text-warning"><br />@screenText["AccountSecurity.ExistingSession"]</small> }
                                         else if (!string.IsNullOrWhiteSpace(session.UserAgent))
                                         { <small class="text-muted"><br />@session.UserAgent</small> }
                                     </td>
                                     <td>@session.LastActiveOn.ToUniversalTime().ToString("u")<small class="text-muted"><br />UTC</small></td>
                                     <td>
-                                        @(session.LastIpAddress ?? "Unknown IP")
+                                        @(session.LastIpAddress ?? screenText["AccountSecurity.UnknownIp"].Value)
                                         @if (!string.IsNullOrWhiteSpace(session.LastCity) || !string.IsNullOrWhiteSpace(session.LastRegion) || !string.IsNullOrWhiteSpace(session.LastCountry))
-                                        { <small class="text-muted"><br />Approx. @string.Join(", ", new[] { session.LastCity, session.LastRegion, session.LastCountry }.Where(x => !string.IsNullOrWhiteSpace(x)))</small> }
+                                        { <small class="text-muted"><br />@screenText["AccountSecurity.Approximate", string.Join(", ", new[] { session.LastCity, session.LastRegion, session.LastCountry }.Where(x => !string.IsNullOrWhiteSpace(x)))]</small> }
                                     </td>
-                                    <td>@session.CreatedOn.ToUniversalTime().ToString("u")<small class="text-muted"><br />Expires @session.ExpiresOn.ToUniversalTime().ToString("u") UTC</small></td>
+                                    <td>@session.CreatedOn.ToUniversalTime().ToString("u")<small class="text-muted"><br />@screenText["AccountSecurity.ExpiresUtc", session.ExpiresOn.ToUniversalTime().ToString("u")]</small></td>
                                     <td>
                                         <form asp-area="User" asp-controller="AccountSecurity" asp-action="RevokeSession" method="post">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@session.UserSessionId" />
-                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Sign this session out?');">Revoke</button>
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('@JsEncoder.Encode(screenText["AccountSecurity.RevokeConfirm"])');">@screenText["AccountSecurity.Revoke"]</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -72,11 +74,11 @@
 
                     <form asp-area="User" asp-controller="AccountSecurity" asp-action="RevokeOtherSessions" method="post" class="m-r-sm" style="display:inline-block">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-warning" onclick="return confirm('Sign out every session except this one?');">Sign out all other sessions</button>
+                        <button type="submit" class="btn btn-warning" onclick="return confirm('@JsEncoder.Encode(screenText["AccountSecurity.SignOutOthersConfirm"])');">@screenText["AccountSecurity.SignOutOthers"]</button>
                     </form>
                     <form asp-area="User" asp-controller="AccountSecurity" asp-action="RevokeAllSessions" method="post" style="display:inline-block">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-danger" onclick="return confirm('Sign out every session, including this one? You will need to log in again.');">Sign out everywhere</button>
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('@JsEncoder.Encode(screenText["AccountSecurity.SignOutAllConfirm"])');">@screenText["AccountSecurity.SignOutAll"]</button>
                     </form>
                 </div>
             </div>

@@ -1001,7 +1001,10 @@
   <data name="DefaultRedactionProfile" xml:space="preserve"><value>Standard-Schwärzungsprofil</value></data>
   <data name="DefaultRedactionProfileHelp" xml:space="preserve"><value>Wird auf eine neue Anfrage angewendet, sofern der Sachbearbeiter kein anderes wählt.</value></data>
   <data name="DisclosureReleaseApprover" xml:space="preserve"><value>Freigabeberechtigte Person</value></data>
-  <data name="DisclosureReleaseApproverHelp" xml:space="preserve"><value>Das Mitglied, das erstellte Pakete freigibt. Leer lassen für jeden Abteilungsadministrator.</value></data>
+  <data name="DisclosureReleaseApproverHelp" xml:space="preserve">
+    <value>Das Mitglied, das jedes erstellte Paket vor der Freigabe mit einer Unterschrift genehmigen muss. Leer lassen, damit jeder Abteilungsadministrator ohne diese Genehmigung freigeben kann.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DisclosureApproverAnyAdmin" xml:space="preserve"><value>Jeder Abteilungsadministrator</value></data>
   <data name="RedactionProfileStandard" xml:space="preserve"><value>Standard - eingeschränkte Inhalte zurückhalten</value></data>
   <data name="RedactionProfileNoPersonalIdentifiers" xml:space="preserve"><value>Keine Personenkennungen - auch Teilnehmeridentitäten zurückhalten</value></data>
@@ -2785,5 +2788,41 @@
   </data>
   <data name="BulkDeliveryLimitReached" xml:space="preserve">
     <value>Es wurde nicht per E-Mail gesendet: Ihre Abteilung hat ihr Sendelimit vorerst erreicht. Laden Sie es stattdessen herunter.</value>
+  </data>
+  <data name="ApprovalSignsHelp" xml:space="preserve">
+    <value>Die Genehmigung des Berichts eines anderen Mitglieds ist eine Unterschrift: Sie bestätigen Ihre Identität erneut, und die Unterschrift gilt für diese Revision.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveAndFinalize" xml:space="preserve">
+    <value>Genehmigen und abschließen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepUpRequired" xml:space="preserve">
+    <value>Für die Genehmigung dieses Berichts ist eine neue Identitätsprüfung nötig (Step-up oder Passkey). Verwenden Sie erneut „Genehmigen und abschließen“.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisclosureReleaseApprovalRequired" xml:space="preserve">
+    <value>Dieses Paket kann erst freigegeben werden, wenn die freigabeberechtigte Person es unterschrieben hat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueBySignature" xml:space="preserve">
+    <value>Stellen Sie die Genehmigung aus, indem Sie sie im Ausstellungsbereich auf der Genehmigungsseite unterschreiben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueSignatureHelp" xml:space="preserve">
+    <value>Mit der Unterschrift wird die Genehmigung ausgestellt. Sie gilt ab dem gespeicherten Gültigkeitsdatum (oder dem Tag der Unterschrift) bis zum gespeicherten Ablaufdatum (oder für die Gültigkeit des Genehmigungstyps). Legen Sie die Daten vor der Unterschrift über Bearbeiten fest.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>Leer lassen, damit die Genehmigung ab dem Tag der Ausstellung gilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsApproveBySignature" xml:space="preserve">
+    <value>Genehmigen Sie die Ergebnisse, indem Sie sie im Genehmigungsbereich auf der Fallseite unterschreiben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConnectorTermsReferenceRequired" xml:space="preserve">
+    <value>Erfassen Sie, wo die Bedingungen der Quelle zu finden sind, bevor Sie sie akzeptieren.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

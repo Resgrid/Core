@@ -3,6 +3,15 @@
 @model Resgrid.Web.Areas.User.Models.Mapping.LayersView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Mapping.Mapping> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Mapping.EventLayers> eventLocalizer
+@functions {
+    // The first choice says what it comes to today, so nobody has to know each layer's own default.
+    List<SelectListItem> CallMapChoices(Resgrid.Model.CallMapLayerChoices selected, bool shownByDefault) => new List<SelectListItem>
+    {
+        new SelectListItem(localizer[shownByDefault ? "CallMapLayersDefaultShown" : "CallMapLayersDefaultHidden"].Value, "0", selected == Resgrid.Model.CallMapLayerChoices.Default),
+        new SelectListItem(localizer["CallMapLayersShow"].Value, "1", selected == Resgrid.Model.CallMapLayerChoices.Show),
+        new SelectListItem(localizer["CallMapLayersHide"].Value, "2", selected == Resgrid.Model.CallMapLayerChoices.Hide)
+    };
+}
 @{
     ViewBag.Title = "Resgrid | " + localizer["LayersPageTitle"];
     var now = DateTime.UtcNow;
@@ -124,6 +133,51 @@
                     </div>
                 </div>
             </div>
+            @if (Model.OffersHydrants || Model.Layers.Count > 0)
+            {
+                <div class="ibox float-e-margins" id="callMapLayers">
+                    <div class="ibox-title">
+                        <h5>@localizer["CallMapLayersTitle"]</h5>
+                    </div>
+                    <div class="ibox-content">
+                        <p>@localizer["CallMapLayersHelp"]</p>
+                        <form method="post" asp-controller="Mapping" asp-action="SaveCallMapLayers" asp-route-area="User">
+                            @Html.AntiForgeryToken()
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>@localizer["Name"]</th>
+                                            <th>@localizer["CallMapLayersColumn"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (Model.OffersHydrants)
+                                        {
+                                            <tr>
+                                                <td><label for="callMapHydrants" style="font-weight: normal;">@localizer["CallMapLayersHydrants"]</label></td>
+                                                <td><select class="form-control" id="callMapHydrants" name="Hydrants" asp-items="@CallMapChoices(Model.CallMapLayers.HydrantsChoice, true)"></select></td>
+                                            </tr>
+                                        }
+                                        @for (var i = 0; i < Model.Layers.Count; i++)
+                                        {
+                                            var callLayer = Model.Layers[i];
+                                            <tr>
+                                                <td>
+                                                    <label for="callMapLayer@(i)" style="font-weight: normal;">@callLayer.Name</label>
+                                                    <input type="hidden" name="Layers[@i].LayerId" value="@callLayer.GetId()" />
+                                                </td>
+                                                <td><select class="form-control" id="callMapLayer@(i)" name="Layers[@i].Choice" asp-items="@CallMapChoices(Model.CallMapLayers.ChoiceFor(callLayer.GetId()), MapLayerEvents.IsShownByDefault(callLayer, now))"></select></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button type="submit" class="btn btn-primary">@commonLocalizer["Save"]</button>
+                        </form>
+                    </div>
+                </div>
+            }
         </div>
     </div>
 </div>

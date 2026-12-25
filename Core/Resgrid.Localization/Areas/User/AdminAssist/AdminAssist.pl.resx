@@ -2221,7 +2221,8 @@
     <value>Domyślny profil zaciemniania w nadrzędnym przepływie pracy udostępniania. Przed zatwierdzeniem sprawdź rzeczywisty proponowany zakres udostępnienia.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Upoważniony członek odpowiedzialny za zatwierdzanie udostępniania. Wybranie zatwierdzającego nie przyznaje brakujących uprawnień ani dostępu do danych chronionych.</value>
+    <value>Upoważniony członek odpowiedzialny za zatwierdzanie udostępniania. Wybranie zatwierdzającego nie przyznaje brakujących uprawnień ani dostępu do danych chronionych. Jeśli jest ustawiony, zatwierdzający podpisuje każdy pakiet na poziomie 2, zanim będzie mógł zostać udostępniony.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Skonfigurowany termin przeglądu udostępnienia. Zweryfikuj lokalne obowiązki z odpowiedzialną osobą; wartość domyślna nie ustanawia terminu prawnego.</value>
@@ -6819,6 +6820,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Sposób, w jaki rekomendacje najbliższej jednostki i lista najbliższych jednostek porządkują kandydatów: najszybsze przybycie (czas wyjazdu plus dojazd, z wyznaczonymi czasami przejazdu, gdy są włączone; domyślnie) lub najkrótsza odległość w linii prostej.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Konfiguracja rekomendacji dysponowania / Najpierw własne zasoby</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Czy karty zadysponowania wybierają jednostki i osoby z grup zewnętrznych tylko do tego, czego nie mogą pokryć własne zasoby jednostki, bez względu na bliskość zewnętrznych. Własne zasoby w okresie odpoczynku nadal mają pierwszeństwo. Domyślnie wyłączone: zasoby zewnętrzne są wtedy klasyfikowane razem z pozostałymi.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Przytrzymaj, aby ustawić status</value>
   </data>
@@ -6836,6 +6843,12 @@
   </data>
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>Gdy status Transport lub W szpitalu jednostki wskazuje inne miejsce docelowe niż przypisane do jej zgłoszenia, aplikacje wymagają podania powodu, a zmiana jest odnotowywana w zgłoszeniu.</value>
+  </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Powiadamiaj zasoby zewnętrzne</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Czy jednostki i osoby z grup zewnętrznych są powiadamiane o wezwaniach. Domyślnie wyłączone: są widoczne przy wezwaniu, a dyspozytor zamawia je w ich organizacji.</value>
   </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Konfiguracja numeracji zgłoszeń</value>
@@ -7993,7 +8006,7 @@
     <value>Wybierz i uruchom numer jednostki, zdecyduj, czy SMS-y i połączenia głosowe na ten numer tworzą zgłoszenia oczekujące, i zwolnij go, gdy nie będzie już potrzebny.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>Gdy dodatek jest aktywny, otwórz menu jednostki, a następnie Private Inbound Dispatch Number. Wyszukaj według kraju, numeru kierunkowego lub cyfr, uruchom wybrany numer, włącz Twórz oczekujące zgłoszenia z SMS-ów i zapisz. Następnie wyślij na numer testowy SMS i sprawdź Zgłoszenia oczekujące.</value>
+    <value>Gdy dodatek jest aktywny, otwórz menu jednostki, następnie Ustawienia zgłoszeń, a następnie Private Inbound Dispatch Number. Wyszukaj według kraju, numeru kierunkowego lub cyfr, uruchom wybrany numer, włącz Twórz oczekujące zgłoszenia z SMS-ów i zapisz. Następnie wyślij na numer testowy SMS i sprawdź Zgłoszenia oczekujące.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8023,7 +8036,7 @@
     <value>Dział transportów szpitala publikuje prośby we wspólnym kanale Teams, a każdy wpis staje się zgłoszeniem oczekującym z domyślnym typem zgłoszenia i priorytetem kanału.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Otwórz menu jednostki, a następnie Kanały przyjmowania zgłoszeń, i dodaj kanał dla każdego źródła. Wybierz przetwarzanie Szablon zgłoszenia lub Enhanced AI, ogranicz Dozwolonych nadawców, ustaw domyślny priorytet i typ zgłoszenia, a potem wyślij wiadomość testową i sprawdź Zgłoszenia oczekujące.</value>
+    <value>Otwórz menu jednostki, następnie Ustawienia zgłoszeń, a następnie Kanały przyjmowania zgłoszeń, i dodaj kanał dla każdego źródła. Wybierz przetwarzanie Szablon zgłoszenia lub Enhanced AI, ogranicz Dozwolonych nadawców, ustaw domyślny priorytet i typ zgłoszenia, a potem wyślij wiadomość testową i sprawdź Zgłoszenia oczekujące.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Przyjmowanie zgłoszeń z Enhanced AI</value>
@@ -8937,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Otwórz dokument i użyj opcji Przekaż urządzenie podpisującemu albo poproś o podpis przez link. Linki są częścią dodatku, do którego należy dokument, i korzystają ze wspólnej usługi e-podpisu tej instalacji; dla jednostki nie trzeba niczego konfigurować.</value>
+    <value>Otwórz dokument i użyj opcji Przekaż urządzenie podpisującemu albo poproś o podpis przez link. Linki są częścią dodatku, do którego należy dokument, i korzystają ze wspólnej usługi e-podpisu tej instalacji; dla jednostki nie trzeba niczego konfigurować. Jeśli osoba podpisała papierową kopię, użyj opcji Podpisano na papierze, aby zapisać jej imię i nazwisko ze swoim poświadczeniem; wpisane nazwiska nie są już przyjmowane w raportach czasu i inspekcjach.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9913,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Klonuj do biblioteki zestawy startowe przygotowane przez Resgrid (SOG straży pożarnej, ratownictwo poszukiwawcze, zagrożenia przemysłowe, ciągłość działania, zasady organów ścigania, instrukcje posterunkowe ochrony, zasady w miejscu pracy i konspekt ratownictwa medycznego bez tekstu klinicznego) jako wersje robocze w twoim języku, ze źródłem, licencją i numerem wersji zachowanymi przy każdej wersji.</value>
+    <value>Klonuj do biblioteki zestawy startowe przygotowane przez Resgrid (SOG straży pożarnej, ratownictwo poszukiwawcze, zagrożenia przemysłowe, ciągłość działania, zasady organów ścigania, instrukcje posterunkowe ochrony, zasady w miejscu pracy i konspekt ratownictwa medycznego bez tekstu klinicznego) jako wersje robocze w twoim języku, ze źródłem, licencją i numerem wersji zachowanymi przy każdej wersji. Wytyczne NASEMSO National Model EMS Clinical Guidelines v3.0 są klonowane w opublikowanej postaci, wyłącznie po angielsku, z dawkami do potwierdzenia z twoim dyrektorem medycznym.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">
@@ -11755,5 +11768,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Ustawiane przez Resgrid, gdy departament zostaje utworzony przez rejestrację, i usuwane, gdy rejestrujący go członek zweryfikuje swój adres e-mail. Dopóki jest ustawione, departament nie jest aktywny. Tylko do odczytu, nie jest to preferencja edytowalna przez administratora.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Publikowanie ogłoszeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Kto może publikować, edytować i wycofywać ogłoszenia oraz widzieć, kto je zamknął. Bez zapisanej reguły tylko administratorzy departamentu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Ogłoszenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Wiadomości, które członkowie widzą na pełnym ekranie przy następnym otwarciu aplikacji, każdy raz, dla całego departamentu lub wybranych grup, ról, zmian, typów jednostek albo certyfikatów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Dotrzyj do wszystkich otwierających aplikację bez zalewu wiadomości i zobacz imiennie, kto przeczytał, a kto nie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Otwórz Ogłoszenia, wybierz Nowe ogłoszenie, wpisz tytuł i wiadomość, wybierz odbiorców i opublikuj. Uprawnienie Publikowanie ogłoszeń pozwala publikować innym osobom.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Warstwy na mapach zgłoszeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Z jakimi warstwami otwierają się mapy do wprowadzania i otwierania zgłoszeń, ustawiane w Mapy, Warstwy. Hydranty i każda warstwa jednostki mogą być takie jak na innych mapach, zawsze widoczne albo zawsze ukryte na początku, aby znacznik zgłoszenia nie ginął. Dotyczy nowych, aktualizowanych, archiwalnych i zaplanowanych zgłoszeń w serwisie oraz mapy wyboru lokalizacji zgłoszenia w aplikacjach. Ukrytą warstwę można włączyć, gdy mapa jest otwarta; następne zgłoszenie znów zaczyna się od ustawienia.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

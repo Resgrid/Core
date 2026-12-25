@@ -54,10 +54,11 @@ namespace Resgrid.Repositories.DataRepository
 			"KnowledgeChunks", "KnowledgeIndexRequests", "KnowledgeIndexStates", "KnowledgeGaps", "AcademyGuidanceStates",
 			"SignatureCaptures", "SignatureRequestSigners", "SignatureRequests", "SealedDocumentInputs", "SealedDocuments", "ESignProviderAccounts",
 			"ApprovalRequestSteps", "ApprovalRequests", "ApprovalChainSteps", "ApprovalChains", "ApprovalDelegates", "MutualAidAgreements",
-			"ProtocolAiSuggestions", "DispatchCaseReviews", "ProtocolPublicLinks", "ContentAttributions", "ProtocolSearchMisses",
+			"ProtocolAiSuggestions", "DispatchCaseReviews", "ProtocolPublicLinks", "ContentAttributions", "ProtocolSearchMisses", "ProtocolUsageDaily", "SavedListViews",
 			"ExchangeRatings", "ExchangeComments", "ExchangeImports", "ExchangeListings", "ProtocolFlashcards", "CallProtocolStepNotes",
 			"PublicConditionChanges", "PublicConditionNotices", "PublicConditionLocations", "PublicConditionBoards", "MarineConditionSources",
 			"PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas", "ShiftDutyStaffingChanges",
+			"DepartmentAnnouncementAcks", "DepartmentAnnouncementAudiences", "DepartmentAnnouncements",
 			"TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes",
 			"ShiftTradeLedgerEntries", "ShiftTradePolicies",
 			"ShiftReliefDays", "ReliefRuleMembers", "ReliefRules", "ShiftDayExceptions", "ShiftRotations", "RotationPatterns", "ShiftPositions", "PersonnelRoleCoverages",
@@ -158,12 +159,17 @@ namespace Resgrid.Repositories.DataRepository
 			// the department's own ratings, comments, imports and listings. Other departments' ratings, comments and imports stay theirs (an
 			// import is their own copy); once the listing is gone nothing shows them
 			await Delete("ProtocolPublicLinks", "ContentAttributions", "ProtocolSearchMisses", "ExchangeRatings", "ExchangeComments", "ExchangeImports", "ExchangeListings");
+			// Protocols P5: protocol reads per day (ProtocolUsageDaily); no foreign keys
+			await Delete("ProtocolUsageDaily");
+			// §18.2: saved views of list pages (SavedListViews); no foreign keys
+			await Delete("SavedListViews");
 			// Public conditions page (lifeguard use case G1, M0435): board, locations, notices and the condition log; no foreign keys
 			await Delete("PublicConditionChanges", "PublicConditionNotices", "PublicConditionLocations", "PublicConditionBoards");
 			// Marine data sources per station group (lifeguard use case G5, M0436); no foreign keys
 			await Delete("MarineConditionSources");
 			// People Counts areas, readings and hourly rows (M0437); no foreign keys
 			await Delete("PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas");
+			await Delete("DepartmentAnnouncementAcks", "DepartmentAnnouncementAudiences", "DepartmentAnnouncements");
 			// Shift-driven staffing's duty windows (shifts plan §13, M0440); no foreign keys
 			await Delete("ShiftDutyStaffingChanges");
 			// Shifts SM4 time off (M0442): claims, files and decisions before their requests, blackouts before their policies; no keys.

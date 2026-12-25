@@ -1,0 +1,1988 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddedBy" xml:space="preserve">
+    <value>Toegevoegd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddedOn" xml:space="preserve">
+    <value>Toegevoegd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddInventoryTypeButton" xml:space="preserve">
+    <value>Voorraadtype toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddInventoryTypeHeader" xml:space="preserve">
+    <value>Voorraadtype toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustInventory" xml:space="preserve">
+    <value>Voorraad corrigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustInventoryHeader" xml:space="preserve">
+    <value>Voorraad corrigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustmentAmountRequired" xml:space="preserve">
+    <value>U moet een voorraadcorrectie (aantal/hoeveelheid) opgeven die niet nul is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Batch" xml:space="preserve">
+    <value>Reeks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchSerialNumber" xml:space="preserve">
+    <value>Batch-\serienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchSerial" xml:space="preserve">
+    <value>Batch\serie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddType" xml:space="preserve">
+    <value>Type toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedBy" xml:space="preserve">
+    <value>Aangemaakt door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditInventoryTypeButton" xml:space="preserve">
+    <value>Voorraadtype bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditInventoryTypeHeader" xml:space="preserve">
+    <value>Voorraadtype bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForItemsNoExpiry" xml:space="preserve">
+    <value>Voer 0 in voor artikelen die niet vervallen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryByUnitHeader" xml:space="preserve">
+    <value>Voorraad per eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryHistoryHeader" xml:space="preserve">
+    <value>Voorraadgeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryTypesHeader" xml:space="preserve">
+    <value>Voorraadtypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemExpiresDays" xml:space="preserve">
+    <value>Artikel vervalt na (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageTypes" xml:space="preserve">
+    <value>Types beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Geen groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnit" xml:space="preserve">
+    <value>Geen eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeName" xml:space="preserve">
+    <value>Naam van het type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Types" xml:space="preserve">
+    <value>Types</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitOfMeasure" xml:space="preserve">
+    <value>Maateenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewHistory" xml:space="preserve">
+    <value>Historiek bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewInventoryEntryHeader" xml:space="preserve">
+    <value>Voorraadregistratie bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLine" xml:space="preserve">
+    <value>Artikel toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Archiveren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssetDetail" xml:space="preserve">
+    <value>Details van middel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssetId" xml:space="preserve">
+    <value>Middel-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>Materieelstukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssetTag" xml:space="preserve">
+    <value>Middeltag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attestation" xml:space="preserve">
+    <value>Verklaring van getuige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Barcode" xml:space="preserve">
+    <value>Barcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Checklists" xml:space="preserve">
+    <value>Checklists</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContainerAsset" xml:space="preserve">
+    <value>Middel-ID van container</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultLocation" xml:space="preserve">
+    <value>Standaardlocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpectedReturn" xml:space="preserve">
+    <value>Verwachte datum van terugbrengen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Expiration" xml:space="preserve">
+    <value>Vervaldatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromLocation" xml:space="preserve">
+    <value>Bronlocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Geschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HolderHelp" xml:space="preserve">
+    <value>Selecteer één persoon of één eenheid die de voorraad ontvangt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Initialize" xml:space="preserve">
+    <value>Voorraad initialiseren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InitializeDescription" xml:space="preserve">
+    <value>Initialiseer de voorraadwerkruimte door bestaande voorraad, saldi en geschiedenis te importeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inventory" xml:space="preserve">
+    <value>Voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsControlledSubstance" xml:space="preserve">
+    <value>Gereguleerd geneesmiddel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsKit" xml:space="preserve">
+    <value>Kitartikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issuances" xml:space="preserve">
+    <value>Uitreikingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuanceStatus0" xml:space="preserve">
+    <value>Nog terug te geven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuanceStatus1" xml:space="preserve">
+    <value>Teruggebracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuanceStatus2" xml:space="preserve">
+    <value>Gedeeltelijk teruggebracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuanceStatus3" xml:space="preserve">
+    <value>Verloren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuanceStatus4" xml:space="preserve">
+    <value>Verbruikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issue" xml:space="preserve">
+    <value>Uitreiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Artikelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kits" xml:space="preserve">
+    <value>Kits</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Locations" xml:space="preserve">
+    <value>Locaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationType" xml:space="preserve">
+    <value>Locatietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationType0" xml:space="preserve">
+    <value>Faciliteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationType1" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationType2" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationType3" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationType4" xml:space="preserve">
+    <value>Houder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationType5" xml:space="preserve">
+    <value>Extern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LotId" xml:space="preserve">
+    <value>Lot-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Lots" xml:space="preserve">
+    <value>Loten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Minimum" xml:space="preserve">
+    <value>Minimumvoorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoreChoices" xml:space="preserve">
+    <value>Alleen de eerste pagina met beschikbare keuzes wordt getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement" xml:space="preserve">
+    <value>Beweging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement0" xml:space="preserve">
+    <value>Beginsaldo geïmporteerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement1" xml:space="preserve">
+    <value>Ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement2" xml:space="preserve">
+    <value>Verbruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement3" xml:space="preserve">
+    <value>Verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement4" xml:space="preserve">
+    <value>Uitreiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement5" xml:space="preserve">
+    <value>Terugbrengen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement6" xml:space="preserve">
+    <value>Corrigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement7" xml:space="preserve">
+    <value>Telling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement8" xml:space="preserve">
+    <value>Afboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Movement9" xml:space="preserve">
+    <value>Status wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MovementHelp" xml:space="preserve">
+    <value>Voer een positieve hoeveelheid in om te verplaatsen. Ontvangsten vereisen een bestemming; verbruik en afboekingen vereisen een bron. Correcties vereisen een bron of een bestemming. Overplaatsingen vereisen twee verschillende locaties.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewAsset" xml:space="preserve">
+    <value>Nieuw middel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewItem" xml:space="preserve">
+    <value>Nieuw artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRows" xml:space="preserve">
+    <value>Geen voorraadgegevens om weer te geven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnHand" xml:space="preserve">
+    <value>Aanwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Parent" xml:space="preserve">
+    <value>Bovenliggend item</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Person" xml:space="preserve">
+    <value>Persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelGear" xml:space="preserve">
+    <value>Uitrusting van personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostMovement" xml:space="preserve">
+    <value>Beweging registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedDataRequired" xml:space="preserve">
+    <value>Verifieer uw identiteit om beschermde voorraad te bekijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rebuild" xml:space="preserve">
+    <value>Voorraadsaldi opnieuw opbouwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>Referentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReorderPoint" xml:space="preserve">
+    <value>Bestelpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresExpiration" xml:space="preserve">
+    <value>Vervaldatum verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresLotTracking" xml:space="preserve">
+    <value>Loten opvolgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Return" xml:space="preserve">
+    <value>Terugbrengen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SerialNumber" xml:space="preserve">
+    <value>Serienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status0" xml:space="preserve">
+    <value>In gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status1" xml:space="preserve">
+    <value>Uitgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status2" xml:space="preserve">
+    <value>In herstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status3" xml:space="preserve">
+    <value>Beschadigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status4" xml:space="preserve">
+    <value>Verloren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status5" xml:space="preserve">
+    <value>Verbruikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status6" xml:space="preserve">
+    <value>Buiten gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToLocation" xml:space="preserve">
+    <value>Bestemmingslocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tracking0" xml:space="preserve">
+    <value>Per hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tracking1" xml:space="preserve">
+    <value>Per serienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrackingMode" xml:space="preserve">
+    <value>Opvolgwijze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Transfers" xml:space="preserve">
+    <value>Overplaatsingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnableToComplete" xml:space="preserve">
+    <value>Kan deze voorraadactie niet voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitCost" xml:space="preserve">
+    <value>Eenheidskosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitEquipment" xml:space="preserve">
+    <value>Uitrusting van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Ontgrendelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Witness" xml:space="preserve">
+    <value>Als getuige verklaren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessPending" xml:space="preserve">
+    <value>Wacht op een onafhankelijke, bevoegde getuige. Aanvraag-ID:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WitnessRequest" xml:space="preserve">
+    <value>ID van getuigenaanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrders" xml:space="preserve">
+    <value>Werkorders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageTitle" xml:space="preserve">
+    <value>Voorraadverbruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageHelp" xml:space="preserve">
+    <value>Bij het opslaan van verbruik wijzigt de voorraad onmiddellijk. Deze voorraadwijzigingen blijven behouden als een concept of aanvulling wordt verlaten. Boek onjuist verbruik uitdrukkelijk terug en registreer daarna het juiste. Open een aanvulling voordat u verbruik op een voltooid rapport wijzigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageWitnessHelp" xml:space="preserve">
+    <value>Verbruik en terugboekingen van gecontroleerde artikelen vereisen een onafhankelijke getuige in Voorraad. Voltooi eerst die procedure en koppel daarna hier het resulterende transactie-ID.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageRecorded" xml:space="preserve">
+    <value>Geregistreerd verbruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageType" xml:space="preserve">
+    <value>Soort verbruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageType0" xml:space="preserve">
+    <value>Gebruikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageType1" xml:space="preserve">
+    <value>Verbruikt bij patiënt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageType2" xml:space="preserve">
+    <value>Ter plaatse achtergelaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageType3" xml:space="preserve">
+    <value>Beschadigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageLedgerEntry" xml:space="preserve">
+    <value>Registerboeking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageRecordedUtc" xml:space="preserve">
+    <value>Geregistreerd op (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageReverses" xml:space="preserve">
+    <value>Boekt verbruik terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageReversed" xml:space="preserve">
+    <value>Teruggedraaid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageReverse" xml:space="preserve">
+    <value>Verbruik terugboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageReverseHelp" xml:space="preserve">
+    <value>Dit registreert een volledige terugboeking en houdt het oorspronkelijke verbruik in de geschiedenis. Om een hoeveelheid of artikel te corrigeren, boekt u het terug en registreert u het juiste. Als de terugboeking al met een getuige in Voorraad is bevestigd, voert u het transactie-ID ervan in om ze te koppelen zonder de voorraad opnieuw te wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageCorrectionReason" xml:space="preserve">
+    <value>Reden van de correctie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageExistingReversal" xml:space="preserve">
+    <value>Transactie-ID van bestaande terugboeking met getuige (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageLedgerHelp" xml:space="preserve">
+    <value>Positieve hoeveelheden registreren verbruik; negatieve hoeveelheden boeken het terug. Open de registerboeking voor de details van de beweging, binnen uw huidige toegang tot de voorraad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageExistingConsumption" xml:space="preserve">
+    <value>Transactie-ID van bestaand verbruik (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageAttachHelp" xml:space="preserve">
+    <value>Voer een voltooide verbruikstransactie uit Voorraad in om het artikel, de hoeveelheid, de locatie en de notitie ervan te koppelen. De velden voor nieuw verbruik hieronder worden genegeerd en de voorraad wordt niet opnieuw verbruikt. Selecteer hierboven de soort verbruik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageNewConsumption" xml:space="preserve">
+    <value>Nieuw verbruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageDefaultLocation" xml:space="preserve">
+    <value>Eenheid of post van rapport gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageLocationHelp" xml:space="preserve">
+    <value>Laat leeg om de uitgerukte eenheid van het rapport te gebruiken, of anders de post. Kies uitdrukkelijk een bron wanneer het rapport meerdere mogelijke locaties heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageSave" xml:space="preserve">
+    <value>Verbruik opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageReturnToReport" xml:space="preserve">
+    <value>Terug naar rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageRefreshEvidence" xml:space="preserve">
+    <value>Bewijsgegevens vernieuwen vanuit geregistreerd verbruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageSaved" xml:space="preserve">
+    <value>Verbruik opgeslagen en ondersteunende bewijsgegevens vastgelegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageEvidencePending" xml:space="preserve">
+    <value>De voorraadactie is opgeslagen. De bewijsgegevens konden niet worden vastgelegd; gebruik Bewijsgegevens vernieuwen nadat de toegang of de wijzigingen in het concept in orde zijn. Dien de voorraadactie niet opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageDraftChanged" xml:space="preserve">
+    <value>Het concept is gewijzigd. Controleer het geregistreerde verbruik voordat u nog een voorraadactie indient.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageWitnessRequired" xml:space="preserve">
+    <value>Voltooi de procedure met een onafhankelijke getuige in Voorraad en koppel daarna hier het resulterende transactie-ID. Deze actie heeft geen voorraadbeweging geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageEvidenceSaved" xml:space="preserve">
+    <value>Ondersteunende bewijsgegevens vastgelegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordUsageReconciliationRequired" xml:space="preserve">
+    <value>Een terugboeking in het register is niet aan dit rapport gekoppeld. Koppel ze als correctie voordat u het definitief maakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Purchasing" xml:space="preserve">
+    <value>Aankoop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Vendors" xml:space="preserve">
+    <value>Leveranciers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4PurchaseOrders" xml:space="preserve">
+    <value>Aankooporders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Valuation" xml:space="preserve">
+    <value>Voorraadwaardering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4VendorHelp" xml:space="preserve">
+    <value>Leveranciers gebruiken bedrijfsgegevens uit Contacten. Maak of wijzig bedrijfsgegevens in Contacten en koppel het bedrijf daarna hier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4AccountNumber" xml:space="preserve">
+    <value>Klantnummer bij leverancier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4CompanyContact" xml:space="preserve">
+    <value>Bedrijf in Contacten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4NewVendor" xml:space="preserve">
+    <value>Leverancier toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4PurchaseOrderNumber" xml:space="preserve">
+    <value>Aankoopordernummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Supplier" xml:space="preserve">
+    <value>Leverancier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Currency" xml:space="preserve">
+    <value>Munteenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4ViewPurchaseOrder" xml:space="preserve">
+    <value>Aankooporder bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Status0" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Status1" xml:space="preserve">
+    <value>Besteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Status2" xml:space="preserve">
+    <value>Gedeeltelijk ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Status3" xml:space="preserve">
+    <value>Ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Status4" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4QuantityOrdered" xml:space="preserve">
+    <value>Bestelde hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4QuantityReceived" xml:space="preserve">
+    <value>Ontvangen hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Remaining" xml:space="preserve">
+    <value>Resterende hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4OrderHelp" xml:space="preserve">
+    <value>Wanneer u een order als besteld markeert, worden de regels vergrendeld. Als u een order annuleert, zijn er geen verdere ontvangsten mogelijk; reeds ontvangen hoeveelheden blijven behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Order" xml:space="preserve">
+    <value>Als besteld markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4CancelOrder" xml:space="preserve">
+    <value>Order annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Receive" xml:space="preserve">
+    <value>Artikelen ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4ReceiptHelp" xml:space="preserve">
+    <value>Ontvang een order volledig of gedeeltelijk. Verwijder regels die niet in deze levering zitten. Als een onafhankelijke getuige vereist is, wijzigen de voorraad en de ontvangen hoeveelheden pas na goedkeuring in Voorraad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4SerializedReceiptHelp" xml:space="preserve">
+    <value>Gebruik één rij per middel met serienummer, met hoeveelheid 1 en een eigen serienummer. Voeg rijen toe om meer middelen te ontvangen of om hoeveelheden over locaties of loten te verdelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4ReceiveQuantity" xml:space="preserve">
+    <value>Te ontvangen hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4RemoveLine" xml:space="preserve">
+    <value>Regel verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4Receipts" xml:space="preserve">
+    <value>Ontvangsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4NewPurchaseOrder" xml:space="preserve">
+    <value>Nieuwe aankooporder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4ValuationScope" xml:space="preserve">
+    <value>De waardering omvat alleen de voorraad en locaties die u mag bekijken. Totalen staan apart per munt. Rijen met onbekende kosten worden afzonderlijk geteld en niet meegerekend in de totalen van de bekende waarde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4AsOfUtc" xml:space="preserve">
+    <value>Stand op (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4NegativeStock" xml:space="preserve">
+    <value>Sommige zichtbare voorraadsaldi zijn negatief. Kijk ze na voordat u op deze waardering vertrouwt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4KnownValue" xml:space="preserve">
+    <value>Bekende waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4UncostedRows" xml:space="preserve">
+    <value>Rijen zonder kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4UnspecifiedCurrency" xml:space="preserve">
+    <value>Munt niet opgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4UnknownCost" xml:space="preserve">
+    <value>Onbekende kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4AverageUnitCost" xml:space="preserve">
+    <value>Gemiddelde eenheidskosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4PreferredVendor" xml:space="preserve">
+    <value>Voorkeursleverancier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4CurrencyHelp" xml:space="preserve">
+    <value>Gebruik één munt per artikel. Bestaande voorraad zonder munt blijft apart in de waardering; het toewijzen van een munt rekent de kosten niet om.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryPurchaseOrderReceived" xml:space="preserve">
+    <value>Bestelling voor voorraad ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Operations" xml:space="preserve">
+    <value>Tellingen, waarschuwingen en rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Counts" xml:space="preserve">
+    <value>Voorraadtellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Alerts" xml:space="preserve">
+    <value>Voorraadwaarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Reports" xml:space="preserve">
+    <value>Voorraadrapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CountHelp" xml:space="preserve">
+    <value>Start een momentopname van maximaal 100 posities. Noteer elke hoeveelheid, sla op en voltooi daarna. Als de voorraad of catalogusgegevens wijzigen, annuleert u de telling en begint u een nieuwe. Registreer nieuw gevonden materieel met serienummer via Ontvangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5AllLocations" xml:space="preserve">
+    <value>Alle locaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5StartCount" xml:space="preserve">
+    <value>Telling starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CompleteCount" xml:space="preserve">
+    <value>Telling voltooien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CancelCount" xml:space="preserve">
+    <value>Telling annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5SnapshotOn" xml:space="preserve">
+    <value>Momentopname op (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Expected" xml:space="preserve">
+    <value>Verwacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Counted" xml:space="preserve">
+    <value>Geteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Variance" xml:space="preserve">
+    <value>Verschil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5VarianceLines" xml:space="preserve">
+    <value>Regels met een verschil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CountStatus0" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CountStatus1" xml:space="preserve">
+    <value>Wacht op getuige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CountStatus2" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CountStatus3" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5WitnessHelp" xml:space="preserve">
+    <value>Een onafhankelijke getuige moet de openstaande bewerking goedkeuren vanuit de voorraadgeschiedenis. De momentopname moet nog actueel zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5AlertHelp" xml:space="preserve">
+    <value>Waarschuwingen tonen lage voorraad, vervaldatums binnen 30 dagen, vervallen voorraad en laattijdige retouren. Vernieuw één keer na de ingebruikname om de waarschuwingen voor lage voorraad te initialiseren, en ook na het importeren van oude voorraad. Latere wijzigingen aan voorraad en artikelen werken ze automatisch bij.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5RefreshAlerts" xml:space="preserve">
+    <value>Waarschuwingen vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5AlertType0" xml:space="preserve">
+    <value>Lage voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5AlertType1" xml:space="preserve">
+    <value>Vervalt binnenkort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5AlertType2" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5AlertType3" xml:space="preserve">
+    <value>Laattijdige retour</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5AlertType4" xml:space="preserve">
+    <value>Bij vertrokken lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Resolved" xml:space="preserve">
+    <value>Afgehandeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5DueOn" xml:space="preserve">
+    <value>Verwacht op (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportHelp" xml:space="preserve">
+    <value>Selecteer een rapport en eventuele filters. Datums zijn in UTC en de einddatum telt niet mee. Rapporten op basis van een momentopname gebruiken de huidige voorraad. Download de pdf om die te bekijken of af te drukken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5FromUtc" xml:space="preserve">
+    <value>Vanaf datum (UTC, inbegrepen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5UntilUtc" xml:space="preserve">
+    <value>Tot datum (UTC, niet inbegrepen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5DownloadPdf" xml:space="preserve">
+    <value>Afdrukbare pdf downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ScheduleReports" xml:space="preserve">
+    <value>Rapportlevering plannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportOnHand" xml:space="preserve">
+    <value>Voorraad op hand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportUsage" xml:space="preserve">
+    <value>Voorraadverbruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportExpiration" xml:space="preserve">
+    <value>Vervaldatums voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportLowStock" xml:space="preserve">
+    <value>Lage voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportTransferHistory" xml:space="preserve">
+    <value>Overdrachtsgeschiedenis voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportIssuance" xml:space="preserve">
+    <value>Uitgiftegeschiedenis voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportValuation" xml:space="preserve">
+    <value>Voorraadwaardering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportControlledSubstanceLog" xml:space="preserve">
+    <value>Register gecontroleerde stoffen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportSummaryOnHand" xml:space="preserve">
+    <value>Huidige voorraad en materieel met serienummer op elke locatie die u kunt bekijken, met partij, serienummer, status en vervaldatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportSummaryUsage" xml:space="preserve">
+    <value>Voorraad die in een periode is verbruikt of afgeschreven, met de interventie of het dossier waarvoor ze is gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportSummaryExpiration" xml:space="preserve">
+    <value>Voorraad en materieel met een vervaldatum in een periode, met inbegrip van al vervallen artikelen en het aantal dagen tot de vervaldatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportSummaryLowStock" xml:space="preserve">
+    <value>Actieve artikelen op of onder hun bestelpunt of minimumniveau, met het tekort en de te bestellen hoeveelheid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportSummaryTransferHistory" xml:space="preserve">
+    <value>Voorraadoverdrachten tussen locaties in een periode, met wie elke verplaatsing heeft uitgevoerd en eventuele terugboekingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportSummaryIssuance" xml:space="preserve">
+    <value>Materieel dat in een periode aan personeel of eenheden is uitgegeven, met de teruggebrachte en openstaande hoeveelheden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportSummaryValuation" xml:space="preserve">
+    <value>Huidige voorraadwaarde per artikel en locatie op basis van geregistreerde eenheidskosten, met een totaal per valuta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportSummaryControlledSubstanceLog" xml:space="preserve">
+    <value>Elke beweging van een gecontroleerde stof in een periode, met de hoeveelheid voor en na, getuige en verklaring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5DaysUntilExpiry" xml:space="preserve">
+    <value>Dagen tot vervaldatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Shortfall" xml:space="preserve">
+    <value>Hoeveelheid onder bestelpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReorderQuantity" xml:space="preserve">
+    <value>Voorgestelde bestelhoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5IssuanceId" xml:space="preserve">
+    <value>Uitreikings-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5PersonId" xml:space="preserve">
+    <value>ID van ontvangende persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5UnitId" xml:space="preserve">
+    <value>ID van ontvangende eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5IssuedOn" xml:space="preserve">
+    <value>Uitgereikt op (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReturnedQuantity" xml:space="preserve">
+    <value>Teruggebrachte hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5OutstandingQuantity" xml:space="preserve">
+    <value>Nog openstaande hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReturnedOn" xml:space="preserve">
+    <value>Teruggebracht op (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Performer" xml:space="preserve">
+    <value>Uitgevoerd door (gebruikers-ID)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReversesTransaction" xml:space="preserve">
+    <value>Boekt transactie terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5UsageSource" xml:space="preserve">
+    <value>Bron van verbruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5SourceId" xml:space="preserve">
+    <value>Dossier-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CallId" xml:space="preserve">
+    <value>Interventie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5RevisionId" xml:space="preserve">
+    <value>ID van aangevulde revisie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5DeaSchedule" xml:space="preserve">
+    <value>DEA-lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5FromBefore" xml:space="preserve">
+    <value>Bronsaldo vóór</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5FromAfter" xml:space="preserve">
+    <value>Bronsaldo na</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ToBefore" xml:space="preserve">
+    <value>Bestemmingssaldo vóór</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ToAfter" xml:space="preserve">
+    <value>Bestemmingssaldo na</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5Witness" xml:space="preserve">
+    <value>Getuige (gebruikers-ID)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5WitnessedOn" xml:space="preserve">
+    <value>Bevestigd door getuige op (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ScheduledReportProtected" xml:space="preserve">
+    <value>De voorraad bevat beschermde gegevens. Open de beschermde rapportlink en verifieer uw identiteit om de huidige resultaten te bekijken of af te drukken. Deze geplande pdf bevat geen voorraadwaarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportScope" xml:space="preserve">
+    <value>Dit rapport bevat alleen voorraad en locaties die u momenteel mag bekijken. Hoeveelheden en waarden beschrijven de vermelde momentopname; de resultaten zijn beperkt tot 5.000 rijen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportRange" xml:space="preserve">
+    <value>UTC-periode (begin inbegrepen, einde niet inbegrepen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportMethodUsage" xml:space="preserve">
+    <value>Elke voorraadbeweging komt één keer voor. Positieve hoeveelheden registreren uitgaand verbruik; negatieve hoeveelheden boeken het terug. Dossierdetails vereisen toegang tot de bron. Geïmporteerde uitgaande bewegingen behouden hun oude identiteit en leggen geen koppeling met een logboek of patiënt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportMethodLowStock" xml:space="preserve">
+    <value>Actieve artikelen worden vermeld wanneer de zichtbare bulkvoorraad of het bezit met serienummer op of onder het bestelpunt ligt, of anders de minimumvoorraad. Bezit met serienummer omvat middelen die in dienst, uitgereikt, beschadigd of in herstelling zijn. Verborgen locaties worden niet meegeteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportMethodIssuance" xml:space="preserve">
+    <value>De rijen tonen uitreikingen die binnen de gekozen periode zijn gemaakt en hun huidige retourstatus. Voor openstaande hoeveelheden van oudere uitreikingen is een vroegere begindatum nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReportMethodExpiration" xml:space="preserve">
+    <value>De rijen tonen de huidige positieve voorraad en het actieve bezit met serienummer met een vervaldatum in de gekozen periode. Standaard omvat dit ook al vervallen voorraad en voorraad die in de komende 30 dagen vervalt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5PerformerSignature" xml:space="preserve">
+    <value>Handtekening van uitvoerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5WitnessSignature" xml:space="preserve">
+    <value>Handtekening van getuige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5NotRecorded" xml:space="preserve">
+    <value>Niet geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReferenceType0" xml:space="preserve">
+    <value>Voorraadbeweging zonder toegankelijke koppeling met een dossier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReferenceType2" xml:space="preserve">
+    <value>Dossiers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5ReferenceType8" xml:space="preserve">
+    <value>Oude voorraadbeweging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidCount" xml:space="preserve">
+    <value>Voer geldige telgegevens en hoeveelheden in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountScopeTooLarge" xml:space="preserve">
+    <value>Selecteer een kleiner bereik. Een telling ondersteunt maximaal 100 posities.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountEmpty" xml:space="preserve">
+    <value>Er zijn geen actieve voorraadposities om te tellen in dit bereik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountAlreadyExists" xml:space="preserve">
+    <value>Deze telling bestaat al. Open ze vanuit de lijst met tellingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountStateConflict" xml:space="preserve">
+    <value>De telling is gewijzigd of bevat onvolledige waarnemingen. Laad ze opnieuw en sla alle hoeveelheden op voordat u ze voltooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountSnapshotChanged" xml:space="preserve">
+    <value>De voorraad is gewijzigd na deze momentopname. Annuleer deze telling en begin een nieuwe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountReceiptImmutable" xml:space="preserve">
+    <value>Telcorrecties horen bij hun voltooide telling. Begin een nieuwe telling om de voorraad te corrigeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountCompletionRequired" xml:space="preserve">
+    <value>Boek telverschillen door de voorraadtelling te voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidReportRange" xml:space="preserve">
+    <value>Selecteer een geldige UTC-periode van maximaal 366 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidReportFilter" xml:space="preserve">
+    <value>Selecteer geldige rapportfilters.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportChanged" xml:space="preserve">
+    <value>Het rapport is gewijzigd tijdens het maken van de pdf. Maak het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportGenerationFailed" xml:space="preserve">
+    <value>Het rapport kon niet worden gemaakt. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryLowStock" xml:space="preserve">
+    <value>Lage voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryExpiring" xml:space="preserve">
+    <value>Voorraad vervalt binnenkort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryCountCompleted" xml:space="preserve">
+    <value>Voorraadtelling voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryReturnOverdue" xml:space="preserve">
+    <value>Teruggave van voorraad te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryDepartedHolder" xml:space="preserve">
+    <value>Voorraad bij vertrokken lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HolderHistoryRetained" xml:space="preserve">
+    <value>Naar dit item wordt verwezen in de voorraadgeschiedenis en het moet worden bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryAdjusted" xml:space="preserve">
+    <value>Voorraad aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryTransferCompleted" xml:space="preserve">
+    <value>Voorraadoverdracht voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryIssued" xml:space="preserve">
+    <value>Voorraad uitgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryReturned" xml:space="preserve">
+    <value>Voorraad teruggebracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryAssetStatusChanged" xml:space="preserve">
+    <value>Status van voorraadactivum gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ControlledSubstanceRecorded" xml:space="preserve">
+    <value>Gereguleerd geneesmiddel geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrderPostingRequired" xml:space="preserve">
+    <value>Boek dit onderdeel, of boek het terug, via de werkorder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssetSafetyHold" xml:space="preserve">
+    <value>Een veiligheidsblokkering voor onderhoud verhindert dat dit materieel weer in dienst wordt genomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProRequired" xml:space="preserve">
+    <value>Readiness Pro is vereist voor nieuw onderhoudswerk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustStock" xml:space="preserve">
+    <value>Voorraad corrigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Contents" xml:space="preserve">
+    <value>Inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>Doorgaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditItem" xml:space="preserve">
+    <value>Artikel bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Expires" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssueEquipment" xml:space="preserve">
+    <value>Materieel uitreiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>Artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCategory" xml:space="preserve">
+    <value>Nieuwe categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewKit" xml:space="preserve">
+    <value>Nieuwe kit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLocation" xml:space="preserve">
+    <value>Nieuwe locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLot" xml:space="preserve">
+    <value>Nieuw lot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTransfer" xml:space="preserve">
+    <value>Nieuwe overplaatsing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRowsHelp" xml:space="preserve">
+    <value>Hier staat nog niets. Gebruik de knoppen hierboven om het eerste item aan te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outstanding" xml:space="preserve">
+    <value>Openstaand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredFieldsMissing" xml:space="preserve">
+    <value>Vul de gemarkeerde velden in voordat u doorgaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>Nakijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewHint" xml:space="preserve">
+    <value>Controleer de antwoorden hieronder en sla daarna op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Transaction" xml:space="preserve">
+    <value>Registerboeking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>Tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkspaceIntro" xml:space="preserve">
+    <value>Volg op wat uw organisatie bezit, waar het wordt bewaard en wie het bij zich heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4PurchasingIntro" xml:space="preserve">
+    <value>Beheer leveranciers, maak aankooporders en zie wat uw voorraad waard is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5OperationsIntro" xml:space="preserve">
+    <value>Voer fysieke tellingen uit, handel waarschuwingen af en druk voorraadrapporten af.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpOnHand" xml:space="preserve">
+    <value>Wat u nu in voorraad hebt, per artikel en locatie. Filter op één artikel of plaats en corrigeer de voorraad wanneer een aantal wijzigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpItems" xml:space="preserve">
+    <value>Artikelen zijn de dingen die u in voorraad houdt: de catalogusvermelding, geen fysiek voorwerp. Bepaal hoe elk artikel wordt opgevolgd voordat u er voorraad voor toevoegt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpCategories" xml:space="preserve">
+    <value>Categorieën groeperen artikelen, zodat lijsten en rapporten leesbaar blijven. Een categorie kan onder een bovenliggende categorie vallen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpLocations" xml:space="preserve">
+    <value>Locaties zijn de plaatsen waar voorraad ligt: posten, voertuigen, personen, containers of een plank binnen een andere locatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpLots" xml:space="preserve">
+    <value>Een lot is een partij van één artikel met hetzelfde lotnummer, dezelfde vervaldatum en dezelfde kosten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpAssets" xml:space="preserve">
+    <value>Middelen zijn afzonderlijke stukken materieel met een serienummer. Elk heeft een eigen serienummer, status en geschiedenis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpIssuances" xml:space="preserve">
+    <value>Materieel dat momenteel aan een persoon of voertuig is uitgereikt. Registreer een retour wanneer het terugkomt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpKits" xml:space="preserve">
+    <value>Een kit is een vaste lijst artikelen die samen worden uitgereikt, zoals een set interventiekledij of een verpleegtas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpTransfers" xml:space="preserve">
+    <value>Verplaats voorraad tussen twee locaties. Beide kanten van de verplaatsing worden in het register geschreven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpHistory" xml:space="preserve">
+    <value>Elke beweging wordt in een register geschreven waaraan alleen kan worden toegevoegd. Filter op artikel of locatie om een wijziging na te gaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpAssetDetail" xml:space="preserve">
+    <value>De volledige geschiedenis van één middel, samen met de checklists en werkorders ervan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpTransaction" xml:space="preserve">
+    <value>Eén registerboeking, exact weergegeven zoals ze is geschreven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpUnitEquipment" xml:space="preserve">
+    <value>Alles wat momenteel aan het gekozen voertuig is toegewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpPersonnelGear" xml:space="preserve">
+    <value>Alles wat momenteel aan de gekozen persoon is uitgereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpHolderLookup" xml:space="preserve">
+    <value>Zoek op wat één voertuig of één persoon allemaal heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpLocationRename" xml:space="preserve">
+    <value>Alleen de naam kan hier worden gewijzigd. De plaats en het bereik zijn vastgelegd toen de locatie werd aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpAssetStatus" xml:space="preserve">
+    <value>Bij een statuswijziging wordt een registerboeking gemaakt. Gebruik dit wanneer materieel in herstelling gaat, beschadigd of verloren is, of uit gebruik wordt genomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpWitness" xml:space="preserve">
+    <value>Voer het aanvraagnummer in dat werd getoond toen de beweging werd geboekt, en verklaar daarna wat u hebt gezien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4HelpVendors" xml:space="preserve">
+    <value>Leveranciers waar u aankoopt. Elke leverancier is gekoppeld aan een bedrijfscontact en kan een klantnummer hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4HelpPurchaseOrders" xml:space="preserve">
+    <value>Maak een order bij een leverancier en boek daarna de ontvangsten erop. Bij ontvangst wordt de voorraad geboekt en vastgelegd wat die heeft gekost.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4HelpValuation" xml:space="preserve">
+    <value>Wat uw voorraad waard is, op basis van de kosten die bij ontvangst zijn geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5NoAlertsHelp" xml:space="preserve">
+    <value>Er zijn geen open waarschuwingen. Vernieuw om voorraadniveaus, vervaldatums en laattijdige retouren opnieuw te controleren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CountEnterHelp" xml:space="preserve">
+    <value>Voer voor elke regel in wat u werkelijk hebt geteld. De kolom met het verschil wordt bijgewerkt zodra de telling is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5CountNameHelp" xml:space="preserve">
+    <value>Iets wat u later herkent, zoals "Jaarlijkse telling post 2".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepItemBasics" xml:space="preserve">
+    <value>Het artikel beschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepItemTracking" xml:space="preserve">
+    <value>Hoe het wordt opgevolgd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepItemStock" xml:space="preserve">
+    <value>Voorraadniveaus en kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLocationBasics" xml:space="preserve">
+    <value>De locatie een naam geven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLocationScope" xml:space="preserve">
+    <value>Waar ze zich bevindt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMovementWhat" xml:space="preserve">
+    <value>Wat wordt verplaatst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMovementWhere" xml:space="preserve">
+    <value>Van en naar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMovementAmount" xml:space="preserve">
+    <value>Hoeveel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepIssueWhat" xml:space="preserve">
+    <value>Wat wordt uitgereikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepIssueWho" xml:space="preserve">
+    <value>Wie het meeneemt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepIssueWhen" xml:space="preserve">
+    <value>Retour en notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepAssetItem" xml:space="preserve">
+    <value>Welk artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepAssetIdentity" xml:space="preserve">
+    <value>Serienummer en tags</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLotItem" xml:space="preserve">
+    <value>Welk artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLotDetails" xml:space="preserve">
+    <value>Lotdetails</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepKitBasics" xml:space="preserve">
+    <value>De kit een naam geven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepKitContents" xml:space="preserve">
+    <value>Inhoud van de kit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4StepOrderHeader" xml:space="preserve">
+    <value>Ordergegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4StepOrderLines" xml:space="preserve">
+    <value>Orderregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5StepCountBasics" xml:space="preserve">
+    <value>De telling een naam geven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5StepCountScope" xml:space="preserve">
+    <value>Bereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5StepReportKind" xml:space="preserve">
+    <value>Een rapport kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5StepReportFilters" xml:space="preserve">
+    <value>Verfijnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldAmount" xml:space="preserve">
+    <value>Hoeveel eenheden, in de maateenheid van het artikel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldAsset" xml:space="preserve">
+    <value>Kies bij artikelen met serienummer het exacte exemplaar dat wordt verplaatst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldCategory" xml:space="preserve">
+    <value>Optionele groepering voor lijsten en rapporten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldCode" xml:space="preserve">
+    <value>Uw eigen voorraad- of onderdeelnummer, als u dat gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldCountLocation" xml:space="preserve">
+    <value>Laat leeg om alles te tellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldCurrency" xml:space="preserve">
+    <value>Muntcode van drie letters, zoals USD of EUR.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldDefaultLocation" xml:space="preserve">
+    <value>Nieuwe voorraad komt hier terecht wanneer er geen locatie is gekozen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldExpectedReturn" xml:space="preserve">
+    <value>Laattijdige retouren worden gemarkeerd op het scherm met waarschuwingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldExpiration" xml:space="preserve">
+    <value>De datum vanaf wanneer deze voorraad niet meer bruikbaar is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldFromLocation" xml:space="preserve">
+    <value>Waar de voorraad vertrekt. Laat leeg wanneer u nieuwe voorraad binnenbrengt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldHolder" xml:space="preserve">
+    <value>Kies een persoon of een voertuig, niet beide.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldIsActive" xml:space="preserve">
+    <value>Inactieve artikelen blijven in de geschiedenis, maar kunnen niet voor nieuwe bewegingen worden gekozen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldIsControlledSubstance" xml:space="preserve">
+    <value>Bewegingen moeten door een tweede persoon als getuige worden bevestigd en worden bewaard voor audits.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldIsKit" xml:space="preserve">
+    <value>Markeer dit als kitcontainer in plaats van als iets wat u afzonderlijk in voorraad houdt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldLocationType" xml:space="preserve">
+    <value>Post, voertuig, persoon, container of een sublocatie van een andere plaats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldLot" xml:space="preserve">
+    <value>Kies de partij waaruit deze voorraad komt, als het artikel per lot wordt opgevolgd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldMinimum" xml:space="preserve">
+    <value>Een waarschuwing geven wanneer de aanwezige hoeveelheid hieronder zakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldNote" xml:space="preserve">
+    <value>Waarom dit is gebeurd. Notities staan in het register en op rapporten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldParent" xml:space="preserve">
+    <value>Optioneel. Plaats dit onder een ander item.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldReorderPoint" xml:space="preserve">
+    <value>Voorstellen om bij te bestellen zodra de aanwezige hoeveelheid dit niveau bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldReportRange" xml:space="preserve">
+    <value>Rapporten op basis van een momentopname negeren de periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldRequiresExpiration" xml:space="preserve">
+    <value>Een vervaldatum verplichten, zodat dit artikel in de vervalwaarschuwingen verschijnt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldRequiresLotTracking" xml:space="preserve">
+    <value>Een lotnummer verplichten telkens als voorraad van dit artikel wordt ontvangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldReturnCondition" xml:space="preserve">
+    <value>De staat waarin het materieel is teruggekomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldSerialNumber" xml:space="preserve">
+    <value>Serienummer van de fabrikant. Het moet uniek zijn voor dit artikel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldToLocation" xml:space="preserve">
+    <value>Waar de voorraad naartoe gaat. Laat leeg wanneer u voorraad verbruikt of afboekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldTrackingMode" xml:space="preserve">
+    <value>Bulk telt een hoeveelheid. Met serienummer volgt elk exemplaar afzonderlijk op, met een eigen serienummer en geschiedenis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldUnitCost" xml:space="preserve">
+    <value>Kosten van één eenheid, gebruikt voor de waardering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpFieldUnitOfMeasure" xml:space="preserve">
+    <value>Hoe u het telt: stuk, doos, liter, meter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4AccountNumberHelp" xml:space="preserve">
+    <value>Het klantnummer waaronder deze leverancier u kent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4CompanyContactHelp" xml:space="preserve">
+    <value>Kies het bedrijfscontact waarbij deze leverancier hoort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4NewVendorHint" xml:space="preserve">
+    <value>Een leverancier is een bedrijfscontact waar u aankoopt. Voeg eerst het contact toe als het niet in de lijst staat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4PurchaseOrderNumberHelp" xml:space="preserve">
+    <value>Uw referentie voor deze order. Ze staat in het register wanneer de voorraad wordt ontvangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4StepOrderHeaderHint" xml:space="preserve">
+    <value>Bij wie u aankoopt, onder welke referentie en in welke munt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4StepOrderLinesHint" xml:space="preserve">
+    <value>Eén regel per artikel. Ontvangsten worden geboekt op de hoeveelheden en kosten die hier staan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5StepCountBasicsHint" xml:space="preserve">
+    <value>Een telling legt een momentopname van uw voorraad vast, zodat u die kunt vergelijken met wat er op de plank ligt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5StepCountScopeHint" xml:space="preserve">
+    <value>Tel één locatie, of laat leeg om de hele organisatie te tellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5StepReportKindHint" xml:space="preserve">
+    <value>Het rapport bepaalt welke filters in de volgende stap van toepassing zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M5StepReportFiltersHint" xml:space="preserve">
+    <value>Laat een filter leeg om alles op te nemen. Niet-beschikbare filters zijn grijs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepAssetItemHint" xml:space="preserve">
+    <value>Een middel is één fysiek exemplaar van een artikel. Geef aan om welk artikel het gaat en waar het zijn plaats krijgt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepAssetIdentityHint" xml:space="preserve">
+    <value>Hoe dit exemplaar wordt herkend wanneer iemand het vastneemt of scant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepIssueWhatHint" xml:space="preserve">
+    <value>Kies het artikel en de plaats waar het vandaan komt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepIssueWhenHint" xml:space="preserve">
+    <value>Wanneer u het terug verwacht, en alles wat het vermelden waard is over de overhandiging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepItemBasicsHint" xml:space="preserve">
+    <value>Wat mensen zien wanneer ze dit in een lijst zoeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepItemTrackingHint" xml:space="preserve">
+    <value>Deze antwoorden bepalen wat het systeem later vraagt, dus ze zijn moeilijk te wijzigen zodra er voorraad is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepItemStockHint" xml:space="preserve">
+    <value>Optionele drempelwaarden voor waarschuwingen over lage voorraad, plus de kosten voor de waardering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepKitBasicsHint" xml:space="preserve">
+    <value>Kits worden als geheel uitgereikt, dus geef deze een naam die uw ploegen herkennen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepKitContentsHint" xml:space="preserve">
+    <value>Vermeld elk artikel in de kit en het aantal ervan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepKitIssueHint" xml:space="preserve">
+    <value>Bevestig welk fysiek exemplaar en welke plank voor elk onderdeel van de kit wordt gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLocationBasicsHint" xml:space="preserve">
+    <value>De naam verschijnt in elke keuzelijst die vraagt waar iets is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLocationScopeHint" xml:space="preserve">
+    <value>Vul alleen het veld in dat bij het gekozen type hoort; laat de rest leeg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLotDetailsHint" xml:space="preserve">
+    <value>Het lotnummer zoals het op de verpakking staat, plus wat de partij heeft gekost en wanneer ze vervalt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLotItemHint" xml:space="preserve">
+    <value>Een lot hoort altijd bij één artikel, dus kies dat eerst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMovementWhatHint" xml:space="preserve">
+    <value>De soort beweging bepaalt welke velden hieronder het systeem gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMovementWhereHint" xml:space="preserve">
+    <value>Ontvangen vereist alleen een bestemming; verbruiken of afboeken vereist alleen een bron.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMovementAmountHint" xml:space="preserve">
+    <value>De hoeveelheid en de reden. Beide komen op de registerboeking die hiermee wordt gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepReturnHint" xml:space="preserve">
+    <value>Geef aan hoeveel er is teruggekomen, waar het naartoe is gegaan en in welke staat het is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4SupplierHelp" xml:space="preserve">
+    <value>Ontbreekt er een leverancier? Voeg die toe op de pagina Leveranciers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="M4PurchaseOrderCurrencyHelp" xml:space="preserve">
+    <value>Kies de munt voor deze order. Nieuwe orders gebruiken standaard de munt van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParLevels" xml:space="preserve">
+    <value>Minimum per locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParLevelsHint" xml:space="preserve">
+    <value>Een locatie op of onder haar eigen minimum geeft een waarschuwing voor lage voorraad voor die locatie, zelfs wanneer het totaal van de organisatie in orde is. Het minimum en het bestelpunt hierboven blijven de controle voor de hele organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParLevelAddLocation" xml:space="preserve">
+    <value>Een locatie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParLevelMinimum" xml:space="preserve">
+    <value>Minimum daar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParLevelsRemoveHint" xml:space="preserve">
+    <value>Wis het minimum van een locatie om het te verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidParLevel" xml:space="preserve">
+    <value>Elke locatie kan één minimum hebben, van 0 of meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountWitnessSignatureRequired" xml:space="preserve">
+    <value>Een telling wordt bijgewoond met een e-handtekening op de pagina van de telling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountWitnessSignatureHelp" xml:space="preserve">
+    <value>Een onafhankelijke getuige ondertekent deze telling met een e-handtekening. Ondertekenen voltooit de telling. De momentopname moet nog actueel zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

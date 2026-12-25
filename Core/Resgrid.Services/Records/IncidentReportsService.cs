@@ -73,6 +73,11 @@ namespace Resgrid.Services.Records
 		private readonly IDepartmentsService _departments;
 		private readonly IRmsIncidentAnalysesRepository _analyses;
 		private readonly IRmsRecordLegalHoldsRepository _legalHolds;
+		// S0: an approver's finalize is an L2 signature through the shared layer (lazy: the signing layer reaches Records artifact sources).
+		private readonly Lazy<ISignatureService> _sharedSignatures;
+
+		/// <summary>S0: the refusal when an approval has no fresh step-up (or passkey) and the department's rule asks for one.</summary>
+		public const string ApprovalStepUpRequired = "records_approval_step_up_required";
 
 		public IncidentReportsService(IRmsIncidentReportsRepository reports, IRmsSourceFactsRepository facts, IRmsUnitResponsesRepository units,
 			IRmsIncidentTypesRepository types, IRmsActionTacticsRepository tactics, IRmsAidsRepository aids, IRmsLocationsRepository locations,
@@ -84,8 +89,10 @@ namespace Resgrid.Services.Records
 			IDepartmentDataProtectionService dataProtection, IUnitOfWork unitOfWork, INerisProfileService neris, INerisMappingService mapping,
 			INerisValidationService validation, IRecordsAuthorizationService authorization, IRmsRecordAttachmentsRepository attachments, IRmsEvidenceArtifactsRepository evidence, IRecordsUdfService udf, IRecordsEvidenceService evidenceService,
 			IIncidentSourceFeedService feeds, IRecordsProtectionService protection, IDepartmentsService departments,
-			IRmsIncidentAnalysesRepository analyses, IRmsRecordLegalHoldsRepository legalHolds, IDocumentNumberingService numbering = null)
+			IRmsIncidentAnalysesRepository analyses, IRmsRecordLegalHoldsRepository legalHolds, IDocumentNumberingService numbering = null,
+			Lazy<ISignatureService> sharedSignatures = null)
 		{
+			_sharedSignatures = sharedSignatures;
 			_analyses = analyses;
 			_legalHolds = legalHolds;
 			_departments = departments;
@@ -550,17 +557,24 @@ namespace Resgrid.Services.Records
 
 		#region Finalize / correct / amend
 
-		public Task<IncidentReportAggregate> FinalizeAsync(int departmentId, string userId, string reportId, long expectedRowVersion, string attestationStatementVersion, string ipAddress, string reasonCode, string reasonText, CancellationToken cancellationToken = default)
+		public Task<IncidentReportAggregate> FinalizeAsync(int departmentId, string userId, string reportId, long expectedRowVersion, string attestationStatementVersion, string ipAddress, string reasonCode, string reasonText, CancellationToken cancellationToken = default, SignatureProof approvalProof = null)
 		{
-			return SignRevisionAsync(departmentId, userId, reportId, expectedRowVersion, attestationStatementVersion, ipAddress, reasonCode, reasonText, false, cancellationToken);
+			return SignRevisionAsync(departmentId, userId, reportId, expectedRowVersion, attestationStatementVersion, ipAddress, reasonCode, reasonText, false, cancellationToken, approvalProof);
 		}
 
 		public Task<IncidentReportAggregate> CorrectAndResubmitAsync(int departmentId, string userId, string reportId, long expectedRowVersion, string attestationStatementVersion, string ipAddress, string reasonCode, string reasonText, CancellationToken cancellationToken = default)
 		{
-			return SignRevisionAsync(departmentId, userId, reportId, expectedRowVersion, attestationStatementVersion, ipAddress, reasonCode, reasonText, true, cancellationToken);
+			return SignRevisionAsync(departmentId, userId, reportId, expectedRowVersion, attestationStatementVersion, ipAddress, reasonCode, reasonText, true, cancellationToken, null);
 		}
 
-		private async Task<IncidentReportAggregate> SignRevisionAsync(int departmentId, string userId, string reportId, long expectedRowVersion, string attestationStatementVersion, string ipAddress, string reasonCode, string reasonText, bool correction, CancellationToken cancellationToken)
+		/// <summary>
+		/// S0: finalizing another member's report (not an amendment or a correction) is an approval: Intent Approval, and, when the caller
+		/// passes the session's proof (the web and v4 do), an L2 signature through the shared layer bound to the revision's checksum.
+		/// </summary>
+		public static bool IsApproval(string userId, string authorUserId, bool isAmendment, bool correction) =>
+			!correction && !isAmendment && !string.IsNullOrWhiteSpace(authorUserId) && !string.Equals(userId, authorUserId, StringComparison.OrdinalIgnoreCase);
+
+		private async Task<IncidentReportAggregate> SignRevisionAsync(int departmentId, string userId, string reportId, long expectedRowVersion, string attestationStatementVersion, string ipAddress, string reasonCode, string reasonText, bool correction, CancellationToken cancellationToken, SignatureProof approvalProof)
 		{
 			var report = await LoadAsync(departmentId, reportId);
 			var from = (RmsRecordState)report.State;
@@ -621,7 +635,28 @@ namespace Resgrid.Services.Records
 
 				var transition = isAmendment || correction ? RmsRevisionTransition.Amended : RmsRevisionTransition.Finalized;
 				var revision = await WriteRevisionAsync(report, draft, transition, userId, reasonCode, reasonText, attestationStatementVersion ?? AttestationStatementVersion, now, cancellationToken);
-				await WriteSignatureAsync(report, revision, userId, attestationStatementVersion ?? AttestationStatementVersion, ipAddress, now, cancellationToken);
+				// S0: an approval signs the revision through the shared layer first; a refusal (no fresh step-up) rolls the finalize back.
+				var approval = IsApproval(userId, report.AuthorUserId, isAmendment, correction);
+				var method = RmsSignatureMethod.WebAttestation;
+				if (approval && approvalProof != null && _sharedSignatures != null)
+				{
+					var signed = await _sharedSignatures.Value.SignAsync(new SignatureRequest
+					{
+						DepartmentId = departmentId,
+						Use = SignatureUse.IncidentReportApproval,
+						SubjectId = report.RmsIncidentReportId,
+						RevisionId = revision.RmsRevisionId,
+						ArtifactSha256 = revision.Checksum,
+						StatementText = Resgrid.Localization.Areas.User.Signatures.SignatureTexts.Get("PointIncidentReportApprovalStatement", System.Globalization.CultureInfo.CurrentUICulture.Name,
+							report.RecordNumber ?? report.RmsIncidentReportId, revision.RevisionNumber, SignaturePolicy.ShortCode(revision.Checksum))
+					}, approvalProof, cancellationToken);
+					if (signed?.Succeeded != true)
+						throw new InvalidOperationException(ApprovalStepUpRequired);
+					method = !string.IsNullOrWhiteSpace(signed.Record.PasskeyCredentialId) ? RmsSignatureMethod.Passkey
+						: signed.Record.Level >= (int)SignatureLevels.StepUp ? RmsSignatureMethod.StepUp : RmsSignatureMethod.WebAttestation;
+				}
+				await WriteSignatureAsync(report, revision, userId, attestationStatementVersion ?? AttestationStatementVersion, ipAddress, now, cancellationToken,
+					approval ? RmsSignatureIntent.Approval : RmsSignatureIntent.Attestation, method);
 
 				var priorState = from;
 				report.State = (int)to;
@@ -1608,7 +1643,8 @@ namespace Resgrid.Services.Records
 			return revision;
 		}
 
-		private async Task WriteSignatureAsync(RmsIncidentReport report, RmsRevision revision, string userId, string statementVersion, string ipAddress, DateTime now, CancellationToken cancellationToken)
+		private async Task WriteSignatureAsync(RmsIncidentReport report, RmsRevision revision, string userId, string statementVersion, string ipAddress, DateTime now, CancellationToken cancellationToken,
+			RmsSignatureIntent intent = RmsSignatureIntent.Attestation, RmsSignatureMethod method = RmsSignatureMethod.WebAttestation)
 		{
 			var profile = await _profiles.GetProfileByUserIdAsync(userId, false);
 			var roles = await _roles.GetRolesForUserAsync(userId, report.DepartmentId);
@@ -1623,10 +1659,10 @@ namespace Resgrid.Services.Records
 				SignerUserId = userId,
 				SignerNameSnapshot = profile == null ? null : $"{profile.FirstName} {profile.LastName}".Trim(),
 				SignerRoleSnapshot = roles == null || roles.Count == 0 ? null : string.Join(", ", roles.Select(r => r.Name).Where(n => !string.IsNullOrWhiteSpace(n))),
-				Intent = (int)RmsSignatureIntent.Attestation,
+				Intent = (int)intent,
 				StatementVersion = statementVersion,
 				StatementText = AttestationStatement(statementVersion),
-				Method = (int)RmsSignatureMethod.WebAttestation,
+				Method = (int)method,
 				SignedOn = now,
 				IpAddress = ipAddress,
 				ArtifactChecksum = revision.Checksum,

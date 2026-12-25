@@ -42,6 +42,9 @@ namespace Resgrid.Model.Dashboard.Widgets.Operations
 		/// <summary>An incident command is established on the call.</summary>
 		public bool HasIncidentCommand { get; set; }
 
+		/// <summary>The viewer is on this call: dispatched by name, group, role or unit seat, or responding to it, and not released from it.</summary>
+		public bool IsViewerOnCall { get; set; }
+
 		public string Url { get; set; }
 	}
 }

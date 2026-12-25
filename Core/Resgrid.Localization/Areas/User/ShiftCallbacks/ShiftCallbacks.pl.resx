@@ -1410,4 +1410,7 @@
     <value>Moje listy</value>
   </data>
   <data name="Error.RetryAdmission" xml:space="preserve"><value>Grafik zmiany jest aktualnie zajęty. Spróbuj ponownie za chwilę.</value></data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Twoja jednostka wysłała zbyt wiele wiadomości w krótkim czasie. Spróbuj ponownie później.</value>
+  </data>
 </root>

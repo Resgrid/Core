@@ -813,4 +813,12 @@
   <data name="InvalidParLevel" xml:space="preserve">
     <value>Jeder Standort kann einen Mindestbestand von 0 oder mehr haben.</value>
   </data>
+  <data name="CountWitnessSignatureRequired" xml:space="preserve">
+    <value>Eine Zählung wird per E-Signatur auf der Seite der Zählung bezeugt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountWitnessSignatureHelp" xml:space="preserve">
+    <value>Eine unabhängige Zeugin oder ein unabhängiger Zeuge unterschreibt diese Zählung per E-Signatur. Die Unterschrift schließt die Zählung ab. Der Snapshot muss noch aktuell sein.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

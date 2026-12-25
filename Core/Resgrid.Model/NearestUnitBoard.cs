@@ -119,6 +119,12 @@ namespace Resgrid.Model
 
 		public string ParentGroupName { get; set; }
 
+		/// <summary>
+		/// The unit's own station is in an external group: another organization's resource. The dispatch pickers leave it out
+		/// until a run card or the dispatcher asks for it. Follows the unit's own station even while it works from another.
+		/// </summary>
+		public bool IsExternal { get; set; }
+
 		/// <summary>The incident is inside the boundary of the unit's own station group.</summary>
 		public bool IncidentInGroupBoundary { get; set; }
 
@@ -208,6 +214,9 @@ namespace Resgrid.Model
 		public int? DepartmentGroupId { get; set; }
 
 		public string GroupName { get; set; }
+
+		/// <summary>The person's own group is an external one: another organization's member.</summary>
+		public bool IsExternal { get; set; }
 
 		/// <summary>The unit the person is assigned to right now, if any.</summary>
 		public int? UnitId { get; set; }

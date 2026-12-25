@@ -18,6 +18,7 @@ namespace Resgrid.Repositories.DataRepository
 		private readonly IConnectionProvider _connectionProvider;
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly string _table;
+		private readonly string _membersTable;
 		private readonly bool _isPostgres;
 
 		public UserExternalIdentityLinksRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration,
@@ -30,6 +31,9 @@ namespace Resgrid.Repositories.DataRepository
 			_table = _isPostgres
 				? $"{sqlConfiguration.SchemaName}.userexternalidentitylinks"
 				: $"{sqlConfiguration.SchemaName}.[UserExternalIdentityLinks]";
+			_membersTable = _isPostgres
+				? $"{sqlConfiguration.SchemaName}.departmentmembers"
+				: $"{sqlConfiguration.SchemaName}.[DepartmentMembers]";
 		}
 
 		public Task<UserExternalIdentityLink> GetActiveBySubjectAsync(string departmentSsoConfigId, string externalSubject)
@@ -54,6 +58,24 @@ namespace Resgrid.Repositories.DataRepository
 			var links = await WithConnectionAsync(connection => connection.QueryAsync<UserExternalIdentityLink>(
 				$"SELECT * FROM {_table} WHERE {where}", new { UserId = userId }, _unitOfWork?.Transaction));
 			return links.ToList();
+		}
+
+		public async Task<IReadOnlyList<string>> GetSsoManagedUserIdsAsync(int departmentId)
+		{
+			// ExternalIdentityLinkService.GetSsoManagementStateAsync's IsSsoManaged, for a whole department.
+			var sql = _isPostgres
+				? $@"SELECT DISTINCT dm.userid FROM {_membersTable} dm
+					WHERE dm.departmentid = @DepartmentId AND (
+						EXISTS (SELECT 1 FROM {_table} l WHERE l.userid = dm.userid AND l.isactive = TRUE)
+						OR EXISTS (SELECT 1 FROM {_membersTable} m WHERE m.userid = dm.userid AND m.isdeleted = FALSE
+							AND (btrim(m.externalssoid) <> '' OR m.ssolinkedon IS NOT NULL)))"
+				: $@"SELECT DISTINCT dm.[UserId] FROM {_membersTable} dm
+					WHERE dm.[DepartmentId] = @DepartmentId AND (
+						EXISTS (SELECT 1 FROM {_table} l WHERE l.[UserId] = dm.[UserId] AND l.[IsActive] = 1)
+						OR EXISTS (SELECT 1 FROM {_membersTable} m WHERE m.[UserId] = dm.[UserId] AND m.[IsDeleted] = 0
+							AND (LTRIM(RTRIM(m.[ExternalSsoId])) <> '' OR m.[SsoLinkedOn] IS NOT NULL)))";
+			var ids = await WithConnectionAsync(connection => connection.QueryAsync<string>(sql, new { DepartmentId = departmentId }, _unitOfWork?.Transaction));
+			return ids.ToList();
 		}
 
 		private Task<UserExternalIdentityLink> QuerySingleAsync(string where, object parameters) =>

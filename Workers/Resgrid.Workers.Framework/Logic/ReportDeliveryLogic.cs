@@ -79,7 +79,8 @@ namespace Resgrid.Workers.Framework.Logic
 					var reports = scope.Resolve<IInventoryScheduledReportService>();
 					var notification = await reports.BuildAsync(item.ScheduledTask);
 					await reports.ValidateAsync(item.ScheduledTask);
-					await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/Inventory/Operations?tab=Reports", notification.Subject);
+					if (!await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/Inventory/Operations?tab=Reports", notification.Subject))
+						return Tuple.Create(false, "Inventory scheduled report delivery failed.");
 					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
 					return Tuple.Create(true, "");
 				}
@@ -242,7 +243,8 @@ namespace Resgrid.Workers.Framework.Logic
 				{
 					if (item.Department?.DepartmentId != item.ScheduledTask.DepartmentId || !ConfigHelper.CanTransmit(item.ScheduledTask.DepartmentId)) return Tuple.Create(false, "Checklist report delivery is unavailable.");
 					var notification = await _checklistReports.BuildAsync(item.ScheduledTask);
-					await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/Checklists/Compliance", notification.Subject);
+					if (!await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/Checklists/Compliance", notification.Subject))
+						return Tuple.Create(false, "Checklist scheduled report delivery failed.");
 					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
 					return Tuple.Create(true, "");
 				}
@@ -318,7 +320,12 @@ namespace Resgrid.Workers.Framework.Logic
 									break;
 							}
 
-							await _emailService.SendReportDeliveryAsync(systemNotificaiton, item.Department.DepartmentId, reportUrl, ((ReportTypes)int.Parse(item.ScheduledTask.Data)).ToString());
+							// Logged as run only when it went out, so a refused send is tried again.
+							if (!await _emailService.SendReportDeliveryAsync(systemNotificaiton, item.Department.DepartmentId, reportUrl, ((ReportTypes)int.Parse(item.ScheduledTask.Data)).ToString()))
+							{
+								success = false;
+								result = "Report delivery failed.";
+							}
 						}
 						else { success = false; result = "Report generation failed."; }
 					}

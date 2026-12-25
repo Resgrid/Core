@@ -94,6 +94,8 @@ namespace Resgrid.Web.ServicesCore
 		{
 			bool configResult = ConfigProcessor.LoadAndProcessConfig(Configuration["AppOptions:ConfigPath"]);
 			bool envConfigResult = ConfigProcessor.LoadAndProcessEnvVariables(Configuration.AsEnumerable());
+			// G2: a self-hosted entitlement switch on a server with the Billing API must never start (REQ-G2-01).
+			Resgrid.Config.SelfHostedMode.EnsureConsistentAtStartup();
 
 			Framework.Logging.Initialize(ExternalErrorConfig.ExternalErrorServiceUrlForApi);
 
@@ -152,6 +154,8 @@ namespace Resgrid.Web.ServicesCore
 			services.AddScoped<IRoleStore<Model.Identity.IdentityRole>, IdentityRoleStore>();
 			services.AddScoped<IUserClaimsPrincipalFactory<Model.Identity.IdentityUser>, ClaimsPrincipalFactory<Model.Identity.IdentityUser, Model.Identity.IdentityRole>>();
 
+			// Before AddIdentity, which adds its own validator only when there is none.
+			services.AddScoped<IUserValidator<Model.Identity.IdentityUser>, ResgridUserValidator>();
 			services.AddIdentity<Model.Identity.IdentityUser, Model.Identity.IdentityRole>(config =>
 			{
 				config.SignIn.RequireConfirmedAccount = false;
@@ -266,7 +270,8 @@ namespace Resgrid.Web.ServicesCore
 
 			var signalr = services.AddSignalR(hubOptions =>
 			{
-				hubOptions.EnableDetailedErrors = true;
+				// A HubException's message always reaches the caller; any other exception's text only in development.
+				hubOptions.EnableDetailedErrors = _environment.IsDevelopment();
 				hubOptions.AddFilter<Resgrid.Web.Services.Middleware.SessionValidationHubFilter>();
 			});
 			Resgrid.Web.Helpers.SignalRRedisBackplaneExtensions.AddResilientStackExchangeRedis(
@@ -916,7 +921,6 @@ namespace Resgrid.Web.ServicesCore
 			builder.RegisterType<Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter>().AsSelf().SingleInstance();
 			builder.RegisterType<Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckService>().AsSelf().InstancePerLifetimeScope();
 
-			builder.RegisterType<UserValidator<Model.Identity.IdentityUser>>().As<IUserValidator<Model.Identity.IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<PasswordValidator<Model.Identity.IdentityUser>>().As<IPasswordValidator<Model.Identity.IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<PasswordHasher<Model.Identity.IdentityUser>>().As<IPasswordHasher<Model.Identity.IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<UpperInvariantLookupNormalizer>().As<ILookupNormalizer>().InstancePerLifetimeScope();
@@ -931,6 +935,7 @@ namespace Resgrid.Web.ServicesCore
 			// Passkeys fail closed on a bad relying-party configuration; say so at startup (plan section 10.3).
 			Resgrid.Services.PasskeyReadinessReporter.Report(app.ApplicationServices.GetService(typeof(Resgrid.Model.Services.IRelyingPartyRegistry)) as Resgrid.Model.Services.IRelyingPartyRegistry);
 			Resgrid.Repositories.DataRepository.Stores.AuthenticatorSeedProtector.ReportReadiness();
+			Resgrid.Services.EncryptionReadinessReporter.Report(_environment.IsDevelopment());
 
 			// Caller IP: X-Forwarded-For through the trusted KnownNetworks configured through DI, then the trusted client IP
 			// headers (CF-Connecting-IP) while the address is still a proxy's. Reports once if no client address is found.
@@ -955,6 +960,7 @@ namespace Resgrid.Web.ServicesCore
 			{
 				context.Response.Headers.Add("Strict-Transport-Security", "max-age=31536000");
 				context.Request.Scheme = "https";
+				context.Request.Path = Resgrid.Web.Services.Middleware.ApiVersionPath.Normalize(context.Request.Path.Value);
 				await next.Invoke();
 			});
 
@@ -966,7 +972,8 @@ namespace Resgrid.Web.ServicesCore
 			app.UseRouting();
 			app.UseCors();
 			app.UseStaticFiles();
-			app.UseIpRateLimiting();
+			app.UseWhen(context => !Resgrid.Web.Services.Middleware.InternalCallerRateLimitExemption.Applies(context.Request),
+				limitedApp => limitedApp.UseIpRateLimiting());
 
 			static bool IsAnonymousOrMachineReleaseNotesPath(PathString path) =>
 				path.StartsWithSegments("/api/v4/ReleaseNotes/Public", StringComparison.OrdinalIgnoreCase) ||

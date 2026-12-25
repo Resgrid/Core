@@ -46,7 +46,9 @@ namespace Resgrid.Model.Vacancies
 		RosterUnavailable = 17,
 		/// <summary>The seat started (or starts too soon to offer).</summary>
 		AlreadyStarted = 18,
-		RetryAdmission = 19
+		RetryAdmission = 19,
+		/// <summary>The department passed its abuse cap on messages (AbuseProtectionConfig).</summary>
+		TooMany = 20
 	}
 
 	/// <summary>The result of a vacancy action: the value, or why it was refused (with the labor rule gate when a rule stopped it).</summary>

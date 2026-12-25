@@ -1,0 +1,1268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Action" xml:space="preserve">
+    <value>Actie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Activate" xml:space="preserve">
+    <value>Activeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedCallsPage" xml:space="preserve">
+    <value>Gearchiveerde interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attachment" xml:space="preserve">
+    <value>Bijlage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attachments" xml:space="preserve">
+    <value>Bijlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudioPushToTalk" xml:space="preserve">
+    <value>Audio &amp; Push-To-Talk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableAt" xml:space="preserve">
+    <value>Beschikbaar in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableStation" xml:space="preserve">
+    <value>Beschikbaar op post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BigBoard" xml:space="preserve">
+    <value>Big Board</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Blog" xml:space="preserve">
+    <value>Blog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarModule" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallAddress" xml:space="preserve">
+    <value>Interventieadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSettings" xml:space="preserve">
+    <value>Interventie-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentNumbering" xml:space="preserve">
+    <value>Documentnummering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsModule" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTimestamp" xml:space="preserve">
+    <value>Tijdstip interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Certifications" xml:space="preserve">
+    <value>Attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Closed" xml:space="preserve">
+    <value>Gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Kleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Commands" xml:space="preserve">
+    <value>Commando's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Committed" xml:space="preserve">
+    <value>Ingezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Verbinden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactsModule" xml:space="preserve">
+    <value>Contacten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatModule" xml:space="preserve">
+    <value>Chat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssistantModule" xml:space="preserve">
+    <value>Assistent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatModerationModule" xml:space="preserve">
+    <value>Moderatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactUs" xml:space="preserve">
+    <value>Contacteer ons</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedOn" xml:space="preserve">
+    <value>Aangemaakt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomStatuses" xml:space="preserve">
+    <value>Aangepaste statussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Data" xml:space="preserve">
+    <value>Gegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>Dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Deactiveren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>Standaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delayed" xml:space="preserve">
+    <value>Vertraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Department" xml:space="preserve">
+    <value>Organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSettings" xml:space="preserve">
+    <value>Organisatie-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentTypes" xml:space="preserve">
+    <value>Organisatietypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Negeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dispatched" xml:space="preserve">
+    <value>Gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DistributionLists" xml:space="preserve">
+    <value>Distributielijsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>Documenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentsModule" xml:space="preserve">
+    <value>Documenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="End" xml:space="preserve">
+    <value>Einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaColumn" xml:space="preserve">
+    <value>ETA</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event" xml:space="preserve">
+    <value>Evenement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Expired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Bestanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Forms" xml:space="preserve">
+    <value>Formulieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Friday" xml:space="preserve">
+    <value>Vrijdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>Algemeen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Help</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpAndSupport" xml:space="preserve">
+    <value>Help &amp; ondersteuning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HomeModule" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hour" xml:space="preserve">
+    <value>Uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Id" xml:space="preserve">
+    <value>Id</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Images" xml:space="preserve">
+    <value>Afbeeldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>Info</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InQuarters" xml:space="preserve">
+    <value>In de kazerne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Instructors" xml:space="preserve">
+    <value>Instructeurs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryModule" xml:space="preserve">
+    <value>Voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KnowledgeBase" xml:space="preserve">
+    <value>Kennisbank</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Taal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Links" xml:space="preserve">
+    <value>Links</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Afmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogsModule" xml:space="preserve">
+    <value>Logboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mailbox" xml:space="preserve">
+    <value>Mailbox</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Map" xml:space="preserve">
+    <value>Kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MappingModule" xml:space="preserve">
+    <value>Kaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Maybe" xml:space="preserve">
+    <value>Misschien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>Minuten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Monday" xml:space="preserve">
+    <value>Maandag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Monthly" xml:space="preserve">
+    <value>Maandelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameColumn" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NatureOfCall" xml:space="preserve">
+    <value>Aard van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Nooit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotesModule" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotResponding" xml:space="preserve">
+    <value>Niet onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>Nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnScene" xml:space="preserve">
+    <value>Ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnShift" xml:space="preserve">
+    <value>In shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>Optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Opties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Orders" xml:space="preserve">
+    <value>Middelenaanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Personnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelModule" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Afdrukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Process" xml:space="preserve">
+    <value>Verwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Protocols" xml:space="preserve">
+    <value>Protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="POI" xml:space="preserve">
+    <value>POI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushToTalk" xml:space="preserve">
+    <value>Push-To-Talk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Released" xml:space="preserve">
+    <value>Vrijgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Repeat" xml:space="preserve">
+    <value>Herhalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportsModule" xml:space="preserve">
+    <value>Rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Responding" xml:space="preserve">
+    <value>Onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RespondingTo" xml:space="preserve">
+    <value>Onderweg naar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RespondToCall" xml:space="preserve">
+    <value>Reageren op een interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RespondToStation" xml:space="preserve">
+    <value>Naar een post gaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Roles" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Route" xml:space="preserve">
+    <value>Route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saturday" xml:space="preserve">
+    <value>Zaterdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Opslaan…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecurityAndPermissions" xml:space="preserve">
+    <value>Beveiliging &amp; machtigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsModule" xml:space="preserve">
+    <value>Shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signup" xml:space="preserve">
+    <value>Inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Grootte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingColumn" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandingBy" xml:space="preserve">
+    <value>Stand-by</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandingByStation" xml:space="preserve">
+    <value>Stand-by op post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationAndGroups" xml:space="preserve">
+    <value>Posten &amp; groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stations" xml:space="preserve">
+    <value>Posten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pois" xml:space="preserve">
+    <value>POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusColumn" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPage" xml:space="preserve">
+    <value>Systeemstatus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="String1" xml:space="preserve">
+    <value>Formulier nieuwe interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubAndBilling" xml:space="preserve">
+    <value>Abonnement &amp; facturatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sunday" xml:space="preserve">
+    <value>Zondag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Systeem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Templates" xml:space="preserve">
+    <value>Sjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextMessaging" xml:space="preserve">
+    <value>Sms-berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Thursday" xml:space="preserve">
+    <value>Donderdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Timestamp" xml:space="preserve">
+    <value>Tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Training" xml:space="preserve">
+    <value>Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrainingCode" xml:space="preserve">
+    <value>Cursus-\opleidingscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrainingOrCourse" xml:space="preserve">
+    <value>Cursus\opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrainingsModule" xml:space="preserve">
+    <value>Opleidingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tuesday" xml:space="preserve">
+    <value>Dinsdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Types" xml:space="preserve">
+    <value>Types</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>Niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unfounded" xml:space="preserve">
+    <value>Ongegrond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitsModule" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpgradePlan" xml:space="preserve">
+    <value>Upgrade uw abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UploadedBy" xml:space="preserve">
+    <value>Geüpload door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UploadedOn" xml:space="preserve">
+    <value>Geüpload op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsersHeader" xml:space="preserve">
+    <value>Gebruikers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Valid" xml:space="preserve">
+    <value>Geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>Video</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>Video's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewCalls" xml:space="preserve">
+    <value>Alle interventies bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewInbox" xml:space="preserve">
+    <value>Uw postvak IN bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Wednesday" xml:space="preserve">
+    <value>Woensdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Week" xml:space="preserve">
+    <value>Week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Weekly" xml:space="preserve">
+    <value>Wekelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Weeks" xml:space="preserve">
+    <value>Weken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkLog" xml:space="preserve">
+    <value>Werklogboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yearly" xml:space="preserve">
+    <value>Jaarlijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UserDefinedFields" xml:space="preserve">
+    <value>Zelf gedefinieerde velden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourDepartments" xml:space="preserve">
+    <value>Uw organisaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedCall" xml:space="preserve">
+    <value>Beschermde interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedCertifications" xml:space="preserve">
+    <value>Beschermde attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedContact" xml:space="preserve">
+    <value>Beschermd contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedPerson" xml:space="preserve">
+    <value>Beschermd personeelsdossier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedUnit" xml:space="preserve">
+    <value>Beschermd eenheidsdossier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedProfile" xml:space="preserve">
+    <value>Beschermd profiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedMessage" xml:space="preserve">
+    <value>Beschermd bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedDocument" xml:space="preserve">
+    <value>Beschermd document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedCalendarEntry" xml:space="preserve">
+    <value>Beschermd kalenderitem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedModeration" xml:space="preserve">
+    <value>Beschermde moderatiewachtrij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedUnitLogs" xml:space="preserve">
+    <value>Beschermde eenheidslogboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProtectedBannerDescription" xml:space="preserve">
+    <value>versleuteld opgeslagen voor deze organisatie. Gemachtigde gebruikers en goedgekeurde kanalen kunnen de gegevens toch nog delen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpVerifyAndReveal" xml:space="preserve">
+    <value>Verifiëren &amp; tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpConceal" xml:space="preserve">
+    <value>Verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpStepUpTitle" xml:space="preserve">
+    <value>Verifieer om beschermde gegevens te bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpStepUpInstructions" xml:space="preserve">
+    <value>Voer de 6-cijferige code uit uw authenticator-app in. Getoonde waarden blijven alleen zichtbaar tijdens het step-up-venster van deze organisatie en worden nooit in uw browser opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpVerificationCode" xml:space="preserve">
+    <value>Verificatiecode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpVerify" xml:space="preserve">
+    <value>Verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorInvalidCode" xml:space="preserve">
+    <value>De verificatiecode is ongeldig of verlopen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorTooManyAttempts" xml:space="preserve">
+    <value>Te veel verificatiepogingen. Wacht enkele minuten en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorMfaNotEnrolled" xml:space="preserve">
+    <value>Tweestapsverificatie is niet ingesteld voor dit account. Registreer eerst een authenticator-app in de beveiligingsinstellingen van uw account.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorGrantsNotConfigured" xml:space="preserve">
+    <value>Toegang tot beschermde gegevens is niet geconfigureerd op deze server.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorStepUpRequired" xml:space="preserve">
+    <value>Opnieuw verifiëren is vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorGrantExpired" xml:space="preserve">
+    <value>Het verificatievenster is verlopen. Verifieer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorGrantRevoked" xml:space="preserve">
+    <value>De toegang is ingetrokken door een beleidswijziging. Verifieer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorAccessDenied" xml:space="preserve">
+    <value>U bent niet gemachtigd om deze beschermde gegevens te bekijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorBrokerUnavailable" xml:space="preserve">
+    <value>De dienst voor beschermde gegevens is niet beschikbaar. Probeer het straks opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpErrorGeneric" xml:space="preserve">
+    <value>De aanvraag is mislukt. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpExpiringWarning" xml:space="preserve">
+    <value>Uw verificatie verloopt over {0}. Verifieer nu opnieuw om te blijven werken zonder wijzigingen te verliezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpExpiredWarning" xml:space="preserve">
+    <value>Uw verificatie is verlopen. Verifieer opnieuw om door te gaan; niet-opgeslagen wijzigingen blijven tot dan op deze pagina staan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpReverify" xml:space="preserve">
+    <value>Opnieuw verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordsModule" xml:space="preserve">
+    <value>Dossiers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentProfile" xml:space="preserve">
+    <value>Organisatieprofiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordsLegalHoldsModule" xml:space="preserve">
+    <value>Juridische bewaarplichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordsAllModule" xml:space="preserve">
+    <value>Alle dossiers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsTitle" xml:space="preserve">
+    <value>Berichtenaccounts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsGenerate" xml:space="preserve">
+    <value>Koppelcode genereren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsInstructions" xml:space="preserve">
+    <value>Genereer een code en stuur daarna LINK gevolgd door de code in een privégesprek met de Resgrid-bot.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsCode" xml:space="preserve">
+    <value>Koppelcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsExpires" xml:space="preserve">
+    <value>Verloopt (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsUnlink" xml:space="preserve">
+    <value>Ontkoppelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsLinked" xml:space="preserve">
+    <value>Gekoppelde accounts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsAvailable" xml:space="preserve">
+    <value>Berichtenplatformen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsNone" xml:space="preserve">
+    <value>Er zijn geen berichtenaccounts gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsError" xml:space="preserve">
+    <value>Kan de berichtenaccounts niet bijwerken. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsBack" xml:space="preserve">
+    <value>Terug naar profiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsCodeReady" xml:space="preserve">
+    <value>Uw koppelcode is klaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatAccountsDiscordInstructions" xml:space="preserve">
+    <value>Voor Discord gebruikt u /resgrid en voert u LINK gevolgd door uw code in bij de berichtoptie. Gebruik /resgrid ook voor volgende commando's.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NavigationWorkforceBusiness" xml:space="preserve">
+    <value>Business Ops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NavigationReadiness" xml:space="preserve">
+    <value>Paraatheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NavigationDashboard" xml:space="preserve">
+    <value>Dashboard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JsonInputHelp" xml:space="preserve">
+    <value>Gebruik geldige JSON: zet tekst tussen dubbele aanhalingstekens; voer getallen en true/false zonder aanhalingstekens in. Datums gebruiken het ISO-formaat. Veldnamen volgen het schema (hoofdletters maken niet uit). Fouten vermelden het veld; arrayindexen beginnen bij 0.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JsonInputOptional" xml:space="preserve">
+    <value>Laat leeg om een lege lijst of een leeg object te gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JsonInputExample" xml:space="preserve">
+    <value>JSON-voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JsonInputSchema" xml:space="preserve">
+    <value>JSON-schema (veldnamen en types)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpUsePasskey" xml:space="preserve">
+    <value>Een passkey gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpUseResponder" xml:space="preserve">
+    <value>Goedkeuren met Responder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpUseCode" xml:space="preserve">
+    <value>Een authenticatorcode gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpApprovalInstructions" xml:space="preserve">
+    <value>Open Resgrid Responder op uw telefoon, controleer het verzoek en voer dit nummer in:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpApprovalWaiting" xml:space="preserve">
+    <value>Wachten op uw goedkeuring in Responder…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpApprovalDenied" xml:space="preserve">
+    <value>Het verzoek is geweigerd in Responder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpApprovalExpired" xml:space="preserve">
+    <value>Het verzoek is verlopen voordat het was goedgekeurd. Begin opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpPasskeyCancelled" xml:space="preserve">
+    <value>Het passkeyvenster is gesloten. Er is niets gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpPasskeyFailed" xml:space="preserve">
+    <value>De passkey kon niet worden gebruikt. Probeer het opnieuw of gebruik uw authenticator-app.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpUseProvider" xml:space="preserve">
+    <value>Uw identiteitsprovider gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpProviderPopupBlocked" xml:space="preserve">
+    <value>Sta pop-ups toe voor deze site om te verifiëren bij uw identiteitsprovider.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Terminology" xml:space="preserve">
+    <value>Terminologie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermCall" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermPerson" xml:space="preserve">
+    <value>Persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermUnit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermContact" xml:space="preserve">
+    <value>Contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermShift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermRecord" xml:space="preserve">
+    <value>Dossier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermLog" xml:space="preserve">
+    <value>Logboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermReport" xml:space="preserve">
+    <value>Rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermDocument" xml:space="preserve">
+    <value>Document</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermNote" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermTraining" xml:space="preserve">
+    <value>Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermWorkOrder" xml:space="preserve">
+    <value>Werkorder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermChecklist" xml:space="preserve">
+    <value>Checklist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiPromptPiiWarning" xml:space="preserve">
+    <value>Neem nooit persoonsgegevens (PII) of gezondheidsgegevens (PHI) op in AI-prompts: geen namen, telefoonnummers, adressen, patiëntgegevens of interventieverslagen. Wat u hier typt, kan naar een AI-model worden verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToggleMenu" xml:space="preserve">
+    <value>Menu tonen of verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResgridAcademy" xml:space="preserve">
+    <value>Resgrid Academy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcademyLearnThisPage" xml:space="preserve">
+    <value>Les bij deze pagina ({0} min)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcademyAssignThisLesson" xml:space="preserve">
+    <value>Deze les toewijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WellnessModule" xml:space="preserve">
+    <value>Welzijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WellnessOfficersTerm" xml:space="preserve">
+    <value>Welzijnsverantwoordelijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermWellnessOfficer" xml:space="preserve">
+    <value>Welzijnsverantwoordelijke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DesignatedOfficersTerm" xml:space="preserve">
+    <value>Aangewezen verantwoordelijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermDesignatedOfficer" xml:space="preserve">
+    <value>Aangewezen verantwoordelijke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeerSupportTeamTerm" xml:space="preserve">
+    <value>Team voor collegiale ondersteuning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>Beschermde waarden zijn verborgen omdat uw verificatie is afgelopen. Verifieer opnieuw om deze pagina met uw niet-opgeslagen wijzigingen terug te halen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Verlaten zonder opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalEmailLimitReached" xml:space="preserve">
+    <value>Uw organisatie heeft voorlopig haar verzendlimiet bereikt, dus de welkomstmail kan niet worden verzonden en deze persoon is niet toegevoegd. Probeer het later opnieuw of voeg de persoon toe zonder de welkomstmail te verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Uw organisatie heeft al een koppeling met deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Voer alleen het e-mailadres in, bijvoorbeeld name@example.com.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

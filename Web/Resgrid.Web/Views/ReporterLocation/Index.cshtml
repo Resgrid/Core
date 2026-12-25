@@ -20,7 +20,7 @@
 	<main>
 		<h1>@Localizer["ReporterLocation.Title"]</h1>
 		<nav aria-label="@Localizer["ReporterLocation.Language"]">
-			@foreach (var locale in SupportedLocales.SupportedLanguagesMap.Keys)
+			@foreach (var locale in SupportedLocales.SupportedLanguagesMap.Keys.Where(SupportedLocales.IsComplete))
 			{
 				<a href="?language=@locale" hreflang="@locale" data-location-language>@CultureInfo.GetCultureInfo(locale).NativeName</a>
 			}

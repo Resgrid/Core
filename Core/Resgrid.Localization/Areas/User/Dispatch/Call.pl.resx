@@ -387,7 +387,7 @@
     <value>Regenerate Call Numbers</value>
   </data>
   <data name="RegenerateCallWarning" xml:space="preserve">
-    <value>WARNING: This process will update ALL the Resgrid call numbers (i.e. 16-55) based on date. This process is not reversable.</value>
+    <value>WARNING: This process will update ALL the Resgrid call numbers (i.e. 16-55) based on date. This process is not reversible.</value>
   </data>
   <data name="ReopenCall" xml:space="preserve">
     <value>Re-Open Call</value>
@@ -1251,6 +1251,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>Żadna jednostka nie rozpoczęła jeszcze tej trasy.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Warstwy mapy</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>Mapy obiektu</value>
   </data>
@@ -1300,4 +1303,7 @@
     <value>Spróbuj ponownie</value>
   </data>
   <data name="RouteUnitMiles" xml:space="preserve"><value>mi</value></data>
+  <data name="YouAreOnThisCall" xml:space="preserve">
+    <value>Jesteś przy tym zgłoszeniu</value>
+  </data>
 </root>

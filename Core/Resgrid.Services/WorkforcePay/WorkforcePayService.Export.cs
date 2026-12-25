@@ -232,6 +232,12 @@ namespace Resgrid.Services
 			if (!await RevealForWorkloadAsync(ctx.DepartmentId, new[] { batch }, default, WorkforcePayTables.ExportWorkloadPurpose) || batch.Content == null) throw Fail(403, "ProtectedDataRequired");
 			// The checksum was taken when the batch was written: a file that no longer matches is refused, never handed to payroll.
 			var bytes = BatchFileBytes(batch);
+			// e-Sign S4: where the department runs an approval chain for payroll runs, the file goes to payroll only once that batch is approved.
+			if (_approvalGate != null)
+			{
+				var gate = await _approvalGate.Value.CheckAsync(ctx.DepartmentId, SignatureSubjectKinds.PayrollRunApproval, batch.Id);
+				if (!gate.Allows) throw Fail(409, gate.ChangedSinceApproval ? "PayrollApprovalChanged" : "PayrollApprovalRequired");
+			}
 			await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforcePayrollExportDownloaded, batch.Id, new { batch.Id, batch.Checksum });
 			return new WorkforcePayrollExportFile { BatchId = batch.Id, FileName = batch.FileName, ContentType = batch.ContentType, Content = bytes, Checksum = batch.Checksum };
 		}

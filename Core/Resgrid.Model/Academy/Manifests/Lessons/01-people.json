@@ -54,6 +54,7 @@
     "es": "Crear una plantilla que la central pueda usar",
     "fr": "Constituer un effectif exploitable par le centre d’alerte",
     "it": "Costruire un organico utilizzabile dalla centrale",
+    "nl": "Een ledenbestand opbouwen dat de dispatching kan gebruiken",
     "pl": "Zbuduj listę osobową przydatną dla dyspozytorni",
     "sv": "Bygg en personallista som larmcentralen kan använda",
     "uk": "Створіть особовий склад, з яким може працювати диспетчер"
@@ -71,6 +72,7 @@
         "es": "¿Por qué la central necesita una plantilla exacta?",
         "fr": "Pourquoi le centre d’alerte a-t-il besoin d’un effectif exact ?",
         "it": "Perché la centrale ha bisogno di un organico accurato?",
+        "nl": "Waarom heeft de dispatching een nauwkeurig ledenbestand nodig?",
         "pl": "Dlaczego dyspozytornia potrzebuje dokładnej listy osobowej?",
         "sv": "Varför behöver larmcentralen en korrekt personallista?",
         "uk": "Навіщо диспетчеру точний особовий склад?"
@@ -86,6 +88,7 @@
             "es": "Para imprimir tarjetas de cumpleaños",
             "fr": "Pour imprimer des cartes d’anniversaire",
             "it": "Per stampare biglietti di compleanno",
+            "nl": "Om verjaardagskaarten af te drukken",
             "pl": "Aby drukować kartki urodzinowe",
             "sv": "För att skriva ut födelsedagskort",
             "uk": "Щоб друкувати листівки до днів народження"
@@ -101,6 +104,7 @@
             "es": "No la necesita",
             "fr": "Il n’en a pas besoin",
             "it": "Non ne ha bisogno",
+            "nl": "Ze heeft dat niet nodig",
             "pl": "Wcale jej nie potrzebuje",
             "sv": "Den behöver ingen",
             "uk": "Він не потрібен"
@@ -116,6 +120,7 @@
             "es": "Para saber a quién se puede alertar y quién está disponible",
             "fr": "Pour savoir qui peut être alerté et qui est disponible",
             "it": "Per sapere chi può essere allertato e chi è disponibile",
+            "nl": "Om te weten wie kan worden gealarmeerd en wie beschikbaar is",
             "pl": "Aby wiedzieć, kogo można zaalarmować i kto jest dostępny",
             "sv": "För att veta vem som kan larmas och vem som är tillgänglig",
             "uk": "Щоб знати, кого можна сповістити і хто доступний"
@@ -135,6 +140,7 @@
         "es": "¿Qué permiten hacer los grupos, como los parques?",
         "fr": "Que permettent les groupes, comme les casernes ?",
         "it": "Che cosa permettono di fare i gruppi, come le sedi?",
+        "nl": "Wat kunt u doen met groepen, zoals posten?",
         "pl": "Co umożliwiają grupy, na przykład strażnice?",
         "sv": "Vad kan du göra med grupper, till exempel stationer?",
         "uk": "Що дають групи, наприклад частини?"
@@ -150,6 +156,7 @@
             "es": "Organizar miembros y unidades y enviarles alertas",
             "fr": "Organiser membres et unités et leur envoyer des alertes",
             "it": "Organizzare membri e mezzi e inviare loro allarmi",
+            "nl": "Leden en eenheden organiseren en hun waarschuwingen sturen",
             "pl": "Porządkować członków i jednostki oraz wysyłać im alarmy",
             "sv": "Organisera medlemmar och enheter och skicka larm till dem",
             "uk": "Упорядковувати учасників і підрозділи та надсилати їм сповіщення"
@@ -165,6 +172,7 @@
             "es": "Cambiar el plan de facturación del departamento",
             "fr": "Changer la formule de facturation du service",
             "it": "Cambiare il piano di fatturazione del dipartimento",
+            "nl": "Het facturatieabonnement van de organisatie wijzigen",
             "pl": "Zmienić plan rozliczeń jednostki",
             "sv": "Byta organisationens betalplan",
             "uk": "Змінити тарифний план підрозділу"
@@ -180,6 +188,7 @@
             "es": "Ocultar las llamadas a todos los miembros",
             "fr": "Masquer les interventions à tous les membres",
             "it": "Nascondere le chiamate a tutti i membri",
+            "nl": "Interventies voor alle leden verbergen",
             "pl": "Ukryć zgłoszenia przed wszystkimi członkami",
             "sv": "Dölja larm för alla medlemmar",
             "uk": "Приховати виклики від усіх учасників"
@@ -199,6 +208,7 @@
         "es": "Las funciones del personal pueden describir para qué está capacitado un miembro, como conductor o técnico sanitario.",
         "fr": "Les rôles du personnel peuvent décrire les qualifications d’un membre, comme conducteur ou secouriste.",
         "it": "I ruoli del personale possono descrivere per cosa è qualificato un membro, come autista o soccorritore.",
+        "nl": "Personeelsrollen kunnen beschrijven waarvoor een lid gekwalificeerd is, zoals chauffeur of hulpverlener-ambulancier.",
         "pl": "Role personelu mogą opisywać kwalifikacje członka, np. kierowca lub ratownik medyczny.",
         "sv": "Personalroller kan beskriva vad en medlem är behörig för, till exempel förare eller ambulanssjukvårdare.",
         "uk": "Ролі персоналу можуть описувати кваліфікацію учасника, наприклад водій чи парамедик."

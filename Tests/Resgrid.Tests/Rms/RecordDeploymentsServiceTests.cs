@@ -109,6 +109,37 @@ namespace Resgrid.Tests.Rms
 		}
 
 		[Test]
+		public async Task Fill_and_closeout_changes_keep_the_stored_order_document()
+		{
+			// As the repository reads it: without the document unless asked.
+			_h.Defs.OrdersRepo.Setup(r => r.GetByIdForDepartmentAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>())).ReturnsAsync((int d, string id, bool withArtifact) =>
+			{
+				var row = _h.Defs.Orders.FirstOrDefault(x => x.DepartmentId == d && x.RmsExternalOrderId == id);
+				if (row == null) return null;
+				var copy = (RmsExternalOrder)typeof(object).GetMethod("MemberwiseClone", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(row, null);
+				if (!withArtifact) copy.ArtifactData = null;
+				return copy;
+			});
+			var deployment = await _h.Deployments.CreateFromExternalOrderAsync(Dept, Admin, Iroc());
+			var orderId = deployment.Order.RmsExternalOrderId;
+			var document = Iroc().ArtifactData;
+
+			await _h.Deployments.AddFillAsync(Dept, Admin, orderId, new RecordDeploymentFillInput { RequestNumber = "O-9" });
+			_h.Defs.Orders.Single(o => o.RmsExternalOrderId == orderId).ArtifactData.Should().Equal(document);
+
+			foreach (var fill in (await _h.Deployments.GetAsync(Dept, Admin, orderId)).Fills.Where(f => f.RequestNumber != "O-1").ToList())
+				await _h.Deployments.TransitionFillAsync(Dept, Admin, fill.RmsExternalOrderFillId, new RecordDeploymentFillTransitionInput { Status = RmsDeploymentFillStatus.Declined, Reason = "Not available" });
+			var kept = deployment.Fills.Single(f => f.RequestNumber == "O-1").RmsExternalOrderFillId;
+			foreach (var status in new[] { RmsDeploymentFillStatus.Accepted, RmsDeploymentFillStatus.Mobilized, RmsDeploymentFillStatus.CheckedIn, RmsDeploymentFillStatus.Assigned, RmsDeploymentFillStatus.Released, RmsDeploymentFillStatus.Demobilized, RmsDeploymentFillStatus.Returned })
+				await _h.Deployments.TransitionFillAsync(Dept, Admin, kept, new RecordDeploymentFillTransitionInput { Status = status });
+			_h.Defs.Orders.Single(o => o.RmsExternalOrderId == orderId).ArtifactData.Should().Equal(document);
+
+			var current = await _h.Deployments.GetAsync(Dept, Admin, orderId);
+			await _h.Deployments.CloseoutAsync(Dept, Admin, orderId, current.Order.RowVersion, "done");
+			_h.Defs.Orders.Single(o => o.RmsExternalOrderId == orderId).ArtifactData.Should().Equal(document);
+		}
+
+		[Test]
 		public async Task Fills_walk_the_lifecycle_and_closeout_waits_for_every_resource_to_return()
 		{
 			var deployment = await _h.Deployments.CreateFromExternalOrderAsync(Dept, Admin, Iroc());

@@ -538,4 +538,12 @@
     <value>Äldre checklistfel hanterat</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>Utgifter godkänns med en e-signatur på arbetsorderns driftsida. Det här formuläret registrerar bara ett avslag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>En slutförd arbetsorder stängs med kontrollantens e-signatur på arbetsordersidan, inte med en statusändring.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

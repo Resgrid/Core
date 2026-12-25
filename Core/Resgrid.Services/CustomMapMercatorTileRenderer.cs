@@ -121,7 +121,7 @@ namespace Resgrid.Services
 
 			if (layer.ImageData != null && layer.ImageData.Length > 0)
 			{
-				source = Image.Load<Rgba32>(layer.ImageData);
+				source = SafeImages.Load<Rgba32>(layer.ImageData, SafeImages.MaxMapPixels);
 			}
 			else if (layer.IsTiled && layer.TileMaxZoom.HasValue)
 			{
@@ -170,7 +170,7 @@ namespace Resgrid.Services
 			try
 			{
 				foreach (var tile in tiles)
-					decoded[(tile.TileX, tile.TileY)] = Image.Load<Rgba32>(tile.TileData);
+					decoded[(tile.TileX, tile.TileY)] = SafeImages.Load<Rgba32>(tile.TileData);
 
 				var lastWidth = decoded.TryGetValue((lastColumn, 0), out var corner) ? ContentBounds(corner).Width : TileSize;
 				var lastHeight = decoded.TryGetValue((0, lastRow), out var bottom) ? ContentBounds(bottom).Height : TileSize;

@@ -64,6 +64,48 @@ jobs:
       run: dotnet test --no-build --configuration Release --verbosity normal
 
   # ───────────────────────────────────────────────
+  # Sealing validation – e-Signature S1 (protocols-training-knowledge-plan §22.2): seals a PDF through
+  # DocumentSealingService and the real DSS REST client against the published resgrid-sealing sidecar
+  # (its demo mock TSA, a throw-away self-signed key), then has DSS validate the sealed bytes and a
+  # tampered copy (Tests/Resgrid.Tests/Signatures/SealingDssIntegrationTests.cs, category SealingDss).
+  # Keep the image tag equal to the matrix extra_tag below and DSS_VERSION in Docker/sealing/Dockerfile.
+  # ───────────────────────────────────────────────
+  sealing-validation:
+    runs-on: ubuntu-latest
+
+    services:
+      sealing:
+        image: resgridllc/resgridsealing:6.5.1
+        ports:
+          - 8080:8080
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    - name: Build tests
+      run: dotnet build Tests/Resgrid.Tests/Resgrid.Tests.csproj --configuration Release
+
+    # Tomcat expands the DSS WAR on first start; the image has no shell tools for a health command.
+    - name: Wait for the sealing sidecar
+      run: |
+        for i in $(seq 1 60); do
+          if curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/ | grep -qE '^(200|302)$'; then exit 0; fi
+          sleep 5
+        done
+        echo "resgrid-sealing did not start" >&2
+        exit 1
+
+    - name: Seal and validate with DSS
+      env:
+        RESGRID_SEALING_DSS_URL: http://localhost:8080/services/rest
+      run: dotnet test Tests/Resgrid.Tests/Resgrid.Tests.csproj --no-build --configuration Release --filter "TestCategory=SealingDss" --verbosity normal
+
+  # ───────────────────────────────────────────────
   # Docker Build & Push – only on merged PRs to master
   # Uses a matrix to build each project's Dockerfile
   # ───────────────────────────────────────────────
@@ -118,7 +160,7 @@ jobs:
           retention-days: 14
 
   docker-build-and-push:
-    needs: [build-and-test, release-notes-snapshot, release-summary]
+    needs: [build-and-test, release-notes-snapshot, release-summary, sealing-validation]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: BuildEnv

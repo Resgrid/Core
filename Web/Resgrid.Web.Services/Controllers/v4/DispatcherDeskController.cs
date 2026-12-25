@@ -60,6 +60,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IHostedDispatchLanguageApprovalService _hostedApprovals;
 		private readonly IHostedDispatchSmsConsentService _hostedSmsConsent;
 		private readonly IDepartmentPhoneNumbersService _privateNumbers;
+		private readonly ISignatureService _signatures;
 
 		private Dictionary<string, UserProfile> _profiles;
 		private Department _department;
@@ -70,8 +71,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IDispatcherDeskPushProvider pushProvider, IShiftsService shiftsService, IAuthorizationService authorizationService,
 			IDepartmentsService departmentsService, IUserProfileService userProfileService, ICallsService callsService,
 			IIntakeDeskRecoveryService intakeRecovery, IHostedDispatchLanguageApprovalService hostedApprovals = null,
-			IHostedDispatchSmsConsentService hostedSmsConsent = null, IDepartmentPhoneNumbersService privateNumbers = null)
+			IHostedDispatchSmsConsentService hostedSmsConsent = null, IDepartmentPhoneNumbersService privateNumbers = null, ISignatureService signatures = null)
 		{
+			_signatures = signatures;
 			_dispatchAccessService = dispatchAccessService;
 			_configService = configService;
 			_presenceService = presenceService;
@@ -537,7 +539,29 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!await IsDispatcherAsync())
 				return NotADispatcher();
 
-			return Ok(await ActionResultAsync(await _presenceService.SignOffAsync(DepartmentId, UserId, UserId, cancellationToken)));
+			// Plan §20: the dispatcher's own sign-off attests the hand-over of the session (L1). It never holds up the sign-off itself
+			// (held work must go back to the queue); a signature taken when nothing was signed off is voided.
+			SignatureResult signature = null;
+			if (_signatures != null)
+			{
+				try
+				{
+					var presence = (await _presenceService.GetMemberAsync(DepartmentId, UserId, DateTime.UtcNow))?.Presence;
+					if (presence != null && presence.IsSignedIn())
+						signature = await Resgrid.Services.Signatures.DispatcherDeskSignOffSignature.SignAsync(_signatures, DepartmentId, presence,
+							await ApiSignatureProof.BuildAsync(HttpContext, UserId, DepartmentId, null, null, cancellationToken), cancellationToken);
+				}
+				catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
+				{
+					Logging.LogException(ex, $"Dispatcher desk sign-off signature for {UserId} in {DepartmentId} was not taken");
+				}
+			}
+
+			var result = await _presenceService.SignOffAsync(DepartmentId, UserId, UserId, cancellationToken);
+			if (signature?.Succeeded == true && result != null && result.Success && !result.Value)
+				await Resgrid.Services.Signatures.OperationalSignatures.VoidQuietlyAsync(_signatures, DepartmentId, signature, UserId, "nothing_signed_off");
+
+			return Ok(await ActionResultAsync(result));
 		}
 
 		/// <summary>"Still here" from the app in the foreground.</summary>

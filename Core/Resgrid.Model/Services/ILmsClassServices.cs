@@ -85,9 +85,11 @@ namespace Resgrid.Model.Services
 		/// <summary>
 		/// Instructor sign-off: snapshots the roster (names, job titles, hours), writes one ClassSession learning record per attendee and per
 		/// member instructor (none for the absent), idempotently, sets the retention hold, offers the hours to the timecard and starts the
-		/// post-class evaluation. Signing again rewrites only what changed.
+		/// post-class evaluation. Signing again rewrites only what changed. With a <paramref name="proof"/> (web and v4), e-Sign S3: the sign-off is an
+		/// L2 signature bound to the roster as signed; without a fresh step-up it throws "lms_class_signoff_step_up_required" and writes nothing.
 		/// </summary>
-		Task<LmsClassSignOffResult> SignOffAsync(int departmentId, int lmsClassSessionId, string signerUserId, DateTime utcNow, CancellationToken cancellationToken = default);
+		Task<LmsClassSignOffResult> SignOffAsync(int departmentId, int lmsClassSessionId, string signerUserId, DateTime utcNow, CancellationToken cancellationToken = default,
+			SignatureProof proof = null);
 
 		Task<HashSet<string>> GetShiftConflictsAsync(int departmentId, LmsClassSession session, IEnumerable<string> userIds);
 		Task<List<LmsClassShiftConflict>> GetUpcomingConflictsAsync(int departmentId, DateTime utcNow, int days);

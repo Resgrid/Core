@@ -23,15 +23,15 @@ var resgrid;
                                 return '<input type="checkbox" id="message" name="message" value="' + data + '" />';
                             }
                         },
-                        { data: 'Subject', title: 'Subject', render: resgrid.textCell },
-                        { data: 'SentOn', title: 'Sent On' },
+                        { data: 'Subject', title: resgrid.text('Messages.Subject', 'Subject'), render: resgrid.textCell },
+                        { data: 'SentOn', title: resgrid.text('Messages.SentOn', 'Sent On') },
                         {
                             data: 'MessageId',
-                            title: 'Actions',
+                            title: resgrid.text('Actions', 'Actions'),
                             orderable: false,
                             searchable: false,
                             render: function (data) {
-                                return '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Messages/View?messageId=' + data + '">View</a>';
+                                return '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Messages/View?messageId=' + data + '">' + resgrid.escapeHtml(resgrid.text('View', 'View')) + '</a>';
                             }
                         }
                     ]
@@ -46,15 +46,26 @@ var resgrid;
             function deleteMessages() {
                 var values = $("input[name=message]:checked").map(function () { return this.value; }).get().join(",");
                 if (values && values.length > 0) {
-                    $.ajax({
-                        url: resgrid.absoluteBaseUrl + '/User/Messages/DeleteOutboxMessages?messageIds=' + values,
-                        type: 'DELETE',
-                        success: function () {
-                            window.location.assign(resgrid.absoluteBaseUrl + '/User/Messages/Outbox');
+                    swal({
+                        title: resgrid.text('AreYouSure', 'Are you sure?'),
+                        text: resgrid.text('Messages.DeleteConfirm', 'Do you want to permanently delete the selected messages.'),
+                        icon: "warning",
+                        buttons: [resgrid.text('Cancel', 'Cancel'), true],
+                        dangerMode: true
+                    }).then((willDelete) => {
+                        if (willDelete) {
+                            $.ajax({
+                                url: resgrid.absoluteBaseUrl + '/User/Messages/DeleteOutboxMessages?messageIds=' + values,
+                                type: 'DELETE',
+                                headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
+                                success: function () {
+                                    window.location.assign(resgrid.absoluteBaseUrl + '/User/Messages/Outbox');
+                                }
+                            });
                         }
                     });
                 } else {
-                    alert('You have no messages selected to delete');
+                    alert(resgrid.text('Messages.NoneToDelete', 'You have no messages selected to delete'));
                 }
             }
             outbox.deleteMessages = deleteMessages;

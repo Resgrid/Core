@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.Services;
@@ -11,14 +10,14 @@ namespace Resgrid.Services
 	{
 		private readonly IFeatureToggleService _flags;
 		private readonly IDepartmentSettingsService _settings;
-		private readonly ISubscriptionsService _subscriptions;
+		private readonly IAddonEntitlementService _entitlements;
 		private readonly IDepartmentDataProtectionService _dataProtection;
 
-		public BusinessOperationsAccessService(IFeatureToggleService flags, IDepartmentSettingsService settings, ISubscriptionsService subscriptions, IDepartmentDataProtectionService dataProtection = null)
+		public BusinessOperationsAccessService(IFeatureToggleService flags, IDepartmentSettingsService settings, IAddonEntitlementService entitlements, IDepartmentDataProtectionService dataProtection = null)
 		{
 			_flags = flags;
 			_settings = settings;
-			_subscriptions = subscriptions;
+			_entitlements = entitlements;
 			_dataProtection = dataProtection;
 		}
 
@@ -117,25 +116,10 @@ namespace Resgrid.Services
 			if (departmentId <= 0)
 				return false;
 
-			// Generic billing helpers synthesize free forever PTT payments when billing is unconfigured.
-			// A paid add-on must not grant access through that fallback (Readiness Pro precedent).
-			if (string.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) ||
-				string.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
-				return false;
-
-			var plans = await _subscriptions.GetAllAddonPlansByTypeAsync(PlanAddonTypes.BusinessOperations);
-			var ids = plans?.Where(x => x != null && x.AddonType == (int)PlanAddonTypes.BusinessOperations &&
-				!string.IsNullOrWhiteSpace(x.PlanAddonId)).Select(x => x.PlanAddonId).Distinct().ToList();
-			if (ids == null || ids.Count == 0)
-				return false;
-
-			// No entitlement cache: cancellation and renewal take effect on the next write (plan decision 42).
-			var payments = await _subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, ids);
-			var now = DateTime.UtcNow;
-			return payments != null && payments.Any(x => x != null && x.DepartmentId == departmentId &&
-				ids.Contains(x.PlanAddonId) && x.EffectiveOn != default && x.EffectiveOn <= now && x.EndingOn > now &&
-				!string.Equals(x.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase) &&
-				x.EndingOn != DateTime.MaxValue);
+			// A live billing window, or self-hosted entitlement mode (G2); unknown billing is not entitled. A billing exception
+			// propagates, so CanUseWorkforceOrThrowAsync still throws it. No entitlement cache: cancellation and renewal take effect
+			// on the next write (plan decision 42). Stripe Connect pay links are a separate flag and stay off on self-hosted.
+			return (await _entitlements.GetAsync(departmentId, PlanAddonTypes.BusinessOperations))?.IsEntitled == true;
 		}
 	}
 }

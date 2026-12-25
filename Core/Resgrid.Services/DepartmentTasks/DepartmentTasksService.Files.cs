@@ -46,7 +46,7 @@ namespace Resgrid.Services
 			{
 				if (DepartmentTaskRules.IsImage(contentType))
 				{
-					var info = SixLabors.ImageSharp.Image.Identify(upload.Data);
+					var info = SafeImages.Identify(upload.Data);
 					if (info == null || (long)info.Width * info.Height > RecordAttachmentHygiene.MaxPixels) throw Fail(400, "InvalidFile");
 				}
 				else if (upload.Data.Length < 5 || System.Text.Encoding.ASCII.GetString(upload.Data, 0, 5) != "%PDF-") throw Fail(400, "InvalidFile");

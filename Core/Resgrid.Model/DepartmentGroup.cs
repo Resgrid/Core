@@ -83,6 +83,14 @@ namespace Resgrid.Model
 		[ProtoMember(18)]
 		public string FaxNumber { get; set; }
 
+		/// <summary>
+		/// The group's units and people belong to another organization (mutual aid, an emergency centre's own vehicles) and
+		/// are listed only so run cards can call on them. Dispatch and big board overviews leave them out by default. Groups
+		/// beneath it are external too (<see cref="Helpers.DepartmentGroupHierarchy.GetExternalGroupIds"/>).
+		/// </summary>
+		[ProtoMember(19)]
+		public bool IsExternal { get; set; }
+
 		[NotMapped]
 		[JsonIgnore]public object IdValue
 		{

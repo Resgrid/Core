@@ -57,6 +57,7 @@ namespace Resgrid.Services
 		private readonly IEventAggregator _events;
 		private readonly ILmsLearnerClassMailer _learnerMail;
 		private readonly ILmsExternalLearnersRepository _learners;
+		private readonly Lazy<ISignatureService> _signatures;
 
 		public LmsClassService(ILmsClassSessionsRepository sessions, ILmsClassEnrollmentsRepository enrollments, ILmsClassInstructorsRepository instructors,
 			ILmsClassCostLinesRepository costs, ILmsTrainingResourcesRepository resources, ILmsClassResourceBookingsRepository bookings,
@@ -65,7 +66,8 @@ namespace Resgrid.Services
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, ICertificationService certifications,
 			IDepartmentSettingsService settings, ILearningRecordService learningRecords, ILearningRecordWriter writer, IShiftsService shifts,
 			ILmsTrainingRequestService requests, ILmsGateService gate, ILmsClassNotifier notifier, ITrainingTimecardOffers timecards,
-			IEnumerable<ILmsPostClassEvaluation> evaluations, IEventAggregator events, ILmsLearnerClassMailer learnerMail, ILmsExternalLearnersRepository learners)
+			IEnumerable<ILmsPostClassEvaluation> evaluations, IEventAggregator events, ILmsLearnerClassMailer learnerMail, ILmsExternalLearnersRepository learners,
+			Lazy<ISignatureService> signatures = null)
 		{
 			_sessions = sessions;
 			_enrollments = enrollments;
@@ -96,6 +98,7 @@ namespace Resgrid.Services
 			_events = events;
 			_learnerMail = learnerMail;
 			_learners = learners;
+			_signatures = signatures;
 		}
 
 		#region Reads
@@ -912,45 +915,49 @@ namespace Resgrid.Services
 			string snapshotName = null, string snapshotTitle = null)
 		{
 			var departmentId = session.DepartmentId;
-			var roster = await _enrollments.GetForSessionAsync(departmentId, session.LmsClassSessionId) ?? new List<LmsClassEnrollment>();
-			var existing = roster.FirstOrDefault(e => string.Equals(e.UserId, userId, StringComparison.OrdinalIgnoreCase));
-			if (existing != null && existing.IsOnRoster)
-			{
-				// A manager confirming a pending or waitlisted member enrols them where a seat allows.
-				if (!byManager || existing.Status == (int)LmsClassEnrollmentStatuses.Enrolled)
-					return existing;
-			}
-
-			var placement = LmsClassRules.Placement(session, LmsClassRules.SeatsTaken(roster.Where(e => e != existing)), byManager)
-				?? throw new InvalidOperationException("lms_class_full");
-			var row = existing ?? new LmsClassEnrollment { DepartmentId = departmentId, LmsClassSessionId = session.LmsClassSessionId, UserId = userId.Trim() };
-			if (existing != null && existing.Status == (int)placement)
-				return existing;
-			row.Status = (int)placement;
-			row.WaitlistPosition = placement == LmsClassEnrollmentStatuses.Waitlisted ? LmsClassRules.NextWaitlistPosition(roster) : (int?)null;
-			if (!string.IsNullOrEmpty(snapshotName))
-				row.MemberName = snapshotName;
-			if (!string.IsNullOrEmpty(snapshotTitle))
-				row.JobTitle = snapshotTitle;
-			row.EnrolledOn = existing?.IsOnRoster == true ? existing.EnrolledOn : utcNow;
-			row.EnrolledByUserId = existing?.IsOnRoster == true ? existing.EnrolledByUserId : actingUserId;
-			row.WithdrawnOn = null;
-			row.UpdatedOn = utcNow;
-			if (byManager && existing != null)
-			{
-				row.DecidedOn = utcNow;
-				row.DecidedByUserId = actingUserId;
-			}
-
 			LmsClassEnrollment stored;
-			try
+			// The free seats are counted and the seat taken under one lock per session, else two people both take the last one.
+			await using (var seats = await LockSeatsAsync(session, cancellationToken))
 			{
-				stored = row.LmsClassEnrollmentId > 0 ? await _enrollments.SaveOrUpdateAsync(row, cancellationToken, true) : await _enrollments.InsertAsync(row, cancellationToken, true);
-			}
-			catch (Exception ex) when (IsDuplicate(ex))
-			{
-				// Two requests raced to enrol the same member: the other one's row stands.
-				return await _enrollments.GetForMemberAsync(departmentId, session.LmsClassSessionId, userId);
+				var roster = await _enrollments.GetForSessionAsync(departmentId, session.LmsClassSessionId) ?? new List<LmsClassEnrollment>();
+				var existing = roster.FirstOrDefault(e => string.Equals(e.UserId, userId, StringComparison.OrdinalIgnoreCase));
+				if (existing != null && existing.IsOnRoster)
+				{
+					// A manager confirming a pending or waitlisted member enrols them where a seat allows.
+					if (!byManager || existing.Status == (int)LmsClassEnrollmentStatuses.Enrolled)
+						return existing;
+				}
+
+				var placement = LmsClassRules.Placement(session, LmsClassRules.SeatsTaken(roster.Where(e => e != existing)), byManager)
+					?? throw new InvalidOperationException("lms_class_full");
+				var row = existing ?? new LmsClassEnrollment { DepartmentId = departmentId, LmsClassSessionId = session.LmsClassSessionId, UserId = userId.Trim() };
+				if (existing != null && existing.Status == (int)placement)
+					return existing;
+				row.Status = (int)placement;
+				row.WaitlistPosition = placement == LmsClassEnrollmentStatuses.Waitlisted ? LmsClassRules.NextWaitlistPosition(roster) : (int?)null;
+				if (!string.IsNullOrEmpty(snapshotName))
+					row.MemberName = snapshotName;
+				if (!string.IsNullOrEmpty(snapshotTitle))
+					row.JobTitle = snapshotTitle;
+				row.EnrolledOn = existing?.IsOnRoster == true ? existing.EnrolledOn : utcNow;
+				row.EnrolledByUserId = existing?.IsOnRoster == true ? existing.EnrolledByUserId : actingUserId;
+				row.WithdrawnOn = null;
+				row.UpdatedOn = utcNow;
+				if (byManager && existing != null)
+				{
+					row.DecidedOn = utcNow;
+					row.DecidedByUserId = actingUserId;
+				}
+
+				try
+				{
+					stored = row.LmsClassEnrollmentId > 0 ? await _enrollments.SaveOrUpdateAsync(row, cancellationToken, true) : await _enrollments.InsertAsync(row, cancellationToken, true);
+				}
+				catch (Exception ex) when (IsDuplicate(ex))
+				{
+					// Two requests raced to enrol the same member: the other one's row stands.
+					return await _enrollments.GetForMemberAsync(departmentId, session.LmsClassSessionId, userId);
+				}
 			}
 
 			Audit(departmentId, actingUserId, AuditLogTypes.LmsClassRosterChanged, null,
@@ -959,6 +966,10 @@ namespace Resgrid.Services
 				await MailLearnersAsync(session, new[] { stored.UserId }, placementNotice, cancellationToken);
 			return stored;
 		}
+
+		/// <summary>The session's seat lock, when its seats are limited. Without the lock (the wait ran out) the enrolment still goes on.</summary>
+		private async Task<IAsyncDisposable> LockSeatsAsync(LmsClassSession session, CancellationToken cancellationToken) =>
+			session.Capacity > 0 ? await _sessions.AcquireSeatLockAsync(session.DepartmentId, session.LmsClassSessionId, cancellationToken) : null;
 
 		private static bool IsDuplicate(Exception ex)
 		{
@@ -1048,6 +1059,7 @@ namespace Resgrid.Services
 			var session = await GetSessionAsync(departmentId, lmsClassSessionId);
 			if (session == null || !session.IsScheduled || !session.WaitlistEnabled || session.StartsOn <= utcNow)
 				return 0;
+			await using var seats = await LockSeatsAsync(session, cancellationToken);
 			var roster = await _enrollments.GetForSessionAsync(departmentId, lmsClassSessionId) ?? new List<LmsClassEnrollment>();
 			if (!roster.Any(e => e.Status == (int)LmsClassEnrollmentStatuses.Waitlisted))
 				return 0;
@@ -1269,7 +1281,8 @@ namespace Resgrid.Services
 		private static string NormalizeName(string name) =>
 			string.Join(" ", (name ?? string.Empty).Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
 
-		public async Task<LmsClassSignOffResult> SignOffAsync(int departmentId, int lmsClassSessionId, string signerUserId, DateTime utcNow, CancellationToken cancellationToken = default)
+		public async Task<LmsClassSignOffResult> SignOffAsync(int departmentId, int lmsClassSessionId, string signerUserId, DateTime utcNow, CancellationToken cancellationToken = default,
+			SignatureProof proof = null)
 		{
 			var session = await RequireAsync(departmentId, lmsClassSessionId);
 			if (session.Status == (int)LmsClassSessionStatuses.Cancelled)
@@ -1342,6 +1355,26 @@ namespace Resgrid.Services
 			}
 
 			var drafts = LmsClassRules.SignOffDrafts(session, roster, hours, instructors, objectives, signerUserId);
+
+			// e-Sign S3: the instructor signs the roster as it now stands (L2) before any record is written; a refusal writes nothing.
+			if (proof != null && _signatures != null)
+			{
+				var artifact = Signatures.LmsClassRosterSignature.Hash(session, roster, instructors);
+				var attended = roster.Count(e => e.Status == (int)LmsClassEnrollmentStatuses.Enrolled && e.Attendance == (int)LmsClassAttendanceStates.Attended);
+				var signed = await _signatures.Value.SignAsync(new SignatureRequest
+				{
+					DepartmentId = departmentId,
+					Use = SignatureUse.LmsClassRosterSignOff,
+					SubjectId = session.LmsClassSessionId.ToString(CultureInfo.InvariantCulture),
+					RevisionId = utcNow.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture),
+					ArtifactSha256 = artifact,
+					StatementText = Resgrid.Localization.Areas.User.Signatures.SignatureTexts.Get("PointLmsClassRosterSignOffStatement", CultureInfo.CurrentUICulture.Name,
+						session.Title, session.StartsOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), attended, SignaturePolicy.ShortCode(artifact))
+				}, proof, cancellationToken);
+				if (signed?.Succeeded != true)
+					throw new InvalidOperationException(signed?.Outcome is SignatureOutcomes.StepUpRequired or SignatureOutcomes.PasskeyRequired
+						? Signatures.LmsClassRosterSignature.StepUpRequired : "lms_class_signoff_refused");
+			}
 			var write = await _writer.WriteSourceAsync(departmentId, LearningRecordSourceKinds.ClassSession, session.LmsClassSessionId.ToString(CultureInfo.InvariantCulture),
 				drafts, signerUserId, cancellationToken) ?? new LearningRecordWriteResult();
 

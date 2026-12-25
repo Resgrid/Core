@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Πληρώθηκε για αυτήν την περίοδο χρέωσης: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Περιλαμβάνεται σε αυτόν τον διακομιστή</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Μόνο στη φιλοξενία της Resgrid</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Αυτός είναι αυτο-φιλοξενούμενος διακομιστής: το πρόσθετο περιλαμβάνεται δωρεάν για κάθε τμήμα. Ένας διαχειριστής τμήματος μπορεί ακόμη να απενεργοποιήσει τη λειτουργική του μονάδα.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Απαιτεί υπηρεσία που φιλοξενεί η Resgrid, επομένως δεν είναι διαθέσιμο σε αυτο-φιλοξενούμενο διακομιστή.</value></data>
 </root>

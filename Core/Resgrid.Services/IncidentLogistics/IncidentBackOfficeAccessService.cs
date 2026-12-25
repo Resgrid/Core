@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.IncidentLogistics;
@@ -17,15 +16,15 @@ namespace Resgrid.Services.IncidentLogistics
 	{
 		private readonly IFeatureToggleService _flags;
 		private readonly IDepartmentSettingsService _settings;
-		private readonly ISubscriptionsService _subscriptions;
+		private readonly IAddonEntitlementService _entitlements;
 		private readonly IIncidentLedgerRepository<IncidentActivation> _activations;
 
-		public IncidentBackOfficeAccessService(IFeatureToggleService flags, IDepartmentSettingsService settings, ISubscriptionsService subscriptions,
+		public IncidentBackOfficeAccessService(IFeatureToggleService flags, IDepartmentSettingsService settings, IAddonEntitlementService entitlements,
 			IIncidentLedgerRepository<IncidentActivation> activations)
 		{
 			_flags = flags;
 			_settings = settings;
-			_subscriptions = subscriptions;
+			_entitlements = entitlements;
 			_activations = activations;
 		}
 
@@ -78,25 +77,9 @@ namespace Resgrid.Services.IncidentLogistics
 
 			try
 			{
-				// Generic billing helpers synthesize free forever PTT payments when billing is unconfigured. A paid add-on must not
-				// grant access through that fallback (Readiness Pro and Business Ops precedent).
-				if (string.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) ||
-					string.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
-					return false;
-
-				var plans = await _subscriptions.GetAllAddonPlansByTypeAsync(PlanAddonTypes.IncidentBackOffice);
-				var ids = plans?.Where(x => x != null && x.AddonType == (int)PlanAddonTypes.IncidentBackOffice &&
-					!string.IsNullOrWhiteSpace(x.PlanAddonId)).Select(x => x.PlanAddonId).Distinct().ToList();
-				if (ids == null || ids.Count == 0)
-					return false;
-
-				// No entitlement cache: cancellation and renewal take effect on the next request.
-				var payments = await _subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, ids);
-				var now = DateTime.UtcNow;
-				return payments != null && payments.Any(x => x != null && x.DepartmentId == departmentId &&
-					ids.Contains(x.PlanAddonId) && x.EffectiveOn != default && x.EffectiveOn <= now && x.EndingOn > now &&
-					!string.Equals(x.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase) &&
-					x.EndingOn != DateTime.MaxValue);
+				// A live billing window, or self-hosted entitlement mode (G2); unknown billing is not licensed. No entitlement cache:
+				// cancellation and renewal take effect on the next request.
+				return (await _entitlements.GetAsync(departmentId, PlanAddonTypes.IncidentBackOffice))?.IsEntitled == true;
 			}
 			catch (Exception ex)
 			{

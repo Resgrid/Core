@@ -438,4 +438,10 @@
   <data name="MealCodeDuplicate" xml:space="preserve"><value>Each meal code can have only one eligibility rule.</value></data>
   <data name="MealTimeInvalid" xml:space="preserve"><value>Enter a valid time from 00:00 to 23:59.</value></data>
   <data name="bids_send_limit_reached" xml:space="preserve"><value>Your department has reached its sending limit for now, so this bid was not sent. Try again later, or contact Resgrid support if you need to send more.</value></data>
+  <data name="bids_recipient_invalid" xml:space="preserve">
+    <value>Enter one valid e-mail address. To send to more people, send it once to each address.</value>
+  </data>
+  <data name="AttestDocument" xml:space="preserve">
+    <value>Attest document</value>
+  </data>
 </root>

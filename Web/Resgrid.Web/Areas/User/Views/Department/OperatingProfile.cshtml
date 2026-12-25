@@ -10,7 +10,7 @@
 	var documents = ViewBag.ProfileDocuments as List<SelectListItem> ?? new List<SelectListItem>();
 	var months = SeasonMonthDay.MonthNames(CultureInfo.CurrentUICulture);
 	var saved = TempData["OperatingProfileSaved"] is true;
-	var languages = new[] { "ar", "de", "el", "en", "es", "fr", "it", "pl", "sv", "uk" };
+	var languages = new[] { "ar", "de", "el", "en", "es", "fr", "it", "nl", "pl", "sv", "uk" };
 	var accessibility = new[] { "captions", "screen-reader", "large-text", "plain-language" };
 	// Admin Assist links name a field with ?aa=. Fields bound with asp-for are highlighted by the field-help tag helper; the
 	// grouped and picker fields on this page are highlighted here the same way.

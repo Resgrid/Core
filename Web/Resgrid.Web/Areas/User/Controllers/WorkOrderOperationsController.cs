@@ -68,7 +68,12 @@ namespace Resgrid.Web.Areas.User.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> RequestApproval(string id, WorkOrderApprovalInput input) { await OperationsService.RequestApprovalAsync(Actor, id, input); return Json(new { id }); }
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> DecideApproval(string id, WorkOrderApprovalInput input) { await OperationsService.DecideApprovalAsync(Actor, id, input); return Json(new { id }); }
+        public async Task<IActionResult> DecideApproval(string id, WorkOrderApprovalInput input)
+        {
+            // Approving spend is the signer's e-signature (WorkOrderSpendApproval point); this form only rejects.
+            if (input?.Approve == true) throw new WorkOrderException(409, "SpendingApprovalSignatureRequired");
+            await OperationsService.DecideApprovalAsync(Actor, id, input); return Json(new { id });
+        }
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> AddVendorCharge(string id, WorkOrderVendorChargeInput input) { await OperationsService.AddVendorChargeAsync(Actor, id, input); return Json(new { id }); }
         [HttpPost, ValidateAntiForgeryToken]

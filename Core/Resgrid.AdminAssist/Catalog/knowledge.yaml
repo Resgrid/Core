@@ -2116,7 +2116,7 @@
       "Id": "protocol-template-library",
       "Locale": "en",
       "TitleKey": "Feature.protocol-template-library",
-      "Body": "Protocol Template Library Clone starter sets written by Resgrid (fire SOGs, search and rescue, industrial hazards, business continuity, law enforcement policies, security post orders, workplace policies and an EMS outline without clinical text) into the library as drafts in your language, with the source, licence and version kept on each version.",
+      "Body": "Protocol Template Library Clone starter sets written by Resgrid (fire SOGs, search and rescue, industrial hazards, business continuity, law enforcement policies, security post orders, workplace policies and an EMS outline without clinical text) into the library as drafts in your language, with the source, licence and version kept on each version. The NASEMSO National Model EMS Clinical Guidelines v3.0 are cloned as published, in English only, with doses to confirm with your medical director.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "protocol-template-library",
       "PackVersion": "2026.09.25.2",

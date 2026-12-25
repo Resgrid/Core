@@ -934,4 +934,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>Your department has reached its sending limit for now, so the welcome email cannot be sent and this person was not added. Try again later, or add them without sending the welcome email.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Your department already has a link to this department.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Enter just the email address, for example name@example.com.</value>
+  </data>
 </root>

@@ -251,4 +251,25 @@
   <data name="ScheduleMutationFailed" xml:space="preserve">
     <value>Nie udało się zaktualizować harmonogramu. Odśwież stronę i spróbuj ponownie.</value>
   </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>Identyfikator lub kod jednostki jest nieprawidłowy. Poproś administratora jednostki, do której chcesz dołączyć, o aktualne wartości.</value>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>Zbyt wiele prób dołączenia do jednostki. Odczekaj chwilę i spróbuj ponownie z kodem otrzymanym od administratora.</value>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>Ta osoba używa tego konta także w innej jednostce, dlatego tutejszy administrator nie może ustawić jego hasła. Możesz zamiast tego wysłać jej link do zresetowania hasła; nowe hasło wybierze sama.</value>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>Zezwól na logowanie jednokrotne</value>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>Dostawca logowania tej jednostki będzie mógł logować się na Twoje konto w tej jednostce. Nie dotyczy to Twoich innych jednostek. Kontynuować?</value>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>Gotowe. Wyloguj się i w ciągu 30 minut zaloguj przez logowanie jednokrotne tej jednostki, aby dokończyć łączenie konta.</value>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>Nie udało się teraz tego zapisać. Spróbuj ponownie za kilka minut.</value>
+  </data>
 </root>

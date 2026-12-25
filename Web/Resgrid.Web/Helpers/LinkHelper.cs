@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Text;
-using Microsoft.AspNetCore.WebUtilities;
-using Resgrid.Config;
-using Resgrid.Framework;
+using Resgrid.Services;
 
 namespace Resgrid.Web.Helpers
 {
@@ -12,10 +9,7 @@ namespace Resgrid.Web.Helpers
 
 		public static string GenerateCallImageToken(int callId, int attachmentId)
 		{
-			var payload = $"{callId}|{attachmentId}|{DateTimeOffset.UtcNow.AddHours(CallImageTokenLifetimeHours).ToUnixTimeSeconds()}";
-			var encrypted = SymmetricEncryption.Encrypt(payload, SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
-
-			return WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(encrypted));
+			return SignedLinkTokens.CreateForIds(SignedLinkTokens.CallImage, callId, attachmentId, DateTime.UtcNow.AddHours(CallImageTokenLifetimeHours));
 		}
 
 		public static string ExtratHref(string url)

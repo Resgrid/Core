@@ -76,7 +76,7 @@
                                 <option value="">@localizer["NoCategory"]</option>
                                 @foreach (var category in Model.Categories)
                                 {
-                                    <option value="@category.Id" selected="@(input.CategoryId == category.Id)">@category.Name</option>
+                                    <option value="@category.Id" selected="@(input.CategoryId == category.Id)">@BuiltInNames.Translate(category.Name)</option>
                                 }
                             </select>
                         </div>

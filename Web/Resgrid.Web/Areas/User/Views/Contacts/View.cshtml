@@ -3,6 +3,7 @@
 @inject IStringLocalizer<Resgrid.Localization.Common> commonLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Invoicing.Invoicing> invoicingLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Dispatch.LocationHistory> historyLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @using System.Linq
 @{
     ViewBag.Title = "Resgrid | " + @localizer["ViewContactHeader"];
@@ -86,7 +87,7 @@
                 {
                     <li class="nav-item">
                         <a class="nav-link" data-toggle="tab" href="#customfields" role="tab">
-                            <i class="fa fa-list-alt"></i> Custom Fields
+                            <i class="fa fa-list-alt"></i> @screenText["Shared.CustomFields"]
                         </a>
                     </li>
                 }
@@ -104,19 +105,19 @@
                         <div class="panel-body">
                             <div class="row">
                                 <div class="col-md-4">
-                                    <strong>@localizer["Name"]:</strong>
+                                    <strong>@commonLocalizer["Name"]:</strong>
                                 </div>
                                 <div class="col-md-8"><span data-adp-name>@Model.Contact.GetName()</span></div>
                             </div>
                             <div class="row">
                                 <div class="col-md-4">
-                                    <strong>@localizer["Type"]:</strong>
+                                    <strong>@commonLocalizer["Type"]:</strong>
                                 </div>
-                                <div class="col-md-8">@Model.Contact.GetTypeName()</div>
+                                <div class="col-md-8">@(Model.Contact.ContactType == 0 ? commonLocalizer["TermPerson"] : screenText["Contacts.LocationCompany"])</div>
                             </div>
                             <div class="row">
                                 <div class="col-md-4">
-                                    <strong>@localizer["Email"]:</strong>
+                                    <strong>@screenText["Shared.Email"]:</strong>
                                 </div>
                                 <div class="col-md-8"><span data-adp-field="contacts.email">@Model.Contact.Email</span></div>
                             </div>
@@ -145,15 +146,15 @@
                         <div class="panel-body">
                             <div class="row">
                                 <div class="col-md-4">
-                                    <strong>@localizer["Category"]:</strong>
+                                    <strong>@screenText["Contacts.Category"]:</strong>
                                 </div>
                                 <div class="col-md-8">@Model.Contact.ContactType</div>
                             </div>
                             <div class="row">
                                 <div class="col-md-4">
-                                    <strong>@localizer["Type"]:</strong>
+                                    <strong>@commonLocalizer["Type"]:</strong>
                                 </div>
-                                <div class="col-md-8">@Model.Contact.GetTypeName()</div>
+                                <div class="col-md-8">@(Model.Contact.ContactType == 0 ? commonLocalizer["TermPerson"] : screenText["Contacts.LocationCompany"])</div>
                             </div>
                             <div class="row">
                                 <div class="col-md-4">
@@ -231,7 +232,7 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col-md-4">
-                                                    <strong>@localizer["WebsiteLabel"]:</strong>
+                                                    <strong>@localizer["WebsiteNameLabel"]:</strong>
                                                 </div>
                                                 <div class="col-md-8">@Model.Contact.Website</div>
                                             </div>
@@ -409,7 +410,7 @@
                                                     <span class="input-group-btn">
                                                         <button type="button" class="btn btn-primary"
                                                                 id="searchNotesBtn">
-                                                            <i class="fa fa-search"></i> @localizer["Search"]
+                                                            <i class="fa fa-search"></i> @screenText["Contacts.Search"]
                                                         </button>
                                                     </span>
                                                 </div>
@@ -418,9 +419,9 @@
                                                 <div class="input-group">
                                                     <span class="input-group-addon">@localizer["FilterBy"]</span>
                                                     <select id="notesFilterSelect" class="form-control">
-                                                        <option value="">@localizer["All"]</option>
-                                                        <option value="recent">@localizer["Recent"]</option>
-                                                        <option value="oldest">@localizer["Oldest"]</option>
+                                                        <option value="">@screenText["Lists.All"]</option>
+                                                        <option value="recent">@screenText["Contacts.Recent"]</option>
+                                                        <option value="oldest">@screenText["Contacts.Oldest"]</option>
                                                     </select>
                                                 </div>
                                             </div>
@@ -528,8 +529,8 @@
                                                     @foreach (var hazard in Model.Hazards)
                                                     {
                                                         <tr style="background-color:@Resgrid.Web.Areas.User.Controllers.ContactsController.HazardSeverityColor(hazard.Severity)">
-                                                            <td>@((Resgrid.Model.ContactPreplanHazardSeverities)hazard.Severity)</td>
-                                                            <td>@Resgrid.Web.Areas.User.Controllers.ContactsController.SplitPascalCase(((Resgrid.Model.ContactPreplanHazardTypes)hazard.HazardType).ToString())</td>
+                                                            <td>@Resgrid.Web.Areas.User.Controllers.ContactsController.EnumText((Resgrid.Model.ContactPreplanHazardSeverities)hazard.Severity)</td>
+                                                            <td>@Resgrid.Web.Areas.User.Controllers.ContactsController.EnumText((Resgrid.Model.ContactPreplanHazardTypes)hazard.HazardType)</td>
                                                             <td><strong data-adp-field="contactpreplanhazards.title:@hazard.ContactPreplanHazardId">@hazard.Title</strong>@if (!string.IsNullOrWhiteSpace(hazard.Description)) { <br /><small data-adp-field="contactpreplanhazards.description:@hazard.ContactPreplanHazardId">@hazard.Description</small> }</td>
                                                             <td><span data-adp-field="contactpreplanhazards.locationdescription:@hazard.ContactPreplanHazardId">@hazard.LocationDescription</span> @if (!string.IsNullOrWhiteSpace(hazard.GpsCoordinates)) { <small>(<span data-adp-field="contactpreplanhazards.gpscoordinates:@hazard.ContactPreplanHazardId">@hazard.GpsCoordinates</span>)</small> }</td>
                                                             <td>@if (hazard.ShouldAlert) { <i class="fa fa-bell text-danger"></i> }</td>
@@ -573,7 +574,7 @@
                                                     @foreach (var attachment in Model.Attachments)
                                                     {
                                                         <tr>
-                                                            <td>@Resgrid.Web.Areas.User.Controllers.ContactsController.SplitPascalCase(((Resgrid.Model.ContactAttachmentTypes)attachment.ContactAttachmentType).ToString())</td>
+                                                            <td>@Resgrid.Web.Areas.User.Controllers.ContactsController.EnumText((Resgrid.Model.ContactAttachmentTypes)attachment.ContactAttachmentType)</td>
                                                             <td>@Resgrid.Model.ProtectedDataEnvelope.SafeDisplay(attachment.Name)</td>
                                                             <td>@Resgrid.Model.ProtectedDataEnvelope.SafeDisplay(attachment.FileName)</td>
                                                             <td>@attachment.AddedOn.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</td>
@@ -663,7 +664,7 @@
                                                         <th>@localizer["Route"]</th>
                                                         <th>@localizer["StopName"]</th>
                                                         <th>@localizer["AddressLabel"]</th>
-                                                        <th>@localizer["Priority"]</th>
+                                                        <th>@commonLocalizer["Priority"]</th>
                                                         <th>@localizer["Notes"]</th>
                                                     </tr>
                                                 </thead>
@@ -726,7 +727,7 @@
                 <h5 class="modal-title" id="addNoteModalLabel">
                     <i class="fa fa-plus-circle"></i> @localizer["AddNewNote"]
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="@commonLocalizer["Close"]">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -784,7 +785,7 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">@localizer["Cancel"]</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">@commonLocalizer["Cancel"]</button>
                 <button type="button" class="btn btn-primary" id="saveNoteBtn">
                     <i class="fa fa-save"></i> @localizer["SaveNote"]
                 </button>
@@ -826,7 +827,7 @@
                     }
                 },
                 error: function () {
-                    toastr.error('Error refreshing notes');
+                    toastr.error(resgrid.text('Contacts.ErrorRefreshingNotes', 'Error refreshing notes'));
                 }
             });
         }
@@ -882,7 +883,7 @@
                     },
                     error: function () {
                         $('#notesLoading').hide();
-                        toastr.error('Error loading notes');
+                        toastr.error(resgrid.text('Contacts.ErrorLoadingNotes', 'Error loading notes'));
                     }
                 });
             }
@@ -1017,14 +1018,14 @@
                         loadNotes();
 
                         // Show success message
-                        toastr.success('Note added successfully');
+                        toastr.success(resgrid.text('Contacts.NoteAdded', 'Note added successfully'));
                         $('#addNoteModal').modal('hide');
                         //} else {
                         //    toastr.error(response.message || 'Error adding note');
                         //}
                     },
                     error: function (xhr) {
-                        toastr.error('Error adding note: ' + (xhr.responseJSON?.message || 'Unknown error'));
+                        toastr.error(resgrid.text('Contacts.ErrorAddingNote', 'Error adding note: {0}', xhr.responseJSON?.message || resgrid.text('Contacts.UnknownError', 'Unknown error')));
                     }
                 });
 

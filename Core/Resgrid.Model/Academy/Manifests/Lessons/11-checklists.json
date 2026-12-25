@@ -55,6 +55,7 @@
     "es": "Registrar comprobaciones rutinarias y tareas pendientes",
     "fr": "Consigner les vérifications de routine et le travail manqué",
     "it": "Registrare i controlli di routine e il lavoro mancato",
+    "nl": "Routinecontroles en gemist werk registreren",
     "pl": "Rejestruj rutynowe kontrole i pominięte zadania",
     "sv": "Registrera rutinkontroller och missat arbete",
     "uk": "Фіксуйте планові перевірки та пропущену роботу"
@@ -72,6 +73,7 @@
         "es": "¿Para qué se usa una lista de comprobación?",
         "fr": "À quoi sert une liste de contrôle ?",
         "it": "A che cosa serve una checklist?",
+        "nl": "Waarvoor wordt een checklist gebruikt?",
         "pl": "Do czego służy lista kontrolna?",
         "sv": "Vad används en checklista till?",
         "uk": "Для чого використовують контрольний список?"
@@ -87,6 +89,7 @@
             "es": "Despachar llamadas",
             "fr": "Engager des interventions",
             "it": "Inviare chiamate",
+            "nl": "Interventies alarmeren",
             "pl": "Dysponowanie zgłoszeń",
             "sv": "Larma ut händelser",
             "uk": "Відправлення викликів"
@@ -102,6 +105,7 @@
             "es": "Pagar facturas",
             "fr": "Payer des factures",
             "it": "Pagare fatture",
+            "nl": "Facturen betalen",
             "pl": "Opłacanie faktur",
             "sv": "Betala fakturor",
             "uk": "Оплата рахунків"
@@ -117,6 +121,7 @@
             "es": "Registrar comprobaciones rutinarias como la revisión diaria del vehículo",
             "fr": "Consigner des vérifications comme le contrôle quotidien d’un engin",
             "it": "Registrare controlli di routine come la verifica giornaliera del mezzo",
+            "nl": "Routinecontroles registreren, zoals een dagelijkse voertuigcontrole",
             "pl": "Rejestrowanie rutynowych kontroli, np. codziennego przeglądu pojazdu",
             "sv": "Registrera rutinkontroller som den dagliga fordonskontrollen",
             "uk": "Фіксація планових перевірок, як-от щоденний огляд техніки"
@@ -136,6 +141,7 @@
         "es": "¿Qué ocurre si no se hace una lista programada?",
         "fr": "Que se passe-t-il quand une liste planifiée n’est pas faite ?",
         "it": "Che cosa succede se una checklist programmata non viene svolta?",
+        "nl": "Wat gebeurt er wanneer een geplande checklist niet wordt uitgevoerd?",
         "pl": "Co się dzieje, gdy zaplanowana lista nie zostanie wykonana?",
         "sv": "Vad händer när en schemalagd checklista inte görs?",
         "uk": "Що стається, коли запланований список не виконано?"
@@ -151,6 +157,7 @@
             "es": "No se registra nada",
             "fr": "Rien n’est consigné",
             "it": "Non viene registrato nulla",
+            "nl": "Er wordt niets geregistreerd",
             "pl": "Nic nie jest rejestrowane",
             "sv": "Inget registreras",
             "uk": "Нічого не фіксується"
@@ -166,6 +173,7 @@
             "es": "Aparece como no realizada para que alguien haga seguimiento",
             "fr": "Elle apparaît comme manquée pour qu’on assure le suivi",
             "it": "Risulta mancata, così qualcuno può intervenire",
+            "nl": "Ze wordt als gemist getoond zodat iemand dit kan opvolgen",
             "pl": "Jest oznaczona jako pominięta, aby ktoś to sprawdził",
             "sv": "Den visas som missad så att någon kan följa upp",
             "uk": "Він позначається пропущеним, щоб хтось на це відреагував"
@@ -181,6 +189,7 @@
             "es": "Se elimina la unidad",
             "fr": "L’unité est supprimée",
             "it": "Il mezzo viene eliminato",
+            "nl": "De eenheid wordt verwijderd",
             "pl": "Jednostka zostaje usunięta",
             "sv": "Enheten raderas",
             "uk": "Підрозділ видаляється"
@@ -200,6 +209,7 @@
         "es": "Un elemento fallido de la lista nunca se puede seguir.",
         "fr": "Un point de contrôle en échec ne peut jamais être suivi.",
         "it": "Una voce di checklist non superata non può mai essere seguita.",
+        "nl": "Een afgekeurd punt op een checklist kan nooit worden opgevolgd.",
         "pl": "Niezaliczonego punktu listy nigdy nie da się obsłużyć.",
         "sv": "En underkänd punkt i checklistan kan aldrig följas upp.",
         "uk": "Невдалий пункт списку ніколи не можна відпрацювати."

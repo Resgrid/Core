@@ -21,9 +21,17 @@ namespace Resgrid.Services.Records.Connectors
 		/// <summary>
 		/// Redirects are not followed: the destination is checked against its resolved addresses before the
 		/// request, and a redirect the handler follows on its own would go somewhere nothing checked. A source
-		/// that answers 3xx is reported as an error so its administrator fixes the feed root instead.
+		/// that answers 3xx is reported as an error so its administrator fixes the feed root instead. The address is checked
+		/// once more as the connection opens: a name can answer differently between that check and this lookup.
 		/// </summary>
-		private static readonly HttpClient SharedHttpClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+		private static readonly HttpClient SharedHttpClient = new HttpClient(new SocketsHttpHandler
+		{
+			AllowAutoRedirect = false,
+			UseProxy = false,
+			PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+			ConnectCallback = static (context, cancellationToken) =>
+				Resgrid.Framework.PublicNetworkGuard.HttpConnectCallback(context, cancellationToken, RecordsConnectorConfig.AllowPrivateNetworkFeeds)
+		})
 		{
 			Timeout = TimeSpan.FromSeconds(Math.Max(5, RecordsConnectorConfig.TimeoutSeconds))
 		};

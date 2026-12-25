@@ -11,6 +11,7 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Workforce.Workforce> workforceLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Checklists.Checklists> checklistLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.TwoFactor.TwoFactor> twoFactorLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["SecurityPermissionsHeader"];
 }
@@ -94,13 +95,13 @@
         <div class="col-sm-8">
             <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
                 <a class="btn btn-default top-button" asp-controller="DataProtection" asp-action="Index" asp-route-area="User">
-                    Data Protection
+                    @screenText["Security.DataProtection"]
                 </a>
                 <a class="btn btn-default top-button" asp-controller="Security" asp-action="Sso" asp-route-area="User">
                     SSO &amp; SCIM
                 </a>
                 <a class="btn btn-default top-button" asp-controller="Security" asp-action="SecurityPolicy" asp-route-area="User">
-                    Security Policy
+                    @localizer["SecurityPolicyBreadcrumb"]
                 </a>
                 <a class="btn btn-default top-button" asp-controller="StepUpSettings" asp-action="Index" asp-route-area="User" id="stepUpSettingsLink"
                    title="@localizer["StepUpSecurityIndexLinkHelp"]">

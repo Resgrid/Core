@@ -1,3 +1,4 @@
+using Resgrid.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -30,9 +31,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 	[ApiExplorerSettings(GroupName = "v4")]
 	public class ContactFilesController : V4AuthenticatedApiControllerbase
 	{
-		/// <summary>Signed-link kind marker; keeps a contact-file link from validating as a call-file link and vice versa.</summary>
-		public const string SignedLinkKind = "c";
-
 		#region Members and Constructors
 		private readonly IContactsService _contactsService;
 		private readonly IDepartmentsService _departmentsService;
@@ -258,19 +256,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (string.IsNullOrWhiteSpace(query))
 				return null;
 
-			string decryptedQuery;
-			try
-			{
-				var decodedQuery = Encoding.UTF8.GetString(Convert.FromBase64String(query));
-				decryptedQuery = SymmetricEncryption.Decrypt(decodedQuery, Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
-			}
-			catch (Exception)
-			{
-				// Malformed/foreign query: value-free not-found, never a 500.
-				return null;
-			}
-
-			if (!TryValidateSignedContactFileQuery(decryptedQuery, out var departmentId, out var attachmentId))
+			// Malformed, expired, or signed for anything else: value-free not-found, never a 500.
+			if (!SignedLinkTokens.TryReadIds(SignedLinkTokens.ContactFile, query, out var departmentId, out var attachmentId))
 				return null;
 
 			var attachment = await _contactsService.GetContactAttachmentByIdAsync(attachmentId);
@@ -290,42 +277,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return attachment;
 		}
 
-		/// <summary>
-		/// Validates the decrypted signed-link payload "c|dept|attachmentId|expiresUtcTicks". The leading kind
-		/// marker means a call-file link never resolves here and a contact-file link never resolves on CallFiles.
-		/// Expired or malformed reads as not-found.
-		/// </summary>
-		public static bool TryValidateSignedContactFileQuery(string decryptedQuery, out int departmentId, out int attachmentId)
-		{
-			departmentId = 0;
-			attachmentId = 0;
-
-			if (string.IsNullOrWhiteSpace(decryptedQuery))
-				return false;
-
-			var items = decryptedQuery.Split('|');
-			if (items.Length != 4 || items[0] != SignedLinkKind)
-				return false;
-
-			if (!int.TryParse(items[1].Trim(), out departmentId) || departmentId <= 0)
-				return false;
-
-			if (!int.TryParse(items[2].Trim(), out attachmentId) || attachmentId <= 0)
-				return false;
-
-			if (!long.TryParse(items[3].Trim(), out var expiresTicks))
-				return false;
-
-			return DateTime.UtcNow.Ticks <= expiresTicks;
-		}
-
-		/// <summary>Builds the signed, expiring anonymous download URL for a contact attachment.</summary>
+		/// <summary>Builds the signed, expiring anonymous download URL for a contact attachment, or null when links cannot be signed.</summary>
 		public static string BuildSignedUrl(int departmentId, int contactAttachmentId)
 		{
-			var expiresTicks = DateTime.UtcNow.AddMinutes(Math.Max(5, Config.SecurityConfig.SignedFileLinkTtlMinutes)).Ticks;
-			var query = SymmetricEncryption.Encrypt($"{SignedLinkKind}|{departmentId}|{contactAttachmentId}|{expiresTicks}", Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase);
+			var token = SignedLinkTokens.CreateForIds(SignedLinkTokens.ContactFile, departmentId, contactAttachmentId,
+				DateTime.UtcNow.AddMinutes(Math.Max(5, Config.SecurityConfig.SignedFileLinkTtlMinutes)));
 
-			return Config.SystemBehaviorConfig.ResgridApiBaseUrl + "/api/v4/ContactFiles/GetFile?query=" + Convert.ToBase64String(Encoding.UTF8.GetBytes(query));
+			return token == null ? null : Config.SystemBehaviorConfig.ResgridApiBaseUrl + "/api/v4/ContactFiles/GetFile?query=" + Uri.EscapeDataString(token);
 		}
 
 		public static ContactFileResultData ConvertContactFileData(ContactAttachment attachment, Department department, bool includeData)

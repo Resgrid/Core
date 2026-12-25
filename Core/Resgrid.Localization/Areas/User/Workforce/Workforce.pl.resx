@@ -718,4 +718,7 @@
   <data name="ScopeMember" xml:space="preserve"><value>Członek (Workforce Pro)</value></data>
   <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>Ta jednostka korzysta z modułu czasu i wynagrodzeń Workforce Pro: stawki członków ustawia się tam (Czas i wynagrodzenia → Członkowie), a tutaj służą do kosztorysów i ofert, bez ponownego wprowadzania.</value></data>
   <data name="workforce_member_required" xml:space="preserve"><value>Stawka członka wymaga wskazania członka.</value></data>
+  <data name="workforce_call_not_found" xml:space="preserve">
+    <value>Nie znaleziono zgłoszenia.</value>
+  </data>
 </root>

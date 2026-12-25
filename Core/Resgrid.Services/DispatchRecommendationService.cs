@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Resgrid.Model;
 using Resgrid.Model.Events;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Reporting;
 using Resgrid.Model.Repositories;
@@ -37,6 +38,7 @@ namespace Resgrid.Services
 		private readonly IOutstandingRequirementsService _outstandingRequirementsService;
 
 		private readonly IDispatchTriggerFactsService _triggerFacts;
+		private readonly ICallsService _callsService;
 
 		public DispatchRecommendationService(IRunCardsService runCardsService, IUnitsService unitsService,
 			IActionLogsService actionLogsService, IUserStateService userStateService, IPersonnelRolesService personnelRolesService,
@@ -46,8 +48,10 @@ namespace Resgrid.Services
 			IRunCardActivationsRepository runCardActivationsRepository, IEventAggregator eventAggregator,
 			IDepartmentsService departmentsService, IResponsePackagesService responsePackagesService,
 			IRunCardDecisionsRepository runCardDecisionsRepository, IFeatureToggleService featureToggleService,
-			IOutstandingRequirementsService outstandingRequirementsService, IDispatchTriggerFactsService triggerFacts)
+			IOutstandingRequirementsService outstandingRequirementsService, IDispatchTriggerFactsService triggerFacts,
+			ICallsService callsService)
 		{
+			_callsService = callsService;
 			_triggerFacts = triggerFacts;
 			_responsePackagesService = responsePackagesService;
 			_runCardDecisionsRepository = runCardDecisionsRepository;
@@ -162,6 +166,7 @@ namespace Resgrid.Services
 
 			await BuildUnitCandidatesAsync(context);
 			await BuildPersonnelCandidatesAsync(context);
+			await MarkExternalCandidatesAsync(context);
 
 			// Conditional run cards (decision graph, packages, "any of" targets) take their own fill path; a fixed level with no
 			// package, or a department with the feature off, continues below exactly as before.
@@ -173,6 +178,7 @@ namespace Resgrid.Services
 					await RunMoveUpPassAsync(context);
 
 				await FillDisplayNamesAsync(context);
+				MarkExternalPicks(context);
 
 				return result;
 			}
@@ -205,6 +211,7 @@ namespace Resgrid.Services
 				await RunMoveUpPassAsync(context);
 
 			await FillDisplayNamesAsync(context);
+			MarkExternalPicks(context);
 
 			return result;
 		}
@@ -245,7 +252,8 @@ namespace Resgrid.Services
 				Notes = call.Notes,
 				LocationPoiId = call.LocationPoiId,
 				CallSource = call.CallSource,
-				LoggedOnUtc = call.LoggedOn > DateTime.MinValue.AddDays(1) ? call.LoggedOn : (DateTime?)null
+				// A scheduled call goes out at its dispatch time: that, not when it was typed in, is what card schedules are matched on.
+				LoggedOnUtc = call.DispatchOn ?? (call.LoggedOn > DateTime.MinValue.AddDays(1) ? call.LoggedOn : (DateTime?)null)
 			};
 
 			var result = await GetRecommendationAsync(request, cancellationToken);
@@ -263,6 +271,8 @@ namespace Resgrid.Services
 				result.Notes.Add("Auto-dispatch is off; recommendations were computed but not applied to the call.");
 				return result;
 			}
+
+			WithholdUnpagedExternal(result);
 
 			if (result.Units.Any())
 			{
@@ -375,6 +385,122 @@ namespace Resgrid.Services
 			}
 
 			await RecordDecisionAsync(call, result, createdByUserId, RunCardDecisionSources.SaveTime, cancellationToken);
+
+			await NoteWithheldAsync(call, result, createdByUserId, cancellationToken);
+		}
+
+		/// <summary>
+		/// Takes the picks that belong to another organization and are not paged out of a result about to be put on a call. A unit on
+		/// a call reads as sent, and nobody has asked for this one yet, so it becomes a shortfall for a dispatcher to act on.
+		/// </summary>
+		private static void WithholdUnpagedExternal(DispatchRecommendationResult result)
+		{
+			result.WithheldUnits = result.Units.Where(u => u.NotPaged).ToList();
+			result.WithheldPersonnel = result.Personnel.Where(p => p.NotPaged).ToList();
+
+			if (!result.HasWithheldResources)
+				return;
+
+			result.Units = result.Units.Where(u => !u.NotPaged).ToList();
+			result.Personnel = result.Personnel.Where(p => !p.NotPaged).ToList();
+
+			foreach (var row in result.WithheldUnits.GroupBy(u => (u.RequirementScope, u.SatisfiesRequirementId)))
+				AddWithheldShortfall(result, true, row.Key.RequirementScope, row.Key.SatisfiesRequirementId, row.First().UnitTypeId,
+					row.First().RowLabel ?? row.First().UnitTypeName, row.Count(), row.Count(u => u.SelectionReason != RecommendationSelectionReasons.SubstitutePackage));
+
+			foreach (var row in result.WithheldPersonnel.GroupBy(p => (p.RequirementScope, p.SatisfiesRequirementId)))
+				AddWithheldShortfall(result, false, row.Key.RequirementScope, row.Key.SatisfiesRequirementId, row.First().RoleId,
+					row.First().RowLabel ?? row.First().RoleName, row.Count(), row.Count(p => p.SelectionReason != RecommendationSelectionReasons.SubstitutePackage));
+		}
+
+		/// <param name="count">Resources withheld for the row.</param>
+		/// <param name="primaryCount">Those of them picked for the row itself; a substitute's row already counts as short.</param>
+		private static void AddWithheldShortfall(DispatchRecommendationResult result, bool isUnit, RequirementScopes scope, int requirementId, int typeOrRoleId,
+			string label, int count, int primaryCount)
+		{
+			var row = result.Decision?.ResolvedRows?.FirstOrDefault(r => r.Scope == scope && r.RequirementId == requirementId);
+			var shortfall = result.Shortfalls.FirstOrDefault(s => s.IsUnitRequirement == isUnit && s.RequirementScope == scope && s.RequirementId == requirementId);
+
+			if (shortfall != null)
+				shortfall.FilledCount = Math.Max(0, shortfall.FilledCount - primaryCount);
+			else
+				result.Shortfalls.Add(new RequirementShortfall
+				{
+					IsUnitRequirement = isUnit,
+					RequirementId = requirementId,
+					RequirementScope = scope,
+					TypeOrRoleId = typeOrRoleId,
+					TypeOrRoleName = label,
+					AlarmLevel = result.AlarmLevel,
+					RequiredCount = count,
+					FilledCount = 0,
+					Reason = RequirementShortfallReasons.ExternalNotPaged,
+					Outstanding = row?.KeepOutstanding == true
+				});
+
+			// What the substitute step put in the row's place no longer includes what was withheld.
+			var substitute = result.Decision?.Fallbacks?.FirstOrDefault(f => f.RequirementScope == scope && f.RequirementId == requirementId
+				&& f.Step == RequirementFallbackSteps.Substitute && !string.IsNullOrWhiteSpace(f.SentInstead));
+			if (substitute != null)
+			{
+				var withheld = isUnit ? result.WithheldUnits.Select(u => u.UnitName) : result.WithheldPersonnel.Select(p => p.Name);
+				var sent = substitute.SentInstead.Split(", ").Except(withheld).ToList();
+				substitute.SentInstead = sent.Count > 0 ? string.Join(", ", sent) : null;
+			}
+
+			// A "keep outstanding" row keeps the call awaiting what was withheld, as if nothing had fitted it.
+			if (row?.KeepOutstanding != true || primaryCount == 0)
+				return;
+
+			var fallback = result.Decision.Fallbacks.FirstOrDefault(f => f.RequirementScope == scope && f.RequirementId == requirementId && f.Outstanding
+				&& (f.Step == RequirementFallbackSteps.Substitute || f.Step == RequirementFallbackSteps.Shortfall));
+
+			if (fallback != null)
+				fallback.FilledCount = Math.Max(0, fallback.FilledCount - primaryCount);
+			else
+				result.Decision.Fallbacks.Add(new RunCardFallbackExplanation
+				{
+					RowLabel = row.Label,
+					RequirementScope = scope,
+					RequirementId = requirementId,
+					Step = RequirementFallbackSteps.Shortfall,
+					Outstanding = true,
+					RequiredCount = primaryCount,
+					FilledCount = 0
+				});
+		}
+
+		/// <summary>Tells the dispatcher, on the call itself, what the run card asked for that only another organization can send.</summary>
+		private async Task NoteWithheldAsync(Call call, DispatchRecommendationResult result, string createdByUserId, CancellationToken cancellationToken)
+		{
+			if (!result.HasWithheldResources || call.CallId <= 0)
+				return;
+
+			try
+			{
+				var names = WithNames(result.WithheldUnits, result.WithheldPersonnel);
+
+				await _callsService.SaveCallNoteAsync(new CallNote
+				{
+					CallId = call.CallId,
+					UserId = createdByUserId ?? call.ReportingUserId,
+					Note = $"Run card {result.MatchedRunCardName} also calls for {names}, from another organization. Not added to the call and not paged: request it from that organization, then add it to the call.",
+					Timestamp = DateTime.UtcNow
+				}, cancellationToken);
+			}
+			catch (Exception ex)
+			{
+				// The shortfall event and the result still say so.
+				Framework.Logging.LogException(ex, $"The withheld external resources of call {call.CallId} could not be noted.");
+			}
+		}
+
+		private static string WithNames(IEnumerable<UnitRecommendation> units, IEnumerable<PersonnelRecommendation> personnel)
+		{
+			return string.Join(", ", units.Select(u => string.IsNullOrWhiteSpace(u.StationGroupName) ? u.UnitName : $"{u.UnitName} ({u.StationGroupName})")
+				.Concat(personnel.Select(p => p.Name ?? p.RoleName))
+				.Where(n => !string.IsNullOrWhiteSpace(n))
+				.Distinct());
 		}
 
 		#region Candidate pools
@@ -389,8 +515,11 @@ namespace Resgrid.Services
 			public string StatusTextColor { get; set; }
 			public int? StaffingLevel { get; set; }
 			public bool InRestPeriod { get; set; }
-			/// <summary>The unit's current status is a custom status with the In Quarters base type.</summary>
-			public bool InQuarters { get; set; }
+			/// <summary>What the unit's current status says: in quarters or not, the station it was set with, its own turnout.</summary>
+			public UnitStatusPlacement Placement { get; set; }
+			/// <summary>The station the unit works from now (<see cref="UnitResponseOrigin.OperatingStationId"/>), else its own.</summary>
+			public int? StationGroupId { get; set; }
+			public string StationGroupName { get; set; }
 			public double? Latitude { get; set; }
 			public double? Longitude { get; set; }
 			public DateTime? LocationTimestamp { get; set; }
@@ -403,6 +532,8 @@ namespace Resgrid.Services
 			public int UnitTypeClass { get; set; }
 			/// <summary>How the unit travels (its own mode and speed, else its type's); estimates and routed times use it.</summary>
 			public UnitTravelProfile Travel { get; set; } = UnitTravelProfile.Default;
+			/// <summary>In an external group by the unit's own station, wherever it works from today.</summary>
+			public bool IsExternal { get; set; }
 		}
 
 		private sealed class PersonnelCandidate
@@ -423,6 +554,8 @@ namespace Resgrid.Services
 			/// their station, so still counted by station coverage.
 			/// </summary>
 			public bool ExcludedFromSelection { get; set; }
+			/// <summary>In an external group.</summary>
+			public bool IsExternal { get; set; }
 		}
 
 		private sealed class RecommendationContext
@@ -455,8 +588,20 @@ namespace Resgrid.Services
 			public Dictionary<int, string> UnitTypeNames { get; set; } = new Dictionary<int, string>();
 			/// <summary>Personnel role names by id, for naming recommended people, shortfalls and move-ups.</summary>
 			public Dictionary<int, string> RoleNames { get; set; } = new Dictionary<int, string>();
+			/// <summary>The department's groups by id; loaded once, when a unit's station first has to be looked up.</summary>
+			public Dictionary<int, DepartmentGroup> GroupsById { get; set; }
+			/// <summary>The department pages external resources about calls like everyone else.</summary>
+			public bool PageExternalResources { get; set; }
 			/// <summary>Road closures already named in the notes.</summary>
 			public HashSet<string> RoadClosuresNoted { get; } = new HashSet<string>(StringComparer.Ordinal);
+		}
+
+		private async Task<Dictionary<int, DepartmentGroup>> GetGroupsByIdAsync(RecommendationContext context)
+		{
+			return context.GroupsById ??= (await _departmentGroupsService.GetAllGroupsForDepartmentUnlimitedAsync(context.Request.DepartmentId) ?? new List<DepartmentGroup>())
+				.Where(g => g != null)
+				.GroupBy(g => g.DepartmentGroupId)
+				.ToDictionary(g => g.Key, g => g.First());
 		}
 
 		private async Task BuildUnitCandidatesAsync(RecommendationContext context)
@@ -524,21 +669,43 @@ namespace Resgrid.Services
 				}
 
 				var statusColors = UnitStatusColors.Resolve(stateId, customDetails, defaultDetails);
+				var placement = UnitResponseOrigin.ReadStatus(unitState, customDetails);
+				var stationGroupId = placement.NamedStationGroupId.HasValue
+					? UnitResponseOrigin.OperatingStationId(unit, placement, await GetGroupsByIdAsync(context))
+					: unit.StationGroupId;
 
 				context.UnitCandidates.Add(new UnitCandidate
 				{
 					Unit = unit,
+					Placement = placement,
+					StationGroupId = stationGroupId,
+					StationGroupName = stationGroupId == unit.StationGroupId ? unit.StationGroup?.Name : context.GroupsById[stationGroupId.Value].Name,
 					UnitTypeId = unitType.UnitTypeId,
 					UnitTypeName = unitType.Type,
 					StatusText = GetUnitStatusText(stateId, isCustom, customDetails),
 					StatusColor = statusColors.Color,
 					StatusTextColor = statusColors.TextColor,
 					StaffingLevel = staffingLevel,
-					InQuarters = UnitResponseOrigin.IsInQuarters(stateId, customDetails),
 					BaseType = isCustom ? customDetails[stateId].BaseType : (int)BuiltInStatusBaseTypes.ForUnitState(stateId),
 					UnitTypeClass = unitType.BaseType,
 					Travel = UnitTravelProfile.Resolve(unit, unitType)
 				});
+			}
+		}
+
+		/// <summary>The department's active members (not deleted, disabled or hidden), or null when that cannot be read.</summary>
+		private async Task<HashSet<string>> GetActiveMembersAsync(int departmentId)
+		{
+			try
+			{
+				var active = await _departmentsService.GetActiveMemberUserIdsAsync(departmentId);
+
+				return active == null || active.Count == 0 ? null : new HashSet<string>(active, StringComparer.OrdinalIgnoreCase);
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, $"Active members of department {departmentId} could not be read for a dispatch recommendation.");
+				return null;
 			}
 		}
 
@@ -581,6 +748,10 @@ namespace Resgrid.Services
 			var alreadyDispatched = new HashSet<string>(context.Request.AlreadyDispatchedUserIds ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 			var excluded = new HashSet<string>(context.Request.ExcludedUserIds ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 
+			// Disabled and hidden members keep their roles and station but are never paged, so one must not fill a requirement. Null (it could
+			// not be read) leaves the roster as it is: a run card must still pick someone.
+			var activeMembers = await GetActiveMembersAsync(departmentId);
+
 			foreach (var pair in rolesByUser)
 			{
 				var userId = pair.Key;
@@ -594,6 +765,9 @@ namespace Resgrid.Services
 
 					continue;
 				}
+
+				if (activeMembers != null && !activeMembers.Contains(userId))
+					continue;
 
 				logByUser.TryGetValue(userId, out var lastLog);
 				stateByUser.TryGetValue(userId, out var lastState);
@@ -628,6 +802,75 @@ namespace Resgrid.Services
 				}
 
 				context.PersonnelCandidates.Add(candidate);
+			}
+		}
+
+		/// <summary>
+		/// Marks the candidates in external groups. Only the own-resources-first ranking, the move-up pass and a department that
+		/// does not page external resources treat them differently; with none of those there is no group read for it.
+		/// </summary>
+		private async Task MarkExternalCandidatesAsync(RecommendationContext context)
+		{
+			context.PageExternalResources = await _departmentSettingsService.GetPageExternalResourcesAsync(context.Request.DepartmentId);
+
+			if (!context.Config.OwnResourcesFirst && !context.Config.MoveUpRecommendationsEnabled && context.PageExternalResources)
+				return;
+
+			var external = DepartmentGroupHierarchy.GetExternalGroupIds((await GetGroupsByIdAsync(context)).Values);
+
+			if (external.Count == 0)
+				return;
+
+			foreach (var candidate in context.UnitCandidates)
+				candidate.IsExternal = candidate.Unit.StationGroupId.HasValue && external.Contains(candidate.Unit.StationGroupId.Value);
+
+			foreach (var candidate in context.PersonnelCandidates)
+				candidate.IsExternal = candidate.StationGroupId.HasValue && external.Contains(candidate.StationGroupId.Value);
+		}
+
+		/// <summary>Says on each pick whether it is another organization's, and whether dispatching it would page anyone.</summary>
+		private static void MarkExternalPicks(RecommendationContext context)
+		{
+			var units = context.UnitCandidates.Where(c => c.IsExternal).Select(c => c.Unit.UnitId).ToHashSet();
+			var people = context.PersonnelCandidates.Where(c => c.IsExternal).Select(c => c.UserId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			var result = context.Result;
+
+			foreach (var unit in result.Units.Where(u => units.Contains(u.UnitId)))
+			{
+				unit.IsExternal = true;
+				unit.NotPaged = !context.PageExternalResources;
+			}
+
+			foreach (var person in result.Personnel.Where(p => people.Contains(p.UserId ?? string.Empty)))
+			{
+				person.IsExternal = true;
+				person.NotPaged = !context.PageExternalResources;
+			}
+
+			var names = WithNames(result.Units.Where(u => u.NotPaged), result.Personnel.Where(p => p.NotPaged));
+			if (names.Length > 0)
+				result.Notes.Add($"From another organization, not paged by Resgrid: {names}. A dispatcher has to request them there.");
+		}
+
+		/// <summary>
+		/// The first sort key of every selection: 1 for an external resource when the department uses its own first, else 0.
+		/// It outranks the rest period: a tired own crew still goes before another organization's.
+		/// </summary>
+		private static int OwnFirstRank(RecommendationContext context, bool isExternal)
+		{
+			return isExternal && context.Config.OwnResourcesFirst ? 1 : 0;
+		}
+
+		/// <summary>
+		/// The passes a station-based fill makes over the cascade, in order: rested before in-rest resources, and the
+		/// department's own before external ones when it uses its own first (otherwise external rank with the rest, in one tier).
+		/// </summary>
+		private static IEnumerable<(int OwnFirstRank, bool AllowRestPeriod)> StationFillPasses(RecommendationContext context)
+		{
+			for (var rank = 0; rank <= (context.Config.OwnResourcesFirst ? 1 : 0); rank++)
+			{
+				yield return (rank, false);
+				yield return (rank, true);
 			}
 		}
 
@@ -976,17 +1219,18 @@ namespace Resgrid.Services
 				return;
 			}
 
-			// Two passes: rested resources anywhere in the cascade beat in-rest resources
-			// at nearer stations — that's the whole point of the rest period.
-			foreach (var allowRestPeriod in new[] { false, true })
+			// Rested resources anywhere in the cascade beat in-rest resources at nearer
+			// stations — that's the whole point of the rest period.
+			foreach (var (ownFirstRank, allowRestPeriod) in StationFillPasses(context))
 			{
 				for (int depth = 0; depth < stations.Count && picked.Count < requirement.RequiredCount; depth++)
 				{
 					var station = stations[depth];
 					var stationUnits = pool
-						.Where(c => c.Unit.StationGroupId == station.Station.DepartmentGroupId)
+						.Where(c => c.StationGroupId == station.Station.DepartmentGroupId)
 						.Where(c => picked.All(p => p.Unit.UnitId != c.Unit.UnitId))
 						.Where(c => IsUnitInRestPeriod(context, c.Unit.UnitId) == allowRestPeriod)
+						.Where(c => OwnFirstRank(context, c.IsExternal) == ownFirstRank)
 						.OrderBy(c => c.Unit.Name, StringComparer.OrdinalIgnoreCase)
 						.ToList();
 
@@ -1045,7 +1289,7 @@ namespace Resgrid.Services
 				return;
 			}
 
-			foreach (var allowRestPeriod in new[] { false, true })
+			foreach (var (ownFirstRank, allowRestPeriod) in StationFillPasses(context))
 			{
 				for (int depth = 0; depth < stations.Count && pickedUsers.Count < requirement.RequiredCount; depth++)
 				{
@@ -1057,6 +1301,7 @@ namespace Resgrid.Services
 					var stationPeople = pool
 						.Where(c => roster.Contains(c.UserId) && !pickedUsers.Contains(c.UserId))
 						.Where(c => IsUserInRestPeriod(context, c.UserId) == allowRestPeriod)
+						.Where(c => OwnFirstRank(context, c.IsExternal) == ownFirstRank)
 						.OrderBy(c => c.UserId, StringComparer.OrdinalIgnoreCase)
 						.ToList();
 
@@ -1142,8 +1387,24 @@ namespace Resgrid.Services
 				.GroupBy(l => l.UnitId)
 				.ToDictionary(g => g.Key, g => g.OrderByDescending(l => l.Timestamp).First());
 
-			Dictionary<int, DepartmentGroup> groupsById = null;
 			var stationPoints = new Dictionary<int, GeoMath.GeoPoint?>();
+
+			async Task<GeoMath.GeoPoint?> stationPointAsync(int? stationGroupId)
+			{
+				if (!stationGroupId.HasValue)
+					return null;
+
+				if (!stationPoints.TryGetValue(stationGroupId.Value, out var point))
+				{
+					context.CancellationToken.ThrowIfCancellationRequested();
+
+					stationPoints[stationGroupId.Value] = point = (await GetGroupsByIdAsync(context)).TryGetValue(stationGroupId.Value, out var station)
+						? await _geoService.GetStationCoordinatesAsync(station)
+						: null;
+				}
+
+				return point;
+			}
 
 			foreach (var candidate in context.UnitCandidates)
 			{
@@ -1153,28 +1414,17 @@ namespace Resgrid.Services
 				// Station coordinates can fall through to address geocoding, so they are only looked up when the
 				// unit will be placed there, and once per station.
 				GeoMath.GeoPoint? stationPoint = null;
-				if ((candidate.InQuarters || liveFix == null) && candidate.Unit.StationGroupId.HasValue)
+				if (candidate.Placement.InQuarters || liveFix == null)
 				{
-					var stationGroupId = candidate.Unit.StationGroupId.Value;
+					stationPoint = await stationPointAsync(candidate.StationGroupId);
 
-					if (!stationPoints.TryGetValue(stationGroupId, out stationPoint))
-					{
-						context.CancellationToken.ThrowIfCancellationRequested();
-
-						if (groupsById == null)
-							groupsById = (await _departmentGroupsService.GetAllGroupsForDepartmentUnlimitedAsync(context.Request.DepartmentId) ?? new List<DepartmentGroup>())
-								.Where(g => g != null)
-								.GroupBy(g => g.DepartmentGroupId)
-								.ToDictionary(g => g.Key, g => g.First());
-
-						stationPoint = groupsById.TryGetValue(stationGroupId, out var station)
-							? await _geoService.GetStationCoordinatesAsync(station)
-							: null;
-						stationPoints[stationGroupId] = stationPoint;
-					}
+					// The station named by the status has no coordinates and the unit no fix: its own station still beats
+					// leaving the unit off the card.
+					if (stationPoint == null && liveFix == null)
+						stationPoint = await stationPointAsync(candidate.Unit.StationGroupId);
 				}
 
-				var origin = UnitResponseOrigin.Resolve(candidate.InQuarters, liveFix, stationPoint, context.Config);
+				var origin = UnitResponseOrigin.Resolve(candidate.Placement.InQuarters, liveFix, stationPoint, context.Config, candidate.Placement.TurnoutSeconds);
 
 				if (!origin.Point.HasValue)
 					continue;
@@ -1258,7 +1508,8 @@ namespace Resgrid.Services
 					};
 				})
 				.Where(x => context.Config.MaxRadiusMeters <= 0 || x.Distance <= context.Config.MaxRadiusMeters)
-				.OrderBy(x => IsUnitInRestPeriod(context, x.Candidate.Unit.UnitId) ? 1 : 0)
+				.OrderBy(x => OwnFirstRank(context, x.Candidate.IsExternal))
+				.ThenBy(x => IsUnitInRestPeriod(context, x.Candidate.Unit.UnitId) ? 1 : 0)
 				.ThenBy(x => byDistance ? x.Distance : UnitResponseOrigin.RankingSeconds(x.EstimatedResponse))
 				.ThenBy(x => byDistance ? x.EstimatedResponse : x.Distance)
 				.ToList();
@@ -1290,7 +1541,8 @@ namespace Resgrid.Services
 					// A unit whose lookup failed keeps its estimate (the ResponseSeconds it reports) rather than
 					// dropping to the end of the shortlist, where it would lose to slower units with a route.
 					var reranked = shortlist
-						.OrderBy(x => IsUnitInRestPeriod(context, x.Candidate.Unit.UnitId) ? 1 : 0)
+						.OrderBy(x => OwnFirstRank(context, x.Candidate.IsExternal))
+						.ThenBy(x => IsUnitInRestPeriod(context, x.Candidate.Unit.UnitId) ? 1 : 0)
 						.ThenBy(x => UnitResponseOrigin.RankingSeconds(etaByUnitId.TryGetValue(x.Candidate.Unit.UnitId, out var eta) ? x.Candidate.TurnoutSeconds + eta : x.EstimatedResponse))
 						.ThenBy(x => x.Distance)
 						.ToList();
@@ -1315,8 +1567,8 @@ namespace Resgrid.Services
 					UnitName = entry.Candidate.Unit.Name,
 					UnitTypeId = entry.Candidate.UnitTypeId,
 					UnitTypeName = entry.Candidate.UnitTypeName,
-					StationGroupId = entry.Candidate.Unit.StationGroupId,
-					StationGroupName = entry.Candidate.Unit.StationGroup?.Name,
+					StationGroupId = entry.Candidate.StationGroupId,
+					StationGroupName = entry.Candidate.StationGroupName,
 					SelectionReason = inRest
 						? RecommendationSelectionReasons.RestPeriodOverridden
 						: (hasEta && !byDistance ? RecommendationSelectionReasons.ClosestByEta : RecommendationSelectionReasons.ClosestByDistance),
@@ -1377,7 +1629,8 @@ namespace Resgrid.Services
 					Distance = GeoMath.HaversineMeters(anchor.Latitude, anchor.Longitude, c.Latitude.Value, c.Longitude.Value)
 				})
 				.Where(x => context.Config.MaxRadiusMeters <= 0 || x.Distance <= context.Config.MaxRadiusMeters)
-				.OrderBy(x => IsUserInRestPeriod(context, x.Candidate.UserId) ? 1 : 0)
+				.OrderBy(x => OwnFirstRank(context, x.Candidate.IsExternal))
+				.ThenBy(x => IsUserInRestPeriod(context, x.Candidate.UserId) ? 1 : 0)
 				.ThenBy(x => x.Distance)
 				.ToList();
 
@@ -1407,7 +1660,8 @@ namespace Resgrid.Services
 				{
 					// Same as units: a failed lookup ranks on the straight-line estimate, in seconds like the routed ETAs.
 					var reranked = shortlist
-						.OrderBy(x => IsUserInRestPeriod(context, x.Candidate.UserId) ? 1 : 0)
+						.OrderBy(x => OwnFirstRank(context, x.Candidate.IsExternal))
+						.ThenBy(x => IsUserInRestPeriod(context, x.Candidate.UserId) ? 1 : 0)
 						.ThenBy(x => UnitResponseOrigin.RankingSeconds(etaByUserId.TryGetValue(x.Candidate.UserId, out var eta) ? eta : UnitResponseOrigin.EstimateTravelSeconds(x.Distance)))
 						.ThenBy(x => x.Distance)
 						.ToList();
@@ -1576,7 +1830,7 @@ namespace Resgrid.Services
 			{
 				remaining = typeUnits
 					.Where(c => !committedUnitIds.Contains(c.Unit.UnitId))
-					.Where(c => c.Unit.StationGroupId == requirement.DepartmentGroupId)
+					.Where(c => c.StationGroupId == requirement.DepartmentGroupId)
 					.ToList();
 			}
 
@@ -1586,7 +1840,9 @@ namespace Resgrid.Services
 			var donor = context.UnitCandidates
 				.Where(c => c.UnitTypeId == requirement.UnitTypeId.Value)
 				.Where(c => !committedUnitIds.Contains(c.Unit.UnitId))
-				.Where(c => c.Unit.StationGroupId != requirement.DepartmentGroupId)
+				.Where(c => c.StationGroupId != requirement.DepartmentGroupId)
+				// Another organization's unit is not the department's to move.
+				.Where(c => !c.IsExternal)
 				.OrderBy(c => DistanceToStation(c, stationPoint))
 				.FirstOrDefault();
 
@@ -1602,8 +1858,8 @@ namespace Resgrid.Services
 				AvailableAfterDispatch = remaining.Count,
 				SuggestedUnitId = donor?.Unit.UnitId,
 				SuggestedUnitName = donor?.Unit.Name,
-				FromStationGroupId = donor?.Unit.StationGroupId,
-				FromStationGroupName = donor?.Unit.StationGroup?.Name,
+				FromStationGroupId = donor?.StationGroupId,
+				FromStationGroupName = donor?.StationGroupName,
 				DistanceMeters = donor != null ? DistanceToStationOrNull(donor, stationPoint) : null
 			});
 
@@ -1640,6 +1896,7 @@ namespace Resgrid.Services
 			var donor = roleHolders
 				.Where(c => !committedUserIds.Contains(c.UserId))
 				.Where(c => c.StationGroupId != requirement.DepartmentGroupId)
+				.Where(c => !c.IsExternal)
 				.FirstOrDefault();
 
 			context.Result.MoveUps.Add(new MoveUpRecommendation

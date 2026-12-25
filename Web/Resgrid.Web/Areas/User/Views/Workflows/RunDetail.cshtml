@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Model.WorkflowRun
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Workflows.Workflows> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewData["Title"] = "Resgrid | " + localizer["RunDetailPageTitle"];
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
@@ -37,7 +38,7 @@
                     }
                     <dl class="dl-horizontal">
                         <dt>@localizer["RunId"]</dt>     <dd><small>@Model.WorkflowRunId</small></dd>
-                        <dt>@localizer["Status"]</dt>    <dd><span class="badge @runStatusClass">@((Resgrid.Model.WorkflowRunStatus)Model.Status)</span></dd>
+                        <dt>@localizer["Status"]</dt>    <dd><span class="badge @runStatusClass">@screenText["Workflows.RunStatus." + (Resgrid.Model.WorkflowRunStatus)Model.Status]</span></dd>
                         <dt>@localizer["Started"]</dt>   <dd>@Model.StartedOn.ToString("yyyy-MM-dd HH:mm:ss UTC")</dd>
                         <dt>@localizer["Completed"]</dt> <dd>@(Model.CompletedOn?.ToString("yyyy-MM-dd HH:mm:ss UTC") ?? "-")</dd>
                         <dt>@localizer["Attempt"]</dt>   <dd>@Model.AttemptNumber</dd>
@@ -51,7 +52,7 @@
                             <dt>@localizer["CorrelationId"]</dt> <dd><small>@(Model.CorrelationId ?? "-")</small></dd>
                             <dt>@localizer["CausationId"]</dt> <dd><small>@(Model.CausationId ?? "-")</small></dd>
                             <dt>@localizer["EventSequence"]</dt> <dd>@(Model.RecordSequence?.ToString() ?? "-")</dd>
-                            <dt>@localizer["OriginClient"]</dt> <dd>@(Model.OriginClient.HasValue ? ((Resgrid.Model.RmsOriginClient)Model.OriginClient.Value).ToString() : "-")</dd>
+                            <dt>@localizer["OriginClient"]</dt> <dd>@(Model.OriginClient.HasValue ? ((Resgrid.Model.RmsOriginClient)Model.OriginClient.Value == Resgrid.Model.RmsOriginClient.System ? commonLocalizer["System"].Value : ((Resgrid.Model.RmsOriginClient)Model.OriginClient.Value).ToString()) : "-")</dd>
                         }
                         @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
                         {
@@ -84,7 +85,7 @@
 
                             <div class="panel @(isSkipped ? "panel-default" : log.Status == 2 ? "panel-success" : log.Status == 3 ? "panel-danger" : "panel-warning")" style="margin-bottom:10px;">
                                 <div class="panel-heading" style="padding:8px 12px;">
-                                    <span class="badge @stepStatusClass">@((Resgrid.Model.WorkflowRunStatus)log.Status)</span>
+                                    <span class="badge @stepStatusClass">@screenText["Workflows.RunStatus." + (Resgrid.Model.WorkflowRunStatus)log.Status]</span>
                                     <small class="text-muted" style="margin-left:6px;">@localizer["StepPrefix"] <code>@log.WorkflowStepId</code></small>
                                     @if (log.DurationMs.HasValue)
                                     {

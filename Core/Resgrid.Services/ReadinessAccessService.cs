@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.Services;
@@ -10,14 +9,14 @@ namespace Resgrid.Services
 	{
 		private readonly IFeatureToggleService _flags;
 		private readonly IDepartmentSettingsService _settings;
-		private readonly ISubscriptionsService _subscriptions;
+		private readonly IAddonEntitlementService _entitlements;
 
 		public ReadinessAccessService(IFeatureToggleService flags, IDepartmentSettingsService settings,
-			ISubscriptionsService subscriptions)
+			IAddonEntitlementService entitlements)
 		{
 			_flags = flags;
 			_settings = settings;
-			_subscriptions = subscriptions;
+			_entitlements = entitlements;
 		}
 
 		public async Task<bool> CanUseChecklistsAsync(int departmentId)
@@ -74,27 +73,9 @@ namespace Resgrid.Services
 				if (settings == null || settings.MaintenanceDisabled)
 					return false;
 
-				// Generic billing helpers synthesize free forever PTT payments when billing is
-				// unconfigured. Readiness Pro must not grant paid access through that fallback.
-				if (string.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) ||
-					string.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
-					return false;
-
-				var plans = await _subscriptions.GetAllAddonPlansByTypeAsync(PlanAddonTypes.ReadinessPro);
-				var ids = plans?.Where(x => x != null && x.AddonType == (int)PlanAddonTypes.ReadinessPro &&
-					!string.IsNullOrWhiteSpace(x.PlanAddonId)).Select(x => x.PlanAddonId).Distinct().ToList();
-				if (ids == null || ids.Count == 0)
-					return false;
-
-				// No entitlement cache: cancellation and renewal take effect on the next write.
-				var payments = await _subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, ids);
-				var now = DateTime.UtcNow;
-				return payments != null && payments.Any(x => x != null && x.DepartmentId == departmentId &&
-					ids.Contains(x.PlanAddonId) && x.EffectiveOn != default && x.EffectiveOn <= now && x.EndingOn > now &&
-					!string.Equals(x.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase) &&
-					x.EndingOn != DateTime.MaxValue);
-				// IsCancelled represents renewal cancellation in the shared model; access lasts
-				// through EndingOn. Immediate revocation must shorten EndingOn at reconciliation.
+				// A live billing window, or self-hosted entitlement mode (G2). Unknown billing is not entitled. No entitlement cache:
+				// cancellation and renewal take effect on the next write. The synthesized free-forever billing row never grants it.
+				return (await _entitlements.GetAsync(departmentId, PlanAddonTypes.ReadinessPro))?.IsEntitled == true;
 			}
 			catch (Exception ex)
 			{

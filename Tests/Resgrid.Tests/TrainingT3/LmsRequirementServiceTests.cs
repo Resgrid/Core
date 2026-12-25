@@ -313,6 +313,56 @@ namespace Resgrid.Tests.TrainingT3
 			h.Notifier.Verify(n => n.NotifyEnforcementAsync(Dept, U(0), It.IsAny<LmsRequirement>(), null, true, It.IsAny<CancellationToken>()), Times.Once());
 		}
 
+		[TestCase(true, 1)]
+		[TestCase(false, 0)]
+		public async Task Undoing_restores_a_protected_record_only_while_it_is_as_the_enforcement_left_it(bool untouched, int restores)
+		{
+			var h = new Harness();
+			h.Seed(3);
+			var acted = Now.AddDays(-20);
+			var record = h.Records.First(r => r.UserId == U(0));
+			record.Status = (int)PersonnelCertificationStatuses.Expired;
+			// Advanced Data Protection: the reason is an envelope, its text cannot be compared.
+			record.StatusReason = ProtectedDataEnvelope.Format(1, "Y2lwaGVydGV4dA==");
+			record.StatusChangedByUserId = LmsRequirementService.SystemUserId;
+			// Untouched since the action, or renewed since and lapsed again ten days later (the sweep's expiry, also by the system).
+			record.StatusChangedOn = untouched ? acted.AddSeconds(3) : acted.AddDays(10);
+			record.ExpiresOn = untouched ? acted.Date : acted.AddDays(9).Date;
+			h.EnforcementRows.Add(new LmsRequirementEnforcement
+			{
+				LmsRequirementEnforcementId = 1, DepartmentId = Dept, LmsRequirementId = 1, LmsRequirementMemberId = 10, UserId = U(0), PersonnelCertificationId = record.PersonnelCertificationId,
+				DepartmentCertificationTypeId = TypeId, PreviousStatus = (int)PersonnelCertificationStatuses.Active, PreviousExpiresOn = Now.AddMonths(8).Date, DueOn = Now.AddDays(-30),
+				ActedOn = acted
+			});
+			h.Completed(0, Now.AddHours(-1));
+
+			(await h.Build().UndoCompletedAsync(Dept, Now)).Should().Be(1);
+
+			h.Certifications.Verify(c => c.RestoreCertificationStateAsync(record.PersonnelCertificationId, Dept, PersonnelCertificationStatuses.Active, Now.AddMonths(8).Date, It.IsAny<string>(),
+				It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Exactly(restores));
+		}
+
+		[Test]
+		public async Task Switching_enforcement_off_on_a_requirement_undoes_its_open_actions_at_once()
+		{
+			var h = new Harness();
+			h.Seed(3);
+			h.EnforcementRows.Add(new LmsRequirementEnforcement
+			{
+				LmsRequirementEnforcementId = 1, DepartmentId = Dept, LmsRequirementId = 1, LmsRequirementMemberId = 10, UserId = U(0), PersonnelCertificationId = 1000,
+				DepartmentCertificationTypeId = TypeId, PreviousStatus = (int)PersonnelCertificationStatuses.Active, DueOn = Now.AddDays(-30), ActedOn = Now.AddDays(-20)
+			});
+
+			var saved = await h.Build().SaveRequirementAsync(Manager(), new LmsRequirementInput
+			{
+				LmsRequirementId = 1, Name = "SCBA refresher", Kind = LmsRequirementKinds.Course, TargetRefId = 31, DueDays = 30, EnforcementEnabled = false,
+				Audience = new List<ContentAudienceRule> { new ContentAudienceRule(ContentAudienceKinds.Role, RoleId.ToString()) }
+			});
+
+			saved.Succeeded.Should().BeTrue();
+			h.EnforcementRows.Single().UndoReason.Should().Be((int)LmsEnforcementUndoReasons.NoLongerApplies);
+		}
+
 		[Test]
 		public async Task Undoing_an_enforcement_raises_undone_once_and_a_lost_race_raises_nothing()
 		{

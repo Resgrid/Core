@@ -576,6 +576,32 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public async Task Standing_work_on_a_shift_the_member_leaves_is_not_counted_but_the_rest_still_is()
+		{
+			var proposal = Proposal(Member, 12);
+			proposal.LeavesStandingShiftIds = new[] { 7 };
+			proposal.LeavesFromLocalDate = Soon(2, 0).Date;
+			RosterSegment On(int shiftId, RosterSegmentSources source) => new RosterSegment
+			{
+				DepartmentId = Dept, UserId = Member, ShiftId = shiftId, ShiftDayId = 40, ShiftName = "Station 1 A", Source = source, StartsOnUtc = Soon(3, 7), EndsOnUtc = Soon(3, 31)
+			};
+
+			_segments.Add(On(7, RosterSegmentSources.Standing));
+			(await _service.CheckAsync(proposal)).Findings.Should().BeEmpty("the bid ends the member's place on shift 7");
+
+			proposal.LeavesFromLocalDate = Soon(5, 0).Date;
+			(await _service.CheckAsync(proposal)).Findings.Should().ContainSingle("they are still on shift 7 that day");
+			proposal.LeavesFromLocalDate = Soon(2, 0).Date;
+
+			_segments.Clear();
+			_segments.Add(On(7, RosterSegmentSources.Signup));
+			(await _service.CheckAsync(proposal)).Findings.Should().ContainSingle("a sign-up on it stays");
+			_segments.Clear();
+			_segments.Add(On(8, RosterSegmentSources.Standing));
+			(await _service.CheckAsync(proposal)).Findings.Should().ContainSingle("shift 8 is not in the bid");
+		}
+
+		[Test]
 		public async Task With_a_rule_set_the_overlap_warning_comes_with_the_rule_findings()
 		{
 			SixteenHourSet(LaborRuleSeverities.Block);

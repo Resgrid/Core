@@ -79,4 +79,25 @@
   <data name="ScheduleMutationFailed" xml:space="preserve">
     <value>تعذّر تحديث الجدول. حدّث الصفحة وحاول مرة أخرى.</value>
   </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>معرّف القسم أو رمزه غير صحيح. اطلب القيم الحالية من أحد مسؤولي القسم الذي تريد الانضمام إليه.</value>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>محاولات كثيرة جدًا للانضمام إلى قسم. انتظر بعض الوقت ثم حاول مجددًا بالرمز الذي أعطاك إياه أحد المسؤولين.</value>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>يستخدم هذا الشخص هذا الحساب في قسم آخر أيضًا، لذلك لا يمكن لمسؤول هنا تعيين كلمة مروره. يمكنك بدلاً من ذلك إرسال رابط إعادة تعيين، ويختار الشخص كلمة المرور الجديدة بنفسه.</value>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>السماح بالدخول الموحد</value>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>سيتمكن مزوّد تسجيل الدخول لهذا القسم من الدخول إلى حسابك ضمن هذا القسم. لن تتأثر أقسامك الأخرى. هل تريد المتابعة؟</value>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>تم. سجّل الخروج ثم سجّل الدخول عبر الدخول الموحد لهذا القسم خلال 30 دقيقة لإكمال ربط حسابك.</value>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>تعذّر الحفظ الآن. حاول مجددًا بعد بضع دقائق.</value>
+  </data>
 </root>

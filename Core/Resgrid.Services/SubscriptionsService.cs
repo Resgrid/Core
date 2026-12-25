@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -24,6 +25,13 @@ namespace Resgrid.Services
 		private static string PlanCacheKey = "Plan_{0}";
 		private static TimeSpan CacheLength = TimeSpan.FromDays(1);
 		private static TimeSpan SixMonthCacheLength = TimeSpan.FromDays(180);
+
+		private static readonly ConcurrentDictionary<int, (TextAndVoiceAccess Access, DateTime ExpiresOn)> TextAndVoiceAccessCache = new();
+		private static readonly ConcurrentDictionary<int, DateTime> TextAndVoiceLastIncludedOn = new();
+
+		// The Billing API also answers "no payment" when its own Stripe or Paddle lookup fails. A department seen paying this recently
+		// keeps its texts and calls on such an answer; a stated free plan is believed at once.
+		private static readonly TimeSpan NoPaymentGrace = TimeSpan.FromHours(24);
 
 		private const int FreePlanId = 1;
 
@@ -150,37 +158,8 @@ namespace Resgrid.Services
 
 		public async Task<Payment> GetCurrentPaymentForDepartmentAsync(int departmentId, bool byPassCache = true)
 		{
-			if (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
-			{
-				try
-				{
-					var options = new RestClientOptions(Config.SystemBehaviorConfig.BillingApiBaseUrl)
-					{
-						MaxTimeout = BillingApiTimeoutMs // ms
-					};
-
-					var client = new RestClient(options, configureSerialization: s => s.UseNewtonsoftJson());
-					var request = new RestRequest($"/api/Billing/GetCurrentPaymentForDepartment", Method.Get);
-					request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
-					request.AddHeader("Content-Type", "application/json");
-					request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
-
-					var response = await client.ExecuteAsync<GetCurrentPaymentForDepartment>(request);
-
-					if (response.StatusCode == HttpStatusCode.NotFound)
-						return null;
-
-					if (response.Data == null)
-						return null;
-
-					return response.Data.Data;
-				}
-				catch (Exception ex)
-				{
-					Framework.Logging.LogException(ex);
-					return null;
-				}
-			}
+			if (IsBillingApiConfigured())
+				return (await ReadBillingPaymentAsync(departmentId)).Payment;
 
 			async Task<Payment> getPayment()
 			{
@@ -204,6 +183,66 @@ namespace Resgrid.Services
 			}
 
 			return await getPayment();
+		}
+
+		public async Task<TextAndVoiceAccess> GetTextAndVoiceAccessAsync(int departmentId)
+		{
+			// No Billing API (self-hosted): texts and calls are not plan-limited, as CanPlanSendCallSms answers.
+			if (!IsBillingApiConfigured())
+				return TextAndVoiceAccess.Included;
+
+			if (TextAndVoiceAccessCache.TryGetValue(departmentId, out var cached) && cached.ExpiresOn > DateTime.UtcNow)
+				return cached.Access;
+
+			var (known, payment) = await ReadBillingPaymentAsync(departmentId);
+			var recentlyIncluded = TextAndVoiceLastIncludedOn.TryGetValue(departmentId, out var includedOn) && includedOn.Add(NoPaymentGrace) > DateTime.UtcNow;
+			var access = !known || (payment == null && recentlyIncluded) ? TextAndVoiceAccess.Unknown
+				: payment != null && CanPlanSendCallSms(payment.PlanId) ? TextAndVoiceAccess.Included
+				: TextAndVoiceAccess.NotIncluded;
+
+			if (access == TextAndVoiceAccess.Included)
+				TextAndVoiceLastIncludedOn[departmentId] = DateTime.UtcNow;
+
+			// A refusal or an outage is asked again soon: an upgrade, or billing coming back, must not wait.
+			TextAndVoiceAccessCache[departmentId] = (access, DateTime.UtcNow.Add(access == TextAndVoiceAccess.Included ? TimeSpan.FromMinutes(5) : TimeSpan.FromMinutes(1)));
+
+			return access;
+		}
+
+		private static bool IsBillingApiConfigured() =>
+			!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey);
+
+		/// <summary>The department's current payment at the Billing API. Known is false when it did not answer (timeout, fault, error status).</summary>
+		private static async Task<(bool Known, Payment Payment)> ReadBillingPaymentAsync(int departmentId)
+		{
+			try
+			{
+				var options = new RestClientOptions(Config.SystemBehaviorConfig.BillingApiBaseUrl)
+				{
+					MaxTimeout = BillingApiTimeoutMs // ms
+				};
+
+				var client = new RestClient(options, configureSerialization: s => s.UseNewtonsoftJson());
+				var request = new RestRequest($"/api/Billing/GetCurrentPaymentForDepartment", Method.Get);
+				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
+				request.AddHeader("Content-Type", "application/json");
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
+
+				var response = await client.ExecuteAsync<GetCurrentPaymentForDepartment>(request);
+
+				if (response.StatusCode == HttpStatusCode.NotFound)
+					return (true, null);
+
+				if (response.Data == null)
+					return (false, null);
+
+				return (response.IsSuccessful, response.Data.Data);
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex);
+				return (false, null);
+			}
 		}
 
 		public async Task<Payment> GetPreviousNonFreePaymentForDepartmentAsync(int departmentId, int paymentId)
@@ -538,6 +577,7 @@ namespace Resgrid.Services
 		public void ClearCacheForCurrentPayment(int departmentId)
 		{
 			_cacheProvider.Remove(string.Format(CacheKey, departmentId));
+			TextAndVoiceAccessCache.TryRemove(departmentId, out _);
 		}
 
 		public async Task<List<Payment>> GetAllPaymentsForDepartmentAsync(int departmentId)
@@ -1429,7 +1469,7 @@ namespace Resgrid.Services
 			return null;
 		}
 
-		public async Task<GetActivePaddleSubscriptionData> GetActivePaddleSubscriptionAsync(string paddleCustomerId)
+		public async Task<GetActivePaddleSubscriptionData> GetActivePaddleSubscriptionAsync(string paddleCustomerId, int departmentId)
 		{
 			if (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
 			{
@@ -1441,6 +1481,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 
 				var response = await client.ExecuteAsync<GetActivePaddleSubscriptionResult>(request);
 
@@ -1456,7 +1497,7 @@ namespace Resgrid.Services
 			return null;
 		}
 
-		public async Task<GetActivePaddleSubscriptionData> GetActivePTTPaddleSubscriptionAsync(string paddleCustomerId)
+		public async Task<GetActivePaddleSubscriptionData> GetActivePTTPaddleSubscriptionAsync(string paddleCustomerId, int departmentId)
 		{
 			if (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
 			{
@@ -1468,6 +1509,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 
 				var response = await client.ExecuteAsync<GetActivePaddleSubscriptionResult>(request);
 
@@ -1483,7 +1525,7 @@ namespace Resgrid.Services
 			return null;
 		}
 
-		public async Task<bool> ChangePaddleSubscriptionAsync(string paddleCustomerId, string paddlePriceId)
+		public async Task<bool> ChangePaddleSubscriptionAsync(string paddleCustomerId, string paddlePriceId, int departmentId)
 		{
 			if (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
 			{
@@ -1495,6 +1537,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 				request.AddParameter("paddlePriceId", paddlePriceId, ParameterType.QueryString);
 
 				var response = await client.ExecuteAsync<GetHasActiveSubForDepartmentFromStripeResult>(request);
@@ -1511,7 +1554,7 @@ namespace Resgrid.Services
 			return false;
 		}
 
-		public async Task<bool> ModifyPaddlePTTAddonSubscriptionAsync(string paddleCustomerId, long quantity, PlanAddon planAddon)
+		public async Task<bool> ModifyPaddlePTTAddonSubscriptionAsync(string paddleCustomerId, long quantity, PlanAddon planAddon, int departmentId)
 		{
 			if (planAddon != null && PlanAddon.IsDedicatedAddon(planAddon))
 				return false;
@@ -1526,6 +1569,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 				request.AddParameter("quantity", quantity, ParameterType.QueryString);
 				request.AddParameter("planAddonId", planAddon.PlanAddonId, ParameterType.QueryString);
 
@@ -1543,7 +1587,7 @@ namespace Resgrid.Services
 			return false;
 		}
 
-		public async Task<bool> CancelPaddleSubscriptionAsync(string paddleCustomerId)
+		public async Task<bool> CancelPaddleSubscriptionAsync(string paddleCustomerId, int departmentId)
 		{
 			if (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
 			{
@@ -1555,6 +1599,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 
 				var response = await client.ExecuteAsync<GetHasActiveSubForDepartmentFromStripeResult>(request);
 

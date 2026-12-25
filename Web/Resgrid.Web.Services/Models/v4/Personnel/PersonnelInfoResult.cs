@@ -66,6 +66,12 @@ namespace Resgrid.Web.Services.Models.v4.Personnel
 		public string GroupName { get; set; }
 
 		/// <summary>
+		/// The person is in an external group (another organization's resources, listed so run cards can call on them), or in a
+		/// group beneath one. Dispatch and big board overviews leave these out by default.
+		/// </summary>
+		public bool IsExternal { get; set; }
+
+		/// <summary>
 		/// Enumeration/List of roles the user currently holds
 		/// </summary>
 		public List<string> Roles { get; set; }

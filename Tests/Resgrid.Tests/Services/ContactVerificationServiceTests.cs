@@ -363,6 +363,25 @@ namespace Resgrid.Tests.Services
 		[TestFixture]
 		public class when_confirming_verification_code : with_the_contact_verification_service
 		{
+			[TestCase("user@example.com", true)]
+			[TestCase("changed@example.com", false)]
+			public async Task a_sent_code_verifies_only_the_address_it_went_to(string addressWhenConfirming, bool expected)
+			{
+				var profile = BuildProfile();
+				string sentCode = null;
+				_userProfileServiceMock.Setup(s => s.GetProfileByUserIdAsync("user1", true)).ReturnsAsync(profile);
+				_userProfileServiceMock.Setup(s => s.SaveProfileAsync(It.IsAny<int>(), It.IsAny<UserProfile>(), It.IsAny<CancellationToken>())).ReturnsAsync(profile);
+				_usersServiceMock.Setup(u => u.GetUserById("user1", It.IsAny<bool>())).Returns(new IdentityUser { Id = "user1", Email = "user@example.com" });
+				_emailServiceMock.Setup(e => e.SendEmailVerificationCodeAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+					.Callback((string _, string _, string code, string _) => sentCode = code).ReturnsAsync(true);
+
+				(await _contactVerificationService.SendEmailVerificationCodeAsync("user1", 1)).Should().Be(ContactVerificationSendStatus.Sent);
+				profile.MembershipEmail = addressWhenConfirming;
+
+				(await _contactVerificationService.ConfirmVerificationCodeAsync("user1", 1, ContactVerificationType.Email, sentCode)).Should().Be(expected);
+				(profile.EmailVerified == true).Should().Be(expected);
+			}
+
 			[Test]
 			public async Task should_mark_verified_on_correct_code_within_expiry()
 			{

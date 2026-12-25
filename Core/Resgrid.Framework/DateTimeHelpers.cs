@@ -77,6 +77,7 @@ namespace Resgrid.Framework
 		//For example to find the day for 2nd Friday, February, 2016
 		//=>call FindDay(2016, 2, DayOfWeek.Friday, 2)
 		// https://stackoverflow.com/questions/5421972/how-to-find-the-3rd-friday-in-a-month-with-c
+		// Occurance 5 is the last one: a month with only four of that weekday gives the fourth.
 		public static int FindDay(int year, int month, DayOfWeek day, int occurance)
 		{
 			if (occurance <= 0 || occurance > 5)
@@ -89,6 +90,9 @@ namespace Resgrid.Framework
 			if (daysneeded < 0) daysneeded = daysneeded + 7;
 			//DayOfWeek is zero index based; multiply by the Occurance to get the day
 			var resultedDay = (daysneeded + 1) + (7 * (occurance - 1));
+
+			if (occurance == 5 && resultedDay > DateTime.DaysInMonth(year, month))
+				resultedDay -= 7;
 
 			if (resultedDay > (firstDayOfMonth.AddMonths(1) - firstDayOfMonth).Days)
 				throw new Exception(String.Format("No {0} occurance(s) of {1} in the required month", occurance, day.ToString()));
@@ -143,12 +147,13 @@ namespace Resgrid.Framework
 
 			if (!String.IsNullOrWhiteSpace(timeZone))
 			{
-				var ianaTz = TZConvert.WindowsToIana(timeZone);
+				// Departments store Windows ids; the scheduler passes the IANA one.
+				var zone = DateTimeZoneProviders.Tzdb.GetZoneOrNull(timeZone) ?? DateTimeZoneProviders.Tzdb[TZConvert.WindowsToIana(timeZone)];
 
 				var localTime = LocalDateTime.FromDateTime(dateTime);
 				var zonedDateTime = lenient
-					? localTime.InZoneLeniently(DateTimeZoneProviders.Tzdb[ianaTz])
-					: localTime.InZoneStrictly(DateTimeZoneProviders.Tzdb[ianaTz]);
+					? localTime.InZoneLeniently(zone)
+					: localTime.InZoneStrictly(zone);
 
 				return zonedDateTime.ToDateTimeUtc();
 			}
@@ -160,10 +165,8 @@ namespace Resgrid.Framework
 		{
 			if (!String.IsNullOrWhiteSpace(timeZone) && !IsZoneShiftSentinel(dateTime))
 			{
-				var ianaTz = TZConvert.WindowsToIana(timeZone);
-
 				//var localTime = LocalDateTime.FromDateTime(dateTime);
-				var TzdbTZ = DateTimeZoneProviders.Tzdb[ianaTz];
+				var TzdbTZ = DateTimeZoneProviders.Tzdb.GetZoneOrNull(timeZone) ?? DateTimeZoneProviders.Tzdb[TZConvert.WindowsToIana(timeZone)];
 				//var zonedDateTime = localTime.InZoneStrictly(TzdbTZ);
 
 				var instant = Instant.FromDateTimeUtc(DateTime.SpecifyKind(dateTime, DateTimeKind.Utc));

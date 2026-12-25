@@ -1,0 +1,1119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ReportingTitle" xml:space="preserve">
+    <value>Rapportering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewReport" xml:space="preserve">
+    <value>Rapport bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>Rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatusHistoryReportName" xml:space="preserve">
+    <value>Rapport statusgeschiedenis personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatusHistoryReportDescription" xml:space="preserve">
+    <value>Dit rapport toont de volledige statusgeschiedenis (actielogboeken) die het geselecteerde personeel heeft doorgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelReportName" xml:space="preserve">
+    <value>Personeelsrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelReportDescription" xml:space="preserve">
+    <value>Bekijk al het personeel van uw organisatie, met rollen en algemene contactgegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingReportName" xml:space="preserve">
+    <value>Beschikbaarheidsrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingReportDescription" xml:space="preserve">
+    <value>Bekijk al het personeel met de huidige status, het beschikbaarheidsniveau en de volgende geplande wijziging van de beschikbaarheid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationsReportName" xml:space="preserve">
+    <value>Attestenrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationsReportDescription" xml:space="preserve">
+    <value>Bekijk alle attesten van elke persoon in de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftReadinessReportName" xml:space="preserve">
+    <value>Rapport shiftparaatheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftReadinessReportDescription" xml:space="preserve">
+    <value>Dit rapport toont de paraatheid voor de eerstvolgende shiftdagen van elke shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentActivityReportName" xml:space="preserve">
+    <value>Activiteitenrapport organisatie dit jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentActivityReportDescription" xml:space="preserve">
+    <value>Dit rapport toont de activiteit van de organisatie voor interventies, logboeken, opleidingen en personeel, in cijfers van het begin van het jaar tot nu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelHoursReportName" xml:space="preserve">
+    <value>Rapport loguren personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelHoursReportDescription" xml:space="preserve">
+    <value>Dit rapport toont het aantal uren dat het personeel van de organisatie heeft gewerkt, opleiding heeft gevolgd en is uitgerukt voor interventies, zoals geregistreerd in het logboek (verslagen achteraf).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSummaryReportName" xml:space="preserve">
+    <value>Overzichtsrapport interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSummaryReportDescription" xml:space="preserve">
+    <value>Dit rapport toont details over alle interventies in een gekozen periode (bv. interventietypes, afsluitstatussen, enz.)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStaffingHistoryReportName" xml:space="preserve">
+    <value>Rapport beschikbaarheidsgeschiedenis personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStaffingHistoryReportDescription" xml:space="preserve">
+    <value>Dit rapport toont de volledige beschikbaarheidsgeschiedenis die het geselecteerde personeel heeft doorgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStateHistoryReportName" xml:space="preserve">
+    <value>Rapport statusgeschiedenis eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStateHistoryReportDescription" xml:space="preserve">
+    <value>Toont de statussen van één eenheid, alle eenheden of de eenheden van een groep voor een zelfgekozen periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveCallsResourcesReportName" xml:space="preserve">
+    <value>Rapport actieve interventies en middelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveCallsResourcesReportDescription" xml:space="preserve">
+    <value>Het rapport geeft de interventies weer die openstaan op het moment van uitvoering, met de eenheden en het personeel die er op dat moment aan gekoppeld zijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportStartTime" xml:space="preserve">
+    <value>Starttijd rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportEndTime" xml:space="preserve">
+    <value>Eindtijd rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunReport" xml:space="preserve">
+    <value>Rapport uitvoeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectType" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupOrUsers" xml:space="preserve">
+    <value>Groep of gebruiker(s)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsersLabel" xml:space="preserve">
+    <value>Gebruiker(s)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitsLabel" xml:space="preserve">
+    <value>Eenheid/eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupOrUnits" xml:space="preserve">
+    <value>Groep of eenheid/eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdHeader" xml:space="preserve">
+    <value>ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameHeader" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupHeader" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHeader" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountHeader" xml:space="preserve">
+    <value>Aantal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeHeader" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateHeader" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusHeader" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimestampHeader" xml:space="preserve">
+    <value>Tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteHeader" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursHeader" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumberHeader" xml:space="preserve">
+    <value>Nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHeader" xml:space="preserve">
+    <value>Begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndHeader" xml:space="preserve">
+    <value>Einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateHeader" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesHeader" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationHeader" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusChanges" xml:space="preserve">
+    <value>Statuswijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalStaffingChanges" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypes" xml:space="preserve">
+    <value>Interventietypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallStates" xml:space="preserve">
+    <value>Interventiestatussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoggedOnHeader" xml:space="preserve">
+    <value>Geregistreerd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedOnHeader" xml:space="preserve">
+    <value>Afgesloten op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallLengthHeader" xml:space="preserve">
+    <value>Duur interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnSceneTimeHeader" xml:space="preserve">
+    <value>Tijd ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitsHeader" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelHeader" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenStatus" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentHeader" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="CertificationsReportTitle" xml:space="preserve">
+    <value>Resgrid-attestenrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertNumberHeader" xml:space="preserve">
+    <value>Nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedByHeader" xml:space="preserve">
+    <value>Uitgereikt door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreaHeader" xml:space="preserve">
+    <value>Gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresHeader" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YtdDepartmentActivityReportTitle" xml:space="preserve">
+    <value>Activiteitenrapport organisatie (dit jaar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelResponseDetail" xml:space="preserve">
+    <value>Detail uitrukken personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trainings" xml:space="preserve">
+    <value>Opleidingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelTrainingDetail" xml:space="preserve">
+    <value>Detail opleidingen personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchedHeader" xml:space="preserve">
+    <value>Gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttendedHeader" xml:space="preserve">
+    <value>Aanwezig geweest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="January" xml:space="preserve">
+    <value>Januari</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="February" xml:space="preserve">
+    <value>Februari</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="March" xml:space="preserve">
+    <value>Maart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="April" xml:space="preserve">
+    <value>April</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="May" xml:space="preserve">
+    <value>Mei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="June" xml:space="preserve">
+    <value>Juni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="July" xml:space="preserve">
+    <value>Juli</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="August" xml:space="preserve">
+    <value>Augustus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="September" xml:space="preserve">
+    <value>September</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="October" xml:space="preserve">
+    <value>Oktober</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="November" xml:space="preserve">
+    <value>November</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="December" xml:space="preserve">
+    <value>December</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelEventsReportTitle" xml:space="preserve">
+    <value>Resgrid-rapport personeelsgebeurtenissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationCallHeader" xml:space="preserve">
+    <value>Bestemming\Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelHoursReportTitle" xml:space="preserve">
+    <value>Rapport personeelsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelHoursDetailReportTitle" xml:space="preserve">
+    <value>Detailrapport personeelsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallHours" xml:space="preserve">
+    <value>Interventie-uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkHours" xml:space="preserve">
+    <value>Werkuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrainingHours" xml:space="preserve">
+    <value>Opleidingsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkLogs" xml:space="preserve">
+    <value>Werklogboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelReportTitle" xml:space="preserve">
+    <value>Resgrid-personeelsrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsernameHeader" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailHeader" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MobileNumberHeader" xml:space="preserve">
+    <value>Gsm-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MailingAddressHeader" xml:space="preserve">
+    <value>Postadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStaffingHistoryReportTitle" xml:space="preserve">
+    <value>Rapport beschikbaarheidsgeschiedenis personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingChanges" xml:space="preserve">
+    <value>Wijzigingen beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingHeader" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduledHeader" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingReportTitle" xml:space="preserve">
+    <value>Resgrid-beschikbaarheidsrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingTimestampHeader" xml:space="preserve">
+    <value>Tijdstip beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextChangeHeader" xml:space="preserve">
+    <value>Volgende wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextStaffingHeader" xml:space="preserve">
+    <value>Volgende beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingAvailable" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingDelayed" xml:space="preserve">
+    <value>Vertraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnavailable" xml:space="preserve">
+    <value>Niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingCommitted" xml:space="preserve">
+    <value>Ingezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOnShift" xml:space="preserve">
+    <value>In shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnknown" xml:space="preserve">
+    <value>Onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitEventsReportTitle" xml:space="preserve">
+    <value>Resgrid-rapport eenheidsgebeurtenissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStateHistoryReportTitle" xml:space="preserve">
+    <value>Rapport statusgeschiedenis eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateChanges" xml:space="preserve">
+    <value>Statuswijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalStatesHeader" xml:space="preserve">
+    <value>Totaal statussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingShiftReadinessReportTitle" xml:space="preserve">
+    <value>Rapport paraatheid komende shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftReadyLabel" xml:space="preserve">
+    <value>Gereed</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftNotReadyLabel" xml:space="preserve">
+    <value>Niet paraat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredHeader" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionalHeader" xml:space="preserve">
+    <value>Optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeltaHeader" xml:space="preserve">
+    <value>Verschil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleHeader" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupNameHeader" xml:space="preserve">
+    <value>Naam inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveCallsResourcesReportTitle" xml:space="preserve">
+    <value>Rapport actieve interventies en middelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNameHeader" xml:space="preserve">
+    <value>Naam interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitsOnCallHeader" xml:space="preserve">
+    <value>Eenheden op de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelOnCallHeader" xml:space="preserve">
+    <value>Personeel op de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitNameHeader" xml:space="preserve">
+    <value>Naam eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonNameHeader" xml:space="preserve">
+    <value>Naam persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupNameHeader" xml:space="preserve">
+    <value>Groepsnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchedOnHeader" xml:space="preserve">
+    <value>Gealarmeerd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FourteenDayMarkHeader" xml:space="preserve">
+    <value>Grens 14 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwentyOneDayMarkHeader" xml:space="preserve">
+    <value>Grens 21 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogReportTitle" xml:space="preserve">
+    <value>Resgrid-logboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DistrictLabel" xml:space="preserve">
+    <value>District</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentLabel" xml:space="preserve">
+    <value>Organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoggedOnLabel" xml:space="preserve">
+    <value>Geregistreerd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoggedByLabel" xml:space="preserve">
+    <value>Geregistreerd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartedOnLabel" xml:space="preserve">
+    <value>Gestart op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndedOnLabel" xml:space="preserve">
+    <value>Beëindigd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelLabel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NarrativeLabel" xml:space="preserve">
+    <value>Verslag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSupplied" xml:space="preserve">
+    <value>Niet opgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkLogType" xml:space="preserve">
+    <value>Werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdLabel" xml:space="preserve">
+    <value>Id</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationHeader" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionLabel" xml:space="preserve">
+    <value>Voorwaarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNameLabel" xml:space="preserve">
+    <value>Naam interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeLabel" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypeLabel" xml:space="preserve">
+    <value>Geen type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallAddressLabel" xml:space="preserve">
+    <value>Interventieadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchedLabel" xml:space="preserve">
+    <value>Gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnrouteLabel" xml:space="preserve">
+    <value>Onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnSceneLabel" xml:space="preserve">
+    <value>Ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleasedLabel" xml:space="preserve">
+    <value>Vrijgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InQuartersLabel" xml:space="preserve">
+    <value>In de kazerne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditHeader" xml:space="preserve">
+    <value>Audit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrainingCourseLabel" xml:space="preserve">
+    <value>Opleiding\Cursus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InstructorsLabel" xml:space="preserve">
+    <value>Instructeurs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttendanceLabel" xml:space="preserve">
+    <value>Aanwezigheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalTimeLabel" xml:space="preserve">
+    <value>Totale tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetingTypeLabel" xml:space="preserve">
+    <value>Type vergadering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogTypeLabel" xml:space="preserve">
+    <value>Logboektype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetingLogType" xml:space="preserve">
+    <value>Vergadering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationLabel" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresidingLabel" xml:space="preserve">
+    <value>Voorzitter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherAttendeesLabel" xml:space="preserve">
+    <value>Andere aanwezigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetingMinutesLabel" xml:space="preserve">
+    <value>Notulen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseNumberLabel" xml:space="preserve">
+    <value>Dossiernr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OicLabel" xml:space="preserve">
+    <value>Leidinggevende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationLabel" xml:space="preserve">
+    <value>Bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PronouncedByLabel" xml:space="preserve">
+    <value>Overlijden vastgesteld door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BodyLocationLabel" xml:space="preserve">
+    <value>Locatie van het lichaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallIdLabel" xml:space="preserve">
+    <value>Interventie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNumberLabel" xml:space="preserve">
+    <value>Interventienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentIdLabel" xml:space="preserve">
+    <value>Incident-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReferenceIdLabel" xml:space="preserve">
+    <value>Referentie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneLabel" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallbackLogType" xml:space="preserve">
+    <value>Terugroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventAttendanceReportName" xml:space="preserve">
+    <value>Aanwezigheidsrapport evenementen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventAttendanceReportDescription" xml:space="preserve">
+    <value>Toont per persoon de uren aanwezigheid bij vrijwilligerswerk en evenementen, met registratie van aankomst en vertrek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventAttendanceReportTitle" xml:space="preserve">
+    <value>Aanwezigheidsrapport evenementen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventAttendanceHours" xml:space="preserve">
+    <value>Aanwezigheidsuren evenementen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventsAttendedHeader" xml:space="preserve">
+    <value>Bijgewoonde evenementen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventsMissedHeader" xml:space="preserve">
+    <value>Gemiste evenementen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHoursHeader" xml:space="preserve">
+    <value>Totaal uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailsButton" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventAttendanceDetailTitle" xml:space="preserve">
+    <value>Detail aanwezigheid evenementen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventHeader" xml:space="preserve">
+    <value>Evenement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimeHeader" xml:space="preserve">
+    <value>Tijdstip inchecken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckOutTimeHeader" xml:space="preserve">
+    <value>Tijdstip uitchecken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DurationHeader" xml:space="preserve">
+    <value>Duur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInNoteHeader" xml:space="preserve">
+    <value>Notitie bij inchecken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckOutNoteHeader" xml:space="preserve">
+    <value>Notitie bij uitchecken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckedInByHeader" xml:space="preserve">
+    <value>Ingecheckt door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckedOutByHeader" xml:space="preserve">
+    <value>Uitgecheckt door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInLocationHeader" xml:space="preserve">
+    <value>Locatie aankomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckOutLocationHeader" xml:space="preserve">
+    <value>Locatie vertrek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotCheckedOut" xml:space="preserve">
+    <value>Niet uitgecheckt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesReportName" xml:space="preserve">
+    <value>Eenheidstijden per interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesReportDescription" xml:space="preserve">
+    <value>Wanneer elke eenheid bij elke interventie in een periode is gealarmeerd, onderweg, ter plaatse, in wachtpositie en vrij was, op basis van de eenheidsstatussen. Te downloaden als CSV.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesUnitHeader" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesDispatchedHeader" xml:space="preserve">
+    <value>Gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesEnRouteHeader" xml:space="preserve">
+    <value>Onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesOnSceneHeader" xml:space="preserve">
+    <value>Ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesStagingHeader" xml:space="preserve">
+    <value>In wachtpositie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesClearedHeader" xml:space="preserve">
+    <value>Vrijgemeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesReleasedHeader" xml:space="preserve">
+    <value>Vrijgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesSourceHeader" xml:space="preserve">
+    <value>Gekoppeld door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesSourceExplicit" xml:space="preserve">
+    <value>Status eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesSourceAuto" xml:space="preserve">
+    <value>Automatisch gekoppeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesSourceInferred" xml:space="preserve">
+    <value>Afgeleid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesSourceDispatchOnly" xml:space="preserve">
+    <value>Alleen dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesDownloadCsv" xml:space="preserve">
+    <value>CSV downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesNoCalls" xml:space="preserve">
+    <value>Geen interventies in deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesNoUnits" xml:space="preserve">
+    <value>Er is geen eenheid voor deze interventie gealarmeerd en geen enkele eenheid heeft er een status op gemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesLegend" xml:space="preserve">
+    <value>Automatisch gekoppeld: een status zonder interventie die Resgrid heeft gekoppeld op basis van de vorige status of de alarmering van de eenheid. Afgeleid: een status zonder bestemming die de eenheid instelde terwijl ze voor de interventie gealarmeerd was. Alleen alarmering: de eenheid is gealarmeerd maar heeft geen status op de interventie gemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesInServiceHeader" xml:space="preserve">
+    <value>Einde inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesCommittedHeader" xml:space="preserve">
+    <value>Ingezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesHistoryHeader" xml:space="preserve">
+    <value>Statusgeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesStatusHeader" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesTimeHeader" xml:space="preserve">
+    <value>Tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesDurationHeader" xml:space="preserve">
+    <value>Duur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesSourceFollowOn" xml:space="preserve">
+    <value>Eenheidsgeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesSetByResgrid" xml:space="preserve">
+    <value>ingesteld door Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesHistoryLegend" xml:space="preserve">
+    <value>Statusgeschiedenis: elke status die de eenheid heeft ingesteld vanaf de alarmering tot ze weer in dienst of buiten dienst was, ook statussen buiten de interventie (ziekenhuis, post) en na het afsluiten van de interventie. Eenheidsgeschiedenis duidt een status aan die niet in het dossier van de interventie staat; de geschiedenis stopt wanneer de eenheid voor een andere interventie wordt gealarmeerd, of 12 uur na de interventie. Een vrijgave die Resgrid bij het afsluiten van de interventie heeft toegepast, beëindigt de geschiedenis alleen als de volgende status van de bemanning daarmee overeenstemt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUnitTimesDownloadHistoryCsv" xml:space="preserve">
+    <value>Statusgeschiedenis downloaden (CSV)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Alle groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallSummaryGroupHelp" xml:space="preserve">
+    <value>Interventies worden ingedeeld bij de groep waarvan de geofence de locatie van de interventie bevat. Een interventie buiten elke geofence, of zonder locatie, wordt ingedeeld bij de groep waartoe de meeste gealarmeerde eenheden en personeelsleden behoren. Als u een groep kiest, worden ook de onderliggende groepen meegenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCallType" xml:space="preserve">
+    <value>Geen type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuarterLabel" xml:space="preserve">
+    <value>Q{0} {1}</value>
+  </data>
+  <data name="CallSummaryGroupFilter" xml:space="preserve">
+    <value>Groep: {0} (inclusief onderliggende groepen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsByGroup" xml:space="preserve">
+    <value>Interventies per groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnassignedGroup" xml:space="preserve">
+    <value>Niet toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherGroups" xml:space="preserve">
+    <value>Andere groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallGroupAssignmentNote" xml:space="preserve">
+    <value>Elke interventie telt één keer: in de groep waarvan de geofence de locatie bevat, anders in de groep waartoe de meeste gealarmeerde eenheden en personeelsleden behoren. Niet-toegewezen interventies vallen buiten elke geofence en hadden geen eenheden of personeel van een groep, of waren gelijk verdeeld over meerdere groepen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupMethodGeofence" xml:space="preserve">
+    <value>geofence</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupMethodDispatch" xml:space="preserve">
+    <value>alarmering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupMethodResponse" xml:space="preserve">
+    <value>hulpverleners</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryTotalCalls" xml:space="preserve">
+    <value>Totaal interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryAvgOnScene" xml:space="preserve">
+    <value>Gem. tijd tot ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryAvgCallLength" xml:space="preserve">
+    <value>Gem. duur interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryUnitResponses" xml:space="preserve">
+    <value>Uitrukken eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryPersonnelResponses" xml:space="preserve">
+    <value>Uitrukken personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearlyStatistics" xml:space="preserve">
+    <value>Jaarstatistieken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuarterlyStatistics" xml:space="preserve">
+    <value>Kwartaalstatistieken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyStatistics" xml:space="preserve">
+    <value>Maandstatistieken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsByYear" xml:space="preserve">
+    <value>Interventies per jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsByQuarter" xml:space="preserve">
+    <value>Interventies per kwartaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsByMonth" xml:space="preserve">
+    <value>Interventies per maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodHeader" xml:space="preserve">
+    <value>Periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsHeader" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearToDateHeader" xml:space="preserve">
+    <value>Dit jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialPeriodNote" xml:space="preserve">
+    <value>* Onvolledige periode: het rapport beslaat er slechts een deel van.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypesByPeriod" xml:space="preserve">
+    <value>Interventietypes per periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesWithNoCalls" xml:space="preserve">
+    <value>Geen interventies:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherCallTypes" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsInPeriod" xml:space="preserve">
+    <value>{0} interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

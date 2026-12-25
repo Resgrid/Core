@@ -20,8 +20,9 @@ namespace Resgrid.Model.Providers
 	}
 
 	/// <summary>
-	/// A remote hash signer (an HSM or a CA's remote-signing service; the choice is open, §25.5). Implement this for the chosen
-	/// option and set SealingConfig.CertificateSource to "remote"; until one is registered, the default refuses (fails closed).
+	/// A remote hash signer (an HSM or a CA's remote-signing service). The built-in option is a Cloud Signature Consortium API v2 client
+	/// (CscRemoteHashSigner), used when SealingConfig.CertificateSource is "remote" and its Csc* settings are set; otherwise the default
+	/// refuses (fails closed). Hosted clusters seal with the Resgrid CA certificate ("pkcs12"; owner decision 2026-12-07).
 	/// </summary>
 	public interface IRemoteHashSigner
 	{

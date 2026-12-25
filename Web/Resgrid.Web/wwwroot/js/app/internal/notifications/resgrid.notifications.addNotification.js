@@ -61,9 +61,9 @@ var resgrid;
                     });
                 }
 
-                initSelect2Multi('#groups', 'Select groups...', resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=1');
-                initSelect2Multi('#roles', 'Select roles...', resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=2');
-                initSelect2Multi('#users', 'Select users...', resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=3&filterSelf=true');
+                initSelect2Multi('#groups', resgrid.text('SelectGroups', 'Select groups...'), resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=1');
+                initSelect2Multi('#roles', resgrid.text('SelectRoles', 'Select roles...'), resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=2');
+                initSelect2Multi('#users', resgrid.text('SelectUsers', 'Select users...'), resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=3&filterSelf=true');
 
                 function toggleRecipients(disable) {
                     ['#users', '#roles', '#groups'].forEach(function (sel) {
@@ -116,14 +116,14 @@ var resgrid;
                 $.getJSON(url, function (data) {
                     // "Any" must post "-1", not "" — the notification engine treats the value as a
                     // state id and an empty string used to make the setting never match.
-                    var $sel = $(selector).empty().append('<option value="-1">-- Any --</option>');
+                    var $sel = $(selector).empty().append('<option value="-1">' + resgrid.escapeHtml(resgrid.text('AnyOption', '-- Any --')) + '</option>');
                     $.each(data, function (i, item) { $sel.append('<option value="' + resgrid.escapeHtml(item.Id) + '">' + resgrid.escapeHtml(item.Name) + '</option>'); });
                 });
             }
 
             function getUnitStates(value) {
                 if (value) {
-                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetUnitStatusesLevelsForDepartment?includeAny=False&includeMeanings=True&unitTypeId=' + value, resgrid.terms.apply('Select available unit states...'));
+                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetUnitStatusesLevelsForDepartment?includeAny=False&includeMeanings=True&unitTypeId=' + value, resgrid.terms.apply(resgrid.text('Notifications.SelectUnitStates', 'Select available unit states...')));
                 }
             }
             function setUnitStateDataDropdowns() {
@@ -172,29 +172,29 @@ var resgrid;
                     $('#beforeState, #currentState').hide();
                     $('#lockToGroupSection, #lowerLimitGroup, #roleToMonitor, #currentStateMulti').show();
                     $('#unitTypesToMonitor').hide();
-                    $('#currentStateMultiLabel').empty().append("Available Staffing Levels");
-                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetPersonnelStaffingLevelsForDepartment?includeAny=False&includeMeanings=True', 'Select available staffing levels...');
+                    $('#currentStateMultiLabel').text(resgrid.text('Notifications.StaffingLevels', 'Available Staffing Levels'));
+                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetPersonnelStaffingLevelsForDepartment?includeAny=False&includeMeanings=True', resgrid.text('Notifications.SelectStaffingLevels', 'Select available staffing levels...'));
                     initLowerLimit();
                 } else if (value === "12") {
                     $('#beforeState, #currentState').hide();
                     $('#lockToGroupSection, #lowerLimitGroup, #unitTypesToMonitor, #currentStateMulti').show();
                     $('#roleToMonitor').hide();
-                    $('#currentStateMultiLabel').text(resgrid.terms.apply("Available Unit States"));
-                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetUnitStatusesLevelsForDepartment?includeAny=False&includeMeanings=True&unitTypeId=' + $('#SelectedUnitType').val(), resgrid.terms.apply('Select available unit states...'));
+                    $('#currentStateMultiLabel').text(resgrid.terms.apply(resgrid.text('Notifications.UnitStates', 'Available Unit States')));
+                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetUnitStatusesLevelsForDepartment?includeAny=False&includeMeanings=True&unitTypeId=' + $('#SelectedUnitType').val(), resgrid.terms.apply(resgrid.text('Notifications.SelectUnitStates', 'Select available unit states...')));
                     initLowerLimit();
                 } else if (value === "13") {
                     $('#beforeState, #currentState').hide();
                     $('#lowerLimitGroup, #roleToMonitor, #currentStateMulti').show();
                     $('#lockToGroupSection, #unitTypesToMonitor').hide();
-                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetPersonnelStaffingLevelsForDepartment?includeAny=False&includeMeanings=True', 'Select available states...');
+                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetPersonnelStaffingLevelsForDepartment?includeAny=False&includeMeanings=True', resgrid.text('Notifications.SelectStates', 'Select available states...'));
                     initLowerLimit();
-                    $('#currentStateMultiLabel').empty().append("Available Staffing Levels");
+                    $('#currentStateMultiLabel').text(resgrid.text('Notifications.StaffingLevels', 'Available Staffing Levels'));
                 } else if (value === "14") {
                     $('#beforeState, #currentState').hide();
                     $('#lowerLimitGroup, #unitTypesToMonitor, #currentStateMulti').show();
                     $('#lockToGroupSection, #roleToMonitor').hide();
-                    $('#currentStateMultiLabel').text(resgrid.terms.apply("Available Unit States"));
-                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetUnitStatusesLevelsForDepartment?includeAny=False&includeMeanings=True&unitTypeId=' + $('#SelectedUnitType').val(), resgrid.terms.apply('Select available unit states...'));
+                    $('#currentStateMultiLabel').text(resgrid.terms.apply(resgrid.text('Notifications.UnitStates', 'Available Unit States')));
+                    initCurrentStatesSelect2(resgrid.absoluteBaseUrl + '/User/CustomStatuses/GetUnitStatusesLevelsForDepartment?includeAny=False&includeMeanings=True&unitTypeId=' + $('#SelectedUnitType').val(), resgrid.terms.apply(resgrid.text('Notifications.SelectUnitStates', 'Select available unit states...')));
                     initLowerLimit();
                 } else if (value === "15" || value === "5" || value === "16") {
                     $('#beforeState, #currentState, #unitTypesToMonitor, #lowerLimitGroup, #roleToMonitor, #currentStateMulti, #usersToNotify').hide();
@@ -214,12 +214,12 @@ var resgrid;
                 var groupAdminsOnly = $('#Notification_SelectedGroupsAdminsOnly').is(":checked");
                 var rolesSelected = $('#roles').val() || [];
                 if (lockedToGroup && rolesSelected.length === 0 && !groupAdminsOnly) {
-                    $('#errorInfo').empty().html('<span class="alert alert-danger">If you want to lock the source group you need to select the roles you want to notify in the group or check "Group Admins Only".</span>');
+                    $('#errorInfo').empty().html('<span class="alert alert-danger">' + resgrid.escapeHtml(resgrid.text('Notifications.RolesRequired', 'If you want to lock the source group you need to select the roles you want to notify in the group or check "Group Admins Only".')) + '</span>');
                     return false;
                 }
                 if (['11','12','13','14'].indexOf($('#Type').val()) !== -1) {
                     if (!$('#currentStates').val() || $('#currentStates').val().length === 0) {
-                        $('#errorInfo').empty().html('<span class="alert alert-danger">For Availability alerts you need to supply which states are considered available (i.e. Available and Delayed) choose them from the Available States/Staffing multiselect.</span>');
+                        $('#errorInfo').empty().html('<span class="alert alert-danger">' + resgrid.escapeHtml(resgrid.text('Notifications.StatesRequired', 'For Availability alerts you need to supply which states are considered available (i.e. Available and Delayed) choose them from the Available States/Staffing multiselect.')) + '</span>');
                         return false;
                     }
                 }

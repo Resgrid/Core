@@ -47,6 +47,7 @@
     "es": "Usar Admin Assist para revisar cambios y hacer seguimiento",
     "fr": "Utiliser Admin Assist pour revoir les changements et assurer le suivi",
     "it": "Usare Admin Assist per rivedere le modifiche e dare seguito",
+    "nl": "Admin Assist gebruiken om wijzigingen na te kijken en op te volgen",
     "pl": "Korzystaj z Admin Assist, aby przeglądać zmiany i działać dalej",
     "sv": "Använd Admin Assist för att granska ändringar och följa upp",
     "uk": "Користуйтеся Admin Assist, щоб переглядати зміни та діяти далі"
@@ -64,6 +65,7 @@
         "es": "¿En qué ayuda Admin Assist a los administradores?",
         "fr": "À quoi Admin Assist aide-t-il les administrateurs ?",
         "it": "In che cosa Admin Assist aiuta gli amministratori?",
+        "nl": "Waarbij helpt Admin Assist beheerders?",
         "pl": "W czym Admin Assist pomaga administratorom?",
         "sv": "Vad hjälper Admin Assist administratörer med?",
         "uk": "У чому Admin Assist допомагає адміністраторам?"
@@ -79,6 +81,7 @@
             "es": "Encontrar ajustes y revisar cambios",
             "fr": "Trouver les paramètres et revoir les changements",
             "it": "Trovare impostazioni e rivedere le modifiche",
+            "nl": "Instellingen vinden en wijzigingen nakijken",
             "pl": "Znajdować ustawienia i przeglądać zmiany",
             "sv": "Hitta inställningar och granska ändringar",
             "uk": "Знаходити налаштування й переглядати зміни"
@@ -94,6 +97,7 @@
             "es": "Despachar llamadas automáticamente",
             "fr": "Engager automatiquement des interventions",
             "it": "Inviare chiamate automaticamente",
+            "nl": "Interventies automatisch alarmeren",
             "pl": "Automatycznie dysponować zgłoszenia",
             "sv": "Larma ut händelser automatiskt",
             "uk": "Автоматично відправляти виклики"
@@ -109,6 +113,7 @@
             "es": "Pagar a los miembros",
             "fr": "Payer les membres",
             "it": "Pagare i membri",
+            "nl": "Leden betalen",
             "pl": "Wypłacać członkom",
             "sv": "Betala medlemmar",
             "uk": "Платити учасникам"
@@ -128,6 +133,7 @@
         "es": "¿Qué puede hacer después de que Admin Assist señale un cambio?",
         "fr": "Que faire après qu’Admin Assist a signalé un changement ?",
         "it": "Che cosa puoi fare dopo che Admin Assist segnala una modifica?",
+        "nl": "Wat kunt u doen nadat Admin Assist een wijziging heeft gemarkeerd?",
         "pl": "Co możesz zrobić, gdy Admin Assist oznaczy zmianę?",
         "sv": "Vad kan du göra när Admin Assist flaggar en ändring?",
         "uk": "Що можна зробити, коли Admin Assist позначив зміну?"
@@ -143,6 +149,7 @@
             "es": "Nada",
             "fr": "Rien",
             "it": "Niente",
+            "nl": "Niets",
             "pl": "Nic",
             "sv": "Ingenting",
             "uk": "Нічого"
@@ -158,6 +165,7 @@
             "es": "Eliminar el departamento",
             "fr": "Supprimer le service",
             "it": "Eliminare il dipartimento",
+            "nl": "De organisatie verwijderen",
             "pl": "Usunąć jednostkę",
             "sv": "Radera organisationen",
             "uk": "Видалити підрозділ"
@@ -173,6 +181,7 @@
             "es": "Hacer seguimiento y marcarlo como revisado",
             "fr": "Assurer le suivi et le marquer comme revu",
             "it": "Dare seguito e segnarla come rivista",
+            "nl": "Ze opvolgen en als nagekeken markeren",
             "pl": "Zająć się nią i oznaczyć jako przejrzaną",
             "sv": "Följa upp och markera den som granskad",
             "uk": "Відпрацювати й позначити переглянутою"
@@ -192,6 +201,7 @@
         "es": "Admin Assist puede enlazar directamente con el ajuste que explica.",
         "fr": "Admin Assist peut mener directement au paramètre qu’il explique.",
         "it": "Admin Assist può portare direttamente all’impostazione che spiega.",
+        "nl": "Admin Assist kan rechtstreeks linken naar de instelling die het uitlegt.",
         "pl": "Admin Assist może prowadzić prosto do wyjaśnianego ustawienia.",
         "sv": "Admin Assist kan länka direkt till inställningen den förklarar.",
         "uk": "Admin Assist може вести прямо до налаштування, яке пояснює."

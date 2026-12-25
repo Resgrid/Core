@@ -20,6 +20,18 @@ namespace Resgrid.Providers.Messaging
 		private const int MaxLoggedErrorBodyLength = 500;
 
 		/// <summary>
+		/// The connections are shared; the clients are not. Each operation sets its own key on its own client, and a large
+		/// dispatch no longer opens one connection per push. The lifetime lets a DNS change be seen.
+		/// </summary>
+		private static readonly SocketsHttpHandler SharedConnections = new SocketsHttpHandler
+		{
+			PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+			UseCookies = false
+		};
+
+		private static HttpClient CreateClient() => new HttpClient(SharedConnections, disposeHandler: false) { Timeout = DispatchDeliveryConfig.ProviderTimeout };
+
+		/// <summary>
 		/// Anything long and opaque enough to be a credential rather than prose. Device tokens are the
 		/// reason this exists: a rejected credential write echoes the token back inside its validation
 		/// message, and FCM/APNS tokens are well over this length.
@@ -186,7 +198,7 @@ namespace Resgrid.Providers.Messaging
 		{
 			try
 			{
-				using (var httpClient = new HttpClient())
+				using (var httpClient = CreateClient())
 				{
 					var requestUrl = $"{ChatConfig.NovuBackendUrl}/v2/subscribers";
 					httpClient.DefaultRequestHeaders.Add("idempotency-key", Guid.NewGuid().ToString());
@@ -312,7 +324,7 @@ namespace Resgrid.Providers.Messaging
 
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					client.DefaultRequestHeaders.Add("Accept", "application/json");
 					client.DefaultRequestHeaders.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
@@ -371,7 +383,7 @@ namespace Resgrid.Providers.Messaging
 
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					client.DefaultRequestHeaders.Add("Accept", "application/json");
 					client.DefaultRequestHeaders.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
@@ -457,7 +469,7 @@ namespace Resgrid.Providers.Messaging
 		{
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					// Opening an inbox session creates the subscriber when it doesn't exist, so check first: a delete
 					// must not leave an IC subscriber behind for a user who never installed the IC app.
@@ -765,7 +777,7 @@ namespace Resgrid.Providers.Messaging
 
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					client.DefaultRequestHeaders.Add("Accept", "application/json");
 					client.DefaultRequestHeaders.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
@@ -905,13 +917,17 @@ namespace Resgrid.Providers.Messaging
 		}
 
 		private async Task<bool> SendNotification(string title, string body, string recipientId, string eventCode,
-			string type, bool enableCustomSounds, int count, string color, string workflowIdentifier, string sound, string? channelOverride = null, string? deliveryId = null)
+			string type, bool enableCustomSounds, int count, string color, string workflowIdentifier, string sound, string? channelOverride = null, string? deliveryId = null, bool throwWhenUnavailable = false)
 		{
+			// No push service set up (self-hosted): nothing to try, now or later.
+			if (string.IsNullOrWhiteSpace(ChatConfig.NovuBackendUrl) || string.IsNullOrWhiteSpace(ChatConfig.NovuSecretKey))
+				return false;
+
 			var attempts = 0;
 
 			try
 			{
-				using (var httpClient = new HttpClient())
+				using (var httpClient = CreateClient())
 				{
 					// Set base URL and headers
 					httpClient.BaseAddress = new Uri(ChatConfig.NovuBackendUrl);
@@ -1074,25 +1090,31 @@ namespace Resgrid.Providers.Messaging
 						var error = await result.Content.ReadAsStringAsync();
 						Logging.LogError($"Novu trigger failed ({(int)result.StatusCode} {result.StatusCode}) after {trigger.Attempts} attempt(s) workflow '{workflowIdentifier}' subscriber '{recipientId}' event '{eventCode}': {DescribeErrorBody(error)}");
 
+						if (throwWhenUnavailable && ((int)result.StatusCode >= 500 || result.StatusCode == HttpStatusCode.TooManyRequests || result.StatusCode == HttpStatusCode.RequestTimeout))
+							throw new PushUnavailableException($"Novu answered {(int)result.StatusCode}.");
+
 						return false;
 					}
 				}
 			}
-			catch (Exception e)
+			catch (Exception e) when (e is not PushUnavailableException)
 			{
 				Logging.LogException(e, $"Failed to send novu notification after {attempts} attempt(s) workflow '{workflowIdentifier}' subscriber '{recipientId}' event '{eventCode}'");
+				if (throwWhenUnavailable && (e is HttpRequestException or TaskCanceledException))
+					throw new PushUnavailableException("Novu did not answer.", e);
+
 				return false;
 			}
 		}
 
 		public async Task<bool> SendUnitDispatch(string title, string body, int unitId, string depCode, string eventCode, string type, bool enableCustomSounds, int count, string color)
 		{
-			return await SendNotification(title, body, $"{depCode}_Unit_{unitId}", eventCode, type, enableCustomSounds, count, color, ChatConfig.NovuDispatchUnitWorkflowId, GetSoundFileNameFromType(type));
+			return await SendNotification(title, body, $"{depCode}_Unit_{unitId}", eventCode, type, enableCustomSounds, count, color, ChatConfig.NovuDispatchUnitWorkflowId, GetSoundFileNameFromType(type), throwWhenUnavailable: true);
 		}
 
 		public async Task<bool> SendUserDispatch(string title, string body, string userId, string depCode, string eventCode, string type, bool enableCustomSounds, int count, string color)
 		{
-			return await SendNotification(title, body, $"{depCode}_User_{userId}", eventCode, type, enableCustomSounds, count, color, ChatConfig.NovuDispatchUserWorkflowId, GetSoundFileNameFromType(type));
+			return await SendNotification(title, body, $"{depCode}_User_{userId}", eventCode, type, enableCustomSounds, count, color, ChatConfig.NovuDispatchUserWorkflowId, GetSoundFileNameFromType(type), throwWhenUnavailable: true);
 		}
 
 		public async Task<bool> SendUserMessage(string title, string body, string userId, string depCode, string eventCode, string type)
@@ -1235,7 +1257,7 @@ namespace Resgrid.Providers.Messaging
 
 			try
 			{
-				using (var client = new HttpClient())
+				using (var client = CreateClient())
 				{
 					var lookup = await SendWithRetryAsync(() =>
 						{

@@ -251,4 +251,25 @@
   <data name="ScheduleMutationFailed" xml:space="preserve">
     <value>Impossibile aggiornare la pianificazione. Aggiorna la pagina e riprova.</value>
   </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>L'ID o il codice del dipartimento non è corretto. Chiedi i valori attuali a un amministratore del dipartimento a cui vuoi unirti.</value>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>Troppi tentativi di unirsi a un dipartimento. Attendi un po', poi riprova con il codice fornito da un amministratore.</value>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>Questa persona usa l'account anche in un altro dipartimento, quindi un amministratore di qui non può impostarne la password. Puoi invece inviarle un link di reimpostazione: sceglierà lei la nuova password.</value>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>Consenti single sign-on</value>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>Il provider di accesso di questo dipartimento potrà accedere al tuo account per questo dipartimento. Gli altri tuoi dipartimenti non sono interessati. Continuare?</value>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>Fatto. Esci e accedi con il single sign-on di questo dipartimento entro 30 minuti per completare il collegamento dell'account.</value>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>Impossibile salvare in questo momento. Riprova tra qualche minuto.</value>
+  </data>
 </root>

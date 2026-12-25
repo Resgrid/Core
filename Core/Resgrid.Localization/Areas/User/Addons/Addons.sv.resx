@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Betalat för den här faktureringsperioden: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Ingår på den här servern</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Endast i Resgrids molntjänst</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Det här är en egen server: tillägget ingår utan kostnad för varje avdelning. En avdelningsadministratör kan fortfarande stänga av modulen.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Kräver en tjänst som Resgrid driftar och är därför inte tillgängligt på en egen server.</value></data>
 </root>

@@ -9,7 +9,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Localization;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Web.Areas.User.Models.Orders;
@@ -20,6 +22,7 @@ using Resgrid.Model.Providers;
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	[Area("User")]
+	[Authorize]
 	public class OrdersController : SecureBaseController
 	{
 		#region Private Members and Constructors
@@ -29,15 +32,20 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IDepartmentSettingsService _departmentSettingsService;
 		private readonly IGeoLocationProvider _geoLocationProvider;
+		private readonly IUnitsService _unitsService;
+		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Orders.Orders> _localizer;
 
 		public OrdersController(IResourceOrdersService resourceOrdersService, ICustomStateService customStateService, IDepartmentsService departmentsService, 
-			IDepartmentSettingsService departmentSettingsService, IGeoLocationProvider geoLocationProvider)
+			IDepartmentSettingsService departmentSettingsService, IGeoLocationProvider geoLocationProvider,
+			IUnitsService unitsService, IStringLocalizer<Resgrid.Localization.Areas.User.Orders.Orders> localizer)
 		{
 			_resourceOrdersService = resourceOrdersService;
 			_customStateService = customStateService;
 			_departmentsService = departmentsService;
 			_departmentSettingsService = departmentSettingsService;
 			_geoLocationProvider = geoLocationProvider;
+			_unitsService = unitsService;
+			_localizer = localizer;
 		}
 
 		#endregion Private Members and Constructors
@@ -171,11 +179,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			// A new order is always a new row with new items: posted ids would make the save update other rows by key.
 			// The form never posts the item collection; it is rebuilt from the itemResource_ fields below.
-			if (model.Order != null)
-			{
-				model.Order.ResourceOrderId = 0;
-				model.Order.Items = null;
-			}
+			if (model.Order == null)
+				return BadRequest();
+
+			model.Order.ResourceOrderId = 0;
+			model.Order.Items = null;
+
+			// Checked before the save: an order without items cannot be filled.
+			if (!form.Keys.Any(x => x.StartsWith("itemResource_")))
+				ModelState.AddModelError("", _localizer["OrderNeedsItems"].Value);
 
 			if (ModelState.IsValid)
 			{
@@ -253,6 +265,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("Index");
 			}
 
+			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
+
 			return View(model);
 		}
 
@@ -267,15 +281,34 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 
 			// Orders from other departments are only visible when they are open to mutual-aid fills
-			if (model.Order.DepartmentId != DepartmentId)
-			{
-				var visibleOrders = await _resourceOrdersService.GetOpenAvailableOrdersAsync(DepartmentId);
-
-				if (visibleOrders == null || !visibleOrders.Any(x => x.ResourceOrderId == orderId))
-					return Unauthorized();
-			}
+			if (model.Order.DepartmentId != DepartmentId && !await IsOpenToDepartmentAsync(orderId))
+				return Unauthorized();
 
 			return View(model);
+		}
+
+		/// <summary>Another department's order that is open, shared and in range: the list GetAvailableOrders shows.</summary>
+		private async Task<bool> IsOpenToDepartmentAsync(int orderId)
+		{
+			var visibleOrders = await _resourceOrdersService.GetOpenAvailableOrdersAsync(DepartmentId);
+
+			return visibleOrders != null && visibleOrders.Any(x => x.ResourceOrderId == orderId);
+		}
+
+		/// <summary>The rule for filling: an open order of the department's own, or one open to it.</summary>
+		private async Task<bool> CanFillOrderAsync(ResourceOrder order)
+		{
+			if (order == null)
+				return false;
+
+			return order.DepartmentId == DepartmentId ? !order.CloseDate.HasValue : await IsOpenToDepartmentAsync(order.ResourceOrderId);
+		}
+
+		private async Task<ResourceOrder> GetOrderForFillAsync(ResourceOrderFill fill)
+		{
+			var item = fill == null ? null : await _resourceOrdersService.GetOrderItemByIdAsync(fill.ResourceOrderItemId);
+
+			return item == null ? null : await _resourceOrdersService.GetOrderByIdAsync(item.ResourceOrderId);
 		}
 
 		[HttpPost]
@@ -283,17 +316,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> AcceptFill(int fillId)
 		{
-			var model = new ViewOrderView();
-			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
+			// The fill is loaded without its item and order, so both are read here.
+			var order = await GetOrderForFillAsync(await _resourceOrdersService.GetOrderFillByIdAsync(fillId));
 
-			var fill = await _resourceOrdersService.GetOrderFillByIdAsync(fillId);
-
-			if (fill?.OrderItem?.Order == null || fill.OrderItem.Order.DepartmentId != DepartmentId)
+			if (order == null || order.DepartmentId != DepartmentId)
 				return Unauthorized();
 
 			await _resourceOrdersService.SetFillStatusAsync(fillId, UserId, true);
 
-			return RedirectToAction("View", new {orderId = fill.OrderItem.Order.ResourceOrderId});
+			return RedirectToAction("View", new {orderId = order.ResourceOrderId});
 		}
 
 		[Authorize]
@@ -302,6 +333,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var model = new FillOrderView();
 			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			model.Order = await _resourceOrdersService.GetOrderByIdAsync(orderId);
+
+			if (!await CanFillOrderAsync(model.Order))
+				return Unauthorized();
+
 			model.Fill = new ResourceOrderFill();
 
 			model.SetUsers(await _departmentsService.GetAllUsersForDepartmentAsync(DepartmentId, false, true), await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId));
@@ -317,7 +352,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var model = new FillItemView();
 			model.Error = error;
 			model.ErrorMessage = HttpUtility.UrlDecode(errorMessage);
-			model.Fill = await _resourceOrdersService.GetOrderFillByIdAsync(id);
+
+			if (!error)
+			{
+				model.Fill = await _resourceOrdersService.GetOrderFillByIdAsync(id);
+
+				if (model.Fill == null || (model.Fill.DepartmentId != DepartmentId && (await GetOrderForFillAsync(model.Fill))?.DepartmentId != DepartmentId))
+					return Unauthorized();
+			}
 
 			return View(model);
 		}
@@ -332,7 +374,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (data == null || data.Id == 0 || data.Units == null || data.Units.Count() <= 0)
 			{
 				model.Error = true;
-				model.ErrorMessage = "There was an issue trying to process you fill. Please open the order and try the fill again.";
+				model.ErrorMessage = ScreenTexts.Get("Lists.FillFailed");
 
 				return View(model);
 			}
@@ -341,12 +383,31 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (item == null)
 			{
 				model.Error = true;
-				model.ErrorMessage = "Unable to find this order. The order may be been closed or removed.";
+				model.ErrorMessage = ScreenTexts.Get("Lists.OrderNotFound");
 
 				return View(model);
 			}
 
 			var order = await _resourceOrdersService.GetOrderByIdAsync(item.ResourceOrderId);
+
+			if (!await CanFillOrderAsync(order))
+				return Unauthorized();
+
+			// The offered units and the lead have to be the filling department's own.
+			var unitIds = data.Units.Distinct().ToList();
+			var ownUnits = await _unitsService.GetUnitsForDepartmentUnlimitedAsync(DepartmentId);
+
+			if (ownUnits == null || unitIds.Any(x => ownUnits.All(u => u.UnitId != x)))
+				return Unauthorized();
+
+			if (!string.IsNullOrWhiteSpace(data.LeadUserId))
+			{
+				var lead = await _departmentsService.GetDepartmentMemberAsync(data.LeadUserId, DepartmentId, false);
+
+				if (lead == null || lead.IsDeleted)
+					return Unauthorized();
+			}
+
 			var settings = await _resourceOrdersService.GetSettingsByDepartmentIdAsync(order.DepartmentId);
 			var department = await _departmentsService.GetDepartmentByIdAsync(order.DepartmentId);
 
@@ -372,7 +433,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			fill.Units = new List<ResourceOrderFillUnit>();
-			foreach (var unit in data.Units)
+			foreach (var unit in unitIds)
 			{
 				var itemUnit = new ResourceOrderFillUnit();
 				itemUnit.UnitId = unit;
@@ -396,7 +457,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var orderJson = new ResourceOrderJson();
 				orderJson.Id = order.ResourceOrderId;
-				orderJson.DepartmentId = order.ResourceOrderId;
+				orderJson.DepartmentId = order.DepartmentId;
 				orderJson.Type = order.Type;
 				orderJson.AllowPartialFills = order.AllowPartialFills;
 				orderJson.Title = order.Title;
@@ -423,11 +484,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (order.CloseDate.HasValue)
 				{
-					orderJson.Status = "Open";
+					orderJson.Status = _localizer["ClosedLabel"];
 				}
 				else
 				{
-					orderJson.Status = "Closed";
+					orderJson.Status = _localizer["OpenLabel"];
 				}
 
 				if (order.Items != null)
@@ -440,16 +501,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				switch (order.Visibility)
 				{
 					case 0:
-						orderJson.VisibilityName = "Range";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Range");
 						break;
 					case 1:
-						orderJson.VisibilityName = "Geofence";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Geofence");
 						break;
 					case 2:
-						orderJson.VisibilityName = "Linked";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Linked");
 						break;
 					case 3:
-						orderJson.VisibilityName = "Unrestricted";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Unrestricted");
 						break;
 				}
 
@@ -470,7 +531,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var orderJson = new ResourceOrderJson();
 				orderJson.Id = order.ResourceOrderId;
-				orderJson.DepartmentId = order.ResourceOrderId;
+				orderJson.DepartmentId = order.DepartmentId;
 				orderJson.Type = order.Type;
 				orderJson.AllowPartialFills = order.AllowPartialFills;
 				orderJson.Title = order.Title;
@@ -497,11 +558,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (order.CloseDate.HasValue)
 				{
-					orderJson.Status = "Open";
+					orderJson.Status = _localizer["ClosedLabel"];
 				}
 				else
 				{
-					orderJson.Status = "Closed";
+					orderJson.Status = _localizer["OpenLabel"];
 				}
 
 				if (order.Items != null)
@@ -514,16 +575,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				switch (order.Visibility)
 				{
 					case 0:
-						orderJson.VisibilityName = "Range";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Range");
 						break;
 					case 1:
-						orderJson.VisibilityName = "Geofence";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Geofence");
 						break;
 					case 2:
-						orderJson.VisibilityName = "Linked";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Linked");
 						break;
 					case 3:
-						orderJson.VisibilityName = "Unrestricted";
+						orderJson.VisibilityName = ScreenTexts.Get("Enum.ResourceOrderVisibilites.Unrestricted");
 						break;
 				}
 

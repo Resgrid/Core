@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.Logs.UnitBlockPartialView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Logs.Logs> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 <div id='unit_@Model.UnitId' class='unit-block'>
 	<a class="close" onclick="resgrid.logs.newlog.removeUnit(@Model.UnitId);" href="#">×</a>
 	<strong>@Model.UnitName</strong>
@@ -9,7 +10,7 @@
 			<input id='unit_dispatchtime_@Model.UnitId' name='unit_dispatchtime_@Model.UnitId' type='text' onkeydown="javascript:return false;" />
 		</div>
 		<div class='col-md-3'>
-			<strong style="display: block;"><small>@commonLocalizer["Enrotue"]</small></strong>
+			<strong style="display: block;"><small>@screenText["BuiltIn.Enroute"]</small></strong>
 			<input id='unit_enroutetime_@Model.UnitId' name='unit_enroutetime_@Model.UnitId' type='text' onkeydown="javascript:return false;" />
 		</div>
 		<div class='col-md-3'>
@@ -41,7 +42,7 @@
 			$('#unit_inquarterstime_@Model.UnitId').datetimepicker({ step: 5 });
 
 			$('#unit_personnel_@Model.UnitId').select2({
-				placeholder: "Select Personnel for @Model.UnitName ...",
+				placeholder: "@JsEncoder.Encode(screenText["Logs.SelectPersonnelForUnit", Model.UnitName])",
 				allowClear: true,
 				multiple: true,
 				ajax: {

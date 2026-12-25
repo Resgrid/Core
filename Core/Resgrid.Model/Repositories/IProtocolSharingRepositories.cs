@@ -33,6 +33,20 @@ namespace Resgrid.Model.Repositories
 		Task<bool> TryRevokeAsync(int departmentId, int protocolPublicLinkId, string userId, DateTime revokedOnUtc, CancellationToken cancellationToken = default);
 	}
 
+	/// <summary>Protocol reads counted per day (Protocols P5 analytics, ProtocolUsageDaily).</summary>
+	public interface IProtocolUsageDailyRepository : IRepository<ProtocolUsageDaily>
+	{
+		/// <summary>Adds to the (department, protocol, version, surface, day) row, creating it on the first read of the day.</summary>
+		Task RecordAsync(int departmentId, int dispatchProtocolId, int protocolVersionId, ProtocolUsageSurfaces surface, DateTime utcNow, int opens, int readers, int views,
+			CancellationToken cancellationToken = default);
+
+		/// <summary>Each protocol version's reads summed over [from, to).</summary>
+		Task<List<ProtocolUsageSummaryRow>> GetSummaryAsync(int departmentId, DateTime fromUtc, DateTime toUtc);
+
+		/// <summary>The department's reads per day over [from, to), oldest first (days without a read are absent).</summary>
+		Task<List<ProtocolUsageDayTotal>> GetDailyAsync(int departmentId, DateTime fromUtc, DateTime toUtc);
+	}
+
 	/// <summary>Zero-result protocol searches (Protocols P5 analytics, M0390).</summary>
 	public interface IProtocolSearchMissesRepository : IRepository<ProtocolSearchMiss>
 	{

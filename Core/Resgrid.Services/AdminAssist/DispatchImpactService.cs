@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Resgrid.Model;
 using Resgrid.Model.AdminAssist;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 
@@ -96,6 +97,7 @@ namespace Resgrid.Services.AdminAssist
 			var currentShift = Setting(DepartmentSettingTypes.DispatchShiftInsteadOfGroup);
 			var currentCrew = Setting(DepartmentSettingTypes.UnitDispatchAlsoDispatchToAssignedPersonnel);
 			var currentGroup = Setting(DepartmentSettingTypes.UnitDispatchAlsoDispatchToGroup);
+			var pageExternal = Setting(DepartmentSettingTypes.PageExternalResources);
 			var ownedGroups = (await groups.GetAllGroupsByDepartmentIdAsync(actor.DepartmentId).WaitAsync(ct))?.ToList() ?? throw new InvalidOperationException();
 			Consume(ownedGroups.Count + ownedGroups.Sum(g => g.Members?.Count ?? 0));
 			var groupMap = ownedGroups.ToDictionary(g => g.DepartmentGroupId);
@@ -151,6 +153,10 @@ namespace Resgrid.Services.AdminAssist
 			// a release made in between.
 			var released = new SortedSet<string>(((await releases.GetByCallIdAsync(call.CallId).WaitAsync(ct)) ?? throw new InvalidOperationException())
 				.Where(r => r != null && !string.IsNullOrWhiteSpace(r.UserId)).Select(r => r.UserId), StringComparer.OrdinalIgnoreCase);
+			// Members of external groups are not paged either, however a route reaches them, unless the department pages them.
+			if (!pageExternal)
+				released.UnionWith(DepartmentGroupHierarchy.GetExternalGroupIds(ownedGroups).SelectMany(id => groupMap[id].Members ?? new List<DepartmentGroupMember>())
+					.Where(m => !string.IsNullOrWhiteSpace(m?.UserId)).Select(m => m.UserId));
 			if (released.Count > 0)
 				routes = routes.Where(r => r.Kind != DispatchRouteKind.Direct || !r.Members.Any(m => released.Contains(m ?? string.Empty))).ToList();
 			foreach (var userId in routes.SelectMany(r => r.Members.Concat(r.OnDutyMembers ?? Array.Empty<string>())).Distinct(StringComparer.Ordinal))

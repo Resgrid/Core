@@ -56,6 +56,13 @@ namespace Resgrid.Model.Services
 		Task<DepartmentMember> DeleteUserAsync(int departmentId, string userIdToDelete, string deletingUserId,
 			CancellationToken cancellationToken = default(CancellationToken));
 
+		/// <summary>
+		/// Whether the account behind a member of <paramref name="departmentId"/> also belongs to someone else: a (not removed)
+		/// membership of any other department, or a system role. The sign-in email, password, phones and verification state are the
+		/// account's, not the department's, so an administrator of one department must not change them for such an account.
+		/// </summary>
+		Task<bool> IsAccountSharedOutsideDepartmentAsync(int departmentId, string userId);
+
 		Task<DepartmentMember> JoinDepartmentAsync(int departmentId, string userId,
 			CancellationToken cancellationToken = default(CancellationToken));
 

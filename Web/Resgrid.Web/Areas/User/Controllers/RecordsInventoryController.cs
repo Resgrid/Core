@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Inventories;
 using Resgrid.Model.Services;
@@ -107,7 +108,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else
 				{
 					ViewBag.InventoryUnavailable = true;
-					model.ErrorMessage = ex.Code == "InventoryChoiceLimitExceeded" ? "There are too many inventory choices to load this form. Ask an administrator to reduce the active inventory selection before recording usage." : UnableToComplete;
+					model.ErrorMessage = ex.Code == "InventoryChoiceLimitExceeded" ? ScreenTexts.Get("Records.TooManyInventoryChoices") : UnableToComplete;
 				}
 			}
 			catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException || ex is JsonException)

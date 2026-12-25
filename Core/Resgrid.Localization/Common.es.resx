@@ -943,4 +943,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>Su departamento ha alcanzado por ahora su límite de envío, por lo que no se puede enviar el correo de bienvenida y esta persona no se agregó. Inténtelo de nuevo más tarde o agréguela sin enviar el correo de bienvenida.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Su departamento ya tiene un enlace con este departamento.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Introduzca solo la dirección de correo electrónico, por ejemplo nombre@example.com.</value>
+  </data>
 </root>

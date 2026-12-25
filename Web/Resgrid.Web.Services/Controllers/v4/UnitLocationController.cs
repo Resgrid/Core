@@ -7,6 +7,7 @@ using Resgrid.Web.Services.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Web.Services.Models.v4.UnitLocation;
 using Resgrid.Model;
+using Resgrid.Model.Helpers;
 using System;
 using System.Net.Mime;
 using Microsoft.AspNetCore.Authorization;
@@ -56,16 +57,20 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (locationInput == null)
 				return BadRequest();
 
-			if (string.IsNullOrWhiteSpace(locationInput.UnitId))
+			if (!int.TryParse(locationInput.UnitId, out var parsedUnitId))
 				return BadRequest();
 
-			var unit = await _unitsService.GetUnitByIdAsync(int.Parse(locationInput.UnitId));
+			var unit = await _unitsService.GetUnitByIdAsync(parsedUnitId);
 
 			// A deleted unit is no longer tracked (an app may still have it selected).
 			if (unit == null || unit.IsDeleted)
 				return BadRequest();
 
 			if (unit.DepartmentId != DepartmentId)
+				return Unauthorized();
+
+			// Security > View Units, as when setting the unit's status: a unit the member may not see can't be moved on the map.
+			if (!await _authorizationService.CanUserViewUnitViaMatrixAsync(unit.UnitId, UserId, DepartmentId))
 				return Unauthorized();
 
 			if (!this.ModelState.IsValid)
@@ -75,12 +80,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				var location = new UnitLocationEvent();
 				location.DepartmentId = DepartmentId;
-				location.UnitId = int.Parse(locationInput.UnitId);
+				location.UnitId = unit.UnitId;
 
-				if (locationInput.Timestamp.HasValue)
-					location.Timestamp = locationInput.Timestamp.Value;
-				else
-					location.Timestamp = DateTime.UtcNow;
+				location.Timestamp = StatusTimestampHelper.ResolveLocationTime(locationInput.Timestamp, DateTime.UtcNow);
 
 				if (!String.IsNullOrWhiteSpace(locationInput.Latitude) && locationInput.Latitude != "NaN" && !String.IsNullOrWhiteSpace(locationInput.Longitude) && locationInput.Longitude != "NaN")
 				{
@@ -141,10 +143,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new UnitLocationResult();
 
-			if (String.IsNullOrWhiteSpace(unitId))
+			if (!int.TryParse(unitId, out var parsedUnitId))
 				return BadRequest();
 
-			var unit = await _unitsService.GetUnitByIdAsync(int.Parse(unitId));
+			var unit = await _unitsService.GetUnitByIdAsync(parsedUnitId);
 
 			if (unit == null)
 			{

@@ -35,7 +35,7 @@ namespace Resgrid.Tests.Web.User
 
 			M<IRouteService>().Setup(x => x.GetRoutePlanByIdAsync(PlanId)).ReturnsAsync(new RoutePlan { RoutePlanId = PlanId, DepartmentId = DepartmentId, Name = "Dialysis run" });
 			M<IRouteService>().Setup(x => x.GetInstanceStopsAsync(It.IsAny<string>())).ReturnsAsync(new List<RouteInstanceStop>());
-			M<IRouteService>().Setup(x => x.GetInstancesForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<RouteInstance>
+			M<IRouteService>().Setup(x => x.GetInstancesForPlanAsync(DepartmentId, PlanId)).ReturnsAsync(new List<RouteInstance>
 			{
 				new RouteInstance { RouteInstanceId = "run-1", RoutePlanId = PlanId, DepartmentId = DepartmentId, UnitId = 3, CallId = 42 },
 				new RouteInstance { RouteInstanceId = "run-2", RoutePlanId = PlanId, DepartmentId = DepartmentId, UnitId = 4, CallId = 77 },

@@ -12,5 +12,8 @@ namespace Resgrid.Web.Tts.Configuration
 
 		[Range(1, 3600)]
 		public int WindowSeconds { get; set; } = 60;
+
+		[Range(1, 1000)]
+		public int MaxBatchItems { get; set; } = 50;
 	}
 }

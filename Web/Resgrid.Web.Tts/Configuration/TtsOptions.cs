@@ -119,6 +119,7 @@ namespace Resgrid.Web.Tts.Configuration
 			"No status selection made. Returning to the main menu.",
 			"Invalid staffing selection. Returning to the main menu.",
 			"No staffing selection made. Returning to the main menu.",
+			"The number you are calling from is not verified. To set your status or staffing by phone, verify it in your Resgrid profile.",
 			"Thank you. Your response has been recorded.",
 			"Please wait while we prepare your dispatch information.",
 			"Please wait while we gather that information."

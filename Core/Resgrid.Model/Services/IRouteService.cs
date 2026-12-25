@@ -17,6 +17,9 @@ namespace Resgrid.Model.Services
 		// Route Stop CRUD
 		Task<RouteStop> SaveRouteStopAsync(RouteStop routeStop, CancellationToken cancellationToken = default);
 		Task<List<RouteStop>> GetRouteStopsForPlanAsync(string routePlanId);
+
+		/// <summary>How many stops each of the department's plans has, by plan id. A plan without stops is not listed.</summary>
+		Task<Dictionary<string, int>> GetRouteStopCountsForDepartmentAsync(int departmentId);
 		Task<List<RouteStop>> GetRouteStopsForContactAsync(string contactId, int departmentId);
 		/// <summary>Renumbers the plan's stops 1..n in the given order (stops not listed follow, in their current order).</summary>
 		Task<bool> ReorderRouteStopsAsync(string routePlanId, List<string> orderedStopIds, CancellationToken cancellationToken = default);
@@ -25,6 +28,9 @@ namespace Resgrid.Model.Services
 		// Route Schedule CRUD
 		Task<RouteSchedule> SaveRouteScheduleAsync(RouteSchedule schedule, CancellationToken cancellationToken = default);
 		Task<List<RouteSchedule>> GetSchedulesForPlanAsync(string routePlanId);
+
+		/// <summary>The schedules of every plan of the department that is not deleted.</summary>
+		Task<List<RouteSchedule>> GetSchedulesForDepartmentAsync(int departmentId);
 		Task<List<RouteSchedule>> GetDueSchedulesAsync(DateTime asOfDate);
 		Task<bool> DeleteRouteScheduleAsync(string routeScheduleId, CancellationToken cancellationToken = default);
 
@@ -55,6 +61,9 @@ namespace Resgrid.Model.Services
 
 		/// <summary>In-progress and paused instances only, without geometry or notes (the home dashboard's route widget).</summary>
 		Task<List<RouteInstance>> GetActiveInstancesForDepartmentAsync(int departmentId);
+
+		/// <summary>Every run of one of the department's plans, newest first.</summary>
+		Task<List<RouteInstance>> GetInstancesForPlanAsync(int departmentId, string routePlanId);
 		Task<List<RouteInstance>> GetInstancesByDateRangeAsync(int departmentId, DateTime startDate, DateTime endDate);
 
 		// Stop Check-in/Check-out

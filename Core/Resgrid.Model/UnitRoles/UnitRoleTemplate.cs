@@ -33,6 +33,9 @@ namespace Resgrid.Model.UnitRoles
 		/// <summary>Number of seats in the crew.</summary>
 		public int RoleCount => Roles?.Count ?? 0;
 
+		/// <summary>The English search text of a translated copy, so an English word still finds it.</summary>
+		internal string AlsoSearch { get; set; }
+
 		/// <summary>
 		/// A single lowercased blob of all searchable text (name, category, description, keywords and every
 		/// role/seat name). Powers client-side search/filtering in the template picker.
@@ -41,7 +44,7 @@ namespace Resgrid.Model.UnitRoles
 		{
 			get
 			{
-				var parts = new List<string> { Name, Category, Description };
+				var parts = new List<string> { Name, Category, Description, AlsoSearch };
 
 				if (Keywords != null)
 					parts.AddRange(Keywords);

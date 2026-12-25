@@ -765,7 +765,7 @@
   <data name="IntakeHistory.Verify" xml:space="preserve">
     <value>التحقق من المصدر</value>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>مراجعة هذا السجل</value>
   </data>
   <data name="IntakeHistory.Reviewer" xml:space="preserve">
@@ -952,4 +952,6 @@
   <data name="VoiceReview.Restart" xml:space="preserve"><value>إعادة بدء السيناريو</value></data>
   <data name="VoiceReview.Finish" xml:space="preserve"><value>اكتمل الاستقبال</value></data>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>قد تكون تقارير هذا الشهر غير مكتملة لأن بعض السجلات الأصلية انتهت صلاحيتها قبل بدء العدّ الدائم.</value></data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>تم حفظ تغييراتك.</value></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>تعذّر حفظ تغييراتك. تحقّق من الحقول وحدّث الصفحة ثم حاول مرة أخرى.</value></data>
 </root>

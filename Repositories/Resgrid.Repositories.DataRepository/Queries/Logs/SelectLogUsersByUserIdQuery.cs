@@ -17,7 +17,7 @@ namespace Resgrid.Repositories.DataRepository.Queries.Logs
 		{
 			var query = _sqlConfiguration.SelectLogUsersByUserIdQuery
 				.ReplaceQueryParameters(_sqlConfiguration, _sqlConfiguration.SchemaName,
-					_sqlConfiguration.LogsTable,
+					_sqlConfiguration.LogUsersTable,
 					_sqlConfiguration.ParameterNotation,
 					new string[] { "%USERID%" },
 					new string[] { "UserId" });

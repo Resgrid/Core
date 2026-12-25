@@ -42,6 +42,8 @@ namespace Resgrid.Tests.Security
 
 			var departments = new Mock<IDepartmentsService>();
 			departments.Setup(d => d.GetDepartmentByNameAsync("DEPT")).ReturnsAsync(new Department { DepartmentId = DepartmentId, Code = "DEPT" });
+			departments.Setup(d => d.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId, Code = "DEPT", Name = "Secret Department" });
+			departments.Setup(d => d.GetAllDepartmentsForUserAsync(_user.Id)).ReturnsAsync(new System.Collections.Generic.List<DepartmentMember> { new() { DepartmentId = DepartmentId, UserId = _user.Id } });
 			var sso = new Mock<IDepartmentSsoService>();
 			sso.Setup(s => s.ValidateExternalTokenAsync(DepartmentId, SsoProviderType.Oidc, "id-token", "DEPT", It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new ClaimsPrincipal(new ClaimsIdentity("oidc")));
@@ -64,7 +66,7 @@ namespace Resgrid.Tests.Security
 			_controller = new ConnectController(Mock.Of<IUsersService>(), Mock.Of<IUserProfileService>(), departments.Object, signIn.Object, _users.Object,
 				audits.Object, sso.Object, Mock.Of<IEncryptionService>(), Mock.Of<ICacheProvider>(), Mock.Of<IUserSessionService>(),
 				Mock.Of<IExternalIdentityLinkService>(), _mfaPolicy.Object, Mock.Of<IMfaEvidenceService>(),
-				Mock.Of<IMfaLoginTransactionService>(), _broker.Object, Mock.Of<ILoginThrottleService>())
+				Mock.Of<IMfaLoginTransactionService>(), _broker.Object, Mock.Of<ILoginThrottleService>(), Mock.Of<IDepartmentActivationService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = http }
 			};
@@ -134,6 +136,28 @@ namespace Resgrid.Tests.Security
 
 			Error(result).Should().Be("invalid_totp");
 			_users.Verify(m => m.AccessFailedAsync(_user), Times.Once);
+		}
+
+		[Test]
+		public async Task A_locked_out_account_without_an_authenticator_is_refused_too()
+		{
+			_users.Setup(m => m.GetTwoFactorEnabledAsync(_user)).ReturnsAsync(false);
+			_users.Setup(m => m.IsLockedOutAsync(_user)).ReturnsAsync(true);
+
+			Error(await _controller.ExternalToken("oidc", "id-token", "DEPT", null, null, null, CancellationToken.None)).Should().Be("invalid_grant");
+		}
+
+		[Test]
+		public async Task Asking_whether_a_user_has_sso_never_tells_who_exists_or_where_they_belong()
+		{
+			_users.Setup(m => m.FindByNameAsync("user1")).ReturnsAsync(_user);
+
+			async Task<string> AskAsync(string username, int? departmentId) => JObject.FromObject((await _controller.GetSsoConfigForUser(username, departmentId, CancellationToken.None))
+				.Result.Should().BeOfType<OkObjectResult>().Subject.Value)["Data"].ToString();
+
+			var unknown = await AskAsync("nobody", DepartmentId);
+			(await AskAsync("user1", DepartmentId)).Should().Be(unknown, "a member of a department without single sign-on");
+			(await AskAsync("user1", 999)).Should().Be(unknown, "an account outside the named department");
 		}
 
 		[Test]

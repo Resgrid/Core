@@ -58,6 +58,7 @@
     "es": "Asignar formación y seguir las cualificaciones",
     "fr": "Attribuer des formations et suivre les qualifications",
     "it": "Assegnare formazione e seguire le qualifiche",
+    "nl": "Opleidingen toewijzen en kwalificaties opvolgen",
     "pl": "Przypisuj szkolenia i śledź kwalifikacje",
     "sv": "Tilldela utbildning och följ behörigheter",
     "uk": "Призначайте навчання та відстежуйте кваліфікації"
@@ -75,6 +76,7 @@
         "es": "¿Dónde ve un miembro la formación que se le asignó?",
         "fr": "Où un membre voit-il les formations qui lui sont attribuées ?",
         "it": "Dove vede un membro la formazione assegnata?",
+        "nl": "Waar ziet een lid de opleidingen die aan hem of haar zijn toegewezen?",
         "pl": "Gdzie członek widzi przypisane mu szkolenia?",
         "sv": "Var ser en medlem utbildningen som tilldelats hen?",
         "uk": "Де учасник бачить призначене йому навчання?"
@@ -90,6 +92,7 @@
             "es": "En Mi formación",
             "fr": "Dans Ma formation",
             "it": "In La mia formazione",
+            "nl": "In Mijn opleidingen",
             "pl": "W sekcji Moje szkolenia",
             "sv": "Under Min utbildning",
             "uk": "У розділі «Моє навчання»"
@@ -105,6 +108,7 @@
             "es": "En la página de facturación",
             "fr": "Sur la page de facturation",
             "it": "Nella pagina di fatturazione",
+            "nl": "Op de facturatiepagina",
             "pl": "Na stronie rozliczeń",
             "sv": "På faktureringssidan",
             "uk": "На сторінці оплати"
@@ -120,6 +124,7 @@
             "es": "En el registro de llamadas",
             "fr": "Dans le journal des interventions",
             "it": "Nel registro delle chiamate",
+            "nl": "In het interventielogboek",
             "pl": "W rejestrze zgłoszeń",
             "sv": "I larmloggen",
             "uk": "У журналі викликів"
@@ -139,6 +144,7 @@
         "es": "¿Qué debe ocurrir cuando una certificación está por caducar?",
         "fr": "Que doit-il se passer quand une certification arrive à expiration ?",
         "it": "Che cosa deve succedere quando una certificazione sta per scadere?",
+        "nl": "Wat moet er gebeuren wanneer een attest bijna vervalt?",
         "pl": "Co powinno się stać, gdy certyfikat wkrótce wygaśnie?",
         "sv": "Vad ska hända när ett certifikat snart går ut?",
         "uk": "Що має статися, коли сертифікація скоро спливає?"
@@ -154,6 +160,7 @@
             "es": "Nada",
             "fr": "Rien",
             "it": "Niente",
+            "nl": "Niets",
             "pl": "Nic",
             "sv": "Ingenting",
             "uk": "Нічого"
@@ -169,6 +176,7 @@
             "es": "El miembro la renueva y se actualiza el registro",
             "fr": "Le membre la renouvelle et le dossier est mis à jour",
             "it": "Il membro la rinnova e il registro viene aggiornato",
+            "nl": "Het lid verlengt het en de registratie wordt bijgewerkt",
             "pl": "Członek ją odnawia, a wpis jest aktualizowany",
             "sv": "Medlemmen förnyar det och posten uppdateras",
             "uk": "Учасник її подовжує, і запис оновлюється"
@@ -184,6 +192,7 @@
             "es": "Se elimina al miembro",
             "fr": "Le membre est supprimé",
             "it": "Il membro viene eliminato",
+            "nl": "Het lid wordt verwijderd",
             "pl": "Członek zostaje usunięty",
             "sv": "Medlemmen raderas",
             "uk": "Учасника видаляють"
@@ -203,6 +212,7 @@
         "es": "La formación completada desaparece del expediente del miembro.",
         "fr": "Les formations terminées disparaissent du relevé du membre.",
         "it": "La formazione completata scompare dal libretto del membro.",
+        "nl": "Voltooide opleidingen verdwijnen uit het opleidingsoverzicht van het lid.",
         "pl": "Ukończone szkolenia znikają z wykazu szkoleń członka.",
         "sv": "Slutförd utbildning försvinner från medlemmens utbildningsintyg.",
         "uk": "Завершене навчання зникає із залікової книжки учасника."

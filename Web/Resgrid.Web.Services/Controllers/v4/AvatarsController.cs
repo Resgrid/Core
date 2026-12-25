@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Services;
+using Resgrid.Services;
 using System;
 using System.IO;
 using System.Net.Mime;
@@ -99,7 +100,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 			int width = 0;
 			int height = 0;
 
-			using (Image image = Image.Load(img.OpenReadStream()))
+			byte[] uploaded;
+			using (var source = new MemoryStream())
+			{
+				await img.CopyToAsync(source);
+				uploaded = source.ToArray();
+			}
+
+			if (!SafeImages.TryValidate(uploaded, SafeImages.MaxPixels, out _))
+				return BadRequest();
+
+			using (Image image = SafeImages.Load(uploaded))
 			{
 				//image.Mutate(x => x
 				//	 .Resize(image.Width / 2, image.Height / 2)
@@ -154,23 +165,26 @@ namespace Resgrid.Web.Services.Controllers.v4
 				!Uri.TryCreate(model.imgUrl, UriKind.Absolute, out var originalUri))
 				return BadRequest();
 
-			var originalId = originalUri.Query.Replace("?id=", "");
+			// The URL Upload returned: "?id=…", with "&type=1" after it when the client sent a type.
+			var originalId = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(originalUri.Query).TryGetValue("id", out var ids) ? ids.ToString() : null;
 
 			// The crop overwrites the avatar the URL names, so that member is the one checked, not the URL's host.
 			if (!await CanChangeAvatarAsync(originalId))
 				return Unauthorized();
 
+			if (!SafeImages.IsScaledSizeAllowed(model.imgW, model.imgH))
+				return BadRequest();
+
 			try
 			{
 				byte[] imgArray;
 
-				using (var ms = new MemoryStream(await _imageService.GetImageAsync(ImageTypes.Avatar, originalId)))
-				using (var image = Image.Load(ms))
+				using (var image = SafeImages.Load(await _imageService.GetImageAsync(ImageTypes.Avatar, originalId)))
 				{
 					// load the original picture and resample it to the scaled values
-					var bitmap = ImageUtils.Resize(image, (int)model.imgW, (int)model.imgH);
+					using var bitmap = ImageUtils.Resize(image, (int)model.imgW, (int)model.imgH);
 
-					var croppedBitmap = ImageUtils.Crop(bitmap, model.imgX1, model.imgY1, model.cropW, model.cropH);
+					using var croppedBitmap = ImageUtils.Crop(bitmap, model.imgX1, model.imgY1, model.cropW, model.cropH);
 
 					using (var ms2 = new MemoryStream())
 					{

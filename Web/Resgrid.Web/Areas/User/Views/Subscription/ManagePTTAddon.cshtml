@@ -3,6 +3,7 @@
 @model Resgrid.Web.Areas.User.Models.Subscription.BuyAddonView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Subscription.Subscription> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Addons.Addons> addonLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["BuyAddonHeader"];
     var pttAddon = Resgrid.Web.Areas.User.Models.Subscription.AddonCatalog.Get(PlanAddonTypes.PTT);
@@ -94,7 +95,10 @@
                         <div class="row">
                             <div class="col-md-8 col-md-offset-1 col-md-pull-1">
                                 <p class="text-info">
-                                    <b><span id="packCount">x</span></b> Ten Concurrent Push to Talk User Packs for a total <b><span id="packUserTotal">x</span></b> users costing @Resgrid.Web.Areas.User.Models.Subscription.AddonCatalog.CurrencySymbol<b><span id="packCost">10</span></b> a month
+                                    @Html.Raw(string.Format(Html.Encode(screenText["Subscription.PttPackSummary"].Value),
+                                        "<b><span id=\"packCount\">x</span></b>",
+                                        "<b><span id=\"packUserTotal\">x</span></b>",
+                                        Html.Encode(Resgrid.Web.Areas.User.Models.Subscription.AddonCatalog.CurrencySymbol) + "<b><span id=\"packCost\">10</span></b>"))
                                 </p>
                             </div>
                         </div>
@@ -102,7 +106,7 @@
                         <div class="row">
                             <div class="col-md-8 col-md-offset-1 col-md-pull-1">
                                 <div class="alert alert-warning">
-                                    If you agree to the changes press save, else use the browsers back button or press @commonLocalizer["Cancel"]
+                                    @screenText["Subscription.PttAgree", commonLocalizer["Cancel"].Value]
                                     </div>
                             </div>
                         </div>

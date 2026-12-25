@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Billing.Api;
 using Resgrid.Model.Helpers;
@@ -211,7 +212,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var model = await BuildAdpAddonViewAsync();
 			if (model == null)
-				return StatusCode(StatusCodes.Status500InternalServerError, "Unable to load the Advanced Data Protection add-on. Please try again.");
+				return StatusCode(StatusCodes.Status500InternalServerError, ScreenTexts.Get("Subscription.AdpLoadFailed"));
 
 			// An active addon belongs on the management page; sending them there beats rendering a
 			// buy button that the POST would refuse.
@@ -286,7 +287,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var model = await BuildAdpAddonViewAsync(result);
 			if (model == null)
-				return StatusCode(StatusCodes.Status500InternalServerError, "Unable to load the Advanced Data Protection add-on. Please try again.");
+				return StatusCode(StatusCodes.Status500InternalServerError, ScreenTexts.Get("Subscription.AdpLoadFailed"));
 
 			model.Attempt = Math.Clamp(attempt, 0, 100);
 			return View(model);
@@ -338,6 +339,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// </summary>
 		private async Task<List<AddonAvailability>> GetAddonAvailabilityAsync(PlanAddon pttAddon)
 		{
+			// Self-hosted (G2): no billing read; each card says what this server includes and what needs a Resgrid-hosted service.
+			if (Resgrid.Config.SelfHostedMode.IsActive)
+				return AddonCatalog.All
+					// The operator can limit Enhanced AI to listed departments; for the others it is neither included nor a hosted service.
+					.Where(definition => definition.Type != PlanAddonTypes.EnhancedAi || Resgrid.Config.SelfHostedMode.IsOperatorModelDepartment(DepartmentId))
+					.Select(definition => SelfHostedAddonEligibility.IsIncluded(definition.Type)
+					? new AddonAvailability { Definition = definition, Offered = true, IncludedOnThisServer = true }
+					: new AddonAvailability { Definition = definition, Offered = false, HostedOnly = true }).ToList();
+
 			var plans = new List<PlanAddon>();
 			var held = new List<PaymentAddon>();
 			try
@@ -430,13 +440,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private static string GetPaddleConfigurationError(string paddleEnvironment, string paddleClientToken)
 		{
 			if (string.IsNullOrWhiteSpace(paddleClientToken))
-				return "Paddle checkout is not configured. A valid client-side token is required.";
+				return ScreenTexts.Get("Subscription.PaddleTokenMissing");
 
 			if (!Config.PaymentProviderConfig.IsValidPaddleClientToken(paddleClientToken))
-				return "Paddle checkout is misconfigured. The configured client-side token must use Paddle's documented live_... or test_... format.";
+				return ScreenTexts.Get("Subscription.PaddleTokenInvalid");
 
 			if (!Config.PaymentProviderConfig.IsValidPaddleEnvironment(paddleEnvironment))
-				return "Paddle checkout is misconfigured. The configured environment must be sandbox or production.";
+				return ScreenTexts.Get("Subscription.PaddleEnvironmentInvalid");
 
 			return null;
 		}
@@ -508,13 +518,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// JSON boundary. Treat any value on its sentinel date as non-expiring so it is not
 				// shifted into year 10000 when the department has a positive UTC offset.
 				if (model.Payment.EndingOn.Date == DateTime.MaxValue.Date)
-					model.Expires = "Never";
+					model.Expires = ScreenTexts.Get("Subscription.NeverExpires");
 				else
-					model.Expires = TimeConverterHelper.TimeConverter(model.Payment.EndingOn, department).ToString("D");
+					model.Expires = TimeConverterHelper.TimeConverter(model.Payment.EndingOn, department).ToString("D", System.Globalization.CultureInfo.CurrentUICulture);
 			}
 			else
 			{
-				model.Expires = "Never";
+				model.Expires = ScreenTexts.Get("Subscription.NeverExpires");
 			}
 
 			// The Subscription/Index view dereferences Model.Payment (e.g. Payment.Cancelled) without a
@@ -664,103 +674,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(model);
 		}
 
+		/// <summary>
+		/// Where the payment-failed and receipt emails link to. Card details are only ever entered on the payment provider's own
+		/// pages, which the subscription page opens; this address must never show a card form or accept a post.
+		/// </summary>
 		[HttpGet]
 		[Authorize(Policy = ResgridResources.Department_Update)]
-		public async Task<IActionResult> UpdateBillingInfo()
+		public IActionResult UpdateBillingInfo()
 		{
-			if (!await _authorizationService.CanUserManageSubscriptionAsync(UserId, DepartmentId))
-				return Unauthorized();
-
-			var model = new BuyNowView();
-
-			if (Config.PaymentProviderConfig.IsTestMode)
-				model.StripeKey = Config.PaymentProviderConfig.TestClientKey;
-			else
-				model.StripeKey = Config.PaymentProviderConfig.ProductionClientKey;
-
-			return View(model);
-		}
-
-		[HttpPost]
-		[Authorize(Policy = ResgridResources.Department_Update)]
-		[ValidateAntiForgeryToken]
-		[RequiresRecentTwoFactor]
-		public async Task<IActionResult> UpdateBillingInfo(IFormCollection form, CancellationToken cancellationToken)
-		{
-			if (!await _authorizationService.CanUserManageSubscriptionAsync(UserId, DepartmentId))
-				return Unauthorized();
-
-			try
-			{
-				var user = _usersService.GetUserById(UserId);
-				var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
-				var stripeCustomerId = await _departmentSettingsService.GetStripeCustomerIdForDepartmentAsync(DepartmentId);
-
-				var cardToken = form["stripeToken"];
-
-				var cardService = new CardService();
-				var customerService = new CustomerService();
-
-				var updateCardOptions = new CardCreateOptions();
-				updateCardOptions.Source = new AnyOf<string, CardCreateNestedOptions>(cardToken);
-
-				Card stripeCard = await cardService.CreateAsync(stripeCustomerId, updateCardOptions, cancellationToken: cancellationToken);
-
-				var customerOptions = new CustomerUpdateOptions
-				{
-					Email = user.Email,
-					Description = department.Name,
-					DefaultSource = stripeCard.Id
-				};
-
-				Customer stripeCustomer = await customerService.UpdateAsync(stripeCustomerId, customerOptions, cancellationToken: cancellationToken);
-
-				var auditEvent = new AuditEvent();
-				auditEvent.Before = updateCardOptions.CloneJsonToString();
-				auditEvent.DepartmentId = DepartmentId;
-				auditEvent.UserId = UserId;
-				auditEvent.Type = AuditLogTypes.SubscriptionBillingInfoUpdated;
-				auditEvent.After = stripeCustomer.CloneJsonToString();
-				auditEvent.Successful = true;
-				auditEvent.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
-				auditEvent.ServerName = Environment.MachineName;
-				auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
-				_eventAggregator.SendMessage<AuditEvent>(auditEvent);
-
-				return RedirectToAction("BillingInfoUpdateSuccess", "Subscription", new { Area = "User" });
-			}
-			catch (Exception ex)
-			{
-				Logging.SendExceptionEmail(ex, "UpdateBillingInfo", DepartmentId, UserName);
-
-				return RedirectToAction("PaymentFailed", "Subscription",
-						new { Area = "User", chargeId = "", errorMessage = ex.Message });
-			}
-		}
-
-		// Called by the Update Billing Info page's Stripe card-token callback, so it takes the same rule as that page: a signed-in
-		// department admin. Bounded so a caller cannot write an arbitrarily large provider-event row.
-		[HttpPost]
-		[Authorize(Policy = ResgridResources.Department_Update)]
-		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> LogStripeResponse(StripeResponseInput input, CancellationToken cancellationToken)
-		{
-			if (!await _authorizationService.CanUserManageSubscriptionAsync(UserId, DepartmentId))
-				return Unauthorized();
-
-			const int maxLoggedLength = 2000;
-			string Bounded(string value) => value == null ? null : value.Length > maxLoggedLength ? value.Substring(0, maxLoggedLength) : value;
-
-			var providerEvent = new PaymentProviderEvent();
-			providerEvent.ProviderType = (int)PaymentMethods.Stripe;
-			providerEvent.RecievedOn = DateTime.UtcNow;
-			providerEvent.Data = $"Card Token Result: UserId:{UserId} DepartmentId:{DepartmentId} Status:{Bounded(input?.Status)} Response:{Bounded(input?.Response)}";
-			providerEvent.Processed = false;
-			providerEvent.CustomerId = "SYSTEM";
-
-			await _subscriptionsService.SavePaymentEventAsync(providerEvent, cancellationToken);
-
-			return new EmptyResult();
+			return RedirectToAction("Index", "Subscription", new { Area = "User" });
 		}
 
 		/// <summary>
@@ -880,7 +802,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			CancelView model = new CancelView();
-			model.Payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync((await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId);
+			model.Payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(DepartmentId);
 			// GetCurrentPaymentForDepartmentAsync returns null when the Billing API is unavailable; without a
 			// current payment there is nothing to cancel and model.Payment.PlanId would NRE.
 			if (model.Payment == null)
@@ -892,19 +814,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpGet]
-		public async Task<IActionResult> BillingInfoUpdateSuccess()
-		{
-			return View();
-		}
-
-
-		[HttpGet]
 		public async Task<IActionResult> StripeBillingInfoUpdateSuccess(string sessionId)
 		{
 			var model = new PaymentCompleteView();
 			model.SessionId = sessionId;
 
 			return View(model);
+		}
+
+		/// <summary>
+		/// The customer's open plan subscription: the one on the current payment, else the one the Billing API names. Null when neither
+		/// is open, because the customer's other subscriptions are add-ons that a plan cancellation must not end.
+		/// </summary>
+		public static Subscription PickPlanSubscription(IEnumerable<Subscription> subscriptions, params string[] planSubscriptionIds)
+		{
+			var open = (subscriptions ?? Enumerable.Empty<Subscription>()).Where(sub => !sub.EndedAt.HasValue).ToList();
+
+			return planSubscriptionIds.Where(id => !String.IsNullOrWhiteSpace(id))
+				.Select(id => open.FirstOrDefault(sub => sub.Id == id))
+				.FirstOrDefault(sub => sub != null);
 		}
 
 		[HttpPost]
@@ -917,7 +845,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (!model.Confirm)
-				ModelState.AddModelError("Confirm", "You must check the confirm box to cancel the subscription.");
+				ModelState.AddModelError("Confirm", ScreenTexts.Get("Subscription.ConfirmCancelRequired"));
 
 			if (ModelState.IsValid)
 			{
@@ -929,60 +857,43 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					var paddleCustomerId = await _departmentSettingsService.GetPaddleCustomerIdForDepartmentAsync(DepartmentId);
 
-					if (!String.IsNullOrWhiteSpace(paddleCustomerId))
-					{
-						var result = await _subscriptionsService.CancelPaddleSubscriptionAsync(paddleCustomerId);
+					// Without a customer of its own the department may still hold a plan, bought through a Paddle customer that is linked to
+					// another department: the Billing API finds the subscription by department.
+					var result = await _subscriptionsService.CancelPaddleSubscriptionAsync(paddleCustomerId, DepartmentId);
 
-						var auditEvent = new AuditEvent();
-						auditEvent.Before = paddleCustomerId;
-						auditEvent.DepartmentId = DepartmentId;
-						auditEvent.UserId = UserId;
-						auditEvent.Type = AuditLogTypes.SubscriptionCancelled;
-						auditEvent.After = result.ToString();
-						auditEvent.Successful = result;
-						auditEvent.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
-						auditEvent.ServerName = Environment.MachineName;
-						auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
-						_eventAggregator.SendMessage<AuditEvent>(auditEvent);
+					var auditEvent = new AuditEvent();
+					auditEvent.Before = String.IsNullOrWhiteSpace(paddleCustomerId) ? payment.SubscriptionId : paddleCustomerId;
+					auditEvent.DepartmentId = DepartmentId;
+					auditEvent.UserId = UserId;
+					auditEvent.Type = AuditLogTypes.SubscriptionCancelled;
+					auditEvent.After = result.ToString();
+					auditEvent.Successful = result;
+					auditEvent.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
+					auditEvent.ServerName = Environment.MachineName;
+					auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
+					_eventAggregator.SendMessage<AuditEvent>(auditEvent);
 
-						if (result)
-						{
-							// Paddle cancels at the end of the billing period.
-							await NotifyDedicatedNumberOfPlanCancellationAsync(payment.EndingOn);
-							return RedirectToAction("CancelSuccess", "Subscription", new { Area = "User" });
-						}
-						else
-							return RedirectToAction("CancelFailure", "Subscription", new { Area = "User" });
-					}
-					else
-					{
+					if (!result)
 						return RedirectToAction("CancelFailure", "Subscription", new { Area = "User" });
-					}
+
+					// Paddle cancels at the end of the billing period.
+					await NotifyDedicatedNumberOfPlanCancellationAsync(payment.EndingOn);
+					return RedirectToAction("CancelSuccess", "Subscription", new { Area = "User" });
 				}
 				else if (payment.Method == (int)PaymentMethods.Stripe)
 				{
 					var stripeCustomerId = await _departmentSettingsService.GetStripeCustomerIdForDepartmentAsync(DepartmentId);
 
-					if (String.IsNullOrWhiteSpace(stripeCustomerId))
-					{
-						var user = _usersService.GetUserById(UserId);
-						var cusService = new CustomerService();
-						var options = new CustomerListOptions
-						{
-							Email = user.Email
-						};
-
-						var customerList = await cusService.ListAsync(options, cancellationToken: cancellationToken);
-
-						if (customerList != null && customerList.Any())
-							stripeCustomerId = customerList.First().Id;
-					}
-
+					// Only the department's own stored customer: an e-mail address can belong to several Stripe customers.
 					if (!String.IsNullOrWhiteSpace(stripeCustomerId))
 					{
 						var subscriptionService = new SubscriptionService();
-						var subs = await subscriptionService.ListAsync(new SubscriptionListOptions { Customer = stripeCustomerId }, cancellationToken: cancellationToken);
-						Subscription subscription = subs.First(sub => !sub.EndedAt.HasValue);
+						var subs = await subscriptionService.ListAsync(new SubscriptionListOptions { Customer = stripeCustomerId, Limit = 100 }, cancellationToken: cancellationToken);
+						var activePlan = await _subscriptionsService.GetActiveStripeSubscriptionAsync(stripeCustomerId);
+						var subscription = PickPlanSubscription(subs, payment.SubscriptionId, activePlan?.SubscriptionId);
+
+						if (subscription == null)
+							return RedirectToAction("CancelFailure", "Subscription", new { Area = "User", contactSupport = true });
 
 						var cancelledSub = await subscriptionService.CancelAsync(subscription.Id, new SubscriptionCancelOptions { }, cancellationToken: cancellationToken);
 
@@ -1009,13 +920,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 					}
 					else
 					{
-						return RedirectToAction("CancelFailure", "Subscription", new { Area = "User" });
+						return RedirectToAction("CancelFailure", "Subscription", new { Area = "User", contactSupport = true });
 					}
 
 				}
 			}
 
-			model.Payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync((await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId);
+			model.Payment = await _subscriptionsService.GetCurrentPaymentForDepartmentAsync(DepartmentId);
 			// GetCurrentPaymentForDepartmentAsync returns null when the Billing API is unavailable; without a
 			// current payment there is nothing to cancel and model.Payment.PlanId would NRE.
 			if (model.Payment == null)
@@ -1073,7 +984,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// The id here is hardcoded (a known product), so a null means a server/billing problem, not a bad
 			// request — surface a 500 instead of NRE'ing on model.PlanAddon below.
 			if (model.PlanAddon == null)
-				return StatusCode(StatusCodes.Status500InternalServerError, "Unable to load the PTT add-on. Please try again.");
+				return StatusCode(StatusCodes.Status500InternalServerError, ScreenTexts.Get("Subscription.PttLoadFailed"));
 
 			model.PlanAddonId = model.PlanAddon.PlanAddonId;
 			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
@@ -1223,13 +1134,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetStripeSession(int id, int count, string discountCode = null, CancellationToken cancellationToken = default)
 		{
 			if (count < 1 || count > 200)
-				return BadRequest("Invalid entity pack count.");
+				return BadRequest(ScreenTexts.Get("Subscription.InvalidPackCount"));
 
 			var plan = await _subscriptionsService.GetPlanByIdAsync(id);
 			// GetPlanByIdAsync returns null when the Billing API is unavailable / the plan isn't found.
 			// Fail with a clear error instead of NRE'ing on plan.GetExternalKey()/plan.PlanId below.
 			if (plan == null)
-				return StatusCode(StatusCodes.Status500InternalServerError, "Unable to load the selected plan. Please try again.");
+				return StatusCode(StatusCodes.Status500InternalServerError, ScreenTexts.Get("Subscription.PlanLoadFailed"));
 
 			var stripeCustomerId = await _departmentSettingsService.GetStripeCustomerIdForDepartmentAsync(DepartmentId);
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
@@ -1238,7 +1149,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// CreateStripeSessionForSub returns null when the Billing API is unavailable / Stripe session
 			// creation fails. Fail with a clear error instead of NRE'ing on session.CustomerId/SessionId below.
 			if (session == null)
-				return StatusCode(StatusCodes.Status500InternalServerError, "Unable to start the checkout session. Please try again.");
+				return StatusCode(StatusCodes.Status500InternalServerError, ScreenTexts.Get("Subscription.CheckoutStartFailed"));
 
 			var subscription = await _subscriptionsService.GetActiveStripeSubscriptionAsync(session.CustomerId);
 
@@ -1274,13 +1185,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetPaddleCheckout(int id, int count, string discountCode = null, CancellationToken cancellationToken = default)
 		{
 			if (count < 1 || count > 200)
-				return BadRequest("Invalid entity pack count.");
+				return BadRequest(ScreenTexts.Get("Subscription.InvalidPackCount"));
 
 			var plan = await _subscriptionsService.GetPlanByIdAsync(id);
 			var paddleProductId = GetPaddleCheckoutProductId(plan);
 
 			if (string.IsNullOrWhiteSpace(paddleProductId))
-				return StatusCode(StatusCodes.Status500InternalServerError, "Paddle checkout is not configured for this plan.");
+				return StatusCode(StatusCodes.Status500InternalServerError, ScreenTexts.Get("Subscription.PaddlePlanNotConfigured"));
 
 			var paddleCustomerId = await _departmentSettingsService.GetPaddleCustomerIdForDepartmentAsync(DepartmentId);
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
@@ -1290,18 +1201,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (checkout == null || (string.IsNullOrWhiteSpace(checkout.TransactionId) && string.IsNullOrWhiteSpace(checkout.PriceId)))
 			{
 				if (plan.PlanId == 36 || plan.PlanId == 37)
-					return StatusCode(StatusCodes.Status502BadGateway, "Paddle checkout could not be created because the billing service did not return a transaction or price for this product-based entity plan.");
+					return StatusCode(StatusCodes.Status502BadGateway, ScreenTexts.Get("Subscription.PaddleNoTransaction"));
 
-				return StatusCode(StatusCodes.Status502BadGateway, "Paddle checkout could not be created because the billing service did not return checkout data.");
+				return StatusCode(StatusCodes.Status502BadGateway, ScreenTexts.Get("Subscription.PaddleNoCheckoutData"));
 			}
 
-			bool hasActiveSub = false;
-			if (!string.IsNullOrWhiteSpace(paddleCustomerId))
-			{
-				var subscription = await _subscriptionsService.GetActivePaddleSubscriptionAsync(paddleCustomerId);
-				if (subscription != null)
-					hasActiveSub = true;
-			}
+			var hasActiveSub = await _subscriptionsService.GetActivePaddleSubscriptionAsync(paddleCustomerId, DepartmentId) != null;
 
 			return Json(new
 			{
@@ -1330,14 +1235,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.PlanAddon = string.IsNullOrWhiteSpace(paddleAddonId) ? null : await _subscriptionsService.GetPlanAddonByIdAsync(paddleAddonId);
 			// An unconfigured Paddle PTT package (or an unreachable Billing API) used to NRE here.
 			if (model.PlanAddon == null)
-				return StatusCode(StatusCodes.Status500InternalServerError, "Unable to load the PTT add-on. Please try again.");
+				return StatusCode(StatusCodes.Status500InternalServerError, ScreenTexts.Get("Subscription.PttLoadFailed"));
 
 			model.PlanAddonId = model.PlanAddon.PlanAddonId;
 			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
 			var paddleCustomer = await _departmentSettingsService.GetPaddleCustomerIdForDepartmentAsync(DepartmentId);
 
-			var addon = await _subscriptionsService.GetActivePTTPaddleSubscriptionAsync(paddleCustomer);
+			var addon = await _subscriptionsService.GetActivePTTPaddleSubscriptionAsync(paddleCustomer, DepartmentId);
 
 			if (addon != null)
 			{
@@ -1371,7 +1276,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
 				_eventAggregator.SendMessage<AuditEvent>(auditEvent);
 
-				var result = await _subscriptionsService.ModifyPaddlePTTAddonSubscriptionAsync(paddleCustomer, model.Quantity, addonPlan);
+				var result = await _subscriptionsService.ModifyPaddlePTTAddonSubscriptionAsync(paddleCustomer, model.Quantity, addonPlan, DepartmentId);
 
 				if (result)
 					return RedirectToAction("PaymentComplete", "Subscription", new { Area = "User", planId = 0 });
@@ -1414,8 +1319,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		//[AuthorizeUpdate]
-		public async Task<IActionResult> CancelFailure()
+		public async Task<IActionResult> CancelFailure(bool contactSupport = false)
 		{
+			ViewBag.ContactSupport = contactSupport;
+
 			return View();
 		}
 
@@ -1522,8 +1429,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private void SetSubscriptionErrorMessage()
 		{
-			ViewBag.SubscriptionErrorMessage =
-				"It appears that you have more entities then your current plan allows. Don't worry they have not been deleted, but to re-enable access to them you need to purchase a higher plan. Note that users, groups or units that are the the ones past the limit (by date added) may not be visible or able to use the system.";
+			ViewBag.SubscriptionErrorMessage = ScreenTexts.Get("Subscription.OverLimit");
 		}
 	}
 }

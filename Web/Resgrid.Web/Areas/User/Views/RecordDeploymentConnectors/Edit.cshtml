@@ -1,9 +1,13 @@
 @using Resgrid.Model
 @using Resgrid.Model.Helpers
+@using Resgrid.Web.Areas.User.Models.Records
 @model Resgrid.Web.Areas.User.Models.Records.RecordDeploymentConnectorEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject Resgrid.Model.Services.ISignaturePointService signaturePoints
 @{
 	var c = Model.Connector;
+	// e-Sign §20: accepting the source's terms is an L1 signature (the ConnectorTermsAcceptance point) whenever that point is registered.
+	var termsBySignature = signaturePoints.IsRegistered(SignatureSubjectKinds.ConnectorTermsAcceptance);
 	var title = Model.IsNew ? localizer["NewConnector"].Value : (c?.Name ?? Model.Name);
 	ViewBag.Title = "Resgrid | " + title;
 	string When(DateTime? value) => value.HasValue ? value.Value.TimeConverterToString(Model.Department) : "-";
@@ -106,7 +110,12 @@
 							<dt>@localizer["ConnectorMaxRequestsPerHour"]</dt><dd>@c.RequestsThisHour / @c.MaxRequestsPerHour</dd>
 							<dt>@localizer["ConnectorInboundEndpoint"]</dt><dd><code>@inboundUrl</code><br /><small class="text-muted">X-Resgrid-Connector-Token</small></dd>
 						</dl>
-						@if (!c.TermsAcknowledgedOn.HasValue)
+						@if (termsBySignature)
+						{
+							@* L1: signing accepts the source's terms for this feed root and records the acknowledgment; the panel then shows who signed. *@
+							@await Component.InvokeAsync("SignaturePoint", new { kind = SignatureSubjectKinds.ConnectorTermsAcceptance, subjectId = c.RmsExternalOrderConnectorId })
+						}
+						@if (!c.TermsAcknowledgedOn.HasValue && !termsBySignature)
 						{
 							<form method="post" style="display:inline" asp-controller="RecordDeploymentConnectors" asp-action="AcknowledgeTerms" asp-route-area="User" asp-route-id="@c.RmsExternalOrderConnectorId">@Html.AntiForgeryToken()<button type="submit" class="btn btn-success btn-sm"><i class="fa fa-check"></i> @localizer["ConnectorTermsAcknowledge"]</button></form>
 						}
@@ -150,8 +159,8 @@
 						{
 							<tr>
 								<td>@When(r.StartedOn) <small class="text-muted">@Who(r.TriggeredByUserId)</small></td>
-								<td><code>@r.Trigger</code></td>
-								<td><span class="label label-@(r.Outcome == RmsConnectorRunOutcomes.Ok ? "success" : r.Outcome == RmsConnectorRunOutcomes.Failed ? "danger" : "warning")">@r.Outcome</span></td>
+								<td><code>@RmsEnumDisplay.Code("ConnectorTrigger", r.Trigger)</code></td>
+								<td><span class="label label-@(r.Outcome == RmsConnectorRunOutcomes.Ok ? "success" : r.Outcome == RmsConnectorRunOutcomes.Failed ? "danger" : "warning")">@RmsEnumDisplay.Code("ConnectorOutcome", r.Outcome)</span></td>
 								<td>@r.OrdersSeen / @r.OrdersCreated / @r.SnapshotsRecorded / @r.RequestsAdded / @r.Unchanged / @r.Rejected / @r.Conflicts <small class="text-muted">(@r.RequestCount)</small></td>
 								<td>@r.SourceVersion</td>
 								<td><small class="text-danger">@r.Error</small></td>

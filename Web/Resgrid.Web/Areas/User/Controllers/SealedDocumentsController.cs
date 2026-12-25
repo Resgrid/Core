@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Localization.Areas.User.Signatures;
 using Resgrid.Model;
 using Resgrid.Model.Services;
@@ -122,27 +123,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var department = await _departments.GetDepartmentByIdAsync(DepartmentId, false);
 			var settings = await _library.GetSettingsAsync(DepartmentId);
 			var keepDays = settings?.KeepDaysFor(protocol.Kind);
-			var hash = SignaturePolicy.IsSha256(version.ContentHash) ? version.ContentHash : ProtocolContentHash.Compute(version.ContentHtml);
-			var label = version.Major.ToString(CultureInfo.InvariantCulture) + "." + version.Minor.ToString(CultureInfo.InvariantCulture);
 
 			try
 			{
-				var outcome = await _sealing.SealHtmlAsync(new SealHtmlRequest
-				{
-					DepartmentId = DepartmentId,
-					SubjectKind = SignatureSubjectKinds.ProtocolVersion,
-					SubjectId = version.ProtocolVersionId.ToString(CultureInfo.InvariantCulture),
-					RevisionId = label,
-					RevisionSha256 = hash,
-					Title = (protocol.Code + " " + protocol.Name).Trim() + " v" + label,
-					FileName = "protocol-" + protocol.DispatchProtocolId.ToString(CultureInfo.InvariantCulture) + "-v" + label + ".pdf",
-					Html = ProtocolVersionHtml(protocol, version, label, department?.Name),
-					PageSize = PageSize(),
-					RetentionYears = keepDays.HasValue ? (int)Math.Ceiling(keepDays.Value / 365.0) : null,
-					DepartmentName = department?.Name,
-					Culture = CultureInfo.CurrentUICulture.Name,
-					RequestedByUserId = UserId
-				}, cancellationToken);
+				// P1: the version was sealed when it went into force (ProtocolVersionSealingHook); the same subject revision reuses
+				// that copy. A version published before the hook, or while sealing was off, is sealed here on first download.
+				var outcome = await _sealing.SealHtmlAsync(ProtocolVersionDocument.SealRequest(protocol, version, department?.Name, keepDays,
+					CultureInfo.CurrentUICulture, UserId, ScreenTexts.Get("SealedDocuments.ChangeSummary")), cancellationToken);
 
 				return SealedFile(outcome);
 			}
@@ -162,26 +149,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return File(outcome.Bytes, "application/pdf", outcome.Document?.FileName ?? "document.pdf");
 		}
 
-		private static string ProtocolVersionHtml(DispatchProtocol protocol, ProtocolVersion version, string label, string departmentName)
-		{
-			string E(string value) => WebUtility.HtmlEncode(value ?? string.Empty);
-			var sb = new StringBuilder("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>body{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#222;margin:24px}" +
-				"h1{font-size:18px;margin:0 0 4px}.muted{color:#666}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 6px}</style></head><body>");
-			sb.Append("<h1>").Append(E(protocol.Code)).Append(' ').Append(E(protocol.Name)).Append("</h1>");
-			sb.Append("<p class=\"muted\">").Append(E(departmentName)).Append(" · v").Append(E(label));
-			if (version.EffectiveOn.HasValue)
-				sb.Append(" · ").Append(version.EffectiveOn.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-			sb.Append(" · <span style=\"font-family:monospace\">").Append(E(SignaturePolicy.ShortCode(version.ContentHash))).Append("</span></p>");
-			// Stored protocol HTML is sanitized on save; it is sanitized again for output (stored-html-rendering), and the PDF
-			// renderer runs with JavaScript and local file access disabled.
-			// P3: a block version keeps its tables and block anchors (the structured allow-list), so a medication table is never dropped.
-			sb.Append("<div>").Append(ProtocolContentDocument.DisplayHtml(version.ContentHtml ?? string.Empty)).Append("</div>");
-			if (!string.IsNullOrWhiteSpace(version.ChangeSummary))
-				sb.Append("<h2>Change summary</h2><p>").Append(E(version.ChangeSummary)).Append("</p>");
-			sb.Append("</body></html>");
-			return sb.ToString();
-		}
-
 		private async Task<bool> SubjectReadableAsync(SealedDocument document)
 		{
 			// Protocol versions: the version's readers. Other subjects are reached from their module pages, which hold the
@@ -198,8 +165,5 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		private static bool IsAdmin() => ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
-
-		private static string PageSize() =>
-			string.Equals(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, "en", StringComparison.OrdinalIgnoreCase) ? "Letter" : "A4";
 	}
 }

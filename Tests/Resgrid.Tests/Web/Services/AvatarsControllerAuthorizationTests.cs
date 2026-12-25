@@ -187,6 +187,16 @@ namespace Resgrid.Tests.Web.Services
 		}
 
 		[Test]
+		public async Task Crop_reads_the_member_when_the_url_also_carries_a_type()
+		{
+			var crop = CropOf(OtherDepartmentMember);
+			crop.imgUrl += "&type=1";
+
+			(await _controller.Crop(crop)).Should().BeOfType<UnauthorizedResult>();
+			_authorization.Verify(a => a.CanUserEditProfileAsync(It.IsAny<string>(), It.IsAny<int>(), OtherDepartmentMember), Times.AtLeastOnce);
+		}
+
+		[Test]
 		public async Task Crop_checks_the_member_the_url_names_not_the_urls_host()
 		{
 			var crop = CropOf(OtherDepartmentMember);
@@ -215,9 +225,8 @@ namespace Resgrid.Tests.Web.Services
 		[Test]
 		public async Task Crop_only_ever_writes_an_avatar()
 		{
-			// A department image URL (id=77&type=2) is read as the avatar id "77&type=2": no such member, so refused,
-			// and Crop never asks for or saves a department image whatever the URL says.
-			_authorization.Setup(a => a.CanUserEditProfileAsync(Me, DepartmentId, "77&type=2")).ReturnsAsync(false);
+			// A department image URL (id=77&type=2) is read as the avatar of member "77": no such member, so refused, and Crop never asks for or saves a department image whatever the URL says.
+			_authorization.Setup(a => a.CanUserEditProfileAsync(Me, DepartmentId, "77")).ReturnsAsync(false);
 			SignIn(departmentAdmin: true, connectUpdate: true);
 			var crop = CropOf(Me);
 			crop.imgUrl = "https://resgridapi.test/api/v4/Avatars/Get?id=77&type=2";

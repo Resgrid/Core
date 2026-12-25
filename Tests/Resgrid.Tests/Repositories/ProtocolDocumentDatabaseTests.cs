@@ -437,7 +437,7 @@ INSERT INTO {T("Documents")} ({T("DepartmentId")}, {T("Name")}, {T("Data")}) VAL
 
 			(await Acks().GetOpenBulletinsForUserAsync(1, "reader-1")).Should().ContainSingle();
 			(await Acks().GetOpenBulletinsForUserAsync(2, "reader-1")).Should().BeEmpty();
-			(await Acks().GetAwaitingQuizAsync(10)).Select(a => a.ProtocolAcknowledgmentId).Should().Contain(awaiting.ProtocolAcknowledgmentId);
+			(await Acks().GetAwaitingQuizAsync(0, 10)).Select(a => a.ProtocolAcknowledgmentId).Should().Contain(awaiting.ProtocolAcknowledgmentId);
 
 			// Retired (expired): it leaves the card.
 			await using (var database = Connect(_connection))

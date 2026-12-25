@@ -10,23 +10,14 @@ var resgrid;
             });
             function respond(recipientId, response) {
                 resgrid.common.analytics.track('Message - Respond');
-                var note = $("#note").val();
-                if (note) {
-                    $.ajax({
-                        url: resgrid.absoluteBaseUrl + '/User/Messages/MessageResponse?recipientId=' + recipientId + "&response=" + response + "&note=" + encodeURIComponent(note),
-                        type: 'GET'
-                    }).done(function (results) {
-                        window.location.assign(resgrid.absoluteBaseUrl + '/User/Messages/Inbox');
-                    });
-                }
-                else {
-                    $.ajax({
-                        url: resgrid.absoluteBaseUrl + '/User/Messages/MessageResponse?recipientId=' + recipientId + "&response=" + response,
-                        type: 'GET'
-                    }).done(function (results) {
-                        window.location.assign(resgrid.absoluteBaseUrl + '/User/Messages/Inbox');
-                    });
-                }
+                $.ajax({
+                    url: resgrid.absoluteBaseUrl + '/User/Messages/MessageResponse',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') },
+                    data: { recipientId: recipientId, response: response, note: $("#note").val() }
+                }).done(function () {
+                    window.location.assign(resgrid.absoluteBaseUrl + '/User/Messages/Inbox');
+                });
             }
             viewMessage.respond = respond;
         })(viewMessage = message.viewMessage || (message.viewMessage = {}));

@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.WebCore.Areas.User.Models.Voice.VoiceIndexModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Voice.Voice> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid |" + @localizer["VoiceHeader"];
 }
@@ -11,7 +12,7 @@
         <h2>@localizer["VoiceHeader"]</h2>
         <ol class="breadcrumb">
             <li>
-                <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["Home"]</a>
+                <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
             </li>
             <li class="active">
                 <strong>@localizer["VoiceHeader"]</strong>
@@ -21,10 +22,10 @@
 
     <div class="col-sm-8">
         <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-            <a title="Create Audio Stream" class="btn btn-info" asp-controller="Voice" asp-action="NewAudio" asp-route-area="User">@localizer["AddAudio"]</a>
+            <a title="@screenText["Admin2.Voice.CreateAudio"]" class="btn btn-info" asp-controller="Voice" asp-action="NewAudio" asp-route-area="User">@localizer["AddAudio"]</a>
             @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin() && Model.CanUseVoice)
             {
-                <a title="Create PTT Channel" class="btn btn-success" asp-controller="Voice" asp-action="New" asp-route-area="User">@localizer["AddVoice"]</a>
+                <a title="@screenText["Admin2.Voice.CreateChannel"]" class="btn btn-success" asp-controller="Voice" asp-action="New" asp-route-area="User">@localizer["AddVoice"]</a>
             }
         </div>
     </div>
@@ -73,7 +74,9 @@
                                             @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
                                             {
                                                 <a href="@Url.Action("EditAudio", "Voice", new { area = "User", id = c.DepartmentAudioId })" class='btn btn-xs btn-info'>@commonLocalizer["Edit"]</a>
-                                                <a href="@Url.Action("DeleteAudio", "Voice", new { area = "User", id = c.DepartmentAudioId })" class='btn btn-xs btn-danger' data-confirm="WARNING: This will permanently delete this audio stream. Are you sure you want to delete the audio stream @c.Name ?" rel="nofollow">@commonLocalizer["Delete"]</a>
+                                                <form asp-controller="Voice" asp-action="DeleteAudio" asp-route-area="User" asp-route-id="@c.DepartmentAudioId" method="post" style="display:inline;">
+                                                    <button type="submit" class='btn btn-xs btn-danger' data-confirm="@screenText["Admin2.Voice.DeleteAudioWarning", c.Name]">@commonLocalizer["Delete"]</button>
+                                                </form>
                                             }
                                         </td>
                                     </tr>
@@ -151,7 +154,9 @@
                                             @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
                                             {
                                                 <a href="@Url.Action("Edit", "Voice", new { area = "User", id = c.DepartmentVoiceChannelId })" class='btn btn-xs btn-info'>@commonLocalizer["Edit"]</a>
-                                                <a href="@Url.Action("Delete", "Voice", new { area = "User", id = c.DepartmentVoiceChannelId })" class='btn btn-xs btn-danger' data-confirm="WARNING: This will permanently delete this channel. Are you sure you want to delete the channel @c.Name ?" rel="nofollow">@commonLocalizer["Delete"]</a>
+                                                <form asp-controller="Voice" asp-action="Delete" asp-route-area="User" asp-route-id="@c.DepartmentVoiceChannelId" method="post" style="display:inline;">
+                                                    <button type="submit" class='btn btn-xs btn-danger' data-confirm="@screenText["Admin2.Voice.DeleteChannelWarning", c.Name]">@commonLocalizer["Delete"]</button>
+                                                </form>
                                             }
                                         </td>
                                     </tr>

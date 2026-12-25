@@ -36,6 +36,9 @@ namespace Resgrid.Model.CustomStates
 		/// <summary>Number of buttons/options in the set.</summary>
 		public int ButtonCount => Details?.Count ?? 0;
 
+		/// <summary>The English search text of a translated copy, so an English word still finds it.</summary>
+		internal string AlsoSearch { get; set; }
+
 		/// <summary>
 		/// A single lowercased blob of all searchable text (name, category, description, keywords and
 		/// every button label). Used to power client-side search/filtering in the template gallery.
@@ -44,7 +47,7 @@ namespace Resgrid.Model.CustomStates
 		{
 			get
 			{
-				var parts = new List<string> { Name, Category, Description };
+				var parts = new List<string> { Name, Category, Description, AlsoSearch };
 
 				if (Keywords != null)
 					parts.AddRange(Keywords);

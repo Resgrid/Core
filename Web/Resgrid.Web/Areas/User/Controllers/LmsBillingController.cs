@@ -150,7 +150,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				nextMonthly = quote.NextMonthly,
 				monthlyChange = quote.MonthlyChange,
 				proratedNow = quote.ProratedNow,
-				effectiveOn = quote.EffectiveOnUtc?.ToString("D", CultureInfo.CurrentCulture),
+				effectiveOn = quote.EffectiveOnUtc?.ToString("D", CultureInfo.CurrentUICulture),
 				increase = quote.IsIncrease,
 				decrease = quote.IsDecrease,
 				refusal = quote.Refusal,

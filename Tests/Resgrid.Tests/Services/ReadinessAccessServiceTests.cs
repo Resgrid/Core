@@ -49,7 +49,7 @@ namespace Resgrid.Tests.Services
 			_billing.Setup(s => s.GetCurrentPaymentAddonsForDepartmentAsync(DepartmentId,
 				It.Is<List<string>>(ids => ids.Count == 1 && ids[0] == "readiness-monthly")))
 				.ReturnsAsync(() => new List<PaymentAddon> { _payment });
-			_service = new ReadinessAccessService(_flags.Object, _settings.Object, _billing.Object);
+			_service = new ReadinessAccessService(_flags.Object, _settings.Object, new Resgrid.Services.AddonEntitlementService(_billing.Object));
 		}
 
 		[TearDown]

@@ -547,8 +547,11 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<PublicConditionChangesRepository>().As<IPublicConditionChangesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<MarineConditionSourcesRepository>().As<IMarineConditionSourcesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<PeopleCountsRepository>().As<IPeopleCountsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<DepartmentAnnouncementsRepository>().As<IDepartmentAnnouncementsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftDutyStaffingChangesRepository>().As<IShiftDutyStaffingChangesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolSearchMissesRepository>().As<IProtocolSearchMissesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ProtocolUsageDailyRepository>().As<IProtocolUsageDailyRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<SavedListViewsRepository>().As<ISavedListViewsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolAnalyticsRepository>().As<IProtocolAnalyticsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ExchangeListingsRepository>().As<IExchangeListingsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ExchangeRatingsRepository>().As<IExchangeRatingsRepository>().InstancePerLifetimeScope();

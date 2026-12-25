@@ -160,20 +160,21 @@ namespace Resgrid.Services
 	}
 
 	/// <summary>
-	/// Academy visibility (R-S2): the department's module switches, the feature flags and the add-ons a lesson names. Add-ons are one
-	/// billing call per request and only when a key needs one; any error hides the add-on lessons (fail closed).
+	/// Academy visibility (R-S2): the department's module switches, the feature flags and the add-ons a lesson names. Add-ons are read
+	/// through the one entitlement decision (G2: billing, or included on a self-hosted server) and only when a key needs one; any error
+	/// hides that add-on's lessons (fail closed).
 	/// </summary>
 	public class LmsEntitlementService : ILmsEntitlementService
 	{
 		private readonly IDepartmentSettingsService _settings;
 		private readonly IFeatureToggleService _flags;
-		private readonly ISubscriptionsService _subscriptions;
+		private readonly IAddonEntitlementService _addonEntitlements;
 
-		public LmsEntitlementService(IDepartmentSettingsService settings, IFeatureToggleService flags, ISubscriptionsService subscriptions)
+		public LmsEntitlementService(IDepartmentSettingsService settings, IFeatureToggleService flags, IAddonEntitlementService addonEntitlements)
 		{
 			_settings = settings;
 			_flags = flags;
-			_subscriptions = subscriptions;
+			_addonEntitlements = addonEntitlements;
 		}
 
 		public async Task<AcademyEntitlements> GetEntitlementsAsync(int departmentId, IEnumerable<string> visibilityKeys)
@@ -209,21 +210,16 @@ namespace Resgrid.Services
 				}
 			}
 
-			if (addons.Count > 0)
+			foreach (var name in addons)
 			{
+				if (!Enum.TryParse<PlanAddonTypes>(name, false, out var addon) || !Enum.IsDefined(typeof(PlanAddonTypes), addon) ||
+					!string.Equals(addon.ToString(), name, StringComparison.Ordinal))
+					continue;
+
 				try
 				{
-					var plans = await _subscriptions.GetAllAddonPlansAsync() ?? new List<PlanAddon>();
-					var wanted = plans.Where(p => p != null && !string.IsNullOrWhiteSpace(p.PlanAddonId) && Enum.IsDefined(typeof(PlanAddonTypes), p.AddonType) &&
-						addons.Contains(((PlanAddonTypes)p.AddonType).ToString())).ToList();
-					if (wanted.Count > 0)
-					{
-						var now = DateTime.UtcNow;
-						var payments = await _subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, wanted.Select(p => p.PlanAddonId).Distinct().ToList()) ?? new List<PaymentAddon>();
-						foreach (var plan in wanted)
-							if (payments.Any(x => x != null && x.DepartmentId == departmentId && x.PlanAddonId == plan.PlanAddonId && x.EffectiveOn <= now && x.EndingOn > now))
-								entitlements.Addons.Add(((PlanAddonTypes)plan.AddonType).ToString());
-					}
+					if ((await _addonEntitlements.GetAsync(departmentId, addon))?.IsEntitled == true)
+						entitlements.Addons.Add(addon.ToString());
 				}
 				catch (Exception ex)
 				{

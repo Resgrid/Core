@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -35,7 +38,7 @@ namespace Resgrid.Tests.Web.User
 			Resgrid.Web.Helpers.ClaimsAuthorizationHelper._httpContextAccessor = null;
 		}
 
-		private SubscriptionController BuildController()
+		private SubscriptionController BuildController(string paddleCustomerId = "paddle-customer")
 		{
 			var department = new Department
 			{
@@ -70,7 +73,7 @@ namespace Resgrid.Tests.Web.User
 
 			var departmentSettingsService = new Mock<IDepartmentSettingsService>();
 			departmentSettingsService.Setup(x => x.GetPaddleCustomerIdForDepartmentAsync(DepartmentId))
-				.ReturnsAsync("paddle-customer");
+				.ReturnsAsync(paddleCustomerId);
 
 			_flags = new Mock<IFeatureToggleService>();
 
@@ -108,6 +111,26 @@ namespace Resgrid.Tests.Web.User
 			};
 		}
 
+		/// <summary>
+		/// A department whose plan was bought through a Paddle customer linked to another department has no customer id of its own.
+		/// </summary>
+		[TestCase("paddle-customer", true, "CancelSuccess")]
+		[TestCase("", true, "CancelSuccess")]
+		[TestCase("", false, "CancelFailure")]
+		public async Task Cancel_asks_for_the_paddle_plan_of_this_department(string customerId, bool cancelled, string expected)
+		{
+			var controller = BuildController(customerId);
+			controller.HttpContext.Connection.RemoteIpAddress = System.Net.IPAddress.Loopback;
+			_subscriptionsService.Setup(x => x.GetCurrentPaymentForDepartmentAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new Payment { DepartmentId = DepartmentId, PlanId = 36, Method = (int)PaymentMethods.Paddle, SubscriptionId = "sub_own", EndingOn = DateTime.UtcNow.AddDays(30) });
+			_subscriptionsService.Setup(x => x.CancelPaddleSubscriptionAsync(customerId, DepartmentId)).ReturnsAsync(cancelled);
+
+			var result = await controller.Cancel(new CancelView { Confirm = true }, default);
+
+			result.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be(expected);
+			_subscriptionsService.Verify(x => x.CancelPaddleSubscriptionAsync(customerId, DepartmentId), Times.Once);
+		}
+
 		private void Toggle(string key, bool enabled) =>
 			_flags.Setup(x => x.EvaluateFreshAsync(key, DepartmentId)).ReturnsAsync(new FeatureFlagEvaluation { Key = key, IsEnabled = enabled });
 
@@ -115,11 +138,66 @@ namespace Resgrid.Tests.Web.User
 			(await controller.Index()).Should().BeOfType<ViewResult>().Subject.Model.Should().BeOfType<SubscriptionView>().Subject;
 
 		[Test]
+		public void UpdateBillingInfo_sends_the_email_links_to_the_subscription_page_and_accepts_no_post()
+		{
+			var redirect = BuildController().UpdateBillingInfo().Should().BeOfType<RedirectToActionResult>().Subject;
+			redirect.ActionName.Should().Be("Index");
+			redirect.ControllerName.Should().Be("Subscription");
+
+			typeof(SubscriptionController).GetMethods().Where(m => m.Name == nameof(SubscriptionController.UpdateBillingInfo))
+				.Should().ContainSingle().Which.GetCustomAttribute<HttpGetAttribute>().Should().NotBeNull();
+		}
+
+		/// <summary>
+		/// The old billing form named its card inputs and relied on a Stripe script the page no longer loaded, so the browser posted
+		/// the card number and CVC to us. Card details belong on the payment provider's pages only.
+		/// </summary>
+		[Test]
+		public void No_page_asks_for_a_card_number_or_security_code()
+		{
+			var root = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+			while (root != null && !System.IO.File.Exists(Path.Combine(root.FullName, "Resgrid.sln"))) root = root.Parent;
+			var web = Path.Combine((root ?? throw new InvalidOperationException("Could not locate Resgrid.sln above the test output.")).FullName, "Web", "Resgrid.Web");
+			var cardInput = new Regex(@"<input\b[^>]*\b(?:id|name|autocomplete|asp-for)\s*=\s*""[^""]*(?:card[-_]?number|cc-number|cc-csc|card[-_]?cvc|\bcvc\b|\bcvv\b)", RegexOptions.IgnoreCase);
+			cardInput.IsMatch(@"<input class=""form-control"" id=""card-number"" name=""card-number"">").Should().BeTrue("the check has to recognize the old form");
+
+			var views = new[] { "Areas", "Views" }.Select(folder => Path.Combine(web, folder)).Where(Directory.Exists)
+				.SelectMany(folder => Directory.EnumerateFiles(folder, "*.cshtml", SearchOption.AllDirectories)).ToList();
+			views.Should().NotBeEmpty();
+			views.Where(view => cardInput.IsMatch(System.IO.File.ReadAllText(view))).Should().BeEmpty();
+		}
+
+		[Test]
 		public async Task Index_TreatsSerializedMaxDateAsNeverExpiring()
 		{
 			var model = await IndexModelAsync(BuildController());
 
 			model.Expires.Should().Be("Never");
+		}
+
+		[TestCase("", true)]
+		[TestCase("10", true)]
+		[TestCase("11", false)]
+		public async Task Index_on_a_self_hosted_server_lists_enhanced_ai_only_for_departments_that_have_it(string listed, bool shown)
+		{
+			var (url, on, departments) = (Resgrid.Config.SystemBehaviorConfig.BillingApiBaseUrl, Resgrid.Config.SystemBehaviorConfig.SelfHostedEntitlements, Resgrid.Config.AiConfig.SelfHostedDepartmentIds);
+			try
+			{
+				Resgrid.Config.SystemBehaviorConfig.BillingApiBaseUrl = "";
+				Resgrid.Config.SystemBehaviorConfig.SelfHostedEntitlements = true;
+				Resgrid.Config.AiConfig.SelfHostedDepartmentIds = listed;
+
+				var model = await IndexModelAsync(BuildController());
+
+				var visible = model.Addons.Where(a => a.IsVisible(model.HasActiveSubscription)).ToList();
+				visible.Any(a => a.Definition.Type == PlanAddonTypes.EnhancedAi && a.IncludedOnThisServer).Should().Be(shown);
+				visible.Any(a => a.Definition.Type == PlanAddonTypes.EnhancedAi).Should().Be(shown);
+				visible.Single(a => a.Definition.Type == PlanAddonTypes.ReadinessPro).IncludedOnThisServer.Should().BeTrue("the list limits Enhanced AI only");
+			}
+			finally
+			{
+				(Resgrid.Config.SystemBehaviorConfig.BillingApiBaseUrl, Resgrid.Config.SystemBehaviorConfig.SelfHostedEntitlements, Resgrid.Config.AiConfig.SelfHostedDepartmentIds) = (url, on, departments);
+			}
 		}
 
 		[Test]

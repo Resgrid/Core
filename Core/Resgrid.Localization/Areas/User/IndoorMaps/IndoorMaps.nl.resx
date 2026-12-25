@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndoorMapsPageTitle" xml:space="preserve">
+    <value>Binnenkaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndoorMapsHeader" xml:space="preserve">
+    <value>Binnenkaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewIndoorMap" xml:space="preserve">
+    <value>Nieuwe binnenkaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Floors" xml:space="preserve">
+    <value>Verdiepingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteIndoorMapConfirm" xml:space="preserve">
+    <value>Weet u zeker dat u deze binnenkaart wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewIndoorMapPageTitle" xml:space="preserve">
+    <value>Nieuwe binnenkaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewIndoorMapHeader" xml:space="preserve">
+    <value>Nieuwe binnenkaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewBreadcrumb" xml:space="preserve">
+    <value>Nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NamePlaceholder" xml:space="preserve">
+    <value>bv. Hoofdgebouw ziekenhuis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DescriptionPlaceholder" xml:space="preserve">
+    <value>Optionele beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CenterLatitude" xml:space="preserve">
+    <value>Breedtegraad midden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CenterLongitude" xml:space="preserve">
+    <value>Lengtegraad midden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CenterLatPlaceholder" xml:space="preserve">
+    <value>e.g. 39.7392</value>
+  </data>
+  <data name="CenterLonPlaceholder" xml:space="preserve">
+    <value>e.g. -104.9903</value>
+  </data>
+  <data name="NEBoundLat" xml:space="preserve">
+    <value>Breedtegraad NO-grens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NEBoundLon" xml:space="preserve">
+    <value>Lengtegraad NO-grens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SWBoundLat" xml:space="preserve">
+    <value>Breedtegraad ZW-grens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SWBoundLon" xml:space="preserve">
+    <value>Lengtegraad ZW-grens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditIndoorMapPageTitle" xml:space="preserve">
+    <value>Binnenkaart bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditIndoorMapHeader" xml:space="preserve">
+    <value>Binnenkaart bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditBreadcrumb" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FloorsPageTitlePrefix" xml:space="preserve">
+    <value>Verdiepingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FloorsBreadcrumb" xml:space="preserve">
+    <value>Verdiepingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFloorTitle" xml:space="preserve">
+    <value>Verdieping toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FloorName" xml:space="preserve">
+    <value>Naam verdieping</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FloorNamePlaceholder" xml:space="preserve">
+    <value>bv. Verdieping 1, Kelder, Dak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FloorPlanImage" xml:space="preserve">
+    <value>Afbeelding grondplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFloorButton" xml:space="preserve">
+    <value>Verdieping toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FloorsTableTitle" xml:space="preserve">
+    <value>Verdiepingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HasImage" xml:space="preserve">
+    <value>Heeft afbeelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneEditor" xml:space="preserve">
+    <value>Zone-editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteFloorConfirm" xml:space="preserve">
+    <value>Deze verdieping verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneEditorPageTitlePrefix" xml:space="preserve">
+    <value>Zone-editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneEditorBreadcrumb" xml:space="preserve">
+    <value>Zone-editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZonesTitle" xml:space="preserve">
+    <value>Zones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZonePropertiesTitle" xml:space="preserve">
+    <value>Eigenschappen van de zone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneNameLabel" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeLabel" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeRoom" xml:space="preserve">
+    <value>Kamer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeWing" xml:space="preserve">
+    <value>Vleugel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeCorridor" xml:space="preserve">
+    <value>Gang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeStairwell" xml:space="preserve">
+    <value>Trappenhuis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeElevator" xml:space="preserve">
+    <value>Lift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeHazardZone" xml:space="preserve">
+    <value>Gevarenzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeAssemblyPoint" xml:space="preserve">
+    <value>Verzamelpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeStagingArea" xml:space="preserve">
+    <value>Verzamelplaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeAccessPoint" xml:space="preserve">
+    <value>Toegangspunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeUtility" xml:space="preserve">
+    <value>Nutsvoorziening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeSearchGrid" xml:space="preserve">
+    <value>Zoekraster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneTypeCustom" xml:space="preserve">
+    <value>Aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneColorLabel" xml:space="preserve">
+    <value>Kleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneDescriptionLabel" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneSearchable" xml:space="preserve">
+    <value>Doorzoekbaar bij dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveZone" xml:space="preserve">
+    <value>Zone opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

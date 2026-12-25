@@ -23,7 +23,7 @@ namespace Resgrid.Tests.AdminAssist
 			var authorization = new Mock<IAuthorizationService>();
 			authorization.Setup(a => a.CanUserManageSubscriptionAsync(actor.UserId, actor.DepartmentId)).ReturnsAsync(managingMember);
 			var service = new AdminAssistAccessService(membership.Object, Mock.Of<IFeatureToggleService>(), Mock.Of<IDepartmentSettingsService>(),
-				Mock.Of<ISubscriptionsService>(), Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IReadinessAccessService>(),
+				new Resgrid.Services.AddonEntitlementService(Mock.Of<ISubscriptionsService>()), Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IReadinessAccessService>(),
 				Mock.Of<IBusinessOperationsAccessService>(), new ConfigurationCatalog(), TimeProvider.System, authorization.Object);
 			var features = await service.GetCapabilitiesAsync(actor);
 			var addon = features.Single(f => f.CapabilityId == "addon-readiness");
@@ -45,7 +45,7 @@ namespace Resgrid.Tests.AdminAssist
 			flags.Setup(f => f.EvaluateFreshAsync(It.IsAny<string>(), actor.DepartmentId)).ReturnsAsync(new Resgrid.Model.FeatureFlagEvaluation { IsEnabled = false });
 			var catalog = new ConfigurationCatalog();
 			var service = new AdminAssistAccessService(membership.Object, flags.Object, Mock.Of<IDepartmentSettingsService>(),
-				Mock.Of<ISubscriptionsService>(), Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IReadinessAccessService>(),
+				new Resgrid.Services.AddonEntitlementService(Mock.Of<ISubscriptionsService>()), Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IReadinessAccessService>(),
 				Mock.Of<IBusinessOperationsAccessService>(), catalog, TimeProvider.System, Mock.Of<IAuthorizationService>());
 			var workOrders = await service.GetCapabilityAsync(actor, catalog.Capabilities.First(c => c.Location.Controller == "WorkOrders").Id);
 			Assert.That(workOrders.State, Is.EqualTo(EvidenceState.Unavailable));
@@ -64,7 +64,7 @@ namespace Resgrid.Tests.AdminAssist
 			settings.Setup(s => s.GetDepartmentModuleSettingsAsync(actor.DepartmentId, true)).ReturnsAsync(new Resgrid.Model.DepartmentModuleSettings());
 			var readiness = new Mock<IReadinessAccessService>();
 			readiness.Setup(r => r.CanUseChecklistsAsync(actor.DepartmentId)).ReturnsAsync(true);
-			var service = new AdminAssistAccessService(Admin(actor).Object, flags.Object, settings.Object, Mock.Of<ISubscriptionsService>(),
+			var service = new AdminAssistAccessService(Admin(actor).Object, flags.Object, settings.Object, new Resgrid.Services.AddonEntitlementService(Mock.Of<ISubscriptionsService>()),
 				Mock.Of<IDepartmentDataProtectionService>(), readiness.Object, Mock.Of<IBusinessOperationsAccessService>(), new ConfigurationCatalog(),
 				TimeProvider.System, Mock.Of<IAuthorizationService>());
 
@@ -88,7 +88,7 @@ namespace Resgrid.Tests.AdminAssist
 			var settings = new Mock<IDepartmentSettingsService>();
 			settings.Setup(s => s.GetDepartmentModuleSettingsAsync(actor.DepartmentId, true)).ReturnsAsync(new Resgrid.Model.DepartmentModuleSettings
 				{ IncidentBackOfficeDisabled = backOfficeOff, IncidentBusinessDisabled = businessOff, IncidentCoordinationDisabled = coordinationOff });
-			var service = new AdminAssistAccessService(Admin(actor).Object, flags.Object, settings.Object, Mock.Of<ISubscriptionsService>(),
+			var service = new AdminAssistAccessService(Admin(actor).Object, flags.Object, settings.Object, new Resgrid.Services.AddonEntitlementService(Mock.Of<ISubscriptionsService>()),
 				Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IReadinessAccessService>(), Mock.Of<IBusinessOperationsAccessService>(), new ConfigurationCatalog(),
 				TimeProvider.System, Mock.Of<IAuthorizationService>());
 
@@ -120,7 +120,7 @@ namespace Resgrid.Tests.AdminAssist
 				subscriptions.Setup(s => s.GetAllAddonPlansByTypeAsync(It.IsAny<Resgrid.Model.PlanAddonTypes>(), It.IsAny<bool>()))
 					.Returns(() => new TaskCompletionSource<System.Collections.Generic.List<Resgrid.Model.PlanAddon>>().Task);
 				var service = new AdminAssistAccessService(Admin(actor).Object, Mock.Of<IFeatureToggleService>(), Mock.Of<IDepartmentSettingsService>(),
-					subscriptions.Object, Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IReadinessAccessService>(), Mock.Of<IBusinessOperationsAccessService>(),
+					new Resgrid.Services.AddonEntitlementService(subscriptions.Object), Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IReadinessAccessService>(), Mock.Of<IBusinessOperationsAccessService>(),
 					new ConfigurationCatalog(), TimeProvider.System, Mock.Of<IAuthorizationService>());
 
 				var watch = System.Diagnostics.Stopwatch.StartNew();

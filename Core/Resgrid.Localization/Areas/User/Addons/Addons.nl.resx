@@ -1,0 +1,863 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AddonsHeader" xml:space="preserve">
+    <value>Add-ons</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonsIntro" xml:space="preserve">
+    <value>Gespecialiseerde pakketten die uw organisatie kan toevoegen wanneer ze die nodig heeft. Elke add-on wordt apart van uw Resgrid-abonnement gefactureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonsPaidPlanRequired" xml:space="preserve">
+    <value>Add-ons zijn beschikbaar bij betaalde abonnementen. Kies hierboven een abonnement om ze aan uw organisatie toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearnMore" xml:space="preserve">
+    <value>Meer informatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyAddon" xml:space="preserve">
+    <value>Add-on kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageAddon" xml:space="preserve">
+    <value>Beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusEnds" xml:space="preserve">
+    <value>Eindigt op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerMonth" xml:space="preserve">
+    <value>/maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerYear" xml:space="preserve">
+    <value>/jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerDepartment" xml:space="preserve">
+    <value>per organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerUserPack" xml:space="preserve">
+    <value>per pakket van 10 gebruikers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatsIncluded" xml:space="preserve">
+    <value>Wat is inbegrepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingStatusActive" xml:space="preserve">
+    <value>Actief voor uw organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingStatusCancelled" xml:space="preserve">
+    <value>Verlenging geannuleerd. De add-on blijft actief tot {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingStatusNone" xml:space="preserve">
+    <value>Uw organisatie heeft deze add-on nog niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingPaidThrough" xml:space="preserve">
+    <value>Betaald tot en met {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingBuy" xml:space="preserve">
+    <value>{0} kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingCancelRenewal" xml:space="preserve">
+    <value>Verlenging annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingCancelConfirm" xml:space="preserve">
+    <value>Verlenging annuleren? De add-on blijft actief tot het einde van de periode die u al hebt betaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingOwnerOnly" xml:space="preserve">
+    <value>Alleen de hoofdbeheerder van uw organisatie kan add-ons kopen of annuleren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingCheckoutUnavailable" xml:space="preserve">
+    <value>Online betalen voor deze add-on is tijdelijk niet beschikbaar. Probeer het later opnieuw of neem contact met ons op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingUnavailable" xml:space="preserve">
+    <value>Facturatie is momenteel niet beschikbaar. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingCheckoutFailed" xml:space="preserve">
+    <value>De betaling kon niet worden gestart. Probeer het opnieuw, of neem contact met ons op als dit blijft gebeuren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingCheckoutComplete" xml:space="preserve">
+    <value>Betaling ontvangen. Uw add-on wordt geactiveerd en deze pagina wordt automatisch vernieuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingCheckoutCancelled" xml:space="preserve">
+    <value>De betaling is geannuleerd. Er is u niets aangerekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingSecureCheckout" xml:space="preserve">
+    <value>Beveiligde betaling via {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingBackToSubscription" xml:space="preserve">
+    <value>Terug naar abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingLinks" xml:space="preserve">
+    <value>Links</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingFeatureOff" xml:space="preserve">
+    <value>Deze add-on is uitgeschakeld voor uw organisatie. U kunt het abonnement erop hier nog beheren of annuleren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactUs" xml:space="preserve">
+    <value>Contact opnemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingBilledMonthly" xml:space="preserve">
+    <value>Maandelijks gefactureerd, apart van uw Resgrid-abonnement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingBilledYearly" xml:space="preserve">
+    <value>Jaarlijks gefactureerd, apart van uw Resgrid-abonnement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PttTitle" xml:space="preserve">
+    <value>Push-To-Talk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PttTagline" xml:space="preserve">
+    <value>Tweerichtingsspraak voor uw hele team</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PttFeature1" xml:space="preserve">
+    <value>Tweerichtingsspraakcommunicatie via IP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PttFeature2" xml:space="preserve">
+    <value>Tot 50 kanalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PttFeature3" xml:space="preserve">
+    <value>Radio's met wereldwijd bereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PttFeature4" xml:space="preserve">
+    <value>Spraak in realtime, push-to-talk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PttFeature5" xml:space="preserve">
+    <value>Android, iOS en web</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PttNote" xml:space="preserve">
+    <value>Maandelijks gefactureerd per pakket van 10 gebruikers. U kunt op elk moment pakketten toevoegen of verwijderen zonder uw hoofdabonnement te wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProTitle" xml:space="preserve">
+    <value>Readiness Pro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProTagline" xml:space="preserve">
+    <value>Onderhoud en werkorders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProFeature1" xml:space="preserve">
+    <value>Planning van preventief onderhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProFeature2" xml:space="preserve">
+    <value>Toewijzing en opvolging van werkorders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProFeature3" xml:space="preserve">
+    <value>Opvolging van kosten voor onderdelen, arbeid en leveranciers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProFeature4" xml:space="preserve">
+    <value>Goedkeuring van uitgaven en onderhoudstermijnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProFeature5" xml:space="preserve">
+    <value>Paraatheidsrapporten en automatisering met workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProNote" xml:space="preserve">
+    <value>Maandelijks gefactureerd per organisatie, ook bij een jaarabonnement. Checklists zijn gratis en vereisen geen Readiness Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusinessOpsTitle" xml:space="preserve">
+    <value>Business Ops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusinessOpsTagline" xml:space="preserve">
+    <value>Facturatie, afrekening met onderaannemers en kostenrecuperatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusinessOpsFeature1" xml:space="preserve">
+    <value>Klantfacturen op basis van interventies, met tariefkaarten, pdf en e-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusinessOpsFeature2" xml:space="preserve">
+    <value>Online betalingen rechtstreeks op uw eigen Stripe-account, zonder Resgrid-kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusinessOpsFeature3" xml:space="preserve">
+    <value>Contracttarieven, offertes en facturen per inzetdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusinessOpsFeature4" xml:space="preserve">
+    <value>Voorbereiding en afstemming van kostenrecuperatie via Cal OES MARS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusinessOpsFeature5" xml:space="preserve">
+    <value>Rapporten over volledige arbeids- en materieelkosten, marges en loongegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BusinessOpsNote" xml:space="preserve">
+    <value>Maandelijks gefactureerd per organisatie, ook bij een jaarabonnement. Contacten, interventieplannen, attesten en tijdregistratie bij inzet blijven gratis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentBackOfficeTitle" xml:space="preserve">
+    <value>Incident Back Office</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentBackOfficeTagline" xml:space="preserve">
+    <value>Logistiek, financiën en EOC-coördinatie bij grote incidenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentBackOfficeFeature1" xml:space="preserve">
+    <value>Activering van incidenten, ICS-functies, teamroosters en check-in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentBackOfficeFeature2" xml:space="preserve">
+    <value>Aanvraag en levering van middelen, demobilisatie en transport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentBackOfficeFeature3" xml:space="preserve">
+    <value>Overnachting en bedden, maaltijden, drinkwater en tickets voor ondersteunende diensten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentBackOfficeFeature4" xml:space="preserve">
+    <value>Leveranciers, aankoop, budgetten, tijd- en shifttickets</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentBackOfficeFeature5" xml:space="preserve">
+    <value>Dagkosten, kostenverdeling, claims en termijnen voor rampenherstel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentBackOfficeFeature6" xml:space="preserve">
+    <value>Samenstelling van het IAP, afsluiting en verzegeling, en EOC-coördinatieborden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentBackOfficeNote" xml:space="preserve">
+    <value>Maandelijks gefactureerd per organisatie, ook bij een jaarabonnement. Staat los van Business Ops: geen van beide add-ons omvat de andere.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiTitle" xml:space="preserve">
+    <value>Enhanced AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiTagline" xml:space="preserve">
+    <value>Private AI-antwoorden en -concepten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiFeature1" xml:space="preserve">
+    <value>Admin Assist AI zonder vragenlimiet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiFeature2" xml:space="preserve">
+    <value>Vragen aan de assistent en over het commandobord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiFeature3" xml:space="preserve">
+    <value>Conceptteksten voor rapporten en briefings, die u zelf nakijkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiFeature4" xml:space="preserve">
+    <value>Interventiebriefings, bijpraatsamenvattingen en kennisantwoorden met bronvermelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiFeature5" xml:space="preserve">
+    <value>Open-weightmodellen op hardware van Resgrid (gehoste spraak/vertaling is apart en optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiFeature6" xml:space="preserve">
+    <value>Of gebruik uw eigen abonnement bij een AI-provider</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiNote" xml:space="preserve">
+    <value>Maandelijks gefactureerd per organisatie. Omvat een maandelijks AI-budget zonder kosten bij overschrijding. Elke organisatie krijgt ook zonder deze add-on gratis vragen aan Admin Assist AI.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DedicatedNumberTitle" xml:space="preserve">
+    <value>Privénummer voor inkomende dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DedicatedNumberTagline" xml:space="preserve">
+    <value>Een eigen nummer van uw organisatie voor sms'en en oproepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DedicatedNumberFeature1" xml:space="preserve">
+    <value>Een lokaal nummer voor uw organisatie, dat u zelf kiest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DedicatedNumberFeature2" xml:space="preserve">
+    <value>Inkomende sms'en worden wachtende interventies die dispatchers nakijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DedicatedNumberFeature3" xml:space="preserve">
+    <value>Leden bellen hetzelfde nummer om het spraakmenu te bereiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DedicatedNumberFeature4" xml:space="preserve">
+    <value>Spraakintake met Enhanced AI zet de antwoorden van melders om in wachtende interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DedicatedNumberFeature5" xml:space="preserve">
+    <value>Alleen inkomend: antwoorden komen van het hoofdnummer van Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DedicatedNumberNote" xml:space="preserve">
+    <value>Maandelijks gefactureerd per organisatie, ook bij een jaarabonnement. Vereist een actief entiteitsabonnement. In de VS Amerikaanse en Canadese nummers; in de EU een nummer in uw land waar beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpTitle" xml:space="preserve">
+    <value>Advanced Data Protection</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpTagline" xml:space="preserve">
+    <value>Versleuteling en extra verificatie voor gevoelige gegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpFeature1" xml:space="preserve">
+    <value>Versleuteling op veldniveau voor gezondheidsgegevens (PHI) en persoonsgegevens (PII)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpFeature2" xml:space="preserve">
+    <value>Sleutels per organisatie, bewaard buiten de database</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpFeature3" xml:space="preserve">
+    <value>Extra MFA-verificatie verplicht om beschermde gegevens te tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpFeature4" xml:space="preserve">
+    <value>Afgeschermde gegevens in workflows, meldingen en BigBoard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpFeature5" xml:space="preserve">
+    <value>Vereist voor een HIPAA BAA met Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpNote" xml:space="preserve">
+    <value>Jaarlijks gefactureerd, ook als uw organisatie een maandabonnement heeft. U schrijft zelf in zodra de add-on actief is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodesHeader" xml:space="preserve">
+    <value>Kortings- en partner-/accountcodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodesIntro" xml:space="preserve">
+    <value>Hebt u een kortingscode, of een partner-/accountcode van een Resgrid-partner of accountmanager? U kunt die hier op elk moment invoeren, niet alleen bij de registratie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscountCodeLabel" xml:space="preserve">
+    <value>Kortingscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscountCodePlaceholder" xml:space="preserve">
+    <value>Voer een kortingscode in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscountCodeApply" xml:space="preserve">
+    <value>Toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscountCodeHelpActive" xml:space="preserve">
+    <value>Wordt meteen toegepast op uw huidige abonnement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscountCodeHelpCheckout" xml:space="preserve">
+    <value>Wordt toegepast wanneer u hierboven een abonnement koopt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscountPendingNotice" xml:space="preserve">
+    <value>Kortingscode {0} wordt bij het afrekenen toegepast.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageDiscountApplied" xml:space="preserve">
+    <value>De kortingscode is op uw abonnement toegepast. U ziet ze op uw volgende factuur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageDiscountPending" xml:space="preserve">
+    <value>De kortingscode is geldig en wordt toegepast wanneer u hierboven een abonnement koopt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageDiscountInvalid" xml:space="preserve">
+    <value>Die kortingscode is niet geldig, is vervallen of kan niet door uw organisatie worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageDiscountUnavailable" xml:space="preserve">
+    <value>Kortingscodes kunnen momenteel niet worden gecontroleerd. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AffiliateCodeLabel" xml:space="preserve">
+    <value>Partner-/accountcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AffiliateCodePlaceholder" xml:space="preserve">
+    <value>Voer een partner-/accountcode in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AffiliateCodeSave" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AffiliateCodeSetHelp" xml:space="preserve">
+    <value>Kan één keer worden toegevoegd. Neem contact met ons op als de code ooit moet worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AffiliateCodeCurrent" xml:space="preserve">
+    <value>Partner-/accountcode: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageAffiliateApplied" xml:space="preserve">
+    <value>De partner-/accountcode is opgeslagen voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageAffiliateInvalid" xml:space="preserve">
+    <value>Die partner-/accountcode is niet geldig of niet meer actief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageAffiliateAlreadySet" xml:space="preserve">
+    <value>Uw organisatie heeft al een partner-/accountcode. Neem contact met ons op als die moet worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsTitle" xml:space="preserve">
+    <value>LMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsTagline" xml:space="preserve">
+    <value>Maak of importeer uw eigen cursussen, met formele opleidingsrapporten en controleerbare certificaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsFeature1" xml:space="preserve">
+    <value>Cursusbouwer voor uw eigen cursussen: lessen, vragenbanken en quizzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsFeature2" xml:space="preserve">
+    <value>Gehoste videolessen, 100 GB inbegrepen per organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsFeature3" xml:space="preserve">
+    <value>Formele opleidingsrapporten voor ISO FSRS en NREMT NCCP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsFeature4" xml:space="preserve">
+    <value>Certificaten met verificatiecode, QR-code en openbare controlepagina, op uw eigen sjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsFeature5" xml:space="preserve">
+    <value>Licentieplaatsen alleen voor de leden die u inschakelt; iedereen behoudt de gratis module Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsFeature6" xml:space="preserve">
+    <value>Importeer cursussen die u al hebt: SCORM 1.2/2004, cmi5 en LTI 1.3</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsNote" xml:space="preserve">
+    <value>Er is geen cursusinhoud inbegrepen: u maakt uw eigen cursussen of importeert cursussen die u al hebt. Prijs per pakket van 25 leden, degressief: de eerste 4 pakketten aan de volle prijs, daarna goedkoper. Maandelijks gefactureerd per organisatie; geen proefperiode. Vereist een betaald Resgrid-abonnement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerMemberPack" xml:space="preserve">
+    <value>per pakket van {0} leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackTierLine" xml:space="preserve">
+    <value>Pakketten {0}–{1}: {2} per pakket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackTierLineOpen" xml:space="preserve">
+    <value>Vanaf pakket {0}: {1} per pakket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsRequiresPaidPlan" xml:space="preserve">
+    <value>Het LMS wordt verkocht bij een betaald Resgrid-abonnement. Kies eerst een abonnement op de abonnementspagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsBillingPacksNote" xml:space="preserve">
+    <value>Elk pakket biedt plaats aan 25 leden. Pakketten hebben prijsschijven: elk pakket wordt gefactureerd aan de prijs van zijn eigen schijf, dus extra pakketten maken eerdere pakketten nooit goedkoper of duurder. Maandelijks gefactureerd; er is geen proefperiode en geen jaarcontract.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsBillingContentNote" xml:space="preserve">
+    <value>Het LMS is alleen de software: er hoort geen cursusbibliotheek bij en geen inhoud van partners of geaccrediteerde inhoud. Uw organisatie schrijft haar cursussen in de cursusbouwer of importeert cursussen die ze al heeft, uit een ander leersysteem of rechtstreeks in licentie bij een aanbieder van cursusinhoud (SCORM 1.2/2004, cmi5 of LTI 1.3). De enige inhoud van Resgrid zelf is de gratis Resgrid Academy over het gebruik van Resgrid en enkele korte startsjablonen om uw eigen cursussen mee te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsBillingSeatsNote" xml:space="preserve">
+    <value>Extra pakketten worden meteen aangerekend, pro rata tot uw facturatiedatum. Het verwijderen van pakketten gaat in op de volgende facturatiedatum, en kan niet verder dan het aantal leden met LMS ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsBillingFreeNote" xml:space="preserve">
+    <value>Leden zonder LMS behouden de gratis module Opleiding, hun opleidingsoverzicht en de Academy. Lesgevers, beoordelaars en officieren hebben geen licentieplaats nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsManageSeats" xml:space="preserve">
+    <value>LMS-licentieplaatsen beheren op de personeelspagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingPacksAdded" xml:space="preserve">
+    <value>Pakketten toegevoegd. Het pro-ratabedrag voor de rest van deze facturatieperiode is gefactureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingPacksScheduled" xml:space="preserve">
+    <value>De vermindering van het aantal pakketten is gepland voor uw volgende facturatiedatum. Tot dan behoudt u uw licentieplaatsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingPacksBelowSeats" xml:space="preserve">
+    <value>Dan zijn er minder licentieplaatsen dan leden met LMS ingeschakeld. Schakel eerst leden uit op de personeelspagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingPacksFailed" xml:space="preserve">
+    <value>Het aantal pakketten kon niet worden gewijzigd en er is niets aangerekend. Probeer het opnieuw of neem contact met ons op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksHeading" xml:space="preserve">
+    <value>Pakketten en licentieplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksInForce" xml:space="preserve">
+    <value>{0} pakketten: {1} licentieplaatsen, {2} in gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksNextMonth" xml:space="preserve">
+    <value>Prijs volgende maand: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksNextMonthLabel" xml:space="preserve">
+    <value>Volgende maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksScheduledNote" xml:space="preserve">
+    <value>Vanaf {0}: {1} pakketten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksLabel" xml:space="preserve">
+    <value>Pakketten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksUpdate" xml:space="preserve">
+    <value>Pakketten bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackPreviewFirst" xml:space="preserve">
+    <value>{0} pakketten ({1} licentieplaatsen): {2} per maand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackPreviewIncrease" xml:space="preserve">
+    <value>{0} pakketten ({1} licentieplaatsen): vanaf nu {2} per maand. Er wordt nu ongeveer {3} aangerekend voor de rest van deze facturatieperiode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackPreviewDecrease" xml:space="preserve">
+    <value>{0} pakketten ({1} licentieplaatsen): {2} per maand vanaf {3}. Er wordt niets terugbetaald en tot dan behoudt u uw licentieplaatsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackPreviewSame" xml:space="preserve">
+    <value>Dit is het aantal pakketten dat u nu hebt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackRefusedBelowSeats" xml:space="preserve">
+    <value>Er zijn minstens {0} pakketten nodig voor de leden met LMS ingeschakeld. Schakel er eerst enkele uit op de personeelspagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackRefusedRange" xml:space="preserve">
+    <value>Kies tussen {0} en {1} pakketten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackPreviewFailed" xml:space="preserve">
+    <value>De prijs kon niet worden getoond. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatHeading" xml:space="preserve">
+    <value>LMS-licentieplaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatEnabledLabel" xml:space="preserve">
+    <value>LMS ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatEnabledHelp" xml:space="preserve">
+    <value>Dit lid kan worden opgeleid via LMS-cursussen en -vereisten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatDisabledLabel" xml:space="preserve">
+    <value>LMS niet ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatDisabledHelp" xml:space="preserve">
+    <value>Dit lid behoudt de gratis module Opleiding, het eigen opleidingsoverzicht en de Academy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatNotLicensed" xml:space="preserve">
+    <value>Geen licentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatCounter" xml:space="preserve">
+    <value>{0} van {1} plaatsen in gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatEnable" xml:space="preserve">
+    <value>LMS inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatDisable" xml:space="preserve">
+    <value>LMS uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatsFull" xml:space="preserve">
+    <value>Alle {0} licentieplaatsen zijn in gebruik. Toe te voegen pakketten: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatNotActive" xml:space="preserve">
+    <value>Alleen actieve leden kunnen een LMS-licentieplaats hebben; verwijderde, uitgeschakelde en verborgen leden niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatAddonInactive" xml:space="preserve">
+    <value>Uw organisatie heeft geen actieve LMS-add-on, dus LMS kan voor geen enkel lid worden ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatFailed" xml:space="preserve">
+    <value>De LMS-licentieplaats kon niet worden gewijzigd. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatSaved" xml:space="preserve">
+    <value>LMS-licentieplaats bijgewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsAddPack" xml:space="preserve">
+    <value>Een pakket toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatBulkHeading" xml:space="preserve">
+    <value>LMS-licentieplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatBulkGroup" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatBulkEnable" xml:space="preserve">
+    <value>Groep inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatBulkDisable" xml:space="preserve">
+    <value>Groep uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatBulkResult" xml:space="preserve">
+    <value>{0} gewijzigd, {1} al ingesteld, {2} overgeslagen omdat ze niet actief zijn, {3} geweigerd omdat er geen licentieplaatsen meer waren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSeatDormant" xml:space="preserve">
+    <value>{0} licentieplaatsen horen bij leden die niet meer actief zijn en worden niet meegeteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsManagePacks" xml:space="preserve">
+    <value>Pakketten beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSettingsHeading" xml:space="preserve">
+    <value>LMS-pakketten en -licentieplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSettingsNotPurchased" xml:space="preserve">
+    <value>Uw organisatie heeft de LMS-add-on niet gekocht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSettingsLapsed" xml:space="preserve">
+    <value>De LMS-add-on is beëindigd. Gegevens, certificaten en opleidingsoverzichten blijven beschikbaar en exporteerbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LmsSettingsGrace" xml:space="preserve">
+    <value>Een betaling is mislukt. Het LMS blijft werken tot {0} terwijl de betaling opnieuw wordt geprobeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiFeature7" xml:space="preserve">
+    <value>Concepten, vertalingen, leerkaarten en oefeningen voor protocollen en opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiFeature8" xml:space="preserve">
+    <value>Cursusconcepten, tutor en leerkaarten bij cursussen met de LMS-add-on</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProTitle" xml:space="preserve">
+    <value>Workforce Pro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProTagline" xml:space="preserve">
+    <value>Welzijnsgegevens en registratie van blootstelling op het werk, voor de leden die u kiest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature1" xml:space="preserve">
+    <value>Taken voor personen, rollen, groepen en eenheden, met verificatie, herhaling, escalatie en taken op basis van mislukte controles, dossiers en interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature2" xml:space="preserve">
+    <value>Nazicht door leidinggevenden van checklistuitvoeringen, taakverificaties en shiftlogboeken in één overzicht Mijn nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature3" xml:space="preserve">
+    <value>Shiftlogboeken met automatisch activiteitenoverzicht en een ondertekende overdracht tussen ploegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature4" xml:space="preserve">
+    <value>Blootstellingsregister en blootstellingsdossiers met een workflow voor de aangewezen verantwoordelijke en opvolging na blootstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature5" xml:space="preserve">
+    <value>Letsels, werkhervatting en medische geschiktheid met beperkingen, en welzijnsrollen die uw organisatie zelf benoemt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProNote" xml:space="preserve">
+    <value>Prijs per pakket van 25 leden, degressief: de eerste 4 pakketten aan de volle prijs, daarna goedkoper. Maandelijks gefactureerd per organisatie; geen opstartkosten. Vereist een betaald Resgrid-abonnement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProRequiresPaidPlan" xml:space="preserve">
+    <value>Workforce Pro wordt verkocht bij een betaald Resgrid-abonnement. Kies eerst een abonnement op de abonnementspagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProBillingPacksNote" xml:space="preserve">
+    <value>Elk pakket biedt plaats aan 25 leden. Pakketten hebben prijsschijven: elk pakket wordt gefactureerd aan de prijs van zijn eigen schijf, dus extra pakketten maken eerdere pakketten nooit goedkoper of duurder. Maandelijks gefactureerd; er zijn geen opstartkosten en er is geen jaarcontract.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProBillingSeatsNote" xml:space="preserve">
+    <value>Extra pakketten worden meteen aangerekend, pro rata tot uw facturatiedatum. Het verwijderen van pakketten gaat in op de volgende facturatiedatum, en kan niet verder dan het aantal leden met Workforce Pro ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProBillingFreeNote" xml:space="preserve">
+    <value>Licentieplaatsen zijn voor de leden van wie u gegevens bijhoudt; officieren en managers die voor anderen handelen, hebben de juiste machtiging nodig, geen licentieplaats. Als de add-on eindigt, blijven bestaande gegevens leesbaar en exporteerbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProManageSeats" xml:space="preserve">
+    <value>Workforce Pro-licentieplaatsen beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatsTitle" xml:space="preserve">
+    <value>Workforce Pro-licentieplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatsIntro" xml:space="preserve">
+    <value>Schakel Workforce Pro in voor de leden van wie uw organisatie welzijns- en blootstellingsgegevens bijhoudt. Een lid uitschakelen verwijdert nooit gegevens: ze worden alleen-lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatCounter" xml:space="preserve">
+    <value>{0} van {1} licentieplaatsen in gebruik, {2} beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatMember" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatState" xml:space="preserve">
+    <value>Workforce Pro-licentieplaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatOn" xml:space="preserve">
+    <value>Aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatOff" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatNotLicensed" xml:space="preserve">
+    <value>Aan, geen licentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatEnable" xml:space="preserve">
+    <value>Inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatDisable" xml:space="preserve">
+    <value>Uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatsFull" xml:space="preserve">
+    <value>Alle {0} licentieplaatsen zijn in gebruik. Toe te voegen pakketten: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatNotActive" xml:space="preserve">
+    <value>Alleen actieve leden kunnen een Workforce Pro-licentieplaats hebben; verwijderde, uitgeschakelde en verborgen leden niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatAddonInactive" xml:space="preserve">
+    <value>Uw organisatie heeft geen actieve Workforce Pro-add-on, dus Workforce Pro kan voor niemand worden ingeschakeld. Bestaande gegevens blijven alleen-lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatFailed" xml:space="preserve">
+    <value>De Workforce Pro-licentieplaats kon niet worden gewijzigd. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatSaved" xml:space="preserve">
+    <value>Workforce Pro-licentieplaats bijgewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatDormant" xml:space="preserve">
+    <value>{0} licentieplaatsen horen bij leden die niet meer actief zijn en worden niet meegeteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProAddPack" xml:space="preserve">
+    <value>Een pakket toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatsNotPurchased" xml:space="preserve">
+    <value>Uw organisatie heeft momenteel geen Workforce Pro-add-on. Bestaande welzijnsgegevens blijven leesbaar; koop pakketten om gegevens toe te voegen of te wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatsGrace" xml:space="preserve">
+    <value>Een betaling is mislukt. Workforce Pro blijft werken tot {0} terwijl de betaling opnieuw wordt geprobeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProSeatsBilling" xml:space="preserve">
+    <value>Pakketten kopen of wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>Licentieplaatsen alleen voor de leden die u inschakelt; gegevens blijven leesbaar als u stopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingCurrentPeriodPaid" xml:space="preserve">
+    <value>Betaald voor deze facturatieperiode: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusIncluded" xml:space="preserve">
+    <value>Inbegrepen op deze server</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusHostedOnly" xml:space="preserve">
+    <value>Alleen gehost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve">
+    <value>Dit is een zelfgehoste server: de add-on is zonder kosten inbegrepen voor elke organisatie. Een organisatiebeheerder kan de module nog steeds uitschakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HostedOnlyNote" xml:space="preserve">
+    <value>Heeft een dienst nodig die Resgrid host en is daarom niet beschikbaar op een zelfgehoste server.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

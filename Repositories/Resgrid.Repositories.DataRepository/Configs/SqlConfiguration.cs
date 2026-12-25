@@ -286,7 +286,6 @@ namespace Resgrid.Repositories.DataRepository.Configs
 		public string SelectShiftAndDaysJSONQuery { get; set; }
 		public string SelectUpcomingShiftAndDaysJSONQuery { get; set; }
 		public string SelectShiftSignupByUserIdQuery { get; set; }
-		public string SelectShiftSignupTradeByUserIdQuery { get; set; }
 		public string SelectOpenShiftSignupTradesByUserIdQuery { get; set; }
 		public string SelectShiftAndDaysByDIdQuery { get; set; }
 		public string SelectShiftByShiftIdQuery { get; set; }
@@ -324,8 +323,10 @@ namespace Resgrid.Repositories.DataRepository.Configs
 		public string SelectAllOpenCallsByDidDateQuery { get; set; }
 		/// <summary>Active, non-deleted calls in a department (the v4 GetActiveCalls rule), as a count: the calls badge.</summary>
 		public string SelectActiveCallsCountByDidQuery { get; set; }
-		/// <summary>Active calls dispatched to a member: to them, their group, a role they hold or a unit they have a seat on (the "calls I'm on" card).</summary>
+		/// <summary>Active calls dispatched to a member: to them, their group, a role they hold or a unit they have a seat on, or the call their status is committed to (the "calls I'm on" card).</summary>
 		public string SelectActiveCallsCountDispatchedToUserQuery { get; set; }
+		/// <summary>The ids of the calls <see cref="SelectActiveCallsCountDispatchedToUserQuery"/> counts.</summary>
+		public string SelectActiveCallIdsDispatchedToUserQuery { get; set; }
 		public string SelectAllCallsByDidLoggedOnQuery { get; set; }
 
 		// Platform reporting / analytics aggregate queries (set-based; dual-scope via %ALLDEPTS%).

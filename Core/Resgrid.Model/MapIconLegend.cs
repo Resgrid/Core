@@ -84,6 +84,9 @@ namespace Resgrid.Model
 		/// <summary>The department's name for the status or priority.</summary>
 		public string Name { get; set; }
 
+		/// <summary>True when the name is Resgrid's own (a default status or priority), so a page may show it translated.</summary>
+		public bool IsBuiltIn { get; set; }
+
 		/// <summary>The status's or priority's own colour when it is a hex colour, else null.</summary>
 		public string Color { get; set; }
 
@@ -263,6 +266,7 @@ namespace Resgrid.Model
 				Value = priority.DepartmentCallPriorityId,
 				Variant = icon.Variant,
 				Name = priority.Name,
+				IsBuiltIn = priority.IsSystemPriority,
 				Color = HexOrNull(priority.Color),
 				Style = icon.Style,
 				Icon = icon
@@ -274,6 +278,7 @@ namespace Resgrid.Model
 				Value = status.CustomStateDetailId,
 				Variant = icon.Variant,
 				Name = status.ButtonText,
+				IsBuiltIn = status.CustomStateId == 0,
 				Color = HexOrNull(status.ButtonColor),
 				Style = icon.Style,
 				Icon = icon

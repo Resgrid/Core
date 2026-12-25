@@ -196,7 +196,8 @@ namespace Resgrid.Services
 
 			if (units != null && units.Any())
 			{
-				if (units.Count() > limit.UnitsLimit)
+				// Unknown limits (billing did not answer) refuse adds, not units that are already here.
+				if (!limit.IsUnknown && units.Count() > limit.UnitsLimit)
 					units = units.Take(limit.UnitsLimit).ToList();
 
 				foreach (var unit in units)

@@ -11,7 +11,7 @@ using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Repositories.DataRepository.Configs;
 using Resgrid.Repositories.DataRepository.Queries.Messages;
-using System.Text;
+using System.Globalization;
 
 namespace Resgrid.Repositories.DataRepository
 {
@@ -361,19 +361,8 @@ namespace Resgrid.Repositories.DataRepository
 		{
 			try
 			{
-				var ids = new StringBuilder();
-
-				foreach (var id in messageIds)
-				{
-					if (ids.Length == 0)
-					{
-						ids.Append($"{id}");
-					}
-					else
-					{
-						ids.Append($",{id}");
-					}
-				}
+				// The ids are written into the statement, so only whole numbers get there.
+				var ids = string.Join(",", messageIds.Select(id => int.Parse(id, CultureInfo.InvariantCulture)));
 
 				var selectFunction = new Func<DbConnection, Task<bool>>(async x =>
 				{
@@ -381,7 +370,7 @@ namespace Resgrid.Repositories.DataRepository
 					dynamicParameters.Add("UserId", userId);
 
 					var query = _queryFactory.GetQuery<UpdateRecievedMessagesAsDeletedQuery>();
-					query = query.Replace("%MESSAGEIDS%", ids.ToString(), StringComparison.InvariantCultureIgnoreCase);
+					query = query.Replace("%MESSAGEIDS%", ids, StringComparison.InvariantCultureIgnoreCase);
 
 					var result = await x.QueryAsync(sql: query,
 						param: dynamicParameters,
@@ -419,19 +408,8 @@ namespace Resgrid.Repositories.DataRepository
 		{
 			try
 			{
-				var ids = new StringBuilder();
-
-				foreach (var id in messageIds)
-				{
-					if (ids.Length == 0)
-					{
-						ids.Append($"{id}");
-					}
-					else
-					{
-						ids.Append($",{id}");
-					}
-				}
+				// The ids are written into the statement, so only whole numbers get there.
+				var ids = string.Join(",", messageIds.Select(id => int.Parse(id, CultureInfo.InvariantCulture)));
 
 				var selectFunction = new Func<DbConnection, Task<bool>>(async x =>
 				{
@@ -440,7 +418,7 @@ namespace Resgrid.Repositories.DataRepository
 					dynamicParameters.Add("ReadOn", DateTime.UtcNow);
 
 					var query = _queryFactory.GetQuery<UpdateRecievedMessagesAsReadQuery>();
-					query = query.Replace("%MESSAGEIDS%", ids.ToString(), StringComparison.InvariantCultureIgnoreCase);
+					query = query.Replace("%MESSAGEIDS%", ids, StringComparison.InvariantCultureIgnoreCase);
 
 					var result = await x.QueryAsync(sql: query,
 						param: dynamicParameters,

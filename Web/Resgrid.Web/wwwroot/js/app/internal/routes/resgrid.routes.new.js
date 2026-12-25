@@ -199,7 +199,7 @@ $(document).ready(function () {
             .then(function (result) {
                 if (result && result.Data && result.Data.Latitude != null && result.Data.Longitude != null) {
                     setStartLocation(result.Data.Latitude, result.Data.Longitude);
-                } else { alert('Address not found.'); }
+                } else { alert(resgrid.text('Routes.AddressNotFound', 'Address not found.')); }
             })
 			.catch(function (err) {
 				console.error('ForwardGeocode failed', { operation: 'ForwardGeocode', address: where, error: err });
@@ -215,7 +215,7 @@ $(document).ready(function () {
         $.ajax({ url: resgrid.absoluteBaseUrl + '/User/Dispatch/GetCoordinatesFromW3W?words=' + encodeURIComponent(word), type: 'GET' })
             .done(function (data) {
                 if (data && data.Latitude != null && data.Longitude != null) { setStartLocation(data.Latitude, data.Longitude); }
-                else { alert('What3Words was unable to find a location for those words.'); }
+                else { alert(resgrid.text('Routes.W3WNotFound', 'What3Words was unable to find a location for those words.')); }
             });
     });
 
@@ -223,7 +223,7 @@ $(document).ready(function () {
     $('#applyStartLatLngBtn').on('click', function () {
         var lat = parseFloat($('#startLatDisplay').val());
         var lng = parseFloat($('#startLngDisplay').val());
-        if (isNaN(lat) || isNaN(lng)) { alert('Please enter valid coordinates.'); return; }
+        if (isNaN(lat) || isNaN(lng)) { alert(resgrid.text('Routes.InvalidCoordinates', 'Please enter valid coordinates.')); return; }
         setStartLocation(lat, lng);
     });
 
@@ -241,7 +241,7 @@ $(document).ready(function () {
             .then(function (result) {
                 if (result && result.Data && result.Data.Latitude != null && result.Data.Longitude != null) {
                     setEndLocation(result.Data.Latitude, result.Data.Longitude);
-                } else { alert('Address not found.'); }
+                } else { alert(resgrid.text('Routes.AddressNotFound', 'Address not found.')); }
             })
 			.catch(function (err) {
 				console.error('ForwardGeocode failed', { operation: 'ForwardGeocode', address: where, error: err });
@@ -257,7 +257,7 @@ $(document).ready(function () {
         $.ajax({ url: resgrid.absoluteBaseUrl + '/User/Dispatch/GetCoordinatesFromW3W?words=' + encodeURIComponent(word), type: 'GET' })
             .done(function (data) {
                 if (data && data.Latitude != null && data.Longitude != null) { setEndLocation(data.Latitude, data.Longitude); }
-                else { alert('What3Words was unable to find a location for those words.'); }
+                else { alert(resgrid.text('Routes.W3WNotFound', 'What3Words was unable to find a location for those words.')); }
             });
     });
 
@@ -265,7 +265,7 @@ $(document).ready(function () {
     $('#applyEndLatLngBtn').on('click', function () {
         var lat = parseFloat($('#endLatDisplay').val());
         var lng = parseFloat($('#endLngDisplay').val());
-        if (isNaN(lat) || isNaN(lng)) { alert('Please enter valid coordinates.'); return; }
+        if (isNaN(lat) || isNaN(lng)) { alert(resgrid.text('Routes.InvalidCoordinates', 'Please enter valid coordinates.')); return; }
         setEndLocation(lat, lng);
     });
 
@@ -286,7 +286,7 @@ $(document).ready(function () {
             stopEditor.refresh();
         },
         onDelete: function (key) {
-            if (!confirm('Remove this stop?')) return;
+            if (!confirm(resgrid.text('Routes.RemoveStopConfirm', 'Remove this stop?'))) return;
             pendingStops = pendingStops.filter(function (s) { return String(s._clientId) !== key; });
             stopEditor.refresh();
         },
@@ -372,7 +372,7 @@ $(document).ready(function () {
         if (callsLoaded) return;
         $.getJSON(resgrid.absoluteBaseUrl + '/User/Routes/GetCallsForLinking', function (data) {
             var $sel = $('#linkedCallId').empty();
-            $sel.append('<option value="">-- None --</option>');
+            $sel.append($('<option value="">').text(resgrid.text('NoneOption', '-- None --')));
             $.each(data, function (i, c) {
                 $sel.append($('<option>').val(c.id).text(c.name + (c.address ? ' (' + c.address + ')' : '')));
             });
@@ -398,7 +398,7 @@ $(document).ready(function () {
                 if (result && result.Data && result.Data.Latitude != null && result.Data.Longitude != null) {
                     setPickerLocation(result.Data.Latitude, result.Data.Longitude, false);
                 } else {
-                    alert('Address not found.');
+                    alert(resgrid.text('Routes.AddressNotFound', 'Address not found.'));
                 }
             })
 			.catch(function (err) {
@@ -423,7 +423,7 @@ $(document).ready(function () {
             if (data && data.Latitude && data.Longitude) {
                 setPickerLocation(data.Latitude, data.Longitude, true);
             } else {
-                alert('What3Words was unable to find a location for those words. Ensure it is 3 words separated by periods.');
+                alert(resgrid.text('Routes.W3WNotFoundHint', 'What3Words was unable to find a location for those words. Ensure it is 3 words separated by periods.'));
             }
         });
     });
@@ -434,8 +434,8 @@ $(document).ready(function () {
         var lat  = $('#stopLat').val();
         var lng  = $('#stopLng').val();
 
-        if (!name) { alert('Stop name is required.'); return; }
-        if (!lat || !lng) { alert('Please select a location on the map, or use the address / What3Words finder.'); return; }
+        if (!name) { alert(resgrid.text('Routes.StopNameRequired', 'Stop name is required.')); return; }
+        if (!lat || !lng) { alert(resgrid.text('Routes.StopLocationRequired', 'Please select a location on the map, or use the address / What3Words finder.')); return; }
 
         var stopType = parseInt($('#stopType').val());
         function optionalWholeNumber(selector, label) {
@@ -443,15 +443,15 @@ $(document).ready(function () {
             if (raw === '') return null;
             var value = Number(raw);
             if (!Number.isSafeInteger(value) || value < 0 || value > 2147483647) {
-                throw new Error(label + ' must be a non-negative whole number.');
+                throw new Error(resgrid.text('Routes.WholeNumber', '{0} must be a non-negative whole number.', label));
             }
             return value;
         }
         var callId, dwellMinutes, geofenceRadius;
         try {
-            callId = stopType === 1 ? optionalWholeNumber('#linkedCallId', 'Linked call') : null;
-            dwellMinutes = optionalWholeNumber('#stopDwellMinutes', 'Dwell minutes');
-            geofenceRadius = optionalWholeNumber('#stopGeofenceRadius', 'Geofence radius');
+            callId = stopType === 1 ? optionalWholeNumber('#linkedCallId', resgrid.text('Routes.LinkedCall', 'Linked call')) : null;
+            dwellMinutes = optionalWholeNumber('#stopDwellMinutes', resgrid.text('Routes.DwellMinutes', 'Dwell minutes'));
+            geofenceRadius = optionalWholeNumber('#stopGeofenceRadius', resgrid.text('Routes.GeofenceRadius', 'Geofence radius'));
         } catch (error) {
             alert(error.message);
             return;

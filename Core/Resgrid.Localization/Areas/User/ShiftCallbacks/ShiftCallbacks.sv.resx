@@ -1410,4 +1410,7 @@
     <value>Mina listor</value>
   </data>
   <data name="Error.RetryAdmission" xml:space="preserve"><value>Passlistan uppdateras. Försök igen om en stund.</value></data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Din avdelning har skickat för många meddelanden på kort tid. Försök igen senare.</value>
+  </data>
 </root>

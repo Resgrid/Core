@@ -419,6 +419,8 @@ namespace Resgrid.Tests.TrainingT3
 				var alerts = new Mock<ILmsCertificationAlertsRepository>();
 				alerts.Setup(a => a.TryClaimAsync(It.IsAny<LmsCertificationAlert>(), It.IsAny<CancellationToken>()))
 					.ReturnsAsync((LmsCertificationAlert a, CancellationToken _) => Claims.Add(a.PersonnelCertificationId + ":" + a.Kind + ":" + a.AlertKey));
+				alerts.Setup(a => a.DeleteAsync(It.IsAny<LmsCertificationAlert>(), It.IsAny<CancellationToken>()))
+					.ReturnsAsync((LmsCertificationAlert a, CancellationToken _) => Claims.Remove(a.PersonnelCertificationId + ":" + a.Kind + ":" + a.AlertKey));
 				var day = default(DateTime?);
 				States.Setup(s => s.TryClaimCycleSweepAsync(Dept, It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync((int d, DateTime local, CancellationToken _) =>
 				{
@@ -459,6 +461,26 @@ namespace Resgrid.Tests.TrainingT3
 			started.Alerts.Should().Be(1);
 			world.Sent.Count(s => s.Key == "Prg.Notify.CertRenewed").Should().Be(1);
 			world.Sent.Should().NotContain(s => s.Key == "Prg.Notify.CertExpired" || s.Key == "Prg.Notify.CertExpiring");
+		}
+
+		[Test]
+		public async Task A_renewal_that_could_not_be_saved_is_tried_again_by_the_next_sweep()
+		{
+			var world = new CycleWorld();
+			world.Certifications.Setup(c => c.SaveCertificationAsync(It.IsAny<PersonnelCertification>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("database down"));
+
+			var failed = await world.Service.RunDepartmentAsync(Dept, new DateTime(2027, 3, 1));
+			failed.Failures.Should().Be(1);
+			failed.Renewed.Should().Be(0);
+
+			world.Certifications.Setup(c => c.SaveCertificationAsync(It.IsAny<PersonnelCertification>(), It.IsAny<CancellationToken>())).ReturnsAsync((PersonnelCertification p, CancellationToken _) =>
+			{
+				p.PersonnelCertificationId = 200;
+				world.Records.Add(p);
+				return p;
+			});
+			(await world.Service.RunDepartmentAsync(Dept, new DateTime(2027, 3, 2))).Renewed.Should().Be(1);
+			(await world.Service.RunDepartmentAsync(Dept, new DateTime(2027, 3, 3))).Renewed.Should().Be(0);
 		}
 
 		[Test]

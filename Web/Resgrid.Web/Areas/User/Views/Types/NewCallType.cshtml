@@ -1,5 +1,6 @@
 ﻿@using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Types.EditCallTypeView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DepartmentTypes> localizer
 @{
     ViewBag.Title = "Resgrid | " + @localizer["NewCallTypeButton"];
@@ -63,27 +64,27 @@
                             <label class="col-sm-2 control-label">@localizer["CallTypeMapIconLabel"]</label>
                             <div class="col-sm-2">
                                 <select asp-for="CallTypeIcon">
-                                    <option value="-1">Default</option>
-                                    <option value="0">Search</option>
-                                    <option value="1">Blast</option>
-                                    <option value="2">Car Accident</option>
-                                    <option value="3">Crime Scene</option>
-                                    <option value="4">Earthquake</option>
-                                    <option value="5">Emergency Phone</option>
-                                    <option value="6">Fire</option>
-                                    <option value="7">First Aid</option>
-                                    <option value="8">Flood</option>
-                                    <option value="9">Tools</option>
-                                    <option value="10">Line Down</option>
-                                    <option value="11">Industry</option>
-                                    <option value="12">Power Outage</option>
-                                    <option value="13">Radiation</option>
-                                    <option value="14">Shooting</option>
-                                    <option value="15">Poison</option>
-                                    <option value="16">Gathering</option>
-                                    <option value="17">Tree Down</option>
-                                    <option value="18">Worksite</option>
-                                    <option value="19">Workshop</option>
+                                    <option value="-1">@commonLocalizer["Default"]</option>
+                                    <option value="0" data-image="search">@screenText["Types.IconSearch"]</option>
+                                    <option value="1" data-image="blast">@screenText["Types.IconBlast"]</option>
+                                    <option value="2" data-image="caraccident">@screenText["Types.IconCarAccident"]</option>
+                                    <option value="3" data-image="crimescene">@screenText["Types.IconCrimeScene"]</option>
+                                    <option value="4" data-image="earthquake">@screenText["Types.IconEarthquake"]</option>
+                                    <option value="5" data-image="emergencyphone">@screenText["Types.IconEmergencyPhone"]</option>
+                                    <option value="6" data-image="fire">@screenText["Types.IconFire"]</option>
+                                    <option value="7" data-image="firstaid">@screenText["Types.IconFirstAid"]</option>
+                                    <option value="8" data-image="flood">@screenText["Types.IconFlood"]</option>
+                                    <option value="9" data-image="tools">@screenText["Types.IconTools"]</option>
+                                    <option value="10" data-image="linedown">@screenText["Types.IconLineDown"]</option>
+                                    <option value="11" data-image="industry">@screenText["Types.IconIndustry"]</option>
+                                    <option value="12" data-image="poweroutage">@screenText["Types.IconPowerOutage"]</option>
+                                    <option value="13" data-image="radiation">@screenText["Types.IconRadiation"]</option>
+                                    <option value="14" data-image="shooting">@screenText["Types.IconShooting"]</option>
+                                    <option value="15" data-image="poison">@screenText["Types.IconPoison"]</option>
+                                    <option value="16" data-image="gathering">@screenText["Types.IconGathering"]</option>
+                                    <option value="17" data-image="treedown">@screenText["Types.IconTreeDown"]</option>
+                                    <option value="18" data-image="worksite">@screenText["Types.IconWorksite"]</option>
+                                    <option value="19" data-image="workshop">@screenText["Types.IconWorkshop"]</option>
                                 </select>
                             </div>
                             <div class="col-sm-2"><img id="newCallTypePreview" style="height: 37px; width: 32px;"></div>
@@ -114,7 +115,7 @@
             $('#CallTypeIcon').on('change', function () {
                 if (this.value >= 0) {
                     $('#newCallTypePreview').show();
-                    let text = $("#CallTypeIcon option:selected").text().replace(/\s/g, '').toLowerCase();
+                    let text = $("#CallTypeIcon option:selected").data("image");
                     $("#newCallTypePreview").attr("src", "/images/Mapping/" + text + ".png");
                 } else {
                     $('#newCallTypePreview').hide();

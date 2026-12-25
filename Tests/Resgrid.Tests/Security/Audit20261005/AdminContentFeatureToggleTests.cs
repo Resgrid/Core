@@ -194,6 +194,84 @@ namespace Resgrid.Tests.Security.Audit20261005
 			service.Verify(x => x.SetDepartmentOverrideAsync(FlagKey, DepartmentId, false, null, null, null, DepartmentAdminId, It.IsAny<CancellationToken>()), Times.Once);
 		}
 
+		[TestCase(true, OperatorId, true)]
+		[TestCase(false, OperatorId, true)]
+		[TestCase(false, DepartmentAdminId, false)]
+		public async Task Operator_overrides_are_told_apart_from_the_departments_own(bool enabled, string writtenBy, bool isOperators)
+		{
+			Override(enabled, writtenBy);
+
+			(await Service().GetOperatorOverrideAsync(FlagKey, DepartmentId) != null).Should().Be(isOperators);
+		}
+
+		[TestCase(OperatorId, null)]
+		[TestCase(DepartmentAdminId, OperatorId)]
+		public async Task Opting_out_leaves_an_operators_override_the_operators(string createdBy, string updatedBy)
+		{
+			var row = new FeatureFlagOverride
+			{
+				FeatureFlagOverrideId = 1, FeatureFlagId = _flag.FeatureFlagId, DepartmentId = DepartmentId, IsEnabled = true, FlagValue = "tier-a",
+				CreatedByUserId = createdBy, UpdatedByUserId = updatedBy
+			};
+			_overrides.Setup(x => x.GetAllByDepartmentIdAsync(DepartmentId)).ReturnsAsync(() => new List<FeatureFlagOverride> { row });
+			_overrides.Setup(x => x.SaveOrUpdateAsync(It.IsAny<FeatureFlagOverride>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((FeatureFlagOverride o, CancellationToken _, bool _) => row = o);
+
+			await Service().SetDepartmentOverrideAsync(FlagKey, DepartmentId, false, "tier-z", "not for us", DateTime.UtcNow.AddSeconds(1), DepartmentAdminId);
+
+			row.IsEnabled.Should().BeFalse();
+			row.UpdatedByUserId.Should().Be(DepartmentAdminId);
+			row.FlagValue.Should().Be("tier-a");
+			row.ExpiresOn.Should().BeNull("an expiry would hand the flag to the department once it passed");
+			(await Service().GetOperatorOverrideAsync(FlagKey, DepartmentId)).Should().NotBeNull("the department may not go on to replace or remove it");
+		}
+
+		[Test]
+		public async Task An_expired_operator_override_does_not_claim_the_departments_new_one()
+		{
+			var row = new FeatureFlagOverride
+			{
+				FeatureFlagOverrideId = 1, FeatureFlagId = _flag.FeatureFlagId, DepartmentId = DepartmentId, IsEnabled = true, CreatedByUserId = OperatorId, ExpiresOn = DateTime.UtcNow.AddDays(-1)
+			};
+			_overrides.Setup(x => x.GetAllByDepartmentIdAsync(DepartmentId)).ReturnsAsync(() => new List<FeatureFlagOverride> { row });
+			_overrides.Setup(x => x.SaveOrUpdateAsync(It.IsAny<FeatureFlagOverride>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((FeatureFlagOverride o, CancellationToken _, bool _) => row = o);
+
+			await Service().SetDepartmentOverrideAsync(FlagKey, DepartmentId, false, null, null, null, DepartmentAdminId);
+
+			row.ExpiresOn.Should().BeNull();
+			(await Service().GetOperatorOverrideAsync(FlagKey, DepartmentId)).Should().BeNull();
+		}
+
+		[TestCase(false, true, false)]
+		[TestCase(false, false, false)]
+		[TestCase(true, false, true)]
+		public async Task V4_SetOverride_lets_a_department_admin_only_switch_off_an_operators_override(bool operatorValue, bool wanted, bool allowed)
+		{
+			_flag.IsEnabledGlobally = true;
+			var service = new Mock<IFeatureToggleService>();
+			service.Setup(x => x.GetFlagByKeyAsync(FlagKey, It.IsAny<bool>())).ReturnsAsync(_flag);
+			service.Setup(x => x.GetOperatorOverrideAsync(FlagKey, DepartmentId)).ReturnsAsync(new FeatureFlagOverride { IsEnabled = operatorValue });
+			service.Setup(x => x.SetDepartmentOverrideAsync(FlagKey, DepartmentId, wanted, null, null, null, DepartmentAdminId, It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new FeatureFlagOverride { FeatureFlagId = 3, DepartmentId = DepartmentId, IsEnabled = wanted });
+
+			await Api(service.Object, systemAdmin: false).SetOverride(new SetFeatureFlagOverrideInput { Key = FlagKey, IsEnabled = wanted });
+
+			service.Verify(x => x.SetDepartmentOverrideAsync(FlagKey, DepartmentId, wanted, null, null, null, DepartmentAdminId, It.IsAny<CancellationToken>()),
+				allowed ? Times.Once() : Times.Never());
+		}
+
+		[Test]
+		public async Task V4_RemoveOverride_refuses_a_department_admin_removing_an_operators_override()
+		{
+			var service = new Mock<IFeatureToggleService>();
+			service.Setup(x => x.GetOperatorOverrideAsync(FlagKey, DepartmentId)).ReturnsAsync(new FeatureFlagOverride { IsEnabled = false });
+
+			(await Api(service.Object, systemAdmin: false).RemoveOverride(FlagKey)).Result.Should().BeOfType<BadRequestObjectResult>();
+
+			service.Verify(x => x.RemoveDepartmentOverrideAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
 		[Test]
 		public async Task V4_SetOverride_keeps_the_system_admin_rollout_path()
 		{

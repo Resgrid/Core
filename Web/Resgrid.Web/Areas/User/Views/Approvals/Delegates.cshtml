@@ -79,7 +79,7 @@
                                 <tr>
                                     <td>@Name(d.UserId)</td>
                                     <td>@Name(d.DelegateUserId)</td>
-                                    <td>@(d.StartsOn.HasValue || d.EndsOn.HasValue ? (d.StartsOn?.ToString("yyyy-MM-dd") ?? "…") + " – " + (d.EndsOn?.ToString("yyyy-MM-dd") ?? "…") : approvalText["OnLeaveOnly"].Value)</td>
+                                    <td>@(d.StartsOn.HasValue || d.EndsOn.HasValue ? (Model.Time.Date(d.StartsOn) ?? "…") + " – " + (Model.Time.Date(d.EndsOn) ?? "…") : approvalText["OnLeaveOnly"].Value)</td>
                                     <td class="rgw-row-actions">
                                         <form asp-area="User" asp-controller="Approvals" asp-action="RemoveDelegate" asp-route-id="@d.ApprovalDelegateId" method="post">
                                             @Html.AntiForgeryToken()

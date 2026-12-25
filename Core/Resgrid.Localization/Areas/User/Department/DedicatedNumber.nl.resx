@@ -1,0 +1,1639 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Privénummer voor inkomende dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Het eigen telefoonnummer van uw organisatie. Sms'en naar dit nummer worden wachtende interventies die dispatchers nakijken, en leden kunnen het bellen voor het spraakmenu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonTitle" xml:space="preserve">
+    <value>Add-on</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonActive" xml:space="preserve">
+    <value>Uw organisatie heeft de add-on Privénummer voor inkomende dispatching.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageBilling" xml:space="preserve">
+    <value>De add-on beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresEntityPlan" xml:space="preserve">
+    <value>De add-on Privénummer voor inkomende dispatching is beschikbaar bij een actief entiteitsabonnement. Wijzig uw abonnement op de pagina Abonnement om de add-on toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewPlans" xml:space="preserve">
+    <value>Abonnementen bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotOffered" xml:space="preserve">
+    <value>De add-on Privénummer voor inkomende dispatching is nog niet beschikbaar voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyPrompt" xml:space="preserve">
+    <value>Koop de add-on Privénummer voor inkomende dispatching om een nummer te kiezen en in gebruik te nemen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyAddon" xml:space="preserve">
+    <value>De add-on kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveTitle" xml:space="preserve">
+    <value>Uw nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProvisionedOn" xml:space="preserve">
+    <value>In gebruik genomen op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonEnding" xml:space="preserve">
+    <value>De add-on is niet meer actief. Het nummer blijft nog korte tijd werken en neemt daarna geen sms'en en oproepen meer aan tot de add-on wordt verlengd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsIntake" xml:space="preserve">
+    <value>Wachtende interventies aanmaken uit sms'en</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsIntakeHelp" xml:space="preserve">
+    <value>Sms'en naar dit nummer worden wachtende interventies. Het nummer ontvangt alleen sms'en; elk antwoord komt van het hoofdnummer van Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceIntake" xml:space="preserve">
+    <value>Incidentmeldingen via spraak aannemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceIntakeHelp" xml:space="preserve">
+    <value>Bellers die geen lid zijn, beantwoorden begeleide vragen, waarna een wachtende interventie wordt aangemaakt. Vereist de add-on Enhanced AI met AI-spraakintake.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceRecording" xml:space="preserve">
+    <value>Oproepen van de spraakintake opnemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceRecordingHelp" xml:space="preserve">
+    <value>Bellers krijgen te horen dat de oproep wordt opgenomen en moeten op 1 drukken om te aanvaarden voordat ze een verzoek kunnen achterlaten. De opname start pas nadat ze hebben aanvaard, en wordt na afloop van de oproep als bestand aan de wachtende interventie toegevoegd. Als de beller ophangt voordat de wachtende interventie is aangemaakt, wordt de opname niet bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceRecordingLegal" xml:space="preserve">
+    <value>Wetten over het opnemen van oproepen en toestemming verschillen per land en staat. Ga na wat van toepassing is waar u actief bent voordat u dit inschakelt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceIntakeUnavailable" xml:space="preserve">
+    <value>AI-spraakintake is nog niet beschikbaar voor uw organisatie. Deze instelling wordt van kracht zodra dat wel zo is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveIntake" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseTitle" xml:space="preserve">
+    <value>Het nummer vrijgeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseHelp" xml:space="preserve">
+    <value>Geeft het nummer nu terug aan de telefoonprovider. Sms'en en oproepen ernaar stoppen, en het nummer kan niet worden teruggehaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseConfirm" xml:space="preserve">
+    <value>Ik begrijp dat het nummer niet kan worden teruggehaald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Release" xml:space="preserve">
+    <value>Nummer vrijgeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LapsedTitle" xml:space="preserve">
+    <value>Nummer in wacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LapsedText" xml:space="preserve">
+    <value>{0} neemt geen sms'en en oproepen meer aan sinds de add-on is beëindigd. Het nummer wordt op {1} vrijgegeven, tenzij de add-on wordt verlengd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reactivate" xml:space="preserve">
+    <value>Het nummer weer in dienst nemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseNow" xml:space="preserve">
+    <value>Nu vrijgeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProvisioningText" xml:space="preserve">
+    <value>De aankoop van {0} is bezig. Vernieuw deze pagina over een minuut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastFailure" xml:space="preserve">
+    <value>De laatste aankoop van {0} is niet voltooid. Kies een ander nummer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchTitle" xml:space="preserve">
+    <value>Een nummer kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCountries" xml:space="preserve">
+    <value>Er zijn nog geen nummers beschikbaar in het land van uw organisatie. Neem contact op met Resgrid-support.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Land</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreaCode" xml:space="preserve">
+    <value>Zonenummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Contains" xml:space="preserve">
+    <value>Bevat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchHelp" xml:space="preserve">
+    <value>Zonenummers gelden voor de Verenigde Staten en Canada. Gebruik Bevat voor cijfers die in het nummer moeten voorkomen; * staat voor elk cijfer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>Geen nummers gevonden. Probeer een ander zonenummer of minder cijfers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultsNumber" xml:space="preserve">
+    <value>Nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultsLocation" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProvisionConfirm" xml:space="preserve">
+    <value>{0} in gebruik nemen als nummer van uw organisatie?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Provision" xml:space="preserve">
+    <value>In gebruik nemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Provisioned" xml:space="preserve">
+    <value>{0} is nu het nummer van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProvisionFailed" xml:space="preserve">
+    <value>De provider kon dat nummer niet leveren. Kies een ander nummer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeSaved" xml:space="preserve">
+    <value>Intake-instellingen opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseConfirmRequired" xml:space="preserve">
+    <value>Bevestig dat u het nummer wilt vrijgeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Released" xml:space="preserve">
+    <value>Het nummer is vrijgegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseFailed" xml:space="preserve">
+    <value>De provider heeft het nummer niet vrijgegeven. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reactivated" xml:space="preserve">
+    <value>Het nummer is weer in dienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AddonRequired" xml:space="preserve">
+    <value>Uw organisatie heeft eerst de add-on Privénummer voor inkomende dispatching nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyHasNumber" xml:space="preserve">
+    <value>Uw organisatie heeft al een nummer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CountryNotAllowed" xml:space="preserve">
+    <value>Nummers in dat land zijn niet beschikbaar voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidNumber" xml:space="preserve">
+    <value>Controleer het nummer, het zonenummer en de cijfers en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NumberUnavailable" xml:space="preserve">
+    <value>Dat nummer is niet meer beschikbaar. Kies een ander nummer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoActiveNumber" xml:space="preserve">
+    <value>Uw organisatie heeft geen nummer om te wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CarrierUnavailable" xml:space="preserve">
+    <value>De telefoonprovider kon niet worden bereikt. Probeer het over enkele minuten opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingInboundOnlyNote" xml:space="preserve">
+    <value>Het nummer ontvangt alleen sms'en: die worden wachtende interventies, en elk antwoord komt van het hoofdnummer van Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingLapseNote" xml:space="preserve">
+    <value>Als de add-on eindigt, neemt het nummer geen sms'en en oproepen meer aan en wordt het {0} dagen later vrijgegeven, tenzij u verlengt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingVoiceNote" xml:space="preserve">
+    <value>Voor spraakintake van bellers die geen lid zijn, is de add-on Enhanced AI nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageNumber" xml:space="preserve">
+    <value>Uw nummer beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextSettingsTitle" xml:space="preserve">
+    <value>Privénummer voor inkomende dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextSettingsActive" xml:space="preserve">
+    <value>ontvangt inkomende sms'en voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextSettingsSmsOff" xml:space="preserve">
+    <value>is het nummer van uw organisatie; sms'en ernaar maken geen interventies aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextSettingsLapsed" xml:space="preserve">
+    <value>Uw privénummer voor inkomende dispatching {0} staat in wacht tot {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextSettingsNone" xml:space="preserve">
+    <value>Uw organisatie heeft geen eigen nummer. U krijgt er een met de add-on Privénummer voor inkomende dispatching.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextSettingsLink" xml:space="preserve">
+    <value>Privénummer voor inkomende dispatching beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextSettingsInboundOnly" xml:space="preserve">
+    <value>Nummers van organisaties ontvangen alleen sms'en; antwoorden komen van het hoofdnummer van Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopTitle" xml:space="preserve">
+    <value>De betaling voor dit nummer is gestopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopAddon" xml:space="preserve">
+    <value>De betaling voor de add-on Privénummer voor inkomende dispatching is gestopt op {0} (geannuleerd of onbetaald).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopPlan" xml:space="preserve">
+    <value>Sinds {0} heeft de organisatie geen actief betaald abonnement meer, terwijl de add-on Privénummer voor inkomende dispatching dat vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopIntakeOn" xml:space="preserve">
+    <value>Sms'en en oproepen naar {0} stoppen op {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopIntakeStoppedOn" xml:space="preserve">
+    <value>Sms'en en oproepen naar {0} zijn gestopt op {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopIntakeStopped" xml:space="preserve">
+    <value>Sms'en en oproepen naar {0} zijn gestopt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopReleaseOn" xml:space="preserve">
+    <value>Het nummer wordt op {0} aan de provider teruggegeven. Verleng de add-on (en uw abonnement) voordien om het te behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopWarningsSent" xml:space="preserve">
+    <value>Waarschuwingen verzonden naar de beheerders van de organisatie: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopWarningsNone" xml:space="preserve">
+    <value>Er is nog geen waarschuwing naar de beheerders van de organisatie verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopLastWarning" xml:space="preserve">
+    <value>Laatste waarschuwing: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.Stopped" xml:space="preserve">
+    <value>betaling gestopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.Days" xml:space="preserve">
+    <value>{0} dagen voor vrijgave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning.OneDay" xml:space="preserve">
+    <value>1 dag voor vrijgave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Region" xml:space="preserve">
+    <value>Staat / provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionAny" xml:space="preserve">
+    <value>Elke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>Gemeente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostalCode" xml:space="preserve">
+    <value>Postcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearDepartment" xml:space="preserve">
+    <value>In de buurt van het adres van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearDistance" xml:space="preserve">
+    <value>Binnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DistanceMiles" xml:space="preserve">
+    <value>{0} mijl ({1} km)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchFiltersHelp" xml:space="preserve">
+    <value>Zoeken op staat / provincie, postcode en in de buurt van de organisatie kan ook alleen in de Verenigde Staten en Canada. Elk resultaat kan zowel sms'en als oproepen ontvangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultsType" xml:space="preserve">
+    <value>Type nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumberType.Local" xml:space="preserve">
+    <value>Lokaal nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumberType.Mobile" xml:space="preserve">
+    <value>Gsm-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DepartmentLocationUnknown" xml:space="preserve">
+    <value>De locatie van de organisatie is niet bekend. Stel het adres of het kaartmidden van de organisatie in, of zoek op staat, stad of postcode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PlanRequired" xml:space="preserve">
+    <value>De add-on Privénummer voor inkomende dispatching vereist een actief betaald abonnement. Verleng eerst het abonnement van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguagesAndIntake" xml:space="preserve">
+    <value>Talen en intake</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Status.Unavailable" xml:space="preserve">
+    <value>Goedkeuringsstatus niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Status.Off" xml:space="preserve">
+    <value>Goedkeuring van de organisatie uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Status.Current" xml:space="preserve">
+    <value>Goedkeuring van de organisatie geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Status.Suspended" xml:space="preserve">
+    <value>Goedkeuring van de organisatie opgeschort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Intro" xml:space="preserve">
+    <value>Bekijk en registreer de goedkeuring van de organisatie voor gehoste taalverwerking. Dispatchers en melders geven afzonderlijk toestemming voor ondersteunde gesprekken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Purposes" xml:space="preserve">
+    <value>Verwerkingsdoeleinden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Review" xml:space="preserve">
+    <value>Goedkeuring nakijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Prerequisites" xml:space="preserve">
+    <value>Voor goedkeuring zijn een geschikt privénummer, geldige add-ons en een goedgekeurde installatie met een geteste terugvaloplossing nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Withdraw" xml:space="preserve">
+    <value>Goedkeuring van de organisatie intrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.History" xml:space="preserve">
+    <value>Geschiedenis van taalverwerking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Subprocessors" xml:space="preserve">
+    <value>Subverwerkers van Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Acknowledgments" xml:space="preserve">
+    <value>Vereiste bevestigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Approve" xml:space="preserve">
+    <value>Goedkeuring van de organisatie registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Back" xml:space="preserve">
+    <value>Terug naar instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.NoHistory" xml:space="preserve">
+    <value>Er zijn nog geen goedkeuringsbeslissingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Export" xml:space="preserve">
+    <value>Deze beslissingen downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.WithdrawnReceipt" xml:space="preserve">
+    <value>Goedkeuring ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.AcceptedReceipt" xml:space="preserve">
+    <value>Goedkeuring aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Actor" xml:space="preserve">
+    <value>ID van hoofdbeheerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.ReceiptId" xml:space="preserve">
+    <value>ID van ontvangstbewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Older" xml:space="preserve">
+    <value>Oudere beslissingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Feedback.Approved" xml:space="preserve">
+    <value>Goedkeuring van de organisatie geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Feedback.Withdrawn" xml:space="preserve">
+    <value>Goedkeuring van de organisatie ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Feedback.Unavailable" xml:space="preserve">
+    <value>De goedkeuring kon niet worden geverifieerd. Probeer het opnieuw wanneer de dienst beschikbaar is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidScope" xml:space="preserve">
+    <value>Kies toegestane verwerkingsdoeleinden. Voor herkenningstrefwoorden is een doel met spraakherkenning nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidChallenge" xml:space="preserve">
+    <value>Het nazicht van de goedkeuring is verlopen of gewijzigd. Lees de kennisgeving opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Feedback.AcknowledgmentRequired" xml:space="preserve">
+    <value>Lees de kennisgeving opnieuw en bevestig de drie verklaringen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Feedback.Conflict" xml:space="preserve">
+    <value>De goedkeuringsinstellingen zijn gewijzigd. Bekijk de huidige status en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.LeaveOff" xml:space="preserve">
+    <value>Uitgeschakeld laten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Title" xml:space="preserve">
+    <value>Profiel voor begeleide spraak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve">
+    <value>Stel tot acht vragen per taal op. Gebruik nagekeken HTTPS-opnames. Wie op 0 drukt, wordt doorverbonden met de dispatching.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
+    <value>Deze taal opnemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.ProcessingAudio" xml:space="preserve">
+    <value>Audio-URL kennisgeving verwerking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.RecordingAudio" xml:space="preserve">
+    <value>Audio-URL kennisgeving opname</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Question" xml:space="preserve">
+    <value>Vraag {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Label" xml:space="preserve">
+    <value>Label dat de dispatcher ziet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.QuestionAudio" xml:space="preserve">
+    <value>Audio-URL vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Keyterms" xml:space="preserve">
+    <value>Herkenningstrefwoorden, één per regel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Save" xml:space="preserve">
+    <value>Concept opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Review" xml:space="preserve">
+    <value>Vingerafdruk van concept voor nazicht van installatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Publish" xml:space="preserve">
+    <value>Goedgekeurd concept publiceren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Feedback.Saved" xml:space="preserve">
+    <value>Concept van spraakprofiel opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Feedback.Published" xml:space="preserve">
+    <value>Dit spraakprofiel is gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Feedback.Rejected" xml:space="preserve">
+    <value>Het profiel kon niet worden opgeslagen of gepubliceerd. Controleer de velden, de huidige revisie en de goedgekeurde installatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.Title" xml:space="preserve">
+    <value>Bewijs van begeleide spraakoproep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.Notices" xml:space="preserve">
+    <value>Kennisgevingen aan beller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.Original" xml:space="preserve">
+    <value>Transcriptie in oorspronkelijke taal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.MachineTranslation" xml:space="preserve">
+    <value>Machinevertaling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.Download" xml:space="preserve">
+    <value>Originele audio van antwoord downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.ReplyAudio" xml:space="preserve">
+    <value>Optionele audio-URL voor de kennisgeving over gesproken antwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.CaptionsAudio" xml:space="preserve">
+    <value>Optionele audio-URL voor de kennisgeving over live ondertiteling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Title" xml:space="preserve">
+    <value>Uw locatie delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Language" xml:space="preserve">
+    <value>Taal van de pagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Optional" xml:space="preserve">
+    <value>Delen is optioneel. De dispatcher die uw melding behandelt, kan de locatie zien die u verzendt. U kunt de dispatcher ook een herkenningspunt of bordcode doorgeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Code" xml:space="preserve">
+    <value>Linkcode (het deel na #)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Position" xml:space="preserve">
+    <value>Mijn positie ophalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.GpsUnavailable" xml:space="preserve">
+    <value>Positie niet beschikbaar. U kunt hieronder een herkenningspunt of bordcode invoeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.FixAge" xml:space="preserve">
+    <value>Ouderdom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Accuracy" xml:space="preserve">
+    <value>Nauwkeurigheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Landmark" xml:space="preserve">
+    <value>Herkenningspunt, ingang, verdieping of bordcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Relevance" xml:space="preserve">
+    <value>Is dit de plaats waar hulp nodig is?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Unsure" xml:space="preserve">
+    <value>Niet zeker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Elsewhere" xml:space="preserve">
+    <value>Ergens anders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.IncidentCoordinates" xml:space="preserve">
+    <value>Coördinaten van het incident (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Latitude" xml:space="preserve">
+    <value>Breedtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Longitude" xml:space="preserve">
+    <value>Lengtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Confirm" xml:space="preserve">
+    <value>Ik bevestig dat ik deze informatie wil delen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Share" xml:space="preserve">
+    <value>Locatie delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Decline" xml:space="preserve">
+    <value>Weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Received" xml:space="preserve">
+    <value>Uw locatiegegevens zijn ontvangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Declined" xml:space="preserve">
+    <value>U hebt geweigerd uw locatie te delen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.Unavailable" xml:space="preserve">
+    <value>Dit verzoek kon niet worden voltooid. Open de oorspronkelijke link om het opnieuw te proberen of geef uw locatie door aan de dispatcher.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.Title" xml:space="preserve">
+    <value>Gearchiveerde ondertiteling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.Empty" xml:space="preserve">
+    <value>Voor deze sessie is geen ondertiteling opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.Sessions" xml:space="preserve">
+    <value>Ondertitelingssessies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.Time" xml:space="preserve">
+    <value>Tijd in stream</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.Confidence" xml:space="preserve">
+    <value>Betrouwbaarheid herkenning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.Unavailable" xml:space="preserve">
+    <value>Vertaling niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.Earlier" xml:space="preserve">
+    <value>Eerdere ondertiteling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.QuestionKey" xml:space="preserve">
+    <value>Vraagsleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Destination" xml:space="preserve">
+    <value>Volgende vraag of bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Keypad" xml:space="preserve">
+    <value>Toetskeuzes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.BranchHelp" xml:space="preserve">
+    <value>Gebruik 1–9 voor keuzes. Voer als bestemming de sleutel van een latere vraag, finish of dispatcher in. Laat de bestemming van de vraag leeg als die toetskeuzes gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Digit" xml:space="preserve">
+    <value>Cijfer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.PreviewDraft" xml:space="preserve">
+    <value>Concept bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Restore" xml:space="preserve">
+    <value>Een gepubliceerde versie terugzetten naar het concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Feedback.Restored" xml:space="preserve">
+    <value>Gepubliceerde versie teruggezet naar het concept.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Title" xml:space="preserve">
+    <value>SMS-bewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Empty" xml:space="preserve">
+    <value>Op deze pagina staat geen opgeslagen vertaalbewijs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.ExportPage" xml:space="preserve">
+    <value>Deze pagina exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.ApprovedText" xml:space="preserve">
+    <value>Nagekeken sms-tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Next" xml:space="preserve">
+    <value>Meer bewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Consent" xml:space="preserve">
+    <value>Toestemmingsgebeurtenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Inbound" xml:space="preserve">
+    <value>Oorspronkelijk bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Translation" xml:space="preserve">
+    <value>Vertaalgebeurtenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Reply" xml:space="preserve">
+    <value>Antwoordgebeurtenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve">
+    <value>Aanvaard door operator</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve">
+    <value>Aflevering niet bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve">
+    <value>Afgeleverd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve">
+    <value>Aflevering mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReporterLocation.SiteCode" xml:space="preserve">
+    <value>Aangeduide sitecode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.Title" xml:space="preserve">
+    <value>Sitelijst voor melders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.New" xml:space="preserve">
+    <value>Nieuwe sitecode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.Starts" xml:space="preserve">
+    <value>Begint (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.Ends" xml:space="preserve">
+    <value>Verloopt (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.Incident" xml:space="preserve">
+    <value>Incidentpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.Entrance" xml:space="preserve">
+    <value>Ingang voor hulpverleners</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.MeetingPoint" xml:space="preserve">
+    <value>Ontmoetingspunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.Remove" xml:space="preserve">
+    <value>Deze sitecode verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceHold.Title" xml:space="preserve">
+    <value>Bewaarplicht voor bewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceHold.Released" xml:space="preserve">
+    <value>Er is geen bewaarplicht voor bewijs actief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceHold.Held" xml:space="preserve">
+    <value>Er is een bewaarplicht voor bewijs actief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceHold.Expired" xml:space="preserve">
+    <value>Geïndexeerd bewijs is vervallen volgens het bewaarbeleid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceHold.Reason" xml:space="preserve">
+    <value>Reden van de wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceHold.Release" xml:space="preserve">
+    <value>Bewaarplicht opheffen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceHold.Place" xml:space="preserve">
+    <value>Bewaarplicht instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.Corrections" xml:space="preserve">
+    <value>Correcties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.ReviewCorrections" xml:space="preserve">
+    <value>Correcties nakijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.EarlierCorrections" xml:space="preserve">
+    <value>Eerdere correcties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.CorrectedText" xml:space="preserve">
+    <value>Gecorrigeerde vertaling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.CorrectionReason" xml:space="preserve">
+    <value>Reden van de correctie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.SaveCorrection" xml:space="preserve">
+    <value>Correctie opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaptionArchive.CorrectionFailed" xml:space="preserve">
+    <value>De correctie kon niet worden opgeslagen. Bekijk de huidige geschiedenis en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Standalone" xml:space="preserve">
+    <value>Doorgaan naar dispatching zonder begeleide vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.StandaloneHelp" xml:space="preserve">
+    <value>Voorzie minstens één opname voor live ondertiteling of gesproken antwoorden. Gebruik de tekst voor oproepen zonder vragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.StandaloneNotice" xml:space="preserve">
+    <value>Tekst van kennisgeving zonder vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.ConsentAudio" xml:space="preserve">
+    <value>Opname toestemmingskennisgeving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseArchive.Export" xml:space="preserve">
+    <value>Bewijs van gehoste dispatching exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsRecovery.Title" xml:space="preserve">
+    <value>Sms-herstel per regio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsRecovery.Help" xml:space="preserve">
+    <value>Gebruik het nummer dat de melder heeft opgegeven. Vraag de melder om de overeenkomende code vanaf die telefoon naar het bedoelde privédispatchnummer te sturen. Als er geen overeenkomende code is, vraagt u de melder om de oorspronkelijke melding rechtstreeks naar die lijn te sturen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsRecovery.Sender" xml:space="preserve">
+    <value>Telefoonnummer van de melder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve">
+    <value>Herstelcodes zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve">
+    <value>Het opzoeken kon niet worden voltooid. Controleer het nummer en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsRecovery.Empty" xml:space="preserve">
+    <value>Geen openstaande herstelcodes voor dit nummer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsRecovery.Window" xml:space="preserve">
+    <value>Ontvangen {0} · Vervalt {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageDelegation.Title" xml:space="preserve">
+    <value>Gemachtigden voor taalgoedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageDelegation.Help" xml:space="preserve">
+    <value>Een gemachtigde beheerder kan taalverwerking goedkeuren of intrekken. Als u de delegatie intrekt, wordt elke lopende goedkeuring op basis van die delegatie opgeschort. Nazicht van bewijs blijft bij de hoofdbeheerder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve">
+    <value>Goedkeuring delegeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve">
+    <value>Delegatie intrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve">
+    <value>Er zijn geen andere organisatiebeheerders die in aanmerking komen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve">
+    <value>Delegatie bijgewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve">
+    <value>Oorspronkelijke sms aan een andere interventie koppelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve">
+    <value>ID van doelinterventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve">
+    <value>Ik heb het bedoelde incident bij de melder bevestigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve">
+    <value>De bewijsexport van de doelinterventie bevat nu de oorspronkelijke sms en de bron ervan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve">
+    <value>De koppeling kon niet worden opgeslagen. Controleer de interventie en de bevestiging van de melder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve">
+    <value>Nieuwe pogingen als geen geldige toets wordt ingedrukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve">
+    <value>Kennisgeving verwerking voor vragen met voorlezing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve">
+    <value>Antwoordinstellingen en vertakking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve">
+    <value>Sleutel van uitvoerveld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve">
+    <value>Antwoordindeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve">
+    <value>Tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve">
+    <value>Cijfers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve">
+    <value>Identificatiecode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve">
+    <value>Time-out antwoord (seconden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve">
+    <value>Nieuwe pogingen per vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve">
+    <value>Onbekend antwoord toestaan met 8</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve">
+    <value>Overslaan toestaan met 9</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve">
+    <value>Het antwoord voorlezen en bevestiging vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve">
+    <value>Elke regel gebruikt een resultaat of een exacte waarde. Exacte waarden hebben voorrang. Bij spraak vereisen waarderegels een bevestiging. Gebruik als bestemming de sleutel van een latere vraag, finish of dispatcher. Zonder passende regel voor mislukking gaat de beller naar de dispatcher.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve">
+    <value>Afloop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve">
+    <value>Exacte waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve">
+    <value>Beantwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve">
+    <value>Bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve">
+    <value>Onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve">
+    <value>Tijd verstreken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve">
+    <value>Ongeldig antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve">
+    <value>Spraak niet herkend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve">
+    <value>Niet bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve">
+    <value>De bevestigingsaudio downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Language" xml:space="preserve">
+    <value>Taal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.AllSites" xml:space="preserve">
+    <value>Alle sites</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Site" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.SiteKey" xml:space="preserve">
+    <value>Sitesleutel {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.SiteNeedsReview" xml:space="preserve">
+    <value>Controleer sitesleutel {0} voordat u opslaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.AnyTime" xml:space="preserve">
+    <value>Altijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Scheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.NewProfile" xml:space="preserve">
+    <value>Profiel toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.RoutingMode" xml:space="preserve">
+    <value>Doorverbinden van oproepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Route.GuidedFirst" xml:space="preserve">
+    <value>Begeleide intake vóór dispatching zonder match</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Route.LiveFirst" xml:space="preserve">
+    <value>Eerst live, begeleid bij overloop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.RoutingHelp" xml:space="preserve">
+    <value>Een passende dispatcher heeft voorrang. Profielen met eerst live gebruiken de bestaande wachtlimieten van de dispatchpost en bieden pas begeleide intake aan wanneer de live wachtrij is uitgeput.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Schedule" xml:space="preserve">
+    <value>Planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.ScheduleHelp" xml:space="preserve">
+    <value>Laat leeg voor altijd. Kies een tijdzone voor geplande profielen. Een nachtelijk venster begint op de gekozen dag. Siteregels hebben voorrang op standaardwaarden, daarna winnen geplande regels en hogere prioriteiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.TimeZone" xml:space="preserve">
+    <value>Tijdzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Days" xml:space="preserve">
+    <value>Dagen van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Start" xml:space="preserve">
+    <value>Starttijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.End" xml:space="preserve">
+    <value>Eindtijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.From" xml:space="preserve">
+    <value>Eerste datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.Through" xml:space="preserve">
+    <value>Laatste datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.ScopedKeyterms" xml:space="preserve">
+    <value>Herkenningstrefwoorden met bereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.ScopedKeytermsHelp" xml:space="preserve">
+    <value>Voer één trefwoord per regel in. Kies een site, een bestaande sleutel van een spraakvraag, of beide. Trefwoorden bij een vraag gelden alleen voor dat antwoord. Sla het concept op om nog een set toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.AddKeywordSet" xml:space="preserve">
+    <value>Trefwoordenset toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.KeywordSet" xml:space="preserve">
+    <value>Trefwoordenset</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.RemoveKeywordSet" xml:space="preserve">
+    <value>Trefwoordenset verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.RemoveProfile" xml:space="preserve">
+    <value>Uit concept verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.PreviewTime" xml:space="preserve">
+    <value>Datum en tijd van voorbeeld met UTC-verschil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.InvalidPreview" xml:space="preserve">
+    <value>Voer een geldige datum, tijd en site in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.NoMatch" xml:space="preserve">
+    <value>Op dit tijdstip wordt de gewone dispatching gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceProfile.CaptionKeywords" xml:space="preserve">
+    <value>Trefwoorden live ondertiteling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.AudioGap" xml:space="preserve">
+    <value>Een deel van de audio van de melder ontbreekt of kon niet worden geverifieerd. Het dossierarchief bevat de registratie van de mediadekking.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.CarrierRecovery" xml:space="preserve">
+    <value>Herstel van provideropnames</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.CarrierRecoveryEmpty" xml:space="preserve">
+    <value>Er wachten geen provideropnames op herstel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.CarrierExpiry" xml:space="preserve">
+    <value>Vervalt bij provider (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.MergeTarget" xml:space="preserve">
+    <value>ID van doelinterventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEvidence.MergeRecordings" xml:space="preserve">
+    <value>Opnamebewijs koppelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Title" xml:space="preserve">
+    <value>Intakegeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.all" xml:space="preserve">
+    <value>Alle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.voice" xml:space="preserve">
+    <value>Spraak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.sms" xml:space="preserve">
+    <value>SMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.captions" xml:space="preserve">
+    <value>Ondertiteling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.playback" xml:space="preserve">
+    <value>Gesproken antwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.location" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.review" xml:space="preserve">
+    <value>Beoordelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Redacted" xml:space="preserve">
+    <value>Afgeschermd bewijs exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Provenance" xml:space="preserve">
+    <value>Herkomst van opname</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.ProvenanceDetail" xml:space="preserve">
+    <value>Verifieer kandidaten aan de hand van een opnamereferentie uit dezelfde oproep. Bestanden die op verificatie wachten, blijven beperkt toegankelijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Verify" xml:space="preserve">
+    <value>Herkomst verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
+    <value>Dit item nakijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Reviewer" xml:space="preserve">
+    <value>ID van controleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Details" xml:space="preserve">
+    <value>Details van de controle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.ChangesFact" xml:space="preserve">
+    <value>Dit corrigeert een gegeven dat voor de alarmering wordt gebruikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Flagged" xml:space="preserve">
+    <value>Markeren voor controle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Assigned" xml:space="preserve">
+    <value>Controleur toewijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Corrected" xml:space="preserve">
+    <value>Correctie registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Acknowledged" xml:space="preserve">
+    <value>Bevestigd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Original" xml:space="preserve">
+    <value>Origineel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Translation" xml:space="preserve">
+    <value>Vertaling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.More" xml:space="preserve">
+    <value>Meer items</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Handoff" xml:space="preserve">
+    <value>Overdracht van de site</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Summary" xml:space="preserve">
+    <value>Geverifieerde feiten en onzekerheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Recipient" xml:space="preserve">
+    <value>Ontvanger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Outstanding" xml:space="preserve">
+    <value>Openstaande vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Title" xml:space="preserve">
+    <value>Gebruik van privédispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Month" xml:space="preserve">
+    <value>UTC-maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Show" xml:space="preserve">
+    <value>Gebruik tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.SmsReports" xml:space="preserve">
+    <value>Sms-meldingen die interventies hebben aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Matches" xml:space="preserve">
+    <value>Aanbiedingen met passende taal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Fallback" xml:space="preserve">
+    <value>Terugvalaanbiedingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.HumanSeconds" xml:space="preserve">
+    <value>Gemiddeld aantal seconden tot eerste menselijk contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Handoffs" xml:space="preserve">
+    <value>Overdrachten bevestigd / beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Unresolved" xml:space="preserve">
+    <value>Meldingen die op nazicht wachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Oldest" xml:space="preserve">
+    <value>Oudste onafgehandelde melding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Purpose" xml:space="preserve">
+    <value>Doel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Rate" xml:space="preserve">
+    <value>Tariefrevisie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Requests" xml:space="preserve">
+    <value>Aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Known" xml:space="preserve">
+    <value>Bevestigde verbruikseenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.Unknown" xml:space="preserve">
+    <value>Onbekende verbruikseenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.InboundSms" xml:space="preserve">
+    <value>Inkomende sms'en</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.OutboundSms" xml:space="preserve">
+    <value>Uitgaande sms'en</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.TranslatorCharacters" xml:space="preserve">
+    <value>Vertaalde tekens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.SynthesisCharacters" xml:space="preserve">
+    <value>Tekens spraaksynthese</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.RecognitionMilliseconds" xml:space="preserve">
+    <value>Milliseconden herkenning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.UnattributedInboundSms" xml:space="preserve">
+    <value>Niet-toegewezen inkomende sms'en</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.Aliases" xml:space="preserve">
+    <value>Codealiassen (gescheiden door komma's)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.AccessChange" xml:space="preserve">
+    <value>Tijdelijke wijziging van toegang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.EntranceClosed" xml:space="preserve">
+    <value>Ingang gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.AlternateEntrance" xml:space="preserve">
+    <value>Alternatieve ingang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.Escort" xml:space="preserve">
+    <value>Contactpersoon voor begeleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteDirectory.Instructions" xml:space="preserve">
+    <value>Toegangsinstructies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Glossary" xml:space="preserve">
+    <value>Woordenlijst voor herkenning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Differences" xml:space="preserve">
+    <value>Verschillen tussen revisies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Routes" xml:space="preserve">
+    <value>Gesimuleerde vraagroutes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Input" xml:space="preserve">
+    <value>Invoer of resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Destination" xml:space="preserve">
+    <value>Bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Approve" xml:space="preserve">
+    <value>Deze taal goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Added" xml:space="preserve">
+    <value>Toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Changed" xml:space="preserve">
+    <value>Gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Removed" xml:space="preserve">
+    <value>Verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Term" xml:space="preserve">
+    <value>Herkenningsterm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Aliases" xml:space="preserve">
+    <value>Gesproken varianten (gescheiden door komma's)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.ShareTerm" xml:space="preserve">
+    <value>Goedgekeurd om met Deepgram te delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Bulk" xml:space="preserve">
+    <value>Plak termen, één per regel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Required" xml:space="preserve">
+    <value>Verplicht trefwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.GuidedRecognitionMilliseconds" xml:space="preserve">
+    <value>Begeleide herkenning (milliseconden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.CaptionRecognitionMilliseconds" xml:space="preserve">
+    <value>Herkenning ondertiteling (milliseconden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.GuidedTranslationCharacters" xml:space="preserve">
+    <value>Begeleide vertaling (tekens)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.CaptionTranslationCharacters" xml:space="preserve">
+    <value>Vertaling ondertiteling (tekens)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.ReplyTranslationCharacters" xml:space="preserve">
+    <value>Vertaling antwoorden (tekens)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.GuidedReadbackCharacters" xml:space="preserve">
+    <value>Begeleide voorlezing (tekens)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.Speaker" xml:space="preserve">
+    <value>Spreker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.reporter" xml:space="preserve">
+    <value>Melder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.dispatcher" xml:space="preserve">
+    <value>Dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.system" xml:space="preserve">
+    <value>Systeem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.FlaggedOnly" xml:space="preserve">
+    <value>Alleen openstaande afwijkingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.PlaySource" xml:space="preserve">
+    <value>Bronaudio afspelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeHistory.StopSource" xml:space="preserve">
+    <value>Afspelen stoppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Omitted" xml:space="preserve">
+    <value>Goedgekeurde zinnen weggelaten door de herkenningslimiet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Simulator" xml:space="preserve">
+    <value>Simulator begeleide intake</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Restart" xml:space="preserve">
+    <value>Scenario opnieuw starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceReview.Finish" xml:space="preserve">
+    <value>Intake voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve">
+    <value>De rapportering voor deze maand kan onvolledig zijn omdat sommige originelen zijn vervallen voordat de duurzame telling begon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Uw wijzigingen zijn opgeslagen.</value><comment>machine-translated</comment></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>Uw wijzigingen konden niet worden opgeslagen. Controleer de velden, vernieuw de pagina en probeer het opnieuw.</value><comment>machine-translated</comment></data>
+</root>

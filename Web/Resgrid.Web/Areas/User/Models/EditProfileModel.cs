@@ -40,6 +40,9 @@ namespace Resgrid.Web.Areas.User.Models
 		public bool IsEmailExternallyManaged { get; set; }
 		public bool RequirePasswordResetViaEmail { get; set; }
 
+		/// <summary>Other departments use this account too, or it is a system account: its email, phones, name and preferences are its owner's to change.</summary>
+		public bool IsSharedAccount { get; set; }
+
 		[Required]
 		[MaxLength(50)]
 		[Display(Name = "First name")]

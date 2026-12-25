@@ -56,6 +56,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 
 			M<ICallsService>().Setup(x => x.GetCallByIdAsync(CallId, It.IsAny<bool>())).ReturnsAsync(new Call { CallId = CallId, DepartmentId = DepartmentId, State = (int)CallStates.Active });
 			M<IUnitsService>().Setup(x => x.GetUnitByIdAsync(UnitId)).ReturnsAsync(new Unit { UnitId = UnitId, DepartmentId = DepartmentId, Name = "Engine 7" });
+			Authorization.Setup(x => x.CanUserViewUnitViaMatrixAsync(UnitId, UserId, DepartmentId)).ReturnsAsync(true);
 		}
 
 		[TearDown]
@@ -429,6 +430,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 		[Test]
 		public async Task Check_in_history_withholds_positions_the_location_rules_hide()
 		{
+			Authorization.Setup(x => x.CanUserViewCallAsync(UserId, CallId)).ReturnsAsync(true);
 			M<ICheckInTimerService>().Setup(x => x.GetCheckInsForCallAsync(CallId)).ReturnsAsync(new List<CheckInRecord>
 			{
 				new CheckInRecord { CheckInRecordId = "u-seen", CallId = CallId, UnitId = 1, Latitude = "39.1", Longitude = "-119.1" },
@@ -473,6 +475,31 @@ namespace Resgrid.Tests.Security.Audit20261005
 			var result = await Build<CallVideoFeedsController>().SaveCallVideoFeed(FeedInput(), CancellationToken.None);
 
 			result.Result.Should().BeOfType<CreatedAtActionResult>();
+		}
+
+		[TestCase("javascript:alert(1)", false)]
+		[TestCase("data:text/html,x", false)]
+		[TestCase("java\tscript:alert(1)", false)]
+		[TestCase("\u0001javascript:alert(1)", false)]
+		[TestCase(" JavaScript:alert(1)", false)]
+		[TestCase("javascript://%0aalert(1)", false)]
+		[TestCase("192.168.1.5:8080/live", true)]
+		[TestCase(" https://camera.example/live ", true)]
+		[TestCase("rtsp://camera.example/live", true)]
+		[TestCase("camera.example/live", true)]
+		public async Task A_feed_link_is_never_something_a_browser_would_run(string url, bool saved)
+		{
+			Authorization.Setup(x => x.CanUserViewCallAsync(UserId, CallId)).ReturnsAsync(true);
+			Authorization.Setup(x => x.CanUserAddCallDataAsync(UserId, CallId, DepartmentId)).ReturnsAsync(true);
+			M<ICallsService>().Setup(x => x.SaveCallVideoFeedAsync(It.IsAny<CallVideoFeed>(), It.IsAny<CancellationToken>())).ReturnsAsync((CallVideoFeed f, CancellationToken _) => f);
+			var input = FeedInput();
+			input.Url = url;
+
+			await Build<CallVideoFeedsController>().SaveCallVideoFeed(input, CancellationToken.None);
+
+			M<ICallsService>().Verify(x => x.SaveCallVideoFeedAsync(It.IsAny<CallVideoFeed>(), It.IsAny<CancellationToken>()), saved ? Times.Once() : Times.Never());
+			if (saved)
+				M<ICallsService>().Verify(x => x.SaveCallVideoFeedAsync(It.Is<CallVideoFeed>(f => f.Url == url.Trim()), It.IsAny<CancellationToken>()), Times.Once);
 		}
 
 		private void ArrangeExistingFeed() =>

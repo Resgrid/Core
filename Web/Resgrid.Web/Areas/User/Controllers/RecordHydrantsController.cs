@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
@@ -206,11 +207,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var content = model.Content;
 				if (file != null)
 				{
-					if (!string.IsNullOrWhiteSpace(content)) throw new ArgumentException("Choose a file or paste data, not both. Clear the pasted text to use the file.");
-					if (file.Length == 0) throw new ArgumentException("The selected file is empty. Choose a file containing hydrants.");
-					if (file.Length > HydrantImportParser.MaximumBytes) throw new ArgumentException("The file exceeds 10 MB. Split it into smaller files and try again.");
+					if (!string.IsNullOrWhiteSpace(content)) throw new ArgumentException(ScreenTexts.Get("Records.HydrantFileOrPaste"));
+					if (file.Length == 0) throw new ArgumentException(ScreenTexts.Get("Records.HydrantFileEmpty"));
+					if (file.Length > HydrantImportParser.MaximumBytes) throw new ArgumentException(ScreenTexts.Get("Records.HydrantFileTooLarge"));
 					var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-					if (extension != ".json" && extension != ".csv") throw new ArgumentException("Choose a .json or .csv file using one of the downloadable examples.");
+					if (extension != ".json" && extension != ".csv") throw new ArgumentException(ScreenTexts.Get("Records.HydrantFileType"));
 					model.Format = extension.Substring(1);
 					model.FileName = Path.GetFileName(file.FileName);
 					using var reader = new StreamReader(file.OpenReadStream(), new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: false);
@@ -226,12 +227,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			catch (UnauthorizedAccessException) { return Forbid(); }
 			catch (RecordsModuleDisabledException) { return NotFound(); }
 			catch (OperationCanceledException) { throw; }
-			catch (DecoderFallbackException) { ModelState.AddModelError(string.Empty, "The file could not be read as UTF-8 text. Save it as UTF-8 JSON or CSV and upload it again."); }
+			catch (DecoderFallbackException) { ModelState.AddModelError(string.Empty, ScreenTexts.Get("Records.HydrantFileNotUtf8")); }
 			catch (ArgumentException ex) { ModelState.AddModelError(string.Empty, ex.Message); }
 			catch (Exception ex)
 			{
 				Resgrid.Framework.Logging.LogException(ex, "Hydrant import failed");
-				ModelState.AddModelError(string.Empty, "The import could not finish. Review the hydrant list, then retry the file; matching numbers are updated. If this continues, contact your administrator.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Records.HydrantImportUnfinished"));
 			}
 			return View(model);
 		}

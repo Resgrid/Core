@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Web;
@@ -25,6 +26,15 @@ namespace Resgrid.Providers.NumberProvider
 		private static int _minZone = 1;
 		private static int _maxZone = 4;
 		private static IEnumerable<AreaCodeCity> _areaCodes;
+
+		// Shared connections, so a large dispatch does not open one per text; the credentials stay on each send's own client.
+		// The other values are what RestSharp sets on a handler of its own.
+		private static readonly SocketsHttpHandler _signalWireConnections = new SocketsHttpHandler
+		{
+			PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+			AutomaticDecompression = DecompressionMethods.All,
+			UseCookies = false
+		};
 
 		public async Task<bool> SendTextMessage(string number, string message, string departmentNumber, MobileCarriers carrier, int departmentId, bool forceGateway = false, bool isCall = false, int maxLengthOverride = 0)
 		{
@@ -147,14 +157,14 @@ namespace Resgrid.Providers.NumberProvider
 
 		public async Task<bool> SendTextMessageViaTwillio(string number, string message, string departmentNumber)
 		{
-			TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
 			MessageResource messageResource;
 			try
 			{
 				messageResource = await MessageResource.CreateAsync(
 					from: new PhoneNumber(Config.NumberProviderConfig.TwilioResgridNumber),
 					to: new PhoneNumber(number),
-					body: message);
+					body: message,
+					client: TwilioClients.Paging());
 
 				Resgrid.Model.AdminAssist.DispatchTraceTelemetry.ProviderResult(
 					Resgrid.Model.AdminAssist.DispatchTraceProvider.Twilio, Resgrid.Model.AdminAssist.DispatchTraceChannel.Sms,
@@ -184,11 +194,12 @@ namespace Resgrid.Providers.NumberProvider
 		{
 			try
 			{
-				var options = new RestClientOptions(Config.NumberProviderConfig.SignalWireApiUrl)
+				using var client = new RestClient(_signalWireConnections, false, options =>
 				{
-					Authenticator = new HttpBasicAuthenticator(Config.NumberProviderConfig.SignalWireAccountSid, Config.NumberProviderConfig.SignalWireApiKey)
-				};
-				var client = new RestClient(options);
+					options.BaseUrl = new Uri(Config.NumberProviderConfig.SignalWireApiUrl);
+					options.Timeout = Config.DispatchDeliveryConfig.ProviderTimeout;
+					options.Authenticator = new HttpBasicAuthenticator(Config.NumberProviderConfig.SignalWireAccountSid, Config.NumberProviderConfig.SignalWireApiKey);
+				});
 				var request = new RestRequest(GenerateSendTextMessageUrlForSignalWire(), Method.Post);
 
 				if (!number.StartsWith("+"))
@@ -234,6 +245,7 @@ namespace Resgrid.Providers.NumberProvider
 			}
 			catch (Exception ex)
 			{
+				Framework.Logging.LogException(ex);
 				return false;
 			}
 		}

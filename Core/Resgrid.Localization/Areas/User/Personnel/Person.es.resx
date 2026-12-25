@@ -420,4 +420,22 @@
   <data name="OutstandingRecordsNote" xml:space="preserve">
     <value>Este miembro aún posee {0} registro(s) sin finalizar. Abra cada uno y reasígnelo a otro miembro antes de eliminar; de lo contrario, quedará en manos de un miembro eliminado.</value>
   </data>
+  <data name="JoinInviteHeader" xml:space="preserve">
+    <value>Invitar una cuenta existente</value>
+  </data>
+  <data name="JoinInviteText" xml:space="preserve">
+    <value>Esta dirección de correo ya tiene una cuenta de Resgrid. Esa cuenta pertenece a la persona, por lo que puede invitarla, pero no añadirla usted mismo. Le enviaremos por correo una invitación para unirse a {0}. Será miembro cuando inicie sesión en esa cuenta y la acepte. Hasta entonces, su nombre, sus teléfonos y los demás datos de su perfil son privados.</value>
+  </data>
+  <data name="JoinInviteButton" xml:space="preserve">
+    <value>Enviar invitación</value>
+  </data>
+  <data name="JoinInviteSent" xml:space="preserve">
+    <value>Se ha enviado la invitación. Esta persona aparecerá en su lista de personal cuando inicie sesión y la acepte.</value>
+  </data>
+  <data name="JoinInvitePending" xml:space="preserve">
+    <value>Esta persona ya tiene una invitación a su departamento y aún no la ha respondido, por lo que no se ha enviado otra. Un administrador del departamento puede reenviarla o eliminarla en la página Invitaciones.</value>
+  </data>
+  <data name="JoinInviteLimit" xml:space="preserve">
+    <value>No se ha enviado la invitación: su departamento ha alcanzado por ahora su límite de envíos. Inténtelo más tarde.</value>
+  </data>
 </root>

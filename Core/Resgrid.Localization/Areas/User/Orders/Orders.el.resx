@@ -385,4 +385,7 @@
   <data name="NotSuppliedLabel" xml:space="preserve">
     <value>Δεν Δόθηκε</value>
   </data>
+  <data name="OrderNeedsItems" xml:space="preserve">
+    <value>Προσθέστε τουλάχιστον έναν πόρο στην παραγγελία.</value>
+  </data>
 </root>

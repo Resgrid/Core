@@ -84,7 +84,7 @@ namespace Resgrid.Repositories.DataRepository
 			var pg = DataConfig.DatabaseType == DatabaseTypes.Postgres;
 			string Tbl(string name) => pg
 				? $"{_sqlConfiguration.SchemaName}.{name.ToLowerInvariant()}"
-				: $"[{_sqlConfiguration.SchemaName}].[{name}]";
+				: $"{_sqlConfiguration.SchemaName}.[{name}]"; // SQL Server's SchemaName is "[dbo]", brackets included
 			CommandDefinition Query(string sql, object values) => new(sql, values, transaction, cancellationToken: token);
 			var departmentId = await connection.ExecuteScalarAsync<int>(Query(
 				$"SELECT DepartmentId FROM {Tbl("Calls")} WHERE CallId = @CallId", new { CallId = callId }));

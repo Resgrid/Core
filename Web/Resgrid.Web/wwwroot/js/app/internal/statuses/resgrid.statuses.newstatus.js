@@ -78,7 +78,7 @@ var resgrid;
                     $('#detailType').val('0');
                     $('#noteType').val('0');
                     $('#baseType').val('-1');
-                    $("#previewButton").text("Preview Button");
+                    $("#previewButton").text(resgrid.text('CustomStatuses.PreviewButton', 'Preview Button'));
                     $('#previewButton').css('background', "#000000");
                     $('#previewButton').css('color', "#FF5733");
                     $('#buttonColor').minicolors('value', '#000000');
@@ -91,7 +91,7 @@ var resgrid;
             function addOption() {
                 var buttonText = $('#buttonText').val();
                 if (!buttonText) {
-                    $("#addOptionErrors").text('You need to specify a button text');
+                    $("#addOptionErrors").text(resgrid.text('CustomStatuses.ButtonTextRequired', 'You need to specify a button text'));
                     $("#addOptionErrors").show();
                 }
                 else {
@@ -122,7 +122,7 @@ var resgrid;
                     // What the new option means (its base type), as picked in the dialog.
                     row.append($('<td style="font-size: 13px;">').text($('#baseType').length ? $('#baseType option:selected').text() : ''));
                     row.append($('<td style="text-align:center;">').append(
-                        $('<a class="btn btn-xs btn-danger" data-original-title="Remove this option">').text('Remove')
+                        $('<a class="btn btn-xs btn-danger">').attr('data-original-title', resgrid.text('CustomStatuses.RemoveOption', 'Remove this option')).text(resgrid.text('Remove', 'Remove'))
                             .on('click', function () { $(this).closest('tr').remove(); })));
                     $('#options tbody').first().append(row);
                 }

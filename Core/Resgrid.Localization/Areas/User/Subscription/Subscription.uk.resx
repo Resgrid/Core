@@ -410,4 +410,7 @@
   <data name="ManageYourSubscription" xml:space="preserve">
     <value>Manage Your Subscription</value>
   </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>Ми не знайшли підписку на план вашого підрозділу в платіжній системі, тому нічого не скасовано. Зверніться до служби підтримки, щоб скасувати підписку.</value>
+  </data>
 </root>

@@ -690,4 +690,7 @@
     <value>Le sondage de disponibilité pour le déploiement est clôturé. Merci d'avoir répondu.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Votre service a lancé trop de rappels ou envoyé trop de messages en peu de temps. Réessayez plus tard.</value>
+  </data>
 </root>

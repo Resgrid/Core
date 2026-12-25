@@ -185,8 +185,8 @@ namespace Resgrid.Services.Records
 				draft.Classification = rendering.Template.Classification;
 				draft.RetentionYears = rendering.Template.RetentionYears;
 				draft.ClientSurface = rendering.Template.ClientSurface;
-				draft.Category = draft.Category ?? rendering.Template.Category;
-				draft.Description = rendering.Template.Description;
+				draft.Category = draft.Category ?? rendering.Category;
+				draft.Description = rendering.Description;
 			}
 			else if (!string.IsNullOrWhiteSpace(input.CloneFromDefinitionKey))
 			{

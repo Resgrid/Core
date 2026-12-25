@@ -1,0 +1,1393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Kaartvisualisaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Heatmaps en gegevenslagen van uw interventies, reacties en eenheidsbewegingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Visualisaties laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Kaart bijwerken…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Untitled" xml:space="preserve">
+    <value>Naamloze visualisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unsaved" xml:space="preserve">
+    <value>Niet-opgeslagen wijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoValue" xml:space="preserve">
+    <value>Geen waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAs" xml:space="preserve">
+    <value>Opslaan als nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveTitle" xml:space="preserve">
+    <value>Visualisatie opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAsTitle" xml:space="preserve">
+    <value>Opslaan als nieuwe visualisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveName" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveDescription" xml:space="preserve">
+    <value>Beschrijving (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveShare" xml:space="preserve">
+    <value>Delen met de hele organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveShareHint" xml:space="preserve">
+    <value>Iedereen die interventies kan bekijken, ziet deze visualisatie in zijn lijst. Elke persoon ziet nog steeds alleen de gegevens die die mag zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePersonalHint" xml:space="preserve">
+    <value>Opgeslagen visualisaties zijn alleen voor u zichtbaar. Beheerders van de organisatie kunnen visualisaties met iedereen delen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorNameRequired" xml:space="preserve">
+    <value>Voer een naam in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorNotFound" xml:space="preserve">
+    <value>Deze visualisatie bestaat niet meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorNotAllowed" xml:space="preserve">
+    <value>U kunt deze visualisatie niet wijzigen. Gedeelde visualisaties kunnen alleen door beheerders van de organisatie worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorLimitReached" xml:space="preserve">
+    <value>Uw organisatie heeft de limiet van opgeslagen visualisaties bereikt. Verwijder er eerst een.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorDefinitionTooLarge" xml:space="preserve">
+    <value>Deze visualisatie heeft te veel instellingen om op te slaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorUnknown" xml:space="preserve">
+    <value>De visualisatie kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Visualisatie opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CopyOf" xml:space="preserve">
+    <value>Kopie van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteNamed" xml:space="preserve">
+    <value>{0} verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>De visualisatie "{0}" verwijderen? Dit kan niet ongedaan worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>De visualisatie kon niet worden verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>Visualisatie verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>CSV downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Link kopiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkCopied" xml:space="preserve">
+    <value>Link gekopieerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fullscreen" xml:space="preserve">
+    <value>Volledig scherm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelHide" xml:space="preserve">
+    <value>Zijpaneel verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelShow" xml:space="preserve">
+    <value>Zijpaneel tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLoad" xml:space="preserve">
+    <value>De visualisatie kon niet worden geladen. Probeer het zo meteen opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorForbidden" xml:space="preserve">
+    <value>U hebt geen machtiging om deze gegevens te bekijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoTiles" xml:space="preserve">
+    <value>De kaart is niet geconfigureerd voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabLibrary" xml:space="preserve">
+    <value>Bibliotheek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabCustomize" xml:space="preserve">
+    <value>Aanpassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedTitle" xml:space="preserve">
+    <value>Opgeslagen visualisaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedShared" xml:space="preserve">
+    <value>Gedeeld met de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedMine" xml:space="preserve">
+    <value>Mijn visualisaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedPersonal" xml:space="preserve">
+    <value>Alleen voor u zichtbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedSharedBy" xml:space="preserve">
+    <value>Gedeeld door {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedSharedBadge" xml:space="preserve">
+    <value>Gedeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibraryTitle" xml:space="preserve">
+    <value>Visualisatiebibliotheek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibraryHint" xml:space="preserve">
+    <value>Kies een startpunt, pas het aan op het tabblad Aanpassen en sla uw eigen versie op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibrarySearch" xml:space="preserve">
+    <value>De bibliotheek doorzoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibraryRecommended" xml:space="preserve">
+    <value>Aanbevolen voor uw organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibraryRecommendedBadge" xml:space="preserve">
+    <value>Aanbevolen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibraryShowAll" xml:space="preserve">
+    <value>Alle {0} visualisaties tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LibraryNeedsCall" xml:space="preserve">
+    <value>Kies een interventie op het tabblad Aanpassen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category_CallDemand" xml:space="preserve">
+    <value>Vraag naar interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category_ResponsePerformance" xml:space="preserve">
+    <value>Prestaties bij opkomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category_Coverage" xml:space="preserve">
+    <value>Bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category_Resources" xml:space="preserve">
+    <value>Eenheden en personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category_Tracking" xml:space="preserve">
+    <value>Tracking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category_CommunityRisk" xml:space="preserve">
+    <value>Risico's in de gemeenschap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_call_hot_zones_Name" xml:space="preserve">
+    <value>Hotspots van interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_call_hot_zones_Description" xml:space="preserve">
+    <value>Heatmap van elke interventie van de laatste 12 maanden. De felste gebieden zijn waar interventies zich concentreren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_busiest_areas_Name" xml:space="preserve">
+    <value>Drukste gebieden (raster)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_busiest_areas_Description" xml:space="preserve">
+    <value>Een zeshoekig raster dat de interventies per gebied telt, zodat u buurten op aantal kunt vergelijken in plaats van op gloed.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_calls_by_type_Name" xml:space="preserve">
+    <value>Interventies per type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_calls_by_type_Description" xml:space="preserve">
+    <value>Elke interventie van de laatste 90 dagen als punt, gekleurd per interventietype.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_dominant_call_type_Name" xml:space="preserve">
+    <value>Belangrijkste interventietype per gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_dominant_call_type_Description" xml:space="preserve">
+    <value>Een raster gekleurd volgens het meest voorkomende interventietype in elk gebied. Een sterkere kleur betekent meer interventies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_calls_by_priority_Name" xml:space="preserve">
+    <value>Interventies per prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_calls_by_priority_Description" xml:space="preserve">
+    <value>Interventies van de laatste 90 dagen gekleurd per prioriteit, om te zien waar dringende interventies vandaan komen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_call_outcomes_Name" xml:space="preserve">
+    <value>Afloop van interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_call_outcomes_Description" xml:space="preserve">
+    <value>Interventies gekleurd volgens hoe ze zijn afgesloten: afgesloten, geannuleerd, ongegrond, loos alarm, overgedragen en meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_time_of_day_Name" xml:space="preserve">
+    <value>Tijdstip van de dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_time_of_day_Description" xml:space="preserve">
+    <value>Interventies gekleurd volgens het moment van binnenkomst: nacht, ochtend, namiddag of avond. Nuttig voor bezetting en shiftplanning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_weekday_vs_weekend_Name" xml:space="preserve">
+    <value>Weekdagen vs. weekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_weekday_vs_weekend_Description" xml:space="preserve">
+    <value>Interventies opgesplitst in weekdagen en weekend, om de beschikbaarheid van vrijwilligers te plannen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_seasonal_patterns_Name" xml:space="preserve">
+    <value>Seizoenspatronen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_seasonal_patterns_Description" xml:space="preserve">
+    <value>Twee jaar interventies gekleurd per maand, om seizoensgebonden vraag te herkennen, zoals seizoenen voor natuurbranden, waterredding of evenementen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_response_time_by_area_Name" xml:space="preserve">
+    <value>Opkomsttijd per gebied (90e percentiel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_response_time_by_area_Description" xml:space="preserve">
+    <value>Een raster gekleurd volgens het 90e percentiel van de tijd tussen registratie van de interventie en de eerste eenheid ter plaatse, zoals de doelen van NFPA 1710 en 1720 worden gemeten. Vereist dat eenheden de status ter plaatse instellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_response_time_bands_Name" xml:space="preserve">
+    <value>Opkomsttijdklassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_response_time_bands_Description" xml:space="preserve">
+    <value>Elke interventie gekleurd volgens het aantal minuten tot de eerste eenheid ter plaatse: minder dan 4, 4 tot 8, 8 tot 12, 12 tot 20 en meer dan 20.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_turnout_by_area_Name" xml:space="preserve">
+    <value>Tijd tot eerste reactie per gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_turnout_by_area_Description" xml:space="preserve">
+    <value>Een raster gekleurd volgens de mediane tijd tussen registratie van de interventie en de eerste eenheid die onderweg is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_time_committed_Name" xml:space="preserve">
+    <value>Ingezette tijd per gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_time_committed_Description" xml:space="preserve">
+    <value>Een raster gekleurd volgens de gemiddelde tijd tussen registratie en afsluiten van de interventie: waar interventies de middelen het langst bezet houden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_station_coverage_gaps_Name" xml:space="preserve">
+    <value>Interventies buiten het bereik van posten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_station_coverage_gaps_Description" xml:space="preserve">
+    <value>Interventies gekleurd volgens de afstand in vogelvlucht tot de dichtstbijzijnde post, met ringen van 1,5, 2,5 en 5 mijl (gangbare referentiewaarden voor verzekeringsbeoordelingen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_station_area_workload_Name" xml:space="preserve">
+    <value>Werklast per postgebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_station_area_workload_Description" xml:space="preserve">
+    <value>Interventies gekleurd volgens hun thuispost (eerst de geofence ervan, dan wie gealarmeerd werd), om de werklast van de eerste uitruk te vergelijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_where_units_go_Name" xml:space="preserve">
+    <value>Waar eenheden naartoe gaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_where_units_go_Description" xml:space="preserve">
+    <value>Elke inzet van een eenheid van de laatste 90 dagen op de interventielocatie, gekleurd per eenheid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_unit_type_demand_Name" xml:space="preserve">
+    <value>Vraag per eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_unit_type_demand_Description" xml:space="preserve">
+    <value>Een raster gekleurd volgens het eenheidstype dat in elk gebied het vaakst uitrukt, zoals autopompen, ambulances of reddingsvoertuigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_personnel_response_footprint_Name" xml:space="preserve">
+    <value>Reactiegebied van het personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_personnel_response_footprint_Description" xml:space="preserve">
+    <value>Heatmap van de interventies waarop leden hebben gereageerd. Interventies met meer deelnemers lichten feller op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_responder_origins_Name" xml:space="preserve">
+    <value>Waar responders vandaan komen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_responder_origins_Description" xml:space="preserve">
+    <value>Heatmap van waar leden waren toen ze aangaven onderweg te zijn, met een ring van 5 mijl rond de post. Vereist locatiedeling in de app.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_repeat_locations_Name" xml:space="preserve">
+    <value>Herhaaldelijke locaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_repeat_locations_Description" xml:space="preserve">
+    <value>Locaties met 3 of meer interventies in de laatste 12 maanden, met grootte en kleur volgens het aantal. Nuttig voor frequente melders, alarmproblemen en preventieopvolging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_false_alarm_hot_spots_Name" xml:space="preserve">
+    <value>Hotspots van loos alarm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_false_alarm_hot_spots_Description" xml:space="preserve">
+    <value>Heatmap van interventies die als loos alarm of ongegrond zijn afgesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_unit_movement_24h_Name" xml:space="preserve">
+    <value>Beweging van eenheden (laatste 24 uur)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_unit_movement_24h_Description" xml:space="preserve">
+    <value>Geregistreerde trajecten van eenheden van de laatste dag, gekleurd per eenheid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_patrol_coverage_Name" xml:space="preserve">
+    <value>Patrouilledekking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_patrol_coverage_Description" xml:space="preserve">
+    <value>Heatmap van eenheidsposities van de laatste 7 dagen: waar patrouilles en veldeenheden hun tijd doorbrengen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_search_coverage_Name" xml:space="preserve">
+    <value>Zoekdekking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_search_coverage_Description" xml:space="preserve">
+    <value>Een raster van posities van leden plus trajecten van leden en eenheden van de laatste 3 dagen, om te zien welke gebieden zijn afgezocht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_incident_footprint_Name" xml:space="preserve">
+    <value>Voetafdruk van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Library_incident_footprint_Description" xml:space="preserve">
+    <value>Kies een interventie om te zien waar elke eenheid en elk lid tijdens de inzet is geweest: hun trajecten, statusposities en waar responders vandaan kwamen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionWhen" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionWhich" xml:space="preserve">
+    <value>Welke interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionLayers" xml:space="preserve">
+    <value>Lagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionStations" xml:space="preserve">
+    <value>Posten en afstanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterWindow" xml:space="preserve">
+    <value>Datumbereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window_1" xml:space="preserve">
+    <value>Laatste 24 uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window_7" xml:space="preserve">
+    <value>Laatste 7 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window_30" xml:space="preserve">
+    <value>Laatste 30 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window_90" xml:space="preserve">
+    <value>Laatste 90 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window_365" xml:space="preserve">
+    <value>Laatste 12 maanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window_730" xml:space="preserve">
+    <value>Laatste 2 jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window_1825" xml:space="preserve">
+    <value>Laatste 5 jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window_Custom" xml:space="preserve">
+    <value>Aangepaste datums</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowDays" xml:space="preserve">
+    <value>Laatste {0} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterStart" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterEnd" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterDays" xml:space="preserve">
+    <value>Dagen van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterHours" xml:space="preserve">
+    <value>Uren van de dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterHoursHint" xml:space="preserve">
+    <value>Laat alles niet geselecteerd om elke dag en elk uur op te nemen. De tijden zijn in de tijdzone van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterCall" xml:space="preserve">
+    <value>Eén interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterCallPlaceholder" xml:space="preserve">
+    <value>Zoeken op nummer, naam, type of adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterCallHint" xml:space="preserve">
+    <value>Kies een interventie om alleen die interventie te tonen en waar haar eenheden en leden naartoe gingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterCallActiveHint" xml:space="preserve">
+    <value>Alleen deze interventie wordt getoond. Het datumbereik en andere interventiefilters worden genegeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterCallClear" xml:space="preserve">
+    <value>Alle interventies tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterCallNoMatches" xml:space="preserve">
+    <value>Geen interventies van het afgelopen jaar komen overeen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Zoeken…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterCallTypes" xml:space="preserve">
+    <value>Interventietypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterPriorities" xml:space="preserve">
+    <value>Prioriteiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterOutcomes" xml:space="preserve">
+    <value>Aflopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterGroups" xml:space="preserve">
+    <value>Thuispost of -groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterUnits" xml:space="preserve">
+    <value>Betrokken eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterMinCalls" xml:space="preserve">
+    <value>Minimumaantal interventies op een locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterMinCallsHint" xml:space="preserve">
+    <value>Alleen locaties tonen met minstens zoveel interventies in het datumbereik. 0 toont elke interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>Alle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterSelected" xml:space="preserve">
+    <value>{0} geselecteerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterNoChoices" xml:space="preserve">
+    <value>Niets ingesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterClear" xml:space="preserve">
+    <value>Selectie wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayersHint" xml:space="preserve">
+    <value>Lagen worden in volgorde getekend: de bovenste laag in deze lijst wordt bovenaan op de kaart getekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerAdd" xml:space="preserve">
+    <value>Laag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerName" xml:space="preserve">
+    <value>Laagnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerSource" xml:space="preserve">
+    <value>Gegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerDisplay" xml:space="preserve">
+    <value>Tonen als</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerColorBy" xml:space="preserve">
+    <value>Kleuren op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerMetric" xml:space="preserve">
+    <value>Meetwaarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerWeight" xml:space="preserve">
+    <value>Elk punt wegen op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerSize" xml:space="preserve">
+    <value>Waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerAggregate" xml:space="preserve">
+    <value>Waarden combineren met</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerPalette" xml:space="preserve">
+    <value>Kleuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerOpacity" xml:space="preserve">
+    <value>Dekking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerRadius" xml:space="preserve">
+    <value>Warmtestraal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerIntensity" xml:space="preserve">
+    <value>Warmte-intensiteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerCellSize" xml:space="preserve">
+    <value>Grootte van rastercellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerPointSize" xml:space="preserve">
+    <value>Puntgrootte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerSizeByMetric" xml:space="preserve">
+    <value>Punten schalen volgens waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerUp" xml:space="preserve">
+    <value>Omhoog verplaatsen (bovenop tekenen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerDown" xml:space="preserve">
+    <value>Omlaag verplaatsen (eronder tekenen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerRemove" xml:space="preserve">
+    <value>Laag verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionShowStations" xml:space="preserve">
+    <value>Posten op de kaart tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionDistanceUnit" xml:space="preserve">
+    <value>Afstandseenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionRings" xml:space="preserve">
+    <value>Dekkingsringen rond posten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionRingsHint" xml:space="preserve">
+    <value>Maximaal 4 afstanden, gescheiden door komma's, bijvoorbeeld 1,5, 2,5, 5. Ringen zijn afstand in vogelvlucht, niet rijtijd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionDistanceBands" xml:space="preserve">
+    <value>Afstandsklassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionDistanceBandsHint" xml:space="preserve">
+    <value>Wordt gebruikt bij kleuren op afstand tot de post. Laat leeg voor de standaardwaarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionMinuteBands" xml:space="preserve">
+    <value>Opkomsttijdklassen (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionMinuteBandsHint" xml:space="preserve">
+    <value>Wordt gebruikt bij kleuren op opkomsttijdklasse, bijvoorbeeld 4, 8, 12, 20. Laat leeg voor de standaardwaarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitKilometers" xml:space="preserve">
+    <value>km</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMiles" xml:space="preserve">
+    <value>mi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMinutes" xml:space="preserve">
+    <value>min.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source_calls" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source_unitResponses" xml:space="preserve">
+    <value>Reacties van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source_personnelResponses" xml:space="preserve">
+    <value>Reacties van personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source_responderOrigins" xml:space="preserve">
+    <value>Herkomst van responders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source_unitStatusLocations" xml:space="preserve">
+    <value>Statusposities van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source_unitTracks" xml:space="preserve">
+    <value>Trajecten van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source_personnelTracks" xml:space="preserve">
+    <value>Trajecten van personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceHint_calls" xml:space="preserve">
+    <value>Eén punt per interventie, op de locatie van de interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceHint_unitResponses" xml:space="preserve">
+    <value>Eén punt voor elke eenheid die voor een interventie is gealarmeerd, op de locatie van de interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceHint_personnelResponses" xml:space="preserve">
+    <value>Eén punt voor elk lid dat op een interventie heeft gereageerd, op de locatie van de interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceHint_responderOrigins" xml:space="preserve">
+    <value>Waar leden waren toen ze een onderweg-status instelden. Alleen leden die hun locatie delen verschijnen. Tot 12 maanden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceHint_unitStatusLocations" xml:space="preserve">
+    <value>Waar eenheden waren toen ze van status veranderden. Tot 12 maanden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceHint_unitTracks" xml:space="preserve">
+    <value>Geregistreerde eenheidslocaties van de Unit-app of een tracker, tot 7 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceHint_personnelTracks" xml:space="preserve">
+    <value>Geregistreerde locaties van leden van de Responder-app, tot 7 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Display_heat" xml:space="preserve">
+    <value>Heatmap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Display_points" xml:space="preserve">
+    <value>Punten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Display_hexbins" xml:space="preserve">
+    <value>Zeshoekig raster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Display_tracks" xml:space="preserve">
+    <value>Trajecten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_none" xml:space="preserve">
+    <value>Eén kleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_callType" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_outcome" xml:space="preserve">
+    <value>Afloop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_group" xml:space="preserve">
+    <value>Thuispost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_timeOfDay" xml:space="preserve">
+    <value>Tijdstip van de dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_hourOfDay" xml:space="preserve">
+    <value>Uur van de dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_dayOfWeek" xml:space="preserve">
+    <value>Dag van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_weekpart" xml:space="preserve">
+    <value>Weekdag of weekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_month" xml:space="preserve">
+    <value>Maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_year" xml:space="preserve">
+    <value>Jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_unit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_unitType" xml:space="preserve">
+    <value>Eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_station" xml:space="preserve">
+    <value>Post van de eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_person" xml:space="preserve">
+    <value>Persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_responseBand" xml:space="preserve">
+    <value>Opkomsttijdklasse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_distanceBand" xml:space="preserve">
+    <value>Klasse van afstand tot post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorBy_repeatBand" xml:space="preserve">
+    <value>Interventies op dezelfde locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric_count" xml:space="preserve">
+    <value>Aantal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric_responseMinutes" xml:space="preserve">
+    <value>Minuten tot eerste ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric_turnoutMinutes" xml:space="preserve">
+    <value>Minuten tot eerste onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric_durationMinutes" xml:space="preserve">
+    <value>Minuten tot afsluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric_unitsDispatched" xml:space="preserve">
+    <value>Gealarmeerde eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric_personnelResponded" xml:space="preserve">
+    <value>Personeel dat reageerde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric_stationDistance" xml:space="preserve">
+    <value>Afstand tot post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric_callsAtLocation" xml:space="preserve">
+    <value>Interventies op dezelfde locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Aggregate_count" xml:space="preserve">
+    <value>Aantal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Aggregate_sum" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Aggregate_mean" xml:space="preserve">
+    <value>Gemiddelde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Aggregate_median" xml:space="preserve">
+    <value>Mediaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Aggregate_p90" xml:space="preserve">
+    <value>90e percentiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Aggregate_max" xml:space="preserve">
+    <value>Maximum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Palette_heat" xml:space="preserve">
+    <value>Klassieke warmte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Palette_fire" xml:space="preserve">
+    <value>Brand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Palette_viridis" xml:space="preserve">
+    <value>Viridis (geschikt voor kleurenblinden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Palette_blues" xml:space="preserve">
+    <value>Blauwtinten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Palette_traffic" xml:space="preserve">
+    <value>Groen naar rood</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day_0" xml:space="preserve">
+    <value>Zondag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayShort_0" xml:space="preserve">
+    <value>zo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day_1" xml:space="preserve">
+    <value>Maandag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayShort_1" xml:space="preserve">
+    <value>ma</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day_2" xml:space="preserve">
+    <value>Dinsdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayShort_2" xml:space="preserve">
+    <value>di</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day_3" xml:space="preserve">
+    <value>Woensdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayShort_3" xml:space="preserve">
+    <value>wo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day_4" xml:space="preserve">
+    <value>Donderdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayShort_4" xml:space="preserve">
+    <value>do</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day_5" xml:space="preserve">
+    <value>Vrijdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayShort_5" xml:space="preserve">
+    <value>vr</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day_6" xml:space="preserve">
+    <value>Zaterdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayShort_6" xml:space="preserve">
+    <value>za</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_1" xml:space="preserve">
+    <value>Januari</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_2" xml:space="preserve">
+    <value>Februari</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_3" xml:space="preserve">
+    <value>Maart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_4" xml:space="preserve">
+    <value>April</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_5" xml:space="preserve">
+    <value>Mei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_6" xml:space="preserve">
+    <value>Juni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_7" xml:space="preserve">
+    <value>Juli</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_8" xml:space="preserve">
+    <value>Augustus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_9" xml:space="preserve">
+    <value>September</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_10" xml:space="preserve">
+    <value>Oktober</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_11" xml:space="preserve">
+    <value>November</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month_12" xml:space="preserve">
+    <value>December</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOfDay_0" xml:space="preserve">
+    <value>Nacht (00:00–06:00)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOfDay_1" xml:space="preserve">
+    <value>Ochtend (06:00–12:00)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOfDay_2" xml:space="preserve">
+    <value>Namiddag (12:00–18:00)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOfDay_3" xml:space="preserve">
+    <value>Avond (18:00–24:00)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Weekday" xml:space="preserve">
+    <value>Weekdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Weekend" xml:space="preserve">
+    <value>Weekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_0" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_1" xml:space="preserve">
+    <value>Gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_2" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_3" xml:space="preserve">
+    <value>Ongegrond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_4" xml:space="preserve">
+    <value>Gegrond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_5" xml:space="preserve">
+    <value>Gering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_6" xml:space="preserve">
+    <value>Overgedragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_7" xml:space="preserve">
+    <value>Loos alarm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_8" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_0" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_1" xml:space="preserve">
+    <value>Vertraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_2" xml:space="preserve">
+    <value>Niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_3" xml:space="preserve">
+    <value>Ingezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_4" xml:space="preserve">
+    <value>Buiten dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_5" xml:space="preserve">
+    <value>Onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_6" xml:space="preserve">
+    <value>Ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_7" xml:space="preserve">
+    <value>In wachtpositie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_8" xml:space="preserve">
+    <value>Op terugweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_9" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_10" xml:space="preserve">
+    <value>Vrijgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_11" xml:space="preserve">
+    <value>Handmatig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitStatus_12" xml:space="preserve">
+    <value>Onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatus_0" xml:space="preserve">
+    <value>Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatus_1" xml:space="preserve">
+    <value>Niet onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatus_2" xml:space="preserve">
+    <value>Onderweg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatus_3" xml:space="preserve">
+    <value>Ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatus_4" xml:space="preserve">
+    <value>Beschikbaar in de post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatus_5" xml:space="preserve">
+    <value>Onderweg naar de post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatus_6" xml:space="preserve">
+    <value>Onderweg naar plaats interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelStatus_7" xml:space="preserve">
+    <value>Op een eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryNoType" xml:space="preserve">
+    <value>Geen type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryNoStation" xml:space="preserve">
+    <value>Geen post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatBand" xml:space="preserve">
+    <value>{0} interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendTitle" xml:space="preserve">
+    <value>Legende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendFewer" xml:space="preserve">
+    <value>Minder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendMore" xml:space="preserve">
+    <value>Meer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendLower" xml:space="preserve">
+    <value>Lager</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendHigher" xml:space="preserve">
+    <value>Hoger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendUpTo" xml:space="preserve">
+    <value>Tot {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendRange" xml:space="preserve">
+    <value>{0} tot {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendDominant" xml:space="preserve">
+    <value>Elke cel toont de meest voorkomende categorie. Een sterkere kleur betekent meer interventies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendEmpty" xml:space="preserve">
+    <value>Niets te tonen voor deze filters.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TooltipRows" xml:space="preserve">
+    <value>{0} records</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TooltipDominant" xml:space="preserve">
+    <value>Voornamelijk {0} ({1}%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PopupOpenCall" xml:space="preserve">
+    <value>Interventie openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PopupFocusCall" xml:space="preserve">
+    <value>Voetafdruk van deze interventie tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PopupUnavailable" xml:space="preserve">
+    <value>Interventiedetails zijn niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryWindow" xml:space="preserve">
+    <value>Weergave van {0} tot {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryCall" xml:space="preserve">
+    <value>Interventie {0} wordt getoond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryWhen" xml:space="preserve">
+    <value>Wanneer interventies binnenkomen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryTopTypes" xml:space="preserve">
+    <value>Meest voorkomende interventietypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiCalls" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiMapped" xml:space="preserve">
+    <value>Interventies met een locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiMedianResponse" xml:space="preserve">
+    <value>Mediane tijd tot ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiP90Response" xml:space="preserve">
+    <value>90e percentiel van de tijd tot ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KpiResponseHint" xml:space="preserve">
+    <value>Opkomsttijden verschijnen wanneer een laag een meetwaarde of klasse voor opkomsttijd gebruikt en eenheden statussen ter plaatse instellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeCallsTruncated" xml:space="preserve">
+    <value>Dit datumbereik bevat meer dan 100.000 interventies. De nieuwste 100.000 worden getoond; kies een korter bereik om alles te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice_personnelLocationsHidden" xml:space="preserve">
+    <value>{0}: sommige leden zijn weggelaten omdat u hun locaties niet mag zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice_unitLocationsHidden" xml:space="preserve">
+    <value>{0}: sommige eenheden zijn weggelaten omdat u hun locaties niet mag zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice_trackWindowShortened" xml:space="preserve">
+    <value>{0}: alleen het meest recente deel van het datumbereik wordt getoond, omdat de locatie- en statusgeschiedenis beperkt in lengte is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice_layerTruncated" xml:space="preserve">
+    <value>{0}: er zijn te veel punten om allemaal te tonen, dus de nieuwste worden getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice_noStationLocations" xml:space="preserve">
+    <value>{0}: geen enkele post heeft een locatie, dus afstanden en ringen kunnen niet worden getoond. Voeg onder Groepen een adres of coördinaten voor een post toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice_noStatusTimes" xml:space="preserve">
+    <value>{0}: geen van deze interventies heeft statussen ter plaatse of onderweg, dus de opkomsttijden zijn leeg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice_callNotFound" xml:space="preserve">
+    <value>{0}: de geselecteerde interventie is niet gevonden, of u mag die niet bekijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

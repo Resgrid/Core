@@ -12,7 +12,7 @@ var resgrid;
                 });
             });
             function buildPersonnelRoleOptions(selectedId) {
-                var opts = "<option value=''>-- None --</option>";
+                var opts = "<option value=''>" + resgrid.escapeHtml(resgrid.text('NoneOption', '-- None --')) + "</option>";
                 var roles = resgrid.units.editunit.personnelRoles || [];
                 for (var i = 0; i < roles.length; i++) {
                     var sel = (selectedId != null && String(selectedId) === String(roles[i].id)) ? " selected" : "";

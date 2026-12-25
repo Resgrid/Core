@@ -22,7 +22,7 @@ namespace Resgrid.Services
 	/// a per-CallId repository query is a follow-up optimization. SignalR/Workflow event publication is wired
 	/// in a later pass (§3.6 / §3.12).
 	/// </summary>
-	public class IncidentCommandService : IIncidentCommandService
+	public partial class IncidentCommandService : IIncidentCommandService
 	{
 		private readonly IIncidentCommandRepository _incidentCommandRepository;
 		private readonly ICommandStructureNodeRepository _commandStructureNodeRepository;
@@ -63,6 +63,8 @@ namespace Resgrid.Services
 		private readonly Lazy<ICommandAccessService> _commandAccessService;
 		private readonly Lazy<IChatChannelService> _chatChannelService;
 		private readonly Lazy<IChatChannelRepository> _chatChannelRepository;
+		private readonly Lazy<IDepartmentsService> _departmentsService;
+		private readonly Lazy<IDepartmentLinksService> _departmentLinksService;
 		private ICommandAccessService CommandAccess => _commandAccessService?.Value ?? throw new InvalidOperationException("Command access is unavailable.");
 		private IChatChannelService ChatChannels => _chatChannelService?.Value ?? throw new InvalidOperationException("Chat channels are unavailable.");
 		private IChatChannelRepository ChatChannelRepository => _chatChannelRepository?.Value ?? throw new InvalidOperationException("Chat channels are unavailable.");
@@ -102,7 +104,9 @@ namespace Resgrid.Services
 			IQueueService queueService,
 			Lazy<ICommandAccessService> commandAccessService = null,
 			Lazy<IChatChannelService> chatChannelService = null,
-			Lazy<IChatChannelRepository> chatChannelRepository = null)
+			Lazy<IChatChannelRepository> chatChannelRepository = null,
+			Lazy<IDepartmentsService> departmentsService = null,
+			Lazy<IDepartmentLinksService> departmentLinksService = null)
 		{
 			_incidentCommandRepository = incidentCommandRepository;
 			_commandStructureNodeRepository = commandStructureNodeRepository;
@@ -139,6 +143,8 @@ namespace Resgrid.Services
 			_commandAccessService = commandAccessService;
 			_chatChannelService = chatChannelService;
 			_chatChannelRepository = chatChannelRepository;
+			_departmentsService = departmentsService;
+			_departmentLinksService = departmentLinksService;
 		}
 
 		#region Command lifecycle
@@ -432,6 +438,13 @@ namespace Resgrid.Services
 			if (command == null)
 				return null;
 			assignment.CallId = command.CallId;
+
+			if (!await CanNameUserAsync(assignment.DepartmentId, assignment.UserId, async () =>
+				{
+					var stored = await StoredAsync(_incidentRoleAssignmentRepository, assignment.IncidentRoleAssignmentId);
+					return stored != null && stored.DepartmentId == assignment.DepartmentId ? new[] { stored.UserId } : null;
+				}))
+				return null;
 
 			assignment.AssignedByUserId = userId;
 			if (assignment.AssignedOn == default(DateTime))
@@ -1202,6 +1215,8 @@ namespace Resgrid.Services
 			var command = await _incidentCommandRepository.GetByIdAsync(incidentCommandId);
 			if (command == null || command.DepartmentId != departmentId || command.Status != (int)IncidentCommandStatus.Active)
 				return null;
+			if (!await CanNameUserAsync(departmentId, toUserId, () => Task.FromResult(new[] { command.CurrentCommanderUserId })))
+				return null;
 
 			command.CurrentCommanderUserId = toUserId;
 			await _incidentCommandRepository.SaveOrUpdateAsync(Touch(command), cancellationToken);
@@ -1312,7 +1327,7 @@ namespace Resgrid.Services
 				ClosedOn = command.ClosedOn,
 				ImportantInformation = command.ImportantInformation,
 				IncidentActionPlan = command.IncidentActionPlan,
-				Commander = await BuildUserContactAsync(command.CurrentCommanderUserId),
+				Commander = await BuildUserContactAsync(departmentId, command.CurrentCommanderUserId),
 				Objectives = await GetObjectivesForCallAsync(departmentId, callId),
 				Needs = await GetNeedsForCallAsync(departmentId, callId),
 				Notes = await GetNotesForCallAsync(departmentId, callId, publicOnly: !includePrivate),
@@ -1338,8 +1353,8 @@ namespace Resgrid.Services
 						NodeType = node.NodeType,
 						Color = node.Color,
 						AssignedOn = mine.AssignedOn,
-						PrimaryLead = await BuildLeadContactAsync(node.PrimaryLeadUserId, node.PrimaryLeadName, node.PrimaryLeadPhone, node.PrimaryLeadEmail),
-						SecondaryLead = await BuildLeadContactAsync(node.SecondaryLeadUserId, node.SecondaryLeadName, node.SecondaryLeadPhone, node.SecondaryLeadEmail),
+						PrimaryLead = await BuildLeadContactAsync(departmentId, node.PrimaryLeadUserId, node.PrimaryLeadName, node.PrimaryLeadPhone, node.PrimaryLeadEmail),
+						SecondaryLead = await BuildLeadContactAsync(departmentId, node.SecondaryLeadUserId, node.SecondaryLeadName, node.SecondaryLeadPhone, node.SecondaryLeadEmail),
 						PrimaryObjective = view.Objectives.FirstOrDefault(o => o.TacticalObjectiveId == node.PrimaryObjectiveId),
 						SecondaryObjective = view.Objectives.FirstOrDefault(o => o.TacticalObjectiveId == node.SecondaryObjectiveId),
 						LinkedNeed = view.Needs.FirstOrDefault(n => n.IncidentNeedId == node.LinkedNeedId)
@@ -1385,7 +1400,7 @@ namespace Resgrid.Services
 
 			foreach (var role in activeRoles.OrderBy(r => r.RoleType))
 			{
-				var contact = await BuildUserContactAsync(role.UserId);
+				var contact = await BuildUserContactAsync(departmentId, role.UserId);
 				if (contact != null)
 					view.Roles.Add(new IncidentRoleContactInfo { RoleType = role.RoleType, Contact = contact });
 			}
@@ -1442,7 +1457,7 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>Contact card for a Resgrid user (name from the profile; phone/email as the profile exposes them).</summary>
-		private async Task<IncidentContactInfo> BuildUserContactAsync(string userId)
+		private async Task<IncidentContactInfo> BuildUserContactAsync(int departmentId, string userId)
 		{
 			if (string.IsNullOrWhiteSpace(userId))
 				return null;
@@ -1454,8 +1469,14 @@ namespace Resgrid.Services
 				if (profile != null)
 				{
 					contact.Name = profile.FullName.AsFirstNameLastName;
-					contact.Phone = profile.MobileNumber;
-					contact.Email = profile.MembershipEmail;
+
+					// Phone and email only for someone whose department shares them with this one: a row stored before user ids were
+					// checked may name anybody.
+					if (await SharesContactAsync(departmentId, userId))
+					{
+						contact.Phone = profile.MobileNumber;
+						contact.Email = profile.MembershipEmail;
+					}
 				}
 			}
 			catch (Exception ex)
@@ -1466,10 +1487,10 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>Contact card for a lane lead: a Resgrid user (resolved) or an external contact (as entered).</summary>
-		private async Task<IncidentContactInfo> BuildLeadContactAsync(string leadUserId, string leadName, string leadPhone, string leadEmail)
+		private async Task<IncidentContactInfo> BuildLeadContactAsync(int departmentId, string leadUserId, string leadName, string leadPhone, string leadEmail)
 		{
 			if (!string.IsNullOrWhiteSpace(leadUserId))
-				return await BuildUserContactAsync(leadUserId);
+				return await BuildUserContactAsync(departmentId, leadUserId);
 
 			if (string.IsNullOrWhiteSpace(leadName) && string.IsNullOrWhiteSpace(leadPhone) && string.IsNullOrWhiteSpace(leadEmail))
 				return null;
@@ -1860,6 +1881,15 @@ namespace Resgrid.Services
 				return null;
 			node.CallId = command.CallId;
 
+			async Task<string[]> storedLeadIds()
+			{
+				var stored = await StoredAsync(_commandStructureNodeRepository, node.CommandStructureNodeId);
+				return stored != null && stored.DepartmentId == node.DepartmentId ? new[] { stored.PrimaryLeadUserId, stored.SecondaryLeadUserId } : null;
+			}
+			if (!await CanNameUserAsync(node.DepartmentId, node.PrimaryLeadUserId, storedLeadIds)
+			    || !await CanNameUserAsync(node.DepartmentId, node.SecondaryLeadUserId, storedLeadIds))
+				return null;
+
 			// Capture the stored lead slots inside the preserve callback so a lead change can be detected
 			// and broadcast after the upsert (assigned resources are notified who's coming on / going off).
 			CommandStructureNode storedLeads = null;
@@ -1949,6 +1979,9 @@ namespace Resgrid.Services
 			if (command == null)
 				return null;
 			assignment.CallId = command.CallId;
+
+			if (!await CanAssignResourceAsync(assignment))
+				return null;
 
 			// Evaluate the target lane's template requirements (unit types / personnel roles). A forced
 			// violation throws so the API can reject with the reason; an advisory violation is stamped on
@@ -2595,7 +2628,7 @@ namespace Resgrid.Services
 				var needNamesById = (needs ?? Enumerable.Empty<IncidentNeed>()).GroupBy(n => n.IncidentNeedId).ToDictionary(g => g.Key, g => g.First().Name);
 
 				var label = entityKind == NeedEntityKind.Unit && int.TryParse(entityId, out var labelUnitId)
-					? await ResolveUnitLabelAsync(labelUnitId)
+					? await ResolveUnitLabelAsync(departmentId, labelUnitId)
 					: await ResolveUserLabelAsync(departmentId, entityId);
 
 				foreach (var needId in matches.Select(m => m.IncidentNeedId).Distinct())
@@ -2621,10 +2654,10 @@ namespace Resgrid.Services
 				{
 					case NeedEntityKind.Unit:
 						if (int.TryParse(entity.EntityId, out var unitId))
-							return await ResolveUnitLabelAsync(unitId);
+							return await ResolveUnitLabelAsync(departmentId, unitId);
 						break;
 					case NeedEntityKind.User:
-						return await ResolveUserLabelAsync(departmentId, entity.EntityId);
+						return await SharesContactAsync(departmentId, entity.EntityId) ? await ResolveUserLabelAsync(departmentId, entity.EntityId) : "Unknown member";
 					case NeedEntityKind.Role:
 						if (int.TryParse(entity.EntityId, out var roleId))
 						{
@@ -3095,14 +3128,14 @@ namespace Resgrid.Services
 			return label;
 		}
 
-		/// <summary>Human label for a unit: "Unit Name (Station/Group Name)".</summary>
-		private async Task<string> ResolveUnitLabelAsync(int unitId)
+		/// <summary>Human label for a unit: "Unit Name (Station/Group Name)"; only "Unit {id}" for one this department may not see.</summary>
+		private async Task<string> ResolveUnitLabelAsync(int departmentId, int unitId)
 		{
 			var label = $"Unit {unitId}";
 			try
 			{
 				var unit = await _unitsService.GetUnitByIdAsync(unitId);
-				if (unit != null)
+				if (unit != null && (unit.DepartmentId == departmentId || await SharesUnitsAsync(departmentId, unit.DepartmentId)))
 				{
 					label = unit.Name;
 					if (unit.StationGroupId.HasValue)
@@ -3133,7 +3166,7 @@ namespace Resgrid.Services
 					case ResourceAssignmentKind.RealUnit:
 					case ResourceAssignmentKind.LinkedDeptUnit:
 						if (int.TryParse(resourceId, out var unitId))
-							return await ResolveUnitLabelAsync(unitId);
+							return await ResolveUnitLabelAsync(departmentId, unitId);
 						break;
 					case ResourceAssignmentKind.RealPersonnel:
 					case ResourceAssignmentKind.LinkedDeptPersonnel:

@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using Resgrid.Config;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Events;
@@ -181,11 +182,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
 			List<string> emails = new List<string>();
-			string[] rawEmails = model.EmailAddresses.Split(char.Parse(","));
+			string[] rawEmails = (model.EmailAddresses ?? String.Empty).Split(char.Parse(","));
 
 			foreach (var s in rawEmails)
 			{
-				if (!String.IsNullOrEmpty(s.Trim()))
+				if (!String.IsNullOrEmpty(s.Trim()) && !emails.Contains(s.Trim(), StringComparer.OrdinalIgnoreCase))
 					emails.Add(s.Trim());
 			}
 
@@ -193,15 +194,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				if (await _invitesService.GetInviteByEmailAsync(email) != null)
 				{
-					ModelState.AddModelError("EmailAddresses", string.Format("{0} already has a pending or completed invite.", email));
+					ModelState.AddModelError("EmailAddresses", ScreenTexts.Get("Department.InvitePending", email));
 				}
 			}
 
 			foreach (var email in emails)
 			{
-				if (!StringHelpers.ValidateEmail(email))
+				if (!StringHelpers.ValidateEmail(email) || !StringHelpers.IsPlainEmailAddress(email))
 				{
-					ModelState.AddModelError("EmailAddresses", string.Format("{0} does not appear to be valid. Check the address and try again.", email));
+					ModelState.AddModelError("EmailAddresses", ScreenTexts.Get("Msg.Account.EmailInvalid", email));
 				}
 			}
 
@@ -211,9 +212,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (user != null)
 				{
 					ModelState.AddModelError("EmailAddresses",
-						string.Format(
-							"The email address {0} is already in use in this department or another. Email address can only be used once per account in the system. If the user previously has a Resgrid account they need to be added via the Add a Person page.",
-							email));
+						ScreenTexts.Get("Department.InviteEmailInUse", email));
 				}
 			}
 
@@ -515,11 +514,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (int.TryParse(model.MapZoomLevel, out mapZoomLevel))
 				{
 					if (mapZoomLevel < 0 || mapZoomLevel > 15)
-						ModelState.AddModelError("MapZoomLevel", "Map zoom level must be between 0 and 15.");
+						ModelState.AddModelError("MapZoomLevel", ScreenTexts.Get("Department.MapZoomRange"));
 				}
 				else
 				{
-					ModelState.AddModelError("MapZoomLevel", "Map zoom level must be an integer number.");
+					ModelState.AddModelError("MapZoomLevel", ScreenTexts.Get("Department.MapZoomInteger"));
 				}
 			}
 
@@ -529,51 +528,51 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (int.TryParse(model.RefreshTime, out refreshTime))
 				{
 					if (refreshTime < 5 || refreshTime > 120)
-						ModelState.AddModelError("RefreshTime", "Map refresh time must be between 5 and 120.");
+						ModelState.AddModelError("RefreshTime", ScreenTexts.Get("Department.MapRefreshRange"));
 				}
 				else
 				{
-					ModelState.AddModelError("RefreshTime", "Map refresh time must be between 5 and 120.");
+					ModelState.AddModelError("RefreshTime", ScreenTexts.Get("Department.MapRefreshRange"));
 				}
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.MapCenterPointAddressAddress1))
 			{
 				if (String.IsNullOrWhiteSpace(model.MapCenterPointAddressCity) || String.IsNullOrWhiteSpace(model.MapCenterPointAddressCountry))
-					ModelState.AddModelError("MapCenterPointAddressAddress1", "You need to specify a city and country if you have an address.");
+					ModelState.AddModelError("MapCenterPointAddressAddress1", ScreenTexts.Get("Department.CityCountryRequired"));
 			}
 
 			if (model.EnableStaffingReset)
 			{
 				if (String.IsNullOrWhiteSpace(model.TimeToResetStaffing))
-					ModelState.AddModelError("TimeToResetStaffing", "If you want to reset staffing levels you need to supply a time to reset them.");
+					ModelState.AddModelError("TimeToResetStaffing", ScreenTexts.Get("Department.StaffingResetTimeRequired"));
 
 				if (!staffingResetOptions.Any(x => x.Value == model.ResetStaffingTo))
-					ModelState.AddModelError(nameof(model.ResetStaffingTo), "Pick a staffing meaning or staffing level to reset everyone to.");
+					ModelState.AddModelError(nameof(model.ResetStaffingTo), ScreenTexts.Get("Department.StaffingResetToRequired"));
 			}
 
 			if (model.EnableStatusReset)
 			{
 				if (String.IsNullOrWhiteSpace(model.TimeToResetStatus))
-					ModelState.AddModelError("TimeToResetStatus", "If you want to reset status levels you need to supply a time to reset them.");
+					ModelState.AddModelError("TimeToResetStatus", ScreenTexts.Get("Department.StatusResetTimeRequired"));
 
 				if (!statusResetOptions.Any(x => x.Value == model.ResetStatusTo))
-					ModelState.AddModelError(nameof(model.ResetStatusTo), "Pick a status meaning or status to reset everyone to.");
+					ModelState.AddModelError(nameof(model.ResetStatusTo), ScreenTexts.Get("Department.StatusResetToRequired"));
 			}
 
 			if (!IsSupportedTtsLanguage(model.TtsLanguage))
 			{
-				ModelState.AddModelError(nameof(model.TtsLanguage), "TTS language must be one of the supported eSpeak-NG languages.");
+				ModelState.AddModelError(nameof(model.TtsLanguage), ScreenTexts.Get("Department.TtsLanguageInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.MapCenterGpsCoordinatesLatitude) && !LocationHelpers.IsValidLatitude(model.MapCenterGpsCoordinatesLatitude))
 			{
-				ModelState.AddModelError("MapCenterGpsCoordinatesLatitude", "Map Center Latitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("MapCenterGpsCoordinatesLatitude", ScreenTexts.Get("Department.MapLatitudeInvalid"));
 			}
 
 			if (!String.IsNullOrWhiteSpace(model.MapCenterGpsCoordinatesLongitude) && !LocationHelpers.IsValidLongitude(model.MapCenterGpsCoordinatesLongitude))
 			{
-				ModelState.AddModelError("MapCenterGpsCoordinatesLongitude", "Map Center Longitude value seems invalid, MUST be decimal format.");
+				ModelState.AddModelError("MapCenterGpsCoordinatesLongitude", ScreenTexts.Get("Department.MapLongitudeInvalid"));
 			}
 
 			if (ModelState.IsValid)
@@ -585,7 +584,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				auditEvent.After = d.CloneJsonToString();
 
 				_eventAggregator.SendMessage<AuditEvent>(auditEvent);
-				model.Message = "Department settings save successful, you may have to log out and log back in for everything to take effect.";
+				model.Message = ScreenTexts.Get("Department.SettingsSaved");
 
 				model.Department = d;
 
@@ -928,12 +927,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				//	scope.Complete();
 				//}
-				model.Message = "Department address settings save successful";
+				model.Message = ScreenTexts.Get("Department.AddressSaved");
 
 				return View(model);
 			}
 
-			model.ErrorMessage = "Unable to save the address.";
+			model.ErrorMessage = ScreenTexts.Get("Department.AddressSaveFailed");
 
 			return View(model);
 		}
@@ -1166,9 +1165,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await IsMemberOfThisDepartmentAsync(userId))
 				return Unauthorized();
 
-			var departmentId = (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId;
-			await _actionLogsService.SetUserActionAsync(userId, departmentId,
-				await _customStateService.ResolvePersonnelStatusAsync(departmentId, ActionBaseTypes.Responding) ?? (int)ActionTypes.Responding);
+			await _actionLogsService.SetUserActionAsync(userId, DepartmentId,
+				await _customStateService.ResolvePersonnelStatusAsync(DepartmentId, ActionBaseTypes.Responding) ?? (int)ActionTypes.Responding);
 
 			return RedirectToAction("Index", "Personnel", new { area = "User" });
 		}
@@ -1181,9 +1179,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await IsMemberOfThisDepartmentAsync(userId))
 				return Unauthorized();
 
-			var departmentId = (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId;
-			await _actionLogsService.SetUserActionAsync(userId, departmentId,
-				await _customStateService.ResolvePersonnelStatusAsync(departmentId, ActionBaseTypes.NotResponding) ?? (int)ActionTypes.NotResponding);
+			await _actionLogsService.SetUserActionAsync(userId, DepartmentId,
+				await _customStateService.ResolvePersonnelStatusAsync(DepartmentId, ActionBaseTypes.NotResponding) ?? (int)ActionTypes.NotResponding);
 
 			return RedirectToAction("Index", "Personnel", new { area = "User" });
 		}
@@ -1196,9 +1193,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await IsMemberOfThisDepartmentAsync(userId))
 				return Unauthorized();
 
-			var departmentId = (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId;
-			await _actionLogsService.SetUserActionAsync(userId, departmentId,
-				await _customStateService.ResolvePersonnelStatusAsync(departmentId, ActionBaseTypes.Available) ?? (int)ActionTypes.StandingBy);
+			await _actionLogsService.SetUserActionAsync(userId, DepartmentId,
+				await _customStateService.ResolvePersonnelStatusAsync(DepartmentId, ActionBaseTypes.Available) ?? (int)ActionTypes.StandingBy);
 
 			return RedirectToAction("Index", "Personnel", new { area = "User" });
 		}
@@ -1211,9 +1207,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await IsMemberOfThisDepartmentAsync(userId))
 				return Unauthorized();
 
-			var departmentId = (await _departmentsService.GetDepartmentByUserIdAsync(UserId)).DepartmentId;
-			await _actionLogsService.SetUserActionAsync(userId, departmentId,
-				await _customStateService.ResolvePersonnelStatusAsync(departmentId, ActionBaseTypes.OnScene) ?? (int)ActionTypes.OnScene);
+			await _actionLogsService.SetUserActionAsync(userId, DepartmentId,
+				await _customStateService.ResolvePersonnelStatusAsync(DepartmentId, ActionBaseTypes.OnScene) ?? (int)ActionTypes.OnScene);
 
 			return RedirectToAction("Index", "Personnel", new { area = "User" });
 		}
@@ -2072,14 +2067,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 						{
 							CallEmailTypesForJson ai = new CallEmailTypesForJson();
 							ai.Id = (int)v;
-							ai.Name = "Generic with AI enrichment (Enhanced AI)";
+							ai.Name = ScreenTexts.Get("Department.EmailTypeAi");
 							ai.Code = v.ToString();
 							callEmailTypes.Add(ai);
 						}
 						break;
 					case CallEmailTypes.LabeledFields:
 						// "Key: Value" CAD emails read with the department's own labels (Call Settings → Updates from your CAD).
-						callEmailTypes.Add(new CallEmailTypesForJson { Id = (int)v, Name = "Labeled fields (your CAD's labels)", Code = v.ToString() });
+						callEmailTypes.Add(new CallEmailTypesForJson { Id = (int)v, Name = ScreenTexts.Get("Department.EmailTypeLabeled"), Code = v.ToString() });
 						break;
 				}
 			}
@@ -2143,7 +2138,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var states = new List<CustomState>();
 			states.Add(new CustomState
 			{
-				Name = "Standard Actions"
+				Name = ScreenTexts.Get("Msg.Units.StandardActions")
 			});
 			states.AddRange(await _customStateService.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId));
 			model.States = states;
@@ -2206,7 +2201,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (model.EnableTextCommand && model.EnableTextToCall && String.IsNullOrWhiteSpace(model.DepartmentTextToCallSourceNumbers))
 				ModelState.AddModelError("DepartmentTextToCallSourceNumbers",
-					"You have enabled Text-To-Call and Text Command, to prevent all personel command texts being imported as calls you must supply the phone numbers that text dispatches will orginiate from.");
+					ScreenTexts.Get("Department.TextSourceNumbersRequired"));
 
 			if (ModelState.IsValid)
 			{
@@ -2403,12 +2398,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetSubscriptionLimitWarning()
 		{
 			if (!String.IsNullOrWhiteSpace(Config.NoticeConfig.DashboardToastNotice))
-				return Json(new { title = "System Notice", message = Config.NoticeConfig.DashboardToastNotice });
+				return Json(new { title = ScreenTexts.Get("Department.SystemNotice"), message = Config.NoticeConfig.DashboardToastNotice });
 
 			if (!await _limitsService.ValidateDepartmentIsWithinLimitsAsync(DepartmentId))
 				return Json(new
 				{
-					title = "Department Limits", message = "The department is at or has exceeded some limits for the current subscription plan. Some functionality may be impacted."
+					title = ScreenTexts.Get("Department.Limits"), message = ScreenTexts.Get("Department.LimitsExceeded")
 				});
 
 			return Json(new { title = "", message = "" });
@@ -2478,7 +2473,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var result = await _addressService.IsAddressValidAsync(address);
 
 			if (result.ServiceSuccess && !result.AddressValid)
-				returnText = "Address looks like it might be invalid. Verify it before you continue.";
+				returnText = ScreenTexts.Get("Department.AddressLooksInvalid");
 
 			return Content(returnText);
 		}
@@ -2572,6 +2567,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.ShiftClearStatus = await _departmentSettingsService.GetShiftCallReleasePersonnelStatusToSetAsync(DepartmentId);
 			model.UnitDispatchAlsoDispatchToAssignedPersonnel = await _departmentSettingsService.GetUnitDispatchAlsoDispatchToAssignedPersonnelAsync(DepartmentId);
 			model.UnitDispatchAlsoDispatchToGroup = await _departmentSettingsService.GetUnitDispatchAlsoDispatchToGroupAsync(DepartmentId);
+			model.PageExternalResources = await _departmentSettingsService.GetPageExternalResourcesAsync(DepartmentId, true);
 			model.UnitDispatchStatus = (await _departmentSettingsService.GetUnitCallDispatchStatusTargetAsync(DepartmentId)).ToStoredValue();
 			model.UnitClearStatus = (await _departmentSettingsService.GetUnitCallReleaseStatusTargetAsync(DepartmentId)).ToStoredValue();
 			model.PersonnelOnUnitSetUnitStatus = await _departmentSettingsService.GetPersonnelOnUnitSetUnitStatusAsync(DepartmentId);
@@ -2647,6 +2643,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					DepartmentSettingTypes.UnitDispatchAlsoDispatchToAssignedPersonnel, cancellationToken);
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.UnitDispatchAlsoDispatchToGroup.ToString(),
 					DepartmentSettingTypes.UnitDispatchAlsoDispatchToGroup, cancellationToken);
+				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.PageExternalResources.ToString(),
+					DepartmentSettingTypes.PageExternalResources, cancellationToken);
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.UnitDispatchStatus.ToString(),
 					DepartmentSettingTypes.UnitCallDispatchStatusToSet, cancellationToken);
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.UnitClearStatus.ToString(),
@@ -2702,6 +2700,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						ClosestUnitRanking = Enum.IsDefined(typeof(ClosestUnitRankingModes), model.RecommendationClosestUnitRanking)
 							? (ClosestUnitRankingModes)model.RecommendationClosestUnitRanking
 							: ClosestUnitRankingModes.FastestResponse,
+						OwnResourcesFirst = model.RecommendationOwnResourcesFirst,
 						EtaShortlistSize = model.RecommendationEtaShortlistSize > 0 ? model.RecommendationEtaShortlistSize : DispatchRecommendationConfig.DefaultEtaShortlistSize,
 						RestPeriodMinutes = Math.Max(0, model.RecommendationRestPeriodMinutes),
 						UnitMinimumStaffingLevel = Math.Max(0, model.RecommendationUnitMinimumStaffingLevel),
@@ -2882,6 +2881,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.RecommendationPersonnelMaxLocationAgeSeconds = config.PersonnelMaxLocationAgeSeconds;
 				model.RecommendationUseRoutedEta = config.UseRoutedEta;
 				model.RecommendationClosestUnitRanking = (int)config.ClosestUnitRanking;
+				model.RecommendationOwnResourcesFirst = config.OwnResourcesFirst;
 				model.RecommendationEtaShortlistSize = config.EtaShortlistSize;
 				model.RecommendationRestPeriodMinutes = config.RestPeriodMinutes;
 				model.RecommendationUnitMinimumStaffingLevel = config.UnitMinimumStaffingLevel;
@@ -2907,17 +2907,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			model.DispatchRecommendationModes = new SelectList(new[]
 			{
-				new SelectListItem { Value = ((int)Model.DispatchRecommendationModes.Off).ToString(), Text = "Off (Manual Dispatch)" },
-				new SelectListItem { Value = ((int)Model.DispatchRecommendationModes.StationBased).ToString(), Text = "Station Based Dispatching" },
-				new SelectListItem { Value = ((int)Model.DispatchRecommendationModes.ClosestUnit).ToString(), Text = HttpContext.WithDepartmentTerms("Closest Unit Response") }
+				new SelectListItem { Value = ((int)Model.DispatchRecommendationModes.Off).ToString(), Text = ScreenTexts.Get("Department.RecommendationOff") },
+				new SelectListItem { Value = ((int)Model.DispatchRecommendationModes.StationBased).ToString(), Text = ScreenTexts.Get("Department.RecommendationStationBased") },
+				new SelectListItem { Value = ((int)Model.DispatchRecommendationModes.ClosestUnit).ToString(), Text = HttpContext.WithDepartmentTerms(ScreenTexts.Get("Department.RecommendationClosestUnit")) }
 			}, "Value", "Text", model.DispatchRecommendationMode);
 
 			model.StaffingLevelOptions = new SelectList(new[]
 			{
-				new SelectListItem { Value = "0", Text = "Off (No Staffing Gate)" },
-				new SelectListItem { Value = ((int)UnitStaffingLevel.PartiallyStaffed).ToString(), Text = "At Least Partially Staffed" },
-				new SelectListItem { Value = ((int)UnitStaffingLevel.Degraded).ToString(), Text = "At Least Degraded" },
-				new SelectListItem { Value = ((int)UnitStaffingLevel.FullyStaffed).ToString(), Text = "Fully Staffed Only" }
+				new SelectListItem { Value = "0", Text = ScreenTexts.Get("Department.StaffingGateOff") },
+				new SelectListItem { Value = ((int)UnitStaffingLevel.PartiallyStaffed).ToString(), Text = ScreenTexts.Get("Department.StaffingGatePartial") },
+				new SelectListItem { Value = ((int)UnitStaffingLevel.Degraded).ToString(), Text = ScreenTexts.Get("Department.StaffingGateDegraded") },
+				new SelectListItem { Value = ((int)UnitStaffingLevel.FullyStaffed).ToString(), Text = ScreenTexts.Get("Department.StaffingGateFull") }
 			}, "Value", "Text", model.RecommendationUnitMinimumStaffingLevel);
 
 			model.StationCoverageRequirements = await _runCardsService.GetStationCoverageRequirementsForDepartmentAsync(DepartmentId);
@@ -2936,31 +2936,31 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (!await _featureToggleService.IsEnabledAsync(FeatureFlagKeys.DispatchRunCards, DepartmentId))
-				return Json(new { success = false, message = "Run cards are not enabled for this department." });
+				return Json(new { success = false, message = ScreenTexts.Get("Msg.RunCards.NotEnabled") });
 
 			var stations = await _departmentGroupsService.GetAllStationGroupsForDepartmentAsync(DepartmentId);
 			if (stations == null || stations.All(s => s.DepartmentGroupId != departmentGroupId))
-				return Json(new { success = false, message = "Invalid station group." });
+				return Json(new { success = false, message = ScreenTexts.Get("Department.CoverageStationInvalid") });
 
 			if ((!unitTypeId.HasValue && !personnelRoleId.HasValue) || (unitTypeId.HasValue && personnelRoleId.HasValue))
-				return Json(new { success = false, message = "Select a unit type or a personnel role (not both)." });
+				return Json(new { success = false, message = ScreenTexts.Get("Department.CoverageTargetRequired") });
 
 			if (unitTypeId.HasValue)
 			{
 				var unitTypes = await _unitsService.GetUnitTypesForDepartmentAsync(DepartmentId);
 				if (unitTypes == null || unitTypes.All(t => t.UnitTypeId != unitTypeId.Value))
-					return Json(new { success = false, message = "Invalid unit type." });
+					return Json(new { success = false, message = ScreenTexts.Get("Department.CoverageUnitTypeInvalid") });
 			}
 
 			if (personnelRoleId.HasValue)
 			{
 				var roles = await _personnelRolesService.GetRolesForDepartmentAsync(DepartmentId);
 				if (roles == null || roles.All(r => r.PersonnelRoleId != personnelRoleId.Value))
-					return Json(new { success = false, message = "Invalid personnel role." });
+					return Json(new { success = false, message = ScreenTexts.Get("Department.CoverageRoleInvalid") });
 			}
 
 			if (minimumAvailableCount < 1)
-				return Json(new { success = false, message = "Minimum available count must be at least 1." });
+				return Json(new { success = false, message = ScreenTexts.Get("Department.CoverageMinimumCount") });
 
 			var requirement = new StationCoverageRequirement
 			{
@@ -2978,7 +2978,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var existing = await _runCardsService.GetStationCoverageRequirementsForDepartmentAsync(DepartmentId);
 				if (existing.All(r => r.StationCoverageRequirementId != stationCoverageRequirementId))
-					return Json(new { success = false, message = "Coverage requirement not found." });
+					return Json(new { success = false, message = ScreenTexts.Get("Department.CoverageNotFound") });
 			}
 
 			var saved = await _runCardsService.SaveStationCoverageRequirementAsync(requirement, cancellationToken);
@@ -3011,12 +3011,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (actionLogs == null)
 			{
 				var statuses = model.UserStatusTypes.ToSelectListInt().ToList();
-				statuses.Insert(0, new SelectListItem() { Value = "-1", Text = "Default" });
+				statuses.Insert(0, new SelectListItem() { Value = "-1", Text = ScreenTexts.Get("Department.DefaultStatus") });
 				return new SelectList(statuses, "Value", "Text");
 			}
 
 			List<CustomStateDetail> statusesWithDefault = new List<CustomStateDetail>();
-			statusesWithDefault.Add(new CustomStateDetail() { CustomStateDetailId = -1, ButtonText = "Default" });
+			statusesWithDefault.Add(new CustomStateDetail() { CustomStateDetailId = -1, ButtonText = ScreenTexts.Get("Department.DefaultStatus") });
 			statusesWithDefault.AddRange(actionLogs.GetActiveDetails());
 
 			return new SelectList(statusesWithDefault, "CustomStateDetailId", "ButtonText");
@@ -3026,7 +3026,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var statuses = new List<SelectListItem>
 			{
-				new SelectListItem { Value = "-1", Text = "Default" }
+				new SelectListItem { Value = "-1", Text = ScreenTexts.Get("Department.DefaultStatus") }
 			};
 
 			foreach (var state in Enum.GetValues(typeof(UnitStateTypes)).Cast<UnitStateTypes>())
@@ -3111,7 +3111,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var availableStatuses = new List<SelectListItem>
 				{
-					new SelectListItem { Value = "-1", Text = "Default" }
+					new SelectListItem { Value = "-1", Text = ScreenTexts.Get("Department.DefaultStatus") }
 				};
 
 				var customState = await _customStateService.GetCustomSateByIdAsync(unitType.CustomStatesId.Value);
@@ -3229,11 +3229,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var levels = staffingSet != null
 				? staffingSet.GetActiveDetails().Select(x => (x.CustomStateDetailId.ToString(), x.ButtonText)).ToList()
-				: Enum.GetValues(typeof(UserStateTypes)).Cast<UserStateTypes>().Select(x => (((int)x).ToString(), x.DisplayName())).ToList();
+				: Enum.GetValues(typeof(UserStateTypes)).Cast<UserStateTypes>().Select(x => (((int)x).ToString(), BuiltInNames.Translate(x.DisplayName()))).ToList();
 
 			return BuildResetOptions(meanings, _departmentLocalizer["ResetStaffingMeaningGroup"], levels, _departmentLocalizer["ResetStaffingOptionGroup"],
 				saved, StatusMatch.BaseTypeToken((int)StaffingBaseTypes.Unavailable),
-				raw => Enum.IsDefined(typeof(UserStateTypes), raw) ? ((UserStateTypes)raw).DisplayName() : null,
+				raw => Enum.IsDefined(typeof(UserStateTypes), raw) ? BuiltInNames.Translate(((UserStateTypes)raw).DisplayName()) : null,
 				meaning => Enum.IsDefined(typeof(StaffingBaseTypes), meaning) ? StaffingMeaningName((StaffingBaseTypes)meaning) : null);
 		}
 
@@ -3249,11 +3249,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var statuses = personnelSet != null
 				? personnelSet.GetActiveDetails().Select(x => (x.CustomStateDetailId.ToString(), x.ButtonText)).ToList()
-				: Enum.GetValues(typeof(ActionTypes)).Cast<ActionTypes>().Select(x => (((int)x).ToString(), x.DisplayName())).ToList();
+				: Enum.GetValues(typeof(ActionTypes)).Cast<ActionTypes>().Select(x => (((int)x).ToString(), BuiltInNames.Translate(x.DisplayName()))).ToList();
 
 			return BuildResetOptions(meanings, _departmentLocalizer["ResetStatusMeaningGroup"], statuses, _departmentLocalizer["ResetStatusOptionGroup"],
 				saved, StatusMatch.BaseTypeToken((int)ActionBaseTypes.Available),
-				raw => Enum.IsDefined(typeof(ActionTypes), raw) ? ((ActionTypes)raw).DisplayName() : null,
+				raw => Enum.IsDefined(typeof(ActionTypes), raw) ? BuiltInNames.Translate(((ActionTypes)raw).DisplayName()) : null,
 				meaning => Enum.IsDefined(typeof(ActionBaseTypes), meaning) ? MeaningName((ActionBaseTypes)meaning) : null);
 		}
 
@@ -3989,18 +3989,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.UseMapboxOverride)
 			{
 				if (String.IsNullOrWhiteSpace(model.MapboxStyleUrl))
-					ModelState.AddModelError(nameof(model.MapboxStyleUrl), "A Mapbox style url is required when the department override is enabled for website and mobile map rendering.");
+					ModelState.AddModelError(nameof(model.MapboxStyleUrl), ScreenTexts.Get("Department.MapboxStyleRequired"));
 
 				if (String.IsNullOrWhiteSpace(model.MapboxAccessToken))
-					ModelState.AddModelError(nameof(model.MapboxAccessToken), "A Mapbox public access token is required when the department override is enabled for website and mobile map rendering.");
+					ModelState.AddModelError(nameof(model.MapboxAccessToken), ScreenTexts.Get("Department.MapboxTokenRequired"));
 
 				if (!String.IsNullOrWhiteSpace(model.MapboxStyleUrl) && !Config.MappingConfig.IsSupportedMapboxStyleUrl(model.MapboxStyleUrl))
-					ModelState.AddModelError(nameof(model.MapboxStyleUrl), "The Mapbox style url must be a mapbox://styles/... value or a https://api.mapbox.com/styles/v1/... url.");
+					ModelState.AddModelError(nameof(model.MapboxStyleUrl), ScreenTexts.Get("Department.MapboxStyleInvalid"));
 
 				// The token is handed to every member's browser and app, so only a public token may be saved;
 				// a secret (sk.) token pasted here would otherwise sit in settings unused at best.
 				if (!String.IsNullOrWhiteSpace(model.MapboxAccessToken) && !Config.MappingConfig.IsPublicMapboxAccessToken(model.MapboxAccessToken))
-					ModelState.AddModelError(nameof(model.MapboxAccessToken), "The Mapbox access token must be a public token starting with pk. Never use a secret (sk.) token here: it is sent to every member's browser and app.");
+					ModelState.AddModelError(nameof(model.MapboxAccessToken), ScreenTexts.Get("Department.MapboxTokenInvalid"));
 			}
 
 			// The department's own map providers (setting 125) are checked before anything is stored: a bad key or URL refuses
@@ -4154,7 +4154,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (model.AreYouSure == false)
-				ModelState.AddModelError("AreYouSure", "You need to confirm the delete.");
+				ModelState.AddModelError("AreYouSure", ScreenTexts.Get("Msg.Personnel.ConfirmDelete"));
 
 			if (ModelState.IsValid)
 			{

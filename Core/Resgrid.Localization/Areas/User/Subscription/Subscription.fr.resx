@@ -410,4 +410,7 @@
   <data name="ManageYourSubscription" xml:space="preserve">
     <value>Manage Your Subscription</value>
   </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>Nous n'avons pas trouvé l'abonnement de votre service auprès du prestataire de paiement ; rien n'a donc été annulé. Veuillez contacter le support pour annuler votre abonnement.</value>
+  </data>
 </root>

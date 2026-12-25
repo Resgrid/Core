@@ -407,4 +407,10 @@
   <data name="DepartmentActivationContinue" xml:space="preserve">
     <value>När den är verifierad, fortsätt till din översikt.</value>
   </data>
+  <data name="SharedAccountProfileInfo" xml:space="preserve">
+    <value>Personen använder kontot även i en annan avdelning. Namn, e-post, telefonnummer, språk och aviseringar tillhör personen och bara personen själv kan ändra dem. Allt som din avdelning lagrar (id-nummer, grupp, roller, adresser, anpassade fält och avdelningsinställningar) kan redigeras här.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Ange bara e-postadressen, till exempel namn@example.com.</value>
+  </data>
 </root>

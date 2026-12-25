@@ -1001,7 +1001,10 @@
   <data name="DefaultRedactionProfile" xml:space="preserve"><value>ملف التنقيح الافتراضي</value></data>
   <data name="DefaultRedactionProfileHelp" xml:space="preserve"><value>يُطبَّق على الطلب الجديد ما لم يختر الضابط ملفاً آخر.</value></data>
   <data name="DisclosureReleaseApprover" xml:space="preserve"><value>الموافق على الإصدار</value></data>
-  <data name="DisclosureReleaseApproverHelp" xml:space="preserve"><value>العضو الذي يصدر الحزم المنتجة. اتركه فارغاً لأي مسؤول قسم.</value></data>
+  <data name="DisclosureReleaseApproverHelp" xml:space="preserve">
+    <value>العضو الذي يجب أن يعتمد كل حزمة منتجة بتوقيعه قبل إصدارها. اتركه فارغًا ليتمكن أي مسؤول قسم من الإصدار دون هذا الاعتماد.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DisclosureApproverAnyAdmin" xml:space="preserve"><value>أي مسؤول قسم</value></data>
   <data name="RedactionProfileStandard" xml:space="preserve"><value>قياسي - حجب المحتوى المقيد</value></data>
   <data name="RedactionProfileNoPersonalIdentifiers" xml:space="preserve"><value>بدون معرفات شخصية - حجب هويات المشاركين أيضاً</value></data>
@@ -2785,5 +2788,41 @@
   </data>
   <data name="BulkDeliveryLimitReached" xml:space="preserve">
     <value>لم يُرسل بالبريد: وصل قسمك إلى حد الإرسال في الوقت الحالي. قم بتنزيله بدلاً من ذلك.</value>
+  </data>
+  <data name="ApprovalSignsHelp" xml:space="preserve">
+    <value>الموافقة على تقرير عضو آخر هي توقيع: تتحقق من هويتك مرة أخرى ويرتبط التوقيع بهذه المراجعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveAndFinalize" xml:space="preserve">
+    <value>الموافقة والإنهاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepUpRequired" xml:space="preserve">
+    <value>تتطلب الموافقة على هذا التقرير تحققًا جديدًا من الهوية (تحقق إضافي أو مفتاح مرور). استخدم الموافقة والإنهاء مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisclosureReleaseApprovalRequired" xml:space="preserve">
+    <value>لا يمكن إصدار هذه الحزمة حتى يوقّعها الموافق على الإصدار.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueBySignature" xml:space="preserve">
+    <value>أصدر التصريح بتوقيعه في لوحة الإصدار في صفحة التصريح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueSignatureHelp" xml:space="preserve">
+    <value>التوقيع يُصدر التصريح. يسري من تاريخ السريان المحفوظ (أو يوم التوقيع) حتى تاريخ الانتهاء المحفوظ (أو طوال مدة صلاحية نوع التصريح). اضبط التواريخ عبر التعديل قبل التوقيع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>اتركه فارغًا ليسري التصريح من يوم إصداره.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsApproveBySignature" xml:space="preserve">
+    <value>اعتمد النتائج بتوقيعها في لوحة الاعتماد في صفحة القضية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConnectorTermsReferenceRequired" xml:space="preserve">
+    <value>سجّل مكان شروط المصدر قبل قبولها.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

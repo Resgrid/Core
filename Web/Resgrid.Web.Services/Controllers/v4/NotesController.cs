@@ -12,6 +12,11 @@ using Resgrid.Web.Services.Models.v4.Notes;
 using Resgrid.Model.Helpers;
 using System;
 using System.Threading;
+using Resgrid.Framework;
+using Resgrid.Model.Events;
+using Resgrid.Model.Providers;
+using Resgrid.Web.Helpers;
+using IAuthorizationService = Resgrid.Model.Services.IAuthorizationService;
 
 namespace Resgrid.Web.Services.Controllers.v4
 {
@@ -27,10 +32,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IDepartmentsService _departmentsService;
 		private readonly INotesService _notesService;
 
-		public NotesController(IDepartmentsService departmentsService, INotesService notesService)
+		private readonly IAuthorizationService _authorizationService;
+		private readonly IEventAggregator _eventAggregator;
+
+		public NotesController(IDepartmentsService departmentsService, INotesService notesService,
+			IAuthorizationService authorizationService, IEventAggregator eventAggregator)
 		{
 			_departmentsService = departmentsService;
 			_notesService = notesService;
+			_authorizationService = authorizationService;
+			_eventAggregator = eventAggregator;
 		}
 		#endregion Members and Constructors
 
@@ -54,7 +65,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 				foreach (var n in notes)
 				{
-					result.Data.Add(ConvertNoteData(n, department));
+					result.Data.Add(ConvertNoteData(n, department, CanDelete(n, department)));
 				}
 
 				result.Data = result.Data.OrderByDescending(x => x.AddedOn).ToList();
@@ -95,14 +106,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 				if (explicitDispatchNote != null && (!explicitDispatchNote.ExpiresOn.HasValue || explicitDispatchNote.ExpiresOn.Value >= System.DateTime.UtcNow))
 				{
-					result.Data = ConvertNoteData(explicitDispatchNote, department);
+					result.Data = ConvertNoteData(explicitDispatchNote, department, CanDelete(explicitDispatchNote, department));
 
 					result.PageSize = 1;
 					result.Status = ResponseHelper.Success;
 				}
 				else if (dispatchCategoryNote != null && (!dispatchCategoryNote.ExpiresOn.HasValue || dispatchCategoryNote.ExpiresOn.Value >= System.DateTime.UtcNow))
 				{
-					result.Data = ConvertNoteData(dispatchCategoryNote, department);
+					result.Data = ConvertNoteData(dispatchCategoryNote, department, CanDelete(dispatchCategoryNote, department));
 
 					result.PageSize = 1;
 					result.Status = ResponseHelper.Success;
@@ -145,15 +156,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				foreach (var n in notes)
 				{
-					if ((!n.StartsOn.HasValue || n.StartsOn.Value >= DateTime.UtcNow) && (!n.ExpiresOn.HasValue || n.ExpiresOn.Value <= DateTime.UtcNow))
+					if ((!n.StartsOn.HasValue || n.StartsOn.Value <= DateTime.UtcNow) && (!n.ExpiresOn.HasValue || n.ExpiresOn.Value >= DateTime.UtcNow))
 					{
 						if (!String.IsNullOrWhiteSpace(category) && !String.IsNullOrWhiteSpace(n.Category) && n.Category.Trim().Equals(category, StringComparison.InvariantCultureIgnoreCase))
 						{
-							result.Data.Add(ConvertNoteData(n, department));
+							result.Data.Add(ConvertNoteData(n, department, CanDelete(n, department)));
 						}
 						else if (includeUnCategorized && String.IsNullOrWhiteSpace(n.Category))
 						{
-							result.Data.Add(ConvertNoteData(n, department));
+							result.Data.Add(ConvertNoteData(n, department, CanDelete(n, department)));
 						}
 					}
 				}
@@ -192,10 +203,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			if (note != null)
 			{
-				if (note.DepartmentId != DepartmentId)
+				// Admin-only notes are left out of the lists, so one is not readable by its id either.
+				if (note.DepartmentId != DepartmentId || (note.IsAdminOnly && !department.IsUserAnAdmin(UserId)))
 					return Unauthorized();
 
-				result.Data = ConvertNoteData(note, department);
+				result.Data = ConvertNoteData(note, department, CanDelete(note, department));
 
 				result.PageSize = 1;
 				result.Status = ResponseHelper.Success;
@@ -262,6 +274,53 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 
 		/// <summary>
+		/// Deletes a note. Department administrators can delete any note of the department, everyone else the notes they wrote.
+		/// </summary>
+		/// <param name="noteId">Id of the note to delete</param>
+		/// <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+		/// <returns>Deleted result with the id of the note, or not found when the note no longer exists</returns>
+		[HttpDelete("DeleteNote")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+		[Authorize(Policy = ResgridResources.Notes_Delete)]
+		public async Task<ActionResult<DeleteNoteResult>> DeleteNote(int noteId, CancellationToken cancellationToken)
+		{
+			var result = new DeleteNoteResult();
+			var note = await _notesService.GetNoteByIdAsync(noteId);
+
+			if (note == null)
+			{
+				ResponseHelper.PopulateV4ResponseNotFound(result);
+				return Ok(result);
+			}
+
+			if (!await _authorizationService.CanUserDeleteNoteAsync(UserId, noteId, DepartmentId))
+				return Unauthorized();
+
+			var auditEvent = new AuditEvent
+			{
+				DepartmentId = DepartmentId,
+				UserId = UserId,
+				Before = note.CloneJsonToString(),
+				Type = AuditLogTypes.NoteRemoved,
+				Successful = true,
+				IpAddress = IpAddressHelper.GetRequestIP(Request, true),
+				ServerName = Environment.MachineName,
+				UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}"
+			};
+
+			await _notesService.DeleteAsync(note, cancellationToken);
+			_eventAggregator.SendMessage<AuditEvent>(auditEvent);
+
+			result.Id = noteId.ToString();
+			result.PageSize = 0;
+			result.Status = ResponseHelper.Deleted;
+			ResponseHelper.PopulateV4ResponseData(result);
+
+			return Ok(result);
+		}
+
+		/// <summary>
 		/// Get's all the note Categories for a Department
 		/// </summary>
 		/// <returns>List of string of distinct note category.</returns>
@@ -299,12 +358,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return result;
 		}
 
+		/// <summary>
+		/// What <see cref="DeleteNote"/> would answer for the caller, so an app offers Delete only where it works.
+		/// </summary>
+		private bool CanDelete(Note note, Department department)
+		{
+			return User.HasClaim(ResgridClaimTypes.Resources.Notes, ResgridClaimTypes.Actions.Delete)
+				&& note.CanBeDeletedBy(UserId, department.IsUserAnAdmin(UserId));
+		}
 
-
-
-
-
-		public static NotesResultData ConvertNoteData(Note note, Department department)
+		public static NotesResultData ConvertNoteData(Note note, Department department, bool canDelete = false)
 		{
 			var noteResult = new NotesResultData();
 			noteResult.NoteId = note.NoteId.ToString();
@@ -314,6 +377,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			noteResult.AddedOn = note.AddedOn.TimeConverter(department);
 			noteResult.Category = note.Category;
 			noteResult.Color = note.Color;
+			noteResult.CanDelete = canDelete;
 
 			if (note.ExpiresOn.HasValue)
 				noteResult.ExpiresOn = note.ExpiresOn.Value.TimeConverter(department); ;

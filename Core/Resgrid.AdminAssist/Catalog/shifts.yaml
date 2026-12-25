@@ -115,7 +115,7 @@
       "DocumentationId": "setting.ShiftTradeApprovers",
       "DefaultValue": "missing = department admins, group admins and the person who asked for the trade",
       "AllowedValues": "Validated by the Shift Settings page and IDepartmentSettingsService; Admin Assist never saves a proposed value.",
-      "EvidenceSource": "DepartmentSettings",
+      "EvidenceSource": "DepartmentSettings; each trade approval (MVC and v4 ShiftsController.ReviewTrade) is an L1 signature (SignatureUse.ShiftTradeApproval) taken after the approver and labor rule checks and voided when the approval is not recorded",
       "Availability": "available"
     },
     {

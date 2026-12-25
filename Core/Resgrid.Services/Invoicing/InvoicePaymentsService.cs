@@ -154,7 +154,7 @@ namespace Resgrid.Services.Invoicing
 			if (!await IsAvailableInClusterAsync()) throw new InvalidOperationException("payments_not_available_in_region");
 			if (provider != _provider.Provider) throw new InvalidOperationException("payments_provider_unavailable");
 			if (!_provider.IsConfigured) throw new InvalidOperationException("payments_provider_unavailable");
-			if (string.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)) throw new InvalidOperationException("payments_provider_unavailable");
+			if (!SignedLinkTokens.HasPrivatePassphrase()) throw new InvalidOperationException("payments_provider_unavailable");
 
 			var nonce = Guid.NewGuid().ToString("N");
 			var expires = DateTime.UtcNow.Add(StateLifetime);
@@ -428,7 +428,7 @@ namespace Resgrid.Services.Invoicing
 			if (!status.CanCollect) return null;
 			var invoice = await _invoices.GetByIdForDepartmentAsync(invoiceId, departmentId);
 			if (invoice == null || invoice.Status is (int)InvoiceStatus.Draft or (int)InvoiceStatus.Void or (int)InvoiceStatus.Paid || invoice.Balance <= 0) return null;
-			if (string.IsNullOrWhiteSpace(Config.PaymentConnectConfig.PublicBaseUrl) || string.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)) return null;
+			if (string.IsNullOrWhiteSpace(Config.PaymentConnectConfig.PublicBaseUrl) || !SignedLinkTokens.HasPrivatePassphrase()) return null;
 			return PayPageBase(CreatePayPageToken(departmentId, invoiceId, DateTime.UtcNow.AddDays(Math.Max(1, status.PayLinkExpiryDays))));
 		}
 
@@ -548,15 +548,32 @@ namespace Resgrid.Services.Invoicing
 			}
 		}
 
+		/// <summary>How long an attempt at an event may run before a redelivery may take it over (the process that began it is gone).</summary>
+		private static readonly TimeSpan EventAttemptWindow = TimeSpan.FromMinutes(10);
+
+		/// <summary>The event is stored before it is applied (Ignored, no ProcessedOn); it is handled only once an outcome is written.</summary>
+		private static bool IsUnfinished(PaymentConnectEvent record) => record.Outcome == (int)PaymentEventOutcomes.Ignored && !record.ProcessedOn.HasValue;
+
 		public async Task<PaymentEventOutcomes> ApplyProviderEventAsync(PaymentProviderEventEnvelope envelope, string rawBody, CancellationToken cancellationToken = default)
 		{
 			if (envelope == null || string.IsNullOrWhiteSpace(envelope.ExternalEventId)) return PaymentEventOutcomes.Ignored;
 
 			var existing = await _events.GetByExternalEventIdAsync(envelope.Provider, envelope.ExternalEventId);
-			if (existing != null && existing.Outcome != (int)PaymentEventOutcomes.Failed)
+			if (existing != null && existing.Outcome != (int)PaymentEventOutcomes.Failed && !IsUnfinished(existing))
 				return PaymentEventOutcomes.Duplicate;
 
 			var now = DateTime.UtcNow;
+			if (existing != null)
+			{
+				// Only one delivery takes a failed or abandoned event over. While another one is still at it the answer is "not handled", so the
+				// provider delivers again later: if that attempt dies too, the refund or dispute is not lost.
+				if (!await _events.TryReclaimAsync(existing.PaymentConnectEventId, now, now - EventAttemptWindow, cancellationToken))
+					return PaymentEventOutcomes.Failed;
+				existing.Outcome = (int)PaymentEventOutcomes.Ignored;
+				existing.ProcessedOn = null;
+				existing.Error = null;
+				existing.ReceivedOn = now;
+			}
 			var record = existing ?? new PaymentConnectEvent
 			{
 				Provider = envelope.Provider,
@@ -569,15 +586,20 @@ namespace Resgrid.Services.Invoicing
 				// The ledger keeps the reconciliation shape only; payer PII is stripped before the row is written (ADP: no department at receipt time).
 				PayloadJson = PaymentWebhookPayloadMinimizer.Minimize(rawBody)
 			};
-			try
+			if (existing == null)
 			{
-				record = await _events.SaveOrUpdateAsync(record, cancellationToken);
-			}
-			catch (Exception ex)
-			{
-				// The unique index lost a race with a concurrent delivery of the same event: that delivery owns it.
-				Logging.LogException(ex, $"Payment event {envelope.ExternalEventId} could not be recorded; treated as a duplicate.");
-				return PaymentEventOutcomes.Duplicate;
+				try
+				{
+					record = await _events.SaveOrUpdateAsync(record, cancellationToken);
+				}
+				catch (Exception ex)
+				{
+					// The unique index lost a race with a concurrent delivery of the same event: that delivery owns it. It is a duplicate only
+					// once that delivery finished; until then, or when the store itself failed, the provider must deliver again.
+					Logging.LogException(ex, $"Payment event {envelope.ExternalEventId} could not be recorded.");
+					var winner = await _events.GetByExternalEventIdAsync(envelope.Provider, envelope.ExternalEventId);
+					return winner != null && winner.Outcome != (int)PaymentEventOutcomes.Failed && !IsUnfinished(winner) ? PaymentEventOutcomes.Duplicate : PaymentEventOutcomes.Failed;
+				}
 			}
 
 			PaymentEventOutcomes outcome;
@@ -612,7 +634,8 @@ namespace Resgrid.Services.Invoicing
 			record.Outcome = (int)outcome;
 			record.Error = Truncate(error, 1000);
 			record.ProcessedOn = DateTime.UtcNow;
-			try { await _events.SaveOrUpdateAsync(record, cancellationToken); }
+			// Not cancelable: the event is applied, and a caller that hung up must not leave it looking unfinished.
+			try { await _events.SaveOrUpdateAsync(record, CancellationToken.None); }
 			catch (Exception ex) { Logging.LogException(ex, $"Payment event {envelope.ExternalEventId} outcome could not be stored."); }
 			return outcome;
 		}
@@ -793,8 +816,36 @@ namespace Resgrid.Services.Invoicing
 			await _connections.SaveOrUpdateAsync(connection, cancellationToken);
 		}
 
+		/// <summary>
+		/// Whether this refusal is still recorded for its address this hour. Anyone can post a made-up signature, and each record is two
+		/// rows. A cache that cannot count lets it through.
+		/// </summary>
+		private async Task<bool> MayRecordRejectionAsync(string ipAddress)
+		{
+			var cap = Config.PaymentConnectConfig.RejectedWebhooksRecordedPerAddressPerHour;
+			if (cap <= 0)
+				return true;
+
+			try
+			{
+				var count = await _cacheProvider.IncrementAsync($"PaymentWebhookRejected_{ipAddress}", TimeSpan.FromHours(1));
+				if (count == cap + 1)
+					Logging.LogError($"More than {cap} payment webhook posts from one address were refused this hour; further ones are not recorded.");
+
+				return count <= cap;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Refused payment webhooks could not be counted.");
+				return true;
+			}
+		}
+
 		private async Task RecordRejectedAsync(int provider, string rawBody, string error, string ipAddress, CancellationToken cancellationToken)
 		{
+			if (!await MayRecordRejectionAsync(ipAddress))
+				return;
+
 			var bodyHash = Hash(rawBody ?? string.Empty);
 			try
 			{

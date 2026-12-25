@@ -713,7 +713,7 @@ namespace Resgrid.Tests.TrainingT2
 					questions[i].Options.Single(o => o.IsCorrect).Key.Should().Be(definition.Questions[i].Correct, definition.LessonId);
 					questions[i].Text.Should().NotStartWith(definition.LessonId, "the English text comes from the resources, not the key");
 					var translations = LmsQuestionTranslation.Parse(questions[i].TranslationsJson);
-					translations.Keys.Should().BeEquivalentTo(Resgrid.Localization.SupportedLocales.GetSupportedCultures().Where(l => l != "en"), definition.LessonId);
+					translations.Keys.Should().BeEquivalentTo(Resgrid.Model.Academy.AcademyManifests.Locales.Where(l => l != "en"), definition.LessonId);
 				}
 			}
 		}
@@ -728,7 +728,7 @@ namespace Resgrid.Tests.TrainingT2
 			foreach (var path in AcademyCourseManifest.RolePaths)
 				keys.AddRange(new[] { "Path." + path.Key, "Path." + path.Key + ".Audience" });
 
-			foreach (var locale in Resgrid.Localization.SupportedLocales.GetSupportedCultures())
+			foreach (var locale in Resgrid.Model.Academy.AcademyManifests.Locales)
 			{
 				var set = resources.GetResourceSet(CultureInfo.GetCultureInfo(locale), true, false);
 				set.Should().NotBeNull(locale);

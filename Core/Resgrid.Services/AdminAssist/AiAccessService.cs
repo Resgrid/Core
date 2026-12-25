@@ -28,12 +28,14 @@ namespace Resgrid.Services.AdminAssist
 					(await flags.EvaluateFreshAsync(FeatureFlagKeys.AiAdminAssist, actor.DepartmentId).WaitAsync(ct))?.IsEnabled != true) return new(false, "Disabled", 0);
 				var modules = await settings.GetDepartmentModuleSettingsAsync(actor.DepartmentId, true).WaitAsync(ct);
 				if (modules == null || modules.AiDisabled) return new(false, "Disabled", 0);
-				var local = (AiConfig.SelfHostedDepartmentIds ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-					.Any(id => int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var value) && value == actor.DepartmentId);
+				// The operator's own model: a listed department, or in self-hosted mode every department unless the list restricts it (ERT-D16).
+				var local = SelfHostedMode.IsOperatorModelDepartment(actor.DepartmentId);
 				// Unknown billing is never the free allowance: a paying department must not see its outage as used-up questions.
 				var paid = local ? true : await enhancedAi.GetActiveAddonStateAsync(actor.DepartmentId).WaitAsync(ct);
 				if (paid == null) return new(false, "EntitlementUnavailable", 0);
-				var tier = local ? AdminAssistAskTiers.SelfHosted : paid == true ? AdminAssistAskTiers.EnhancedAi : AiAddonConfig.AdminAssistFreeEnabled ? AdminAssistAskTiers.Free : null;
+				// The free allowance is Resgrid-funded: never on a self-hosted server (G2), where only the operator's model answers.
+				var tier = local ? AdminAssistAskTiers.SelfHosted : paid == true ? AdminAssistAskTiers.EnhancedAi
+					: AiAddonConfig.AdminAssistFreeEnabled && !SelfHostedMode.IsActive ? AdminAssistAskTiers.Free : null;
 				if (tier == null) return new(false, "EntitlementUnavailable", 0);
 				if (await protection.ShouldEncryptNewWritesAsync(actor.DepartmentId).WaitAsync(ct) && await protection.GetPinnedCatalogVersionAsync(actor.DepartmentId).WaitAsync(ct) < ProtectedFieldCatalog.AiGenerationsCatalogVersion) return new(false, "ProtectionUpgradeRequired", 0);
 				Resgrid.Llm.OperatorEndpointPolicy.ValidateUri(AiConfig.Endpoint, AiConfig.AllowPrivateEndpoint);

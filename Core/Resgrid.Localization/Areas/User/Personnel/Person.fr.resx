@@ -362,4 +362,22 @@
   <data name="OutstandingRecordsNote" xml:space="preserve">
     <value>Ce membre possède encore {0} enregistrement(s) non finalisé(s). Ouvrez chacun d'eux et réattribuez-le à un autre membre avant la suppression, sinon il restera la propriété d'un membre supprimé.</value>
   </data>
+  <data name="JoinInviteHeader" xml:space="preserve">
+    <value>Inviter un compte existant</value>
+  </data>
+  <data name="JoinInviteText" xml:space="preserve">
+    <value>Cette adresse e-mail a déjà un compte Resgrid. Ce compte appartient à la personne : vous pouvez l'inviter, mais pas l'ajouter vous-même. Nous lui enverrons par e-mail une invitation à rejoindre {0}. Elle devient membre lorsqu'elle se connecte à ce compte et accepte. D'ici là, son nom, ses numéros de téléphone et les autres informations de son profil restent privés.</value>
+  </data>
+  <data name="JoinInviteButton" xml:space="preserve">
+    <value>Envoyer l'invitation</value>
+  </data>
+  <data name="JoinInviteSent" xml:space="preserve">
+    <value>L'invitation a été envoyée. Cette personne apparaîtra dans votre liste du personnel lorsqu'elle se sera connectée et l'aura acceptée.</value>
+  </data>
+  <data name="JoinInvitePending" xml:space="preserve">
+    <value>Cette personne a déjà une invitation à rejoindre votre service et n'y a pas encore répondu ; aucune nouvelle invitation n'a été envoyée. Un administrateur du service peut la renvoyer ou la supprimer sur la page Invitations.</value>
+  </data>
+  <data name="JoinInviteLimit" xml:space="preserve">
+    <value>L'invitation n'a pas été envoyée : votre service a atteint sa limite d'envoi pour le moment. Réessayez plus tard.</value>
+  </data>
 </root>

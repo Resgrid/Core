@@ -44,7 +44,7 @@ namespace Resgrid.Tests.TrainingT0
 			_pins.Setup(x => x.GetForMemberAsync(DepartmentId, Member)).ReturnsAsync(new List<MemberPinnedItem>());
 			_certifications.Setup(x => x.GetCertificationsByUserIdAsync(Member)).ReturnsAsync(new List<PersonnelCertification>());
 			_trainings.Setup(x => x.GetOpenCatalogAsync(DepartmentId)).ReturnsAsync(new List<Training>());
-			_service = new MyTrainingService(_trainings.Object, _assignments.Object, _certifications.Object, _pins.Object, _leave.Object);
+			_service = new MyTrainingService(_trainings.Object, _assignments.Object, _certifications.Object, _pins.Object, _leave.Object, Mock.Of<IDepartmentsService>());
 		}
 
 		private static TrainingAssignmentStatus Status(int id, TrainingAssignmentStates state, DateTime? due = null, DateTime? completedOn = null) => new TrainingAssignmentStatus
@@ -132,6 +132,28 @@ namespace Resgrid.Tests.TrainingT0
 			certifications.Single(c => c.Name == "CPR").IsExpired.Should().BeTrue();
 			certifications.Single(c => c.Name == "EMT").DueSoon.Should().BeTrue();
 			certifications.Single(c => c.Name == "Pinned").Pinned.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task A_certification_is_good_through_its_last_day_in_the_departments_time_zone()
+		{
+			// 04:00 UTC on the 11th is still the evening of the 10th in Pacific time.
+			var now = new DateTime(2026, 11, 11, 4, 0, 0, DateTimeKind.Utc);
+			var departments = new Mock<IDepartmentsService>();
+			departments.Setup(d => d.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId, TimeZone = "Pacific Standard Time" });
+			var service = new MyTrainingService(_trainings.Object, _assignments.Object, _certifications.Object, _pins.Object, _leave.Object, departments.Object);
+			_trainings.Setup(x => x.GetAssignmentsForUserAsync(DepartmentId, Member, now)).ReturnsAsync(new List<TrainingAssignmentStatus>());
+			_certifications.Setup(x => x.GetCertificationsByUserIdAsync(Member)).ReturnsAsync(new List<PersonnelCertification>
+			{
+				new PersonnelCertification { PersonnelCertificationId = 1, DepartmentId = DepartmentId, UserId = Member, Name = "Today", ExpiresOn = new DateTime(2026, 11, 10) },
+				new PersonnelCertification { PersonnelCertificationId = 2, DepartmentId = DepartmentId, UserId = Member, Name = "Yesterday", ExpiresOn = new DateTime(2026, 11, 9) }
+			});
+
+			var certifications = (await service.GetOverviewAsync(DepartmentId, Member, now)).Certifications;
+
+			certifications.Single(c => c.Name == "Today").IsExpired.Should().BeFalse();
+			certifications.Single(c => c.Name == "Today").DaysLeft.Should().Be(0);
+			certifications.Single(c => c.Name == "Yesterday").IsExpired.Should().BeTrue();
 		}
 
 		[Test]

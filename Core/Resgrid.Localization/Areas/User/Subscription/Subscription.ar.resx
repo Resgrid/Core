@@ -468,4 +468,7 @@
   <data name="ManageYourSubscription" xml:space="preserve">
     <value>إدارة اشتراكك</value>
   </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>لم نعثر على اشتراك خطة إدارتك لدى معالج الدفع، لذلك لم يتم إلغاء أي شيء. يرجى الاتصال بالدعم لإلغاء اشتراكك.</value>
+  </data>
 </root>

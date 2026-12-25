@@ -57,6 +57,7 @@
     "es": "Configurar un departamento y proteger el acceso",
     "fr": "Configurer un service et protéger l’accès",
     "it": "Configurare un dipartimento e proteggere l’accesso",
+    "nl": "Een organisatie configureren en de toegang beveiligen",
     "pl": "Skonfiguruj jednostkę i chroń dostęp",
     "sv": "Konfigurera en organisation och skydda åtkomsten",
     "uk": "Налаштуйте підрозділ і захистіть доступ"
@@ -74,6 +75,7 @@
         "es": "¿Qué ajuste protege mejor las cuentas de los miembros?",
         "fr": "Quel réglage protège le mieux les comptes des membres ?",
         "it": "Quale impostazione protegge meglio gli account dei membri?",
+        "nl": "Welke instelling beschermt ledenaccounts het best?",
         "pl": "Które ustawienie najlepiej chroni konta członków?",
         "sv": "Vilken inställning skyddar medlemskonton bäst?",
         "uk": "Яке налаштування найкраще захищає облікові записи учасників?"
@@ -89,6 +91,7 @@
             "es": "Exigir la autenticación en dos pasos",
             "fr": "Exiger l’authentification à deux facteurs",
             "it": "Richiedere l’autenticazione a due fattori",
+            "nl": "Tweestapsverificatie verplichten",
             "pl": "Wymaganie uwierzytelniania dwuskładnikowego",
             "sv": "Kräva tvåfaktorsautentisering",
             "uk": "Вимагати двофакторну автентифікацію"
@@ -104,6 +107,7 @@
             "es": "Compartir un inicio de sesión por parque",
             "fr": "Partager un identifiant par caserne",
             "it": "Condividere un accesso per sede",
+            "nl": "Eén login per post delen",
             "pl": "Jedno wspólne konto na strażnicę",
             "sv": "Dela en inloggning per station",
             "uk": "Один спільний логін на частину"
@@ -119,6 +123,7 @@
             "es": "Desactivar las contraseñas",
             "fr": "Désactiver les mots de passe",
             "it": "Disattivare le password",
+            "nl": "Wachtwoorden uitschakelen",
             "pl": "Wyłączenie haseł",
             "sv": "Stänga av lösenord",
             "uk": "Вимкнути паролі"
@@ -138,6 +143,7 @@
         "es": "¿Quién debería tener derechos de administrador del departamento?",
         "fr": "Qui devrait avoir les droits d’administrateur du service ?",
         "it": "Chi dovrebbe avere i diritti di amministratore del dipartimento?",
+        "nl": "Wie moet de rechten van organisatiebeheerder hebben?",
         "pl": "Kto powinien mieć uprawnienia administratora jednostki?",
         "sv": "Vem bör ha administratörsbehörighet i organisationen?",
         "uk": "Хто має мати права адміністратора підрозділу?"
@@ -153,6 +159,7 @@
             "es": "Todos los miembros",
             "fr": "Tous les membres",
             "it": "Ogni membro",
+            "nl": "Elk lid",
             "pl": "Każdy członek",
             "sv": "Alla medlemmar",
             "uk": "Кожен учасник"
@@ -168,6 +175,7 @@
             "es": "Cualquiera que lo pida",
             "fr": "Quiconque le demande",
             "it": "Chiunque lo chieda",
+            "nl": "Iedereen die erom vraagt",
             "pl": "Każdy, kto poprosi",
             "sv": "Alla som ber om det",
             "uk": "Будь-хто, хто попросить"
@@ -183,6 +191,7 @@
             "es": "Solo quienes gestionan el departamento",
             "fr": "Seulement les personnes qui gèrent le service",
             "it": "Solo chi gestisce il dipartimento",
+            "nl": "Alleen de mensen die de organisatie beheren",
             "pl": "Tylko osoby zarządzające jednostką",
             "sv": "Bara de som leder organisationen",
             "uk": "Лише ті, хто керує підрозділом"
@@ -202,6 +211,7 @@
         "es": "Los permisos de Resgrid no se pueden limitar a funciones o grupos concretos.",
         "fr": "Les autorisations de Resgrid ne peuvent pas être limitées à certains rôles ou groupes.",
         "it": "I permessi di Resgrid non possono essere limitati a ruoli o gruppi specifici.",
+        "nl": "Machtigingen in Resgrid kunnen niet worden beperkt tot bepaalde rollen of groepen.",
         "pl": "Uprawnień w Resgrid nie można ograniczyć do wybranych ról lub grup.",
         "sv": "Behörigheter i Resgrid kan inte begränsas till vissa roller eller grupper.",
         "uk": "Дозволи в Resgrid не можна обмежити певними ролями чи групами."

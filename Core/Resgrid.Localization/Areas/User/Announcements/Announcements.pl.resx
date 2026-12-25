@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Ogłoszenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Ogłoszenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Członkowie widzą ogłoszenie na pełnym ekranie przy następnym otwarciu aplikacji i zamykają je przyciskiem „Dotknij, aby kontynuować”. Każdy widzi je raz, niezależnie od liczby urządzeń. BigBoard pokazuje je przez 60 sekund.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Nowe ogłoszenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTitle" xml:space="preserve">
+    <value>Edytuj ogłoszenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Nie ma jeszcze ogłoszeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Tytuł</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Wiadomość</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextHelp" xml:space="preserve">
+    <value>Zwykły tekst, do {0} znaków. Podziały wierszy są zachowane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Stan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Scheduled" xml:space="preserve">
+    <value>Zaplanowane</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Active" xml:space="preserve">
+    <value>Wyświetlane</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Ended" xml:space="preserve">
+    <value>Zakończone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Wycofane</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starts" xml:space="preserve">
+    <value>Początek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsHelp" xml:space="preserve">
+    <value>Czas departamentu. Pozostaw puste, aby rozpocząć teraz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ends" xml:space="preserve">
+    <value>Koniec</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsHelp" xml:space="preserve">
+    <value>Czas departamentu. Pozostaw puste, aby wyświetlać do wycofania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UntilWithdrawn" xml:space="preserve">
+    <value>Do wycofania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience" xml:space="preserve">
+    <value>Dla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Everyone" xml:space="preserve">
+    <value>Wszyscy w departamencie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestrictedOption" xml:space="preserve">
+    <value>Tylko członkowie grupy, roli, zmiany, typu jednostki lub certyfikatu wybranych poniżej</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceHelp" xml:space="preserve">
+    <value>Grupa oznacza tylko jej własnych członków, bez grup podrzędnych. Osoby, które dołączą później, zobaczą ogłoszenie, dopóki jest wyświetlane. Przytrzymaj Ctrl lub Cmd, aby wybrać kilka.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.Group" xml:space="preserve">
+    <value>Grupa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.Role" xml:space="preserve">
+    <value>Rola</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.Shift" xml:space="preserve">
+    <value>Zmiana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.UnitType" xml:space="preserve">
+    <value>Typ jednostki</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.CertificationType" xml:space="preserve">
+    <value>Certyfikat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>(usunięto)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPush" xml:space="preserve">
+    <value>Wyślij też powiadomienie push w chwili rozpoczęcia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPushAgain" xml:space="preserve">
+    <value>Wyślij kolejne powiadomienie push do osób, które go nie zamknęły</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPushHelp" xml:space="preserve">
+    <value>Zwykłe powiadomienie ze zwykłym dźwiękiem, nigdy sygnał alarmowania. Członkowie i tak zobaczą ogłoszenie po otwarciu aplikacji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushSent" xml:space="preserve">
+    <value>Powiadomienie push wysłano: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAgain" xml:space="preserve">
+    <value>Pokaż ponownie osobom, które już je zamknęły</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAgainHelp" xml:space="preserve">
+    <value>Nie zaznaczaj przy drobnej poprawce.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Opublikuj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Wycofaj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>Wycofać to ogłoszenie? Członkowie przestaną je widzieć i nie będzie można go wznowić.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishedMessage" xml:space="preserve">
+    <value>Ogłoszenie opublikowane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedMessage" xml:space="preserve">
+    <value>Ogłoszenie zapisane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawnMessage" xml:space="preserve">
+    <value>Ogłoszenie wycofane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishedBy" xml:space="preserve">
+    <value>Opublikowano: {0}, {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedCount" xml:space="preserve">
+    <value>Zamknęło</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedHeading" xml:space="preserve">
+    <value>Zamknięte ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitingHeading" xml:space="preserve">
+    <value>Jeszcze niezamknięte ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NobodyClosed" xml:space="preserve">
+    <value>Nikt go jeszcze nie zamknął.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NobodyWaiting" xml:space="preserve">
+    <value>Zamknęli je wszyscy adresaci.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevisionNote" xml:space="preserve">
+    <value>To ogłoszenie pokazano ponownie po zmianie. Listy liczą tylko bieżącą wersję.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedOn" xml:space="preserve">
+    <value>Zamknięto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TitleRequired" xml:space="preserve">
+    <value>Wpisz tytuł.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TitleTooLong" xml:space="preserve">
+    <value>Tytuł jest za długi.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.BodyRequired" xml:space="preserve">
+    <value>Wpisz wiadomość.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.BodyTooLong" xml:space="preserve">
+    <value>Wiadomość jest za długa.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EndBeforeStart" xml:space="preserve">
+    <value>Koniec musi być po początku.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EndInPast" xml:space="preserve">
+    <value>Czas zakończenia już minął.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AudienceRequired" xml:space="preserve">
+    <value>Wybierz, dla kogo jest ogłoszenie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AudienceUnknown" xml:space="preserve">
+    <value>Wybrana grupa, rola, zmiana, typ jednostki lub certyfikat już nie istnieje. Wybierz ponownie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TooManyOpen" xml:space="preserve">
+    <value>Zbyt wiele ogłoszeń jest zaplanowanych lub wyświetlanych. Najpierw wycofaj jedno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Closed" xml:space="preserve">
+    <value>To ogłoszenie zakończyło się lub zostało wycofane i nie można go już zmienić.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PushLimit" xml:space="preserve">
+    <value>Departament osiągnął limit wysyłania wiadomości. Opublikuj bez powiadomienia push lub spróbuj później.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Time" xml:space="preserve">
+    <value>Nie udało się odczytać czasu początku lub końca. Wpisz go ponownie.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -5,6 +5,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Notifications.NotificationIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Notifications.Notifications> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> statusLocalizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["PageTitle"];
@@ -18,7 +19,7 @@
 		<h2>@localizer["Notifications"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["Home"]</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li class="active">
 				<strong>@localizer["Notifications"]</strong>
@@ -27,10 +28,10 @@
 	</div>
 	<div class="col-sm-8">
 		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-			<a title="Weather Alerts" class="btn btn-warning" asp-controller="WeatherAlerts" asp-action="Index" asp-route-area="User">Weather Alerts</a>
+			<a title="@screenText["Notifications.WeatherAlerts"]" class="btn btn-warning" asp-controller="WeatherAlerts" asp-action="Index" asp-route-area="User">@screenText["Notifications.WeatherAlerts"]</a>
 			@if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 			{
-				<a title="Add new notification" class="btn btn-success" asp-controller="Notifications" asp-action="New" asp-route-area="User">@localizer["NewNotification"]</a>
+				<a title="@screenText["Notifications.AddNew"]" class="btn btn-success" asp-controller="Notifications" asp-action="New" asp-route-area="User">@localizer["NewNotification"]</a>
 			}
 		</div>
 	</div>

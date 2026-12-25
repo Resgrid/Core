@@ -1,0 +1,1812 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActiveCalls" xml:space="preserve">
+    <value>Actieve interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveCallsHelp" xml:space="preserve">
+    <value>Een actieve interventie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddArchivedCall" xml:space="preserve">
+    <value>Gearchiveerde interventie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddArchivedCallHeader" xml:space="preserve">
+    <value>Gearchiveerde interventie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddArchivedCallHelp" xml:space="preserve">
+    <value>Een gearchiveerde interventie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddedBy" xml:space="preserve">
+    <value>Toegevoegd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFile" xml:space="preserve">
+    <value>Bestand toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFilePlaceholder" xml:space="preserve">
+    <value>Naam van de bijlage invoeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddImage" xml:space="preserve">
+    <value>Afbeelding toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdditionalContactLabel" xml:space="preserve">
+    <value>Extra contactpersonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLinkedCall" xml:space="preserve">
+    <value>Gekoppelde interventie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddNote" xml:space="preserve">
+    <value>Notitie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddNotePlaceholder" xml:space="preserve">
+    <value>Voer hier een notitie in...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertNotesHeader" xml:space="preserve">
+    <value>Waarschuwingsnotities voor contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedCallsHeader" xml:space="preserve">
+    <value>Gearchiveerde interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachedImages" xml:space="preserve">
+    <value>Bijgevoegde afbeeldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallContactType" xml:space="preserve">
+    <value>Type contactpersoon interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallDocumentsHeader" xml:space="preserve">
+    <value>Documenten interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallExportHeader" xml:space="preserve">
+    <value>Resgrid-export interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallForm" xml:space="preserve">
+    <value>Interventieformulier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallFormLabel" xml:space="preserve">
+    <value>Interventieformulier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallIdentifierLabel" xml:space="preserve">
+    <value>Interventiekenmerk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallIdentifierPlaceholder" xml:space="preserve">
+    <value>CAD-ID of ID van het inkomende oproepsysteem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallIdLabel" xml:space="preserve">
+    <value>Id</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallLinksLabel" xml:space="preserve">
+    <value>Koppelingen interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNatureLabel" xml:space="preserve">
+    <value>Aard van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNaturePlaceholder" xml:space="preserve">
+    <value>Een omschrijving van de aard van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNoteAddedByLabel" xml:space="preserve">
+    <value>Notitie toegevoegd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNoteAddedOnLabel" xml:space="preserve">
+    <value>Notitie toegevoegd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNotesHeader" xml:space="preserve">
+    <value>Interventienotities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNoteTextLabel" xml:space="preserve">
+    <value>Tekst interventienotitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNumber" xml:space="preserve">
+    <value>Interventienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNumberLabel" xml:space="preserve">
+    <value>Nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsLinkedFromThisHeader" xml:space="preserve">
+    <value>Interventies van waaruit gekoppeld is (bovenliggend)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsLinkedToThisHeader" xml:space="preserve">
+    <value>Interventies waarnaar gekoppeld is (onderliggend)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTemplatesLabel" xml:space="preserve">
+    <value>Interventiesjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseCall" xml:space="preserve">
+    <value>Interventie afsluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseCallHeader" xml:space="preserve">
+    <value>Interventie afsluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedByLabel" xml:space="preserve">
+    <value>Afgesloten door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedOnLabel" xml:space="preserve">
+    <value>Afgesloten op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletedNotesLabel" xml:space="preserve">
+    <value>Afsluitnotities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletedNotesPlaceholder" xml:space="preserve">
+    <value>Notities over het afsluiten van de interventie of de reden van afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletedTypeLabel" xml:space="preserve">
+    <value>Type afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>Contacten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateCall" xml:space="preserve">
+    <value>Interventie aanmaken en alarmeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteCall" xml:space="preserve">
+    <value>Interventie verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteCallHeader" xml:space="preserve">
+    <value>Interventie verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteReasonLabel" xml:space="preserve">
+    <value>Reden van verwijdering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteReasonPlaceholder" xml:space="preserve">
+    <value>De reden om de interventie te verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchAudio" xml:space="preserve">
+    <value>Alarmeringsaudio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchedPersonnel" xml:space="preserve">
+    <value>Gealarmeerd personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchedUnits" xml:space="preserve">
+    <value>Gealarmeerde eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchLabel" xml:space="preserve">
+    <value>Dispatch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrivingDirections" xml:space="preserve">
+    <value>Routebeschrijving vanaf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportUnauthHeader" xml:space="preserve">
+    <value>Dit is een pagina zonder aanmelding, alleen om deze interventie te bekijken. U bent niet aangemeld bij Resgrid. Deel deze URL niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>Bestandsnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileType" xml:space="preserve">
+    <value>Bestandstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindAddress" xml:space="preserve">
+    <value>Adres zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindW3wLocation" xml:space="preserve">
+    <value>w3w-locatie zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagCallNoteHeader" xml:space="preserve">
+    <value>Interventienotitie melden voor moderatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagCallImageHeader" xml:space="preserve">
+    <value>Afbeelding van interventie melden voor moderatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagCallFileHeader" xml:space="preserve">
+    <value>Bestand van interventie markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallImageAddedByLabel" xml:space="preserve">
+    <value>Afbeelding toegevoegd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallImageTimestampLabel" xml:space="preserve">
+    <value>Tijdstempel afbeelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallFileAddedByLabel" xml:space="preserve">
+    <value>Bestand toegevoegd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallFileTimestampLabel" xml:space="preserve">
+    <value>Tijdstempel bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagImage" xml:space="preserve">
+    <value>Afbeelding melden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagFile" xml:space="preserve">
+    <value>Bestand markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlaggedReasonLabel" xml:space="preserve">
+    <value>Reden van melding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlaggedReasonPlaceholder" xml:space="preserve">
+    <value>Reden om te melden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GPSLabel" xml:space="preserve">
+    <value>GPS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentIdLabel" xml:space="preserve">
+    <value>Incident-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentIdPlaceholder" xml:space="preserve">
+    <value>Extern ID van het hoofd- of bovenliggende incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsFlaggedLabel" xml:space="preserve">
+    <value>Is gemarkeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LearnMore" xml:space="preserve">
+    <value>Meer informatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedCalls" xml:space="preserve">
+    <value>Gekoppelde interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationLabel" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationPlaceholder" xml:space="preserve">
+    <value>Volledig adres van de interventie (straat, gemeente, provincie, postcode)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoggedByLabel" xml:space="preserve">
+    <value>Geregistreerd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoggedOnLabel" xml:space="preserve">
+    <value>Geregistreerd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapPageLabel" xml:space="preserve">
+    <value>Kaartblad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapPagePlaceholder" xml:space="preserve">
+    <value>Pagina in kaartenboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NamePlaceholder" xml:space="preserve">
+    <value>Naam van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCallFormHeader" xml:space="preserve">
+    <value>Formulier nieuwe interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCallHeader" xml:space="preserve">
+    <value>Nieuwe interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAttachments" xml:space="preserve">
+    <value>Geen bijlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFiles" xml:space="preserve">
+    <value>Geen bestanden bij deze interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotClosed" xml:space="preserve">
+    <value>Niet afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotesLabel" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotesPlaceholder" xml:space="preserve">
+    <value>Notities bij de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSupplied" xml:space="preserve">
+    <value>Niet opgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoType" xml:space="preserve">
+    <value>Geen type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelActivityLabel" xml:space="preserve">
+    <value>Activiteit personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelDispatchLabel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelEvents" xml:space="preserve">
+    <value>Gebeurtenissen personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrimaryContactLabel" xml:space="preserve">
+    <value>Hoofdcontactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrioirtyLabel" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolQuestionHeader" xml:space="preserve">
+    <value>Protocolvragen beantwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolsLabel" xml:space="preserve">
+    <value>Protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolText" xml:space="preserve">
+    <value>Protocoltekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyCancelledHelp" xml:space="preserve">
+    <value>Als dit aangevinkt is, krijgen entiteiten die uit de alarmeringslijst verwijderd worden een annuleringsmelding voor deze interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyCancelledLabel" xml:space="preserve">
+    <value>Geannuleerden verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RedispatchCallHelp" xml:space="preserve">
+    <value>Vink dit vakje aan als u deze interventie opnieuw wilt uitzenden. Ze wordt dan naar alle geselecteerde gebruikers gealarmeerd, ongeacht of ze bij de eerste alarmering waren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RedispatchCallLabel" xml:space="preserve">
+    <value>Opnieuw alarmeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReferenceIdLabel" xml:space="preserve">
+    <value>Referentie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReferenceIdPlaceholder" xml:space="preserve">
+    <value>Partner- of referentienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegenerateCallLabel" xml:space="preserve">
+    <value>Interventienummers opnieuw genereren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegenerateCallWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Dit proces werkt ALLE Resgrid-interventienummers (bv. 16-55) bij op basis van de datum. Dit proces is niet omkeerbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReopenCall" xml:space="preserve">
+    <value>Interventie heropenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportContactLabel" xml:space="preserve">
+    <value>Contactgegevens melder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportContactPlaceholder" xml:space="preserve">
+    <value>Telefoonnummer of e-mailadres van de melder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportNameLabel" xml:space="preserve">
+    <value>Naam melder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportNamePlaceholder" xml:space="preserve">
+    <value>Naam van de persoon die de interventie meldt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectCallLabel" xml:space="preserve">
+    <value>Interventie selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectCallNoteLabel" xml:space="preserve">
+    <value>Notitie bij koppeling (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectCallTemplateHeader" xml:space="preserve">
+    <value>Interventiesjabloon selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectCallToLinkHeader" xml:space="preserve">
+    <value>Te koppelen interventie selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendNotificationLabel" xml:space="preserve">
+    <value>Melding verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetTemplateButton" xml:space="preserve">
+    <value>Sjabloon instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateLabel" xml:space="preserve">
+    <value>Provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Template" xml:space="preserve">
+    <value>Sjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimestampLabel" xml:space="preserve">
+    <value>Tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitActivityLabel" xml:space="preserve">
+    <value>Activiteit eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitEvents" xml:space="preserve">
+    <value>Gebeurtenissen eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitsDispatchLabel" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardSuggestionsLabel" xml:space="preserve">
+    <value>Inzetvoorstel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardSuggestionsHelp" xml:space="preserve">
+    <value>Wat het inzetvoorstel van de interventie op het huidige alarmniveau nog nodig heeft, na de eenheden en mensen die al bij de interventie zijn. Er wordt niets toegevoegd tot u het selecteert en opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardChecking" xml:space="preserve">
+    <value>Inzetvoorstellen controleren...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardSelectRecommended" xml:space="preserve">
+    <value>Aanbevolen selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardSelected" xml:space="preserve">
+    <value>Geselecteerd: sla de interventie op om ze te alarmeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardCovered" xml:space="preserve">
+    <value>De middelen bij deze interventie dekken het inzetvoorstel al (alarm {0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardShortfalls" xml:space="preserve">
+    <value>Niet ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardAlarmLevel" xml:space="preserve">
+    <value>Alarm {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardLookupFailed" xml:space="preserve">
+    <value>Inzetvoorstellen konden niet gecontroleerd worden. U kunt nog altijd handmatig middelen selecteren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardRefresh" xml:space="preserve">
+    <value>Vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpdateCallHeader" xml:space="preserve">
+    <value>Interventie bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewCallHeader" xml:space="preserve">
+    <value>Interventie bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewText" xml:space="preserve">
+    <value>Tekst bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="W3wHelp" xml:space="preserve">
+    <value>Dit is een what3words-adres.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimersLabel" xml:space="preserve">
+    <value>Timers veiligheidsmelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableCheckInTimers" xml:space="preserve">
+    <value>Timers veiligheidsmelding inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimersHeader" xml:space="preserve">
+    <value>Timers veiligheidsmelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerTarget" xml:space="preserve">
+    <value>Doel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerType" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerLastCheckIn" xml:space="preserve">
+    <value>Laatste veiligheidsmelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerTimeRemaining" xml:space="preserve">
+    <value>Resterende tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerStatus" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerActions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerPerformCheckIn" xml:space="preserve">
+    <value>Veilig melden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerShowHistory" xml:space="preserve">
+    <value>Geschiedenis veiligheidsmeldingen tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerHistoryTimestamp" xml:space="preserve">
+    <value>Tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerHistoryWho" xml:space="preserve">
+    <value>Wie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerHistoryType" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerHistoryUnit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerHistoryLocation" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerHistoryNote" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerConfigSection" xml:space="preserve">
+    <value>Configuratie timers veiligheidsmelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerLogSection" xml:space="preserve">
+    <value>Logboek veiligheidsmeldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerDuration" xml:space="preserve">
+    <value>Duur (min.)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerWarning" xml:space="preserve">
+    <value>Waarschuwingsdrempel (min.)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerSource" xml:space="preserve">
+    <value>Bron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeeds" xml:space="preserve">
+    <value>Videofeeds</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddVideoFeed" xml:space="preserve">
+    <value>Videofeed toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditVideoFeed" xml:space="preserve">
+    <value>Videofeed bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteVideoFeed" xml:space="preserve">
+    <value>Videofeed verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedName" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedUrl" xml:space="preserve">
+    <value>URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedType" xml:space="preserve">
+    <value>Type feed</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedFormat" xml:space="preserve">
+    <value>Formaat feed</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedDescription" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedStatus" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedLocation" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedAddedBy" xml:space="preserve">
+    <value>Toegevoegd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedAddedOn" xml:space="preserve">
+    <value>Toegevoegd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedSortOrder" xml:space="preserve">
+    <value>Sorteervolgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedInactive" xml:space="preserve">
+    <value>Inactief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedError" xml:space="preserve">
+    <value>Fout</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedDrone" xml:space="preserve">
+    <value>Drone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedFixedCamera" xml:space="preserve">
+    <value>Vaste camera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedBodyCam" xml:space="preserve">
+    <value>Bodycam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedTrafficCam" xml:space="preserve">
+    <value>Verkeerscamera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedWeatherCam" xml:space="preserve">
+    <value>Weercamera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedSatellite" xml:space="preserve">
+    <value>Satellietfeed</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedWebCam" xml:space="preserve">
+    <value>Webcam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VideoFeedOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeleteVideoFeed" xml:space="preserve">
+    <value>Weet u zeker dat u deze videofeed wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoVideoFeeds" xml:space="preserve">
+    <value>Er zijn geen videofeeds toegevoegd aan deze interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Additional" xml:space="preserve">
+    <value>Extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllOfGroupDispatched" xml:space="preserve">
+    <value>Alles van {0} gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseUnit" xml:space="preserve">
+    <value>Vrijgeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseUnitTitle" xml:space="preserve">
+    <value>{0} vrijgeven van deze interventie?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseUnitText" xml:space="preserve">
+    <value>De eenheid wordt van deze interventie gehaald en krijgt de vrijgavestatus van de organisatie, tenzij ze al beschikbaar, buiten dienst of bij een andere interventie is. De interventie blijft open.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseUnitNotify" xml:space="preserve">
+    <value>De eenheid verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseUnitFailed" xml:space="preserve">
+    <value>De eenheid kon niet vrijgegeven worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitReleasedAt" xml:space="preserve">
+    <value>Vrijgegeven {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleasePersonnelText" xml:space="preserve">
+    <value>Het lid wordt van deze interventie gehaald en krijgt de vrijgavestatus voor personeel van de organisatie, tenzij het al beschikbaar, niet beschikbaar of bij een andere interventie is. De interventie blijft open.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleasePersonnelFailed" xml:space="preserve">
+    <value>Het lid kon niet vrijgegeven worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleasePersonnelNotify" xml:space="preserve">
+    <value>Het lid verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreYouSure" xml:space="preserve">
+    <value>Weet u het zeker?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUpdatedTitle" xml:space="preserve">
+    <value>Interventie bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallUpdatedMessage" xml:space="preserve">
+    <value>Deze interventie is bijgewerkt. Vernieuw de pagina om de recentste informatie te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsForYear" xml:space="preserve">
+    <value>Interventies van het jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInFailed" xml:space="preserve">
+    <value>Veiligheidsmelding mislukt. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInStatusOk" xml:space="preserve">
+    <value>OK</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInStatusOverdue" xml:space="preserve">
+    <value>ACHTERSTALLIG</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomFields" xml:space="preserve">
+    <value>Aangepaste velden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Destination" xml:space="preserve">
+    <value>Bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationHelp" xml:space="preserve">
+    <value>Selecteer een bestemmings-POI, zoals een ziekenhuis, opvangcentrum, overdrachtpunt of verzamelplaats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchChat" xml:space="preserve">
+    <value>Chat dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchTime" xml:space="preserve">
+    <value>Alarmeringstijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnterMessageHere" xml:space="preserve">
+    <value>Voer hier een bericht in...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ETA" xml:space="preserve">
+    <value>ETA</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GoToDispatch" xml:space="preserve">
+    <value>Naar dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GoToHome" xml:space="preserve">
+    <value>Naar startpagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupSelected" xml:space="preserve">
+    <value>(Groep geselecteerd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndoorLocation" xml:space="preserve">
+    <value>Binnenlocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidCoordinates" xml:space="preserve">
+    <value>Voer geldige numerieke waarden voor breedte- en lengtegraad in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Latitude" xml:space="preserve">
+    <value>Breedtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LatitudeShort" xml:space="preserve">
+    <value>Br.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Longitude" xml:space="preserve">
+    <value>Lengtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LongitudeShort" xml:space="preserve">
+    <value>Lg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteAlerts" xml:space="preserve">
+    <value>Waarschuwingsnotities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnlineUsers" xml:space="preserve">
+    <value>Online gebruikers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelCount" xml:space="preserve">
+    <value>Aantal personeelsleden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintExportView" xml:space="preserve">
+    <value>Afdruk-/exportweergave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Primary" xml:space="preserve">
+    <value>Primair</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolTextFor" xml:space="preserve">
+    <value>Protocoltekst voor {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuestionsFor" xml:space="preserve">
+    <value>Vragen voor {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveThisCallLink" xml:space="preserve">
+    <value>Deze interventiekoppeling verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestSent" xml:space="preserve">
+    <value>Aanvraag verzonden!</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReopenCallConfirmText" xml:space="preserve">
+    <value>Weet u zeker dat u deze interventie wilt heropenen? Dit verwijdert alle bijbehorende afsluitgegevens, ook wie de interventie afsloot, wanneer, de afsluitstatus en eventuele afsluitnotities.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReopenCallRequestSentMessage" xml:space="preserve">
+    <value>Uw aanvraag om de interventie te heropenen wordt verwerkt. Bekijk de dashboardpagina Openstaande interventies om de interventie te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteFrom" xml:space="preserve">
+    <value>Route vanaf {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchDestinationPois" xml:space="preserve">
+    <value>Bestemmings-POI's zoeken...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchIndoorLocations" xml:space="preserve">
+    <value>Binnenlocaties zoeken...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetPinOnMap" xml:space="preserve">
+    <value>Pin op de kaart zetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UngroupedUsersUnits" xml:space="preserve">
+    <value>Gebruikers/eenheden zonder groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatThreeWordsNotFound" xml:space="preserve">
+    <value>What3Words vond geen locatie voor die woorden. Zorg dat het 3 woorden zijn, gescheiden door punten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatThreeWordsPlaceholder" xml:space="preserve">
+    <value>drie.woorden.adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswerQuestions" xml:space="preserve">
+    <value>Vragen beantwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityLow" xml:space="preserve">
+    <value>Laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityMedium" xml:space="preserve">
+    <value>Gemiddeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityHigh" xml:space="preserve">
+    <value>Hoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityEmergency" xml:space="preserve">
+    <value>Dringend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerTargetUnitType" xml:space="preserve">
+    <value>Eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerTargetHazmatExposure" xml:space="preserve">
+    <value>Blootstelling gevaarlijke stoffen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerTargetSectorRotation" xml:space="preserve">
+    <value>Sectorrotatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckInTimerTargetRehab" xml:space="preserve">
+    <value>Recuperatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="File" xml:space="preserve">
+    <value>Bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidDestinationPoi" xml:space="preserve">
+    <value>Selecteer een geldige bestemmings-POI.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidCallCoordinates" xml:space="preserve">
+    <value>Breedte- en lengtegraad moeten decimale getallen zijn: breedtegraad tussen -90 en 90, lengtegraad tussen -180 en 180.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoggedOff" xml:space="preserve">
+    <value>afgemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachFileRequired" xml:space="preserve">
+    <value>U moet een bestand selecteren om bij te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentTypeNotImportable" xml:space="preserve">
+    <value>Documenttype ({0}) kan niet geïmporteerd worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTooLarge10Mb" xml:space="preserve">
+    <value>Het bestand is te groot; het moet kleiner zijn dan 10 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLocation" xml:space="preserve">
+    <value>Geen locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GenericCall" xml:space="preserve">
+    <value>Algemene interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectContact" xml:space="preserve">
+    <value>Contactpersoon selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDestination" xml:space="preserve">
+    <value>Geen bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pois" xml:space="preserve">
+    <value>POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Override" xml:space="preserve">
+    <value>Overschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteDistance" xml:space="preserve">
+    <value>Afstand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteDuration" xml:space="preserve">
+    <value>Duur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteStep" xml:space="preserve">
+    <value>Stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteUnitKilometers" xml:space="preserve">
+    <value>km</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteUnitMinutes" xml:space="preserve">
+    <value>min.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleDispatchLabel" xml:space="preserve">
+    <value>Alarmering plannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleDispatchPlaceholder" xml:space="preserve">
+    <value>Kies een datum en tijd in de toekomst...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleDispatchHelp" xml:space="preserve">
+    <value>Stel eventueel een datum/tijd in de toekomst in om de alarmering uit te stellen. Minstens 15 minuten later.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleDispatchValidationError" xml:space="preserve">
+    <value>Een geplande alarmering moet minstens 15 minuten in de toekomst liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduledDispatchDate" xml:space="preserve">
+    <value>Geplande alarmeringsdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentReport" xml:space="preserve">
+    <value>Interventierapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportsMenu" xml:space="preserve">
+    <value>Rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteInfo" xml:space="preserve">
+    <value>Locatie-info</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSiteInfo" xml:space="preserve">
+    <value>Aan deze interventie zijn geen contactpersonen met locatie-informatie gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PremiseHazard" xml:space="preserve">
+    <value>Gevaar ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PremiseHazards" xml:space="preserve">
+    <value>Gevaren ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertNotes" xml:space="preserve">
+    <value>Waarschuwingsnotities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPreplan" xml:space="preserve">
+    <value>Voor deze contactpersoon is geen interventieplan geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SiteFiles" xml:space="preserve">
+    <value>Bestanden van de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLinkAuto" xml:space="preserve">
+    <value>automatisch gekoppeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLinkInferred" xml:space="preserve">
+    <value>afgeleid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLinkAutoHelp" xml:space="preserve">
+    <value>Verzonden zonder interventie. Resgrid koppelde dit aan deze interventie op basis van de vorige status of de alarmering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLinkInferredHelp" xml:space="preserve">
+    <value>Zonder bestemming ingesteld door een eenheid of persoon die voor deze interventie gealarmeerd was, terwijl ze eraan werkten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLinkLegend" xml:space="preserve">
+    <value>Automatisch gekoppeld: verzonden zonder interventie; Resgrid koppelde het op basis van de vorige status of de alarmering. Afgeleid: zonder bestemming ingesteld door een eenheid of persoon die voor deze interventie gealarmeerd was, terwijl ze eraan werkten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTimes" xml:space="preserve">
+    <value>Tijden eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Part2ConsentLabel" xml:space="preserve">
+    <value>42 CFR Part 2</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Part2ConsentOnFile" xml:space="preserve">
+    <value>Toestemming Part 2 geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Part2ConsentHelp" xml:space="preserve">
+    <value>Aangevinkt als de organisatie toestemming (of een andere grondslag volgens 42 CFR Part 2) heeft om de informatie over een stoornis in middelengebruik van deze interventie te delen. Beschermde workflows verzenden Part 2-velden alleen als dit aangevinkt is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectIdentifiersLabel" xml:space="preserve">
+    <value>Identificatiegegevens van de betrokkene</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsLabel" xml:space="preserve">
+    <value>Dichtstbijzijnde eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsHint" xml:space="preserve">
+    <value>Een eenheid kan een team, een voertuig of een individu zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsUnit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsCrewOnShift" xml:space="preserve">
+    <value>bemanning in shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsStationShift" xml:space="preserve">
+    <value>shift van de post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsNoCrew" xml:space="preserve">
+    <value>Geen bemanning toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsScoped" xml:space="preserve">
+    <value>Alleen eenheden van uw gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsStatus" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsEta" xml:space="preserve">
+    <value>ETA</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsPosition" xml:space="preserve">
+    <value>Positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsShift" xml:space="preserve">
+    <value>Bezetting door shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsRoleMix" xml:space="preserve">
+    <value>Rolverdeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsInBoundary" xml:space="preserve">
+    <value>In gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsInParentBoundary" xml:space="preserve">
+    <value>In werkingsgebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsIncidentInside" xml:space="preserve">
+    <value>Het incident ligt binnen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsNoBoundary" xml:space="preserve">
+    <value>Het incident ligt binnen geen enkele groepsgrens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsEstimate" xml:space="preserve">
+    <value>gesch.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsMinutes" xml:space="preserve">
+    <value>min.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsLive" xml:space="preserve">
+    <value>Live GPS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsStation" xml:space="preserve">
+    <value>Locatie van de post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsStale" xml:space="preserve">
+    <value>verouderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsNoPosition" xml:space="preserve">
+    <value>Geen positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsIncludesTurnout" xml:space="preserve">
+    <value>incl. {0} s uitruktijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingCallsHeader" xml:space="preserve">
+    <value>Wachtende interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingCallsDescription" xml:space="preserve">
+    <value>Interventies die opgeslagen maar nog niet gealarmeerd zijn. Niemand is verwittigd. Open een interventie om te kiezen naar wie ze gaat en alarmeer ze dan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAllPendingCalls" xml:space="preserve">
+    <value>Alles bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPendingCalls" xml:space="preserve">
+    <value>Er wachten geen interventies op alarmering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAsPending" xml:space="preserve">
+    <value>Opslaan als wachtend (nog niet alarmeren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAsPendingHelp" xml:space="preserve">
+    <value>De interventie gaat naar Wachtende interventies zonder iemand te verwittigen. Een dispatcher neemt ze op, kiest naar wie ze gaat en alarmeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingCallBanner" xml:space="preserve">
+    <value>Wachtend: deze interventie is niet gealarmeerd en niemand is verwittigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduledCallBanner" xml:space="preserve">
+    <value>Gepland: deze interventie is nog niet verzonden. Ze vertrekt op de geplande alarmeringstijd, of nu met Nu alarmeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchNow" xml:space="preserve">
+    <value>Nu alarmeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAndDispatchNow" xml:space="preserve">
+    <value>Opslaan en nu alarmeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchNowConfirm" xml:space="preserve">
+    <value>Deze interventie nu alarmeren naar iedereen op de alarmeringslijst?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchNowSucceeded" xml:space="preserve">
+    <value>De interventie is gealarmeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchNowNoRecipients" xml:space="preserve">
+    <value>Kies naar wie deze interventie gaat (personeel, groepen, rollen of eenheden) voor u ze alarmeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchNowNotWaiting" xml:space="preserve">
+    <value>Deze interventie wacht niet op alarmering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchNowQueueFailed" xml:space="preserve">
+    <value>De alarmering kon niet in de wachtrij geplaatst worden. De interventie wacht nog; probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Received" xml:space="preserve">
+    <value>Ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddressLabelShort" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateFounded" xml:space="preserve">
+    <value>Gegrond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateMinor" xml:space="preserve">
+    <value>Gering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateTransferred" xml:space="preserve">
+    <value>Overgedragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateFalseAlarm" xml:space="preserve">
+    <value>Loos alarm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseBlockedByIncidentCommand" xml:space="preserve">
+    <value>Deze interventie heeft een actieve interventieleiding. Sluit eerst de interventieleiding af en daarna de interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendNotificationHelp" xml:space="preserve">
+    <value>Laat iedereen die voor de interventie gealarmeerd is, de eenheden en het team van de interventieleiding weten dat de interventie afgesloten is. De afsluitnotities worden niet meegestuurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCallFieldRequired" xml:space="preserve">
+    <value>{0} is verplicht voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsPick" xml:space="preserve">
+    <value>Dispatch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestPersonnelStaffing" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsNearest" xml:space="preserve">
+    <value>Dichtstbijzijnde nr. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsHidden" xml:space="preserve">
+    <value>Locatie verborgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestPersonnelOnUnit" xml:space="preserve">
+    <value>Op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsMapUnits" xml:space="preserve">
+    <value>Beschikbare eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsMapPersonnel" xml:space="preserve">
+    <value>Beschikbaar personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsMapBoundaries" xml:space="preserve">
+    <value>Grenzen van de posten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UngroupedUnitsTab" xml:space="preserve">
+    <value>Eenheden zonder groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsLoadFailed" xml:space="preserve">
+    <value>De eenheden konden niet geladen worden. Laad de pagina opnieuw om het nog eens te proberen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsShowOnMap" xml:space="preserve">
+    <value>Deze positie en de interventie op een kaart tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsPositionTitle" xml:space="preserve">
+    <value>{0}: positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestUnitsCallLocation" xml:space="preserve">
+    <value>Locatie interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCallLabel" xml:space="preserve">
+    <value>Algemeen alarm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCallButton" xml:space="preserve">
+    <value>Algemeen alarm (iedereen alarmeren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCallHelp" xml:space="preserve">
+    <value>Elke alarmeringslijst is verborgen. Zet Algemeen alarm aan om deze interventie naar iedereen te sturen, of laat het uit om een informatieve interventie op te slaan die niemand oproept.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCallEditHelp" xml:space="preserve">
+    <value>Zet Algemeen alarm aan om iedereen aan deze interventie toe te voegen en op te roepen. Laat het uit om de huidige ontvangers te behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationAvailabilityLimited" xml:space="preserve">
+    <value>Beperkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationAvailabilityDiversion" xml:space="preserve">
+    <value>Omleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationAvailabilityClosed" xml:space="preserve">
+    <value>Gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationAvailabilityLink" xml:space="preserve">
+    <value>Beschikbaarheid bestemmingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationPoiPlaceholder" xml:space="preserve">
+    <value>Locatie op basis van een interessepunt (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationPoiHelp" xml:space="preserve">
+    <value>Als u een interessepunt kiest, worden het adres en de kaartpin ingevuld; beide kunt u nog wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidLocationPoi" xml:space="preserve">
+    <value>Kies het interessepunt van de interventielocatie uit de lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationPoiDisplayLabel" xml:space="preserve">
+    <value>POI van de locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationLocationLabel" xml:space="preserve">
+    <value>Of een bestemmingslocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationLocationHelp" xml:space="preserve">
+    <value>Voor een bestemming die geen interessepunt is: een adres, coördinaten, what3words of een pluscode. Een bestemmings-POI en een bestemmingslocatie kunnen niet allebei ingesteld worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationAddressPlaceholder" xml:space="preserve">
+    <value>Adres van de bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationPlusCodePlaceholder" xml:space="preserve">
+    <value>Pluscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlusCodePlaceholder" xml:space="preserve">
+    <value>Pluscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindPlusCode" xml:space="preserve">
+    <value>Pluscode zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearDestinationLocation" xml:space="preserve">
+    <value>Bestemmingslocatie wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidDestinationCoordinates" xml:space="preserve">
+    <value>Voer de breedte- en lengtegraad van de bestemming in als decimale getallen met een punt, bijvoorbeeld 50.8503 en 4.3517.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationLocationNotFound" xml:space="preserve">
+    <value>Er is geen locatie gevonden voor die bestemming.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlusCodeNotFound" xml:space="preserve">
+    <value>Er is geen locatie gevonden voor die pluscode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteLabel" xml:space="preserve">
+    <value>Route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRoutePlaceholder" xml:space="preserve">
+    <value>Geen route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteHelp" xml:space="preserve">
+    <value>Een vooraf bepaalde route voor de eenheid die de interventie uitvoert. Een lege interventielocatie neemt het begin van de route over en een lege bestemming het einde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRoutePreview" xml:space="preserve">
+    <value>Route vooraf bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteStops" xml:space="preserve">
+    <value>{0} stopplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteUnavailable" xml:space="preserve">
+    <value>{0} (niet meer beschikbaar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteDeleted" xml:space="preserve">
+    <value>Verwijderde route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidCallRoute" xml:space="preserve">
+    <value>Kies uit de lijst een actieve route met een begin en een einde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteStart" xml:space="preserve">
+    <value>Begin van de route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteEnd" xml:space="preserve">
+    <value>Einde van de route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunsLabel" xml:space="preserve">
+    <value>Uitvoeringen van de route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunUnit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunStatus" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunStops" xml:space="preserve">
+    <value>Stopplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunStarted" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunEnded" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunStatusScheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunStatusInProgress" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunStatusCompleted" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunStatusCancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunStatusAbandoned" xml:space="preserve">
+    <value>Afgebroken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteRunStatusPaused" xml:space="preserve">
+    <value>Gepauzeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallRouteNoRuns" xml:space="preserve">
+    <value>Nog geen eenheid heeft deze route gestart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Kaartlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityMaps" xml:space="preserve">
+    <value>Binnenkaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityMapsNone" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityMapsFloor" xml:space="preserve">
+    <value>Verdieping of laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityMapsHint" xml:space="preserve">
+    <value>Klik op een lokaal om de interventielocatie in te stellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StrikeAlarm" xml:space="preserve">
+    <value>Alarmniveau {0} geven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StrikeAlarmConfirm" xml:space="preserve">
+    <value>Deze interventie opschalen naar alarmniveau {0}? De middelen van het volgende alarmniveau uit het inzetvoorstel worden gealarmeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalateRunCardsDisabled" xml:space="preserve">
+    <value>Inzetvoorstellen zijn niet ingeschakeld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalateCallNotFound" xml:space="preserve">
+    <value>Interventie niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalateCallNotActive" xml:space="preserve">
+    <value>Alleen actieve interventies kunnen opgeschaald worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalateNoRunCard" xml:space="preserve">
+    <value>Geen inzetvoorstel past bij deze interventie; niets om op te schalen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalateNoResources" xml:space="preserve">
+    <value>Het inzetvoorstel heeft geen extra middelen voor het volgende alarmniveau.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>De aangepaste velden van de organisatie zijn gewijzigd terwijl dit formulier open stond. Controleer ze hieronder en dien opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>De interventie is opgeslagen, maar de waarden van de aangepaste velden niet: de aangepaste velden van de organisatie zijn gewijzigd terwijl het formulier open stond. Voer ze hieronder opnieuw in en sla op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>Een gekoppelde interventie is niet meer beschikbaar en is uit de lijst verwijderd. Controleer de gekoppelde interventies en dien opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolsWithheldReloadFailed" xml:space="preserve">
+    <value>Het tabblad Protocollen kon niet opnieuw geladen worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolsReloadRetry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteUnitMiles" xml:space="preserve">
+    <value>mi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouAreOnThisCall" xml:space="preserve">
+    <value>U bent bij deze interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -2221,7 +2221,8 @@
     <value>Standardprofil för maskering i det underliggande arbetsflödet för utlämning. Granska den faktiska föreslagna utlämningen innan godkännande.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Behörig medlem som ansvarar för att godkänna utlämning. Att välja en godkännare ger inte saknade behörigheter eller åtkomst till skyddade data.</value>
+    <value>Behörig medlem som ansvarar för att godkänna utlämning. Att välja en godkännare ger inte saknade behörigheter eller åtkomst till skyddade data. När den är vald signerar godkännaren varje utlämning på nivå 2 innan den kan lämnas ut.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Konfigurerad tidsgräns för granskning av utlämning. Verifiera lokala skyldigheter med den ansvariga; standardvärdet fastställer ingen juridisk tidsfrist.</value>
@@ -6819,6 +6820,12 @@
   <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.ClosestUnitRanking">
     <value>Hur rekommendationer av närmaste enhet och listan över närmaste enheter ordnar kandidater: snabbaste insats (utryckningstid plus restid, med beräknade körtider när de är på; standard) eller kortaste avstånd fågelvägen.</value>
   </data>
+  <data xml:space="preserve" name="Field.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Inställningar för utlarmningsrekommendationer / Egna resurser först</value>
+  </data>
+  <data xml:space="preserve" name="FieldHelp.DispatchRecommendationConfig.OwnResourcesFirst">
+    <value>Om larmplaner väljer enheter och personer från externa grupper endast för det som organisationens egna resurser inte kan täcka, hur nära de externa än är. Egna resurser inom sin viloperiod går ändå först. Av som standard: externa resurser rangordnas då tillsammans med alla andra.</value>
+  </data>
   <data xml:space="preserve" name="Setting.StatusHoldToConfirm">
     <value>Håll in för att sätta status</value>
   </data>
@@ -6836,6 +6843,12 @@
   </data>
   <data name="SettingHelp.TransportDestinationChecks" xml:space="preserve">
     <value>När en enhets status Transporterar eller På sjukhus går till en annan destination än larmets tilldelade destination kräver apparna en anledning och ändringen antecknas i larmet.</value>
+  </data>
+  <data name="Setting.PageExternalResources" xml:space="preserve">
+    <value>Larma externa resurser</value>
+  </data>
+  <data name="SettingHelp.PageExternalResources" xml:space="preserve">
+    <value>Om enheter och personer i externa grupper larmas. Av som standard: de visas på larmet och en operatör begär dem från deras organisation.</value>
   </data>
   <data name="Setting.CallNumberingConfig" xml:space="preserve">
     <value>Konfiguration för larmnumrering</value>
@@ -7993,7 +8006,7 @@
     <value>Välj och aktivera avdelningens nummer, bestäm om sms och röstsamtal till det skapar väntande larm, och släpp det när ni inte längre behöver det.</value>
   </data>
   <data name="FeatureSetup.dedicated-number" xml:space="preserve">
-    <value>När tillägget är aktivt öppnar du avdelningsmenyn och sedan Private Inbound Dispatch Number. Sök på land, riktnummer eller siffror, aktivera numret du vill ha, slå på Skapa väntande ärenden från sms och spara. Skicka sedan ett test-sms till numret och kontrollera Väntande larm.</value>
+    <value>När tillägget är aktivt öppnar du avdelningsmenyn, sedan Larminställningar och sedan Private Inbound Dispatch Number. Sök på land, riktnummer eller siffror, aktivera numret du vill ha, slå på Skapa väntande ärenden från sms och spara. Skicka sedan ett test-sms till numret och kontrollera Väntande larm.</value>
   </data>
   <data name="Feature.addon-dedicated-number" xml:space="preserve">
     <value>Private Inbound Dispatch Number</value>
@@ -8023,7 +8036,7 @@
     <value>Transportsamordningen på ett sjukhus lägger upp förfrågningar i en delad Teams-kanal, och varje inlägg blir ett väntande larm med kanalens standardlarmtyp och standardprioritet.</value>
   </data>
   <data name="FeatureSetup.intake-channels" xml:space="preserve">
-    <value>Öppna avdelningsmenyn, sedan Mottagningskanaler, och lägg till en kanal för varje källa. Välj bearbetningen Larmmall eller Enhanced AI, begränsa Tillåtna avsändare, ange standardprioritet och standardlarmtyp, skicka sedan ett testmeddelande och kontrollera Väntande larm.</value>
+    <value>Öppna avdelningsmenyn, sedan Larminställningar, sedan Mottagningskanaler, och lägg till en kanal för varje källa. Välj bearbetningen Larmmall eller Enhanced AI, begränsa Tillåtna avsändare, ange standardprioritet och standardlarmtyp, skicka sedan ett testmeddelande och kontrollera Väntande larm.</value>
   </data>
   <data name="Feature.ai-intake" xml:space="preserve">
     <value>Larmmottagning med Enhanced AI</value>
@@ -8937,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Öppna dokumentet och använd Lämna enheten till undertecknaren, eller begär en signatur via länk. Länkar ingår i tillägget som dokumentet hör till och använder installationens gemensamma e-signeringstjänst; inget behöver konfigureras per organisation.</value>
+    <value>Öppna dokumentet och använd Lämna enheten till undertecknaren, eller begär en signatur via länk. Länkar ingår i tillägget som dokumentet hör till och använder installationens gemensamma e-signeringstjänst; inget behöver konfigureras per organisation. Om personen undertecknade en papperskopia använder du Undertecknat på papper för att registrera namnet med ditt eget intygande; inskrivna namn tas inte längre emot på tidrapporter och inspektioner.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9913,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Klona startpaket skrivna av Resgrid (insatsriktlinjer för räddningstjänst, sök och räddning, industririsker, kontinuitetsplanering, policyer för polisverksamhet, postinstruktioner för bevakning, arbetsplatspolicyer och en disposition för ambulanssjukvård utan medicinsk text) till biblioteket som utkast på ert språk, med källa, licens och version sparade på varje version.</value>
+    <value>Klona startpaket skrivna av Resgrid (insatsriktlinjer för räddningstjänst, sök och räddning, industririsker, kontinuitetsplanering, policyer för polisverksamhet, postinstruktioner för bevakning, arbetsplatspolicyer och en disposition för ambulanssjukvård utan medicinsk text) till biblioteket som utkast på ert språk, med källa, licens och version sparade på varje version. NASEMSO National Model EMS Clinical Guidelines v3.0 klonas som de publicerades, endast på engelska, med doser som ni bekräftar med er medicinskt ansvariga läkare.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">
@@ -11755,5 +11768,37 @@
   </data>
   <data name="SettingHelp.PendingEmailActivation" xml:space="preserve">
     <value>Sätts av Resgrid när en avdelning skapas via registrering och tas bort när medlemmen som registrerade den verifierar sin e-postadress. Så länge den är satt är avdelningen inte aktiv. Skrivskyddad, inte en inställning som administratören kan ändra.</value>
+  </data>
+  <data name="Permission.PublishAnnouncements" xml:space="preserve">
+    <value>Publicera meddelanden till alla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.PublishAnnouncements" xml:space="preserve">
+    <value>Vem som får publicera, redigera och dra tillbaka meddelanden och se vem som har stängt dem. Utan en sparad regel endast avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.announcements" xml:space="preserve">
+    <value>Meddelanden till alla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.announcements" xml:space="preserve">
+    <value>Meddelanden som medlemmar ser i helskärm nästa gång de öppnar appen, en gång var, för hela avdelningen eller för valda grupper, roller, skift, enhetstyper eller certifieringar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.announcements" xml:space="preserve">
+    <value>Nå alla som öppnar appen utan en flod av meddelanden och se med namn vem som har läst och vem som inte har det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.announcements" xml:space="preserve">
+    <value>Öppna Meddelanden till alla, välj Nytt meddelande, skriv en rubrik och en text, välj vem det är till för och publicera. Behörigheten Publicera meddelanden till alla låter andra publicera.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="Setting.CallMapLayers">
+    <value>Lager på larmkartor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data xml:space="preserve" name="SettingHelp.CallMapLayers">
+    <value>Vilka lager kartorna för att registrera och öppna larm börjar med, inställt under Kartor, Lager. Brandposter och varje kartlager i avdelningen kan följa de andra kartorna, alltid börja synliga eller alltid börja dolda, så att larmets markör inte döljs. Gäller nya, uppdaterade, arkiverade och schemalagda larm på webbplatsen och kartan för att välja ett larms plats i apparna. Ett dolt lager kan slås på medan kartan är öppen; nästa larm börjar med inställningen igen.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

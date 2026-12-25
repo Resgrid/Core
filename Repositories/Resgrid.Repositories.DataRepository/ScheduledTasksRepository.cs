@@ -104,10 +104,9 @@ namespace Resgrid.Repositories.DataRepository
 				var selectFunction = new Func<DbConnection, Task<IEnumerable<ScheduledTask>>>(async x =>
 				{
 					var dynamicParameters = new DynamicParametersExtension();
-					if (DataConfig.DatabaseType == DatabaseTypes.Postgres)
-						dynamicParameters.Add("DateTime", DateTime.UtcNow);
-					else
-						dynamicParameters.Add("DateTime", DateTime.UtcNow.ToString());
+					// A one-time date is the department's own wall clock, so it can be most of a day behind UTC; the query only drops
+					// the ones long past and the scheduler decides, in the department's zone, what is due.
+					dynamicParameters.Add("DateTime", DateTime.UtcNow.AddDays(-1));
 
 					var query = _queryFactory.GetQuery<SelectAllUpcomingOrRecurringReportTasksQuery>();
 

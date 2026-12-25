@@ -79,17 +79,17 @@
     <PackageReference Include="Microsoft.AspNetCore.JsonPatch" Version="9.0.3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="9.0.3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="9.0.3" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.Common" Version="9.0.3" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="9.0.19" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Common" Version="9.0.23" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="9.0.23" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.2" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="9.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="9.0.3" />
     <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="9.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="9.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="9.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.23" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="9.0.23" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.23" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="9.0.23" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="System.Collections.Immutable" Version="9.0.3" />
     <PackageReference Include="System.Reflection.Metadata" Version="9.0.3" />
@@ -104,9 +104,7 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Areas\User\Views\Subscription\BillingInfoUpdateSuccess.cshtml" />
     <None Include="Areas\User\Views\Subscription\BuyAddon.cshtml" />
-    <None Include="Areas\User\Views\Subscription\BuyNow.cshtml" />
     <None Include="Areas\User\Views\Subscription\Cancel.cshtml" />
     <None Include="Areas\User\Views\Subscription\CancelFailure.cshtml" />
     <None Include="Areas\User\Views\Subscription\CancelSuccess.cshtml" />
@@ -120,7 +118,6 @@
     <None Include="Areas\User\Views\Subscription\StripeBillingInfoUpdateSuccess.cshtml" />
     <None Include="Areas\User\Views\Subscription\StripeProcessing.cshtml" />
     <None Include="Areas\User\Views\Subscription\UnableToPurchase.cshtml" />
-    <None Include="Areas\User\Views\Subscription\UpdateBillingInfo.cshtml" />
     <None Include="Areas\User\Views\Subscription\Upgrade.cshtml" />
     <None Include="Areas\User\Views\Subscription\ViewInvoice.cshtml" />
     <None Include="wwwroot\lib\jquery-idletimer\jquery-idletimer.sln" />

@@ -24,6 +24,7 @@ using Resgrid.WebCore.Areas.User.Models.Units;
 using Resgrid.WebCore.Areas.User.Models;
 using Resgrid.WebCore.Areas.User.Models.Personnel;
 using System.Web;
+using Resgrid.Localization.Areas.User.ScreenText;
 using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
 
 namespace Resgrid.Web.Areas.User.Controllers
@@ -149,13 +150,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// The tree renders labels as HTML; the department's words are encoded like the group names.
 			var tree0 = new BSTreeModel();
 			tree0.id = "TreeGroup_-1";
-			tree0.text = System.Net.WebUtility.HtmlEncode(HttpContext.WithDepartmentTerms("All Units"));
+			tree0.text = System.Net.WebUtility.HtmlEncode(TextWithTerms("Msg.Units.AllUnits"));
 			tree0.icon = "";
 			trees.Add(tree0);
 
 			var tree1 = new BSTreeModel();
 			tree1.id = "TreeGroup_0";
-			tree1.text = System.Net.WebUtility.HtmlEncode(HttpContext.WithDepartmentTerms("Ungrouped Units"));
+			tree1.text = System.Net.WebUtility.HtmlEncode(TextWithTerms("Msg.Units.UngroupedUnits"));
 			tree1.icon = "";
 			trees.Add(tree1);
 
@@ -231,7 +232,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 						var requiredRole = model.PersonnelRoles?.FirstOrDefault(p => p.PersonnelRoleId == roleToCheck.PersonnelRoleId.Value);
 						var unitName = model.Units?.FirstOrDefault(x => x.UnitId == roleToCheck.UnitId)?.Name;
 
-						ModelState.AddModelError("", $"{(member != null ? member.Name : "The selected member")} cannot be assigned to the \"{roleToCheck.Name}\" role on {unitName} because it requires the {(requiredRole != null ? requiredRole.Name : "required")} personnel role.");
+						ModelState.AddModelError("", ScreenTexts.Get(requiredRole != null ? "Msg.Units.RoleNotQualified" : "Msg.Units.RoleNotQualifiedUnnamed",
+							member != null ? member.Name : ScreenTexts.Get("Msg.Units.SelectedMember"), roleToCheck.Name, unitName, requiredRole?.Name));
 					}
 				}
 
@@ -323,6 +325,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> NewUnit()
 		{
 			var model = new NewUnitView();
+			model.UnitLimitReached = !await _limitsService.CanDepartmentAddNewUnit(DepartmentId);
 			model.Unit = new Unit();
 			model.Types = await _unitsService.GetUnitTypesForDepartmentAsync(DepartmentId);
 			model.VehicleSize = VehicleSizeInput.From(model.Unit, VehicleSizeInput.DefaultMetric());
@@ -333,7 +336,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var states = new List<CustomState>();
 			states.Add(new CustomState
 			{
-				Name = "Standard Actions"
+				Name = ScreenTexts.Get("Msg.Units.StandardActions")
 			});
 			states.AddRange(await _customStateService.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId));
 			model.States = states;
@@ -343,7 +346,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var groups = new List<DepartmentGroup>();
 			groups.Add(new DepartmentGroup
 			{
-				Name = "No Station"
+				Name = ScreenTexts.Get("Msg.Units.NoStation")
 			});
 			groups.AddRange(await _departmentGroupsService.GetAllStationGroupsForDepartmentAsync(DepartmentId));
 			model.Stations = groups;
@@ -376,7 +379,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.TravelMode.AddErrorsTo(ModelState);
 
 			if ((await _unitsService.GetUnitByNameDepartmentIdAsync(DepartmentId, model.Unit.Name)) != null)
-				ModelState.AddModelError("Name", HttpContext.WithDepartmentTerms("Unit with that name already exists."));
+				ModelState.AddModelError("Name", TextWithTerms("Msg.Units.NameExists"));
 
 			var unitRoleNames = (from object key in form.Keys where key.ToString().StartsWith("unitRole_") select form[key.ToString()]).ToList();
 
@@ -386,12 +389,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			  .ToList();
 
 			if (query.Any(x => x.Counter > 1))
-				ModelState.AddModelError("", "Role Names need to be Unique, please ensure each name is not repeated.");
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Units.RoleNamesUnique"));
 
 			//if (!model.Unit.StationGroupId.HasValue || model.Unit.StationGroupId.Value == 0)
 			//	ModelState.AddModelError("", "You must select a Station Group to assign this unit to.");
 
-			if (ModelState.IsValid)
+			model.UnitLimitReached = !await _limitsService.CanDepartmentAddNewUnit(DepartmentId);
+
+			if (ModelState.IsValid && !model.UnitLimitReached)
 			{
 				// Always a new unit: a posted id would make the save update that row, whichever department owns it.
 				model.Unit.UnitId = 0;
@@ -485,6 +490,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("Index");
 			}
 
+			model.PersonnelRoles = await _personnelRolesService.GetAllRolesForDepartmentAsync(DepartmentId);
+
 			var udfDefinition = await _userDefinedFieldsService.GetActiveDefinitionAsync(DepartmentId, (int)UdfEntityType.Unit);
 			if (udfDefinition != null)
 			{
@@ -519,7 +526,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var groups = new List<DepartmentGroup>();
 			groups.Add(new DepartmentGroup
 			{
-				Name = "No Station"
+				Name = ScreenTexts.Get("Msg.Units.NoStation")
 			});
 			groups.AddRange(await _departmentGroupsService.GetAllStationGroupsForDepartmentAsync(DepartmentId));
 			model.Stations = groups;
@@ -642,7 +649,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var unitCheck = await _unitsService.GetUnitByNameDepartmentIdAsync(DepartmentId, model.Unit.Name);
 			if (unitCheck != null && unitCheck.UnitId != model.Unit.UnitId)
-				ModelState.AddModelError("Name", HttpContext.WithDepartmentTerms("Unit with that name already exists."));
+				ModelState.AddModelError("Name", TextWithTerms("Msg.Units.NameExists"));
 
 			var unitRoleNames = (from object key in form.Keys where key.ToString().StartsWith("unitRole_") select form[key.ToString()]).ToList();
 
@@ -652,7 +659,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 									  .ToList();
 
 			if (query.Any(x => x.Counter > 1))
-				ModelState.AddModelError("", "Role Names need to be Unique, please ensure each name is not repeated.");
+				ModelState.AddModelError("", ScreenTexts.Get("Msg.Units.RoleNamesUnique"));
 
 			//if (!model.Unit.StationGroupId.HasValue || model.Unit.StationGroupId.Value == 0)
 			//	ModelState.AddModelError("", "You must select a Station Group to assign this unit to.");
@@ -740,7 +747,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					model.Types = await _unitsService.GetUnitTypesForDepartmentAsync(DepartmentId);
 
 					var groupsOnUdfError = new List<DepartmentGroup>();
-					groupsOnUdfError.Add(new DepartmentGroup { Name = "No Station" });
+					groupsOnUdfError.Add(new DepartmentGroup { Name = ScreenTexts.Get("Msg.Units.NoStation") });
 					groupsOnUdfError.AddRange(await _departmentGroupsService.GetAllStationGroupsForDepartmentAsync(DepartmentId));
 					model.Stations = groupsOnUdfError;
 
@@ -778,7 +785,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var groups = new List<DepartmentGroup>();
 			groups.Add(new DepartmentGroup
 			{
-				Name = "No Station"
+				Name = ScreenTexts.Get("Msg.Units.NoStation")
 			});
 			groups.AddRange(await _departmentGroupsService.GetAllStationGroupsForDepartmentAsync(DepartmentId));
 			model.Stations = groups;
@@ -1208,7 +1215,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				eventJson.UnitName = eventRecord.Unit.Name;
 				var customState = await _customStateService.GetCustomUnitStateAsync(eventRecord);
 				// Custom statuses store their detail id, which has no UnitStateTypes description.
-				eventJson.State = customState?.ButtonText ?? StringHelpers.GetDescription(((UnitStateTypes)eventRecord.State));
+				eventJson.State = customState?.DisplayText() ?? BuiltInNames.Translate(StringHelpers.GetDescription((UnitStateTypes)eventRecord.State));
 				eventJson.Timestamp = eventRecord.Timestamp.TimeConverterToString(model.Department).ToString();
 				eventJson.Note = eventRecord.Note;
 				var destination = DestinationResolutionHelper.Resolve(eventRecord.DestinationId, eventRecord.DestinationType, customState?.DetailType, calls, stations, pois, _localizer);
@@ -1274,7 +1281,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				var customState = await _customStateService.GetCustomUnitStateAsync(e);
 
-				unitEvent.State = customState?.ButtonText;
+				unitEvent.State = customState?.DisplayText();
 				unitEvent.Timestamp = e.Timestamp.TimeConverterToString(department);
 				unitEvent.Note = e.Note;
 
@@ -1494,7 +1501,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					if (customState != null)
 					{
 						unitJson.StateId = state.State;
-						unitJson.State = customState.ButtonText;
+						unitJson.State = customState.DisplayText();
 						unitJson.StateColor = customState.ButtonColor;
 						unitJson.TextColor = customState.TextColor;
 						unitJson.Timestamp = state.Timestamp.TimeConverterToString(department);
@@ -1502,7 +1509,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					else
 					{
 						unitJson.StateId = state.State;
-						unitJson.State = "Unknown";
+						unitJson.State = _localizer["Unknown"];
 						unitJson.StateColor = "#d1dade";
 						unitJson.TextColor = "#5E5E5E";
 						unitJson.Timestamp = state.Timestamp.TimeConverterToString(department);
@@ -1553,16 +1560,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var customState = await CustomStatesHelper.GetCustomUnitState(state);
 
 					unitJson.StateId = state.State;
-					unitJson.State = customState.ButtonText;
-					unitJson.StateColor = customState.ButtonColor;
-					unitJson.TextColor = customState.TextColor;
+					unitJson.State = customState?.DisplayText() ?? _localizer["Unknown"];
+					unitJson.StateColor = customState?.ButtonColor ?? "#d1dade";
+					unitJson.TextColor = customState?.TextColor ?? "#5E5E5E";
 					unitJson.Timestamp = state.Timestamp.TimeConverterToString(department);
 
 
 					// An ETA is a distance from the unit's position, so it needs See Unit Locations like the position itself.
 					if (String.IsNullOrWhiteSpace(callLat) || String.IsNullOrWhiteSpace(callLong) ||
 						!await _authorizationService.CanUserViewUnitLocationViaMatrixAsync(unit.UnitId, UserId, DepartmentId))
-						unitJson.Eta = "N/A";
+						unitJson.Eta = ScreenTexts.Get("Msg.NotAvailable");
 					else
 					{
 						var location = await _unitsService.GetLatestUnitLocationForDepartmentAsync(DepartmentId, state.UnitId);
@@ -1574,7 +1581,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 							if (eta > 0)
 								unitJson.Eta = $"{Math.Round(eta / 60, MidpointRounding.AwayFromZero)}m";
 							else
-								unitJson.Eta = "N/A";
+								unitJson.Eta = ScreenTexts.Get("Msg.NotAvailable");
 						}
 						else if (!String.IsNullOrWhiteSpace(state.GeoLocationData))
 						{
@@ -1583,10 +1590,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 							if (eta > 0)
 								unitJson.Eta = $"{Math.Round(eta / 60, MidpointRounding.AwayFromZero)}m";
 							else
-								unitJson.Eta = "N/A";
+								unitJson.Eta = ScreenTexts.Get("Msg.NotAvailable");
 						}
 						else
-							unitJson.Eta = "N/A";
+							unitJson.Eta = ScreenTexts.Get("Msg.NotAvailable");
 					}
 				}
 
@@ -1627,7 +1634,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			foreach (var state in activeDetails.OrderBy(x => x.Order))
 			{
-				sb.Append($"<option value='{state.CustomStateDetailId}'>{HttpUtility.HtmlEncode(state.ButtonText)}</option>");
+				sb.Append($"<option value='{state.CustomStateDetailId}'>{HttpUtility.HtmlEncode(state.DisplayText())}</option>");
 			}
 
 			buttonHtml = sb.ToString();
@@ -1648,7 +1655,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			foreach (var state in activeDetails.OrderBy(x => x.Order))
 			{
-				sb.Append($"<option value='{state.CustomStateDetailId}'>{HttpUtility.HtmlEncode(state.ButtonText)}</option>");
+				sb.Append($"<option value='{state.CustomStateDetailId}'>{HttpUtility.HtmlEncode(state.DisplayText())}</option>");
 			}
 
 			buttonHtml = sb.ToString();
@@ -1676,7 +1683,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var destinationPois = await _mappingService.GetDestinationPOIsForDepartmentAsync(DepartmentId);
 			var sb = new StringBuilder();
 
-			sb.Append("<option value=''>None</option>");
+			sb.Append($"<option value=''>{HttpUtility.HtmlEncode(_localizer["None"].Value)}</option>");
 
 			if (state != null)
 			{
@@ -1902,19 +1909,39 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (String.IsNullOrWhiteSpace(buttonHtml))
 			{
-				StringBuilder sb = new StringBuilder();
-				sb.Append($"<ul class='dropdown-menu unitStateList_{unitId}'>");
-				sb.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitState", unitId, null, 0)}'>Available</a></li>");
-				sb.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitState", unitId, null, 3)}'>Committed</a></li>");
-				sb.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitState", unitId, null, 1)}'>Delayed</a></li>");
-				sb.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitState", unitId, null, 4)}'>Out Of Service</a></li>");
-				sb.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitState", unitId, null, 2)}'>Unavailable</a></li>");
-				sb.Append("</ul>");
-
-				buttonHtml = sb.ToString();
+				buttonHtml = BuildStandardUnitStateMenuHtml(unitId, "SetUnitState", unitId, null);
 			}
 
 			return Content(buttonHtml);
+		}
+
+		/// <summary>The built-in unit statuses, for a unit (or unit type) without its own status set.</summary>
+		private string BuildStandardUnitStateMenuHtml(int cssKey, string actionName, int? unitId, IReadOnlyCollection<int> unitIds)
+		{
+			var statuses = new (UnitStateTypes State, string Text)[]
+			{
+				(UnitStateTypes.Available, _localizer["Available"]),
+				(UnitStateTypes.Committed, _localizer["Committed"]),
+				(UnitStateTypes.Delayed, _localizer["Delayed"]),
+				(UnitStateTypes.OutOfService, ScreenTexts.Get("Msg.Status.OutOfService")),
+				(UnitStateTypes.Unavailable, _localizer["Unavailable"])
+			};
+
+			var sb = new StringBuilder();
+			sb.Append($"<ul class='dropdown-menu unitStateList_{cssKey}'>");
+			foreach (var status in statuses)
+				sb.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref(actionName, unitId, unitIds, (int)status.State)}'>{HttpUtility.HtmlEncode(status.Text)}</a></li>");
+			sb.Append("</ul>");
+
+			return sb.ToString();
+		}
+
+		/// <summary>A <see cref="ScreenTexts"/> string in the member's language with the department's own words for renamed terms.</summary>
+		private string TextWithTerms(string key)
+		{
+			var text = ScreenTexts.Get(key);
+			var terms = DepartmentTerminology.CurrentSubstitution(HttpContext);
+			return terms == null || terms.IsEmpty ? text : terms.Apply(text, match => DepartmentTermScopes.Applies(null, null, match));
 		}
 
 		[HttpGet]
@@ -1942,16 +1969,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (String.IsNullOrWhiteSpace(buttonHtml))
 			{
-				StringBuilder sb2 = new StringBuilder();
-				sb2.Append($"<ul class='dropdown-menu unitStateList_{stateId}'>");
-				sb2.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitStateForMultiple", null, targetUnitIds, 0)}'>Available</a></li>");
-				sb2.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitStateForMultiple", null, targetUnitIds, 3)}'>Committed</a></li>");
-				sb2.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitStateForMultiple", null, targetUnitIds, 1)}'>Delayed</a></li>");
-				sb2.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitStateForMultiple", null, targetUnitIds, 4)}'>Out Of Service</a></li>");
-				sb2.Append($"<li><a href='#' data-post-url='{BuildUnitStateHref("SetUnitStateForMultiple", null, targetUnitIds, 2)}'>Unavailable</a></li>");
-				sb2.Append("</ul>");
-
-				buttonHtml = sb2.ToString();
+				buttonHtml = BuildStandardUnitStateMenuHtml(stateId, "SetUnitStateForMultiple", null, targetUnitIds);
 			}
 
 			return Content(buttonHtml);
@@ -2031,7 +2049,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return _customStateService.GetDefaultUnitStatuses();
 		}
 
-		private static void AppendDestinationOptions(StringBuilder sb, CustomStateDetail state, List<Call> activeCalls, List<DepartmentGroup> stations, List<Poi> destinationPois,
+		private void AppendDestinationOptions(StringBuilder sb, CustomStateDetail state, List<Call> activeCalls, List<DepartmentGroup> stations, List<Poi> destinationPois,
 			string callsLabel, string callPrefix, UnitDestinationRanking ranking = null)
 		{
 			if (state.DetailType.SupportsCalls())
@@ -2046,10 +2064,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (state.DetailType.SupportsStations())
 			{
-				sb.Append("<optgroup label='Stations'>");
+				sb.Append($"<optgroup label='{HttpUtility.HtmlEncode(_localizer["Stations"].Value)}'>");
 				foreach (var station in stations)
 				{
-					sb.Append($"<option value='{(int)DestinationEntityTypes.Station}:{station.DepartmentGroupId}'>Station: {HttpUtility.HtmlEncode(station.Name)}</option>");
+					sb.Append($"<option value='{(int)DestinationEntityTypes.Station}:{station.DepartmentGroupId}'>{HttpUtility.HtmlEncode($"{_localizer["Station"].Value}: {station.Name}")}</option>");
 				}
 				sb.Append("</optgroup>");
 			}
@@ -2070,7 +2088,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 
 				var others = ranking == null ? destinationPois : destinationPois.Where(x => !ranking.IsRanked(x.PoiId)).ToList();
-				foreach (var poiGroup in others.GroupBy(x => !String.IsNullOrWhiteSpace(x.Type?.Name) ? x.Type.Name : "POIs"))
+				foreach (var poiGroup in others.GroupBy(x => !String.IsNullOrWhiteSpace(x.Type?.Name) ? x.Type.Name : _localizer["Pois"].Value))
 				{
 					sb.Append($"<optgroup label=\"{HttpUtility.HtmlEncode(poiGroup.Key)}\">");
 					foreach (var poi in poiGroup.OrderBy(x => x.Name).ThenBy(x => x.Address).ThenBy(x => x.Note))
@@ -2091,7 +2109,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var withoutDestinationHref = BuildUnitStateHref(actionWithoutDestination, unitId, unitIds, state.CustomStateDetailId);
 				var buttonColor = HttpUtility.HtmlAttributeEncode(state.ButtonColor ?? string.Empty);
-				var buttonText = HttpUtility.HtmlEncode(state.ButtonText);
+				var buttonText = HttpUtility.HtmlEncode(state.DisplayText());
 
 				if (state.DetailType == (int)CustomStateDetailTypes.None)
 				{
@@ -2160,7 +2178,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return HttpUtility.HtmlAttributeEncode(href);
 		}
 
-		private static void AppendDestinationMenuEntries(StringBuilder sb, int? unitId, IReadOnlyCollection<int> unitIds, string actionWithDestination, IEnumerable<Call> activeCalls, IEnumerable<DepartmentGroup> stations, IEnumerable<Poi> destinationPois, CustomStateDetail state,
+		private void AppendDestinationMenuEntries(StringBuilder sb, int? unitId, IReadOnlyCollection<int> unitIds, string actionWithDestination, IEnumerable<Call> activeCalls, IEnumerable<DepartmentGroup> stations, IEnumerable<Poi> destinationPois, CustomStateDetail state,
 			string callsLabel)
 		{
 			if (state.DetailType.SupportsCalls())
@@ -2176,7 +2194,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (state.DetailType.SupportsStations())
 			{
-				sb.Append("<li class='dropdown-header'>Stations</li>");
+				sb.Append($"<li class='dropdown-header'>{HttpUtility.HtmlEncode(_localizer["Stations"].Value)}</li>");
 				foreach (var station in stations)
 				{
 					var stationHref = BuildUnitStateHref(actionWithDestination, unitId, unitIds, state.CustomStateDetailId, (int)DestinationEntityTypes.Station, station.DepartmentGroupId);
@@ -2187,7 +2205,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (state.DetailType.SupportsPois())
 			{
-				foreach (var poiGroup in destinationPois.GroupBy(x => !String.IsNullOrWhiteSpace(x.Type?.Name) ? x.Type.Name : "POIs"))
+				foreach (var poiGroup in destinationPois.GroupBy(x => !String.IsNullOrWhiteSpace(x.Type?.Name) ? x.Type.Name : _localizer["Pois"].Value))
 				{
 					var poiGroupLabel = HttpUtility.HtmlEncode(poiGroup.Key);
 					sb.Append($"<li class='dropdown-header'>{poiGroupLabel}</li>");

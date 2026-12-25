@@ -60,9 +60,7 @@ namespace Resgrid.Services
 			if (user == null)
 				return ContactVerificationSendStatus.ContactNotConfigured;
 
-			string emailAddress = !string.IsNullOrWhiteSpace(profile.MembershipEmail)
-				? profile.MembershipEmail
-				: user.Email;
+			string emailAddress = AccountEmail(profile, user);
 
 			if (string.IsNullOrWhiteSpace(emailAddress))
 				return ContactVerificationSendStatus.ContactNotConfigured;
@@ -77,7 +75,7 @@ namespace Resgrid.Services
 			profile.EmailVerificationSendCount = emailSendCount;
 
 			string code = GenerateCode();
-			profile.EmailVerificationCode = _encryptionService.Encrypt(code);
+			profile.EmailVerificationCode = _encryptionService.Encrypt(code + "|" + AddressFingerprint(emailAddress));
 			profile.EmailVerificationCodeExpiry = DateTime.UtcNow.AddMinutes(Config.VerificationConfig.VerificationCodeExpiryMinutes);
 
 			await _userProfileService.SaveProfileAsync(departmentId, profile, cancellationToken);
@@ -244,8 +242,13 @@ namespace Resgrid.Services
 				try
 				{
 					string decryptedCode = _encryptionService.Decrypt(storedCode);
-					if (string.Equals(decryptedCode.Trim(), code.Trim(), StringComparison.Ordinal))
-						success = true;
+					// An email code is stored with the address it went to, so it never verifies an address the account changed to since.
+					// Codes stored before that carry no address and run out within minutes.
+					var separator = decryptedCode.IndexOf('|');
+					var storedValue = separator < 0 ? decryptedCode : decryptedCode.Substring(0, separator);
+					if (string.Equals(storedValue.Trim(), code.Trim(), StringComparison.Ordinal))
+						success = separator < 0 || type != ContactVerificationType.Email ||
+							string.Equals(decryptedCode.Substring(separator + 1), AddressFingerprint(AccountEmail(profile, _usersService.GetUserById(userId))), StringComparison.Ordinal);
 				}
 				catch (CryptographicException)
 				{
@@ -352,6 +355,12 @@ namespace Resgrid.Services
 		}
 
 		// ── Private helpers ──────────────────────────────────────────────────────────
+
+		private static string AccountEmail(UserProfile profile, Resgrid.Model.Identity.IdentityUser user) =>
+			!string.IsNullOrWhiteSpace(profile.MembershipEmail) ? profile.MembershipEmail : user?.Email;
+
+		private static string AddressFingerprint(string emailAddress) =>
+			Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes((emailAddress ?? string.Empty).Trim().ToLowerInvariant())));
 
 		private static string GenerateCode()
 		{

@@ -690,4 +690,7 @@
     <value>أُغلق استطلاع التوفر للانتشار. شكرًا على إجابتك.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>بدأ قسمك عددًا كبيرًا جدًا من الاستدعاءات أو أرسل عددًا كبيرًا جدًا من الرسائل خلال وقت قصير. حاول مرة أخرى لاحقًا.</value>
+  </data>
 </root>

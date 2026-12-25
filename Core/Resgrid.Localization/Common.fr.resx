@@ -885,4 +885,10 @@
   <data name="ExternalEmailLimitReached" xml:space="preserve">
     <value>Votre département a atteint sa limite d'envoi pour le moment ; l'e-mail de bienvenue ne peut donc pas être envoyé et cette personne n'a pas été ajoutée. Réessayez plus tard ou ajoutez-la sans envoyer l'e-mail de bienvenue.</value>
   </data>
+  <data name="DepartmentLinkAlreadyExists" xml:space="preserve">
+    <value>Votre service a déjà un lien vers ce service.</value>
+  </data>
+  <data name="InvalidEmailAddress" xml:space="preserve">
+    <value>Saisissez uniquement l'adresse e-mail, par exemple nom@example.com.</value>
+  </data>
 </root>

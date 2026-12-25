@@ -49,7 +49,7 @@ else
 			@foreach (var state in Model.States.GetActiveDetails())
 			{
 				<div style="padding-top: 4px; text-align: center;">
-					<a class="btn btn-large btn-block" style="width: 85%;color: @state.TextColor;background-color: @state.ButtonColor;" onclick="resgrid.home.dashboard.customAction(@state.CustomStateDetailId);" href="#">@state.ButtonText</a>
+					<a class="btn btn-large btn-block" style="width: 85%;color: @state.TextColor;background-color: @state.ButtonColor;" onclick="resgrid.home.dashboard.customAction(@state.CustomStateDetailId);" href="#">@state.DisplayText()</a>
 				</div>
 			}
 		</div>

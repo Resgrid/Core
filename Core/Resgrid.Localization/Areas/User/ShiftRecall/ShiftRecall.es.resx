@@ -690,4 +690,7 @@
     <value>El sondeo de disponibilidad para el despliegue está cerrado. Gracias por responder.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Su departamento ha iniciado demasiadas convocatorias o enviado demasiados mensajes en poco tiempo. Inténtelo más tarde.</value>
+  </data>
 </root>

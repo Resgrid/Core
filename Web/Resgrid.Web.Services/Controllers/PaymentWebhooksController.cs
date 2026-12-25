@@ -32,6 +32,7 @@ namespace Resgrid.Web.Services.Controllers
 		}
 
 		[HttpPost("stripe")]
+		[RequestSizeLimit(1_048_576)]
 		public async Task<IActionResult> Stripe(CancellationToken cancellationToken)
 		{
 			if (!PaymentConnectConfig.Enabled)

@@ -73,6 +73,37 @@ namespace Resgrid.Services
 			return true;
 		}
 
+		public async Task<JoinInviteResult> CreateJoinInviteAsync(Department department, string addingUserId, string emailAddress, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			var invites = await _invitesRepository.GetAllByDepartmentIdAsync(department.DepartmentId) ?? Enumerable.Empty<Invite>();
+			if (invites.Any(x => x.Kind == (int)InviteKinds.ImportJoin && !x.CompletedOn.HasValue && x.SendState != (int)InviteSendStates.Revoked &&
+			    string.Equals(x.EmailAddress, emailAddress, StringComparison.OrdinalIgnoreCase)))
+				return JoinInviteResult.AlreadyPending;
+
+			if (!await _departmentAbuseLimiter.TryAcquireExternalEmailAsync(department, 1, cancellationToken))
+				return JoinInviteResult.LimitReached;
+
+			var sendingUser = _usersService.GetUserById(addingUserId);
+			var sendingProfile = await _userProfileService.GetProfileByUserIdAsync(addingUserId);
+
+			var invite = new Invite
+			{
+				Code = Guid.NewGuid(),
+				DepartmentId = department.DepartmentId,
+				EmailAddress = emailAddress,
+				SendingUserId = addingUserId,
+				SentOn = DateTime.UtcNow,
+				Kind = (int)InviteKinds.ImportJoin,
+				SendState = (int)InviteSendStates.Sent
+			};
+			await _invitesRepository.SaveOrUpdateAsync(invite, cancellationToken);
+
+			invite.Department = department;
+			await _emailService.SendInviteAsync(invite, sendingProfile?.FullName?.AsFirstNameLastName ?? department.Name, sendingUser?.Email);
+
+			return JoinInviteResult.Sent;
+		}
+
 		public async Task<Invite> GetInviteByCodeAsync(Guid inviteCode)
 		{
 			return await _invitesRepository.GetInviteByCodeAsync(inviteCode);

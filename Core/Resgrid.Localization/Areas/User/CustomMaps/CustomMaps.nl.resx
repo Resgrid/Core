@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomMapsPageTitle" xml:space="preserve">
+    <value>Aangepaste kaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomMapsHeader" xml:space="preserve">
+    <value>Aangepaste kaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCustomMap" xml:space="preserve">
+    <value>Nieuwe eigen kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabAll" xml:space="preserve">
+    <value>Alle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabIndoor" xml:space="preserve">
+    <value>Binnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOutdoor" xml:space="preserve">
+    <value>Buiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabEvent" xml:space="preserve">
+    <value>Evenement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabCustom" xml:space="preserve">
+    <value>Aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Layers" xml:space="preserve">
+    <value>Lagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteMapConfirm" xml:space="preserve">
+    <value>Weet u zeker dat u deze kaart wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCustomMapPageTitle" xml:space="preserve">
+    <value>Nieuwe eigen kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCustomMapHeader" xml:space="preserve">
+    <value>Nieuwe eigen kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewBreadcrumb" xml:space="preserve">
+    <value>Nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapType" xml:space="preserve">
+    <value>Kaarttype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapTypeIndoor" xml:space="preserve">
+    <value>Binnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapTypeOutdoor" xml:space="preserve">
+    <value>Buiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapTypeEvent" xml:space="preserve">
+    <value>Evenement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapTypeCustom" xml:space="preserve">
+    <value>Aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NamePlaceholder" xml:space="preserve">
+    <value>bijv. hoofdziekenhuis, concertzaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DescriptionPlaceholder" xml:space="preserve">
+    <value>Optionele beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawBounds" xml:space="preserve">
+    <value>Grenzen tekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawBoundsHelp" xml:space="preserve">
+    <value>Teken een rechthoek op de kaart hieronder om de grenzen vast te leggen. Klik op de kaart om het middelpunt in te stellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawBoundsEditHelp" xml:space="preserve">
+    <value>Teken een rechthoek op de kaart hieronder om de grenzen bij te werken. Klik op de kaart om het middelpunt in te stellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCustomMapPageTitle" xml:space="preserve">
+    <value>Eigen kaart bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCustomMapHeader" xml:space="preserve">
+    <value>Eigen kaart bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditBreadcrumb" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayersPageTitlePrefix" xml:space="preserve">
+    <value>Lagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayersHeaderPrefix" xml:space="preserve">
+    <value>Lagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayersBreadcrumb" xml:space="preserve">
+    <value>Lagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLayerTitle" xml:space="preserve">
+    <value>Laag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerName" xml:space="preserve">
+    <value>Naam van de laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerNamePlaceholder" xml:space="preserve">
+    <value>bijv. verdieping 1, basiskaart, infrastructuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerOrder" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerType" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerTypeFloorPlan" xml:space="preserve">
+    <value>Grondplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerTypeOverlay" xml:space="preserve">
+    <value>Overlay</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerTypeDataLayer" xml:space="preserve">
+    <value>Gegevenslaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerTypeInfrastructure" xml:space="preserve">
+    <value>Infrastructuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerImage" xml:space="preserve">
+    <value>Afbeelding van de laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>De afbeelding kon niet worden gebruikt. Upload een PNG-, JPEG-, GIF-, BMP- of WebP-afbeelding van maximaal 150 megapixel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerImageHelp" xml:space="preserve">
+    <value>Afbeeldingen groter dan 2048 px worden automatisch in tegels verdeeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLayerButton" xml:space="preserve">
+    <value>Laag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HasImage" xml:space="preserve">
+    <value>Heeft afbeelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tiled" xml:space="preserve">
+    <value>In tegels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionEditor" xml:space="preserve">
+    <value>Zone-editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteLayerConfirm" xml:space="preserve">
+    <value>Deze laag verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionEditorPageTitlePrefix" xml:space="preserve">
+    <value>Zone-editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionEditorBreadcrumb" xml:space="preserve">
+    <value>Zone-editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionsTitle" xml:space="preserve">
+    <value>Zones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionPropertiesTitle" xml:space="preserve">
+    <value>Eigenschappen van de zone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionNameLabel" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeLabel" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeRoom" xml:space="preserve">
+    <value>Kamer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeWing" xml:space="preserve">
+    <value>Vleugel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeCorridor" xml:space="preserve">
+    <value>Gang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeStairwell" xml:space="preserve">
+    <value>Trappenhuis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeElevator" xml:space="preserve">
+    <value>Lift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeHazardZone" xml:space="preserve">
+    <value>Gevarenzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeAssemblyPoint" xml:space="preserve">
+    <value>Verzamelpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeStagingArea" xml:space="preserve">
+    <value>Verzamelplaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeAccessPoint" xml:space="preserve">
+    <value>Toegangspunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeUtility" xml:space="preserve">
+    <value>Nutsvoorziening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeSearchGrid" xml:space="preserve">
+    <value>Zoekraster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeStage" xml:space="preserve">
+    <value>Podium</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeGate" xml:space="preserve">
+    <value>Poort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeEntrance" xml:space="preserve">
+    <value>Ingang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeParkingArea" xml:space="preserve">
+    <value>Parkeerzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeVendorArea" xml:space="preserve">
+    <value>Standhouderszone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeEmergencyLane" xml:space="preserve">
+    <value>Noodstrook</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeDistrict" xml:space="preserve">
+    <value>District</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionTypeCustom" xml:space="preserve">
+    <value>Aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionColorLabel" xml:space="preserve">
+    <value>Kleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionDescriptionLabel" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionSearchable" xml:space="preserve">
+    <value>Doorzoekbaar bij dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionDispatchable" xml:space="preserve">
+    <value>Alarmeerbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRegion" xml:space="preserve">
+    <value>Zone opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dispatchable" xml:space="preserve">
+    <value>Alarmeerbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPageTitlePrefix" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportHeaderPrefix" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportBreadcrumb" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportGeospatialTitle" xml:space="preserve">
+    <value>Geografische gegevens importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetLayer" xml:space="preserve">
+    <value>Doellaag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="File" xml:space="preserve">
+    <value>Bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportFileHelp" xml:space="preserve">
+    <value>Ondersteunde indelingen: GeoJSON (.geojson, .json), KML (.kml), KMZ (.kmz)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportHistoryTitle" xml:space="preserve">
+    <value>Importgeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Fout</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLayersAvailable" xml:space="preserve">
+    <value>Geen lagen beschikbaar. Maak eerst een laag aan voordat u importeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PleaseSelectTargetLayer" xml:space="preserve">
+    <value>Selecteer een doellaag voordat u importeert. Maak eerst een laag aan als er nog geen is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionBulkTitle" xml:space="preserve">
+    <value>Alle zones verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionBulkHelp" xml:space="preserve">
+    <value>Verwijdert alle {0:N0} zones uit deze laag en behoudt de laag, bijvoorbeeld nadat een bestand in de verkeerde laag is geïmporteerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionBulkConfirmCount" xml:space="preserve">
+    <value>Typ het aantal te verwijderen zones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionBulkConfirm" xml:space="preserve">
+    <value>{0} zones uit deze laag verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionBulkCountMismatch" xml:space="preserve">
+    <value>Typ {0} om te bevestigen, het aantal zones in deze laag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionBulkConfirmRequired" xml:space="preserve">
+    <value>Typ het aantal te verwijderen zones om te bevestigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegionBulkDeleted" xml:space="preserve">
+    <value>{0:N0} zones verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

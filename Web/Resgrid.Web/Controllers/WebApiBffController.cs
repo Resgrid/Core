@@ -202,7 +202,11 @@ namespace Resgrid.Web.Controllers
 					var message = new HttpRequestMessage(new HttpMethod(Request.Method), target);
 					message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
 					message.Headers.TryAddWithoutValidation("Accept", Request.Headers.Accept.ToArray());
-					message.Headers.TryAddWithoutValidation("Accept-Language", Request.Headers.AcceptLanguage.ToArray());
+					// Admin Assist answers with screen text, so it needs the language chosen on the site, not the browser's.
+					if (adminAssist)
+						message.Headers.TryAddWithoutValidation("Accept-Language", CultureInfo.CurrentUICulture.Name);
+					else
+						message.Headers.TryAddWithoutValidation("Accept-Language", Request.Headers.AcceptLanguage.ToArray());
 					message.Headers.TryAddWithoutValidation("X-Resgrid-Client", "web");
 					if (forwardedGrant != null)
 						message.Headers.TryAddWithoutValidation("X-Resgrid-Protected-Grant", forwardedGrant);
@@ -302,10 +306,15 @@ namespace Resgrid.Web.Controllers
 			var tokenUri = new Uri(new Uri(SystemBehaviorConfig.ResgridApiBaseUrl.TrimEnd('/') + "/"),
 				"api/v4/connect/token");
 
+			// As on the proxied calls: the API's audit rows and per-address rules see the person, not this host.
+			var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+
 			HttpRequestMessage CreateExchange()
 			{
 				var message = new HttpRequestMessage(HttpMethod.Post, tokenUri);
 				message.Headers.TryAddWithoutValidation("X-Resgrid-Internal-Key", ApiConfig.BackendInternalApikey);
+				if (!string.IsNullOrWhiteSpace(clientIp))
+					message.Headers.TryAddWithoutValidation("X-Forwarded-For", clientIp);
 				message.Content = new FormUrlEncodedContent(new Dictionary<string, string>
 				{
 					["grant_type"] = "web_session",

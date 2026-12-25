@@ -22,13 +22,13 @@
         if (!field) { field = document.createElement('input'); field.type = 'hidden'; field.name = name; form.appendChild(field); }
         field.value = value || '';
     }
-    document.querySelectorAll('form.inventory-navigation, form.inventory-command').forEach(form => {
+    document.querySelectorAll('form.inventory-navigation, form.inventory-command, form.rg-signature-form').forEach(form => {
         if (form.method.toLowerCase() !== 'post') return;
         if (settings.grant) { hidden(form, '__ResgridProtectedGrant', settings.grant); hidden(form, '__ResgridProtectedGrantExpiresOn', settings.expiry); }
     });
     settings.grant = null; document.getElementById('inventory-settings').textContent = '';
     $(function () {
-    document.querySelectorAll('form.inventory-navigation, form.inventory-command').forEach(form => {
+    document.querySelectorAll('form.inventory-navigation, form.inventory-command, form.rg-signature-form').forEach(form => {
         if (form.method.toLowerCase() === 'post' && settings.protectedData && window.resgridAdpReveal) window.resgridAdpReveal.bindForm(form);
     });
     document.querySelectorAll('form.inventory-command').forEach(form => form.addEventListener('submit', async event => {

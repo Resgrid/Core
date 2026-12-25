@@ -568,7 +568,7 @@ namespace Resgrid.Services
 			AttachmentHygieneResult clean;
 			try
 			{
-				var info = SixLabors.ImageSharp.Image.Identify(data);
+				var info = SafeImages.Identify(data);
 				if (info == null || (long)info.Width * info.Height > RecordAttachmentHygiene.MaxPixels) throw new ChecklistException(400, "Evidence image dimensions exceed the limit.");
 				clean = RecordAttachmentHygiene.Sanitize(fileName, contentType, data);
 			}

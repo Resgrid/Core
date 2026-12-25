@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Invoicing;
 using Resgrid.Model.Services;
@@ -449,8 +450,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var multipliers = Resgrid.Framework.JsonInput.Read<Dictionary<string, decimal>>(input.RateMultipliersJson, nameof(input.RateMultipliersJson));
 					foreach (var multiplier in multipliers)
 					{
-						if (!Enum.GetNames<PayCodes>().Contains(multiplier.Key, StringComparer.OrdinalIgnoreCase)) throw new Resgrid.Framework.JsonInputException("RateMultipliersJson: $." + multiplier.Key + ": use a pay code from " + string.Join(", ", Enum.GetNames<PayCodes>()) + ".");
-						if (multiplier.Value < 0) throw new Resgrid.Framework.JsonInputException("RateMultipliersJson: $." + multiplier.Key + ": use zero or a positive multiplier.");
+						if (!Enum.GetNames<PayCodes>().Contains(multiplier.Key, StringComparer.OrdinalIgnoreCase)) throw new Resgrid.Framework.JsonInputException(ScreenTexts.Get("Workforce.RateMultiplierPayCode", multiplier.Key, string.Join(", ", Enum.GetNames<PayCodes>())));
+						if (multiplier.Value < 0) throw new Resgrid.Framework.JsonInputException(ScreenTexts.Get("Workforce.RateMultiplierNegative", multiplier.Key));
 					}
 				}
 			}
@@ -598,7 +599,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (string.IsNullOrWhiteSpace(deploymentId) && !callId.HasValue) return RedirectToAction("CostRuns");
 			var view = Page(new WorkforceUsageView { DeploymentId = deploymentId, CallId = callId });
 			if (!string.IsNullOrWhiteSpace(deploymentId)) { view.ContextLabel = (await _deployments.GetDeploymentByIdAsync(deploymentId, DepartmentId))?.Name ?? deploymentId; view.Entries = await _costing.GetUsageForDeploymentAsync(deploymentId, DepartmentId); }
-			else { view.ContextLabel = (await _calls.GetCallByIdAsync(callId.Value))?.Name ?? $"#{callId}"; view.Entries = await _costing.GetUsageForCallAsync(callId.Value, DepartmentId); }
+			else { view.ContextLabel = await CallLabelAsync(callId.Value); view.Entries = await _costing.GetUsageForCallAsync(callId.Value, DepartmentId); }
 			view.Units = await UnitItemsAsync(view.Entries?.Select(e => e.UnitId));
 			view.UnitNames = view.Units.ToDictionary(u => int.Parse(u.Value), u => u.Text);
 			if (edit == "new") view.Editing = new ResourceUsageEntry { DepartmentId = DepartmentId, DeploymentId = deploymentId, CallId = callId, UsageDate = Resgrid.Web.Helpers.DepartmentTime.From(ViewData).Today, Phase = (int)UsagePhases.Incident };
@@ -631,6 +632,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			await _costing.DeleteUsageEntryAsync(id, DepartmentId, UserId, Ip, Agent);
 			return Saved("Usage", new { deploymentId, callId });
 		}, "CostRuns");
+
+		/// <summary>The call's name, or only its id when it is missing or another department's.</summary>
+		private async Task<string> CallLabelAsync(int callId)
+		{
+			var call = await _calls.GetCallByIdAsync(callId);
+			return call != null && call.DepartmentId == DepartmentId && !string.IsNullOrWhiteSpace(call.Name) ? call.Name : $"#{callId}";
+		}
 
 		/// <summary>The stored row (never the posted one) is the caller's own reading, still unapproved, in the context they named.</summary>
 		private async Task<bool> IsOwnUnapprovedUsageAsync(string usageId, string deploymentId, int? callId)
@@ -681,7 +689,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var view = Page(new WorkforceCostRunView { Run = run, Summary = await _costing.GetFieldCostSummaryAsync(id, DepartmentId) });
 			if (!string.IsNullOrWhiteSpace(run.DeploymentId)) { view.ContextLabel = (await _deployments.GetDeploymentByIdAsync(run.DeploymentId, DepartmentId))?.Name; view.Comparison = await _costing.CompareEstimateToActualAsync(run.DeploymentId, DepartmentId); }
 			else if (!string.IsNullOrWhiteSpace(run.BidId)) { var bid = await _bids.GetBidByIdAsync(run.BidId, DepartmentId); view.ContextLabel = bid == null ? run.BidId : $"{bid.NumberLabel()} {bid.Title}"; }
-			else if (run.CallId.HasValue) view.ContextLabel = (await _calls.GetCallByIdAsync(run.CallId.Value))?.Name ?? $"#{run.CallId}";
+			else if (run.CallId.HasValue) view.ContextLabel = await CallLabelAsync(run.CallId.Value);
 			return View(view);
 		}
 

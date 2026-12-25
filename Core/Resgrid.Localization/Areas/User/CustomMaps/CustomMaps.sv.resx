@@ -216,6 +216,9 @@
   <data name="LayerImage" xml:space="preserve">
     <value>Lagerbild</value>
   </data>
+  <data name="LayerImageRejected" xml:space="preserve">
+    <value>Bilden kunde inte användas. Ladda upp en PNG-, JPEG-, GIF-, BMP- eller WebP-bild på högst 150 megapixlar.</value>
+  </data>
   <data name="LayerImageHelp" xml:space="preserve">
     <value>Bilder större än 2048 px delas automatiskt upp i plattor.</value>
   </data>

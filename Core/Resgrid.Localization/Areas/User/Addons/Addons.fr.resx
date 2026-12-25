@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Montant payé pour cette période de facturation : {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Inclus sur ce serveur</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Hébergé uniquement</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Ce serveur est auto-hébergé : le module complémentaire est inclus gratuitement pour chaque service. Un administrateur du service peut toujours désactiver son module.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Nécessite un service hébergé par Resgrid ; il n'est donc pas disponible sur un serveur auto-hébergé.</value></data>
 </root>

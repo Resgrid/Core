@@ -206,7 +206,7 @@ namespace Resgrid.Tests.Services
 		{
 			// Reports/Index lists every kind beside the classic reports; a missing key would silently show English or the raw key.
 			var strings = new System.Resources.ResourceManager("Resgrid.Localization.Areas.User.Inventory.Inventory", typeof(Resgrid.Localization.SupportedLocales).Assembly);
-			foreach (var language in Resgrid.Localization.SupportedLocales.GetSupportedCultures())
+			foreach (var language in Resgrid.Tests.Localization.LanguagesInProgress.CulturesFor("Areas/User/Inventory/Inventory"))
 			{
 				var resources = strings.GetResourceSet(CultureInfo.GetCultureInfo(language), true, false);
 				resources.Should().NotBeNull(language);

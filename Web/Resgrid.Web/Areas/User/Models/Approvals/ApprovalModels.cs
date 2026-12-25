@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Resgrid.Model;
 using Resgrid.Model.Approvals;
 using Resgrid.Web.Areas.User.Models.Signatures;
+using Resgrid.Web.Helpers;
 
 namespace Resgrid.Web.Areas.User.Models.Approvals
 {
@@ -103,6 +104,7 @@ namespace Resgrid.Web.Areas.User.Models.Approvals
 		public Dictionary<string, string> Names { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 		public bool IsAdmin { get; set; }
 		public string CurrentUserId { get; set; }
+		public DepartmentTime Time { get; set; }
 		public string Message { get; set; }
 	}
 

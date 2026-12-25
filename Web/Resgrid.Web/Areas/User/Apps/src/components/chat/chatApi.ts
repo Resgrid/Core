@@ -1,5 +1,6 @@
 // Typed fetch wrappers for the v4 Chat + Chatbot APIs. Bearer + base URL follow runtime/api.ts.
 import { ApiError, apiAuthHeaders, apiFetchJson, buildApiUrl, type ApiQuery } from '../../runtime/api';
+import { screenText } from '../../runtime/screenText';
 import { setAuthError } from './chatStore';
 import type {
   ApiItemResult,
@@ -307,7 +308,7 @@ export async function getChatbotChannel(): Promise<ChatbotChannelInfo | null> {
     }
     return {
       ChatChannelId: channelId,
-      Name: (data.Name ?? data.name ?? 'Assistant') as string,
+      Name: (data.Name ?? data.name ?? screenText('Chat.Assistant', 'Assistant')) as string,
       LastMessageSeq: Number(data.LastMessageSeq ?? data.lastMessageSeq ?? 0),
       LastMessageOn: (data.LastMessageOn ?? data.lastMessageOn ?? null) as string | null,
     };

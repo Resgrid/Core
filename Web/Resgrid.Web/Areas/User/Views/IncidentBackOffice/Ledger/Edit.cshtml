@@ -45,7 +45,7 @@
     </div>
 
     <div class="row">
-        <div class="@(Model.IsNew || (Model.NextStatuses.Count == 0 && Model.Children.Count == 0 && Model.RowActions.Count == 0) ? "col-lg-12" : "col-lg-8")">
+        <div class="@(Model.IsNew || (Model.NextStatuses.Count == 0 && Model.Children.Count == 0 && Model.RowActions.Count == 0 && Model.SignatureKind == null) ? "col-lg-12" : "col-lg-8")">
             <div class="ibox float-e-margins">
                 <div class="ibox-title"><h5>@title</h5></div>
                 <div class="ibox-content">
@@ -204,9 +204,14 @@
             </div>
         </div>
 
-        @if (!Model.IsNew && (Model.NextStatuses.Count > 0 || Model.Children.Count > 0 || Model.RowActions.Count > 0))
+        @if (!Model.IsNew && (Model.NextStatuses.Count > 0 || Model.Children.Count > 0 || Model.RowActions.Count > 0 || Model.SignatureKind != null))
         {
             <div class="col-lg-4">
+                @if (Model.SignatureKind != null)
+                {
+                    @* e-Sign §20: the row's signed decision (time approval, demob release approval, conflict-of-interest attestation, receipt acceptance). *@
+                    @await Component.InvokeAsync("SignaturePoint", new { kind = Model.SignatureKind.Value, subjectId = Model.Id })
+                }
                 @if (Model.RowActions.Count > 0)
                 {
                     <div class="ibox float-e-margins">
@@ -276,4 +281,9 @@
 }
 @section Scripts {
     <script src="~/js/app/internal/incidentbackoffice/incident-back-office.js" asp-append-version="true"></script>
+    @if (Model.SignatureKind != null && !Model.IsNew)
+    {
+        <script src="~/js/app/common/passkeys/resgrid.passkeys.js" asp-append-version="true"></script>
+        <script src="~/js/app/internal/signatures/resgrid.signatures.js" asp-append-version="true"></script>
+    }
 }

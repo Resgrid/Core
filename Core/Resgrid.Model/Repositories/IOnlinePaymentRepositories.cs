@@ -46,6 +46,11 @@ namespace Resgrid.Model.Repositories
 	public interface IPaymentProviderEventRepository : IRepository<PaymentConnectEvent>
 	{
 		Task<PaymentConnectEvent> GetByExternalEventIdAsync(int provider, string externalEventId);
+		/// <summary>
+		/// Takes over an event whose last attempt failed, or whose attempt began before <paramref name="startedBeforeUtc"/> and never finished
+		/// (the process stopped). One caller wins; false when another delivery holds the event or it is finished.
+		/// </summary>
+		Task<bool> TryReclaimAsync(string paymentConnectEventId, DateTime nowUtc, DateTime startedBeforeUtc, CancellationToken cancellationToken = default);
 		/// <summary>Health: newest ReceivedOn, or null.</summary>
 		Task<DateTime?> GetNewestReceivedOnAsync();
 		/// <summary>Health: newest ProcessedOn among Applied events, or null.</summary>

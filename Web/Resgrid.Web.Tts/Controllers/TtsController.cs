@@ -17,13 +17,16 @@ namespace Resgrid.Web.Tts.Controllers
 		private readonly ICacheService _cacheService;
 		private readonly ITtsPlaybackUrlService _ttsPlaybackUrlService;
 		private readonly TtsOptions _options;
+		private readonly TtsBatchLimiter _batchLimiter;
 
 		public TtsController(
 			ITtsService ttsService,
 			ICacheService cacheService,
 			ITtsPlaybackUrlService ttsPlaybackUrlService,
-			IOptions<TtsOptions> options)
+			IOptions<TtsOptions> options,
+			TtsBatchLimiter batchLimiter)
 		{
+			_batchLimiter = batchLimiter;
 			_ttsService = ttsService;
 			_cacheService = cacheService;
 			_ttsPlaybackUrlService = ttsPlaybackUrlService;
@@ -31,6 +34,7 @@ namespace Resgrid.Web.Tts.Controllers
 		}
 
 		[HttpPost]
+		[RequireTtsServiceKey]
 		[ProducesResponseType(typeof(TtsResponse), StatusCodes.Status200OK)]
 		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
 		public async Task<ActionResult<TtsResponse>> GenerateAsync([FromBody] TtsRequest request, CancellationToken cancellationToken)
@@ -48,10 +52,27 @@ namespace Resgrid.Web.Tts.Controllers
 		}
 
 		[HttpPost("batch")]
+		[RequireTtsServiceKey]
 		[ProducesResponseType(typeof(IReadOnlyCollection<TtsResponse>), StatusCodes.Status200OK)]
 		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
 		public async Task<ActionResult<IReadOnlyCollection<TtsResponse>>> GenerateBatchAsync([FromBody] List<TtsRequest> requests, CancellationToken cancellationToken)
 		{
+			if (requests?.Count > _batchLimiter.MaxItems)
+			{
+				return BadRequest(CreateProblemDetails($"A batch can hold at most {_batchLimiter.MaxItems} texts."));
+			}
+
+			if (requests?.Count > 0 && !_batchLimiter.TryAcquire(TtsRequestIdentity.ResolveRateLimitPartitionKey(HttpContext), requests.Count))
+			{
+				return StatusCode(StatusCodes.Status429TooManyRequests, new ProblemDetails
+				{
+					Status = StatusCodes.Status429TooManyRequests,
+					Title = "Rate limit exceeded",
+					Detail = "Too many TTS requests were received. Please retry shortly."
+				});
+			}
+
 			try
 			{
 				var responses = await _ttsService.GenerateBatchAsync(requests, cancellationToken);

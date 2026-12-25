@@ -316,6 +316,13 @@ namespace Resgrid.Services
 		private async Task<bool> TryAcquireInviteEmailAsync(int departmentId, CancellationToken cancellationToken)
 			=> await _abuseLimiter.TryAcquireExternalEmailAsync(await _departments.GetDepartmentByIdAsync(departmentId, false), 1, cancellationToken);
 
+		/// <summary>
+		/// Counts one portal account email. Anyone on the internet can ask for these, for any address, so they have caps of their own: they
+		/// must not use up the department's invitations or its members' verification codes.
+		/// </summary>
+		private async Task<bool> TryAcquireAccountEmailAsync(int departmentId, string email, CancellationToken cancellationToken)
+			=> await _abuseLimiter.TryAcquireLearnerAccountEmailAsync(await _departments.GetDepartmentByIdAsync(departmentId, false), email, cancellationToken);
+
 		public async Task<LmsExternalLearnerResult> UpdateAsync(int departmentId, int lmsExternalLearnerId, string firstName, string lastName, string organization,
 			string sponsorContactId, string billingContactId, string actingUserId, CancellationToken cancellationToken = default)
 		{
@@ -508,8 +515,9 @@ namespace Resgrid.Services
 			if (existing != null && existing.Status != (int)LmsExternalLearnerStatuses.Pending)
 			{
 				// No account enumeration: the page says the same thing; the mailbox owner is told to sign in or reset the password.
-				await SendAccountMailAsync(portal, existing.Email, existing.Language ?? registration.Language, LmsLearnerAccountMailKinds.AlreadyRegistered, null,
-					PortalUrl(portal, "SignIn"), TimeSpan.Zero, cancellationToken);
+				if (await TryAcquireAccountEmailAsync(departmentId, existing.Email, cancellationToken))
+					await SendAccountMailAsync(portal, existing.Email, existing.Language ?? registration.Language, LmsLearnerAccountMailKinds.AlreadyRegistered, null,
+						PortalUrl(portal, "SignIn"), TimeSpan.Zero, cancellationToken);
 				return new LmsExternalLearnerResult();
 			}
 
@@ -550,9 +558,13 @@ namespace Resgrid.Services
 				}
 			}
 
-			var token = await IssueTokenAsync(learner, LmsExternalLearnerTokenPurposes.VerifyEmail, LmsExternalLearnerRules.VerifyLifetime, registration.LmsClassSessionId, cancellationToken);
-			await SendAccountMailAsync(portal, learner.Email, learner.Language, LmsLearnerAccountMailKinds.VerifyEmail, learner.FirstName,
-				PortalUrl(portal, "Verify?token=" + Uri.EscapeDataString(token)), LmsExternalLearnerRules.VerifyLifetime, cancellationToken);
+			// Past the cap the page answers the same; the learner asks for the link again later.
+			if (await TryAcquireAccountEmailAsync(departmentId, learner.Email, cancellationToken))
+			{
+				var token = await IssueTokenAsync(learner, LmsExternalLearnerTokenPurposes.VerifyEmail, LmsExternalLearnerRules.VerifyLifetime, registration.LmsClassSessionId, cancellationToken);
+				await SendAccountMailAsync(portal, learner.Email, learner.Language, LmsLearnerAccountMailKinds.VerifyEmail, learner.FirstName,
+					PortalUrl(portal, "Verify?token=" + Uri.EscapeDataString(token)), LmsExternalLearnerRules.VerifyLifetime, cancellationToken);
+			}
 			Audit(departmentId, null, AuditLogTypes.LmsExternalLearnerRegistered, null,
 				JsonConvert.SerializeObject(new { learner.LmsExternalLearnerId, learner.LearnerUserId, registration.LmsClassSessionId }));
 			return new LmsExternalLearnerResult { Learner = learner };
@@ -730,6 +742,9 @@ namespace Resgrid.Services
 			var portal = await GetPortalAsync(departmentId);
 			var learner = portal == null || !LmsExternalLearnerRules.IsValidEmail(email) ? null : await _learners.GetByEmailAsync(departmentId, email);
 			if (learner == null || learner.Status != (int)LmsExternalLearnerStatuses.Active)
+				return;
+			// Before the token: a refused request must not replace the link already in the learner's mailbox.
+			if (!await TryAcquireAccountEmailAsync(departmentId, learner.Email, cancellationToken))
 				return;
 			var token = await IssueTokenAsync(learner, LmsExternalLearnerTokenPurposes.ResetPassword, LmsExternalLearnerRules.ResetLifetime, null, cancellationToken);
 			await SendAccountMailAsync(portal, learner.Email, learner.Language, LmsLearnerAccountMailKinds.ResetPassword, learner.FirstName,
@@ -1174,6 +1189,8 @@ namespace Resgrid.Services
 				return;
 			var learner = await _learners.GetByEmailAsync(departmentId, email);
 			if (learner == null || learner.DepartmentId != departmentId)
+				return;
+			if (!await TryAcquireAccountEmailAsync(departmentId, learner.Email, cancellationToken))
 				return;
 			switch ((LmsExternalLearnerStatuses)learner.Status)
 			{

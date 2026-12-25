@@ -60,12 +60,13 @@ namespace Resgrid.Services.AiDestination
 		private readonly IEventAggregator _events;
 		private readonly AiDestinationAvailabilityCache _availability;
 		private readonly TimeProvider _clock;
+		private readonly IExternalResourcePagingService _externalPaging;
 
 		public AiDestinationAdvisorService(IEnhancedAiAccessService enhancedAi, IFeatureToggleService flags, IDepartmentDataProtectionService protection,
 			ICallsService calls, IMappingService mapping, INearestDestinationService nearest, IDestinationRulesService rules, IDepartmentSettingsService settings,
 			IDepartmentsService departments, IUserProfileService profiles, IPushService push, IAiDestinationAdvicesRepository advices,
 			IAiDestinationReviewsRepository reviews, IAiBackgroundAdmission admission, IAiUsageMeter usage, Lazy<ILlmClient> client, IEventAggregator events,
-			AiDestinationAvailabilityCache availability, TimeProvider clock)
+			AiDestinationAvailabilityCache availability, TimeProvider clock, IExternalResourcePagingService externalPaging)
 		{
 			_enhancedAi = enhancedAi;
 			_flags = flags;
@@ -86,6 +87,7 @@ namespace Resgrid.Services.AiDestination
 			_events = events;
 			_availability = availability;
 			_clock = clock;
+			_externalPaging = externalPaging;
 		}
 
 		private DateTime UtcNow => _clock.GetUtcNow().UtcDateTime;
@@ -901,7 +903,12 @@ namespace Resgrid.Services.AiDestination
 				.Take(Math.Clamp(AiDestinationConfig.MaxUnitsNotified, 0, 50)).ToList();
 			foreach (var unitId in unitIds)
 			{
-				try { await _push.PushNotificationUnit(Message(), unitId); }
+				try
+				{
+					// Another organization's unit is on the call for the record only (Dispatch Settings, Page external resources off).
+					if (!await _externalPaging.IsUnitHeldBackAsync(call.DepartmentId, unitId))
+						await _push.PushNotificationUnit(Message(), unitId);
+				}
 				catch (Exception ex) { Framework.Logging.LogException(ex); }
 			}
 		}

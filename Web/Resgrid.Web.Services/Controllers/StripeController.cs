@@ -28,15 +28,24 @@ namespace Resgrid.Web.Services.Controllers
 		}
 
 		[HttpPost]
+		[RequestSizeLimit(1_048_576)]
 		public async Task<IActionResult> Index()
 		{
+			// An event signed with an empty secret verifies, so without a key anyone could make one up.
+			var signingKey = PaymentProviderConfig.GetStripeWebhookSigningKey();
+			if (string.IsNullOrWhiteSpace(signingKey))
+			{
+				Logging.LogError("A Stripe webhook was refused: the webhook signing key (PaymentProviderConfig) is blank.");
+				return BadRequest();
+			}
+
 			Event stripeEvent = null;
 			PaymentProviderEvent providerEvent = null;
 
 			try
 			{
 				string json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
-				stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], PaymentProviderConfig.TestWebhookSigningKey, 300L, false);
+				stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], signingKey, 300L, false);
 
 				providerEvent = new PaymentProviderEvent();
 				providerEvent.ProviderType = (int)PaymentMethods.Stripe;

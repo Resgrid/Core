@@ -9,9 +9,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Resgrid.Model;
 using Resgrid.Model.Services;
+using Resgrid.Services;
 using Resgrid.Web.Areas.User.Models.CustomMaps;
 using Microsoft.Extensions.Localization;
 using Resgrid.Localization.Areas.User.CustomMaps;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Web.Helpers;
 
 namespace Resgrid.Web.Areas.User.Controllers
@@ -71,6 +73,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (ModelState.IsValid)
 			{
+				// Always a new map: a posted id would make the save take over that map, whoever owns it.
+				model.Map.IndoorMapId = null;
 				model.Map.DepartmentId = DepartmentId;
 				model.Map.AddedById = UserId;
 				model.Map.AddedOn = DateTime.UtcNow;
@@ -192,7 +196,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 					await layerImage.CopyToAsync(ms);
 					imageData = ms.ToArray();
 				}
-				layer.ImageContentType = layerImage.ContentType;
+
+				// Checked before the layer is saved, so a refused image leaves no empty layer behind. The type stored is the one
+				// the bytes declare, never the one the browser sent: it is served back from this site.
+				if (!SafeImages.TryValidate(imageData, SafeImages.MaxMapPixels, out var imageContentType))
+				{
+					TempData["LayerError"] = _localizer["LayerImageRejected"].Value;
+					return RedirectToAction("Layers", new { id = indoorMapId });
+				}
+
+				layer.ImageContentType = imageContentType;
 				layer.SourceFileSize = layerImage.Length;
 			}
 
@@ -263,16 +276,26 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var layer = await _customMapService.GetLayerByIdAsync(region.IndoorMapFloorId);
 			if (layer == null)
-				return Json(new { success = false, message = "Layer not found" });
+				return Json(new { success = false, message = ScreenTexts.Get("CustomMaps.LayerNotFound") });
 
 			var map = await _customMapService.GetCustomMapByIdAsync(layer.IndoorMapId);
 			if (map == null || map.DepartmentId != DepartmentId)
-				return Json(new { success = false, message = "Unauthorized" });
+				return Json(new { success = false, message = ScreenTexts.Get("Error.UnauthorizedTitle") });
 
 			if (string.IsNullOrWhiteSpace(region.IndoorMapZoneId))
 			{
 				region.IndoorMapZoneId = null;
 				region.AddedOn = DateTime.UtcNow;
+			}
+			else
+			{
+				// The save updates by the region's own id, so the stored region has to be on this map too.
+				var stored = await _customMapService.GetRegionByIdAsync(region.IndoorMapZoneId);
+				var storedLayer = stored == null ? null : await _customMapService.GetLayerByIdAsync(stored.IndoorMapFloorId);
+				if (storedLayer == null || storedLayer.IndoorMapId != map.IndoorMapId)
+					return Json(new { success = false, message = ScreenTexts.Get("CustomMaps.RegionNotFound") });
+
+				region.AddedOn = stored.AddedOn;
 			}
 			region.IsDeleted = false;
 
@@ -383,6 +406,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return View("Import", model);
 			}
 
+			var targetLayer = await _customMapService.GetLayerByIdAsync(layerId);
+			if (targetLayer == null || targetLayer.IndoorMapId != map.IndoorMapId)
+				return RedirectToAction("Import", new { id = mapId });
+
 			if (importFile == null || importFile.Length == 0)
 				return RedirectToAction("Import", new { id = mapId });
 
@@ -438,7 +465,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (map == null || map.DepartmentId != DepartmentId)
 				return NotFound();
 
-			return File(layer.ImageData, layer.ImageContentType ?? "image/png");
+			return File(layer.ImageData, SafeImages.ServedContentType(layer.ImageContentType));
 		}
 
 		[HttpGet]

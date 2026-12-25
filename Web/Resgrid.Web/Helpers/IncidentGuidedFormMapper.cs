@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Newtonsoft.Json.Linq;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Web.Areas.User.Models.Records;
 
@@ -39,7 +40,7 @@ namespace Resgrid.Web.Helpers
                 };
             }
             catch (Exception ex) when (ex is Newtonsoft.Json.JsonException || ex is FormatException || ex is InvalidCastException || ex is OverflowException)
-            { throw new ArgumentException("The casualty or rescue fields could not be read. Reload this report before saving."); }
+            { throw new ArgumentException(ScreenTexts.Get("IncidentReports.CasualtyFieldsUnreadable")); }
         }
 
         public static IncidentExposureInput Exposure(IncidentExposureRow row)
@@ -63,14 +64,14 @@ namespace Resgrid.Web.Helpers
                 };
             }
             catch (Exception ex) when (ex is Newtonsoft.Json.JsonException || ex is FormatException || ex is InvalidCastException || ex is OverflowException)
-            { throw new ArgumentException("The exposure fields could not be read. Reload this report before saving."); }
+            { throw new ArgumentException(ScreenTexts.Get("IncidentReports.ExposureFieldsUnreadable")); }
         }
 
         public static IncidentPropertyInput Property(IncidentPropertyRow row)
         {
             JObject body;
             try { body = JObject.Parse(string.IsNullOrWhiteSpace(row.DetailJson) ? "{}" : row.DetailJson); }
-            catch (Newtonsoft.Json.JsonException) { throw new ArgumentException("The property fields could not be read. Reload this report before saving."); }
+            catch (Newtonsoft.Json.JsonException) { throw new ArgumentException(ScreenTexts.Get("IncidentReports.PropertyFieldsUnreadable")); }
             var structures = (body["structures"] as JArray)?.OfType<JObject>().ToList() ?? new System.Collections.Generic.List<JObject>();
             var first = structures.FirstOrDefault();
             decimal? FirstValue(string field) => (decimal?)first?[field];

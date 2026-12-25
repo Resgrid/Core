@@ -96,7 +96,7 @@ namespace Resgrid.Tests.Web.Services
 
 			result.Value.Status.Should().Be(ResponseHelper.Success);
 			sent.UnitId.Should().Be(UnitId);
-			sent.PushLocation.Should().Be("OTHER");
+			sent.PushLocation.Should().Be(Code, "the unit subscriber is always the caller's own department's");
 			_pushService.Verify(x => x.UnRegisterNativePush(It.IsAny<PushUri>()), Times.Never);
 		}
 

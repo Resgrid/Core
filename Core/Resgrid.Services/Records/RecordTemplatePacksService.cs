@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,14 +32,15 @@ namespace Resgrid.Services.Records
 		public async Task<List<RecordTemplatePackSummary>> GetCatalogAsync()
 		{
 			await EnsureCatalogAsync();
+			var text = RecordTemplateCatalog.TextFor(CultureInfo.CurrentUICulture.Name);
 			return RecordTemplateCatalog.Packs.Select(p => new RecordTemplatePackSummary
 			{
-				PackKey = p.Key, Version = p.Version, Name = p.Name, Category = p.Category, Description = p.Description, IsPreview = p.IsPreview, ArtifactStatus = p.ArtifactStatus.ToString(),
+				PackKey = p.Key, Version = p.Version, Name = text(p.Name), Category = text(p.Category), Description = text(p.Description), IsPreview = p.IsPreview, ArtifactStatus = p.ArtifactStatus.ToString(),
 				SupportedProfiles = p.SupportedProfiles.ToList(), SupportedLocales = p.SupportedLocales.ToList(), ReviewedOn = p.ReviewedOn, Sources = p.Sources.ToList(),
 				Jurisdiction = p.Jurisdiction, Basis = p.Basis, IsUnreviewed = RecordTemplateCatalog.IsUnreviewed(p),
 				Definitions = p.Definitions.Select(d => new RecordTemplateSummary
 				{
-					Key = d.Key, Name = d.Name, Category = d.Category, Description = d.Description, LifecyclePreset = d.LifecyclePreset.ToString(),
+					Key = d.Key, Name = text(d.Name), Category = text(d.Category), Description = text(d.Description), LifecyclePreset = d.LifecyclePreset.ToString(),
 					SectionCount = d.Schema.Sections.Count, FieldCount = d.Schema.AllFields().Count(), MinimumClientCapability = RecordsClientCapabilities.Derive(d.Schema),
 					ArtifactStatus = p.ArtifactStatus.ToString(), IsPreview = p.IsPreview
 				}).ToList()
@@ -73,10 +75,24 @@ namespace Resgrid.Services.Records
 			return Task.FromResult(Render(template, profile, profileKey, locale));
 		}
 
-		/// <summary>Applies the overlay: a deep copy of the base schema with profile labels, units and currency; the base is never mutated.</summary>
-		public static RecordTemplateRendering Render(RecordTemplateDefinition template, RmsJurisdictionProfileVersion profile, string profileKey, string locale)
+		/// <summary>
+		/// Applies the overlay: a deep copy of the base schema with profile labels, units and currency; the base is never mutated. The labels are
+		/// in the locale's language where the catalog is translated to it; a profile's own labels for the locale win. The provenance statement is
+		/// for the reader: <paramref name="readerCulture"/>, or the locale when none is given.
+		/// </summary>
+		public static RecordTemplateRendering Render(RecordTemplateDefinition template, RmsJurisdictionProfileVersion profile, string profileKey, string locale, string readerCulture = null)
 		{
 			var schema = JsonConvert.DeserializeObject<RecordDefinitionSchema>(RecordDefinitionSchema.Serialize(template.Schema));
+			var text = RecordTemplateCatalog.TextFor(locale);
+			foreach (var section in schema.Sections)
+			{
+				section.Label = text(section.Label); section.Help = text(section.Help);
+				foreach (var field in section.Fields)
+				{
+					field.Label = text(field.Label); field.Help = text(field.Help);
+					foreach (var option in field.Options) option.Label = text(option.Label);
+				}
+			}
 			template.Overlays.TryGetValue(profileKey, out var overlay);
 			var terminology = profile.Terminology.TryGetValue(locale, out var terms) ? terms : new Dictionary<string, string>();
 			var labels = overlay != null && overlay.Labels.TryGetValue(locale, out var l) ? l : new Dictionary<string, string>();
@@ -124,14 +140,15 @@ namespace Resgrid.Services.Records
 			// regardless of whether unreviewed packs are on offer right now.
 			var pack = RecordTemplateCatalog.PackOfAny(template.Key);
 			var sources = overlay?.Sources?.Count > 0 ? overlay.Sources : pack?.Sources ?? new List<RmsSourceProvenance>();
+			var reader = RecordTemplateCatalog.TextFor(readerCulture ?? locale);
 			var statement = status == RmsArtifactStatus.Exact
-				? $"Exact form output per {string.Join(", ", sources.Select(s => s.Identifier))}."
+				? string.Format(reader(RecordTemplateCatalog.ExactStatement), string.Join(", ", sources.Select(s => s.Identifier)))
 				: status == RmsArtifactStatus.Compatible
-					? $"Compatible with {string.Join(", ", sources.Select(s => s.Identifier).DefaultIfEmpty("the generic template"))} ({profile.Name}, reviewed {(sources.FirstOrDefault()?.ReviewedOn ?? pack?.ReviewedOn)?.ToString("yyyy-MM-dd") ?? "n/a"}); not an exact named form." + (pack?.IsPreview == true ? " Preview: no claim of agency acceptance." : string.Empty)
-					: "Department-local template; carries no jurisdiction or agency provenance.";
+					? string.Format(reader(RecordTemplateCatalog.CompatibleStatement), string.Join(", ", sources.Select(s => s.Identifier).DefaultIfEmpty(reader(RecordTemplateCatalog.GenericTemplate))), reader(profile.Name), (sources.FirstOrDefault()?.ReviewedOn ?? pack?.ReviewedOn)?.ToString("yyyy-MM-dd") ?? "n/a") + (pack?.IsPreview == true ? " " + reader(RecordTemplateCatalog.PreviewStatement) : string.Empty)
+					: reader(RecordTemplateCatalog.LocalStatement);
 			return new RecordTemplateRendering
 			{
-				Template = template, ProfileKey = profileKey, Locale = locale, MeasurementSystem = profile.MeasurementSystem, CurrencyCode = overlay?.CurrencyCode ?? profile.CurrencyCode,
+				Template = template, Name = text(template.Name), Category = text(template.Category), Description = text(template.Description), ProfileKey = profileKey, Locale = locale, MeasurementSystem = profile.MeasurementSystem, CurrencyCode = overlay?.CurrencyCode ?? profile.CurrencyCode,
 				Schema = schema, ArtifactStatus = status, Sources = sources.ToList(), ProvenanceStatement = statement, Policies = template.ProtectedDataPolicies.ToList()
 			};
 		}
@@ -180,6 +197,20 @@ namespace Resgrid.Services.Records
 			return written;
 		}
 
+		/// <summary>
+		/// A definition made from the template in another language differs from it in wording only: where the department still has the shipped
+		/// translation of a label, the comparison takes that label, so only real changes are listed.
+		/// </summary>
+		private static void KeepTranslatedLabels(RecordDefinitionSchema template, RecordDefinitionSchema rendered, RecordDefinitionSchema department)
+		{
+			if (department == null) return;
+			static bool Translated(string english, string text) => SeedContentLocalization.IsTranslation(SeedContentLocalization.RecordTemplates, english, text);
+			foreach (var section in rendered.Sections)
+				if (department.FindSection(section.Key) is { } own && Translated(template.FindSection(section.Key)?.Label, own.Label)) section.Label = own.Label;
+			foreach (var field in rendered.AllFields())
+				if (department.FindField(field.Key) is { } own && Translated(template.FindField(field.Key)?.Label, own.Label)) field.Label = own.Label;
+		}
+
 		public RecordDefinitionDiff DiffAgainstTemplate(string templateKey, string profileKey, string locale, RecordDefinitionSchema departmentSchema, string definitionKey, int version)
 		{
 			// Diffs an existing department definition against the template it names, so a hidden (unreviewed) pack still resolves.
@@ -188,6 +219,7 @@ namespace Resgrid.Services.Records
 			var profile = RecordTemplateCatalog.FindProfile(string.IsNullOrWhiteSpace(profileKey) ? "generic" : profileKey) ?? RecordTemplateCatalog.FindProfile("generic");
 			var rendering = Render(template, profile, profile.ProfileKey, locale ?? profile.DefaultLocale);
 			var diff = new RecordDefinitionDiff { DefinitionKey = definitionKey, FromVersion = version, ToVersion = version };
+			KeepTranslatedLabels(template.Schema, rendering.Schema, departmentSchema);
 			RecordDefinitionsService.DiffSchemas(diff, departmentSchema, rendering.Schema);
 			return diff;
 		}

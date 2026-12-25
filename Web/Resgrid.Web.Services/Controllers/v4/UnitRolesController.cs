@@ -90,6 +90,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (unit.DepartmentId != DepartmentId)
 				return Unauthorized();
 
+			// Security > View Units: a unit the caller may not see reads as not found, as in UnitStatus/GetUnitStatus.
+			if (!await _authorizationService.CanUserViewUnitViaMatrixAsync(unit.UnitId, UserId, DepartmentId))
+			{
+				ResponseHelper.PopulateV4ResponseNotFound(result);
+
+				return Ok(result);
+			}
+
 			var roles = await _unitsService.GetRolesForUnitAsync(unit.UnitId);
 
 			if (roles != null && roles.Any())
@@ -126,14 +134,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new ActiveUnitRolesResult();
 
-			if (string.IsNullOrWhiteSpace(unitId))
+			if (!int.TryParse(unitId, out var parsedUnitId))
 			{
 				ResponseHelper.PopulateV4ResponseNotFound(result);
 
 				return Ok(result);
 			}
 
-			var unit = await _unitsService.GetUnitByIdAsync(int.Parse(unitId));
+			var unit = await _unitsService.GetUnitByIdAsync(parsedUnitId);
 
 			if (unit == null)
 			{
@@ -144,6 +152,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			if (unit.DepartmentId != DepartmentId)
 				return Unauthorized();
+
+			if (!await _authorizationService.CanUserViewUnitViaMatrixAsync(unit.UnitId, UserId, DepartmentId))
+			{
+				ResponseHelper.PopulateV4ResponseNotFound(result);
+
+				return Ok(result);
+			}
 
 			var allActiveRoles = await _unitsService.GetAllActiveRolesForUnitsByDepartmentIdAsync(DepartmentId);
 			var roles = await _unitsService.GetRolesForUnitAsync(unit.UnitId);
@@ -195,7 +210,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return Ok(result);
 			}
 
-			var unit = await _unitsService.GetUnitByIdAsync(int.Parse(setRolesInput.UnitId));
+			if (!int.TryParse(setRolesInput.UnitId, out var parsedUnitId))
+				return BadRequest();
+
+			var unit = await _unitsService.GetUnitByIdAsync(parsedUnitId);
 
 			if (unit == null)
 			{
@@ -205,6 +223,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 
 			if (unit.DepartmentId != DepartmentId)
+				return Unauthorized();
+
+			if (!await _authorizationService.CanUserViewUnitViaMatrixAsync(unit.UnitId, UserId, DepartmentId))
 				return Unauthorized();
 
 			if (setRolesInput.Roles != null && setRolesInput.Roles.Any())

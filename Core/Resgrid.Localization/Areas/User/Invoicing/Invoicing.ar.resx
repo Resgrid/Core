@@ -377,4 +377,7 @@
   <data name="invoicing_send_limit_reached" xml:space="preserve">
     <value>وصل قسمك إلى حد الإرسال في الوقت الحالي، لذلك لم تُرسل هذه الفاتورة. حاول مرة أخرى لاحقًا، أو تواصل مع دعم Resgrid إذا كنت بحاجة إلى إرسال المزيد.</value>
   </data>
+  <data name="invoicing_recipient_invalid" xml:space="preserve">
+    <value>أدخل عنوان بريد إلكتروني واحدًا صالحًا. للإرسال إلى أشخاص آخرين، أرسل مرة واحدة إلى كل عنوان.</value>
+  </data>
 </root>

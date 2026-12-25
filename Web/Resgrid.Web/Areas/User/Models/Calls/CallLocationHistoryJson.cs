@@ -7,6 +7,7 @@ using Microsoft.Extensions.Localization;
 using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Services;
+using Resgrid.Web.Helpers;
 
 namespace Resgrid.Web.Areas.User.Models.Calls
 {
@@ -67,7 +68,7 @@ namespace Resgrid.Web.Areas.User.Models.Calls
 					ClosedOn = call.ClosedOn.HasValue ? call.ClosedOn.Value.TimeConverter(department).FormatForDepartment(department) : null,
 					IsActive = call.State == (int)CallStates.Active,
 					State = StateName(call.State, localizer),
-					PriorityName = priority?.Name ?? localizer["UnknownPriority"].Value,
+					PriorityName = priority?.DisplayText() ?? localizer["UnknownPriority"].Value,
 					PriorityColor = string.IsNullOrWhiteSpace(priority?.Color) ? "#777777" : priority.Color,
 					CompletedNotes = ProtectedDataEnvelope.SafeDisplay(call.CompletedNotes),
 					Distance = entry.DistanceMeters.HasValue && entry.DistanceMeters.Value >= 1

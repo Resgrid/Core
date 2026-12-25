@@ -40,7 +40,7 @@ var resgrid;
                             }
                         },
                         {
-                            data: null, title: getText('state', 'State'), orderable: false,
+                            data: null, title: resgrid.text('State', 'State'), orderable: false,
                             render: function (data, type, row) {
                                 return '<span style="background-color:' + resgrid.escapeHtml(row.StateColor) + ';color:#fff;padding:2px 6px;border-radius:3px;">' + resgrid.escapeHtml(row.State) + '</span>';
                             }

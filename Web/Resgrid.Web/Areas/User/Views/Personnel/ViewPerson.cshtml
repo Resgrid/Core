@@ -2,9 +2,10 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Personnel.ViewPersonView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Personnel.Person> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Inventory.Inventory> inventoryLocalizer
 @{
-	ViewBag.Title = "Resgrid | View Profile" + @localizer["ViewPersonHeader"];
+	ViewBag.Title = "Resgrid | " + @localizer["ViewPersonHeader"];
 }
 
 
@@ -64,18 +65,18 @@
 							<table class="table table-user-information">
 								<tbody>
 									<tr>
-										<td>Status:</td>
+										<td>@commonLocalizer["Status"]:</td>
 										@if (Model.ActionLog != null)
 										{
 											var statusDef = await CustomStatesHelper.GetCustomPersonnelStatus(Model.Department.DepartmentId, Model.ActionLog);
 
 											if (Model.ActionLog.ActionTypeId <= 25)
 											{
-												<td><span class="label @statusDef.ButtonColor">@statusDef.ButtonText</span></td>
+												<td><span class="label @statusDef.ButtonColor">@statusDef.DisplayText()</span></td>
 											}
 											else
 											{
-												<td><span class="label label-default" style="background-color: @statusDef.ButtonColor;">@statusDef.ButtonText</span></td>
+												<td><span class="label label-default" style="background-color: @statusDef.ButtonColor;">@statusDef.DisplayText()</span></td>
 											}
 										}
 										else
@@ -84,18 +85,18 @@
 										}
 									</tr>
 									<tr>
-										<td>Staffing:</td>
+										<td>@commonLocalizer["StaffingColumn"]:</td>
 										@if (Model.UserState != null)
 										{
 											var stateDef = await CustomStatesHelper.GetCustomPersonnelStaffing(Model.Department.DepartmentId, Model.UserState);
 
 											if (Model.UserState.State <= 25)
 											{
-												<td><span class="label @stateDef.ButtonColor">@stateDef.ButtonText</span></td>
+												<td><span class="label @stateDef.ButtonColor">@stateDef.DisplayText()</span></td>
 											}
 											else
 											{
-												<td><span class="label label-default" style="background-color: @stateDef.ButtonColor;">@stateDef.ButtonText</span></td>
+												<td><span class="label label-default" style="background-color: @stateDef.ButtonColor;">@stateDef.DisplayText()</span></td>
 											}
 										}
 										else
@@ -104,11 +105,11 @@
 										}
 									</tr>
 									<tr>
-										<td>@commonLocalizer["State"]:</td>
+										<td>@localizer["State"]:</td>
 										<td>@Model.State</td>
 									</tr>
 									<tr>
-										<td>@commonLocalizer["Group"]:</td>
+										<td>@localizer["GroupLabel"]:</td>
 
 										@if (Model.Group != null)
 										{
@@ -126,7 +127,7 @@
 									@if (ClaimsAuthorizationHelper.CanViewPII())
 									{
 										<tr>
-											<td>@commonLocalizer["Email"]</td>
+											<td>@localizer["Email"]</td>
 											<td><a href="mailto:@Model.User.Email">@Model.User.Email</a></td>
 										</tr>
 										<tr>
@@ -162,7 +163,7 @@
             <div class="wrapper wrapper-content">
                 <div class="ibox float-e-margins">
                     <div class="ibox-title">
-                        <h5>Custom Fields</h5>
+                        <h5>@screenText["Shared.CustomFields"]</h5>
                     </div>
                     <div class="ibox-content">
                         @Html.Raw(Model.UdfReadOnlyHtml)

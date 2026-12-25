@@ -21,5 +21,7 @@ namespace Resgrid.Web.Areas.User.Models.Personnel
 		public bool ConfirmationPending { get; set; }
 		/// <summary>The department is at its plan's personnel limit (or the plan could not be checked), so the confirmation cannot proceed.</summary>
 		public bool PersonnelLimitReached { get; set; }
+		/// <summary>AddExistingUser: what became of the invitation just asked for; null before that.</summary>
+		public Resgrid.Model.Services.JoinInviteResult? JoinInvite { get; set; }
 	}
 }

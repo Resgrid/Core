@@ -27,15 +27,17 @@ namespace Resgrid.Services
 		private readonly ICertificationService _certificationService;
 		private readonly IMemberPinnedItemsRepository _pinsRepository;
 		private readonly IMemberLeaveService _leaveService;
+		private readonly IDepartmentsService _departmentsService;
 
 		public MyTrainingService(ITrainingService trainingService, ITrainingAssignmentService assignmentService, ICertificationService certificationService,
-			IMemberPinnedItemsRepository pinsRepository, IMemberLeaveService leaveService)
+			IMemberPinnedItemsRepository pinsRepository, IMemberLeaveService leaveService, IDepartmentsService departmentsService)
 		{
 			_trainingService = trainingService;
 			_assignmentService = assignmentService;
 			_certificationService = certificationService;
 			_pinsRepository = pinsRepository;
 			_leaveService = leaveService;
+			_departmentsService = departmentsService;
 		}
 
 		public async Task<MyTrainingOverview> GetOverviewAsync(int departmentId, string userId, DateTime utcNow)
@@ -103,6 +105,8 @@ namespace Resgrid.Services
 			var pinned = new HashSet<string>((await _pinsRepository.GetForMemberAsync(departmentId, userId) ?? new List<MemberPinnedItem>())
 				.Where(p => p.Kind == (int)MemberPinnedItemKinds.Certification).Select(p => p.RefId), StringComparer.OrdinalIgnoreCase);
 
+			// An expiry is a calendar date in the department's own day: the card is valid through that date and expires the day after.
+			var today = DateTime.SpecifyKind(utcNow, DateTimeKind.Utc).TimeConverter(await _departmentsService.GetDepartmentByIdAsync(departmentId, false)).Date;
 			var list = new List<MyTrainingCertification>();
 			foreach (var certification in await _certificationService.GetCertificationsByUserIdAsync(userId) ?? new List<PersonnelCertification>())
 			{
@@ -111,8 +115,9 @@ namespace Resgrid.Services
 					continue;
 
 				var isPinned = pinned.Contains(certification.PersonnelCertificationId.ToString(CultureInfo.InvariantCulture));
-				var expired = certification.ExpiresOn.HasValue && certification.ExpiresOn.Value < utcNow;
-				var dueSoon = certification.ExpiresOn.HasValue && !expired && certification.ExpiresOn.Value <= utcNow.AddDays(MyTrainingOverview.CertificationDueDays);
+				var daysLeft = certification.ExpiresOn.HasValue ? (int)(certification.ExpiresOn.Value.Date - today).TotalDays : (int?)null;
+				var expired = daysLeft < 0;
+				var dueSoon = daysLeft >= 0 && daysLeft <= MyTrainingOverview.CertificationDueDays;
 				if (!isPinned && !expired && !dueSoon)
 					continue;
 
@@ -124,7 +129,7 @@ namespace Resgrid.Services
 					Pinned = isPinned,
 					IsExpired = expired,
 					DueSoon = dueSoon,
-					DaysLeft = certification.ExpiresOn.HasValue ? (int)Math.Floor((certification.ExpiresOn.Value - utcNow).TotalDays) : (int?)null
+					DaysLeft = daysLeft
 				});
 			}
 

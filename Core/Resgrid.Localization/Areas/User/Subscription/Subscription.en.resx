@@ -468,4 +468,7 @@
   <data name="ManageYourSubscription" xml:space="preserve">
     <value>Manage Your Subscription</value>
   </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>We could not find your department's plan subscription at the payment processor, so nothing was canceled. Please contact support to cancel your subscription.</value>
+  </data>
 </root>

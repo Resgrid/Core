@@ -25,7 +25,7 @@ FROM mwader/static-ffmpeg:7.1@sha256:a8090df5f5608daef387e1b2e93b98aaacb4d92153a
 ## launch with "No frameworks were found". Use the aspnetcore base instead.
 #FROM mcr.microsoft.com/dotnet/aspnet:9.0.3-noble-amd64 AS base
 ## Pinned to the multi-arch index digest (linux/amd64 + linux/arm64) of the tag.
-FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:0a6e8b0922f074cfadd25a53975e9e34f2a499487e3eb06e9343ae035d4ea77f AS base
+FROM dhi.io/aspnetcore:9.0.23-debian13@sha256:01fbaf2715636f7617c6cdc475b3b34d5fc86d96c2295d81b2f400987ba9c844 AS base
 ARG BUILD_VERSION
 WORKDIR /app
 
@@ -34,7 +34,7 @@ WORKDIR /app
 ## restore and publish never run under QEMU. The publish output is portable IL (no RID, no
 ## apphost) that runs on either architecture; only the native wkhtmltopdf and the ffmpeg checks
 ## below run on the target platform.
-FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS build
+FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS build
 ARG BUILD_VERSION
 WORKDIR /src
 ## Root MSBuild files must be present for the restore layer, otherwise the
@@ -87,7 +87,7 @@ RUN apt-get update \
 ## captured, and ffmpeg's encoders checked) in a stage that runs on the TARGET platform (under QEMU
 ## when cross-building), from the same SDK image as the build. TARGETARCH (amd64/arm64) matches the
 ## Debian architecture in the release .deb names.
-FROM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS wkhtmltopdf
+FROM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS wkhtmltopdf
 ARG TARGETARCH
 ## Install wkhtmltopdf and capture its runtime libraries
 RUN apt-get update \

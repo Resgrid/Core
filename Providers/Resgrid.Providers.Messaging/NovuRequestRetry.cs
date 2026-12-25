@@ -16,8 +16,7 @@ namespace Resgrid.Providers.Messaging
 	/// writes are replacing PUTs, a repeated delete finds the message already gone, a repeated inbox session
 	/// just opens another, and the rest are GETs.
 	///
-	/// Callers send per recipient in sequence, with SMS and email waiting behind the push. Once a call has
-	/// used up its retries on a transport failure, later calls make a single attempt until one reaches Novu
+	/// Once a call has used up its retries on a transport failure or timed out twice, later calls make a single attempt until one reaches Novu
 	/// again or <see cref="SuppressionWindow"/> passes, so an outage costs the retry delay once rather than
 	/// once per recipient. All calls go to the same Novu API, so they share that state.
 	/// </summary>
@@ -55,6 +54,7 @@ namespace Resgrid.Providers.Messaging
 		public async Task<NovuRequestResult> SendAsync(Func<Task<HttpResponseMessage>> send, Action<int, string>? onRetry = null)
 		{
 			var maxAttempts = RetriesSuppressed ? 1 : MaxAttempts;
+			var timedOut = false;
 
 			for (var attempt = 1; ; attempt++)
 			{
@@ -82,9 +82,6 @@ namespace Resgrid.Providers.Messaging
 				}
 				catch (HttpRequestException ex)
 				{
-					// HttpClient's own timeout surfaces as TaskCanceledException and is deliberately not caught:
-					// the attempt already waited the full timeout, and repeating that stalls every recipient
-					// queued behind this one.
 					if (isLastAttempt)
 					{
 						Suppress();
@@ -92,6 +89,19 @@ namespace Resgrid.Providers.Messaging
 					}
 
 					failure = ex.InnerException?.Message ?? ex.Message;
+				}
+				catch (TaskCanceledException)
+				{
+					// HttpClient's own timeout. Worth one more try (a lost push is a missed page), but not all of them:
+					// each has already waited the full timeout.
+					if (isLastAttempt || timedOut)
+					{
+						Suppress();
+						throw;
+					}
+
+					timedOut = true;
+					failure = "timed out";
 				}
 
 				onRetry?.Invoke(attempt, failure);

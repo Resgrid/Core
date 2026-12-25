@@ -1,0 +1,592 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BillingUpdateSuccessHeader" xml:space="preserve">
+    <value>Facturatiegegevens bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingUpdateSuccessInfo" xml:space="preserve">
+    <value>Bedankt voor het bijwerken van uw facturatiegegevens. Uw nieuwe kaart is nu niet belast, maar wordt gebruikt wanneer het abonnement op het normale tijdstip wordt verlengd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyAddonHeader" xml:space="preserve">
+    <value>Add-on kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyAddonInfo1" xml:space="preserve">
+    <value>U koopt de volgende add-on</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyAddonInfo2" xml:space="preserve">
+    <value>De bovenstaande add-on wordt aan uw bestaande abonnement toegevoegd en pro rata aangerekend voor de resterende tijd van uw huidige facturatieperiode. Uw huidige geregistreerde kaart wordt belast; zorg ervoor dat die up-to-date is om een onderbreking van de dienst te vermijden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyAddonWarning" xml:space="preserve">
+    <value>Waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyAddonWarningText" xml:space="preserve">
+    <value>U hebt al een geannuleerde add-on van dit type waarvoor nog tijd resteert. Wacht tot dat moment voor u deze add-on opnieuw toevoegt, om dubbele facturatie te vermijden. Als u niet wilt wachten, kunt u hem nu toevoegen en wordt een deel van de resterende tijd mogelijk pro rata verrekend. Uw resterende tijd eindigt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyNow" xml:space="preserve">
+    <value>Nu kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyNowHeader" xml:space="preserve">
+    <value>Nu kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyFollowingHeader" xml:space="preserve">
+    <value>U koopt het volgende abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="For" xml:space="preserve">
+    <value>voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextPaymentWIllBeOn" xml:space="preserve">
+    <value>Uw volgende betaling is op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SwitchingFromYearly" xml:space="preserve">
+    <value>U schakelt over van een jaarabonnement naar een maandabonnement en behoudt het tegoed van uw jaarabonnement. Zodra dat tegoed is opgebruikt, wordt u volgens een normaal maandschema gefactureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedTotal" xml:space="preserve">
+    <value>Het geraamde totaal voor uw upgrade is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedTotalWarning" xml:space="preserve">
+    <value>Geraamde kosten; de werkelijke kosten kunnen licht afwijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditCardBillingHeader" xml:space="preserve">
+    <value>Facturatieadres kredietkaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingStreet" xml:space="preserve">
+    <value>Straat en nummer van het facturatieadres van de kredietkaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingStreetWarning" xml:space="preserve">
+    <value>Moet overeenkomen met de straat en het nummer waarnaar de kredietkaartafschriften worden gestuurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingPostalCode" xml:space="preserve">
+    <value>Postcode facturatieadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingCountry" xml:space="preserve">
+    <value>Land facturatieadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SSLInfo" xml:space="preserve">
+    <value>Betalingsgegevens zijn beveiligd met SSL-versleuteling. &lt;b&gt;Resgrid bewaart GEEN betalingsgegevens.&lt;/b&gt;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstNameCard" xml:space="preserve">
+    <value>Voornaam op kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastNameCard" xml:space="preserve">
+    <value>Achternaam op kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CCNumber" xml:space="preserve">
+    <value>Volledig kredietkaartnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CCVCode" xml:space="preserve">
+    <value>CVV/CVC-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CCVCodeInfo" xml:space="preserve">
+    <value>Nummer van 3 of 4 cijfers op de kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CCVCodeMoreInfo" xml:space="preserve">
+    <value>meer info</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CCExpiration" xml:space="preserve">
+    <value>Vervaldatum kredietkaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelSubscriptionHeader" xml:space="preserve">
+    <value>Abonnement annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelSubscriptionInfo1" xml:space="preserve">
+    <value>We vinden het jammer dat u uw abonnement annuleert. Vul het onderstaande formulier in om uw annuleringsverzoek te voltooien. Het veld voor de reden is optioneel. Vink zeker het bevestigingsvakje aan en klik op OK wanneer de browser om bevestiging vraagt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelSubscriptionInfoData" xml:space="preserve">
+    <value>Uw organisatie en al uw gegevens worden niet verwijderd; alleen de verlenging van uw abonnement wordt geannuleerd. Tijdens de resterende tijd van uw abonnement behoudt u toegang tot de bestaande functies van dat abonnement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Plan" xml:space="preserve">
+    <value>Abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentPlan" xml:space="preserve">
+    <value>Huidig abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoughtOn" xml:space="preserve">
+    <value>Gekocht op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToSubs" xml:space="preserve">
+    <value>Terug naar abonnementen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelSub" xml:space="preserve">
+    <value>Abonnement annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelSubWarning" xml:space="preserve">
+    <value>WAARSCHUWING: dit annuleert uw actieve abonnement. Weet u het zeker?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelFailureHeader" xml:space="preserve">
+    <value>Annuleren mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelFailureInfo" xml:space="preserve">
+    <value>We konden uw abonnement niet annuleren. Mogelijk hebt u geen actief abonnement (u gebruikt bijvoorbeeld het gratis abonnement) of is er een tijdelijk probleem bij de betalingsverwerker. Probeer het over enkele minuten opnieuw. Als dit probleem zich blijft voordoen, neem dan contact met ons op zodat we het kunnen oplossen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelSuccessHeader" xml:space="preserve">
+    <value>Abonnement geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelSuccessInfo" xml:space="preserve">
+    <value>Uw abonnement is geannuleerd. Het kan enkele minuten duren voor het systeem dit weergeeft, maar uw kaart wordt niet meer belast. We bewaren uw gegevens veilig voor het geval u wilt terugkomen of het gratis Resgrid-abonnement wilt gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubscriptionHeader" xml:space="preserve">
+    <value>Abonnement en facturatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewPaymentHistory" xml:space="preserve">
+    <value>Betalingsgeschiedenis bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeBillingInfo" xml:space="preserve">
+    <value>Facturatiegegevens wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlanExpires" xml:space="preserve">
+    <value>Abonnement verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlanRenews" xml:space="preserve">
+    <value>Abonnement wordt verlengd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Personnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Standard" xml:space="preserve">
+    <value>Standard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Premium" xml:space="preserve">
+    <value>Premium</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Professional" xml:space="preserve">
+    <value>Professional</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ultimate" xml:space="preserve">
+    <value>Ultimate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enterprise" xml:space="preserve">
+    <value>Enterprise</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unified" xml:space="preserve">
+    <value>Unified</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InboundTexting" xml:space="preserve">
+    <value>Inkomende sms-berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TelephoneAlerting" xml:space="preserve">
+    <value>Alarmering per telefoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Prijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerYear" xml:space="preserve">
+    <value>per jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerMonth" xml:space="preserve">
+    <value>per maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Bedrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyingFollowingPlan" xml:space="preserve">
+    <value>U koopt het volgende abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyMonthly" xml:space="preserve">
+    <value>Maandelijks kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyNowContact1" xml:space="preserve">
+    <value>Er zijn ook grotere abonnementen, private hosting, prioritaire ondersteuning, opensourceondersteuning en implementatiediensten beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyNowContact2" xml:space="preserve">
+    <value>voor meer info.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyYearly" xml:space="preserve">
+    <value>Jaarlijks kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangePlanBody" xml:space="preserve">
+    <value>Als u uw abonnement wilt wijzigen, druk dan op de knop "Abonnement wijzigen" hieronder. Onze betalingsprovider berekent de resterende tijd van uw huidige abonnement pro rata, bepaalt het verschuldigde saldo en belast (indien nodig) uw geregistreerde kaart. U ontvangt een e-mail met de details zodra de wijziging is verwerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactUs" xml:space="preserve">
+    <value>Contact opnemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cost" xml:space="preserve">
+    <value>Kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Klant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Department" xml:space="preserve">
+    <value>Organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Einddatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>Factuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvoiceDate" xml:space="preserve">
+    <value>Factuurdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Methode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaymentCompleteBody" xml:space="preserve">
+    <value>Bedankt voor uw aankoop. Uw betaling is voltooid; uw add-on of upgrade van uw abonnement zou binnenkort beschikbaar moeten zijn. Mogelijk moet u zich afmelden en opnieuw aanmelden om de wijzigingen te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaymentCompleteHeader" xml:space="preserve">
+    <value>Betaling voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaymentFailedBody" xml:space="preserve">
+    <value>Er is helaas een probleem opgetreden bij het verwerken van uw betaling. Druk op de knop Terug van uw browser en controleer uw betalingsgegevens (bv. postcode, CCV-nummer, vervaldatum).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaymentFailedHeader" xml:space="preserve">
+    <value>Betaling mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaymentHistoryHeader" xml:space="preserve">
+    <value>Betalingsgeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaymentPendingBody" xml:space="preserve">
+    <value>Door een groter volume dan verwacht staat uw betaling momenteel in een wachtrij. U kunt deze pagina verlaten en Resgrid gewoon blijven gebruiken. Zodra we de betaling hebben verwerkt, wordt uw account geüpgraded en ontvangt u een e-mail van ons. Als u binnen 30 minuten geen e-mail van ons ontvangt, neem dan contact op via team@resgrid.com en beschrijf uw probleem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaymentPendingHeader" xml:space="preserve">
+    <value>Betaling in behandeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaymentProcessingBody" xml:space="preserve">
+    <value>Bedankt voor uw aankoop. Uw betaling wordt momenteel verwerkt. Wacht tot onze betalingsverwerker klaar is; daarna wordt uw organisatie geüpgraded.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaymentProcessingHeader" xml:space="preserve">
+    <value>Betaling wordt verwerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayPal" xml:space="preserve">
+    <value>PayPal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Processor" xml:space="preserve">
+    <value>Betalingsverwerker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PurchaseDate" xml:space="preserve">
+    <value>Aankoopdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Begindatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stripe" xml:space="preserve">
+    <value>Stripe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StripeBillingInfoUpdateSuccessBody" xml:space="preserve">
+    <value>Bedankt voor het bijwerken van uw facturatiegegevens. Uw nieuwe kaart is nu niet belast, maar wordt gebruikt wanneer het abonnement op het normale tijdstip wordt verlengd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StripeBillingInfoUpdateSuccessHeader" xml:space="preserve">
+    <value>Facturatiegegevens bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StripePaymentProcessingBody" xml:space="preserve">
+    <value>Bedankt voor uw aankoop. Uw betaling wordt momenteel verwerkt. Wacht tot Stripe, onze betalingsverwerker, klaar is; daarna wordt uw organisatie geüpgraded.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StripePaymentProcessingHeader" xml:space="preserve">
+    <value>Betaling wordt verwerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Systeem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Thanks" xml:space="preserve">
+    <value>Bedankt!</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Transaction" xml:space="preserve">
+    <value>Transactie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TransactionId" xml:space="preserve">
+    <value>Transactie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnableToPurchaseBody" xml:space="preserve">
+    <value>Bedankt voor uw interesse in een abonnement op de Resgrid-dienst. Er is al een toekomstig abonnement voor uw organisatie en we staan maar 1 toekomstig abonnement per klant toe. Als u meerdere jaren wilt kopen, neem dan gerust contact met ons op; we helpen u graag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnableToPurchaseHeader" xml:space="preserve">
+    <value>Aankoop niet mogelijk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingPlan" xml:space="preserve">
+    <value>Toekomstig abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpdateBillingInfoHeader" xml:space="preserve">
+    <value>Facturatiegegevens bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpgradePlanHeader" xml:space="preserve">
+    <value>Abonnement wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewInvoice" xml:space="preserve">
+    <value>Factuur bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourCurrentPlan" xml:space="preserve">
+    <value>U hebt momenteel het volgende abonnement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyPTTAddonInfo1" xml:space="preserve">
+    <value>U beheert de PTT-add-on</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuyPTTAddonInfo2" xml:space="preserve">
+    <value>Stel in het nummervak hieronder in hoeveel pakketten van 10 gelijktijdige Push-To-Talk-gebruikers u maandelijks wilt kopen. Als u het aantal verhoogt, wordt dat onmiddellijk gefactureerd; als u het verlaagt, geldt het lagere aantal vanaf uw verlenging. Als u nul instelt, wordt u niet gefactureerd (PTT wordt niet verlengd). De geregistreerde kaart van uw gewone Resgrid-abonnement wordt gebruikt voor dit abonnement op de PTT-add-on. </value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageYourSubscription" xml:space="preserve">
+    <value>Uw abonnement beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>We konden het abonnement van uw organisatie niet vinden bij de betalingsverwerker, dus er is niets geannuleerd. Neem contact op met de ondersteuning om uw abonnement te annuleren.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

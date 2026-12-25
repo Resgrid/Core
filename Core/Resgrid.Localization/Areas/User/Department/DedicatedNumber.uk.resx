@@ -765,7 +765,7 @@ Resgrid зберігає оригінали повідомлень, перекл
   <data name="IntakeHistory.Verify" xml:space="preserve">
     <value>Перевірити походження</value>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>Переглянути запис</value>
   </data>
   <data name="IntakeHistory.Reviewer" xml:space="preserve">
@@ -952,4 +952,6 @@ Resgrid зберігає оригінали повідомлень, перекл
   <data name="VoiceReview.Restart" xml:space="preserve"><value>Перезапустити сценарій</value></data>
   <data name="VoiceReview.Finish" xml:space="preserve"><value>Приймання завершено</value></data>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Звіти за цей місяць можуть бути неповними, оскільки термін зберігання деяких оригіналів закінчився до початку постійного підрахунку.</value></data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Ваші зміни збережено.</value></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>Не вдалося зберегти зміни. Перевірте поля, оновіть сторінку та спробуйте ще раз.</value></data>
 </root>

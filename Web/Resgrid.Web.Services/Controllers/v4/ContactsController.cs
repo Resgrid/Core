@@ -95,7 +95,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					UserProfile editedPerson = null;
 
 					if (!String.IsNullOrWhiteSpace(category.EditedByUserId))
-						editedPerson = await _userProfileService.GetProfileByUserIdAsync(category.AddedByUserId);
+						editedPerson = await _userProfileService.GetProfileByUserIdAsync(category.EditedByUserId);
 
 					result.Data.Add(ConvertCategoryData(category, department, addedOnPerson, editedPerson));
 				}
@@ -143,7 +143,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					UserProfile editedPerson = null;
 
 					if (!String.IsNullOrWhiteSpace(contact.EditedByUserId))
-						editedPerson = await _userProfileService.GetProfileByUserIdAsync(contact.AddedByUserId);
+						editedPerson = await _userProfileService.GetProfileByUserIdAsync(contact.EditedByUserId);
 
 					var contactData = ConvertContactData(contact, department, addedOnPerson, editedPerson);
 					if (contact.ContactCategoryId != null && categories.TryGetValue(contact.ContactCategoryId, out var listCategory)) { contactData.CategoryName = listCategory.Name; contactData.CategoryColor = listCategory.Color; }
@@ -198,7 +198,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				UserProfile editedPerson = null;
 
 				if (!String.IsNullOrWhiteSpace(contact.EditedByUserId))
-					editedPerson = await _userProfileService.GetProfileByUserIdAsync(contact.AddedByUserId);
+					editedPerson = await _userProfileService.GetProfileByUserIdAsync(contact.EditedByUserId);
 
 				result.Data = ConvertContactData(contact, department, addedOnPerson, editedPerson);
 				result.Data.IsProtected = protectedRead.IsProtected;
@@ -743,7 +743,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			cat.AddedOnUtc = category.AddedOn;
 			cat.AddedOn = category.AddedOn.FormatForDepartment(department);
 			cat.AddedByUserId = category.AddedByUserId;
-			cat.AddedByUserName = addedProfile.FullName.AsFirstNameLastName;
+			cat.AddedByUserName = addedProfile?.FullName.AsFirstNameLastName;
 			cat.EditedOnUtc = category.EditedOn;
 
 			if (category.EditedOn.HasValue)
@@ -807,7 +807,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			con.AddedOnUtc = contact.AddedOn;
 			con.AddedOn = contact.AddedOn.FormatForDepartment(department);
 			con.AddedByUserId = contact.AddedByUserId;
-			con.AddedByUserName = addedProfile.FullName.AsFirstNameLastName;
+			con.AddedByUserName = addedProfile?.FullName.AsFirstNameLastName;
 
 			con.EditedOnUtc = contact.EditedOn;
 			if (contact.EditedOn.HasValue)
@@ -846,14 +846,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			conNote.AddedOnUtc = contactNote.AddedOn;
 			conNote.AddedOn = contactNote.AddedOn.FormatForDepartment(department);
 			conNote.AddedByUserId = contactNote.AddedByUserId;
-			conNote.AddedByName = addedProfile.FullName.AsFirstNameLastName;
+			conNote.AddedByName = addedProfile?.FullName.AsFirstNameLastName;
 
 			if (contactNote.EditedOn.HasValue)
 			{
 				conNote.EditedOnUtc = contactNote.EditedOn;
 				conNote.EditedOn = contactNote.EditedOn.Value.FormatForDepartment(department);
 				conNote.EditedByUserId = contactNote.EditedByUserId;
-				conNote.EditedByName = editedProfile.FullName.AsFirstNameLastName;
+				conNote.EditedByName = editedProfile?.FullName.AsFirstNameLastName;
 			}
 
 			return conNote;

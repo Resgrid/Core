@@ -1,6 +1,9 @@
 @model Resgrid.Web.Areas.User.Models.RunCards.EditRunCardModel
 @using Newtonsoft.Json
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DepartmentTypes> unitClassLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> baseTypeLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["RunCardsHeader"];
 
@@ -91,7 +94,7 @@
 
     var lookupsJson = JsonConvert.SerializeObject(new
     {
-        priorities = Model.CallPriorities.Items.Cast<Resgrid.Model.DepartmentCallPriority>().Select(p => new { id = p.DepartmentCallPriorityId, name = p.Name }),
+        priorities = Model.CallPriorities.Items.Cast<Resgrid.Model.DepartmentCallPriority>().Select(p => new { id = p.DepartmentCallPriorityId, name = p.DisplayText() }),
         callTypes = Model.CallTypes.Select(t => new { id = t.CallTypeId, name = t.Type }),
         stations = Model.StationGroups.Select(s => new { id = s.DepartmentGroupId, name = s.Name }),
         unitTypes = Model.UnitTypes.Select(t => new { id = t.UnitTypeId, name = t.Type }),
@@ -103,9 +106,9 @@
         conditionsEnabled = Model.ConditionsEnabled,
         packages = Model.ResponsePackages.Select(p => new { id = p.ResponsePackageId, name = p.IsRetired ? p.Name + " (" + localizer["ResponsePackageRetiredBadge"].Value + ")" : p.Name }),
         unitClasses = Enum.GetValues(typeof(Resgrid.Model.UnitTypeClasses)).Cast<Resgrid.Model.UnitTypeClasses>().Where(c => c != Resgrid.Model.UnitTypeClasses.None)
-            .Select(c => new { id = (int)c, name = localizer["RunCardTargetAnyClass", Resgrid.Framework.StringHelpers.GetDisplayString(c)].Value }),
+            .Select(c => new { id = (int)c, name = localizer["RunCardTargetAnyClass", unitClassLocalizer["UnitTypeClass." + c].Value].Value }),
         baseTypes = Enum.GetValues(typeof(Resgrid.Model.ActionBaseTypes)).Cast<Resgrid.Model.ActionBaseTypes>().Where(b => b != Resgrid.Model.ActionBaseTypes.None)
-            .Select(b => new { id = (int)b, name = Resgrid.Framework.StringHelpers.GetDisplayString(b) })
+            .Select(b => new { id = (int)b, name = baseTypeLocalizer[b.ToString()].Value })
     }, jsonSettings);
 }
 
@@ -207,8 +210,8 @@
                                             <select id="cardModeOverride" class="form-control" style="width: 70%">
                                                 <option value="">@localizer["RunCardDefaultLabel"]</option>
                                                 <option value="0">@localizer["RunCardManualOnlyLabel"]</option>
-                                                <option value="1">Station Based</option>
-                                                <option value="2">Closest Unit</option>
+                                                <option value="1">@screenText["RunCards.StationBased"]</option>
+                                                <option value="2">@screenText["RunCards.ClosestUnit"]</option>
                                             </select>
                                         </div>
                                     </div>
@@ -228,9 +231,9 @@
                                             <select id="cardStaffingOverride" class="form-control" style="width: 70%">
                                                 <option value="">@localizer["RunCardDefaultLabel"]</option>
                                                 <option value="0">@localizer["RunCardNoGateLabel"]</option>
-                                                <option value="2">Partially Staffed</option>
-                                                <option value="3">Degraded</option>
-                                                <option value="4">Fully Staffed</option>
+                                                <option value="2">@screenText["Units.PartiallyStaffed"]</option>
+                                                <option value="3">@screenText["Units.Degraded"]</option>
+                                                <option value="4">@screenText["Units.FullyStaffed"]</option>
                                             </select>
                                         </div>
                                     </div>
@@ -369,7 +372,7 @@
                                         <div class="col-sm-9"><select id="testCallType" class="form-control" style="width: 50%"></select></div>
                                     </div>
                                     <div class="form-group">
-                                        <label class="col-sm-3 control-label">Latitude / Longitude</label>
+                                        <label class="col-sm-3 control-label">@screenText["RunCards.LatitudeLongitude"]</label>
                                         <div class="col-sm-9">
                                             <input type="text" id="testLatitude" class="form-control" style="width: 24%; display: inline-block" placeholder="39.7392" />
                                             <input type="text" id="testLongitude" class="form-control" style="width: 24%; display: inline-block" placeholder="-104.9903" />
@@ -1070,7 +1073,7 @@
                     }
                 },
                 error: function (xhr) {
-                    $('#saveError').show().text(xhr.responseJSON && xhr.responseJSON.message || 'Save failed.');
+                    $('#saveError').show().text(xhr.responseJSON && xhr.responseJSON.message || '@JsEncoder.Encode(screenText["RunCards.SaveFailed"].Value)');
                 }
             });
         });

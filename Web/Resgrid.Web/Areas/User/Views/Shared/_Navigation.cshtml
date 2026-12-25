@@ -1,5 +1,6 @@
 @using Resgrid.Providers.Claims
 @inject Resgrid.Model.Services.IFeatureToggleService featureToggleService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TwoFactor.TwoFactor> twoFactorLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> fireProtectionText
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.AssetLifecycle.AssetLifecycle> assetLifecycleText
 @inject Resgrid.Model.Services.IReadinessAccessService readinessAccess
@@ -168,7 +169,7 @@
 					<li><a asp-controller="Chat" asp-action="Index" asp-route-area="User">@commonLocalizer["ChatModule"]</a></li>
 				}
 				<li><a asp-controller="Profile" asp-action="YourDepartments" asp-route-area="User">@commonLocalizer["YourDepartments"]</a></li>
-				<li><a asp-controller="TwoFactor" asp-action="Index" asp-route-area="User"><i class="fa fa-shield"></i> Two-Factor Authentication</a></li>
+				<li><a asp-controller="TwoFactor" asp-action="Index" asp-route-area="User"><i class="fa fa-shield"></i> @twoFactorLocalizer["PageTitle"]</a></li>
 				<li class="divider"></li>
 				<li>
 					<form asp-controller="Account" asp-action="LogOff" asp-route-area="" method="post">

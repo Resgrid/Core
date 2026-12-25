@@ -1680,4 +1680,16 @@
   <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
     <value>Un simulacro en playa o aguas abiertas con un maniquí como víctima, nadadores de seguridad y una embarcación de rescate preparada.</value>
   </data>
+  <data name="lms_class_signoff_step_up_required" xml:space="preserve">
+    <value>Firmar la lista de asistencia requiere verificar de nuevo su identidad. Verifíquela e inténtelo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_signoff_refused" xml:space="preserve">
+    <value>Se rechazó la firma de la lista de asistencia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignOffStepUpHelp" xml:space="preserve">
+    <value>Firmar es una firma vinculada a la lista tal como está; se le pedirá que verifique su identidad.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

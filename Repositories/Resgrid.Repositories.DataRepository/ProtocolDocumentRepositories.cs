@@ -441,12 +441,12 @@ namespace Resgrid.Repositories.DataRepository
 				new { DepartmentId = departmentId, Id = protocolAcknowledgmentId, Stage = stage, Now = DatabaseTimestamp(utcNow) }, cancellationToken) == 1;
 		}
 
-		public async Task<List<ProtocolAcknowledgment>> GetAwaitingQuizAsync(int take)
+		public async Task<List<ProtocolAcknowledgment>> GetAwaitingQuizAsync(int afterId, int take)
 		{
 			return (await QueryAsync<ProtocolAcknowledgment>(
 				$"SELECT * FROM {Tbl("ProtocolAcknowledgments")} WHERE {Col("Status")} = {(int)ProtocolAcknowledgmentStatuses.AwaitingQuiz} " +
-				$"ORDER BY {Col("SignedOn")}, {Col("ProtocolAcknowledgmentId")} {Take()}",
-				new { Take = Math.Max(1, take) })).ToList();
+				$"AND {Col("ProtocolAcknowledgmentId")} > {P}AfterId ORDER BY {Col("ProtocolAcknowledgmentId")} {Take()}",
+				new { AfterId = afterId, Take = Math.Max(1, take) })).ToList();
 		}
 
 		public async Task<List<ProtocolAcknowledgment>> GetOpenBulletinsForUserAsync(int departmentId, string userId)

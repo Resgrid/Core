@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Сплачено за цей розрахунковий період: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Включено на цьому сервері</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Лише в хмарі Resgrid</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Це самостійно розміщений сервер: доповнення включено безкоштовно для кожного підрозділу. Адміністратор підрозділу все одно може вимкнути його модуль.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Потребує сервісу, розміщеного Resgrid, тому недоступне на самостійно розміщеному сервері.</value></data>
 </root>

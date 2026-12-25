@@ -128,10 +128,18 @@ namespace Resgrid.Model.Services
 		Task<int> GetActiveCallsForDepartmentAsync(int departmentId);
 
 		/// <summary>
-		/// Counts the active calls dispatched to a member — to them, their group, a role they hold or a unit they have a seat
-		/// on (the apps' "calls I'm on") — with one COUNT query. A call scheduled for later counts once it dispatches.
+		/// Counts the active calls a member is on: dispatched to them, their group, a role they hold or a unit they have a seat
+		/// on, or the call their current status is committed to (they responded without being dispatched; a status that clears,
+		/// such as available or not responding, ends it). Not a call they were released from. A call scheduled for later counts
+		/// once it dispatches.
 		/// </summary>
 		Task<int> GetActiveCallsCountDispatchedToUserAsync(int departmentId, string userId);
+
+		/// <summary>
+		/// The ids of the active calls a member is on, by the rule <see cref="GetActiveCallsCountDispatchedToUserAsync"/> counts
+		/// with: the call lists highlight them. Read fresh, never cached. Empty when they are on none.
+		/// </summary>
+		Task<HashSet<int>> GetActiveCallIdsDispatchedToUserAsync(int departmentId, string userId);
 
 		/// <summary>
 		/// Deletes the dispatches asynchronous.
@@ -531,6 +539,9 @@ namespace Resgrid.Model.Services
 		/// <param name="departmentId">The department to scope the search to.</param>
 		/// <returns>Active calls with check-in timers dispatched to the user.</returns>
 		Task<List<Call>> GetActiveCallsWithCheckInTimersForUserAsync(string userId, int departmentId);
+
+		/// <summary>Every department's open calls with check-in timers on, ids only: the PAR sweep's work list.</summary>
+		Task<List<(int DepartmentId, int CallId)>> GetOpenCallIdsWithCheckInTimersAsync(CancellationToken cancellationToken = default(CancellationToken));
 
 		/// <summary>
 		/// Unit and personnel dispatch counts for the department's dispatched active calls, keyed by call id, in one grouped

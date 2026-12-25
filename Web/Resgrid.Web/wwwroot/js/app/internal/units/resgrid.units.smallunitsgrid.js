@@ -23,17 +23,17 @@ var resgrid;
                     },
                     pageLength: 6,
                     columns: [
-                        { data: 'Name', title: 'Name', render: textColumn },
-                        { data: 'Type', title: 'Type', render: textColumn },
-                        { data: 'Station', title: 'Station', render: textColumn },
+                        { data: 'Name', title: resgrid.text('Name', 'Name'), render: textColumn },
+                        { data: 'Type', title: resgrid.text('Type', 'Type'), render: textColumn },
+                        { data: 'Station', title: resgrid.text('Station', 'Station'), render: textColumn },
                         {
                             data: 'UnitId',
-                            title: 'Actions',
+                            title: resgrid.text('Actions', 'Actions'),
                             orderable: false,
                             searchable: false,
                             render: function (data, type, row) {
                                 return '<a class="btn btn-sm btn-success small-units-select" data-unit-id="' + escapeHtml(data) + '" data-unit-name="' + escapeHtml(row.Name) + '">'
-                                    + escapeHtml(resgrid.terms.apply('Select Unit')) + '</a>';
+                                    + escapeHtml(resgrid.terms.apply(resgrid.text('Units.SelectUnit', 'Select Unit'))) + '</a>';
                             }
                         }
                     ]

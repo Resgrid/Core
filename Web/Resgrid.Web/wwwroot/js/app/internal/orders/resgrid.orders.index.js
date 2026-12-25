@@ -14,19 +14,19 @@
 					},
 					pageLength: 50,
 					columns: [
-						{ data: 'Title', title: 'Title', render: resgrid.textCell },
-						{ data: 'OpenDate', title: 'Open Date' },
-						{ data: 'Status', title: 'Status' },
-						{ data: 'VisibilityName', title: 'Visibility' },
+						{ data: 'Title', title: resgrid.text('Lists.Title', 'Title'), render: resgrid.textCell },
+						{ data: 'OpenDate', title: resgrid.text('Lists.OpenDate', 'Open Date') },
+						{ data: 'Status', title: resgrid.text('RunCard.Status', 'Status') },
+						{ data: 'VisibilityName', title: resgrid.text('Lists.Visibility', 'Visibility') },
 						{
 							data: 'Id',
-							title: 'Actions',
+							title: resgrid.text('Actions', 'Actions'),
 							orderable: false,
 							searchable: false,
 							render: function (data, type, row) {
-								return '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Orders/ViewOrder?orderId=' + data + '">View</a> ' +
-									'<a class="btn btn-sm btn-info" href="' + resgrid.absoluteBaseUrl + '/User/Orders/EditOrder?orderId=' + data + '">Edit</a> ' +
-									'<a class="btn btn-sm btn-danger" href="' + resgrid.absoluteBaseUrl + '/User/Orders/DeleteOrder?orderId=' + data + '">Delete</a>';
+								return '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Orders/ViewOrder?orderId=' + data + '">' + resgrid.escapeHtml(resgrid.text('View', 'View')) + '</a> ' +
+									'<a class="btn btn-sm btn-info" href="' + resgrid.absoluteBaseUrl + '/User/Orders/EditOrder?orderId=' + data + '">' + resgrid.escapeHtml(resgrid.text('Edit', 'Edit')) + '</a> ' +
+									'<a class="btn btn-sm btn-danger" href="' + resgrid.absoluteBaseUrl + '/User/Orders/DeleteOrder?orderId=' + data + '">' + resgrid.escapeHtml(resgrid.text('Delete', 'Delete')) + '</a>';
 							}
 						}
 					]
@@ -39,18 +39,18 @@
 					},
 					pageLength: 50,
 					columns: [
-						{ data: 'Title', title: 'Title', render: resgrid.textCell },
-						{ data: 'OpenDate', title: 'Open Date' },
-						{ data: 'Status', title: 'Status' },
-						{ data: 'VisibilityName', title: 'Visibility' },
+						{ data: 'Title', title: resgrid.text('Lists.Title', 'Title'), render: resgrid.textCell },
+						{ data: 'OpenDate', title: resgrid.text('Lists.OpenDate', 'Open Date') },
+						{ data: 'Status', title: resgrid.text('RunCard.Status', 'Status') },
+						{ data: 'VisibilityName', title: resgrid.text('Lists.Visibility', 'Visibility') },
 						{
 							data: 'Id',
-							title: 'Actions',
+							title: resgrid.text('Actions', 'Actions'),
 							orderable: false,
 							searchable: false,
 							render: function (data, type, row) {
-								return '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Orders/ViewOrder?orderId=' + data + '">View</a> ' +
-									'<a class="btn btn-sm btn-success" href="' + resgrid.absoluteBaseUrl + '/User/Orders/FillOrder?orderId=' + data + '">Fill Order</a>';
+								return '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Orders/ViewOrder?orderId=' + data + '">' + resgrid.escapeHtml(resgrid.text('View', 'View')) + '</a> ' +
+									'<a class="btn btn-sm btn-success" href="' + resgrid.absoluteBaseUrl + '/User/Orders/FillOrder?orderId=' + data + '">' + resgrid.escapeHtml(resgrid.text('Lists.FillOrder', 'Fill Order')) + '</a>';
 							}
 						}
 					]

@@ -34,7 +34,9 @@ namespace Resgrid.Model
 		/// <summary>The recall was already closed.</summary>
 		AlreadyClosed = 13,
 		/// <summary>An ETA is 0 to <see cref="RecallResponse.MaxEtaMinutes"/> minutes and only with Coming.</summary>
-		InvalidEta = 14
+		InvalidEta = 14,
+		/// <summary>The department passed its abuse cap on recalls or messages (AbuseProtectionConfig).</summary>
+		TooMany = 15
 	}
 
 	public static class RecallLimits

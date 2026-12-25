@@ -33,6 +33,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 	public class IncidentReportsController : V4AuthenticatedApiControllerbase, IActionFilter
 	{
 		private readonly IIncidentReportsService _incidentReports;
+		private readonly IMfaEvidenceService _mfaEvidence;
+		private readonly IMfaPolicyService _mfaPolicy;
 		private readonly IRecordsCutoverService _cutoverService;
 		private readonly IRecordsAuthorizationService _recordsAuthorizationService;
 		private readonly INerisProfileService _neris;
@@ -48,8 +50,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		public IncidentReportsController(IIncidentReportsService incidentReports, IRecordsCutoverService cutoverService, IRecordsAuthorizationService recordsAuthorizationService,
 			INerisProfileService neris, IFeatureToggleService featureToggleService, IRecordsApiIdempotencyService idempotency, IIncidentAnalysisService analysis, IRecordsSubmissionService submissionWorker,
-			IRecordsNfirsLegacyService nfirs, IRecordsRevealService reveal)
+			IRecordsNfirsLegacyService nfirs, IRecordsRevealService reveal, IMfaEvidenceService mfaEvidence = null, IMfaPolicyService mfaPolicy = null)
 		{
+			_mfaEvidence = mfaEvidence;
+			_mfaPolicy = mfaPolicy;
 			_reveal = reveal;
 			_nfirs = nfirs;
 			_incidentReports = incidentReports;
@@ -498,7 +502,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			if (input != null && !input.Attested)
 				return Problem(statusCode: StatusCodes.Status400BadRequest, title: "The attestation statement must be accepted to finalize.", type: "attestation_required");
-			return await CommandAsync(input, true, rowVersion => _incidentReports.FinalizeAsync(DepartmentId, UserId, input.ReportId, rowVersion, IncidentReportsService.AttestationStatementVersion, IpAddressHelper.GetRequestIP(Request, true), input.ReasonCode, input.ReasonText, cancellationToken));
+			// S0: finalizing another member's report is an L2 approval; the session's recent step-up is the proof (refused without one).
+			var approvalProof = await ApiSignatureProof.BuildAsync(HttpContext, UserId, DepartmentId, _mfaEvidence, _mfaPolicy, cancellationToken);
+			return await CommandAsync(input, true, rowVersion => _incidentReports.FinalizeAsync(DepartmentId, UserId, input.ReportId, rowVersion, IncidentReportsService.AttestationStatementVersion, IpAddressHelper.GetRequestIP(Request, true), input.ReasonCode, input.ReasonText, cancellationToken, approvalProof));
 		}
 
 		/// <summary>After a rejection: a new revision and a new idempotency key, back into the submission queue.</summary>

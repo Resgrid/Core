@@ -1785,7 +1785,7 @@ namespace Resgrid.Web.Areas.User.Models.IncidentBackOffice
 					F("SubmittedOn", LedgerInput.DateTime, ro: true, nullable: true),
 					F("ApprovedOn", LedgerInput.DateTime, ro: true, nullable: true),
 					F("ApprovedByUserId", LedgerInput.User, ro: true, nullable: true),
-					F("ConflictOfInterestAttested", LedgerInput.Bool, filter: true),
+					F("ConflictOfInterestAttested", LedgerInput.Bool, ro: true, filter: true),
 					F("IsSplitPurchaseWarning", LedgerInput.Bool, ro: true, filter: true),
 					F("OverrideReason", LedgerInput.Text, max: 500, nullable: true)
 				}

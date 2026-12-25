@@ -59,6 +59,7 @@
     "es": "Dar a los miembros una biblioteca de consulta fiable",
     "fr": "Offrir aux membres une bibliothèque de référence fiable",
     "it": "Dare ai membri una biblioteca di consultazione affidabile",
+    "nl": "Leden een betrouwbare naslagbibliotheek geven",
     "pl": "Zapewnij członkom wiarygodną bibliotekę materiałów",
     "sv": "Ge medlemmarna ett pålitligt referensbibliotek",
     "uk": "Дайте учасникам надійну довідкову бібліотеку"
@@ -76,6 +77,7 @@
         "es": "¿Qué debe incluir la biblioteca de consulta del departamento?",
         "fr": "Que contient la bibliothèque de référence du service ?",
         "it": "Che cosa va nella biblioteca di consultazione del dipartimento?",
+        "nl": "Wat hoort thuis in de naslagbibliotheek van de organisatie?",
         "pl": "Co powinno trafić do biblioteki materiałów jednostki?",
         "sv": "Vad hör hemma i organisationens referensbibliotek?",
         "uk": "Що має бути в довідковій бібліотеці підрозділу?"
@@ -91,6 +93,7 @@
             "es": "Mensajes personales",
             "fr": "Des messages personnels",
             "it": "Messaggi personali",
+            "nl": "Persoonlijke berichten",
             "pl": "Prywatne wiadomości",
             "sv": "Personliga meddelanden",
             "uk": "Особисті повідомлення"
@@ -106,6 +109,7 @@
             "es": "Protocolos, procedimientos y documentos aprobados",
             "fr": "Des protocoles, procédures et documents approuvés",
             "it": "Protocolli, procedure e documenti approvati",
+            "nl": "Goedgekeurde protocollen, procedures en documenten",
             "pl": "Zatwierdzone protokoły, procedury i dokumenty",
             "sv": "Godkända protokoll, rutiner och dokument",
             "uk": "Затверджені протоколи, процедури та документи"
@@ -121,6 +125,7 @@
             "es": "Registros GPS de las unidades",
             "fr": "Les journaux GPS des unités",
             "it": "Registri GPS dei mezzi",
+            "nl": "GPS-logboeken van eenheden",
             "pl": "Dzienniki GPS jednostek",
             "sv": "Enheternas GPS-loggar",
             "uk": "GPS-журнали підрозділів"
@@ -140,6 +145,7 @@
         "es": "¿Por qué los protocolos tienen versiones?",
         "fr": "Pourquoi les protocoles ont-ils des versions ?",
         "it": "Perché i protocolli hanno versioni?",
+        "nl": "Waarom hebben protocollen versies?",
         "pl": "Dlaczego protokoły mają wersje?",
         "sv": "Varför har protokoll versioner?",
         "uk": "Навіщо протоколам версії?"
@@ -155,6 +161,7 @@
             "es": "Para que todos sepan qué texto está vigente y qué cambió",
             "fr": "Pour que chacun sache quel texte est en vigueur et ce qui a changé",
             "it": "Perché tutti sappiano quale testo è in vigore e cosa è cambiato",
+            "nl": "Zodat iedereen weet welke tekst van kracht is en wat er is veranderd",
             "pl": "Aby wszyscy wiedzieli, który tekst obowiązuje i co się zmieniło",
             "sv": "Så att alla vet vilken text som gäller och vad som ändrats",
             "uk": "Щоб усі знали, який текст чинний і що змінилося"
@@ -170,6 +177,7 @@
             "es": "Para hacerlos más largos",
             "fr": "Pour les rallonger",
             "it": "Per renderli più lunghi",
+            "nl": "Om ze langer te maken",
             "pl": "Aby były dłuższe",
             "sv": "För att göra dem längre",
             "uk": "Щоб зробити їх довшими"
@@ -185,6 +193,7 @@
             "es": "Para ocultar el texto antiguo a los auditores",
             "fr": "Pour cacher l’ancien texte aux auditeurs",
             "it": "Per nascondere il testo vecchio ai revisori",
+            "nl": "Om oude tekst voor auditors te verbergen",
             "pl": "Aby ukryć stary tekst przed audytorami",
             "sv": "För att dölja gammal text för granskare",
             "uk": "Щоб приховати старий текст від аудиторів"
@@ -204,6 +213,7 @@
         "es": "Los miembros deben leer la versión del protocolo publicada actualmente.",
         "fr": "Les membres doivent lire la version d’un protocole actuellement publiée.",
         "it": "I membri devono leggere la versione del protocollo attualmente pubblicata.",
+        "nl": "Leden moeten de versie van een protocol lezen die momenteel is gepubliceerd.",
         "pl": "Członkowie powinni czytać aktualnie opublikowaną wersję protokołu.",
         "sv": "Medlemmar ska läsa den version av ett protokoll som är publicerad nu.",
         "uk": "Учасники мають читати версію протоколу, опубліковану зараз."

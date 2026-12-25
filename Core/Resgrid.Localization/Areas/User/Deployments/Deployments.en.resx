@@ -285,4 +285,10 @@
   <data name="timereports_scope_invalid" xml:space="preserve"><value>That crew or person is not active on this deployment.</value></data>
   <data name="timereports_subject_covered" xml:space="preserve"><value>That crew or person already has time on another report for this day.</value></data>
   <data name="timereports_self_approval" xml:space="preserve"><value>You submitted this time report or have hours on it, so another approver must approve it.</value></data>
+  <data name="timereports_contractor_signature_required" xml:space="preserve">
+    <value>The contractor signs a time report with an e-signature on the report page.</value>
+  </data>
+  <data name="timereports_typed_signer_retired" xml:space="preserve">
+    <value>Typed names are no longer taken. The customer signs in Resgrid on the report page, or you record a paper signature there with your attestation.</value>
+  </data>
 </root>

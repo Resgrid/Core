@@ -203,7 +203,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		internal static string Iso(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
 		private static string FormatDate(DateTime date) =>
-			date.ToString("ddd", CultureInfo.CurrentCulture) + " " + date.ToString("d", CultureInfo.CurrentCulture);
+			date.ToString("ddd", CultureInfo.CurrentUICulture) + " " + date.ToString("d", CultureInfo.CurrentCulture);
 
 		private static string FormatTime(DateTime local, Department department) =>
 			local.ToString(department?.Use24HourTime == true ? "HH:mm" : "h:mm tt", CultureInfo.CurrentCulture);
@@ -978,7 +978,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var current = day;
 				model.Days.Add(new TimeOffOffDay
 				{
-					Label = current.ToString("D", CultureInfo.CurrentCulture),
+					Label = current.ToString("D", CultureInfo.CurrentUICulture),
 					IsToday = current == today,
 					IsWeekend = current.DayOfWeek == DayOfWeek.Saturday || current.DayOfWeek == DayOfWeek.Sunday,
 					Entries = entries.Where(e => e.FirstLocalDate.Date <= current && e.LastLocalDate.Date >= current)

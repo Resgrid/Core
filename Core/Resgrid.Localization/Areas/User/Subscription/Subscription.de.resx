@@ -410,4 +410,7 @@
   <data name="ManageYourSubscription" xml:space="preserve">
     <value>Manage Your Subscription</value>
   </data>
+  <data name="CancelContactSupport" xml:space="preserve">
+    <value>Das Tarifabonnement Ihrer Organisation wurde beim Zahlungsanbieter nicht gefunden, daher wurde nichts gekündigt. Bitte wenden Sie sich an den Support, um Ihr Abonnement zu kündigen.</value>
+  </data>
 </root>

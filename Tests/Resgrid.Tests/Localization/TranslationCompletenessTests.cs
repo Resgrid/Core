@@ -64,6 +64,7 @@ namespace Resgrid.Tests.Localization
 			"Areas/User/MarineConditions/MarineConditions",
 			// People Counts (lifeguard use case G2b, generic for venues and events, 2026-12-03): live page, areas and report shipped fully translated.
 			"Areas/User/PeopleCounts/PeopleCounts",
+			"Areas/User/Announcements/Announcements",
 			// Intake SMS conversation panel on View Call / Update Call (2026-11-20) shipped fully translated.
 			"Areas/User/Dispatch/IntakeConversation",
 			// Dispatcher desk on the web (M0324, 2026-11-19): shift "Dispatchers on duty", desk board, break planner, desk
@@ -568,6 +569,7 @@ namespace Resgrid.Tests.Localization
 			// French "Active" and "Date", Swedish "Period", Italian "Home", "Report" and "Area" (the Italian resx's own words).
 			"PeopleCounts|de|Level.Normal", "PeopleCounts|es|Level.Normal", "PeopleCounts|fr|Level.Normal", "PeopleCounts|de|Code", "PeopleCounts|fr|Code",
 			"PeopleCounts|de|Status", "PeopleCounts|pl|Status", "PeopleCounts|sv|Status", "PeopleCounts|de|Name", "PeopleCounts|fr|Active", "PeopleCounts|fr|Date",
+			"Announcements|nl|Audience.Shift",
 			"PeopleCounts|sv|Period", "PeopleCounts|it|Home", "PeopleCounts|it|Report", "PeopleCounts|it|Area",
 			// Public Conditions (2026-12-02): Link (de/it/pl), Station (de/fr/sv), Information (de/fr/sv), French Intro and "Conditions", Polish "Alert".
 			"PublicConditions|de|Link", "PublicConditions|de|Station", "PublicConditions|de|Severity.Information", "PublicConditions|fr|Intro", "PublicConditions|fr|Station", "PublicConditions|fr|PublicPageTitle", "PublicConditions|fr|Severity.Information", "PublicConditions|it|Link", "PublicConditions|pl|Link", "PublicConditions|pl|WeatherSeverity.Unknown", "PublicConditions|sv|Station", "PublicConditions|sv|Severity.Information",

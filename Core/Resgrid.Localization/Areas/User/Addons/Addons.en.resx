@@ -288,4 +288,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Paid for this billing period: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Included on this server</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Hosted only</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>This is a self-hosted server: the add-on is included for every department at no charge. A department administrator can still turn its module off.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Needs a service that Resgrid hosts, so it is not available on a self-hosted server.</value></data>
 </root>

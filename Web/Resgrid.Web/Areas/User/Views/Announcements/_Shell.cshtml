@@ -1,0 +1,37 @@
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Announcements.Announcements> localizer
+@* Heading shared by the announcement pages: ViewData["Title"], optional ViewData["Subtitle"], and the message or error of the last action. *@
+@{
+    var moduleName = localizer["PageTitle"].Value;
+    var title = (string)ViewData["Title"] ?? moduleName;
+    var subtitle = (string)ViewData["Subtitle"];
+    var isRoot = string.Equals(title, moduleName, StringComparison.Ordinal);
+    var message = (string)ViewData["Message"];
+    var error = (string)ViewData["Error"];
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            @if (!isRoot)
+            {
+                <li><a asp-controller="Announcements" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+            }
+            <li class="active"><strong>@title</strong></li>
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-success m-t" role="status">@message</div>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger m-t" role="alert">@error</div>
+}

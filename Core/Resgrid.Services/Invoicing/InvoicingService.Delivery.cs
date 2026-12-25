@@ -59,6 +59,13 @@ namespace Resgrid.Services.Invoicing
 			return RenderInvoiceHtml(model);
 		}
 
+		/// <summary>
+		/// One plain address. The mail providers read a comma list as several recipients, and a send is counted as one against the
+		/// department's external email cap.
+		/// </summary>
+		internal static bool IsSingleEmailAddress(string address) =>
+			!string.IsNullOrWhiteSpace(address) && address.IndexOfAny(new[] { ',', ';', ' ', '"', '<', '>', '\r', '\n', '\t' }) < 0 && StringHelpers.ValidateEmail(address);
+
 		public Task<byte[]> GetInvoicePdfAsync(string invoiceId, int departmentId) => GetInvoicePdfCoreAsync(invoiceId, departmentId, workload: false);
 
 		private async Task<byte[]> GetInvoicePdfCoreAsync(string invoiceId, int departmentId, bool workload)
@@ -77,8 +84,9 @@ namespace Resgrid.Services.Invoicing
 			if (invoice.Status == (int)InvoiceStatus.Void) throw new InvalidOperationException("invoicing_invoice_void");
 
 			var profile = await _profiles.GetByIdForDepartmentAsync(invoice.CustomerBillingProfileId, departmentId);
-			var recipient = string.IsNullOrWhiteSpace(toEmail) ? profile?.BillingEmail : toEmail.Trim();
+			var recipient = (string.IsNullOrWhiteSpace(toEmail) ? profile?.BillingEmail : toEmail)?.Trim();
 			if (string.IsNullOrWhiteSpace(recipient)) throw new InvalidOperationException("invoicing_no_recipient_email");
+			if (!IsSingleEmailAddress(recipient)) throw new InvalidOperationException("invoicing_recipient_invalid");
 
 			// The recipient is an address the department typed (here or on the billing profile), so the email counts against the
 			// department's external email cap (AbuseProtectionConfig). Checked before a draft is issued, so a refusal changes nothing.

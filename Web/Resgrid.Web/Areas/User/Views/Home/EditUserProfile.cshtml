@@ -2,12 +2,13 @@
 @model Resgrid.Web.Areas.User.Models.EditProfileModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.DataProtection.DataProtection> adpLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Home.EditProfile> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var businessOperationsEnabled = await businessOperationsAccess.IsEnabledAsync(ClaimsAuthorizationHelper.GetDepartmentId());
     // Same test as HomeController.CanSeeProfileContactDetails: email and phone numbers need View Personal Info unless
     // this is the member's own profile or the editor is a department admin.
     var canSeeContactDetails = Model.IsOwnProfile || ClaimsAuthorizationHelper.IsUserDepartmentAdmin() || ClaimsAuthorizationHelper.CanViewPII();
-    ViewData["Title"] = "Resgrid | Edit User Profile";
+    ViewData["Title"] = "Resgrid | " + screenText["Home.EditUserProfile"].Value;
 }
 @{
     // ADP reveal (plan 7.2): one descriptor shared by the banner in the body and the
@@ -53,16 +54,16 @@
                 @if (Model.IsOwnProfile)
                 {
                     <a class="btn btn-primary top-button" asp-controller="MessagingAccounts" asp-action="Index" asp-route-area="User">@commonLocalizer["ChatAccountsTitle"]</a>
-                    <a id="reportingButton" class="btn btn-primary top-button" title="Your Reporting" asp-controller="Profile" asp-action="Reporting" asp-route-area="User">@localizer["ReportDelivery"]</a>
-                    <a class="btn btn-primary top-button" asp-controller="AccountSecurity" asp-action="Sessions" asp-route-area="User">Active Sessions</a>
+                    <a id="reportingButton" class="btn btn-primary top-button" title="@screenText["Home.YourReporting"]" asp-controller="Profile" asp-action="Reporting" asp-route-area="User">@localizer["ReportDelivery"]</a>
+                    <a class="btn btn-primary top-button" asp-controller="AccountSecurity" asp-action="Sessions" asp-route-area="User">@screenText["AccountSecurity.ActiveSessions"]</a>
                 }
                 else if (Model.CanResetPassword && !Model.IsSsoManaged)
                 {
-                    var passwordActionLabel = Model.RequirePasswordResetViaEmail ? "Send Password Reset Email" : localizer["ChangeUserPassword"].Value;
+                    var passwordActionLabel = Model.RequirePasswordResetViaEmail ? screenText["Home.SendPasswordResetEmail"].Value : localizer["ChangeUserPassword"].Value;
                     <a id="changePassword" class="btn btn-primary top-button" title="@passwordActionLabel" asp-controller="Profile" asp-action="ResetPasswordForUser" asp-route-area="User" asp-route-userId="@Model.UserId">@passwordActionLabel</a>
                 }
-                <a id="staffingScheduleButton" class="btn btn-primary top-button" title="Edit Staffing Schedule" asp-controller="Profile" asp-action="ViewSchedules" asp-route-area="User" asp-route-userId="@Model.UserId">@localizer["StaffingSchedule"]</a>
-                <a id="certificationsButton" class="btn btn-primary top-button" title="Edit Certifications" asp-controller="@(businessOperationsEnabled ? "Certifications" : "Profile")" asp-action="@(businessOperationsEnabled ? "Person" : "Certifications")" asp-route-area="User" asp-route-userId="@Model.UserId">@localizer["Certifications"]</a>
+                <a id="staffingScheduleButton" class="btn btn-primary top-button" title="@screenText["Home.EditStaffingSchedule"]" asp-controller="Profile" asp-action="ViewSchedules" asp-route-area="User" asp-route-userId="@Model.UserId">@localizer["StaffingSchedule"]</a>
+                <a id="certificationsButton" class="btn btn-primary top-button" title="@screenText["Home.EditCertifications"]" asp-controller="@(businessOperationsEnabled ? "Certifications" : "Profile")" asp-action="@(businessOperationsEnabled ? "Person" : "Certifications")" asp-route-area="User" asp-route-userId="@Model.UserId">@localizer["Certifications"]</a>
             </div>
         </div>
     </div>
@@ -109,6 +110,15 @@
         </div>
     }
 
+    @if (Model.IsSharedAccount)
+    {
+        <div class="row">
+            <div class="col-lg-12" style="padding: 15px 30px 0 30px;">
+                <div class="alert alert-info" id="shared-account-info"><i class="fa fa-info-circle" aria-hidden="true"></i> @localizer["SharedAccountProfileInfo"]</div>
+            </div>
+        </div>
+    }
+
     @if (Model.IsProtectedProfile)
     {
         <div class="row">
@@ -144,7 +154,7 @@
                                     <input type="email" class="form-control" placeholder="@localizer["EmailAddressPlaceholder"]" asp-for="Email" required="" readonly="@Model.IsEmailExternallyManaged">
                                     @if (Model.IsEmailExternallyManaged)
                                     {
-                                        <span class="help-block">This email address is managed by the linked SSO provider.</span>
+                                        <span class="help-block">@screenText["Home.EmailManagedBySso"]</span>
                                     }
                                     @if (!string.IsNullOrWhiteSpace(Model.Email))
                                     {
@@ -453,7 +463,7 @@
                         </div>
 
                         <h3>
-                            Mailing Address
+                            @screenText["Home.MailingAddress"]
                         </h3>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">@localizer["SameAsPhysical"]</label>
@@ -527,20 +537,20 @@
                             @if (Model.CanManageLocalCredentials)
                             {
                                 <div class="form-group"><div class="col-sm-10 col-sm-offset-2">
-                                    <a class="btn btn-primary" asp-controller="AccountSecurity" asp-action="ChangeUsername" asp-route-area="User">Change Username</a>
-                                    <a class="btn btn-primary" asp-controller="AccountSecurity" asp-action="ChangePassword" asp-route-area="User">Change Password</a>
+                                    <a class="btn btn-primary" asp-controller="AccountSecurity" asp-action="ChangeUsername" asp-route-area="User">@screenText["AccountSecurity.ChangeUsername"]</a>
+                                    <a class="btn btn-primary" asp-controller="AccountSecurity" asp-action="ChangePassword" asp-route-area="User">@screenText["AccountSecurity.ChangePassword"]</a>
                                 </div></div>
                             }
                             else
                             {
-                                <div class="alert alert-info">Username and password are managed by your SSO provider. Use Active Sessions to review or revoke signed-in devices.</div>
+                                <div class="alert alert-info">@screenText["Home.CredentialsManagedBySso"]</div>
                             }
                         }
 
                         @if (!string.IsNullOrEmpty(Model.UdfFormHtml))
                         {
                             <div class="hr-line-dashed"></div>
-                            <h3>Custom Fields</h3>
+                            <h3>@screenText["Shared.CustomFields"]</h3>
                             @Html.Raw(Model.UdfFormHtml)
                             <div class="hr-line-dashed"></div>
                         }
@@ -838,26 +848,27 @@
                     }
                     <div class="ibox">
                         <div class="ibox-title">
-                            <h5>Your Personal Data (GDPR)</h5>
+                            <h5>@screenText["Home.GdprHeader"]</h5>
                         </div>
                         <div class="ibox-content">
                             <div class="row">
                                 <div class="col-md-12">
-                                    <p>You can request a copy of all your personal data stored in Resgrid. The export will be prepared in the background and you will receive an email with a download link when it is ready (usually within 5 minutes).</p>
+                                    <p>@screenText["Home.GdprIntro"]</p>
                                 </div>
                             </div>
                             @if (Model.ActiveDataExportRequest != null)
                             {
                                 <div class="alert alert-info">
-                                    <strong>Request Status:</strong>
+                                    <strong>@screenText["Home.GdprRequestStatus"]</strong>
                                     @{
                                         var statusName = ((Resgrid.Model.GdprExportStatus)Model.ActiveDataExportRequest.Status).ToString();
+                                        var statusText = screenText["Home.GdprStatus." + statusName];
                                     }
-                                    <span class="label label-@(Model.ActiveDataExportRequest.Status == 2 ? "success" : Model.ActiveDataExportRequest.Status == 3 ? "danger" : "warning")">@statusName</span>
-                                    &mdash; Requested on @Model.ActiveDataExportRequest.RequestedOn.ToString("f")
+                                    <span class="label label-@(Model.ActiveDataExportRequest.Status == 2 ? "success" : Model.ActiveDataExportRequest.Status == 3 ? "danger" : "warning")">@(statusText.ResourceNotFound ? statusName : statusText.Value)</span>
+                                    &mdash; @screenText["Home.GdprRequestedOn", Model.ActiveDataExportRequest.RequestedOn.ToString("f")]
                                     @if (Model.ActiveDataExportRequest.Status == 2 && Model.ActiveDataExportRequest.TokenExpiresAt.HasValue)
                                     {
-                                        <span>&mdash; Download link expires @Model.ActiveDataExportRequest.TokenExpiresAt.Value.ToString("f")</span>
+                                        <span>&mdash; @screenText["Home.GdprLinkExpires", Model.ActiveDataExportRequest.TokenExpiresAt.Value.ToString("f")]</span>
                                     }
                                 </div>
                             }
@@ -865,7 +876,7 @@
                             {
                                 <div class="form-group">
                                     <div class="col-sm-12">
-                                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#gdprRequestModal">Request My Data</button>
+                                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#gdprRequestModal">@screenText["Home.GdprRequestButton"]</button>
                                     </div>
                                 </div>
                             }
@@ -904,17 +915,17 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
-                    <h4 class="modal-title">Request My Data</h4>
+                    <h4 class="modal-title">@screenText["Home.GdprRequestButton"]</h4>
                 </div>
                 <div class="modal-body">
-                    <p>This will prepare a ZIP file containing all your personal data stored in Resgrid. You will receive an email with a download link when it is ready. The link expires after 7 days.</p>
-                    <p>Are you sure you want to submit this request?</p>
+                    <p>@screenText["Home.GdprModalText"]</p>
+                    <p>@screenText["Home.GdprModalConfirm"]</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">@commonLocalizer["Cancel"]</button>
                     <form method="post" asp-controller="Home" asp-action="RequestMyData" asp-route-area="User" style="display:inline;">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-primary">Yes, Request My Data</button>
+                        <button type="submit" class="btn btn-primary">@screenText["Home.GdprModalYes"]</button>
                     </form>
                 </div>
             </div>
@@ -1055,4 +1066,14 @@
         var cropContainerModal = new Croppic('avatar', croppicContainerModalOptions);
     </script>
     <script src="~/js/app/internal/home/resgrid.home.edituserprofile.js" type="text/javascript"></script>
+    @if (Model.IsSharedAccount)
+    {
+        <script>
+            // The server keeps these as stored for an account other departments use too; show them as read-only.
+            $(function () {
+                $('#edit_user').find('[name^="Profile."], [name="FirstName"], [name="LastName"], [name="Email"], [name="Carrier"]')
+                    .not('[name="Profile.IdentificationNumber"], [type="hidden"]').prop('disabled', true);
+            });
+        </script>
+    }
 }

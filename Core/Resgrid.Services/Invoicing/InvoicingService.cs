@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Events;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Invoicing;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
@@ -785,32 +786,56 @@ namespace Resgrid.Services.Invoicing
 
 		public async Task<int> MarkOverdueInvoicesAsync(DateTime asOfUtc, Func<int, Task<bool>> departmentEnabled = null, CancellationToken cancellationToken = default)
 		{
-			var candidates = (await _invoices.GetOverdueCandidatesAsync(asOfUtc, 1000))?.ToList() ?? new List<Invoice>();
+			const int pageSize = 1000;
 			var count = 0;
+			Invoice last = null;
 			var enabledByDepartment = new Dictionary<int, bool>();
-			foreach (var invoice in candidates)
+			var todayByDepartment = new Dictionary<int, DateTime>();
+			while (true)
 			{
-				if (invoice.Status is not ((int)InvoiceStatus.Sent or (int)InvoiceStatus.PartiallyPaid)) continue;
+				var candidates = (await _invoices.GetOverdueCandidatesAsync(asOfUtc, last?.DueOn, last?.InvoiceId, pageSize))?.ToList() ?? new List<Invoice>();
+				foreach (var invoice in candidates)
+				{
+					cancellationToken.ThrowIfCancellationRequested();
+					// One invoice that fails never holds back the ones after it.
+					try { if (await MarkOverdueAsync(invoice)) count++; }
+					catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+					catch (Exception ex) { Logging.LogException(ex, $"Invoice {invoice.InvoiceId} could not be marked overdue."); }
+				}
+				if (candidates.Count < pageSize) return count;
+
+				// The next page starts after this one's last invoice, so invoices leaving the set (marked here, or paid meanwhile) move nothing past it.
+				last = candidates[^1];
+			}
+
+			async Task<bool> MarkOverdueAsync(Invoice invoice)
+			{
+				if (invoice.Status is not ((int)InvoiceStatus.Sent or (int)InvoiceStatus.PartiallyPaid)) return false;
 				if (departmentEnabled != null)
 				{
 					// The worker re-checks the Business Operations entitlement once per department per pass (plan decision 42).
 					if (!enabledByDepartment.TryGetValue(invoice.DepartmentId, out var enabled))
 						enabledByDepartment[invoice.DepartmentId] = enabled = await departmentEnabled(invoice.DepartmentId);
-					if (!enabled) continue;
+					if (!enabled) return false;
 				}
+				if (!todayByDepartment.TryGetValue(invoice.DepartmentId, out var today))
+					todayByDepartment[invoice.DepartmentId] = today = await LocalTodayAsync(invoice.DepartmentId, asOfUtc);
+				if (!IsPastDue(invoice.DueOn, today)) return false;
+
 				var audit = NewAuditEvent(invoice.DepartmentId, null, AuditLogTypes.InvoiceUpdated, null, null);
 				audit.Before = Snapshot(invoice);
 				var oldStatus = invoice.Status;
+				// Status only, and only while the invoice still is unpaid: a payment recorded since the page was read must stand.
+				if (!await _invoices.MarkOverdueAsync(invoice.InvoiceId, invoice.DepartmentId, today, asOfUtc, cancellationToken)) return false;
 				invoice.Status = (int)InvoiceStatus.Overdue;
 				invoice.EditedOn = asOfUtc;
-				await _invoices.SaveOrUpdateAsync(invoice, cancellationToken);
-				if (_searchProjections?.Value != null) await _searchProjections.Value.ProjectInvoiceAsync(invoice, cancellationToken);
-				audit.After = Snapshot(invoice);
+				var current = await _invoices.GetByIdForDepartmentAsync(invoice.InvoiceId, invoice.DepartmentId) ?? invoice;
+				if (_searchProjections?.Value != null) await _searchProjections.Value.ProjectInvoiceAsync(current, cancellationToken);
+				audit.After = Snapshot(current);
 				_eventAggregator.SendMessage<AuditEvent>(audit);
-				await PublishAsync(invoice, WorkflowTriggerEventType.InvoiceOverdue, oldStatus: oldStatus, cancellationToken: cancellationToken);
-				count++;
+				await PublishAsync(current, WorkflowTriggerEventType.InvoiceOverdue, oldStatus: oldStatus, cancellationToken: cancellationToken);
+				return true;
 			}
-			return count;
 		}
 
 		public async Task<InvoiceAgingReport> GetAccountsReceivableAgingAsync(int departmentId, DateTime? asOfUtc = null)
@@ -818,6 +843,7 @@ namespace Resgrid.Services.Invoicing
 			var asOf = asOfUtc ?? DateTime.UtcNow;
 			var rows = (await _invoices.GetAgingDataAsync(departmentId))?.Where(x => x.Balance > 0).ToList() ?? new List<InvoiceAgingRow>();
 			var report = new InvoiceAgingReport { AsOfUtc = asOf };
+			var today = await LocalTodayAsync(departmentId, asOf);
 			var buckets = new[]
 			{
 				new InvoiceAgingBucket { Label = "Current" }, new InvoiceAgingBucket { Label = "1-30" }, new InvoiceAgingBucket { Label = "31-60" },
@@ -825,7 +851,7 @@ namespace Resgrid.Services.Invoicing
 			};
 			foreach (var row in rows)
 			{
-				var daysPastDue = row.DueOn.HasValue ? (int)Math.Floor((asOf - row.DueOn.Value).TotalDays) : 0;
+				var daysPastDue = row.DueOn.HasValue ? (today - row.DueOn.Value.Date).Days : 0;
 				var bucket = daysPastDue <= 0 ? buckets[0] : daysPastDue <= 30 ? buckets[1] : daysPastDue <= 60 ? buckets[2] : daysPastDue <= 90 ? buckets[3] : buckets[4];
 				bucket.Invoices.Add(row);
 				bucket.Count++;
@@ -935,7 +961,7 @@ namespace Resgrid.Services.Invoicing
 		{
 			var payments = (await _payments.GetByInvoiceIdAsync(invoice.InvoiceId, invoice.DepartmentId))?.ToList() ?? new List<InvoicePayment>();
 			invoice.AmountPaid = RoundMoney(payments.Sum(x => x.EffectiveAmount));
-			invoice.Status = DeriveStatus(invoice, now);
+			invoice.Status = DeriveStatus(invoice, await LocalTodayAsync(invoice.DepartmentId, now));
 			invoice.PaidOn = invoice.Status == (int)InvoiceStatus.Paid ? (invoice.PaidOn ?? payments.Where(x => x.EffectiveAmount > 0).Select(x => (DateTime?)x.PaidOn).DefaultIfEmpty(now).Max()) : null;
 			invoice.EditedOn = now;
 			invoice.EditedByUserId = userId;
@@ -943,13 +969,20 @@ namespace Resgrid.Services.Invoicing
 			if (_searchProjections?.Value != null) await _searchProjections.Value.ProjectInvoiceAsync(invoice, cancellationToken);
 		}
 
-		/// <summary>Paid when the balance is settled; PartiallyPaid when something is paid; otherwise Overdue if past due, else Sent. Void and Draft never change here.</summary>
-		public static int DeriveStatus(Invoice invoice, DateTime now)
+		/// <summary>The department's calendar day at a UTC moment. Due dates are calendar days, so they are compared with this and not with the UTC clock.</summary>
+		private async Task<DateTime> LocalTodayAsync(int departmentId, DateTime utc)
+			=> utc.TimeConverter(await _departmentsService.GetDepartmentByIdAsync(departmentId, false)).Date;
+
+		/// <summary>The due day itself is still on time; the invoice is past due from the next local day.</summary>
+		private static bool IsPastDue(DateTime? dueOn, DateTime localToday) => dueOn.HasValue && dueOn.Value.Date < localToday.Date;
+
+		/// <summary>Paid when the balance is settled; PartiallyPaid when something is paid; otherwise Overdue once the due day is over (department-local), else Sent. Void and Draft never change here.</summary>
+		public static int DeriveStatus(Invoice invoice, DateTime localToday)
 		{
 			if (invoice.Status is (int)InvoiceStatus.Void or (int)InvoiceStatus.Draft) return invoice.Status;
 			if (invoice.Total > 0 && invoice.AmountPaid >= invoice.Total) return (int)InvoiceStatus.Paid;
 			if (invoice.AmountPaid > 0) return (int)InvoiceStatus.PartiallyPaid;
-			return invoice.DueOn.HasValue && invoice.DueOn.Value < now ? (int)InvoiceStatus.Overdue : (int)InvoiceStatus.Sent;
+			return IsPastDue(invoice.DueOn, localToday) ? (int)InvoiceStatus.Overdue : (int)InvoiceStatus.Sent;
 		}
 
 		/// <summary>Minutes between the unit's first OnScene state on the call and its next state; falls back to the call window when the unit never reported OnScene (plan decision 9). Custom unit statuses count as OnScene through their base type.</summary>

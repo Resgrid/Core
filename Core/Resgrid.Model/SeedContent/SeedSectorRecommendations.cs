@@ -22,6 +22,7 @@ namespace Resgrid.Model
 			// Protocol template library.
 			[SeedContentLocalization.ProtocolTemplates + ":fire-sog-starter"] = new[] { Fire },
 			[SeedContentLocalization.ProtocolTemplates + ":ems-clinical-structure"] = new[] { Ems },
+			[SeedContentLocalization.ProtocolTemplates + ":nasemso-ems-clinical-guidelines"] = new[] { Ems },
 			[SeedContentLocalization.ProtocolTemplates + ":sar-starter"] = new[] { Sar },
 			[SeedContentLocalization.ProtocolTemplates + ":industrial-hazard-starter"] = new[] { Industrial, Hazmat },
 			[SeedContentLocalization.ProtocolTemplates + ":business-continuity-starter"] = new[] { Business, Response },

@@ -50,7 +50,7 @@ namespace Resgrid.Tests.Services
 			Payments();
 			_departments = new Mock<IDepartmentsService>();
 			_addresses = new Mock<IAddressService>();
-			_service = new DedicatedNumberAccessService(_flags.Object, _subscriptions.Object, _departments.Object, _addresses.Object);
+			_service = new DedicatedNumberAccessService(_flags.Object, _subscriptions.Object, _departments.Object, _addresses.Object, new Resgrid.Services.AddonEntitlementService(_subscriptions.Object));
 		}
 
 		[TearDown]

@@ -3,6 +3,7 @@
 @model RecordOccupancyDetailsView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> L
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Dispatch.LocationHistory> historyLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var departmentTime = DepartmentTime.From(ViewData);
 	var o = Model.Occupancy;
@@ -85,7 +86,7 @@
 				</dl>
 			</div></div>
 			<div class="ibox"><div class="ibox-title"><h5>@L["OccupancyTactical"]</h5></div><div class="ibox-content">
-				@if (o.HazmatOnSite) { <p><span class="label label-danger">HAZMAT</span></p> }
+				@if (o.HazmatOnSite) { <p><span class="label label-danger">@screenText["Records.Hazmat"]</span></p> }
 				<dl class="dl-horizontal">
 					<dt>@L["GeneralHazardNotes"]</dt><dd><span style="white-space:pre-wrap">@Text(o.GeneralHazardNotes)</span></dd>
 					<dt>@L["TacticalSummary"]</dt><dd><span style="white-space:pre-wrap">@Text(o.TacticalSummary)</span></dd>
@@ -261,7 +262,7 @@
 					@if (Model.Aggregate.Provenance.Count > 0)
 					{
 						<table class="table table-condensed"><thead><tr><th>@L["FieldKey"]</th><th>@L["Source"]</th><th>@L["CapturedOn"]</th></tr></thead><tbody>
-						@foreach (var p in Model.Aggregate.Provenance.OrderBy(p => p.FieldKey)) { <tr><td>@p.FieldKey</td><td>@(RmsEnumDisplay.Label<RmsOccupancyCrosswalkSourceKind>(p.SourceKind)) @p.SourceId</td><td>@departmentTime.Format(p.CapturedOn)</td></tr> }
+						@foreach (var p in Model.Aggregate.Provenance.OrderBy(p => p.FieldKey)) { <tr><td>@RmsEnumDisplay.Code("OccupancyField", p.FieldKey)</td><td>@(RmsEnumDisplay.Label<RmsOccupancyCrosswalkSourceKind>(p.SourceKind)) @p.SourceId</td><td>@departmentTime.Format(p.CapturedOn)</td></tr> }
 						</tbody></table>
 					}
 				</div></div>

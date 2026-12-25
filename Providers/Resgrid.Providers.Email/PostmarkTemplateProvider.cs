@@ -111,7 +111,7 @@ namespace Resgrid.Providers.EmailProvider
 						{
 							new Dictionary<string, object>
 							{
-								{ "url", System.Net.WebUtility.HtmlEncode(shortenedAudioUrl) }
+								{ "url", shortenedAudioUrl }
 							}
 						}
 				}
@@ -134,8 +134,10 @@ namespace Resgrid.Providers.EmailProvider
 
 				return await _emailSender.Send(newEmail);
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
+				// A dispatch that did not go out must be findable.
+				Logging.LogException(ex, "A call dispatch email could not be sent.");
 			}
 
 			return false;
@@ -180,9 +182,9 @@ namespace Resgrid.Providers.EmailProvider
 		{
 			var templateModel = new Dictionary<string, object>
 			{
-				{ "greeting", String.IsNullOrWhiteSpace(name) ? "Hello," : $"Hi {System.Net.WebUtility.HtmlEncode(name)}," },
-				{ "department_name", System.Net.WebUtility.HtmlEncode(departmentName) },
-				{ "end_date", System.Net.WebUtility.HtmlEncode(endDate) },
+				{ "greeting", String.IsNullOrWhiteSpace(name) ? "Hello," : $"Hi {name}," },
+				{ "department_name", departmentName },
+				{ "end_date", endDate },
 				{ "action_url", GetAppUrl("User/Subscription") },
 				{ "subscriptions_url", GetAppUrl("User/Subscription") },
 				{ "help_url", HELP_URL },
@@ -214,10 +216,10 @@ namespace Resgrid.Providers.EmailProvider
 		{
 			var templateModel = new Dictionary<string, object>
 			{
-				{ "greeting", String.IsNullOrWhiteSpace(name) ? "Hello," : $"Hi {System.Net.WebUtility.HtmlEncode(name)}," },
-				{ "department_name", System.Net.WebUtility.HtmlEncode(departmentName) },
-				{ "end_date", System.Net.WebUtility.HtmlEncode(endDate) },
-				{ "plan_name", System.Net.WebUtility.HtmlEncode(planName) },
+				{ "greeting", String.IsNullOrWhiteSpace(name) ? "Hello," : $"Hi {name}," },
+				{ "department_name", departmentName },
+				{ "end_date", endDate },
+				{ "plan_name", planName },
 				{ "action_url", UPDATEBILLINGINFO_URL },
 				{ "subscriptions_url", GetAppUrl("User/Subscription") },
 				{ "help_url", HELP_URL },
@@ -434,9 +436,9 @@ namespace Resgrid.Providers.EmailProvider
 		{
 			var templateModel = new Dictionary<string, object>
 			{
-				{ "name", System.Net.WebUtility.HtmlEncode(name) },
-				{ "department_name", System.Net.WebUtility.HtmlEncode(departmentName) },
-				{ "username", System.Net.WebUtility.HtmlEncode(userName) },
+				{ "name", name },
+				{ "department_name", departmentName },
+				{ "username", userName },
 				{ "login_url", LOGIN_URL },
 				{ "support_url", LIVECHAT_URL }
 			};

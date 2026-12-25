@@ -72,6 +72,10 @@ namespace Resgrid.Services
 		private readonly ITypeIconsRepository _typeIconsRepository;
 		private readonly ICommandDefinitionRepository _commandDefinitionRepository;
 
+		// Lazy: the status service reaches back here through the geo service. Only the "calls I'm on" reads use these two.
+		private readonly Lazy<IActionLogsService> _actionLogs;
+		private readonly Lazy<ICustomStateService> _customStates;
+
 		public CallsService(ICallsRepository callsRepository, ICommunicationService communicationService,
 			ICallDispatchesRepository callDispatchesRepository, ICallTypesRepository callTypesRepository, ICallEmailFactory callEmailFactory,
 			ICacheProvider cacheProvider, ICallNotesRepository callNotesRepository,
@@ -85,8 +89,11 @@ namespace Resgrid.Services
 			Lazy<ICallLocationHistoryService> callLocationHistory = null, ITypeIconsRepository typeIconsRepository = null,
 			ICallPersonnelReleasesRepository callPersonnelReleasesRepository = null, Lazy<ICallRoutesService> callRoutes = null,
 			Lazy<IDestinationAutoFillService> destinationAutoFill = null, Lazy<IAiDestinationAdvisorService> aiDestinationAdvisor = null,
-			Lazy<IDepartmentSettingsService> departmentSettings = null, ICommandDefinitionRepository commandDefinitionRepository = null, IUnitOfWork numberingUnitOfWork = null)
+			Lazy<IDepartmentSettingsService> departmentSettings = null, ICommandDefinitionRepository commandDefinitionRepository = null, IUnitOfWork numberingUnitOfWork = null,
+			Lazy<IActionLogsService> actionLogs = null, Lazy<ICustomStateService> customStates = null)
 		{
+			_actionLogs = actionLogs;
+			_customStates = customStates;
 			_commandDefinitionRepository = commandDefinitionRepository;
 			_departmentSettings = departmentSettings;
 			_callRoutes = callRoutes;
@@ -143,7 +150,13 @@ namespace Resgrid.Services
 			if (!String.IsNullOrWhiteSpace(call.IndoorMapZoneId))
 			{
 				var zone = await _indoorMapService.GetZoneByIdAsync(call.IndoorMapZoneId);
-				if (zone != null)
+				if (zone != null && !await IsZoneInDepartmentAsync(zone, call.DepartmentId))
+				{
+					// Another department's zone: its name and position must not be copied onto this call.
+					call.IndoorMapZoneId = null;
+					call.IndoorMapFloorId = null;
+				}
+				else if (zone != null)
 				{
 					if (String.IsNullOrWhiteSpace(call.IndoorMapFloorId))
 						call.IndoorMapFloorId = zone.IndoorMapFloorId;
@@ -230,6 +243,44 @@ namespace Resgrid.Services
 			return savedCall;
 		}
 
+		private async Task<bool> IsZoneInDepartmentAsync(IndoorMapZone zone, int departmentId)
+		{
+			var floor = await _indoorMapService.GetFloorByIdAsync(zone.IndoorMapFloorId);
+			var map = floor == null ? null : await _indoorMapService.GetIndoorMapByIdAsync(floor.IndoorMapId);
+
+			return map != null && map.DepartmentId == departmentId;
+		}
+
+		/// <summary>
+		/// Saves the call row and its child lists, but of the notes and attachments only the ones not stored yet. The
+		/// repository deletes every stored child missing from a list and rewrites the rest, and these two lists are never
+		/// the whole truth: restricted voice recordings are filtered out of them, and a note or file can be added by
+		/// someone else while the call is being edited. Stored notes and attachments have their own save methods.
+		/// </summary>
+		private async Task<Call> SaveCallRowAsync(Call call, CancellationToken cancellationToken)
+		{
+			if (call.CallId <= 0)
+				return await _callsRepository.SaveOrUpdateAsync(call, cancellationToken);
+
+			var attachments = call.Attachments;
+			var notes = call.CallNotes;
+			var newAttachments = attachments?.Where(x => x != null && x.CallAttachmentId <= 0).ToList();
+			var newNotes = notes?.Where(x => x != null && x.CallNoteId <= 0).ToList();
+
+			call.Attachments = newAttachments?.Count > 0 ? newAttachments : null;
+			call.CallNotes = newNotes?.Count > 0 ? newNotes : null;
+
+			try
+			{
+				return await _callsRepository.SaveOrUpdateAsync(call, cancellationToken);
+			}
+			finally
+			{
+				call.Attachments = attachments;
+				call.CallNotes = notes;
+			}
+		}
+
 		private async Task<Call> PersistCallAsync(Call call, CancellationToken cancellationToken)
 		{
 			var creating = call.CallId == 0;
@@ -267,7 +318,7 @@ namespace Resgrid.Services
 				Resgrid.Services.ProtectedReadService.CallFieldAccessors.Any(a => a.Value.Get(call) == ProtectedDataEnvelope.RedactionValue))
 				existingCallForRestore = await _callsRepository.GetByIdAsync(call.CallId);
 
-			var savedCall = await _callsRepository.SaveOrUpdateAsync(call, cancellationToken);
+			var savedCall = await SaveCallRowAsync(call, cancellationToken);
 
 			// ADP write safety net (plan 4.2/19.2): whatever path reached this service — API edge,
 			// chatbot, workers, importers, weather attach — a protected department's cataloged
@@ -281,12 +332,12 @@ namespace Resgrid.Services
 			{
 				// Sentinel restore alone doesn't flip Changed (no broker slots) — persist the
 				// restored envelopes over the transiently-saved placeholder row.
-				savedCall = await _callsRepository.SaveOrUpdateAsync(savedCall, cancellationToken);
+				savedCall = await SaveCallRowAsync(savedCall, cancellationToken);
 			}
 			if (!protectedWrite.Success)
 				throw new InvalidOperationException($"Protected write blocked ({protectedWrite.Reason}); call {savedCall.CallId} has transient plaintext pending re-encryption.");
 			if (protectedWrite.Changed)
-				savedCall = await _callsRepository.SaveOrUpdateAsync(savedCall, cancellationToken);
+				savedCall = await SaveCallRowAsync(savedCall, cancellationToken);
 
 			if (protectedWrite.IsProtected)
 			{
@@ -517,7 +568,7 @@ namespace Resgrid.Services
 			call.ClosedOn = null;
 			call.CompletedNotes = null;
 
-			var softDeleted = await _callsRepository.SaveOrUpdateAsync(call, cancellationToken);
+			var softDeleted = await SaveCallRowAsync(call, cancellationToken);
 			if (_searchProjections != null) await _searchProjections.Value.ProjectCallAsync(softDeleted, cancellationToken);
 			await RollOpenCallCountsAsync(call.DepartmentId);
 			return softDeleted;
@@ -557,7 +608,35 @@ namespace Resgrid.Services
 			if (string.IsNullOrWhiteSpace(userId))
 				return 0;
 
-			return await _callsRepository.GetActiveCallsCountDispatchedToUserAsync(departmentId, userId);
+			return await _callsRepository.GetActiveCallsCountDispatchedToUserAsync(departmentId, userId, await GetStatusCallIdAsync(departmentId, userId));
+		}
+
+		public async Task<HashSet<int>> GetActiveCallIdsDispatchedToUserAsync(int departmentId, string userId)
+		{
+			if (string.IsNullOrWhiteSpace(userId))
+				return new HashSet<int>();
+
+			return new HashSet<int>(await _callsRepository.GetActiveCallIdsDispatchedToUserAsync(departmentId, userId, await GetStatusCallIdAsync(departmentId, userId)) ?? Enumerable.Empty<int>());
+		}
+
+		/// <summary>
+		/// The call the member's current status is committed to, 0 for none: they pressed respond on a call nobody dispatched
+		/// them to. Current as the personnel board has it (auto-available ages a status out), and not a status that clears the
+		/// member. The query it goes to checks that the call is open, theirs to be on and in the department.
+		/// </summary>
+		private async Task<int> GetStatusCallIdAsync(int departmentId, string userId)
+		{
+			if (_actionLogs == null || _customStates == null)
+				return 0;
+
+			var status = await _actionLogs.Value.GetLastActionLogForUserAsync(userId, departmentId);
+
+			if (status == null || status.DepartmentId != departmentId || status.DestinationType != (int)DestinationEntityTypes.Call || status.DestinationId.GetValueOrDefault() <= 0)
+				return 0;
+
+			var baseTypes = CallStatusLinkage.BuildBaseTypeMap(await _customStates.Value.GetAllCustomStatesForDepartmentAsync(departmentId), CustomStateTypes.Personnel);
+
+			return CallStatusLinkage.IsClearingPersonnelStatus(status.ActionTypeId, baseTypes) ? 0 : status.DestinationId.Value;
 		}
 
 		public async Task<int> GetActiveCallsForDepartmentAsync(int departmentId)
@@ -892,6 +971,9 @@ namespace Resgrid.Services
 
 				if (departmentPriorities == null || !departmentPriorities.Any())
 					return GetDefaultCallPriorities();
+
+				// Read-only copies without the stored sounds (they are not cached): an edit reads with bypassCache.
+				return departmentPriorities;
 			}
 
 			var departmentPriorities2 = await getCallPriorities();
@@ -1052,11 +1134,13 @@ namespace Resgrid.Services
 
 		public List<DepartmentCallPriority> GetDefaultCallPriorities()
 		{
-			if (_callPriorities == null)
+			var builtIn = _callPriorities;
+			if (builtIn == null)
 			{
-				_callPriorities = new List<DepartmentCallPriority>();
+				// Published only once complete: every request shares it, and one that found it half filled missed priorities.
+				builtIn = new List<DepartmentCallPriority>();
 
-				_callPriorities.Add(new DepartmentCallPriority()
+				builtIn.Add(new DepartmentCallPriority()
 				{
 					DepartmentCallPriorityId = 0,
 					DepartmentId = 0,
@@ -1074,7 +1158,7 @@ namespace Resgrid.Services
 					IsSystemPriority = true
 				});
 
-				_callPriorities.Add(new DepartmentCallPriority()
+				builtIn.Add(new DepartmentCallPriority()
 				{
 					DepartmentCallPriorityId = 1,
 					DepartmentId = 0,
@@ -1092,7 +1176,7 @@ namespace Resgrid.Services
 					IsSystemPriority = true
 				});
 
-				_callPriorities.Add(new DepartmentCallPriority()
+				builtIn.Add(new DepartmentCallPriority()
 				{
 					DepartmentCallPriorityId = 2,
 					DepartmentId = 0,
@@ -1110,7 +1194,7 @@ namespace Resgrid.Services
 					IsSystemPriority = true
 				});
 
-				_callPriorities.Add(new DepartmentCallPriority()
+				builtIn.Add(new DepartmentCallPriority()
 				{
 					DepartmentCallPriorityId = 3,
 					DepartmentId = 0,
@@ -1129,11 +1213,32 @@ namespace Resgrid.Services
 				});
 
 				// A built-in priority is its own base type (DepartmentCallPriority.BaseType).
-				foreach (var priority in _callPriorities)
+				foreach (var priority in builtIn)
 					priority.BaseType = priority.DepartmentCallPriorityId;
+
+				_callPriorities = builtIn;
 			}
 
-			return _callPriorities;
+			// Copies, because callers change what they get (the settings page clears the sounds).
+			return builtIn.Select(x => new DepartmentCallPriority
+			{
+				DepartmentCallPriorityId = x.DepartmentCallPriorityId,
+				DepartmentId = x.DepartmentId,
+				Name = x.Name,
+				Color = x.Color,
+				Sort = x.Sort,
+				IsDeleted = x.IsDeleted,
+				IsDefault = x.IsDefault,
+				PushNotificationSound = x.PushNotificationSound,
+				IOSPushNotificationSound = x.IOSPushNotificationSound,
+				ShortNotificationSound = x.ShortNotificationSound,
+				DispatchPersonnel = x.DispatchPersonnel,
+				DispatchUnits = x.DispatchUnits,
+				ForceNotifyAllPersonnel = x.ForceNotifyAllPersonnel,
+				Tone = x.Tone,
+				BaseType = x.BaseType,
+				IsSystemPriority = x.IsSystemPriority
+			}).ToList();
 		}
 
 		public async Task<DepartmentCallPriority> SaveCallPriorityAsync(DepartmentCallPriority callPriority, CancellationToken cancellationToken = default(CancellationToken))
@@ -1420,10 +1525,12 @@ namespace Resgrid.Services
 
 		public async Task<string> CallPriorityToStringAsync(int priority, int departmentId)
 		{
+			var departmentPriority = await GetDepartmentOwnPriorityAsync(priority, departmentId);
+			if (departmentPriority != null)
+				return departmentPriority.Name;
+
 			switch (priority)
 			{
-				case (int)CallPriority.Low:
-					return "Low";
 				case (int)CallPriority.Medium:
 					return "Medium";
 				case (int)CallPriority.High:
@@ -1431,21 +1538,18 @@ namespace Resgrid.Services
 				case (int)CallPriority.Emergency:
 					return "Emergency";
 				default:
-					var priorities = await GetCallPrioritiesForDepartmentAsync(departmentId);
-
-					if (priorities != null && priorities.Any(x => x.DepartmentCallPriorityId == priority))
-						return priorities.First(x => x.DepartmentCallPriorityId == priority).Name;
-					else
-						return "Low";
+					return "Low";
 			}
 		}
 
 		public async Task<string> CallPriorityToColorAsync(int priority, int departmentId)
 		{
+			var departmentPriority = await GetDepartmentOwnPriorityAsync(priority, departmentId);
+			if (departmentPriority != null)
+				return departmentPriority.Color;
+
 			switch (priority)
 			{
-				case (int)CallPriority.Low:
-					return "#008000";
 				case (int)CallPriority.Medium:
 					return "#DBDB2E";
 				case (int)CallPriority.High:
@@ -1453,14 +1557,14 @@ namespace Resgrid.Services
 				case (int)CallPriority.Emergency:
 					return "#FF0000";
 				default:
-					var priorities = await GetCallPrioritiesForDepartmentAsync(departmentId);
-
-					if (priorities != null && priorities.Any(x => x.DepartmentCallPriorityId == priority))
-						return priorities.First(x => x.DepartmentCallPriorityId == priority).Color;
-					else
-						return "#008000";
+					return "#008000";
 			}
 		}
+
+		// The oldest departments own priority ids 0 to 3, which are also the built-in priority values (see GetCallPrioritiesByIdAsync).
+		private async Task<DepartmentCallPriority> GetDepartmentOwnPriorityAsync(int priority, int departmentId)
+			=> (await GetCallPrioritiesForDepartmentAsync(departmentId))?
+				.FirstOrDefault(x => x.DepartmentId == departmentId && x.DepartmentCallPriorityId == priority);
 
 		public async Task<List<Call>> GetCallsByContactIdAsync(string contactId, int departmentId)
 		{
@@ -1505,6 +1609,9 @@ namespace Resgrid.Services
 			return true;
 		}
 
+		public async Task<List<(int DepartmentId, int CallId)>> GetOpenCallIdsWithCheckInTimersAsync(CancellationToken cancellationToken = default(CancellationToken)) =>
+			(await _callsRepository.GetOpenCallIdsWithCheckInTimersAsync(cancellationToken)).ToList();
+
 		public async Task<List<Call>> GetActiveCallsWithCheckInTimersForUserAsync(string userId, int departmentId)
 		{
 			var calls = await _callsRepository.GetActiveCallsWithCheckInTimersForUserAsync(userId, departmentId);
@@ -1532,10 +1639,14 @@ namespace Resgrid.Services
 			if (ids.Count == 0)
 				return result;
 
-			foreach (var count in await _callsRepository.GetCallContentCountsAsync(departmentId, ids, cancellationToken) ?? Enumerable.Empty<CallContentCounts>())
+			// In parts: SQL Server takes at most 2100 parameters, and a long date range can hold more calls than that.
+			foreach (var part in ids.Chunk(1000))
 			{
-				if (count != null)
-					result[count.CallId] = count;
+				foreach (var count in await _callsRepository.GetCallContentCountsAsync(departmentId, part, cancellationToken) ?? Enumerable.Empty<CallContentCounts>())
+				{
+					if (count != null)
+						result[count.CallId] = count;
+				}
 			}
 
 			return result;

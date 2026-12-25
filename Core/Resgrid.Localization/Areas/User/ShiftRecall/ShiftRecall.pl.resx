@@ -690,4 +690,7 @@
     <value>Ankieta dostępności do oddelegowania została zamknięta. Dziękujemy za odpowiedź.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Twoja jednostka rozpoczęła zbyt wiele wezwań lub wysłała zbyt wiele wiadomości w krótkim czasie. Spróbuj ponownie później.</value>
+  </data>
 </root>

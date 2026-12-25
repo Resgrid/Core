@@ -41,6 +41,7 @@ namespace Resgrid.Tests.Services
 		private Mock<Resgrid.Model.Repositories.IRunCardDecisionsRepository> _runCardDecisionsRepository;
 		private Mock<IFeatureToggleService> _featureToggleService;
 		private Mock<IOutstandingRequirementsService> _outstandingRequirementsService;
+		private Mock<ICallsService> _callsService;
 		private DispatchRecommendationService _service;
 
 		private DepartmentGroup _stationA;
@@ -69,6 +70,7 @@ namespace Resgrid.Tests.Services
 			_runCardDecisionsRepository = new Mock<Resgrid.Model.Repositories.IRunCardDecisionsRepository>();
 			_featureToggleService = new Mock<IFeatureToggleService>();
 			_outstandingRequirementsService = new Mock<IOutstandingRequirementsService>();
+			_callsService = new Mock<ICallsService>();
 
 			_stationA = new DepartmentGroup { DepartmentGroupId = StationAId, DepartmentId = DepartmentId, Name = "Station 1", Type = (int)DepartmentGroupTypes.Station };
 			_stationB = new DepartmentGroup { DepartmentGroupId = StationBId, DepartmentId = DepartmentId, Name = "Station 2", Type = (int)DepartmentGroupTypes.Station };
@@ -169,7 +171,8 @@ namespace Resgrid.Tests.Services
 				_runCardDecisionsRepository.Object,
 				_featureToggleService.Object,
 				_outstandingRequirementsService.Object,
-				Mock.Of<IDispatchTriggerFactsService>());
+				Mock.Of<IDispatchTriggerFactsService>(),
+				_callsService.Object);
 		}
 
 		private RunCard BuildCard(int engineCount = 0, int roleCount = 0, int alarmLevel = 1)

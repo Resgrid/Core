@@ -8,9 +8,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Resgrid.Config;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Reporting;
@@ -127,6 +129,39 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Index()
 		{
 			return View();
+		}
+
+		/// <summary>
+		/// The current year in the department's own time. Report ranges are picked, and read back, as department-local dates, so the
+		/// default must not be converted from UTC: that moved it by the department's offset and cut off the year's last hours.
+		/// </summary>
+		private static (DateTime Start, DateTime End) CurrentYear(Department department)
+		{
+			var year = DateTime.UtcNow.TimeConverter(department).Year;
+			return (new DateTime(year, 1, 1), new DateTime(year, 12, 31, 23, 59, 59));
+		}
+
+		/// <summary>
+		/// A date cleared on a report's form arrives as no date or as 1/1/0001, which SQL Server refuses. The report then covers the
+		/// current year; one whose dates are optional picks its own default.
+		/// </summary>
+		public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+		{
+			foreach (var parameter in context.ActionDescriptor.Parameters.Where(p => p.Name == "start" || p.Name == "end"))
+			{
+				if (context.ActionArguments.TryGetValue(parameter.Name, out var value) && value is DateTime date && date != default)
+					continue;
+
+				if (parameter.ParameterType == typeof(DateTime?))
+					context.ActionArguments[parameter.Name] = null;
+				else if (parameter.ParameterType == typeof(DateTime))
+				{
+					var year = CurrentYear(await _departmentsService.GetDepartmentByIdAsync(DepartmentId));
+					context.ActionArguments[parameter.Name] = parameter.Name == "start" ? year.Start : year.End;
+				}
+			}
+
+			await base.OnActionExecutionAsync(context, next);
 		}
 
 		#region Action Logs
@@ -254,14 +289,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> PersonnelReport()
 		{
 			// Email, mobile number and mailing address need View Personal Info, as on the person's page.
-			return View(await CreatePersonnelReportModel(DepartmentId, ClaimsAuthorizationHelper.CanViewPII()));
+			return View(await CreatePersonnelReportModel(DepartmentId, UserId, ClaimsAuthorizationHelper.CanViewPII()));
 		}
 
 		[HttpGet]
 		[Authorize(Policy = ResgridResources.Reports_View)]
 		public async Task<IActionResult> StaffingReport()
 		{
-			return View(await CreateStaffingReportModel(DepartmentId));
+			return View(await CreateStaffingReportModel(DepartmentId, UserId));
 		}
 
 		[HttpGet]
@@ -271,7 +306,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (await _businessOperationsAccess.IsEnabledAsync(DepartmentId))
 				return NotFound();
 
-			return View(await CreateCertificationsReportModel(DepartmentId));
+			return View(await CreateCertificationsReportModel(DepartmentId, UserId));
 		}
 
 		/// <summary>Workforce &amp; Business Operations plan Phase D9: person × type and unit × type compliance matrices (ReportTypes.CertificationCompliance = 14). Value-free: names, types, statuses and dates only.</summary>
@@ -386,15 +421,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
-			model.Start =
-				TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1), department);
-			model.End = TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59),
-				department);
+			(model.Start, model.End) = CurrentYear(department);
 
 			var profiles = new List<UserProfile>();
 
 			if (await _authorizationService.CanUserViewAllPeopleAsync(UserId, DepartmentId))
-				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = "All", LastName = "Users" });
+				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = ScreenTexts.Get("Reports.AllUsers"), LastName = String.Empty });
 
 			var users = await _userProfileService.GetAllProfilesForDepartmentAsync(DepartmentId);
 			await ApplyMemberIdentificationNumbersAsync(DepartmentId, users?.Values);
@@ -429,15 +461,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
-			model.Start =
-				TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1), department);
-			model.End = TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59),
-				department);
+			(model.Start, model.End) = CurrentYear(department);
 
 			var profiles = new List<UserProfile>();
 
 			if (await _authorizationService.CanUserViewAllPeopleAsync(UserId, DepartmentId))
-				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = "All", LastName = "Users" });
+				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = ScreenTexts.Get("Reports.AllUsers"), LastName = String.Empty });
 
 			var users = await _userProfileService.GetAllProfilesForDepartmentAsync(DepartmentId);
 			await ApplyMemberIdentificationNumbersAsync(DepartmentId, users?.Values);
@@ -485,13 +514,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
-			model.Start =
-				TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1), department);
-			model.End = TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59),
-				department);
+			(model.Start, model.End) = CurrentYear(department);
 
 			var units = new List<Unit>();
-			units.Add(new Unit() { UnitId = 0, Name = HttpContext.WithDepartmentTerms("All Units") });
+			units.Add(new Unit() { UnitId = 0, Name = TextWithTerms("Msg.Units.AllUnits") });
 
 			// A history report can cover a unit deleted since: current units first, then deleted ones, marked so a
 			// reused name is not ambiguous.
@@ -535,14 +561,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
-			model.Start =
-				TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1), department);
-			model.End = TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59),
-				department);
+			(model.Start, model.End) = CurrentYear(department);
 
 			var profiles = new List<UserProfile>();
 			if (await _authorizationService.CanUserViewAllPeopleAsync(UserId, DepartmentId))
-				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = "All", LastName = "Users" });
+				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = ScreenTexts.Get("Reports.AllUsers"), LastName = String.Empty });
 
 			var users = await _userProfileService.GetAllProfilesForDepartmentAsync(DepartmentId);
 			await ApplyMemberIdentificationNumbersAsync(DepartmentId, users?.Values);
@@ -589,10 +612,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
-			model.Start =
-				TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1), department);
-			model.End = TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59),
-				department);
+			(model.Start, model.End) = CurrentYear(department);
 
 			var groups = new List<DepartmentGroup> { new DepartmentGroup { DepartmentGroupId = 0, Name = _reportsLocalizer["AllGroups"] } };
 			groups.AddRange((await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId) ?? new List<DepartmentGroup>())
@@ -662,9 +682,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			string Time(DateTime? value) => value.HasValue ? value.Value.TimeConverterToString(model.Department) : string.Empty;
 
 			var csv = new StringBuilder();
-			csv.AppendLine(string.Join(",", new[] { "Call Number", "Call Name", "Call Type", "Logged On", "Closed On", "Unit", "Unit Type", "Group",
-				"Dispatched", "En Route", "On Scene", "Staging", "Cleared", "Released", "End of Commitment", "Committed Minutes", "Linked By" }
-				.Select(h => CsvCell(HttpContext.WithDepartmentTerms(h, "Reports")))));
+			csv.AppendLine(string.Join(",", CallUnitTimesCsvUnitHeadings().Concat(new[]
+			{
+				_reportsLocalizer["CallUnitTimesDispatchedHeader"].Value, _reportsLocalizer["CallUnitTimesEnRouteHeader"].Value,
+				_reportsLocalizer["CallUnitTimesOnSceneHeader"].Value, _reportsLocalizer["CallUnitTimesStagingHeader"].Value,
+				_reportsLocalizer["CallUnitTimesClearedHeader"].Value, _reportsLocalizer["CallUnitTimesReleasedHeader"].Value,
+				_reportsLocalizer["CallUnitTimesInServiceHeader"].Value, ScreenTexts.Get("Reports.CommittedMinutes"),
+				_reportsLocalizer["CallUnitTimesSourceHeader"].Value
+			}).Select(CsvCell)));
 
 			foreach (var call in model.Calls)
 			{
@@ -701,9 +726,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			string Time(DateTime? value) => value.HasValue ? value.Value.TimeConverterToString(model.Department) : string.Empty;
 
 			var csv = new StringBuilder();
-			csv.AppendLine(string.Join(",", new[] { "Call Number", "Call Name", "Call Type", "Logged On", "Closed On", "Unit", "Unit Type", "Group",
-				"Status", "Meaning", "Started", "Ended", "Minutes", "Linked By", "Set By Resgrid" }
-				.Select(h => CsvCell(HttpContext.WithDepartmentTerms(h, "Reports")))));
+			csv.AppendLine(string.Join(",", CallUnitTimesCsvUnitHeadings().Concat(new[]
+			{
+				_reportsLocalizer["CallUnitTimesStatusHeader"].Value, ScreenTexts.Get("Reports.Meaning"), ScreenTexts.Get("Reports.Started"),
+				ScreenTexts.Get("Reports.Ended"), ScreenTexts.Get("Reports.Minutes"), _reportsLocalizer["CallUnitTimesSourceHeader"].Value,
+				ScreenTexts.Get("Reports.SetByResgrid")
+			}).Select(CsvCell)));
 
 			foreach (var call in model.Calls)
 			{
@@ -718,7 +746,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						{
 							call.Number, call.Name, call.Type, Time(call.LoggedOn), Time(call.ClosedOn), unit.UnitName, unit.UnitType, unit.Group,
 							status.Text, status.Meaning, Time(status.Entry.Timestamp), Time(next), Minutes(status.Entry.DurationSeconds),
-							status.Source.ToString(), status.Entry.SetByAutomation ? "Yes" : "No"
+							status.Source.ToString(), ScreenTexts.Get(status.Entry.SetByAutomation ? "Js.RunCard.Yes" : "Js.RunCard.No")
 						}.Select(CsvCell)));
 					}
 				}
@@ -757,10 +785,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 
+			var year = CurrentYear(department);
 			var model = new FlaggedCallNotesReportParams
 			{
-				Start = TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1), department),
-				End = TimeConverterHelper.TimeConverter(new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59), department)
+				Start = year.Start,
+				End = year.End
 			};
 
 			return View(model);
@@ -786,15 +815,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 					Encoding.UTF8.GetBytes(key), Encoding.UTF8.GetBytes(expectedKey)))
 				return Unauthorized();
 
+			// There is no signed-in user here: the reports are built for the department asked for and, as on the pages, list only
+			// the people the subscriber may see.
+			var subscriberUserId = userId ?? String.Empty;
+
 			if (((ReportTypes)type) == ReportTypes.Staffing)
 			{
-				return View("StaffingReport", await CreateStaffingReportModel(departmentId));
+				return View("StaffingReport", await CreateStaffingReportModel(departmentId, subscriberUserId));
 			}
 			else if (((ReportTypes)type) == ReportTypes.Personnel)
 			{
 				// ReportDeliveryLogic passes the subscriber: anyone may schedule this report to themselves, so the emailed copy
 				// carries contact details only for a current member who holds View Personal Info, as the page does.
-				return View("PersonnelReport", await CreatePersonnelReportModel(departmentId,
+				return View("PersonnelReport", await CreatePersonnelReportModel(departmentId, subscriberUserId,
 					includeContactDetails: await CanSubscriberViewPersonalInfoAsync(userId, departmentId)));
 			}
 			else if (((ReportTypes)type) == ReportTypes.Certifications)
@@ -802,7 +835,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (await _businessOperationsAccess.IsEnabledAsync(departmentId))
 					return NotFound();
 
-				return View("CertificationsReport", await CreateCertificationsReportModel(departmentId));
+				return View("CertificationsReport", await CreateCertificationsReportModel(departmentId, subscriberUserId));
 			}
 			else if (((ReportTypes)type) == ReportTypes.ShiftReadiness)
 			{
@@ -825,7 +858,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return DepartmentMemberStateHelper.IsCurrentMember(member, departmentId) && await _authorizationService.CanUserViewPIIAsync(userId, departmentId);
 		}
 
-		private async Task<StaffingReportView> CreateStaffingReportModel(int departmentId)
+		private async Task<StaffingReportView> CreateStaffingReportModel(int departmentId, string viewerUserId)
 		{
 			var model = new StaffingReportView();
 			model.Rows = new List<StaffingReportRow>();
@@ -840,11 +873,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			foreach (var user in users)
 			{
-				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(user.UserId, UserId, DepartmentId))
+				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(user.UserId, viewerUserId, departmentId))
 					continue;
 
 				var person = new StaffingReportRow();
-				var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, DepartmentId);
+				var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, departmentId);
 				var staffing = await _userStateService.GetLastUserStateByUserIdAsync(user.UserId);
 				var staffingChanges =
 					await _scheduledTasksService.GetUpcomingScheduledTasksByUserIdTaskTypeAsync(user.UserId,
@@ -856,7 +889,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					person.Group = group.Name;
 
 				var sb = new StringBuilder();
-				var roles = await _personnelRolesService.GetRolesForUserAsync(user.UserId, DepartmentId);
+				var roles = await _personnelRolesService.GetRolesForUserAsync(user.UserId, departmentId);
 				foreach (var role in roles)
 				{
 					if (sb.Length > 0)
@@ -869,7 +902,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				person.Staffing = staffing.State;
 
 				if (staffing.AutoGenerated)
-					person.StaffingTimestamp = "Never";
+					person.StaffingTimestamp = ScreenTexts.Get("Reports.Never");
 				else
 					person.StaffingTimestamp = staffing.Timestamp.FormatForDepartment(model.Department);
 
@@ -959,7 +992,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return model;
 		}
 
-		private async Task<PersonnelReportView> CreatePersonnelReportModel(int departmentId, bool includeContactDetails)
+		private async Task<PersonnelReportView> CreatePersonnelReportModel(int departmentId, string viewerUserId, bool includeContactDetails)
 		{
 			var model = new PersonnelReportView();
 			model.Rows = new List<PersonnelReportRow>();
@@ -970,28 +1003,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// 5.1). Reading them from the global profile would show another department's badge number
 			// and would hand out an address this department has encrypted; resolved here so a
 			// protected department renders the REDACTED placeholder instead.
-			var sensitiveByUser = await _memberSensitiveDataService.GetResolvedForDepartmentAsync(departmentId, null, UserId);
+			var sensitiveByUser = await _memberSensitiveDataService.GetResolvedForDepartmentAsync(departmentId, null, viewerUserId);
 
 			model.RunOn = DateTime.UtcNow.TimeConverter(model.Department);
 
 			foreach (var user in users)
 			{
-				var departmentUser = await _departmentsService.GetDepartmentMemberAsync(user.UserId, DepartmentId, false);
+				var departmentUser = await _departmentsService.GetDepartmentMemberAsync(user.UserId, departmentId, false);
 
-				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(user.UserId, UserId, DepartmentId))
+				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(user.UserId, viewerUserId, departmentId))
 					continue;
 
 				if (departmentUser != null)
 				{
 					var person = new PersonnelReportRow();
-					var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, DepartmentId);
+					var group = await _departmentGroupsService.GetGroupForUserAsync(user.UserId, departmentId);
 					var savedProfile = await _userProfileService.GetProfileByUserIdAsync(user.UserId);
 
 					if (departmentUser.IsAdmin.HasValue && departmentUser.IsAdmin.Value ||
 						model.Department.ManagingUserId == user.UserId)
-						person.DepartmentRole = "Admin";
+						person.DepartmentRole = ScreenTexts.Get("Profile.MemberAdmin");
 					else
-						person.DepartmentRole = "Available";
+						person.DepartmentRole = ScreenTexts.Get("BuiltIn.Available");
 
 					if (group != null)
 						person.Group = group.Name;
@@ -1002,7 +1035,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					person.Username = user.UserName;
 
 					var sb = new StringBuilder();
-					var roles = await _personnelRolesService.GetRolesForUserAsync(user.UserId, DepartmentId);
+					var roles = await _personnelRolesService.GetRolesForUserAsync(user.UserId, departmentId);
 					foreach (var role in roles)
 					{
 						if (sb.Length > 0)
@@ -1054,7 +1087,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return model;
 		}
 
-		private async Task<CertificationsReportView> CreateCertificationsReportModel(int departmentId)
+		private async Task<CertificationsReportView> CreateCertificationsReportModel(int departmentId, string viewerUserId)
 		{
 			var model = new CertificationsReportView();
 			model.Rows = new List<CertificationsReportRow>();
@@ -1066,13 +1099,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
 
 			// Department-scoped, protected identification number (plan 5.1) — never the global column.
-			var sensitiveByUser = await _memberSensitiveDataService.GetResolvedForDepartmentAsync(departmentId, null, UserId);
+			var sensitiveByUser = await _memberSensitiveDataService.GetResolvedForDepartmentAsync(departmentId, null, viewerUserId);
 
 			model.RunOn = DateTime.UtcNow.TimeConverter(department);
 
 			foreach (var user in users)
 			{
-				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(user.UserId, UserId, DepartmentId))
+				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(user.UserId, viewerUserId, departmentId))
 					continue;
 
 				var person = new CertificationsReportRow();
@@ -1325,9 +1358,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var groupedCalls = calls.GroupBy(x => x.Type);
 			foreach (var grouppedCall in groupedCalls)
 			{
-				string key = "No Type";
-				if (!String.IsNullOrWhiteSpace(grouppedCall.Key))
-					key = grouppedCall.Key;
+				string key = String.IsNullOrWhiteSpace(grouppedCall.Key) ? _reportsLocalizer["NoCallType"].Value : grouppedCall.Key;
 
 				model.CallTypeCount.Add(new Tuple<string, int>(key, grouppedCall.ToList().Count));
 			}
@@ -1353,6 +1384,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 			}
 
+			// Read once for the department: the loop below runs for every person and every call they were dispatched to.
+			var groupsByUser = await _departmentGroupsService.GetAllDepartmentGroupsForDepartmentAsync(DepartmentId) ?? new Dictionary<string, DepartmentGroup>();
+			var actionLogsByUser = (await _actionLogsService.GetAllActionLogsInDateRangeAsync(DepartmentId,
+				new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1),
+				new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59)) ?? new List<ActionLog>()).ToLookup(x => x.UserId);
+			var activityByCall = new Dictionary<int, List<ReportActivityEntry>>();
+
 			foreach (var person in personnel)
 			{
 				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(person.UserId, UserId, DepartmentId))
@@ -1361,11 +1399,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var response = new PersonnelResponse();
 				var training = new PersonnelTraining();
 
-				var profile = profiles[person.UserId];
-
-				if (profile != null)
+				// A member with no profile yet has nothing to list.
+				if (profiles != null && profiles.TryGetValue(person.UserId, out var profile) && profile != null)
 				{
-					var group = await _departmentGroupsService.GetGroupForUserAsync(profile.UserId, DepartmentId);
+					groupsByUser.TryGetValue(person.UserId, out var group);
 
 					response.ID = profile.IdentificationNumber;
 					training.ID = profile.IdentificationNumber;
@@ -1393,9 +1430,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var attendedTrainings = logs.Where(x => x.Participants.Select(y => y.UserId).Contains(person.UserId));
 					training.Attended = attendedTrainings.Count();
 
-					var actionLogs = await _actionLogsService.GetAllActionLogsForUserInDateRangeAsync(person.UserId,
-						new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1),
-						new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59));
+					var actionLogs = actionLogsByUser[person.UserId];
 
 					response.CallTypeCount = new List<Tuple<string, int>>();
 					foreach (var call in tonedCalls.GroupBy(x => x.Type))
@@ -1404,7 +1439,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 						foreach (var tonnedCall in call.ToList())
 						{
-							var callLog = await _recordsReporting.GetCallActivityAsync(DepartmentId, UserId, tonnedCall.CallId);
+							if (!activityByCall.TryGetValue(tonnedCall.CallId, out var callLog))
+							{
+								callLog = await _recordsReporting.GetCallActivityAsync(DepartmentId, UserId, tonnedCall.CallId);
+								activityByCall[tonnedCall.CallId] = callLog;
+							}
+
 							if (callLog != null && callLog.Any())
 							{
 								var userLogs = callLog.Where(x => x.Participants.Select(y => y.UserId).Contains(person.UserId));
@@ -1422,9 +1462,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 							}
 						}
 
-						string key = "No Type";
-						if (!String.IsNullOrWhiteSpace(call.Key))
-							key = call.Key;
+						string key = String.IsNullOrWhiteSpace(call.Key) ? _reportsLocalizer["NoCallType"].Value : call.Key;
 
 						response.CallTypeCount.Add(new Tuple<string, int>(key, count));
 					}
@@ -1450,26 +1488,26 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				model.Start = start.Value;
 				model.End = end.Value;
-
-				calls = await _callsService.GetAllCallsByDepartmentDateRangeAsync(DepartmentId, start.Value, end.Value);
 			}
 			else
 			{
-				model.Start = new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1);
-				model.End = new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59);
-
-				calls = await _callsService.GetAllCallsByDepartmentDateRangeAsync(DepartmentId, model.Start, model.End);
+				(model.Start, model.End) = CurrentYear(model.Department);
 			}
 
+			// The range is picked in department-local time; the stored times are UTC.
+			var startUtc = model.Start.DepartmentLocalToUtc(model.Department);
+			var endUtc = model.End.DepartmentLocalToUtc(model.Department);
+			calls = await _callsService.GetAllCallsByDepartmentDateRangeAsync(DepartmentId, startUtc, endUtc);
+
 			var workLogs =
-				await _recordsReporting.GetActivityAsync(DepartmentId, UserId, RmsOperationalRecordType.Work, model.Start,
-					model.End);
+				await _recordsReporting.GetActivityAsync(DepartmentId, UserId, RmsOperationalRecordType.Work, startUtc,
+					endUtc);
 			var trainingLogs =
 				await _recordsReporting.GetActivityAsync(DepartmentId, UserId, RmsOperationalRecordType.Training,
-					model.Start, model.End);
+					startUtc, endUtc);
 			var callLogs =
-				await _recordsReporting.GetActivityAsync(DepartmentId, UserId, RmsOperationalRecordType.Run, model.Start,
-					model.End);
+				await _recordsReporting.GetActivityAsync(DepartmentId, UserId, RmsOperationalRecordType.Run, startUtc,
+					endUtc);
 
 			model.CallsHours = new List<PersonnelCallHours>();
 			model.WorkHours = new List<PersonnelWorkHours>();
@@ -1488,9 +1526,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var workHours = new PersonnelWorkHours();
 				var trainingHours = new PersonnelTrainingHours();
 
-				var profile = profiles[person.UserId];
-
-				if (profile != null)
+				// A member with no profile yet has nothing to list.
+				if (profiles != null && profiles.TryGetValue(person.UserId, out var profile) && profile != null)
 				{
 					var group = await _departmentGroupsService.GetGroupForUserAsync(profile.UserId, DepartmentId);
 
@@ -1574,28 +1611,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				model.Start = start.Value;
 				model.End = end.Value;
-
-				calls = await _callsService.GetAllCallsByDepartmentDateRangeAsync(DepartmentId, start.Value, end.Value);
 			}
 			else
 			{
-				model.Start = new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1);
-				model.End = new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59);
-
-				calls = await _callsService.GetAllCallsByDepartmentDateRangeAsync(DepartmentId, model.Start, model.End);
+				(model.Start, model.End) = CurrentYear(model.Department);
 			}
+
+			// The range is picked in department-local time; the stored times are UTC.
+			var startUtc = model.Start.DepartmentLocalToUtc(model.Department);
+			var endUtc = model.End.DepartmentLocalToUtc(model.Department);
+			calls = await _callsService.GetAllCallsByDepartmentDateRangeAsync(DepartmentId, startUtc, endUtc);
 
 			var workLogs =
 				await _recordsReporting.GetActivityAsync(DepartmentId, UserId, RmsOperationalRecordType.Work,
-					model.Start, model.End);
+					startUtc, endUtc);
 
 			var trainingLogs =
 				await _recordsReporting.GetActivityAsync(DepartmentId, UserId, RmsOperationalRecordType.Training,
-					model.Start, model.End);
+					startUtc, endUtc);
 
 			var callLogs =
 				await _recordsReporting.GetActivityAsync(DepartmentId, UserId, RmsOperationalRecordType.Run,
-					model.Start, model.End);
+					startUtc, endUtc);
 
 			model.CallDetails = new List<CallDetail>();
 			model.WorkDetails = new List<WorkDetail>();
@@ -1707,14 +1744,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				model.Start = new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1);
-				model.End = new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59);
+				(model.Start, model.End) = CurrentYear(model.Department);
 			}
 
 			var profiles = await _userProfileService.GetAllProfilesForDepartmentAsync(departmentId);
 			await ApplyMemberIdentificationNumbersAsync(departmentId, profiles?.Values);
+			// The range is picked in department-local time; staffing timestamps are UTC.
 			var allStates =
-				await _userStateService.GetAllStatesForDepartmentInDateRangeAsync(departmentId, model.Start, model.End);
+				await _userStateService.GetAllStatesForDepartmentInDateRangeAsync(departmentId,
+					model.Start.DepartmentLocalToUtc(model.Department), model.End.DepartmentLocalToUtc(model.Department));
 			var groups = await _departmentGroupsService.GetAllDepartmentGroupsForDepartmentAsync(departmentId);
 
 			var states = new List<UserState>();
@@ -1778,7 +1816,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						detail.Note = ProtectedDataEnvelope.SafeDisplay(state.Note);
 
 						var customState = await CustomStatesHelper.GetCustomPersonnelStaffing(departmentId, state);
-						detail.State = customState.ButtonText;
+						detail.State = customState.DisplayText();
 						detail.StateColor = customState.ButtonColor;
 
 						summary.Details.Add(detail);
@@ -1810,8 +1848,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				model.Start = new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1);
-				model.End = new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59);
+				(model.Start, model.End) = CurrentYear(model.Department);
 			}
 
 			var groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(departmentId) ?? new List<DepartmentGroup>();
@@ -2179,7 +2216,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return new CallUnitTimesStatus
 				{
 					Entry = entry,
-					Text = !string.IsNullOrWhiteSpace(detail?.ButtonText) ? detail.ButtonText : new UnitState { State = entry.State }.ToStateDisplayText(),
+					Text = !string.IsNullOrWhiteSpace(detail?.ButtonText) ? detail.DisplayText() : BuiltInNames.Translate(new UnitState { State = entry.State }.ToStateDisplayText()),
 					Color = detail != null ? UnitStatusColors.ToHexColor(detail.ButtonClassToColor()) : null,
 					TextColor = detail != null ? UnitStatusColors.ToHexColor(detail.TextColor) : null,
 					Meaning = Enum.IsDefined(typeof(ActionBaseTypes), baseType) && baseType != ActionBaseTypes.None ? BaseTypeName(baseType) : string.Empty,
@@ -2200,6 +2237,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// <summary>Quotes a CSV cell and neutralises spreadsheet formula prefixes in user-entered text (the shared Framework helper).</summary>
 		private static string CsvCell(string value) => Resgrid.Framework.CsvCell.Format(value);
 
+		/// <summary>The call and unit columns both Call Unit Times CSV files start with.</summary>
+		private IEnumerable<string> CallUnitTimesCsvUnitHeadings() => new[]
+		{
+			_reportsLocalizer["CallNumberLabel"].Value, _reportsLocalizer["CallNameHeader"].Value, _reportsLocalizer["CallTypeLabel"].Value,
+			_reportsLocalizer["LoggedOnHeader"].Value, _reportsLocalizer["ClosedOnHeader"].Value, _reportsLocalizer["CallUnitTimesUnitHeader"].Value,
+			TextWithTerms("Reports.UnitType"), _reportsLocalizer["GroupHeader"].Value
+		};
+
+		/// <summary>A <see cref="ScreenTexts"/> string in the member's language with the department's own words for renamed terms.</summary>
+		private string TextWithTerms(string key)
+		{
+			var text = ScreenTexts.Get(key);
+			var terms = DepartmentTerminology.CurrentSubstitution(HttpContext);
+			return terms == null || terms.IsEmpty ? text : terms.Apply(text, match => DepartmentTermScopes.Applies("Reports", null, match));
+		}
+
 		private async Task<PersonnelStatusHistoryView> PersonnelStatusHistoryReportModel(int departmentId,
 			bool groupSelect, int groupId, string userId, DateTime? start, DateTime? end)
 		{
@@ -2215,8 +2268,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				model.Start = new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1);
-				model.End = new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59);
+				(model.Start, model.End) = CurrentYear(model.Department);
 			}
 
 			var profiles = await _userProfileService.GetAllProfilesForDepartmentAsync(departmentId);
@@ -2301,12 +2353,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 						if (customState != null)
 						{
-							detail.Status = customState.ButtonText;
+							detail.Status = customState.DisplayText();
 							detail.StatusColor = customState.ButtonColor;
 						}
 						else
 						{
-							detail.Status = "Unknown";
+							detail.Status = ScreenTexts.Get("Msg.Unknown");
 							detail.StatusColor = "#FFF";
 						}
 
@@ -2335,8 +2387,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				model.Start = new DateTime(DateTime.UtcNow.Year, 1, 1, 0, 0, 1);
-				model.End = new DateTime(DateTime.UtcNow.Year, 12, 31, 23, 59, 59);
+				(model.Start, model.End) = CurrentYear(model.Department);
 			}
 
 			var profiles = await _userProfileService.GetAllProfilesForDepartmentAsync(departmentId);
@@ -2418,12 +2469,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (customState != null)
 					{
-						detail.State = customState.ButtonText;
+						detail.State = customState.DisplayText();
 						detail.StateColor = customState.ButtonColor;
 					}
 					else
 					{
-						detail.State = "Unknown";
+						detail.State = ScreenTexts.Get("Msg.Unknown");
 						detail.StateColor = "#FFF";
 					}
 
@@ -2495,12 +2546,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 								if (unit.Roles != null && unit.Roles.Any())
 								{
+									// A unit can have two roles of the same name: each takes its own seated member and its own label.
+									var listedSeats = new HashSet<UnitActiveRole>();
+
 									foreach (var role in unit.Roles)
 									{
-										var activeRole = activeRoles.FirstOrDefault(x => x.Role == role.Name);
+										var activeRole = activeRoles.FirstOrDefault(x => x.UnitId == unit.UnitId && x.Role == role.Name && !listedSeats.Contains(x));
 
 										if (activeRole != null)
 										{
+											listedSeats.Add(activeRole);
 											var activeRolePerson = personnel.FirstOrDefault(x => x.UserId == activeRole.UserId);
 
 											// A member released from the call is off it even while still seated on a unit that is on it.
@@ -2511,7 +2566,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 												roleUnitPerson.Roles = activeRolePerson.RoleNames;
 												roleUnitPerson.GroupName = activeRolePerson.DepartmentGroupName;
 
-												unitResource.Roles.Add(role.Name, roleUnitPerson);
+												var roleLabel = role.Name;
+												for (int seat = 2; unitResource.Roles.ContainsKey(roleLabel); seat++)
+													roleLabel = $"{role.Name} ({seat})";
+
+												unitResource.Roles.Add(roleLabel, roleUnitPerson);
 											}
 										}
 									}
@@ -2589,7 +2648,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					row.CallNumber = call.Number;
 					row.CallName = ProtectedDataEnvelope.SafeDisplay(call.Name);
-					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? "None" : ProtectedDataEnvelope.SafeDisplay(call.Type);
+					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? ScreenTexts.Get("Msg.None") : ProtectedDataEnvelope.SafeDisplay(call.Type);
 					row.CallAddress = ProtectedDataEnvelope.SafeDisplay(call.Address);
 					row.CallLoggedOn = call.LoggedOn.TimeConverter(model.Department);
 				}
@@ -2601,7 +2660,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(note.UserId) && profiles.TryGetValue(note.UserId, out var authorProfile))
 					row.NoteAuthorName = authorProfile.FullName.AsFirstNameLastName;
 				else
-					row.NoteAuthorName = "Unknown";
+					row.NoteAuthorName = ScreenTexts.Get("Msg.Unknown");
 
 				row.FlaggedOn = note.FlaggedOn.HasValue
 					? note.FlaggedOn.Value.TimeConverter(model.Department)
@@ -2611,7 +2670,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(note.FlaggedByUserId) && profiles.TryGetValue(note.FlaggedByUserId, out var flaggedByProfile))
 					row.FlaggedByName = flaggedByProfile.FullName.AsFirstNameLastName;
 				else
-					row.FlaggedByName = "Unknown";
+					row.FlaggedByName = ScreenTexts.Get("Msg.Unknown");
 
 				model.Notes.Add(row);
 			}
@@ -2624,7 +2683,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					row.CallNumber = call.Number;
 					row.CallName = ProtectedDataEnvelope.SafeDisplay(call.Name);
-					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? "None" : ProtectedDataEnvelope.SafeDisplay(call.Type);
+					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? ScreenTexts.Get("Msg.None") : ProtectedDataEnvelope.SafeDisplay(call.Type);
 					row.CallAddress = ProtectedDataEnvelope.SafeDisplay(call.Address);
 					row.CallLoggedOn = call.LoggedOn.TimeConverter(model.Department);
 				}
@@ -2638,7 +2697,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(image.UserId) && profiles.TryGetValue(image.UserId, out var authorProfile))
 					row.ImageAuthorName = authorProfile.FullName.AsFirstNameLastName;
 				else
-					row.ImageAuthorName = "Unknown";
+					row.ImageAuthorName = ScreenTexts.Get("Msg.Unknown");
 
 				row.FlaggedOn = image.FlaggedOn.HasValue
 					? image.FlaggedOn.Value.TimeConverter(model.Department)
@@ -2648,7 +2707,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(image.FlaggedByUserId) && profiles.TryGetValue(image.FlaggedByUserId, out var flaggedByProfile))
 					row.FlaggedByName = flaggedByProfile.FullName.AsFirstNameLastName;
 				else
-					row.FlaggedByName = "Unknown";
+					row.FlaggedByName = ScreenTexts.Get("Msg.Unknown");
 
 				model.Images.Add(row);
 			}
@@ -2661,7 +2720,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					row.CallNumber = call.Number;
 					row.CallName = ProtectedDataEnvelope.SafeDisplay(call.Name);
-					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? "None" : ProtectedDataEnvelope.SafeDisplay(call.Type);
+					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? ScreenTexts.Get("Msg.None") : ProtectedDataEnvelope.SafeDisplay(call.Type);
 					row.CallAddress = ProtectedDataEnvelope.SafeDisplay(call.Address);
 					row.CallLoggedOn = call.LoggedOn.TimeConverter(model.Department);
 				}
@@ -2670,10 +2729,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				row.FileName = ProtectedDataEnvelope.SafeDisplay(file.FileName);
 				row.FileTypeName = file.CallAttachmentType switch
 				{
-					1 => "Dispatch Audio",
-					3 => "File",
-					4 => "Video",
-					_ => "Unknown"
+					1 => ScreenTexts.Get("Reports.FileType.DispatchAudio"),
+					3 => ScreenTexts.Get("Reports.FileType.File"),
+					4 => ScreenTexts.Get("Reports.FileType.Video"),
+					_ => ScreenTexts.Get("Msg.Unknown")
 				};
 				row.FileTimestamp = file.Timestamp.HasValue
 					? file.Timestamp.Value.TimeConverter(model.Department)
@@ -2682,7 +2741,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(file.UserId) && profiles.TryGetValue(file.UserId, out var fileAuthorProfile))
 					row.FileAuthorName = fileAuthorProfile.FullName.AsFirstNameLastName;
 				else
-					row.FileAuthorName = "Unknown";
+					row.FileAuthorName = ScreenTexts.Get("Msg.Unknown");
 
 				row.FlaggedOn = file.FlaggedOn.HasValue
 					? file.FlaggedOn.Value.TimeConverter(model.Department)
@@ -2692,7 +2751,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(file.FlaggedByUserId) && profiles.TryGetValue(file.FlaggedByUserId, out var flaggedByFileProfile))
 					row.FlaggedByName = flaggedByFileProfile.FullName.AsFirstNameLastName;
 				else
-					row.FlaggedByName = "Unknown";
+					row.FlaggedByName = ScreenTexts.Get("Msg.Unknown");
 
 				model.Files.Add(row);
 			}
@@ -2759,8 +2818,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			model.Department = department;
 
-			var checkIns = await _calendarService.GetCheckInsByDepartmentDateRangeAsync(DepartmentId, start, end);
-			var calendarItems = await _calendarService.GetAllCalendarItemsForDepartmentInRangeAsync(DepartmentId, start, end);
+			// The range is picked in department-local time; check-ins and events are stored in UTC.
+			var startUtc = start.DepartmentLocalToUtc(department);
+			var endUtc = end.DepartmentLocalToUtc(department);
+
+			var checkIns = await _calendarService.GetCheckInsByDepartmentDateRangeAsync(DepartmentId, startUtc, endUtc);
+			var calendarItems = await _calendarService.GetAllCalendarItemsForDepartmentInRangeAsync(DepartmentId, startUtc, endUtc);
 			var groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId);
 			var personnelNames = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId);
 
@@ -2851,7 +2914,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var profile = await _userProfileService.GetProfileByUserIdAsync(userId);
 			model.PersonnelName = profile?.FullName?.AsFirstNameLastName ?? userId;
 
-			var checkIns = await _calendarService.GetCheckInsByUserDateRangeAsync(userId, DepartmentId, start, end);
+			var checkIns = await _calendarService.GetCheckInsByUserDateRangeAsync(userId, DepartmentId,
+				start.DepartmentLocalToUtc(department), end.DepartmentLocalToUtc(department));
 			var personnelNames = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId);
 
 			// Batch-fetch calendar items to avoid N+1 queries
@@ -2870,7 +2934,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				calendarItemsDict.TryGetValue(checkIn.CalendarItemId, out var calItem);
 
 				var detail = new EventAttendanceDetail();
-				detail.EventTitle = calItem?.Title ?? "Unknown Event";
+				detail.EventTitle = calItem?.Title ?? ScreenTexts.Get("Reports.UnknownEvent");
 				detail.CheckInTime = checkIn.CheckInTime;
 				detail.CheckOutTime = checkIn.CheckOutTime;
 				detail.IsManualOverride = checkIn.IsManualOverride;

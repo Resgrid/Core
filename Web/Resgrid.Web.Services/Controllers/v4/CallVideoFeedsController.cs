@@ -123,7 +123,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!ModelState.IsValid)
 				return BadRequest();
 
-			if (!int.TryParse(input.CallId, out var parsedCallId))
+			if (!int.TryParse(input.CallId, out var parsedCallId) || !IsFeedUrl(input.Url))
 				return BadRequest();
 
 			var call = await _callsService.GetCallByIdAsync(parsedCallId);
@@ -146,7 +146,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			feed.CallId = parsedCallId;
 			feed.DepartmentId = DepartmentId;
 			feed.Name = input.Name;
-			feed.Url = input.Url;
+			feed.Url = input.Url.Trim();
 			feed.FeedType = input.FeedType;
 			feed.FeedFormat = input.FeedFormat;
 			feed.Description = input.Description;
@@ -173,6 +173,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 			ResponseHelper.PopulateV4ResponseData(result);
 
 			return CreatedAtAction(nameof(GetCallVideoFeeds), new { callId = saved.CallId }, result);
+		}
+
+		/// <summary>Every member who opens the call gets this link: camera and stream addresses only, nothing a browser would run or read locally.</summary>
+		private static bool IsFeedUrl(string url)
+		{
+			// Browsers drop control characters before they read the scheme, so "java\tscript:" runs although Uri sees no scheme in it.
+			if (String.IsNullOrWhiteSpace(url) || url.Any(char.IsControl) || !Uri.TryCreate(url.Trim(), UriKind.RelativeOrAbsolute, out _))
+				return false;
+
+			// Read from the text, as a browser does: Uri takes a link it cannot parse for a relative one.
+			var scheme = url.Trim().Split(':')[0].ToLowerInvariant();
+			return scheme is not ("javascript" or "vbscript" or "data" or "file" or "blob" or "about");
 		}
 
 		/// <summary>
@@ -202,10 +214,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!await CanChangeFeedAsync(feed.CallId))
 				return Unauthorized();
 
+			if (!IsFeedUrl(input.Url))
+				return BadRequest();
+
 			var result = new SaveCallVideoFeedResult();
 
 			feed.Name = input.Name;
-			feed.Url = input.Url;
+			feed.Url = input.Url.Trim();
 			feed.FeedType = input.FeedType;
 			feed.FeedFormat = input.FeedFormat;
 			feed.Description = input.Description;

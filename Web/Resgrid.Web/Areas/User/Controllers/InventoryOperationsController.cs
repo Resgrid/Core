@@ -31,6 +31,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await MayViewInventoryReportsAsync()) throw new InventoryException(403, "PermissionRequired");
 		}
 
+		/// <summary>The request id of the witness operation a count awaits, when the member may read it (the signature panel's subject).</summary>
+		private async Task<string> CountWitnessRequestAsync(InventoryCount count)
+		{
+			if (count == null || count.Status != 1 || string.IsNullOrWhiteSpace(count.OperationId))
+				return null;
+			try { return (await _catalog.GetAsync<InventoryOperation>(Actor, count.OperationId))?.RequestId; }
+			catch (InventoryException) { return null; }
+		}
+
 		[HttpGet]
 		public async Task<IActionResult> Operations(string tab = "Counts", int page = 0, string id = null, string itemId = null, string locationId = null, InventoryReportKind? kind = null)
 		{
@@ -54,7 +63,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (tab == "Counts")
 				{
 					if (id == null) await QueryAsync<InventoryCount>(view, new InventoryQuery { LocationId = locationId });
-					else view.CountDetail = await OperationsService.GetCountAsync(Actor, id);
+					else
+					{
+						view.CountDetail = await OperationsService.GetCountAsync(Actor, id);
+						view.CountWitnessRequestId = await CountWitnessRequestAsync(view.CountDetail?.Count);
+					}
 				}
 				else if (tab == "Alerts") await QueryAsync<InventoryAlert>(view, new InventoryQuery { ItemId = itemId, LocationId = locationId });
 				else if (tab == "Reports")

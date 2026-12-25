@@ -117,7 +117,9 @@ READONLY_NAMES = {'RunId', 'SourceId', 'TargetId', 'TeamActivationBatchId', 'Evi
                   'ApprovedOn', 'ApprovedByUserId', 'CertifiedOn', 'CertifiedByUserId', 'FrozenOn', 'FrozenByUserId', 'CommittedOn', 'CommittedByUserId',
                   'AcceptedOn', 'AcceptedByUserId', 'FiledOn', 'FiledByUserId', 'IsSystemGenerated', 'IsDraft', 'EnrollmentSource', 'AuthorityProfileSnapshotId',
                   'SupersededByPlanVersionId', 'CopiedFromPeriodId', 'CarriedFromObjectiveId', 'TimeoutOn', 'MatchVariance', 'LineCount', 'TotalAmount', 'SubmittedOn',
-                  'DistributedOn', 'SnapshottedOn', 'AdjustsTimeRecordId', 'AdjustsRecordId', 'AdjustsTransactionId', 'AdjustsAllocationId', 'Version', 'VersionNumber'}
+                  'DistributedOn', 'SnapshottedOn', 'AdjustsTimeRecordId', 'AdjustsRecordId', 'AdjustsTransactionId', 'AdjustsAllocationId', 'Version', 'VersionNumber',
+                  # e-Sign §20: set only by the requester's conflict-of-interest attestation signature.
+                  'ConflictOfInterestAttested'}
 SPECIAL_REFS = {
     'ParentActivationId': 'IncidentActivations', 'MemberActivationId': 'IncidentActivations', 'ParentNodeId': 'IncidentOrganizationNodes',
     'SupervisorAssignmentId': 'IncidentPositionAssignments', 'TrainingSpecialistAssignmentId': 'IncidentPositionAssignments',

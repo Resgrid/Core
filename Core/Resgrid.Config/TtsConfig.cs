@@ -9,6 +9,13 @@ namespace Resgrid.Config
 		public static string ServiceBaseUrl = "";
 		public static string PlaybackBaseUrl = "";
 		public static string StaticPromptAdminKey = "";
+
+		/// <summary>
+		/// Shared key for making speech (POST /tts and /tts/batch), sent as X-Resgrid-Tts-Key. The API and workers send it when set; the
+		/// TTS service requires it when set, and warns at startup when blank, because anyone who can reach the service can then use it.
+		/// Set it on the API and the workers first, then on the TTS service. Playback (GET audio) stays public: the phone provider fetches it.
+		/// </summary>
+		public static string ServiceKey = "";
 		public static int StaticPromptRefreshIntervalMinutes = 1440;
 		public static int PlaybackMemoryCacheMinutes = 60;
 		public static int PlaybackCacheControlSeconds = 86400;
@@ -118,13 +125,18 @@ namespace Resgrid.Config
 			"No status selection made. Returning to the main menu.",
 			"Invalid staffing selection. Returning to the main menu.",
 			"No staffing selection made. Returning to the main menu.",
+			"The number you are calling from is not verified. To set your status or staffing by phone, verify it in your Resgrid profile.",
 			"Thank you. Your response has been recorded.",
 			"Please wait while we prepare your dispatch information.",
 			"Please wait while we gather that information."
 		});
 
+		/// <summary>Requests per address per window; a batch also counts each of its items against a second budget of this size.</summary>
 		public static int RateLimitPermitLimit = 600;
 		public static int RateLimitQueueLimit = 60;
 		public static int RateLimitWindowSeconds = 60;
+
+		/// <summary>Most texts one POST /tts/batch may hold.</summary>
+		public static int MaxBatchItems = 50;
 	}
 }

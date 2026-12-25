@@ -1001,7 +1001,10 @@
   <data name="DefaultRedactionProfile" xml:space="preserve"><value>Domyślny profil anonimizacji</value></data>
   <data name="DefaultRedactionProfileHelp" xml:space="preserve"><value>Stosowany do nowego wniosku, chyba że funkcjonariusz wybierze inny.</value></data>
   <data name="DisclosureReleaseApprover" xml:space="preserve"><value>Osoba zatwierdzająca zwolnienie</value></data>
-  <data name="DisclosureReleaseApproverHelp" xml:space="preserve"><value>Członek zwalniający przygotowane pakiety. Pozostaw puste dla dowolnego administratora jednostki.</value></data>
+  <data name="DisclosureReleaseApproverHelp" xml:space="preserve">
+    <value>Członek, który musi zatwierdzić podpisem każdy przygotowany pakiet przed jego zwolnieniem. Pozostaw puste, aby dowolny administrator jednostki mógł zwalniać bez tego zatwierdzenia.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DisclosureApproverAnyAdmin" xml:space="preserve"><value>Dowolny administrator jednostki</value></data>
   <data name="RedactionProfileStandard" xml:space="preserve"><value>Standardowy - zatrzymaj treści zastrzeżone</value></data>
   <data name="RedactionProfileNoPersonalIdentifiers" xml:space="preserve"><value>Bez identyfikatorów osobowych - zatrzymaj także tożsamość uczestników</value></data>
@@ -2785,5 +2788,41 @@
   </data>
   <data name="BulkDeliveryLimitReached" xml:space="preserve">
     <value>Nie wysłano go e-mailem: Twoja jednostka osiągnęła na razie limit wysyłania. Zamiast tego pobierz go.</value>
+  </data>
+  <data name="ApprovalSignsHelp" xml:space="preserve">
+    <value>Zatwierdzenie raportu innego członka jest podpisem: ponownie potwierdzasz tożsamość, a podpis dotyczy tej wersji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveAndFinalize" xml:space="preserve">
+    <value>Zatwierdź i zakończ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepUpRequired" xml:space="preserve">
+    <value>Zatwierdzenie tego raportu wymaga ponownej weryfikacji tożsamości (step-up lub klucz dostępu). Użyj ponownie opcji Zatwierdź i zakończ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisclosureReleaseApprovalRequired" xml:space="preserve">
+    <value>Tego pakietu nie można zwolnić, dopóki osoba zatwierdzająca zwolnienie go nie podpisze.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueBySignature" xml:space="preserve">
+    <value>Wydaj zezwolenie, podpisując je w panelu wydania na stronie zezwolenia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueSignatureHelp" xml:space="preserve">
+    <value>Podpisanie wydaje zezwolenie. Obowiązuje od zapisanej daty rozpoczęcia (lub dnia podpisania) do zapisanej daty wygaśnięcia (lub przez okres ważności typu zezwolenia). Ustaw daty w edycji przed podpisaniem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>Pozostaw puste, aby zezwolenie obowiązywało od dnia wydania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsApproveBySignature" xml:space="preserve">
+    <value>Zatwierdź ustalenia, podpisując je w panelu zatwierdzania na stronie sprawy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConnectorTermsReferenceRequired" xml:space="preserve">
+    <value>Zapisz, gdzie znajdują się warunki źródła, zanim je zaakceptujesz.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

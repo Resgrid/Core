@@ -538,4 +538,12 @@
     <value>Fallo antiguo de lista de control resuelto</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>La aprobación del gasto se realiza con una firma electrónica en la página de operaciones de la orden de trabajo. Este formulario solo registra un rechazo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>Una orden de trabajo completada se cierra con la firma electrónica de quien la verifica en la página de la orden, no con un cambio de estado.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

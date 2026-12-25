@@ -690,4 +690,7 @@
     <value>Il sondaggio di disponibilità per lo schieramento è chiuso. Grazie per aver risposto.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.TooMany" xml:space="preserve">
+    <value>Il dipartimento ha avviato troppi richiami o inviato troppi messaggi in poco tempo. Riprova più tardi.</value>
+  </data>
 </root>

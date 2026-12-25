@@ -872,4 +872,12 @@
   <data name="InvalidParLevel" xml:space="preserve">
     <value>Κάθε τοποθεσία μπορεί να έχει ένα ελάχιστο, 0 ή μεγαλύτερο.</value>
   </data>
+  <data name="CountWitnessSignatureRequired" xml:space="preserve">
+    <value>Η καταμέτρηση επιβεβαιώνεται από μάρτυρα με ηλεκτρονική υπογραφή στη σελίδα της καταμέτρησης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountWitnessSignatureHelp" xml:space="preserve">
+    <value>Ένας ανεξάρτητος μάρτυρας υπογράφει αυτή την καταμέτρηση με ηλεκτρονική υπογραφή. Η υπογραφή ολοκληρώνει την καταμέτρηση. Το στιγμιότυπο πρέπει να είναι ακόμη τρέχον.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

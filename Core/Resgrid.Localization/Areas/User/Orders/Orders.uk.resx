@@ -385,4 +385,7 @@
   <data name="NotSuppliedLabel" xml:space="preserve">
     <value>Не Вказано</value>
   </data>
+  <data name="OrderNeedsItems" xml:space="preserve">
+    <value>Додайте до замовлення принаймні один ресурс.</value>
+  </data>
 </root>

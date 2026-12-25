@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ImportLayer" xml:space="preserve">
+    <value>Laag importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportLayerHeader" xml:space="preserve">
+    <value>Laag importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportHelp" xml:space="preserve">
+    <value>Upload een KML-, KMZ- of GeoJSON-bestand (uit Google My Maps, Google Earth of een GIS-systeem) met de route, het terrein of de haltes van een evenement. Elk punt, elke lijn en elke veelhoek wordt een vorm op de laag met een eigen naam, beschrijving en kleur. Geef de laag de datums van het evenement en ze wordt op elke kaart getoond zolang het evenement loopt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailsHeader" xml:space="preserve">
+    <value>Details van de laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerFile" xml:space="preserve">
+    <value>Bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerFileHelp" xml:space="preserve">
+    <value>KML, KMZ of GeoJSON, tot {0} MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceFile" xml:space="preserve">
+    <value>Bestand vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceFileHelp" xml:space="preserve">
+    <value>Optioneel. Een nieuw bestand vervangt elke vorm op de laag; de details hierboven blijven behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteHelp" xml:space="preserve">
+    <value>Als u de laag verwijdert (Kaarten → Lagen), verdwijnen al haar vormen en details.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Standaardkleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorHelp" xml:space="preserve">
+    <value>Gebruikt voor vormen waaraan het bestand geen eigen kleur geeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventSection" xml:space="preserve">
+    <value>Evenement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsOn" xml:space="preserve">
+    <value>Begint</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsOn" xml:space="preserve">
+    <value>Eindigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventDatesHelp" xml:space="preserve">
+    <value>In de tijdzone van de organisatie ({0}). Zolang het evenement loopt, wordt de laag op elke kaart getoond, wat "Standaard aan" ook aangeeft. Laat beide leeg voor een laag die niet aan een evenement gekoppeld is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Organizer" xml:space="preserve">
+    <value>Organisator</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactName" xml:space="preserve">
+    <value>Coördinator / contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactPhone" xml:space="preserve">
+    <value>Telefoon contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactEmail" xml:space="preserve">
+    <value>E-mailadres contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnByDefault" xml:space="preserve">
+    <value>Standaard aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnByDefaultHelp" xml:space="preserve">
+    <value>Toon de laag op elke kaart zodra die opent, ook buiten de datums van het evenement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Searchable" xml:space="preserve">
+    <value>Doorzoekbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveImport" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditShapes" xml:space="preserve">
+    <value>Vormen bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceFile" xml:space="preserve">
+    <value>Bron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Drawn" xml:space="preserve">
+    <value>Op de kaart getekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShapeCount" xml:space="preserve">
+    <value>{0} vormen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventColumn" xml:space="preserve">
+    <value>Evenement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhaseUpcoming" xml:space="preserve">
+    <value>Komende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhaseActive" xml:space="preserve">
+    <value>Nu actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhaseEnded" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportedOn" xml:space="preserve">
+    <value>geïmporteerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileRequired" xml:space="preserve">
+    <value>Kies een KML-, KMZ- of GeoJSON-bestand om te importeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTypeUnsupported" xml:space="preserve">
+    <value>Upload een .kml-, .kmz-, .geojson- of .json-bestand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>Het bestand is groter dan {0} MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTooMuchData" xml:space="preserve">
+    <value>Het bestand bevat meer dan één laag kan opslaan ({0} MB aan vormen en beschrijvingen). Splits het op in kleinere bestanden of kort de beschrijvingen in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTooManyShapes" xml:space="preserve">
+    <value>Het bestand bevat meer dan {0} vormen. Splits het op in meerdere lagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileTooManyPoints" xml:space="preserve">
+    <value>Het bestand bevat meer dan {0} coördinaten. Vereenvoudig de lijnen (de meeste GIS-programma's kunnen dat) of splits het op in meerdere lagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileNoShapes" xml:space="preserve">
+    <value>Het bestand bevat geen punten, lijnen of veelhoeken met coördinaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileOnlyAddresses" xml:space="preserve">
+    <value>De {0} plaatsen in het bestand hebben een adres maar geen coördinaten (een laag uit Google My Maps die op adres is geplaatst). Importeer ze in plaats daarvan als interessepunten (Kaarten → POI's → Importeren), waarbij de adressen worden opgezocht, of exporteer de kaart met coördinaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileUnreadable" xml:space="preserve">
+    <value>Het bestand kon niet worden gelezen. Controleer of het een geldig KML-, KMZ- of GeoJSON-bestand is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsBeforeStarts" xml:space="preserve">
+    <value>Het evenement kan niet eindigen voordat het begint.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactEmailInvalid" xml:space="preserve">
+    <value>Voer een geldig e-mailadres in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorInvalid" xml:space="preserve">
+    <value>Kies een kleur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>De laag kon niet worden opgeslagen. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportedSummary" xml:space="preserve">
+    <value>"{0}" geïmporteerd: {1} punten, {2} lijnen, {3} veelhoeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplacedSummary" xml:space="preserve">
+    <value>De vormen van "{0}" zijn vervangen: {1} punten, {2} lijnen, {3} veelhoeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedSummary" xml:space="preserve">
+    <value>"{0}" opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkippedNote" xml:space="preserve">
+    <value>{0} plaatsmarkeringen zonder bruikbare coördinaten zijn weggelaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

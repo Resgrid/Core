@@ -51,7 +51,7 @@
                                     <select class="form-control" id="trigger-priority-@t.Key" name="Triggers[@t.Key].Priority">
                                         @foreach (var priority in activePriorities)
                                         {
-                                            <option value="@priority.DepartmentCallPriorityId" selected="@(t.Priority == priority.DepartmentCallPriorityId)">@priority.Name</option>
+                                            <option value="@priority.DepartmentCallPriorityId" selected="@(t.Priority == priority.DepartmentCallPriorityId)">@priority.DisplayText()</option>
                                         }
                                         @if (t.Priority.HasValue && activePriorities.All(x => x.DepartmentCallPriorityId != t.Priority.Value))
                                         {
@@ -177,7 +177,7 @@
                     <select class="form-control" id="trigger-priority-__key__" name="Triggers[__key__].Priority">
                         @foreach (var priority in activePriorities)
                         {
-                            <option value="@priority.DepartmentCallPriorityId" selected="@priority.IsDefault">@priority.Name</option>
+                            <option value="@priority.DepartmentCallPriorityId" selected="@priority.IsDefault">@priority.DisplayText()</option>
                         }
                     </select>
                 </div>

@@ -26,7 +26,8 @@ using Resgrid.Web.Helpers;
 namespace Resgrid.Tests.Web.User
 {
 	/// <summary>
-	/// Adding an account from another department is a state change, so the GET only asks and the POST (antiforgery + step-up) does it.
+	/// An account that exists elsewhere is invited, never added: the GET only asks, the POST (antiforgery + step-up) sends the
+	/// invitation, and the person joins by accepting it.
 	/// </summary>
 	[TestFixture, NonParallelizable]
 	public class PersonnelAddExistingUserTests
@@ -34,6 +35,8 @@ namespace Resgrid.Tests.Web.User
 		private const int DepartmentId = 77;
 		private const string Manager = "manager";
 		private const string Existing = "existing-user";
+		/// <summary>What AddPerson leaves behind when the typed email address matches an account.</summary>
+		private const string MatchedAccounts = "AddPersonMatchedAccounts";
 		private IHttpContextAccessor _previousAccessor;
 		private DefaultHttpContext _http;
 		private Mock<IDepartmentsService> _departments;
@@ -41,6 +44,7 @@ namespace Resgrid.Tests.Web.User
 		private Mock<IUserProfileService> _profiles;
 		private Mock<Resgrid.Model.Services.IAuthorizationService> _authorization;
 		private Mock<ILimitsService> _limits;
+		private Mock<IInvitesService> _invites;
 		private List<AuditEvent> _audits;
 		private DepartmentMember _member;
 		private PersonnelController _controller;
@@ -62,12 +66,9 @@ namespace Resgrid.Tests.Web.User
 			_departments.Setup(x => x.GetDepartmentMemberAsync(Existing, DepartmentId, true)).ReturnsAsync(() => _member);
 			_departments.Setup(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>()))
 				.ReturnsAsync(new Department { DepartmentId = DepartmentId, Name = "Station 51", ManagingUserId = Manager });
-			_departments.Setup(x => x.AddExistingUserAsync(DepartmentId, Existing, It.IsAny<CancellationToken>()))
-				.ReturnsAsync(() =>
-				{
-					_member = new DepartmentMember { DepartmentMemberId = 9, DepartmentId = DepartmentId, UserId = Existing, IsAdmin = false };
-					return _member;
-				});
+			_invites = new Mock<IInvitesService>();
+			_invites.Setup(x => x.CreateJoinInviteAsync(It.IsAny<Department>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(JoinInviteResult.Sent);
 
 			_users = new Mock<IUsersService>();
 			_users.Setup(x => x.GetUserById(Existing, It.IsAny<bool>())).Returns(new IdentityUser { Id = Existing, Email = "existing@example.com" });
@@ -83,10 +84,11 @@ namespace Resgrid.Tests.Web.User
 			events.Setup(x => x.SendMessage(It.IsAny<AuditEvent>())).Callback<AuditEvent>(a => _audits.Add(a));
 
 			_controller = new PersonnelController(_departments.Object, _users.Object, null, null, _profiles.Object, null, _authorization.Object,
-				_limits.Object, roles.Object, new Mock<IDepartmentGroupsService>().Object, null, events.Object, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, Mock.Of<IDispatchScopeService>(), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance, Mock.Of<ISubscriptionsService>())
+				_limits.Object, roles.Object, new Mock<IDepartmentGroupsService>().Object, null, events.Object, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, Mock.Of<IDispatchScopeService>(), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance, Mock.Of<ISubscriptionsService>(),
+				invitesService: _invites.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http },
-				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>())
+				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>()) { [MatchedAccounts] = $"{DepartmentId}|{Existing}" }
 			};
 		}
 
@@ -95,6 +97,9 @@ namespace Resgrid.Tests.Web.User
 
 		private void VerifyNeverAdded() =>
 			_departments.Verify(x => x.AddExistingUserAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+
+		private void VerifyInvited(Times times) =>
+			_invites.Verify(x => x.CreateJoinInviteAsync(It.IsAny<Department>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), times);
 
 		[Test]
 		public async Task get_asks_for_confirmation_and_changes_nothing()
@@ -105,38 +110,51 @@ namespace Resgrid.Tests.Web.User
 			model.ConfirmationPending.Should().BeTrue();
 			model.PersonnelLimitReached.Should().BeFalse();
 			model.User.Id.Should().Be(Existing);
+			model.Profile.Should().BeNull("the person's profile is not this department's to read before they join");
+			_profiles.Invocations.Should().BeEmpty();
+			VerifyInvited(Times.Never());
 			VerifyNeverAdded();
 			_departments.Verify(x => x.InvalidateDepartmentMembers(), Times.Never);
 			_audits.Should().BeEmpty();
 		}
 
 		[Test]
-		public async Task post_adds_the_account_audits_the_acting_user_then_shows_the_result_once()
+		public async Task post_invites_the_account_without_adding_it_then_shows_the_result_once()
 		{
 			var result = await _controller.AddExistingUserPost(Existing, CancellationToken.None);
 
 			var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
 			redirect.ActionName.Should().Be("AddExistingUser");
 			redirect.RouteValues["id"].Should().Be(Existing);
-			_departments.Verify(x => x.AddExistingUserAsync(DepartmentId, Existing, It.IsAny<CancellationToken>()), Times.Once);
-			_departments.Verify(x => x.InvalidateDepartmentMembers(), Times.Once);
-			_profiles.Verify(x => x.ClearAllUserProfilesFromCache(DepartmentId), Times.Once);
-			_users.Verify(x => x.ClearCacheForDepartment(DepartmentId), Times.Once);
-			var audit = _audits.Should().ContainSingle().Subject;
-			audit.Type.Should().Be(AuditLogTypes.UserAdded);
-			audit.UserId.Should().Be(Manager);
-			audit.DepartmentId.Should().Be(DepartmentId);
-			audit.After.Should().Contain(Existing);
+			_invites.Verify(x => x.CreateJoinInviteAsync(It.Is<Department>(d => d.DepartmentId == DepartmentId), Manager, "existing@example.com",
+				It.IsAny<CancellationToken>()), Times.Once);
+			VerifyNeverAdded();
+			_audits.Should().BeEmpty("nobody joined yet; the acceptance is what gets audited");
 
 			var shown = await _controller.AddExistingUser(Existing, CancellationToken.None);
 
 			var model = shown.Should().BeOfType<ViewResult>().Subject.Model.Should().BeOfType<ViewPersonView>().Subject;
+			model.JoinInvite.Should().Be(JoinInviteResult.Sent);
 			model.ConfirmationPending.Should().BeFalse();
-			model.State.Should().Be("Normal");
 
 			_controller.TempData.Save(); // end of the request that showed the result
 			var again = await _controller.AddExistingUser(Existing, CancellationToken.None);
-			again.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("ViewPerson", "the result shows once; afterwards they are an ordinary member");
+			again.Should().BeOfType<ViewResult>().Subject.Model.Should().BeOfType<ViewPersonView>().Which.JoinInvite.Should().BeNull("the result shows once");
+		}
+
+		[TestCase(JoinInviteResult.AlreadyPending, false)]
+		[TestCase(JoinInviteResult.LimitReached, true)]
+		public async Task the_page_says_why_no_invitation_went_out(JoinInviteResult outcome, bool asksAgain)
+		{
+			_invites.Setup(x => x.CreateJoinInviteAsync(It.IsAny<Department>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(outcome);
+
+			await _controller.AddExistingUserPost(Existing, CancellationToken.None);
+			var shown = await _controller.AddExistingUser(Existing, CancellationToken.None);
+
+			var model = shown.Should().BeOfType<ViewResult>().Subject.Model.Should().BeOfType<ViewPersonView>().Subject;
+			model.JoinInvite.Should().Be(outcome);
+			model.ConfirmationPending.Should().Be(asksAgain);
+			VerifyNeverAdded();
 		}
 
 		[Test]
@@ -147,6 +165,7 @@ namespace Resgrid.Tests.Web.User
 			var post = await _controller.AddExistingUserPost(Existing, CancellationToken.None);
 
 			post.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("AddExistingUser");
+			VerifyInvited(Times.Never());
 			VerifyNeverAdded();
 			_audits.Should().BeEmpty();
 
@@ -158,16 +177,17 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
-		public async Task a_repeat_post_at_the_limit_still_finds_the_member_already_in()
+		public async Task a_post_after_the_person_joined_ends_on_their_profile()
 		{
-			// The seat was taken by this person's own first submit; the limit must not turn the repeat into an error page.
 			_member = new DepartmentMember { DepartmentId = DepartmentId, UserId = Existing };
 			_limits.Setup(x => x.CanDepartmentAddNewUserAsync(DepartmentId, true)).ReturnsAsync(false);
 
 			var post = await _controller.AddExistingUserPost(Existing, CancellationToken.None);
-
 			post.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("AddExistingUser");
-			_controller.TempData.Peek("AddedExistingUserId").Should().Be(Existing);
+			(await _controller.AddExistingUser(Existing, CancellationToken.None))
+				.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("ViewPerson");
+
+			VerifyInvited(Times.Never());
 			VerifyNeverAdded();
 		}
 
@@ -179,24 +199,23 @@ namespace Resgrid.Tests.Web.User
 			var result = await _controller.AddExistingUserPost(Existing, CancellationToken.None);
 
 			result.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("AddExistingUser");
+			VerifyInvited(Times.Never());
 			VerifyNeverAdded();
 			_audits.Should().BeEmpty();
 		}
 
 		[Test]
-		public async Task a_removed_member_is_sent_to_reactivation_not_added_again()
+		public async Task a_removed_member_is_sent_to_reactivation_not_invited()
 		{
 			_member = new DepartmentMember { DepartmentId = DepartmentId, UserId = Existing, IsDeleted = true };
 
+			await _controller.AddExistingUserPost(Existing, CancellationToken.None);
 			var get = await _controller.AddExistingUser(Existing, CancellationToken.None);
-			var post = await _controller.AddExistingUserPost(Existing, CancellationToken.None);
 
-			foreach (var result in new[] { get, post })
-			{
-				var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
-				redirect.ActionName.Should().Be("ReactivateUser");
-				redirect.RouteValues["id"].Should().Be(Existing);
-			}
+			var redirect = get.Should().BeOfType<RedirectToActionResult>().Subject;
+			redirect.ActionName.Should().Be("ReactivateUser");
+			redirect.RouteValues["id"].Should().Be(Existing);
+			VerifyInvited(Times.Never());
 			VerifyNeverAdded();
 		}
 
@@ -212,6 +231,18 @@ namespace Resgrid.Tests.Web.User
 			redirect.RouteValues["userId"].Should().Be(Existing);
 		}
 
+		[TestCase(null)]
+		[TestCase("77|someone-else")]
+		[TestCase("78|existing-user")]
+		public async Task an_account_id_alone_neither_shows_the_address_nor_invites(string matched)
+		{
+			_controller.TempData[MatchedAccounts] = matched;
+
+			(await _controller.AddExistingUser(Existing, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+			(await _controller.AddExistingUserPost(Existing, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+			VerifyInvited(Times.Never());
+		}
+
 		[TestCase("unknown-user")]
 		[TestCase("")]
 		public async Task an_unknown_account_is_not_found(string id)
@@ -222,12 +253,13 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
-		public async Task a_user_who_cannot_add_personnel_cannot_add_an_existing_account()
+		public async Task a_user_who_cannot_add_personnel_cannot_invite_an_existing_account()
 		{
 			_authorization.Setup(x => x.CanUserAddNewUserAsync(DepartmentId, Manager)).ReturnsAsync(false);
 
 			(await _controller.AddExistingUser(Existing, CancellationToken.None)).Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/Public/Unauthorized");
 			(await _controller.AddExistingUserPost(Existing, CancellationToken.None)).Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/Public/Unauthorized");
+			VerifyInvited(Times.Never());
 			VerifyNeverAdded();
 		}
 

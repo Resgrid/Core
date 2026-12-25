@@ -114,4 +114,22 @@
   <data name="OutstandingRecordsNote" xml:space="preserve">
     <value>لا يزال هذا العضو يملك {0} من السجلات غير المكتملة. افتح كل سجل وأعد إسناده إلى عضو آخر قبل الحذف، وإلا سيبقى مملوكًا لعضو محذوف.</value>
   </data>
+  <data name="JoinInviteHeader" xml:space="preserve">
+    <value>دعوة حساب موجود</value>
+  </data>
+  <data name="JoinInviteText" xml:space="preserve">
+    <value>يوجد بالفعل حساب Resgrid بعنوان البريد الإلكتروني هذا. الحساب ملك لصاحبه، لذلك يمكنك دعوته لكن لا يمكنك إضافته بنفسك. سنرسل إليه بالبريد الإلكتروني دعوة للانضمام إلى {0}. يصبح عضوًا بعد تسجيل الدخول إلى ذلك الحساب وقبول الدعوة. وحتى ذلك الحين يبقى اسمه وأرقام هاتفه وبقية بيانات ملفه الشخصي خاصة.</value>
+  </data>
+  <data name="JoinInviteButton" xml:space="preserve">
+    <value>إرسال الدعوة</value>
+  </data>
+  <data name="JoinInviteSent" xml:space="preserve">
+    <value>تم إرسال الدعوة. سيظهر هذا الشخص في قائمة الأفراد لديك بعد تسجيل الدخول وقبولها.</value>
+  </data>
+  <data name="JoinInvitePending" xml:space="preserve">
+    <value>لدى هذا الشخص بالفعل دعوة إلى قسمك ولم يرد عليها بعد، لذلك لم تُرسل دعوة جديدة. يمكن لمسؤول القسم إعادة إرسالها أو حذفها من صفحة الدعوات.</value>
+  </data>
+  <data name="JoinInviteLimit" xml:space="preserve">
+    <value>لم تُرسل الدعوة: بلغ قسمك حد الإرسال في الوقت الحالي. حاول مرة أخرى لاحقًا.</value>
+  </data>
 </root>

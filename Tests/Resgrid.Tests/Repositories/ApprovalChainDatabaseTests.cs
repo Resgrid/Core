@@ -161,7 +161,7 @@ namespace Resgrid.Tests.Repositories
 			var version = IsPostgres ? "\"VersionInfo\"" : "[VersionInfo]";
 			var versionColumn = IsPostgres ? "\"Version\"" : "[Version]";
 			await using (var database = Connect(_connection))
-				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= 385");
+				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= 385 AND {versionColumn} < 468");
 
 			using var runner = Runner();
 			using var scope = runner.CreateScope();

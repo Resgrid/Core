@@ -19,11 +19,13 @@ namespace Resgrid.Services
 		private readonly ICustomStateRepository _customStateRepository;
 		private readonly ICallsService _callsService;
 		private readonly ICallDispatchUnitRepository _callDispatchUnitRepository;
+		private readonly IExternalResourcePagingService _externalPaging;
 
 		public EmailCallUnitDispatchService(IDepartmentSettingsService departmentSettingsService, IUnitsService unitsService,
 			IDepartmentGroupsService departmentGroupsService, ICustomStateRepository customStateRepository, ICallsService callsService,
-			ICallDispatchUnitRepository callDispatchUnitRepository)
+			ICallDispatchUnitRepository callDispatchUnitRepository, IExternalResourcePagingService externalPaging)
 		{
+			_externalPaging = externalPaging;
 			_departmentSettingsService = departmentSettingsService;
 			_unitsService = unitsService;
 			_departmentGroupsService = departmentGroupsService;
@@ -61,6 +63,12 @@ namespace Resgrid.Services
 					var chosen = new HashSet<int>(config.UnitIds ?? new List<int>());
 					candidates = candidates.Where(x => chosen.Contains(x.UnitId)).ToList();
 				}
+
+				// A unit put on the call here is one this setting pages. Another organization's unit that is not paged would only look
+				// as if it had been sent, so it is left for a dispatcher to add.
+				var heldBackGroupIds = await _externalPaging.GetHeldBackGroupIdsAsync(call.DepartmentId);
+				if (heldBackGroupIds.Any())
+					candidates = candidates.Where(x => !x.StationGroupId.HasValue || !heldBackGroupIds.Contains(x.StationGroupId.Value)).ToList();
 
 				if (!candidates.Any())
 					return call;

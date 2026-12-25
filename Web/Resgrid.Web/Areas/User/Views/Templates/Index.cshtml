@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.WebCore.Areas.User.Models.Templates.TemplateIndexModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Templates.Templates> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @commonLocalizer["Templates"];
 }
@@ -11,7 +12,7 @@
         <h2>@commonLocalizer["Templates"]</h2>
         <ol class="breadcrumb">
             <li>
-                <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["Home"]</a>
+                <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
             </li>
             <li class="active">
                 <strong>@commonLocalizer["Templates"]</strong>
@@ -22,8 +23,8 @@
     {
         <div class="col-sm-8">
             <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-                <a title="Create Template" class="btn btn-info" asp-controller="Templates" asp-action="CallNotes" asp-route-area="User">@localizer["CallNotes"]</a>
-                <a title="Create Template" class="btn btn-success" asp-controller="Templates" asp-action="New" asp-route-area="User">@localizer["NewTemplateHeader"]</a>
+                <a title="@screenText["Admin2.Templates.Create"]" class="btn btn-info" asp-controller="Templates" asp-action="CallNotes" asp-route-area="User">@localizer["CallNotes"]</a>
+                <a title="@screenText["Admin2.Templates.Create"]" class="btn btn-success" asp-controller="Templates" asp-action="New" asp-route-area="User">@localizer["NewTemplateHeader"]</a>
             </div>
         </div>
     }
@@ -73,7 +74,7 @@
                                                 </a>
                                                 <form method="post" action="@Url.Action("Delete", "Templates", new { area = "User", id = t.CallQuickTemplateId })" style="display: inline;">
                                                     @Html.AntiForgeryToken()
-                                                    <button type="submit" class='btn btn-xs btn-danger' data-confirm="WARNING: This will permanently delete this template. Are you sure you want to delete the template @t.Name ?">
+                                                    <button type="submit" class='btn btn-xs btn-danger' data-confirm="@screenText["Admin2.Templates.DeleteWarning", t.Name]">
                                                         @commonLocalizer["Delete"]
                                                     </button>
                                                 </form>

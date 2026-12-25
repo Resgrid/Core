@@ -271,11 +271,22 @@ namespace Resgrid.Services
 			&& !(banks ?? Enumerable.Empty<WorkforceAccrualBank>()).Any(b => string.Equals(b.Code, cells[1], StringComparison.OrdinalIgnoreCase))
 			&& !(cells[2] ?? string.Empty).Any(char.IsDigit);
 
+		/// <summary>
+		/// Comp hours the member's other submitted or approved cards will bank when they lock: the room they take is gone, whichever locks
+		/// first. (An open card is priced again before it is submitted or approved.)
+		/// </summary>
+		private async Task<decimal> PendingCompAsync(WorkforceTimecard card, WorkforceAccrualBank bank, decimal? multiplier) =>
+			(await _rows.ListAsync<WorkforceTimecard>(card.DepartmentId, new { UserId = card.UserId }, 0, 200, true))
+				.Where(c => !Same(c.Id, card.Id) && (c.State == (int)TimecardStates.Submitted || c.State == (int)TimecardStates.Approved))
+				.SelectMany(c => Decode<List<PayLine>>(c.PayLinesJson) ?? new List<PayLine>())
+				.Where(l => l.Kind == (int)PayLineKinds.Comp && l.Hours > 0 && Same(l.CompBankId ?? bank.Id, bank.Id))
+				.Sum(l => l.Hours * (l.CompMultiplier ?? multiplier ?? 1.5m));
+
 		/// <summary>Rolls a dry-run import's transaction back after counting.</summary>
 		private sealed class DryRunComplete : Exception { }
 
 		/// <summary>
-		/// Posts a locked card to the leave ledger (in the lock transaction): comp time earned (×the rule's multiplier, capped), leave used from
+		/// Posts a locked card to the leave ledger (in the lock transaction): comp time earned (×the rule's multiplier, as priced), leave used from
 		/// the bank of the leave code or the time-off type, and per-hour / per-period accruals (when leave banks are on). Keyed by the lock so
 		/// a reopen and re-lock posts again after the reversal.
 		/// </summary>
@@ -315,7 +326,9 @@ namespace Resgrid.Services
 				{
 					if (!banks.TryGetValue(group.Key, out var compBank)) continue;
 					var credit = group.Sum(l => l.Hours * (l.CompMultiplier ?? compRule?.Multiplier ?? 1.5m));
-					await Post(compBank, AccrualEntryKinds.CompEarned, AccrualCalculator.Capped(compBank, BalanceOf(compBank.Id), credit), $"comp:{card.Id}:{lockKey}");
+					// The cap was applied when the card was priced (what did not fit stayed overtime). Cutting the credit again here would lose
+					// hours that already left the overtime: they would be neither paid nor banked.
+					await Post(compBank, AccrualEntryKinds.CompEarned, credit, $"comp:{card.Id}:{lockKey}");
 				}
 			}
 

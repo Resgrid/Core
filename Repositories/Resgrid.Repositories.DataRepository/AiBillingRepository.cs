@@ -29,8 +29,7 @@ namespace Resgrid.Repositories.DataRepository
 			var matches = (await QueryAsync<AiBillingAccount>(
 				$"SELECT * FROM {Tbl("AiBillingAccounts")} WHERE {Col("Provider")}={P}Provider AND ({Col("CustomerId")}={P}CustomerId OR {Col("SubscriptionId")}={P}SubscriptionId OR {Col("CheckoutId")}={P}CheckoutId)",
 				new { Provider = provider, CustomerId = customerId, SubscriptionId = subscriptionId, CheckoutId = checkoutId }, default)).ToList();
-			if (matches.Count > 1) throw new InvalidOperationException("Enhanced AI billing ownership is ambiguous.");
-			return matches.SingleOrDefault();
+			return BillingAccountMatch.Pick(matches, m => m.SubscriptionId, m => m.CheckoutId, subscriptionId, checkoutId, "Enhanced AI");
 		}
 
 		public async Task SaveAsync(AiBillingAccount account)

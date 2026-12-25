@@ -66,10 +66,10 @@ var resgrid;
                     $('#users').prop('disabled', checked).trigger('change.select2');
                 });
 
-                initSelect2('#groups', 'Select groups...', resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=1');
-                initSelect2('#roles', 'Select roles...', resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=2');
-                initSelect2('#users', 'Select users...', resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=3&filterSelf=true');
-                initSelect2('#exludedShifts', 'Select shifts to exclude...', resgrid.absoluteBaseUrl + '/User/Shifts/GetShiftsForDepartmentJson');
+                initSelect2('#groups', resgrid.text('SelectGroups', 'Select groups...'), resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=1');
+                initSelect2('#roles', resgrid.text('SelectRoles', 'Select roles...'), resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=2');
+                initSelect2('#users', resgrid.text('SelectUsers', 'Select users...'), resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=3&filterSelf=true');
+                initSelect2('#exludedShifts', resgrid.text('Messages.SelectShiftsToExclude', 'Select shifts to exclude...'), resgrid.absoluteBaseUrl + '/User/Shifts/GetShiftsForDepartmentJson');
 
                 // Shifts SM3 crews: the options are rendered by the page (only while rotations are on); the placeholder comes from data-placeholder.
                 if ($('#crews').length) {

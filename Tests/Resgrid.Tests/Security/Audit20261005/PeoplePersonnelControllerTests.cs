@@ -47,6 +47,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 		private Mock<ILimitsService> _limits;
 		private Mock<IGeoService> _geo;
 		private Mock<IUserStateService> _userStates;
+		private Mock<IInvitesService> _invites;
 		private CustomStatesLocatorScope _customStates;
 
 		[SetUp]
@@ -71,6 +72,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 			_limits.Setup(x => x.CanDepartmentAddNewUserAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(true);
 			_geo = new Mock<IGeoService>();
 			_geo.Setup(x => x.GetEtaInSecondsAsync(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(600);
+			_invites = new Mock<IInvitesService>();
 			_userStates = new Mock<IUserStateService>();
 			_userStates.Setup(x => x.GetLatestStatesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new List<UserState>());
 		}
@@ -94,7 +96,8 @@ namespace Resgrid.Tests.Security.Audit20261005
 				[typeof(IPersonnelRolesService)] = _roles.Object,
 				[typeof(ILimitsService)] = _limits.Object,
 				[typeof(IGeoService)] = _geo.Object,
-				[typeof(IUserStateService)] = _userStates.Object
+				[typeof(IUserStateService)] = _userStates.Object,
+				[typeof(IInvitesService)] = _invites.Object
 			};
 
 			var constructor = typeof(PersonnelController).GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
@@ -110,7 +113,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 			http.Connection.RemoteIpAddress = System.Net.IPAddress.Loopback;
 			ClaimsAuthorizationHelper._httpContextAccessor = new HttpContextAccessor { HttpContext = http };
 			controller.ControllerContext = new ControllerContext { HttpContext = http };
-			controller.TempData = new TempDataDictionary(http, Mock.Of<ITempDataProvider>());
+			controller.TempData = new TempDataDictionary(http, Mock.Of<ITempDataProvider>()) { ["AddPersonMatchedAccounts"] = $"{DepartmentId}|existing" };
 			return controller;
 		}
 
@@ -228,16 +231,17 @@ namespace Resgrid.Tests.Security.Audit20261005
 		}
 
 		[Test]
-		public async Task A_group_admin_adding_an_existing_account_brings_it_into_their_own_group()
+		public async Task A_group_admin_invites_an_existing_account_and_moves_nobody_yet()
 		{
+			// The acceptance puts the person into the sender's group: see ImportJoinInvitationAcceptanceTests.
 			GroupAdminOf(CallerGroupId);
-			_users.Setup(x => x.GetUserById("existing", It.IsAny<bool>())).Returns(new IdentityUser { Id = "existing" });
-			_departments.Setup(x => x.AddExistingUserAsync(DepartmentId, "existing", It.IsAny<CancellationToken>()))
-				.ReturnsAsync(new DepartmentMember { DepartmentId = DepartmentId, UserId = "existing" });
+			_users.Setup(x => x.GetUserById("existing", It.IsAny<bool>())).Returns(new IdentityUser { Id = "existing", Email = "existing@example.com" });
 
 			await Build().AddExistingUserPost("existing", CancellationToken.None);
 
-			_groups.Verify(x => x.MoveUserIntoGroupAsync("existing", CallerGroupId, false, DepartmentId, It.IsAny<CancellationToken>()), Times.Once);
+			_invites.Verify(x => x.CreateJoinInviteAsync(It.IsAny<Department>(), Caller, "existing@example.com", It.IsAny<CancellationToken>()), Times.Once);
+			_departments.Verify(x => x.AddExistingUserAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_groups.Verify(x => x.MoveUserIntoGroupAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -270,6 +274,44 @@ namespace Resgrid.Tests.Security.Audit20261005
 		}
 
 		#endregion 3.18 Add Personnel
+
+		#region Another department's people and roles by id
+
+		[Test]
+		public async Task Status_and_staffing_are_not_set_for_someone_outside_the_department()
+		{
+			_authorization.Setup(x => x.CanUserViewPersonAsync(Caller, It.IsAny<string>(), DepartmentId)).ReturnsAsync(true);
+			_departments.Setup(x => x.GetDepartmentMemberAsync(Visible, DepartmentId, It.IsAny<bool>())).ReturnsAsync(new DepartmentMember { DepartmentId = DepartmentId, UserId = Visible });
+			_departments.Setup(x => x.GetDepartmentMemberAsync("removed", DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new DepartmentMember { DepartmentId = DepartmentId, UserId = "removed", IsDeleted = true });
+			var controller = Build();
+
+			foreach (var outsider in new[] { "outsider", "removed", "" })
+			{
+				(await controller.SetActionForUser(outsider, 1, 0, 0, null, CancellationToken.None)).Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/Public/Unauthorized");
+				(await controller.SetStaffingForUser(outsider, 1, null, CancellationToken.None)).Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/Public/Unauthorized");
+			}
+			_actionLogs.Invocations.Should().BeEmpty();
+			_userStates.Invocations.Should().BeEmpty();
+
+			await controller.SetUserStaffingForMultiple($"outsider|{Visible}|removed", 1, null, CancellationToken.None);
+
+			_userStates.Verify(x => x.CreateUserStateAsync(Visible, DepartmentId, 1, It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Once);
+			_userStates.Verify(x => x.CreateUserStateAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task A_posted_role_id_never_overwrites_an_existing_role()
+		{
+			var posted = new PersonnelRole { PersonnelRoleId = 4321, DepartmentId = 99, Name = "Medic", Users = new List<PersonnelRoleUser> { new PersonnelRoleUser() } };
+
+			await Build().AddRole(new AddRoleModel { Role = posted }, CancellationToken.None);
+
+			_roles.Verify(x => x.SaveRoleAsync(It.Is<PersonnelRole>(r => r.PersonnelRoleId == 0 && r.DepartmentId == DepartmentId && r.Users == null),
+				It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
+		}
+
+		#endregion Another department's people and roles by id
 
 		#region Tier 4 antiforgery
 

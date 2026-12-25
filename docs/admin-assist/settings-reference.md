@@ -551,6 +551,13 @@ Manage Callback Lists. Allows creating, editing, archiving and restoring the Hir
 
 Default: No permission row: department admins only. Source: PermissionTypes.ManageCallbackLists.
 
+<a id="permission-publishannouncements"></a>
+## Publish Announcements
+
+Publish Announcements. Allows publishing, editing and withdrawing department announcements, the messages members see full screen the next time they open the app, and reading who has closed each one and who has not. With no saved rule only department admins may; it can be widened to group admins or chosen roles, never to everyone. Announcements are department-wide, so there is no group lock: a holder may address the whole department or any group. Every member reads and closes the announcements meant for them without it. Publishing, edits and withdrawals are audited with their times and audience, never the text.
+
+Default: No permission row: department admins only. Source: PermissionTypes.PublishAnnouncements.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 
@@ -2074,6 +2081,13 @@ Dispatch Recommendation Config / Closest Unit Ranking. How closest-unit picks an
 
 Default: FastestResponse. Source: DispatchRecommendationConfig.ClosestUnitRanking.
 
+<a id="field-dispatchrecommendationconfig-ownresourcesfirst"></a>
+## Dispatch Recommendation Config / Own Resources First
+
+Dispatch Recommendation Config / Own Resources First. Whether run cards pick units and people from external groups only for what the department's own resources cannot fill, however close the external ones are. Own resources inside their rest period still go first. Off by default: external resources then rank with everything else. A group is marked external on its edit page, and the groups under it follow it. External units are never suggested for a move-up and never sent to a waiting call automatically, whatever this setting is.
+
+Default: false. Source: DispatchRecommendationConfig.OwnResourcesFirst.
+
 <a id="field-dispatchrecommendationconfig-etashortlistsize"></a>
 ## Dispatch Recommendation Config / ETA Shortlist Size
 
@@ -2220,6 +2234,13 @@ Default: false. Source: DepartmentSettingTypes.StatusHoldToConfirm.
 Close Call When Last Unit Clears. An active call closes on its own when the last unit dispatched to it goes from working the call to back in service or out of service: a status whose base type is Available, In Quarters, Cleared, Completed, On Patrol, Unavailable, Not Responding or Maintenance. Every other dispatched unit must also have reported such a status since its dispatch. Only units count. A call with no unit dispatched, a call under an active incident command, a unit still returning, transporting or at the hospital, a unit that never reported after its dispatch, and a custom status with no base type all leave the call open for the dispatcher. The close is recorded with a note naming the last unit, applies the release statuses (which skip units back in service or out of service) and notifies nobody. Off by default.
 
 Default: false. Source: DepartmentSettingTypes.CloseCallWhenUnitsClear.
+
+<a id="setting-pageexternalresources"></a>
+## Page External Resources
+
+Page External Resources. Whether units and people in external groups are paged about calls like everyone else. Off by default: they can be put on a call, which shows and records them, but nothing about it is sent to them or to their station printer, and a dispatcher requests them from their organization. Run cards still propose them; automatic dispatch leaves them off the call, counts them as a shortfall and adds a call note naming them.
+
+Default: false. Source: DepartmentSettingTypes.PageExternalResources.
 
 <a id="setting-transportdestinationchecks"></a>
 ## Transport Destination Checks
@@ -2633,6 +2654,11 @@ Marine conditions Water temperature, waves, wind, tides and the surf zone foreca
 
 People counts. How many people are in each beach zone, hall, entrance or field, from people counters, camera systems that count on the device, or head counts. People Counts lists each active area with the newest count of people in it, its capacity and how full it is (normal, nearly full, full), and today's entries, exits and highest count. An area is any counted place: a beach zone, a convention hall, an arena entrance, a festival field; it may belong to a station or venue group. Department administrators add areas under Areas with a name, a code that counting systems send, an optional capacity and the percent of capacity at which the area is nearly full (85 by default). Counting systems send counts to the v4 API (PeopleCounts/SubmitCounts) with a department API key holding the scope Send people counts: occupancy (people in the area at a time) and entries and exits over 1 to 60 minutes; up to 1000 counts a request, up to 30 days late; a repeated count replaces the first. Displays and partner dashboards read the newest counts with the scope Read people counts. Members with the Record People Counts permission (department and group admins by default, each for their own group) enter head counts on the page. When a fresh occupancy count reaches the nearly-full threshold or the capacity, or falls back below nearly full, a workflow trigger fires once per crossing (People count area nearly full, full, back to normal), so a workflow can message the people who should act. The report shows a period's counts by area, day, hour and weekday with a heat map and a CSV. Counts only: the API has no field for an image, a device or a person, and individual counts are kept 35 days while the hourly figures stay for the report. The menu link shows for every member once the department has an active area, and for department administrators always.
 
+<a id="announcements"></a>
+## Announcements
+
+Announcements. A message from the department that each member sees full screen the next time they open the app, or when the app comes back to the screen, and closes with Tap to continue. Each member sees it once, whatever number of devices they use; one closed without a connection is recorded when the connection returns. Holders of Publish Announcements (department admins by default) write a title (up to 150 characters) and a plain-text message (up to 4,000), and choose who it is for: everyone, or the members of any chosen group, role, shift, unit type or certification. A group means its own members, not those of groups under it, and members who join later see the announcement while it is showing. It starts now or at a set department time and ends at a set time or when any publisher withdraws it. An edit can show it again to members who already closed it. A push notification when it starts is optional and off by default; it is an ordinary notification, never a dispatch tone, and goes only to members who have not closed it. Several announcements show one after another, oldest first. An incoming call or a call the member opened from a notification always comes first. A BigBoard shows an announcement for 60 seconds and then returns to the board, which does not count as closed. The announcement's page lists by name who has closed it and when, and who has not. At most 20 announcements may be scheduled or showing at once. Free, no add-on.
+
 <a id="setting-bigboardmapzoomlevel"></a>
 ## Big Board Map Zoom Level
 
@@ -2887,6 +2913,13 @@ Default: none (Resgrid's providers). Source: DepartmentSettingTypes.MappingProvi
 Destination suggestions. Suggests the best destination for a call, and for a unit's status destination, from the department's destination rules (Mapping, Manage POIs, Destination Rules) and the incident location, with drive time and distance. Suggest and fill also fills a new call's empty destination with the best one; dispatchers and crews can still choose another. Off by default, because each suggestion looks up drive times.
 
 Default: off (preferred capability window 3 minutes). Source: DepartmentSettingTypes.DestinationSuggestions.
+
+<a id="setting-callmaplayers"></a>
+## Layers on call maps
+
+Layers on call maps. Which layers the maps for entering and opening calls start with, set under Mapping, Layers. Hydrants and each of the department's map layers can follow the other maps, always start shown or always start hidden, so a call's pin is not buried. It covers new, updated, archived and scheduled calls on the website and the map for picking a call's location in the apps. Anyone can still switch a hidden layer on while the map is open; the next call starts from the setting again.
+
+Default: hydrants shown, each map layer by its own default. Source: DepartmentSettingTypes.CallMapLayers.
 
 <a id="setting-mappingmapstyle"></a>
 ## Mapping Map Style
@@ -4080,7 +4113,7 @@ Public Protocol Pages Publish a protocol's version in force, or a category as a 
 <a id="protocol-template-library"></a>
 ## Protocol Template Library
 
-Protocol Template Library Clone starter sets written by Resgrid (fire SOGs, search and rescue, industrial hazards, business continuity, law enforcement policies, security post orders, workplace policies and an EMS outline without clinical text) into the library as drafts in your language, with the source, licence and version kept on each version.
+Protocol Template Library Clone starter sets written by Resgrid (fire SOGs, search and rescue, industrial hazards, business continuity, law enforcement policies, security post orders, workplace policies and an EMS outline without clinical text) into the library as drafts in your language, with the source, licence and version kept on each version. The NASEMSO National Model EMS Clinical Guidelines v3.0 are cloned as published, in English only, with doses to confirm with your medical director.
 
 <a id="community-exchange"></a>
 ## Community Exchange
@@ -4437,7 +4470,7 @@ Default: unset. Source: RecordsDisclosureConfig.DefaultRedactionProfile.
 <a id="field-recordsdisclosureconfig-releaseapproveruserid"></a>
 ## Records Disclosure Config / Release Approver User ID
 
-Records Disclosure Config / Release Approver User ID. Authorized member responsible for disclosure release approval. Selecting an approver does not grant missing permissions or protected-data access.
+Records Disclosure Config / Release Approver User ID. Authorized member responsible for disclosure release approval. Selecting an approver does not grant missing permissions or protected-data access. When set, the approver signs each production at level 2 before it can be released.
 
 Default: unset. Source: RecordsDisclosureConfig.ReleaseApproverUserId.
 
@@ -4499,12 +4532,12 @@ Hydrants and water sources Hydrants and water sources with their inspection and 
 <a id="record-permits"></a>
 ## Permits
 
-Permits Permits and their approval status. Assign review responsibility; a software state is not a hazardous-work safety clearance. After each call, the officer completes an incident report from the call and a supervisor reviews it. Know which reports your department completes and who reviews them. Records may need to be enabled for your department.
+Permits Permits and their approval status. Assign review responsibility; a software state is not a hazardous-work safety clearance. Issuing a permit is a level 2 signature by a prevention administrator (the Issue permit panel), bound to the approved permit. After each call, the officer completes an incident report from the call and a supervisor reviews it. Know which reports your department completes and who reviews them. Records may need to be enabled for your department.
 
 <a id="record-investigations"></a>
 ## Investigations
 
-Investigations Restricted case records, such as fire investigations. Keep case responsibility and access separate from general department visibility. After each call, the officer completes an incident report from the call and a supervisor reviews it. Know which reports your department completes and who reviews them. Records may need to be enabled for your department.
+Investigations Restricted case records, such as fire investigations. Keep case responsibility and access separate from general department visibility. Approving findings is a level 2 signature by a case lead or reviewer other than the findings' author; recording findings again needs a new approval. After each call, the officer completes an incident report from the call and a supervisor reviews it. Know which reports your department completes and who reviews them. Records may need to be enabled for your department.
 
 <a id="record-evidence"></a>
 ## Evidence capture and provenance
@@ -5329,12 +5362,12 @@ Incident Back Office The Incident Back Office add-on: activation, planning, logi
 <a id="dedicated-number"></a>
 ## Department number and intake
 
-Department number and intake Choose and provision your department's number, choose whether texts and voice calls to it create pending calls, and release it when you no longer need it. Give the public, partner agencies and members one local number to text or call, and every report waits in Pending Calls for a dispatcher instead of on someone's personal phone. A rural district prints its new local number on its non-emergency reporting flyers, and a text about a tree down across a road arrives as a pending call that a dispatcher checks and sends. Once the add-on is active, open the department menu, then Private Inbound Dispatch Number. Search by country, area code or digits, provision the number you want, turn on Create pending calls from texts and save. Then send the number a test text and check Pending Calls.
+Department number and intake Choose and provision your department's number, choose whether texts and voice calls to it create pending calls, and release it when you no longer need it. Give the public, partner agencies and members one local number to text or call, and every report waits in Pending Calls for a dispatcher instead of on someone's personal phone. A rural district prints its new local number on its non-emergency reporting flyers, and a text about a tree down across a road arrives as a pending call that a dispatcher checks and sends. Once the add-on is active, open the department menu, then Call Settings, then Private Inbound Dispatch Number. Search by country, area code or digits, provision the number you want, turn on Create pending calls from texts and save. Then send the number a test text and check Pending Calls.
 
 <a id="intake-channels"></a>
 ## Intake channels
 
-Intake channels Turn texts to the department's number, mail to an intake email address, posts in a linked Slack, Teams, WhatsApp, Telegram, Discord or Google Chat channel, and signed webhook requests into pending calls. Requests that arrive outside the radio and CAD land in one queue for a dispatcher to review; intake never dispatches anyone by itself. A hospital transfer desk posts requests in a shared Teams channel, and each post becomes a pending call with the channel's default call type and priority. Open the department menu, then Intake Channels, and add a channel for each source. Choose Call template or Enhanced AI processing, limit Allowed senders, set a default priority and call type, then send a test message and check Pending Calls.
+Intake channels Turn texts to the department's number, mail to an intake email address, posts in a linked Slack, Teams, WhatsApp, Telegram, Discord or Google Chat channel, and signed webhook requests into pending calls. Requests that arrive outside the radio and CAD land in one queue for a dispatcher to review; intake never dispatches anyone by itself. A hospital transfer desk posts requests in a shared Teams channel, and each post becomes a pending call with the channel's default call type and priority. Open the department menu, then Call Settings, then Intake Channels, and add a channel for each source. Choose Call template or Enhanced AI processing, limit Allowed senders, set a default priority and call type, then send a test message and check Pending Calls.
 
 <a id="intake-spam-screening"></a>
 ## Intake spam screening
@@ -5477,7 +5510,7 @@ Sealed documents and Verify a document Certificates, transcripts, protocol PDFs 
 <a id="external-signatures"></a>
 ## External signatures
 
-External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department.
+External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department. When the person signed a paper copy, use Signed on paper to record their name with your own attestation; typed names are no longer taken on time reports and inspections.
 
 <a id="ai-authoring-aids"></a>
 ## Drafting aids

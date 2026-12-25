@@ -65,13 +65,16 @@ namespace Resgrid.Services
 		private readonly IUserProfileService _profiles;
 		private readonly Lazy<ICommunicationService> _communication;
 		private readonly IEventAggregator _events;
+		private readonly IDepartmentAbuseLimiter _abuseLimiter;
+		private readonly Lazy<ICallsService> _calls;
 		private readonly IUnitOfWork _unitOfWork;
 
 		public RecallService(IRecallsRepository recalls, IRecallResponsesRepository responses, IShiftDeploymentHoldsRepository holds,
 			IStaffingVacanciesRepository vacancyRows, Lazy<IShiftOutreachService> outreach, Lazy<IVacancyService> vacancies, Lazy<IRosterService> roster,
 			IMemberLeaveService leave, IDeploymentService deployments, IDepartmentsService departments, IDepartmentGroupsService groups,
 			IPersonnelRolesService roles, IPermissionsService permissions, IFeatureToggleService flags, IDepartmentSettingsService settings,
-			IUserProfileService profiles, Lazy<ICommunicationService> communication, IEventAggregator events, IUnitOfWork unitOfWork = null)
+			IUserProfileService profiles, Lazy<ICommunicationService> communication, IEventAggregator events,
+			IDepartmentAbuseLimiter abuseLimiter, Lazy<ICallsService> calls, IUnitOfWork unitOfWork = null)
 		{
 			_recalls = recalls;
 			_responses = responses;
@@ -91,6 +94,8 @@ namespace Resgrid.Services
 			_profiles = profiles;
 			_communication = communication;
 			_events = events;
+			_abuseLimiter = abuseLimiter;
+			_calls = calls;
 			_unitOfWork = unitOfWork;
 		}
 
@@ -188,6 +193,15 @@ namespace Resgrid.Services
 			var budget = await BudgetAsync(departmentId, now);
 			cancellationToken.ThrowIfCancellationRequested();
 
+			var callId = kind == RecallKinds.Emergency ? await OwnCallIdAsync(departmentId, request.CallId) : null;
+
+			// Counted last, so a refused or mistyped start uses nothing. An emergency has its own cap: message use never blocks one.
+			var allowed = kind == RecallKinds.Emergency
+				? await _abuseLimiter.TryAcquireEmergencyRecallAsync(departmentId, cancellationToken)
+				: await _abuseLimiter.TryAcquireMessageSendAsync(await _departments.GetDepartmentByIdAsync(departmentId, false), cancellationToken);
+			if (!allowed)
+				return RecallOutcome.Fail(RecallErrors.TooMany);
+
 			// One transaction: the recall and every recipient's response commit together, before anything is published or sent, so a failed
 			// insert never leaves an open recall whose missing recipients nobody would ever page.
 			Recall recall = null;
@@ -205,7 +219,7 @@ namespace Resgrid.Services
 					RoleIds = RecallRules.FormatRoleIds(checkedRequest.RoleIds),
 					NeededCount = request.NeededCount,
 					DeploymentId = kind == RecallKinds.DeploymentPoll ? checkedRequest.Deployment?.DeploymentId : null,
-					CallId = kind == RecallKinds.Emergency && request.CallId > 0 ? request.CallId : null,
+					CallId = callId,
 					Channels = (budget.Policy ?? new VacancyDeliveryPolicy()).AllowedChannels(request.Channels & (int)KnownChannels),
 					IncludeOnDuty = request.IncludeOnDuty,
 					Recipients = recipients.Count,
@@ -233,6 +247,23 @@ namespace Resgrid.Services
 			}
 
 			return new RecallOutcome { Recall = recall, Recipients = rows.Count, Sent = sent };
+		}
+
+		/// <summary>The call id when the call is this department's; otherwise null. The recall still goes out: the call is only a reference.</summary>
+		private async Task<int?> OwnCallIdAsync(int departmentId, int? callId)
+		{
+			if (!(callId > 0))
+				return null;
+			try
+			{
+				var call = await _calls.Value.GetCallByIdAsync(callId.Value);
+				return call != null && call.DepartmentId == departmentId ? callId : null;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Shifts recall: call {callId} could not be read; the recall of department {departmentId} goes out without it.");
+				return null;
+			}
 		}
 
 		private async Task<RecallResponse> InsertResponseAsync(Recall recall, string userId)

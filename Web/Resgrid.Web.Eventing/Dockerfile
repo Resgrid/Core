@@ -13,7 +13,7 @@ FROM wait-${TARGETARCH} AS wait
 
 #FROM mcr.microsoft.com/dotnet/runtime:9.0.3-noble-amd64 AS base
 ## Pinned to the multi-arch index digest (linux/amd64 + linux/arm64) of the tag.
-FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:0a6e8b0922f074cfadd25a53975e9e34f2a499487e3eb06e9343ae035d4ea77f AS base
+FROM dhi.io/aspnetcore:9.0.23-debian13@sha256:01fbaf2715636f7617c6cdc475b3b34d5fc86d96c2295d81b2f400987ba9c844 AS base
 ARG BUILD_VERSION
 WORKDIR /app
 EXPOSE 80
@@ -22,7 +22,7 @@ EXPOSE 80
 ## The SDK stages run on the build host's platform (BUILDPLATFORM) even for an arm64 image, so
 ## restore and publish never run under QEMU. The publish output is portable IL (no RID, no
 ## apphost) and the zoneinfo files are architecture-independent, so it runs on either architecture.
-FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS build
+FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.321-sdk-debian13@sha256:cae8a0cc820e0a40a7d8ffaa4f139ad0870bc97d344495f33da0a57963ecb277 AS build
 ARG BUILD_VERSION
 WORKDIR /src
 ## Root MSBuild files must be present for the restore layer, otherwise the

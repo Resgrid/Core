@@ -100,7 +100,9 @@ namespace Resgrid.Tests.Shifts
 				.ReturnsAsync(true);
 			_events.Setup(x => x.SendMessage(It.IsAny<ShiftWorkflowEvent>())).Callback((ShiftWorkflowEvent e) => _published.Add(e));
 			_events.Setup(x => x.SendMessage(It.IsAny<AuditEvent>())).Callback((AuditEvent e) => _published.Add(e));
-			_processLogs.Setup(x => x.GetAllAsync()).ReturnsAsync(() => _processLog.ToList());
+			_processLogs.Setup(x => x.GetByTypeAndSourcesAsync(It.IsAny<ProcessLogTypes>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((ProcessLogTypes type, IEnumerable<int> ids, CancellationToken token) =>
+					_processLog.Where(x => x.Type == (int)type && ids.Contains(x.SourceId)).ToList());
 			_logs.Setup(x => x.SetProcessLogAsync(It.IsAny<ProcessLogTypes>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((ProcessLogTypes type, int id, DateTime time, CancellationToken _) =>
 				{
@@ -487,7 +489,7 @@ namespace Resgrid.Tests.Shifts
 			await _service.RunAsync(Noon);
 
 			_published.OfType<ShiftWorkflowEvent>().Should().BeEmpty();
-			_processLogs.Verify(x => x.GetAllAsync(), Times.Never, "the process log is read only when a day is due");
+			_processLogs.Verify(x => x.GetByTypeAndSourcesAsync(It.IsAny<ProcessLogTypes>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()), Times.Never, "the process log is read only when a day is due");
 		}
 
 		[TestCase(-61, false)]

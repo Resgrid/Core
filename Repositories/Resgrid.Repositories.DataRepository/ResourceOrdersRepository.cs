@@ -294,9 +294,10 @@ namespace Resgrid.Repositories.DataRepository
 
 			if (order.ResourceOrderId == 0)
 			{
-				var resourceOrder = await InsertAsync(order, cancellationToken);
+				// First level only: the cascade would insert the items too, a second time.
+				var resourceOrder = await InsertAsync(order, cancellationToken, true);
 
-				if (resourceOrder != null)
+				if (resourceOrder != null && order.Items != null)
 				{
 					foreach (var item in order.Items)
 					{
@@ -326,7 +327,8 @@ namespace Resgrid.Repositories.DataRepository
 
 			if (fill.ResourceOrderFillId == 0)
 			{
-				var orderFill = await _resourceOrderFillRepository.InsertAsync(fill, cancellationToken);
+				// First level only, as for an order: the units are inserted below.
+				var orderFill = await _resourceOrderFillRepository.InsertAsync(fill, cancellationToken, true);
 
 				if (orderFill != null)
 				{

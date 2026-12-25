@@ -309,6 +309,37 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task a_unit_set_in_quarters_at_another_station_is_placed_there_with_the_statuss_turnout()
+		{
+			_config.InQuartersTurnoutSeconds = 120;
+			_customStateService.Setup(x => x.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<CustomState>
+			{
+				new CustomState
+				{
+					CustomStateId = 90,
+					DepartmentId = DepartmentId,
+					Type = (int)CustomStateTypes.Unit,
+					Details = new List<CustomStateDetail>
+					{
+						new CustomStateDetail { CustomStateDetailId = 900, CustomStateId = 90, ButtonText = "Crew at home", BaseType = (int)ActionBaseTypes.InQuarters, TurnoutSeconds = 420 }
+					}
+				}
+			});
+			var status = new UnitState { UnitId = TeamUnit, State = 900, Timestamp = DateTime.UtcNow, DestinationId = StationD, DestinationType = (int)DestinationEntityTypes.Station };
+			_unitsService.Setup(x => x.GetAllLatestStatusForUnitsByDepartmentIdAsync(DepartmentId)).ReturnsAsync(new List<UnitState> { status });
+
+			var team = UnitRow(await GetBoardAsync(), TeamUnit);
+
+			team.Latitude.Should().Be(34.15, "station D, picked with the status, not the unit's own station A");
+			team.GroupName.Should().Be("Station D");
+			team.TurnoutSeconds.Should().Be(420);
+
+			// A station that no longer exists leaves the unit at its own.
+			status.DestinationId = 9999;
+			UnitRow(await GetBoardAsync(), TeamUnit).Latitude.Should().Be(34.04);
+		}
+
+		[Test]
 		public async Task a_unit_row_carries_its_status_colours_as_the_department_set_them_up()
 		{
 			_customStateService.Setup(x => x.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<CustomState>
@@ -782,6 +813,19 @@ namespace Resgrid.Tests.Services
 			board.Units.Should().BeEmpty();
 			board.Notes.Should().ContainSingle();
 			_dispatchScopeService.Verify(x => x.GetScopeForUserAsync(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+		}
+
+		[Test]
+		public async Task units_and_people_under_an_external_group_are_marked_and_still_ranked()
+		{
+			var groups = await _departmentGroupsService.Object.GetAllGroupsForDepartmentUnlimitedAsync(DepartmentId);
+			groups.Single(g => g.DepartmentGroupId == ServiceArea2).IsExternal = true;
+
+			var board = await GetBoardAsync();
+
+			board.Units.Where(u => u.IsExternal).Select(u => u.UnitId).Should().BeEquivalentTo(new[] { FarTeamUnit, IndividualUnit });
+			board.Units.Should().HaveCount(4);
+			board.Personnel.Where(p => p.IsExternal).Select(p => p.UserId).Should().BeEquivalentTo(new[] { "night-c" });
 		}
 	}
 }

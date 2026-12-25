@@ -128,8 +128,9 @@ namespace Resgrid.Tests.Protocols
 						row.EscalatedOn = now;
 					return true;
 				});
-			acks.Setup(x => x.GetAwaitingQuizAsync(It.IsAny<int>()))
-				.ReturnsAsync((int take) => Acks.Where(a => a.Status == (int)ProtocolAcknowledgmentStatuses.AwaitingQuiz).Select(Copy).Take(take).ToList());
+			acks.Setup(x => x.GetAwaitingQuizAsync(It.IsAny<int>(), It.IsAny<int>()))
+				.ReturnsAsync((int afterId, int take) => Acks.Where(a => a.ProtocolAcknowledgmentId > afterId && a.Status == (int)ProtocolAcknowledgmentStatuses.AwaitingQuiz)
+					.OrderBy(a => a.ProtocolAcknowledgmentId).Select(Copy).Take(take).ToList());
 			acks.Setup(x => x.GetOpenBulletinsForUserAsync(It.IsAny<int>(), It.IsAny<string>()))
 				.ReturnsAsync((int d, string u) => Acks.Where(a => a.DepartmentId == d && string.Equals(a.UserId, u, StringComparison.OrdinalIgnoreCase) &&
 					a.Status == (int)ProtocolAcknowledgmentStatuses.Open && Protocols.TryGetValue(a.DispatchProtocolId, out var p) && p.IsBulletin &&

@@ -57,10 +57,10 @@ namespace Resgrid.Services
 
 			try
 			{
-				// SaveOrUpdateAsync only persists the parent row (Assignments is in IgnoredProperties),
-				// so the lanes are reconciled explicitly below.
+				// First level only: the lanes are reconciled explicitly below. The cascade ignores IgnoredProperties and saves
+				// children by their own key, so it would write a posted foreign lane id before the ownership check sees it.
 				var incomingAssignments = command.Assignments;
-				var saved = await _commandDefinitionRepository.SaveOrUpdateAsync(command, cancellationToken);
+				var saved = await _commandDefinitionRepository.SaveOrUpdateAsync(command, cancellationToken, true);
 
 				// null = caller didn't load/touch the lanes; leave them alone. An empty list clears them.
 				if (incomingAssignments != null)
@@ -87,7 +87,7 @@ namespace Resgrid.Services
 						var incomingRoles = assignment.RequiredRoles;
 
 						assignment.CommandDefinitionId = saved.CommandDefinitionId;
-						var savedAssignment = await _commandDefinitionRoleRepository.SaveOrUpdateAsync(assignment, cancellationToken);
+						var savedAssignment = await _commandDefinitionRoleRepository.SaveOrUpdateAsync(assignment, cancellationToken, true);
 
 						await ReconcileRoleRequirementsAsync(savedAssignment, incomingUnitTypes, incomingRoles, cancellationToken);
 						savedAssignments.Add(savedAssignment);

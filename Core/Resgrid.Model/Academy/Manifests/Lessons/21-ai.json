@@ -54,6 +54,7 @@
     "es": "Entender la disponibilidad de la IA y la revisión humana",
     "fr": "Comprendre la disponibilité de l’IA et la vérification humaine",
     "it": "Capire la disponibilità dell’IA e la revisione umana",
+    "nl": "De beschikbaarheid van AI en menselijk nazicht begrijpen",
     "pl": "Poznaj dostępność AI i weryfikację przez człowieka",
     "sv": "Förstå när AI finns och mänsklig granskning",
     "uk": "Зрозумійте доступність ШІ та перевірку людиною"
@@ -71,6 +72,7 @@
         "es": "¿Quién decide al final cuando la IA sugiere algo?",
         "fr": "Qui prend la décision finale quand l’IA suggère quelque chose ?",
         "it": "Chi prende la decisione finale quando l’IA suggerisce qualcosa?",
+        "nl": "Wie neemt de eindbeslissing wanneer AI iets voorstelt?",
         "pl": "Kto podejmuje ostateczną decyzję, gdy AI coś sugeruje?",
         "sv": "Vem fattar det slutliga beslutet när AI föreslår något?",
         "uk": "Хто ухвалює остаточне рішення, коли ШІ щось пропонує?"
@@ -86,6 +88,7 @@
             "es": "Una persona revisa y decide",
             "fr": "Une personne vérifie et décide",
             "it": "Una persona verifica e decide",
+            "nl": "Een persoon kijkt na en beslist",
             "pl": "Człowiek sprawdza i decyduje",
             "sv": "En människa granskar och beslutar",
             "uk": "Людина перевіряє й вирішує"
@@ -101,6 +104,7 @@
             "es": "La IA siempre decide",
             "fr": "L’IA décide toujours",
             "it": "Decide sempre l’IA",
+            "nl": "De AI beslist altijd",
             "pl": "Zawsze decyduje AI",
             "sv": "AI beslutar alltid",
             "uk": "Завжди вирішує ШІ"
@@ -116,6 +120,7 @@
             "es": "Nadie",
             "fr": "Personne",
             "it": "Nessuno",
+            "nl": "Niemand",
             "pl": "Nikt",
             "sv": "Ingen",
             "uk": "Ніхто"
@@ -135,6 +140,7 @@
         "es": "¿Dónde están disponibles las funciones de IA?",
         "fr": "Où les fonctions d’IA sont-elles disponibles ?",
         "it": "Dove sono disponibili le funzioni di IA?",
+        "nl": "Waar zijn AI-functies beschikbaar?",
         "pl": "Gdzie dostępne są funkcje AI?",
         "sv": "Var finns AI-funktionerna?",
         "uk": "Де доступні функції ШІ?"
@@ -150,6 +156,7 @@
             "es": "En todos los departamentos de forma predeterminada",
             "fr": "Dans tous les services par défaut",
             "it": "In ogni dipartimento per impostazione predefinita",
+            "nl": "Standaard in elke organisatie",
             "pl": "Domyślnie w każdej jednostce",
             "sv": "I alla organisationer som standard",
             "uk": "У кожному підрозділі за замовчуванням"
@@ -165,6 +172,7 @@
             "es": "Donde el departamento las haya activado",
             "fr": "Là où le service les a activées",
             "it": "Dove il dipartimento le ha attivate",
+            "nl": "Waar de organisatie ze heeft ingeschakeld",
             "pl": "Tam, gdzie jednostka je włączyła",
             "sv": "Där organisationen har aktiverat dem",
             "uk": "Там, де підрозділ їх увімкнув"
@@ -180,6 +188,7 @@
             "es": "Solo en papel",
             "fr": "Seulement sur papier",
             "it": "Solo su carta",
+            "nl": "Alleen op papier",
             "pl": "Tylko na papierze",
             "sv": "Bara på papper",
             "uk": "Лише на папері"
@@ -199,6 +208,7 @@
         "es": "Las sugerencias de la IA deben comprobarse antes de actuar.",
         "fr": "Les suggestions de l’IA doivent être vérifiées avant d’agir.",
         "it": "I suggerimenti dell’IA vanno controllati prima di agire.",
+        "nl": "AI-voorstellen moeten worden gecontroleerd voordat ernaar wordt gehandeld.",
         "pl": "Sugestie AI należy sprawdzić przed działaniem.",
         "sv": "AI-förslag ska kontrolleras innan man agerar på dem.",
         "uk": "Пропозиції ШІ слід перевіряти, перш ніж діяти."

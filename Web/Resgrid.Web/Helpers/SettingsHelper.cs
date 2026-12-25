@@ -46,12 +46,26 @@ namespace Resgrid.Web.Helpers
 
 		private static DepartmentModuleSettings GetModuleSettings()
 		{
-			var settings = GetSettingsService().GetDepartmentModuleSettingsAsync(ClaimsAuthorizationHelper.GetDepartmentId());
+			var departmentId = ClaimsAuthorizationHelper.GetDepartmentId();
+			// The accessor GetDepartmentId just read the claims from.
+			var items = ClaimsAuthorizationHelper._httpContextAccessor?.HttpContext?.Items;
+			var cacheKey = "DepartmentModuleSettings_" + departmentId;
 
-			if (settings != null)
-				return settings.Result;
+			// The menu asks about some twenty modules per page; one read per request answers them all.
+			if (items != null && items.TryGetValue(cacheKey, out var held) && held is DepartmentModuleSettings heldSettings)
+				return heldSettings;
 
-			return new DepartmentModuleSettings();
+			var settings = GetSettingsService().GetDepartmentModuleSettingsAsync(departmentId);
+
+			if (settings == null)
+				return new DepartmentModuleSettings();
+
+			var moduleSettings = settings.Result;
+
+			if (items != null && moduleSettings != null)
+				items[cacheKey] = moduleSettings;
+
+			return moduleSettings;
 		}
 
 		public static bool IsMessagingEnabled()

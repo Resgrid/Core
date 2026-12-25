@@ -288,10 +288,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new SetCalendarAttendingResult();
 
-			if (string.IsNullOrWhiteSpace(input.CalendarEventId))
+			if (input == null || !int.TryParse(input.CalendarEventId, out var calendarItemId))
 				return NotFound();
 
-			var calendarItem = await _calendarService.GetCalendarItemByIdAsync(int.Parse(input.CalendarEventId));
+			var calendarItem = await _calendarService.GetCalendarItemByIdAsync(calendarItemId);
 
 			if (calendarItem == null)
 				return NotFound();
@@ -299,7 +299,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (calendarItem.DepartmentId != DepartmentId)
 				return Unauthorized();
 
-			var signupResult = await _calendarService.SignupForEvent(int.Parse(input.CalendarEventId), UserId, input.Note, input.Type);
+			var signupResult = await _calendarService.SignupForEvent(calendarItemId, UserId, input.Note, input.Type);
 
 			if (signupResult == null)
 			{

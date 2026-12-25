@@ -53,7 +53,7 @@
 							<td>@(d.Locked ? localizer["DefinitionLocked"].Value : d.Owner)</td>
 							<td>@(d.PublishedVersion?.ToString() ?? "-")</td>
 							<td>@(d.DraftVersion?.ToString() ?? "-")</td>
-							<td>@d.LifecyclePreset</td>
+							<td>@(Resgrid.Web.Areas.User.Models.Records.RmsEnumDisplay.Named<RmsLifecyclePreset>(d.LifecyclePreset))</td>
 							<td><code>@d.MinimumClientCapability</code></td>
 							<td class="text-right">
 								@if (!d.Locked)

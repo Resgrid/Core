@@ -8,6 +8,7 @@ using Resgrid.Model.Queue;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Resgrid.Providers.Bus.Rabbit
@@ -65,8 +66,12 @@ namespace Resgrid.Providers.Bus.Rabbit
 					{
 						// Call dispatch has its own channel so no unrelated queue callback can delay an
 						// emergency notification, regardless of which backing store that callback uses.
-						_callChannel = await connection.CreateChannelAsync();
-						await _callChannel.BasicQosAsync(0, 1, false);
+						// Several calls at a time: a call paging a large department must not hold up the next one.
+						// CallPlaces limits the paging; the extra deliveries are those waiting out a pause before a retry, which must
+						// not take a place either.
+						var callsInParallel = (ushort)(CallPlaceCount + 20);
+						_callChannel = await connection.CreateChannelAsync(new CreateChannelOptions(false, false, consumerDispatchConcurrency: callsInParallel));
+						await _callChannel.BasicQosAsync(0, callsInParallel, false);
 					}
 
 					if (UnitLocationEventQueueReceived != null)
@@ -134,7 +139,9 @@ namespace Resgrid.Providers.Bus.Rabbit
 			{
 				if (CallQueueReceived != null)
 				{
-					var callQueueReceivedConsumer = new AsyncEventingBasicConsumer(_callChannel);
+					// The channel this consumer reads from: a delivery is settled there, also after a restart has replaced the field.
+					var callChannel = _callChannel;
+					var callQueueReceivedConsumer = new AsyncEventingBasicConsumer(callChannel);
 					callQueueReceivedConsumer.ReceivedAsync += async (model, ea) =>
 					{
 						if (ea != null && ea.Body.Length > 0)
@@ -148,33 +155,42 @@ namespace Resgrid.Providers.Bus.Rabbit
 							}
 							catch (Exception ex)
 							{
-								await _callChannel.BasicNackAsync(ea.DeliveryTag, false, false);
+								await callChannel.BasicNackAsync(ea.DeliveryTag, false, false);
 								Logging.LogException(ex, Encoding.UTF8.GetString(ea.Body.ToArray()));
 							}
 
+							if (cqi == null || CallQueueReceived == null)
+								return;
+
+							Exception failure = null;
 							try
 							{
-								if (cqi != null)
-								{
-									if (CallQueueReceived != null)
-									{
-										await CallQueueReceived.Invoke(cqi);
-										await _callChannel.BasicAckAsync(ea.DeliveryTag, false);
-									}
-								}
+								await CallPlaces.WaitAsync();
+								try { await CallDeliveries.RunAsync(cqi, item => CallQueueReceived.Invoke(item)); }
+								finally { CallPlaces.Release(); }
 							}
 							catch (Exception ex)
 							{
 								Logging.LogException(ex);
-								if (await RetryQueueItem(ea, ex))
-									await _callChannel.BasicNackAsync(ea.DeliveryTag, false, false);
+								failure = ex;
+							}
+
+							// Apart from the paging: an ack that fails after everyone was paged must not queue the call again.
+							try
+							{
+								if (failure == null)
+									await callChannel.BasicAckAsync(ea.DeliveryTag, false);
 								else
-									await _callChannel.BasicNackAsync(ea.DeliveryTag, false, true);
+									await callChannel.BasicNackAsync(ea.DeliveryTag, false, requeue: !await RetryCallAsync(ea, cqi, failure));
+							}
+							catch (Exception ex)
+							{
+								Logging.LogException(ex, $"Call {cqi.Call?.CallId} broadcast could not be settled; the broker delivers it again.");
 							}
 						}
 					};
 
-					String callQueueReceivedConsumerTag = await _callChannel.BasicConsumeAsync(
+					String callQueueReceivedConsumerTag = await callChannel.BasicConsumeAsync(
 							queue: RabbitConnection.SetQueueNameForEnv(ServiceBusConfig.CallBroadcastQueueName),
 							autoAck: false,
 							consumer: callQueueReceivedConsumer);
@@ -1061,35 +1077,79 @@ namespace Resgrid.Providers.Bus.Rabbit
 			return (int)Math.Min(count, ExternalChatbotMaxRetries);
 		}
 
+		/// <summary>Shared by every consumer in the process: a restart of the consumers must not forget what is being paged.</summary>
+		private static readonly CallDeliveryGuard CallDeliveries = new CallDeliveryGuard();
+
+		private static readonly int CallPlaceCount = Math.Clamp(DispatchDeliveryConfig.CallsInParallel, 1, 50);
+
+		private static readonly SemaphoreSlim CallPlaces = new SemaphoreSlim(CallPlaceCount);
+
+		/// <summary>
+		/// Queues a call broadcast that reached nobody again, after a pause that grows with each try so a provider or database
+		/// that is down for a few minutes does not use the tries up. The original stays unacknowledged meanwhile, so nothing is
+		/// lost if the worker stops. False when it could not be queued: the original then goes back to the queue instead.
+		/// </summary>
+		private async Task<bool> RetryCallAsync(BasicDeliverEventArgs ea, CallQueueItem cqi, Exception failure)
+		{
+			var retries = GetRedeliveredCount(ea);
+			if (retries >= DispatchDeliveryConfig.MaxBroadcastRetries)
+			{
+				Logging.LogError($"Call {cqi.Call?.CallId} broadcast failed {retries + 1} times and is dropped: nobody was paged.");
+				return true;
+			}
+
+			await Task.Delay(CallRetryDelay(retries));
+
+			try
+			{
+				var connection = await RabbitConnection.CreateConnection(_clientName);
+				if (connection == null)
+					return false;
+
+				return await RabbitTimeouts.RunAsync(async cancellationToken =>
+				{
+					// Confirmed: the original is dropped on the strength of this copy.
+					await using var channel = await connection.CreateChannelAsync(new CreateChannelOptions(true, true), cancellationToken);
+					var props = new BasicProperties
+					{
+						DeliveryMode = DeliveryModes.Persistent,
+						Expiration = "36000000",
+						Headers = new Dictionary<string, object>
+						{
+							["x-redelivered-count"] = retries + 1,
+							["x-previous-error"] = failure.GetType().Name
+						}
+					};
+
+					await channel.BasicPublishAsync(exchange: ea.Exchange, routingKey: ea.RoutingKey, mandatory: true,
+						basicProperties: props, body: ea.Body, cancellationToken: cancellationToken);
+					return true;
+				}, RabbitTimeouts.ConfirmedPublish, "call broadcast retry");
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex);
+				return false;
+			}
+		}
+
+		/// <summary>5, 10, 20, 40 seconds, then a minute.</summary>
+		internal static TimeSpan CallRetryDelay(int retries) => TimeSpan.FromSeconds(Math.Min(60, 5 * Math.Pow(2, Math.Clamp(retries, 0, 10))));
+
+		private static int GetRedeliveredCount(BasicDeliverEventArgs ea)
+		{
+			if (ea.BasicProperties?.Headers == null || !ea.BasicProperties.Headers.TryGetValue("x-redelivered-count", out var hdrVal))
+				return 0;
+
+			var text = hdrVal is byte[] bytes ? Encoding.UTF8.GetString(bytes) : hdrVal?.ToString();
+			return int.TryParse(text, out var count) ? count : 0;
+		}
+
 		private async Task<bool> RetryQueueItem(BasicDeliverEventArgs ea, Exception mex)
 		{
 			try
 			{
-				int currentDeliveryCount = 0;
-				if (ea.BasicProperties?.Headers != null &&
-					ea.BasicProperties.Headers.TryGetValue("x-redelivered-count", out var hdrVal))
-				{
-					switch (hdrVal)
-					{
-						case byte b:
-							currentDeliveryCount = b; break;
-						case sbyte sb:
-							currentDeliveryCount = sb; break;
-						case short s:
-							currentDeliveryCount = s; break;
-						case int i:
-							currentDeliveryCount = i; break;
-						case long l:
-							currentDeliveryCount = (int)l; break;
-						case byte[] bytes:
-							if (int.TryParse(Encoding.UTF8.GetString(bytes), out var parsedBytes))
-								currentDeliveryCount = parsedBytes;
-							break;
-						default:
-							int.TryParse(hdrVal?.ToString(), out currentDeliveryCount);
-							break;
-					}
-				}
+				int currentDeliveryCount = GetRedeliveredCount(ea);
 
 				if (currentDeliveryCount >= 3)
 					return true;

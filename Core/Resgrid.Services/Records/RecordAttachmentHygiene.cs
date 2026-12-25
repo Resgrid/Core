@@ -9,7 +9,6 @@ using SixLabors.ImageSharp.Formats.Gif;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Metadata.Profiles.Exif;
-using SixLabors.ImageSharp.Formats.Tiff;
 using SixLabors.ImageSharp.Formats.Webp;
 
 namespace Resgrid.Services.Records
@@ -59,6 +58,10 @@ namespace Resgrid.Services.Records
 			".png", ".jpg", ".jpeg", ".jpe", ".gif", ".webp", ".bmp", ".tif", ".tiff"
 		};
 
+		private static readonly HashSet<string> TiffExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".tif", ".tiff" };
+
+		private static readonly HashSet<string> TiffContentTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "image/tiff", "image/tiff-fx", "image/x-tiff" };
+
 		public static AttachmentHygieneResult Sanitize(string fileName, string contentType, byte[] data) => Sanitize(fileName, contentType, data, false);
 
 		/// <summary>
@@ -86,14 +89,18 @@ namespace Resgrid.Services.Records
 			if (!looksLikeImage)
 				return new AttachmentHygieneResult { Data = data, FileName = safeName, ContentType = declaredType, IsImage = false, MetadataStripped = false };
 
+			// Named on its own so the uploader knows what to do: SafeImages says why the TIFF codec is not used.
+			if (TiffExtensions.Contains(extension) || TiffContentTypes.Contains(declaredType))
+				throw new RecordAttachmentRejectedException($"Attachment '{safeName}' is a TIFF image, which is not accepted. Save it as PNG, JPEG or PDF and attach it again.");
+
 			try
 			{
-				var options = new DecoderOptions { MaxFrames = MaxFrames };
-				using var input = new MemoryStream(data, writable: false);
-				using var image = Image.Load(options, input);
-
-				if ((long)image.Width * image.Height > MaxPixels)
+				// The size comes from the header, before any pixel is allocated.
+				var info = SafeImages.Identify(data);
+				if ((long)info.Width * info.Height > MaxPixels)
 					throw new RecordAttachmentRejectedException($"Attachment '{safeName}' is larger than the {MaxPixels / 1_000_000} megapixel limit.");
+
+				using var image = SafeImages.Load(data, MaxFrames, MaxPixels);
 
 				var format = image.Metadata.DecodedImageFormat ?? PngFormat.Instance;
 				var location = retainLocation ? ExtractLocation(image) : null;
@@ -194,7 +201,6 @@ namespace Resgrid.Services.Records
 				case "GIF": return new GifEncoder();
 				case "WEBP": return new WebpEncoder();
 				case "BMP": return new BmpEncoder();
-				case "TIFF": return new TiffEncoder();
 				default: return new PngEncoder();
 			}
 		}

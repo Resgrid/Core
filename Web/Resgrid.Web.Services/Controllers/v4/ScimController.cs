@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Onboarding;
@@ -77,24 +78,25 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return ScimUnauthorized();
 
 			var users = await _departmentsService.GetAllUsersForDepartment(departmentId, false, true);
-			var scimUsers = new List<object>();
+			// A stable order, or a page could repeat or skip people. Only the page's profiles are read.
+			var ordered = (users ?? new List<Model.Identity.IdentityUser>()).OrderBy(u => u.Id, StringComparer.Ordinal).ToList();
+			var page = ordered.Skip(Math.Max(startIndex, 1) - 1).Take(Math.Clamp(count, 0, 1000)).ToList();
+			var profiles = page.Count == 0
+				? new Dictionary<string, UserProfile>()
+				: (await _userProfileService.GetSelectedUserProfilesAsync(page.Select(u => u.Id).ToList()) ?? new List<UserProfile>())
+					.GroupBy(p => p.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 
-			foreach (var u in users ?? Enumerable.Empty<Model.Identity.IdentityUser>())
-			{
-				var profile = await _userProfileService.GetProfileByUserIdAsync(u.Id);
-				scimUsers.Add(BuildScimUser(u, profile));
-			}
-
-			var paged = scimUsers.Skip(startIndex - 1).Take(count).ToList();
+			// The list holds enabled members only, so every entry is active.
+			var paged = page.Select(u => BuildScimUser(u, profiles.GetValueOrDefault(u.Id), true)).ToList();
 
 			await SaveScimAuditAsync(departmentId, null, AuditLogTypes.ScimUserListed,
 				successful: true,
-				data: $"startIndex={startIndex} count={count} totalResults={scimUsers.Count}");
+				data: $"startIndex={startIndex} count={count} totalResults={ordered.Count}");
 
 			return Ok(new
 			{
 				schemas = new[] { "urn:ietf:params:scim:api:messages:2.0:ListResponse" },
-				totalResults = scimUsers.Count,
+				totalResults = ordered.Count,
 				startIndex,
 				itemsPerPage = paged.Count,
 				Resources = paged
@@ -128,7 +130,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			await SaveScimAuditAsync(departmentId, id, AuditLogTypes.ScimUserRetrieved,
 				successful: true, data: $"userName={user.UserName}");
 
-			return Ok(BuildScimUser(user, profile));
+			return Ok(BuildScimUser(user, profile, await IsActiveMemberAsync(id, departmentId)));
 		}
 
 		// -- POST /scim/v2/Users -----------------------------------------------
@@ -231,7 +233,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				successful: true,
 				data: $"userName={resource.UserName} email={email} externalId={resource.ExternalId}");
 
-			return CreatedAtAction(nameof(GetUser), new { id = newUser.Id, departmentId }, BuildScimUser(newUser, profile));
+			return CreatedAtAction(nameof(GetUser), new { id = newUser.Id, departmentId }, BuildScimUser(newUser, profile, true));
 		}
 
 		// -- PUT /scim/v2/Users/{id} -------------------------------------------
@@ -258,6 +260,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 					successful: false, data: $"User {id} not found");
 				return ScimNotFound(id);
 			}
+
+			if (resource.Active == false && await IsManagingUserAsync(id, departmentId))
+				return await RefuseManagingUserAsync(id, departmentId, AuditLogTypes.ScimUserDeactivated);
 
 			// Update active/disabled state and emit a targeted audit entry for the state change
 			if (resource.Active == false)
@@ -295,15 +300,21 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var profile = await _userProfileService.GetProfileByUserIdAsync(id);
 			if (profile == null) profile = new UserProfile { UserId = id };
-			profile.FirstName = resource.Name?.GivenName ?? profile.FirstName;
-			profile.LastName = resource.Name?.FamilyName ?? profile.LastName;
-			await _userProfileService.SaveProfileAsync(departmentId, profile, cancellationToken);
+
+			// The name is one per account: a directory sets it only for an account that is this department's alone.
+			var isShared = await _departmentsService.IsAccountSharedOutsideDepartmentAsync(departmentId, id);
+			if (!isShared)
+			{
+				profile.FirstName = resource.Name?.GivenName ?? profile.FirstName;
+				profile.LastName = resource.Name?.FamilyName ?? profile.LastName;
+				await _userProfileService.SaveProfileAsync(departmentId, profile, cancellationToken);
+			}
 
 			await SaveScimAuditAsync(departmentId, id, AuditLogTypes.ScimUserUpdated,
 				successful: true,
-				data: $"firstName={resource.Name?.GivenName} lastName={resource.Name?.FamilyName} active={resource.Active}");
+				data: $"firstName={resource.Name?.GivenName} lastName={resource.Name?.FamilyName} active={resource.Active}{(isShared ? " (name kept: account shared with another department)" : "")}");
 
-			return Ok(BuildScimUser(user, profile));
+			return Ok(BuildScimUser(user, profile, await IsActiveMemberAsync(id, departmentId)));
 		}
 
 		// -- PATCH /scim/v2/Users/{id} -----------------------------------------
@@ -335,9 +346,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			foreach (var op in patchRequest?.Operations ?? Enumerable.Empty<ScimPatchOperation>())
 			{
-				if (string.Equals(op.Path, "active", StringComparison.OrdinalIgnoreCase))
+				if (TryReadActive(op, out var active))
 				{
-					var active = op.Value?.ToString()?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? true;
+					if (!active && await IsManagingUserAsync(id, departmentId))
+						return await RefuseManagingUserAsync(id, departmentId, AuditLogTypes.ScimUserDeactivated);
+
 					var member = await _departmentsService.GetDepartmentMemberAsync(id, departmentId);
 					if (member != null)
 					{
@@ -371,7 +384,33 @@ namespace Resgrid.Web.Services.Controllers.v4
 				successful: true,
 				data: $"PATCH ops applied: [{string.Join(", ", appliedOps)}]");
 
-			return Ok(BuildScimUser(user, profile));
+			return Ok(BuildScimUser(user, profile, await IsActiveMemberAsync(id, departmentId)));
+		}
+
+		/// <summary>
+		/// The active state an operation sets: with path "active", or without a path and the attribute inside the value
+		/// ({"active": false}). Directories use both forms, and a missed deactivation would leave the person signed in.
+		/// </summary>
+		private static bool TryReadActive(ScimPatchOperation op, out bool active)
+		{
+			active = true;
+			// Removing the attribute names no state; read as one, it would enable a disabled person.
+			if (string.Equals(op?.Op, "remove", StringComparison.OrdinalIgnoreCase))
+				return false;
+
+			var value = op?.Value;
+
+			if (string.IsNullOrWhiteSpace(op?.Path))
+			{
+				if (value is not JObject attributes || !attributes.TryGetValue("active", StringComparison.OrdinalIgnoreCase, out var inner))
+					return false;
+				value = inner;
+			}
+			else if (!string.Equals(op.Path, "active", StringComparison.OrdinalIgnoreCase))
+				return false;
+
+			active = value?.ToString()?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? true;
+			return true;
 		}
 
 		// -- DELETE /scim/v2/Users/{id} ----------------------------------------
@@ -379,6 +418,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// <summary>Soft-deletes (disables and marks deleted) a user via SCIM.</summary>
 		[HttpDelete("Users/{id}")]
 		[ProducesResponseType(StatusCodes.Status204NoContent)]
+		[ProducesResponseType(StatusCodes.Status403Forbidden)]
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
 		[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 		public async Task<IActionResult> DeleteUser(
@@ -396,6 +436,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 					successful: false, data: $"User {id} not found");
 				return ScimNotFound(id);
 			}
+
+			if (await IsManagingUserAsync(id, departmentId))
+				return await RefuseManagingUserAsync(id, departmentId, AuditLogTypes.ScimUserDeleted);
 
 			var member = await _departmentsService.GetDepartmentMemberAsync(id, departmentId);
 			if (member != null)
@@ -508,14 +551,38 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return authorizingConfig;
 		}
 
-		private static object BuildScimUser(Model.Identity.IdentityUser user, UserProfile profile)
+		private async Task<bool> IsActiveMemberAsync(string userId, int departmentId)
+		{
+			var member = await _departmentsService.GetDepartmentMemberAsync(userId, departmentId);
+			return member != null && !member.IsDeleted && !member.IsDisabled.GetValueOrDefault();
+		}
+
+		private async Task<bool> IsManagingUserAsync(string userId, int departmentId)
+		{
+			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId);
+			return string.Equals(department?.ManagingUserId, userId, StringComparison.OrdinalIgnoreCase);
+		}
+
+		/// <summary>The department's managing member can never be disabled or removed, as in the web app: nobody could run the department.</summary>
+		private async Task<IActionResult> RefuseManagingUserAsync(string userId, int departmentId, AuditLogTypes auditType)
+		{
+			await SaveScimAuditAsync(departmentId, userId, auditType, successful: false, data: "Rejected: the department's managing member");
+			return StatusCode(StatusCodes.Status403Forbidden, new
+			{
+				schemas = new[] { "urn:ietf:params:scim:api:messages:2.0:Error" },
+				status = "403",
+				detail = "This is the department's managing member and cannot be deactivated or removed. Change the managing member in Resgrid first."
+			});
+		}
+
+		private static object BuildScimUser(Model.Identity.IdentityUser user, UserProfile profile, bool active)
 		{
 			return new
 			{
 				schemas = new[] { "urn:ietf:params:scim:schemas:core:2.0:User" },
 				id = user.Id,
 				userName = user.UserName,
-				active = true,
+				active,
 				name = new
 				{
 					formatted = $"{profile?.FirstName} {profile?.LastName}".Trim(),

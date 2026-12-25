@@ -1,5 +1,6 @@
 @model Resgrid.Web.Areas.User.Models.Units.NewUnitView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Units.Units> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + @localizer["NewUnitHeader"];
 }
@@ -36,6 +37,10 @@
 							<div class="col-md-8 col-md-offset-1">
 								@Html.AntiForgeryToken()
 								<div asp-validation-summary="All" class="text-danger"></div>
+								@if (Model.UnitLimitReached)
+								{
+									<div class="alert alert-danger">@localizer["UnitLimitReached"]</div>
+								}
 							</div>
 						</div>
 
@@ -85,7 +90,7 @@
 						@if (!string.IsNullOrEmpty(Model.UdfFormHtml))
 						{
 							<div class="hr-line-dashed"></div>
-							<h3>Custom Fields</h3>
+							<h3>@screenText["Shared.CustomFields"]</h3>
 							@Html.Raw(Model.UdfFormHtml)
 							<div class="hr-line-dashed"></div>
 						}

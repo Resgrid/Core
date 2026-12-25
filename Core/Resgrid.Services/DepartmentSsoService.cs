@@ -428,6 +428,16 @@ namespace Resgrid.Services
 				var users = await _departmentsService.GetAllUsersForDepartment(departmentId, false, true);
 				var matchedUser = users?.FirstOrDefault(candidate =>
 					string.Equals(candidate.Email, email, StringComparison.OrdinalIgnoreCase));
+
+				// The department runs the provider, so an address it asserts proves nothing about an account other departments use
+				// too: that one is linked only after its owner allowed it while signed in.
+				if (matchedUser != null && await _departmentsService.IsAccountSharedOutsideDepartmentAsync(departmentId, matchedUser.Id) &&
+					!await TakeSharedAccountLinkConsentAsync(departmentId, matchedUser.Id))
+				{
+					Logging.LogInfo($"DepartmentSsoService: not linking user={matchedUser.Id} to dept={departmentId} by email: the account is used outside this department and its owner has not allowed the link.");
+					return null;
+				}
+
 				if (matchedUser != null)
 				{
 					member = members?.FirstOrDefault(candidate => candidate.UserId == matchedUser.Id);
@@ -477,6 +487,41 @@ namespace Resgrid.Services
 			}
 
 			return provisionedUser;
+		}
+
+		private static readonly TimeSpan SharedAccountLinkConsentLifetime = TimeSpan.FromMinutes(30);
+
+		private static string SharedAccountLinkConsentKey(int departmentId, string userId) => $"SsoLinkConsent_{departmentId}_{userId}";
+
+		public async Task<bool> AllowSharedAccountLinkAsync(int departmentId, string userId, CancellationToken cancellationToken = default)
+		{
+			if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
+				return false;
+
+			try
+			{
+				return await _cacheProvider.SetStringAsync(SharedAccountLinkConsentKey(departmentId, userId), "1", SharedAccountLinkConsentLifetime);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "The single sign-on link permission could not be stored.");
+				return false;
+			}
+		}
+
+		/// <summary>Whether the owner allowed the link; the permission is used up. Not known counts as not allowed.</summary>
+		private async Task<bool> TakeSharedAccountLinkConsentAsync(int departmentId, string userId)
+		{
+			try
+			{
+				var key = SharedAccountLinkConsentKey(departmentId, userId);
+				return await _cacheProvider.GetStringAsync(key) == "1" && await _cacheProvider.RemoveAsync(key);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "The single sign-on link permission could not be read; the account is not linked.");
+				return false;
+			}
 		}
 
 		private async Task SaveExternalLinkAsync(UserExternalIdentityLink link, DepartmentMember member,

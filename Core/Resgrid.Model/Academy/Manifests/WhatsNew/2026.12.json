@@ -11,6 +11,7 @@
     "es": "Novedades de Resgrid 2026.12",
     "fr": "Nouveautés de Resgrid 2026.12",
     "it": "Novità di Resgrid 2026.12",
+    "nl": "Wat is nieuw in Resgrid 2026.12",
     "pl": "Co nowego w Resgrid 2026.12",
     "sv": "Nyheter i Resgrid 2026.12",
     "uk": "Що нового в Resgrid 2026.12"
@@ -23,6 +24,7 @@
     "es": "Los protocolos, la formación y Resgrid Academy ahora funcionan juntos, y la ayuda está a una búsqueda de distancia.",
     "fr": "Les protocoles, la formation et la Resgrid Academy fonctionnent désormais ensemble, et l'aide est à portée de recherche.",
     "it": "Protocolli, formazione e Resgrid Academy ora lavorano insieme, e l'aiuto è a portata di ricerca.",
+    "nl": "Protocollen, opleidingen en de Resgrid Academy werken nu samen, en hulp is één zoekopdracht ver.",
     "pl": "Protokoły, szkolenia i Resgrid Academy działają teraz razem, a pomoc jest na wyciągnięcie wyszukiwania.",
     "sv": "Rutiner, utbildning och Resgrid Academy fungerar nu tillsammans, och hjälpen finns en sökning bort.",
     "uk": "Протоколи, навчання та Resgrid Academy тепер працюють разом, а допомога — на відстані одного пошуку."
@@ -38,6 +40,7 @@
         "es": "Biblioteca de protocolos",
         "fr": "Bibliothèque de protocoles",
         "it": "Libreria dei protocolli",
+        "nl": "Protocollenbibliotheek",
         "pl": "Biblioteka protokołów",
         "sv": "Rutinbibliotek",
         "uk": "Бібліотека протоколів"
@@ -50,6 +53,7 @@
         "es": "Los protocolos tienen versiones, aprobaciones y confirmaciones de lectura con firma.",
         "fr": "Les protocoles ont des versions, des approbations et des accusés de lecture signés.",
         "it": "I protocolli hanno versioni, approvazioni e conferme di lettura con firma.",
+        "nl": "Protocollen hebben versies, goedkeuringen en leesbevestigingen met handtekening.",
         "pl": "Protokoły mają wersje, zatwierdzenia i potwierdzenia przeczytania z podpisem.",
         "sv": "Rutiner har versioner, godkännanden och läskvitton med signatur.",
         "uk": "Протоколи мають версії, затвердження та підтвердження прочитання з підписом."
@@ -71,6 +75,7 @@
         "es": "Un único expediente de formación",
         "fr": "Un relevé de formation unique",
         "it": "Un unico libretto formativo",
+        "nl": "Eén opleidingsoverzicht",
         "pl": "Jeden wykaz szkoleń",
         "sv": "Ett samlat utbildningsregister",
         "uk": "Єдиний журнал навчання"
@@ -83,6 +88,7 @@
         "es": "Formaciones, cursos, lecciones de la Academy y formación externa quedan en un único expediente.",
         "fr": "Formations, cours, leçons de l'Academy et formations externes figurent sur un seul relevé.",
         "it": "Formazioni, corsi, lezioni dell'Academy e formazione esterna finiscono in un unico libretto.",
+        "nl": "Opleidingen, cursussen, Academy-lessen en externe opleidingen komen allemaal in één opleidingsoverzicht terecht.",
         "pl": "Szkolenia, kursy, lekcje Academy i szkolenia zewnętrzne trafiają do jednego wykazu.",
         "sv": "Utbildningar, kurser, Academy-lektioner och extern utbildning hamnar i ett register.",
         "uk": "Навчання, курси, уроки Academy та зовнішнє навчання потрапляють до одного журналу."
@@ -104,6 +110,7 @@
         "es": "Resgrid Academy en Formación",
         "fr": "La Resgrid Academy dans la formation",
         "it": "Resgrid Academy nella formazione",
+        "nl": "Resgrid Academy in Opleidingen",
         "pl": "Resgrid Academy w szkoleniach",
         "sv": "Resgrid Academy i utbildningen",
         "uk": "Resgrid Academy у навчанні"
@@ -116,6 +123,7 @@
         "es": "Asigne lecciones y rutas por rol de la Academy y siga su finalización, gratis para todos los departamentos.",
         "fr": "Attribuez des leçons et des parcours par rôle de l'Academy et suivez leur réalisation, gratuitement pour tous les services.",
         "it": "Assegna lezioni e percorsi per ruolo dell'Academy e monitora i completamenti, gratis per ogni dipartimento.",
+        "nl": "Wijs Academy-lessen en leertrajecten per rol toe en volg de voltooiingen op, gratis voor elke organisatie.",
         "pl": "Przypisuj lekcje i ścieżki ról Academy i śledź ukończenia, bezpłatnie dla każdej jednostki.",
         "sv": "Tilldela Academy-lektioner och rollvägar och följ upp slutföranden, gratis för alla organisationer.",
         "uk": "Призначайте уроки та рольові шляхи Academy і відстежуйте завершення — безкоштовно для кожного підрозділу."
@@ -137,6 +145,7 @@
         "es": "Centro de ayuda y recorridos guiados",
         "fr": "Centre d'aide et visites guidées",
         "it": "Centro assistenza e tour guidati",
+        "nl": "Helpcentrum en rondleidingen",
         "pl": "Centrum pomocy i przewodniki",
         "sv": "Hjälpcenter och guidade turer",
         "uk": "Довідковий центр і покрокові огляди"
@@ -149,6 +158,7 @@
         "es": "Busque en la Academy y en la referencia desde el menú Ayuda y siga los primeros pasos de su rol.",
         "fr": "Cherchez dans l'Academy et la référence depuis le menu Aide, et suivez les premières étapes de votre rôle.",
         "it": "Cerca nell'Academy e nel riferimento dal menu Aiuto e segui i primi passi per il tuo ruolo.",
+        "nl": "Doorzoek de Academy en de naslag vanuit het menu Help en volg de eerste stappen voor uw rol.",
         "pl": "Przeszukuj Academy i dokumentację z menu Pomoc i wykonaj pierwsze kroki dla swojej roli.",
         "sv": "Sök i Academy och referensen från hjälpmenyn och följ de första stegen för din roll.",
         "uk": "Шукайте в Academy та довіднику з меню Довідки й виконайте перші кроки для своєї ролі."
@@ -170,6 +180,7 @@
         "es": "Ayudas de redacción",
         "fr": "Aides à la rédaction",
         "it": "Assistenti di stesura",
+        "nl": "Schrijfhulp",
         "pl": "Pomoce w redagowaniu",
         "sv": "Utkasthjälp",
         "uk": "Помічники для чернеток"
@@ -182,6 +193,7 @@
         "es": "Con Enhanced AI, redacte borradores de preguntas, esquemas de cursos y resúmenes de cambios a partir de su propio contenido y revíselos.",
         "fr": "Avec Enhanced AI, rédigez des brouillons de questions, de plans de cours et de résumés des modifications à partir de vos contenus, puis relisez-les.",
         "it": "Con Enhanced AI, prepara bozze di domande, scalette dei corsi e riepiloghi delle modifiche dai tuoi contenuti, poi rivedile.",
+        "nl": "Stel met Enhanced AI quizvragen, cursusoverzichten en samenvattingen van wijzigingen op uit uw eigen inhoud en kijk ze daarna na.",
         "pl": "Dzięki Enhanced AI przygotuj szkice pytań, planów kursów i podsumowań zmian z własnych treści, a potem je sprawdź.",
         "sv": "Med Enhanced AI skapar du utkast till quizfrågor, kursupplägg och ändringssammanfattningar från ert eget innehåll och granskar dem sedan.",
         "uk": "З Enhanced AI створюйте чернетки запитань, планів курсів і підсумків змін із власного вмісту, а потім перевіряйте їх."

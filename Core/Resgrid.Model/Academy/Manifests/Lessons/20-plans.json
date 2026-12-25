@@ -48,6 +48,7 @@
     "es": "Ajustar la capacidad de la suscripción a la plantilla",
     "fr": "Adapter la capacité de l’abonnement à l’effectif",
     "it": "Adeguare la capacità dell’abbonamento all’organico",
+    "nl": "De capaciteit van het abonnement afstemmen op het ledenbestand",
     "pl": "Dopasuj pojemność subskrypcji do składu osobowego",
     "sv": "Anpassa abonnemangets kapacitet till personalstyrkan",
     "uk": "Узгодьте обсяг підписки з особовим складом"
@@ -65,6 +66,7 @@
         "es": "¿Qué debe comprobar un departamento al elegir un plan?",
         "fr": "Que doit vérifier un service en choisissant une formule ?",
         "it": "Che cosa deve verificare un dipartimento quando sceglie un piano?",
+        "nl": "Wat moet een organisatie controleren bij het kiezen van een abonnement?",
         "pl": "Co jednostka powinna sprawdzić przy wyborze planu?",
         "sv": "Vad bör en organisation kontrollera när den väljer en plan?",
         "uk": "Що має перевірити підрозділ, обираючи тариф?"
@@ -80,6 +82,7 @@
             "es": "El color del logotipo",
             "fr": "La couleur du logo",
             "it": "Il colore del logo",
+            "nl": "De kleur van het logo",
             "pl": "Kolor logo",
             "sv": "Logotypens färg",
             "uk": "Колір логотипу"
@@ -95,6 +98,7 @@
             "es": "El tiempo",
             "fr": "La météo",
             "it": "Il meteo",
+            "nl": "Het weer",
             "pl": "Pogodę",
             "sv": "Vädret",
             "uk": "Погоду"
@@ -110,6 +114,7 @@
             "es": "Que sus límites se ajusten al número de miembros y unidades",
             "fr": "Que ses limites correspondent au nombre de membres et d’unités",
             "it": "Che i limiti siano adatti al numero di membri e mezzi",
+            "nl": "Of de limieten passen bij het aantal leden en eenheden",
             "pl": "Czy limity pasują do liczby członków i jednostek",
             "sv": "Att gränserna passar antalet medlemmar och enheter",
             "uk": "Що обмеження відповідають кількості учасників і підрозділів"
@@ -129,6 +134,7 @@
         "es": "¿Quién suele gestionar la suscripción?",
         "fr": "Qui gère habituellement l’abonnement ?",
         "it": "Chi gestisce di solito l’abbonamento?",
+        "nl": "Wie beheert gewoonlijk het abonnement?",
         "pl": "Kto zwykle zarządza subskrypcją?",
         "sv": "Vem hanterar vanligtvis abonnemanget?",
         "uk": "Хто зазвичай керує підпискою?"
@@ -144,6 +150,7 @@
             "es": "Todos los miembros",
             "fr": "Chaque membre",
             "it": "Ogni membro",
+            "nl": "Elk lid",
             "pl": "Każdy członek",
             "sv": "Alla medlemmar",
             "uk": "Кожен учасник"
@@ -159,6 +166,7 @@
             "es": "El miembro gestor o los administradores",
             "fr": "Le membre gestionnaire ou les administrateurs",
             "it": "Il membro responsabile o gli amministratori",
+            "nl": "De hoofdbeheerder of beheerders",
             "pl": "Członek zarządzający lub administratorzy",
             "sv": "Den ansvariga medlemmen eller administratörerna",
             "uk": "Керівний учасник або адміністратори"
@@ -174,6 +182,7 @@
             "es": "El operador de turno",
             "fr": "L’opérateur de service",
             "it": "L’operatore di turno",
+            "nl": "De dispatcher van dienst",
             "pl": "Dyżurny dyspozytor",
             "sv": "Larmoperatören i tjänst",
             "uk": "Черговий диспетчер"
@@ -193,6 +202,7 @@
         "es": "Nunca se pueden añadir complementos a una suscripción.",
         "fr": "Les options ne peuvent jamais être ajoutées à un abonnement.",
         "it": "I componenti aggiuntivi non possono mai essere aggiunti a un abbonamento.",
+        "nl": "Add-ons kunnen nooit aan een abonnement worden toegevoegd.",
         "pl": "Dodatków nigdy nie można dodać do subskrypcji.",
         "sv": "Tillägg kan aldrig läggas till ett abonnemang.",
         "uk": "Доповнення ніколи не можна додати до підписки."

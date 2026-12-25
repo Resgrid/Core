@@ -175,6 +175,8 @@ namespace Resgrid.Web.Areas.User.Models.Security
 			Resgrid.Model.ShiftSharing.ShiftSharingPermissionCatalog.All,
 			// Shifts activity points (154 Manage activity points, SM9, free tier): offered 0, 1, 2, 4; no group lock; no row means department admins.
 			ActivityPointsPermissionCatalog.All,
+			// Department announcements (157 Publish announcements, free tier): offered 0, 1, 2, 4; no group lock; no row means department admins.
+			Resgrid.Model.Announcements.DepartmentAnnouncementPermissionCatalog.All,
 			// Workforce Pro (139 Manage tasks, SM10): offered 0, 1, 2, 4 with the group lock; no row means department and group admins.
 			WorkforceProPermissionCatalog.All,
 			// Workforce Pro time and pay (143 Manage pay setup, 144 Approve timecards with the group lock, 145 Export payroll; SM7).

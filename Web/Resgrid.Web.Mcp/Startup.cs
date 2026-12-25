@@ -108,6 +108,9 @@ namespace Resgrid.Web.Mcp
 					"Configure this setting via the Resgrid configuration file or environment variables (RESGRID:SystemBehaviorConfig:ResgridApiBaseUrl).");
 			}
 
+			services.AddHttpContextAccessor();
+			services.AddTransient<CallerAddressHandler>();
+
 			// Register HTTP client for API calls with connection pooling
 			services.AddHttpClient("ResgridApi", client =>
 			{
@@ -123,7 +126,8 @@ namespace Resgrid.Web.Mcp
 				PooledConnectionLifetime = TimeSpan.FromMinutes(5),
 				PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2),
 				MaxConnectionsPerServer = 10
-			});
+			})
+			.AddHttpMessageHandler<CallerAddressHandler>();
 
 			// Register API client
 			services.AddSingleton<IApiClient, ApiClient>();

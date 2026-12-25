@@ -91,6 +91,32 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Emergency_recalls_lookups_and_static_maps_each_have_their_own_daily_cap()
+		{
+			var saved = (AbuseProtectionConfig.DepartmentEmergencyRecallsPerDay, AbuseProtectionConfig.DepartmentInteractiveLookupsPerDay,
+				AbuseProtectionConfig.FreePlanInteractiveLookupsPerDay, AbuseProtectionConfig.DepartmentStaticMapsPerDay);
+			try
+			{
+				(AbuseProtectionConfig.DepartmentEmergencyRecallsPerDay, AbuseProtectionConfig.DepartmentInteractiveLookupsPerDay,
+					AbuseProtectionConfig.FreePlanInteractiveLookupsPerDay, AbuseProtectionConfig.DepartmentStaticMapsPerDay) = (1, 3, 1, 1);
+
+				(await _limiter.TryAcquireEmergencyRecallAsync(7)).Should().BeTrue();
+				(await _limiter.TryAcquireEmergencyRecallAsync(7)).Should().BeFalse();
+				(await _limiter.TryAcquireStaticMapAsync(7)).Should().BeTrue("another use's count does not touch this one");
+				(await _limiter.TryAcquireStaticMapAsync(7)).Should().BeFalse();
+				(await _limiter.TryAcquireInteractiveLookupAsync(7, isFreePlan: true)).Should().BeTrue();
+				(await _limiter.TryAcquireInteractiveLookupAsync(7, isFreePlan: true)).Should().BeFalse();
+				(await _limiter.TryAcquireInteractiveLookupAsync(8, isFreePlan: false)).Should().BeTrue();
+				(await _limiter.TryAcquireInteractiveLookupAsync(8, isFreePlan: false)).Should().BeTrue();
+			}
+			finally
+			{
+				(AbuseProtectionConfig.DepartmentEmergencyRecallsPerDay, AbuseProtectionConfig.DepartmentInteractiveLookupsPerDay,
+					AbuseProtectionConfig.FreePlanInteractiveLookupsPerDay, AbuseProtectionConfig.DepartmentStaticMapsPerDay) = saved;
+			}
+		}
+
+		[Test]
 		public async Task An_established_department_is_not_capped_by_default()
 		{
 			(await SendAsync(CreatedDaysAgo(400), 50)).Should().OnlyContain(allowed => allowed);

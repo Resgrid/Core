@@ -64,17 +64,26 @@ namespace Resgrid.Web.Services.Controllers.v4
 					pushRegisterionEvent.UserId = UserId;
 					pushRegisterionEvent.PlatformType = registrationInput.Platform;
 
-					if (!string.IsNullOrWhiteSpace(registrationInput.Prefix))
-						pushRegisterionEvent.PushLocation = registrationInput.Prefix;
-					else
-						pushRegisterionEvent.PushLocation = "";
+					// The unit's subscriber is named by department code and unit id, so both come from the caller's own department:
+					// whoever is registered there receives that unit's dispatches. A different posted Prefix is ignored, not refused.
+					var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
+					pushRegisterionEvent.PushLocation = department?.Code ?? "";
 
 					pushRegisterionEvent.DepartmentId = DepartmentId;
 					pushRegisterionEvent.DeviceId = registrationInput.Token;
 					pushRegisterionEvent.Uuid = registrationInput.DeviceUuid;
 
 					if (!String.IsNullOrWhiteSpace(registrationInput.UnitId) && registrationInput.UnitId != "0")
-						pushRegisterionEvent.UnitId = int.Parse(registrationInput.UnitId);
+					{
+						if (!int.TryParse(registrationInput.UnitId, out var unitId))
+							return BadRequest();
+
+						var unit = await _unitsService.GetUnitByIdAsync(unitId);
+						if (unit == null || unit.DepartmentId != DepartmentId)
+							return BadRequest();
+
+						pushRegisterionEvent.UnitId = unitId;
+					}
 
 					CqrsEvent registerUnitPushEvent = new CqrsEvent();
 					registerUnitPushEvent.Type = (int)CqrsEventTypes.UnitPushRegistration;
@@ -268,7 +277,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			try
 			{
-				if (String.IsNullOrWhiteSpace(prefix))
+				// The unit's subscriber is named by department code, so a unit always uses the caller's own, as registration does.
+				if (unitId.HasValue || String.IsNullOrWhiteSpace(prefix))
 				{
 					var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 					prefix = department?.Code;

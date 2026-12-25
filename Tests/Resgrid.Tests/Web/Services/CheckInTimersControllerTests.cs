@@ -27,6 +27,8 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<ICheckInTimerService> _checkInTimerService;
 		private Mock<ICallsService> _callsService;
 		private Mock<IIncidentCommandService> _incidentCommandService;
+		private Mock<IAuthorizationService> _authorizationService;
+		private Mock<IUnitsService> _unitsService;
 		private CheckInTimersController _controller;
 		private Activity _activity;
 
@@ -36,6 +38,9 @@ namespace Resgrid.Tests.Web.Services
 			_checkInTimerService = new Mock<ICheckInTimerService>();
 			_callsService = new Mock<ICallsService>();
 			_incidentCommandService = new Mock<IIncidentCommandService>();
+			_unitsService = new Mock<IUnitsService>();
+			_authorizationService = new Mock<IAuthorizationService>();
+			_authorizationService.Setup(service => service.CanUserViewCallAsync(CommanderUserId, CallId)).ReturnsAsync(true);
 
 			var call = new Call
 			{
@@ -64,7 +69,8 @@ namespace Resgrid.Tests.Web.Services
 				Mock.Of<IDepartmentsService>(),
 				Mock.Of<IUserProfileService>(),
 				_incidentCommandService.Object,
-				Mock.Of<IAuthorizationService>())
+				_authorizationService.Object,
+				_unitsService.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = httpContext }
 			};
@@ -103,6 +109,35 @@ namespace Resgrid.Tests.Web.Services
 			response.Result.Should().BeOfType<OkObjectResult>();
 			savedRecord.Should().NotBeNull();
 			savedRecord.UserId.Should().Be(TargetUserId);
+		}
+
+		[Test]
+		public async Task A_member_who_may_not_see_the_call_gets_no_timers_and_records_no_check_in()
+		{
+			_authorizationService.Setup(service => service.CanUserViewCallAsync(CommanderUserId, CallId)).ReturnsAsync(false);
+
+			(await _controller.GetTimersForCall(CallId)).Result.Should().BeOfType<UnauthorizedResult>();
+			(await _controller.GetTimerStatuses(CallId)).Result.Should().BeOfType<UnauthorizedResult>();
+			(await _controller.GetCheckInHistory(CallId)).Result.Should().BeOfType<UnauthorizedResult>();
+			(await _controller.GetCallPersonnelCheckInStatuses(CallId)).Result.Should().BeOfType<UnauthorizedResult>();
+			(await _controller.PerformCheckIn(new PerformCheckInInput { CallId = CallId, CheckInType = (int)CheckInTimerTargetType.IC }, CancellationToken.None))
+				.Result.Should().BeOfType<UnauthorizedResult>();
+
+			_checkInTimerService.VerifyNoOtherCalls();
+		}
+
+		[TestCase(DepartmentId, true)]
+		[TestCase(DepartmentId + 1, false)]
+		public async Task PerformCheckIn_only_takes_a_unit_of_the_department(int unitDepartmentId, bool accepted)
+		{
+			_unitsService.Setup(service => service.GetUnitByIdAsync(7)).ReturnsAsync(new Unit { UnitId = 7, DepartmentId = unitDepartmentId });
+			_checkInTimerService.Setup(service => service.PerformCheckInAsync(It.IsAny<CheckInRecord>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new CheckInRecord { CheckInRecordId = "record-1" });
+
+			await _controller.PerformCheckIn(new PerformCheckInInput { CallId = CallId, CheckInType = (int)CheckInTimerTargetType.UnitType, UnitId = 7 }, CancellationToken.None);
+
+			_checkInTimerService.Verify(service => service.PerformCheckInAsync(It.IsAny<CheckInRecord>(), It.IsAny<CancellationToken>()),
+				accepted ? Times.Once() : Times.Never());
 		}
 
 		[Test]

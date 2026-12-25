@@ -69,7 +69,7 @@ namespace Resgrid.Tests.Onboarding
 				Mock.Of<IImportTimelineService>(),
 				new ImportEffectsRunner(Mock.Of<IEventAggregator>(), departments.Object, Mock.Of<IUsersService>(), Mock.Of<IUserProfileService>(), Mock.Of<ILimitsService>(),
 					Mock.Of<ICustomStateService>(), Mock.Of<ICallsService>(), Mock.Of<ISearchIndexMaintenanceService>(), Mock.Of<ISystemOperationsService>()),
-				Mock.Of<IImportRunQueue>(), _limiter.Object);
+				Mock.Of<IImportRunQueue>(), _limiter.Object, Mock.Of<IDepartmentGroupsService>());
 		}
 
 		[Test]

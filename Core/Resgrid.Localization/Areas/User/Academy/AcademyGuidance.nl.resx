@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AllTours" xml:space="preserve">
+    <value>Alle rondleidingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissTour" xml:space="preserve">
+    <value>Deze rondleiding verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissWhatsNew" xml:space="preserve">
+    <value>Verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocsHeader" xml:space="preserve">
+    <value>Functies en naslag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoneLabel" xml:space="preserve">
+    <value>Klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EarlierReleases" xml:space="preserve">
+    <value>Andere releases</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureBadge" xml:space="preserve">
+    <value>Kaartobject</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GoToPage" xml:space="preserve">
+    <value>Naar pagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpCenterHeader" xml:space="preserve">
+    <value>Helpcentrum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HowDoIHeader" xml:space="preserve">
+    <value>Hoe kan ik…?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HowDoIHelp" xml:space="preserve">
+    <value>Stel een vraag over het gebruik van Resgrid. Antwoorden komen alleen uit de Resgrid Academy en linken naar de lessen die ze gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LessonMinutes" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LessonsHeader" xml:space="preserve">
+    <value>Academy-lessen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkDone" xml:space="preserve">
+    <value>Markeren als gedaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkNotDone" xml:space="preserve">
+    <value>Markeren als niet gedaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkRead" xml:space="preserve">
+    <value>Als gelezen markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuSearchHelp" xml:space="preserve">
+    <value>Help zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuTours" xml:space="preserve">
+    <value>Rondleidingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuWhatsNew" xml:space="preserve">
+    <value>Wat is nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDocs" xml:space="preserve">
+    <value>Geen artikel over functies of naslag komt overeen met uw zoekopdracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLessons" xml:space="preserve">
+    <value>Geen Academy-les komt overeen met uw zoekopdracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTours" xml:space="preserve">
+    <value>Er zijn geen rondleidingen voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDocs" xml:space="preserve">
+    <value>Documentatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPage" xml:space="preserve">
+    <value>Pagina openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadLabel" xml:space="preserve">
+    <value>Gelezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadMinutes" xml:space="preserve">
+    <value>Lezen ({0} min)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReferenceBadge" xml:space="preserve">
+    <value>Referentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReopenTour" xml:space="preserve">
+    <value>Deze rondleiding opnieuw tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchButton" xml:space="preserve">
+    <value>Zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchEmptyHelp" xml:space="preserve">
+    <value>Typ enkele woorden over wat u wilt doen. U kunt ook de rondleiding voor uw rol volgen of bekijken wat er nieuw is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchIntro" xml:space="preserve">
+    <value>Doorzoek de Resgrid Academy en de productnaslag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Help zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Wat wilt u doen? Bijvoorbeeld: een eenheid toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchTab" xml:space="preserve">
+    <value>Zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchTitle" xml:space="preserve">
+    <value>Help zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TourProgress" xml:space="preserve">
+    <value>{0} van {1} voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TourReopened" xml:space="preserve">
+    <value>De rondleiding wordt opnieuw getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToursIntro" xml:space="preserve">
+    <value>Eerste stappen voor elke rol, elk met een korte Academy-les.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToursTab" xml:space="preserve">
+    <value>Rondleidingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToursTitle" xml:space="preserve">
+    <value>Rondleidingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TryIt" xml:space="preserve">
+    <value>Uitproberen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchLesson" xml:space="preserve">
+    <value>Les bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatsNewSubtitle" xml:space="preserve">
+    <value>Uitgebracht op {0} · {1} min. leestijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatsNewTab" xml:space="preserve">
+    <value>Wat is nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatsNewTitle" xml:space="preserve">
+    <value>Wat is nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourTourBadge" xml:space="preserve">
+    <value>Uw rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoReleases" xml:space="preserve">
+    <value>Er zijn geen releases beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseNotInstalled" xml:space="preserve">
+    <value>Beschikbaar voor een nieuwere build</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleasePreview" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseCategories" xml:space="preserve">
+    <value>Categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseAllCategories" xml:space="preserve">
+    <value>Alle wijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseDue" xml:space="preserve">
+    <value>Vervalt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadDocs" xml:space="preserve">
+    <value>Documentatie lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseFooter" xml:space="preserve">
+    <value>Release {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnreadReleases" xml:space="preserve">
+    <value>{0} ongelezen releases</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseKindFeature" xml:space="preserve">
+    <value>Kaartobject</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseKindMaintenance" xml:space="preserve">
+    <value>Onderhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseKindHotfix" xml:space="preserve">
+    <value>Hotfix</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseKindSecurity" xml:space="preserve">
+    <value>Beveiliging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseCategoryNew" xml:space="preserve">
+    <value>Nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseCategoryImproved" xml:space="preserve">
+    <value>Verbeterd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseCategoryFixed" xml:space="preserve">
+    <value>Opgelost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseCategorySecurity" xml:space="preserve">
+    <value>Beveiliging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseCategoryActionRequired" xml:space="preserve">
+    <value>Actie vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseCategoryDeprecated" xml:space="preserve">
+    <value>Verouderd of verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseCategoryKnownIssue" xml:space="preserve">
+    <value>Gekend probleem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProductCore" xml:space="preserve">
+    <value>Resgrid web</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProductOmni" xml:space="preserve">
+    <value>Mobiele en desktopapps</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProductRelay" xml:space="preserve">
+    <value>Relay</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkAllRead" xml:space="preserve">
+    <value>Alles als gelezen markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionRequiredFilter" xml:space="preserve">
+    <value>Actie vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionRequiredHeading" xml:space="preserve">
+    <value>Actie vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionOverdue" xml:space="preserve">
+    <value>Te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionResolvedIn" xml:space="preserve">
+    <value>Opgelost in {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelfHostedUpdateAvailable" xml:space="preserve">
+    <value>Er is een nieuwere Resgrid-release beschikbaar: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelfHostedSecurityUpdateAvailable" xml:space="preserve">
+    <value>Er is een nieuwere Resgrid-release beschikbaar: {0} (bevat beveiligingsoplossingen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoreBuildLabel" xml:space="preserve">
+    <value>Build {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdminOnlyBadge" xml:space="preserve">
+    <value>Beheerders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlatformPending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllVariants" xml:space="preserve">
+    <value>Alle varianten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllPlatforms" xml:space="preserve">
+    <value>Alle platformen</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

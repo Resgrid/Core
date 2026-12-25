@@ -51,6 +51,7 @@
     "es": "Automatizar una tarea repetible con resultados visibles",
     "fr": "Automatiser une tâche répétitive aux résultats visibles",
     "it": "Automatizzare un’attività ripetibile con risultati visibili",
+    "nl": "Een herhaalbare taak automatiseren met zichtbare resultaten",
     "pl": "Automatyzuj powtarzalne zadanie z widocznymi wynikami",
     "sv": "Automatisera en återkommande uppgift med synliga resultat",
     "uk": "Автоматизуйте повторюване завдання з видимими результатами"
@@ -68,6 +69,7 @@
         "es": "¿Qué tarea encaja bien con la automatización?",
         "fr": "Quelle tâche se prête bien à l’automatisation ?",
         "it": "Quale attività si presta all’automazione?",
+        "nl": "Welke taak leent zich goed voor automatisering?",
         "pl": "Które zadanie dobrze nadaje się do automatyzacji?",
         "sv": "Vilken uppgift passar bra att automatisera?",
         "uk": "Яке завдання добре підходить для автоматизації?"
@@ -83,6 +85,7 @@
             "es": "Una decisión puntual de criterio",
             "fr": "Une décision ponctuelle d’appréciation",
             "it": "Una decisione discrezionale una tantum",
+            "nl": "Een eenmalige beoordeling",
             "pl": "Jednorazowa decyzja wymagająca oceny",
             "sv": "Ett engångsbeslut som kräver omdöme",
             "uk": "Одноразове рішення на власний розсуд"
@@ -98,6 +101,7 @@
             "es": "Decidir la atención de un paciente",
             "fr": "Décider des soins d’un patient",
             "it": "Decidere le cure di un paziente",
+            "nl": "Beslissen over de zorg voor een patiënt",
             "pl": "Decydowanie o opiece nad pacjentem",
             "sv": "Besluta om en patients vård",
             "uk": "Вирішувати лікування пацієнта"
@@ -113,6 +117,7 @@
             "es": "Una tarea repetible, como avisar a un grupo al crearse una llamada",
             "fr": "Une tâche répétitive, comme prévenir un groupe à la création d’une intervention",
             "it": "Un’attività ripetibile, come avvisare un gruppo quando si crea una chiamata",
+            "nl": "Een herhaalbare taak, zoals een groep verwittigen wanneer een interventie wordt aangemaakt",
             "pl": "Powtarzalne zadanie, np. powiadomienie grupy o nowym zgłoszeniu",
             "sv": "En återkommande uppgift, som att meddela en grupp när ett larm skapas",
             "uk": "Повторюване завдання, як-от сповіщення групи про новий виклик"
@@ -132,6 +137,7 @@
         "es": "¿Por qué deben verse los resultados de la automatización?",
         "fr": "Pourquoi les résultats d’une automatisation doivent-ils être visibles ?",
         "it": "Perché i risultati dell’automazione devono essere visibili?",
+        "nl": "Waarom moeten de resultaten van automatisering zichtbaar zijn?",
         "pl": "Dlaczego wyniki automatyzacji powinny być widoczne?",
         "sv": "Varför ska automatiseringens resultat vara synliga?",
         "uk": "Чому результати автоматизації мають бути видимими?"
@@ -147,6 +153,7 @@
             "es": "Para comprobar que se ejecutó e hizo lo correcto",
             "fr": "Pour vérifier qu’elle s’est exécutée et a fait ce qu’il fallait",
             "it": "Per verificare che sia partita e abbia fatto la cosa giusta",
+            "nl": "Zodat iemand kan controleren of ze is uitgevoerd en het juiste heeft gedaan",
             "pl": "Aby ktoś mógł sprawdzić, że zadziałała poprawnie",
             "sv": "Så att någon kan kontrollera att den körde och gjorde rätt",
             "uk": "Щоб хтось міг перевірити, що вона спрацювала правильно"
@@ -162,6 +169,7 @@
             "es": "Para hacerla más lenta",
             "fr": "Pour la ralentir",
             "it": "Per renderla più lenta",
+            "nl": "Om ze trager te maken",
             "pl": "Aby ją spowolnić",
             "sv": "För att göra den långsammare",
             "uk": "Щоб уповільнити її"
@@ -177,6 +185,7 @@
             "es": "Deberían ocultarse",
             "fr": "Ils devraient être cachés",
             "it": "Dovrebbero essere nascosti",
+            "nl": "Ze moeten verborgen zijn",
             "pl": "Powinny być ukryte",
             "sv": "De ska vara dolda",
             "uk": "Їх слід приховувати"
@@ -196,6 +205,7 @@
         "es": "Los flujos de trabajo se ejecutan cuando ocurre un evento, como añadir una llamada.",
         "fr": "Les flux de travail s’exécutent lors d’un événement, comme l’ajout d’une intervention.",
         "it": "I flussi di lavoro partono quando avviene un evento, come l’aggiunta di una chiamata.",
+        "nl": "Workflows worden uitgevoerd wanneer een gebeurtenis plaatsvindt, zoals een toegevoegde interventie.",
         "pl": "Przepływy pracy uruchamiają się po zdarzeniu, np. dodaniu zgłoszenia.",
         "sv": "Arbetsflöden körs när något händer, till exempel när ett larm läggs till.",
         "uk": "Робочі процеси запускаються, коли стається подія, як-от додавання виклику."

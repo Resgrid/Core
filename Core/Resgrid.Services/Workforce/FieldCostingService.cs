@@ -48,13 +48,14 @@ namespace Resgrid.Services.Workforce
 		private readonly Lazy<ICalOesMarsService> _calOesMars;
 		private readonly IUnitsService _unitsService;
 		private readonly IEventAggregator _eventAggregator;
+		private readonly ICallsRepository _calls;
 		private readonly WorkforceProtectionSeam _seam;
 
 		public FieldCostingService(IResourceCostProfileRepository profiles, IResourceCostComponentRepository components, IResourceUsageEntryRepository usage, IFieldCostRunRepository runs, IFieldCostLineRepository lines,
 			IWorkforceWorkerRepository workers, IWorkforceEmploymentRepository employments, IWorkforceWorkEntryRepository workEntries, ICompensationCostService compensation,
 			IBidRepository bids, IBidLineItemRepository bidLines, IDeploymentRepository deployments, IDeploymentPersonnelRepository deploymentPersonnel, IDeploymentUnitRepository deploymentUnits,
 			IDeploymentTimeReportRepository reports, IDeploymentTimeEntryRepository entries, IDeploymentExpenseRepository expenses, IInvoiceRepository invoices, Lazy<ICalOesMarsService> calOesMars,
-			IUnitsService unitsService, IEventAggregator eventAggregator,
+			IUnitsService unitsService, IEventAggregator eventAggregator, ICallsRepository calls,
 			Lazy<IProtectedWriteService> protectedWrite = null, Lazy<IProtectedReadService> protectedRead = null, IProtectedGrantContext grant = null)
 		{
 			_profiles = profiles;
@@ -78,6 +79,7 @@ namespace Resgrid.Services.Workforce
 			_calOesMars = calOesMars;
 			_unitsService = unitsService;
 			_eventAggregator = eventAggregator;
+			_calls = calls;
 			_seam = new WorkforceProtectionSeam(protectedWrite, protectedRead, grant);
 		}
 
@@ -215,6 +217,7 @@ namespace Resgrid.Services.Workforce
 		{
 			if (entry == null) throw new ArgumentNullException(nameof(entry));
 			if (!Enum.IsDefined(typeof(ResourceSubjectTypes), entry.SubjectType) || !Enum.IsDefined(typeof(UsagePhases), entry.Phase) || !Enum.IsDefined(typeof(UsageSources), entry.Source)) throw new InvalidOperationException("workforce_usage_invalid");
+			if (entry.CallId <= 0) entry.CallId = null;
 			if (string.IsNullOrWhiteSpace(entry.DeploymentId) && !entry.CallId.HasValue) throw new InvalidOperationException("workforce_usage_context_required");
 			if (entry.SubjectType == (int)ResourceSubjectTypes.Unit && !entry.UnitId.HasValue) throw new InvalidOperationException("workforce_unit_required");
 			if (!string.IsNullOrWhiteSpace(entry.DeploymentId))
@@ -222,6 +225,8 @@ namespace Resgrid.Services.Workforce
 				var deployment = await _deployments.GetByIdForDepartmentAsync(entry.DeploymentId, entry.DepartmentId);
 				if (deployment == null || deployment.IsDeleted) throw new InvalidOperationException("workforce_deployment_not_found");
 			}
+			if (entry.CallId.HasValue && (await _calls.GetByIdAsync(entry.CallId.Value))?.DepartmentId != entry.DepartmentId) throw new InvalidOperationException("workforce_call_not_found");
+			if (entry.UnitId.HasValue && (await _unitsService.GetUnitByIdAsync(entry.UnitId.Value))?.DepartmentId != entry.DepartmentId) throw new InvalidOperationException("workforce_unit_not_found");
 			Canonicalize(entry);
 			if (entry.CanonicalDistanceMiles < 0 || entry.EngineHours < 0 || entry.OperatingHours < 0 || entry.IdleHours < 0 || entry.DeployedDays < 0 || entry.StandbyDays < 0 || entry.FuelQuantity < 0 || entry.FuelActualCost < 0) throw new InvalidOperationException("workforce_amount_invalid");
 			var existing = string.IsNullOrWhiteSpace(entry.ResourceUsageEntryId) ? null : await _usage.GetByIdForDepartmentAsync(entry.ResourceUsageEntryId, entry.DepartmentId);
@@ -239,7 +244,7 @@ namespace Resgrid.Services.Workforce
 			if (existing != null) { target.RowVersion = existing.RowVersion + 1; target.EditedOn = now; target.EditedByUserId = userId; }
 			// Conflicting automatic vs manual readings for the same unit / date / context are queued for review (both sides).
 			var siblings = (!string.IsNullOrWhiteSpace(target.DeploymentId) ? await _usage.GetByDeploymentAsync(target.DeploymentId) : await _usage.GetByCallAsync(target.CallId.Value))?
-				.Where(u => !u.IsDeleted && u.ResourceUsageEntryId != target.ResourceUsageEntryId && u.UnitId == target.UnitId && u.SubjectType == target.SubjectType && u.UsageDate.Date == target.UsageDate.Date && IsAutomatic(u.Source) != IsAutomatic(target.Source) && u.CanonicalDistanceMiles.HasValue && target.CanonicalDistanceMiles.HasValue).ToList() ?? new List<ResourceUsageEntry>();
+				.Where(u => u.DepartmentId == entry.DepartmentId && !u.IsDeleted && u.ResourceUsageEntryId != target.ResourceUsageEntryId && u.UnitId == target.UnitId && u.SubjectType == target.SubjectType && u.UsageDate.Date == target.UsageDate.Date && IsAutomatic(u.Source) != IsAutomatic(target.Source) && u.CanonicalDistanceMiles.HasValue && target.CanonicalDistanceMiles.HasValue).ToList() ?? new List<ResourceUsageEntry>();
 			foreach (var sibling in siblings)
 			{
 				var reference = Math.Max(sibling.CanonicalDistanceMiles.Value, target.CanonicalDistanceMiles.Value);

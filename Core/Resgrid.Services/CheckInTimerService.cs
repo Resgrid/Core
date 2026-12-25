@@ -394,9 +394,17 @@ namespace Resgrid.Services
 
 		#region Timer Status Computation
 
+		/// <summary>A scheduled call nobody has been sent to yet: no check-in is due on it.</summary>
+		private static bool IsAwaitingDispatch(Call call, DateTime utcNow) =>
+			call.DispatchOn.HasValue && !call.HasBeenDispatched.GetValueOrDefault() && call.DispatchOn.Value > utcNow;
+
+		/// <summary>When a call's timers start: its dispatch time for a scheduled call (typed in earlier), else when it was logged.</summary>
+		private static DateTime TimersStartedOn(Call call, DateTime utcNow) =>
+			call.DispatchOn.HasValue && call.DispatchOn.Value > call.LoggedOn && call.DispatchOn.Value <= utcNow ? call.DispatchOn.Value : call.LoggedOn;
+
 		public async Task<List<CheckInTimerStatus>> GetActiveTimerStatusesForCallAsync(Call call)
 		{
-			if (call == null || !call.CheckInTimersEnabled || call.State != (int)CallStates.Active)
+			if (call == null || !call.CheckInTimersEnabled || call.State != (int)CallStates.Active || IsAwaitingDispatch(call, DateTime.UtcNow))
 				return new List<CheckInTimerStatus>();
 
 			return await GetActiveTimerStatusesForCallAsync(call, new DepartmentTimerReads(this, call.DepartmentId));
@@ -413,7 +421,7 @@ namespace Resgrid.Services
 				if (call == null || statusesByCall.ContainsKey(call.CallId))
 					continue;
 
-				if (!call.CheckInTimersEnabled || call.State != (int)CallStates.Active)
+				if (!call.CheckInTimersEnabled || call.State != (int)CallStates.Active || IsAwaitingDispatch(call, DateTime.UtcNow))
 				{
 					statusesByCall[call.CallId] = new List<CheckInTimerStatus>();
 					continue;
@@ -469,7 +477,7 @@ namespace Resgrid.Services
 					.OrderByDescending(c => c.Timestamp)
 					.FirstOrDefault();
 
-				var baseTime = latestCheckIn?.Timestamp ?? call.LoggedOn;
+				var baseTime = latestCheckIn?.Timestamp ?? TimersStartedOn(call, now);
 				var elapsed = (now - baseTime).TotalMinutes;
 				var minutesRemaining = timer.DurationMinutes - elapsed;
 
@@ -759,6 +767,9 @@ namespace Resgrid.Services
 
 			foreach (var call in activeCalls)
 			{
+				if (IsAwaitingDispatch(call, now))
+					continue;
+
 				// Resolve the configured timers for this call (handles overrides).
 				var resolvedTimers = await ResolveAllTimersForCallAsync(call);
 
@@ -794,7 +805,7 @@ namespace Resgrid.Services
 
 				// Baseline is the last check-in timestamp OR the call start time if
 				// the user has never checked in.
-				var baseTime = lastCheckIn?.Timestamp ?? call.LoggedOn;
+				var baseTime = lastCheckIn?.Timestamp ?? TimersStartedOn(call, now);
 				var elapsed = (now - baseTime).TotalMinutes;
 				var minutesRemaining = personnelTimer.DurationMinutes - elapsed;
 
@@ -832,7 +843,7 @@ namespace Resgrid.Services
 		/// <inheritdoc/>
 		public async Task<List<PersonnelCallCheckInStatus>> GetCallPersonnelCheckInStatusesAsync(Call call)
 		{
-			if (call == null || !call.CheckInTimersEnabled || call.State != (int)CallStates.Active)
+			if (call == null || !call.CheckInTimersEnabled || call.State != (int)CallStates.Active || IsAwaitingDispatch(call, DateTime.UtcNow))
 				return new List<PersonnelCallCheckInStatus>();
 
 			// Resolve the personnel timer for this call.
@@ -882,7 +893,7 @@ namespace Resgrid.Services
 			{
 				latestByUser.TryGetValue(userId, out var lastRecord);
 
-				var baseTime = lastRecord?.Timestamp ?? call.LoggedOn;
+				var baseTime = lastRecord?.Timestamp ?? TimersStartedOn(call, now);
 				var elapsed = (now - baseTime).TotalMinutes;
 				var minutesRemaining = personnelTimer.DurationMinutes - elapsed;
 

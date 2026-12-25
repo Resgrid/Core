@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Resgrid.Config;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
@@ -122,7 +123,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var model = new NewCalendarEntry();
 			model.Item = new CalendarItem();
 			model.Types = new List<CalendarItemType>();
-			model.Types.Add(new CalendarItemType() {CalendarItemTypeId = 0, Name = "No Type"});
+			model.Types.Add(new CalendarItemType() {CalendarItemTypeId = 0, Name = ScreenTexts.Get("Lists.NoType")});
 			model.Types.AddRange(await _calendarService.GetAllCalendarItemTypesForDepartmentAsync(DepartmentId));
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
@@ -144,10 +145,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			// A new entry is always a new row: a posted id would make the save update another row by key.
 			model.Item.CalendarItemId = 0;
+			// The form has no attendee rows either; posted ones would be saved by their own key.
+			model.Item.Attendees = null;
 
 			if (model.Item.Start > model.Item.End)
 			{
-				ModelState.AddModelError("Item_End", "End date and time cannot be before start date and time.");
+				ModelState.AddModelError("Item_End", ScreenTexts.Get("Calendar.EndBeforeStart"));
 			}
 
 			if ((model.Item.RecurrenceType == (int) RecurrenceTypes.Weekly
@@ -155,11 +158,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			    || model.Item.RecurrenceType == (int) RecurrenceTypes.Yearly) &&
 			    (model.Item.RecurrenceEnd.HasValue && (model.Item.RecurrenceEnd.Value <= model.Item.Start || model.Item.RecurrenceEnd.Value <= model.Item.End)))
 			{
-				ModelState.AddModelError("Item_End", "End date and time cannot be before start date and time.");
+				ModelState.AddModelError("Item_End", ScreenTexts.Get("Calendar.EndBeforeStart"));
 			}
 
 			model.Types = new List<CalendarItemType>();
-			model.Types.Add(new CalendarItemType() {CalendarItemTypeId = 0, Name = "No Type"});
+			model.Types.Add(new CalendarItemType() {CalendarItemTypeId = 0, Name = ScreenTexts.Get("Lists.NoType")});
 			model.Types.AddRange(await _calendarService.GetAllCalendarItemTypesForDepartmentAsync(DepartmentId));
 			ViewBag.Types = new SelectList(model.Types, "CalendarItemTypeId", "Name");
 
@@ -250,7 +253,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				new[] { model.Item }, null, UserId);
 			model.IsProtectedItem = protectedRead.IsProtected;
 			model.Types = new List<CalendarItemType>();
-			model.Types.Add(new CalendarItemType() { CalendarItemTypeId = 0, Name = "No Type" });
+			model.Types.Add(new CalendarItemType() { CalendarItemTypeId = 0, Name = ScreenTexts.Get("Lists.NoType") });
 			model.Types.AddRange(await _calendarService.GetAllCalendarItemTypesForDepartmentAsync(DepartmentId));
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
@@ -295,7 +298,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (model.StartTime > model.EndTime)
 			{
-				ModelState.AddModelError("Item_End", "End date and time cannot be before start date and time.");
+				ModelState.AddModelError("Item_End", ScreenTexts.Get("Calendar.EndBeforeStart"));
 			}
 
 			if ((model.Item.RecurrenceType == (int)RecurrenceTypes.Weekly
@@ -303,7 +306,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			     || model.Item.RecurrenceType == (int)RecurrenceTypes.Yearly) &&
 			    (model.RecurrenceEndLocal.HasValue && (model.RecurrenceEndLocal.Value <= model.StartTime || model.RecurrenceEndLocal.Value <= model.EndTime)))
 			{
-				ModelState.AddModelError("Item_End", "End date and time cannot be before start date and time.");
+				ModelState.AddModelError("Item_End", ScreenTexts.Get("Calendar.EndBeforeStart"));
 			}
 
 			if (ModelState.IsValid)
@@ -354,7 +357,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			model.Types = new List<CalendarItemType>();
-			model.Types.Add(new CalendarItemType() { CalendarItemTypeId = 0, Name = "No Type" });
+			model.Types.Add(new CalendarItemType() { CalendarItemTypeId = 0, Name = ScreenTexts.Get("Lists.NoType") });
 			model.Types.AddRange(await _calendarService.GetAllCalendarItemTypesForDepartmentAsync(DepartmentId));
 			ViewBag.Types = new SelectList(model.Types, "CalendarItemTypeId", "Name");
 
@@ -370,13 +373,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (ModelState.IsValid)
 			{
 				if (item.CalendarItemId != 0 && !await _authorizationService.CanUserModifyCalendarEntryAsync(UserId, item.CalendarItemId))
-					return Json(new { success = false, message = "You are not authorized to modify this calendar entry." });
+					return Json(new { success = false, message = ScreenTexts.Get("Calendar.NotAuthorizedToModify") });
 
 				var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 
 				var timeZone = "Etc/UTC";
 				if (!String.IsNullOrWhiteSpace(department.TimeZone))
 					timeZone = DateTimeHelpers.WindowsToIana(department.TimeZone);
+
+				var stored = item.CalendarItemId != 0 ? await _calendarService.GetCalendarItemByIdAsync(item.CalendarItemId) : null;
 
 				CalendarItem calendarItem = new CalendarItem();
 				calendarItem.DepartmentId = DepartmentId;
@@ -426,7 +431,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				calendarItem.RequiredAttendes = item.RequiredAttendes;
 				calendarItem.OptionalAttendes = item.OptionalAttendes;
 				calendarItem.Public = item.Public;
-				calendarItem.CreatorUserId = UserId;
+				// Editing does not transfer ownership, as in Edit.
+				calendarItem.CreatorUserId = !string.IsNullOrWhiteSpace(stored?.CreatorUserId) ? stored.CreatorUserId : UserId;
 
 				calendarItem.StartTimezone = DateTimeHelpers.WindowsToIana(department.TimeZone);
 				calendarItem.EndTimezone = DateTimeHelpers.WindowsToIana(department.TimeZone);
@@ -900,7 +906,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Type.CalendarItemTypeId = 0;
 
 			if ((await _calendarService.GetAllCalendarItemTypesForDepartmentAsync(DepartmentId)).Any(x => x.Name == model.Type.Name))
-				ModelState.AddModelError("", "Type name already exists, please choose another name.");
+				ModelState.AddModelError("", ScreenTexts.Get("Calendar.TypeNameExists"));
 
 			model.Type.DefaultCategoryId = await ValidTrainingCategoryAsync(model.Type.DefaultCategoryId, null);
 
@@ -1067,7 +1073,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var calendarItem = await _calendarService.GetCalendarItemByIdAsync(calendarItemId);
 
-			if (calendarItem.DepartmentId == DepartmentId && !String.IsNullOrWhiteSpace(calendarItem.Location))
+			if (calendarItem != null && calendarItem.DepartmentId == DepartmentId && !String.IsNullOrWhiteSpace(calendarItem.Location))
 			{
 				string locationResult = null;
 				try

@@ -372,7 +372,7 @@ namespace Resgrid.Tests.Knowledge
 					.ReturnsAsync(new List<PlanAddon> { new PlanAddon { PlanAddonId = "ai", AddonType = (int)PlanAddonTypes.EnhancedAi } });
 				var payments = new List<PaymentAddon> { new PaymentAddon { DepartmentId = DepartmentId, PlanAddonId = "ai", EffectiveOn = DateTime.UtcNow.AddDays(-1), EndingOn = DateTime.UtcNow.AddDays(20), TransactionId = "tx" } };
 				subscriptions.Setup(x => x.GetCurrentPaymentAddonsForDepartmentAsync(DepartmentId, It.IsAny<List<string>>())).ReturnsAsync(() => payments);
-				var gate = new EnhancedAiAccessService(flags.Object, settings.Object, subscriptions.Object, Mock.Of<IDepartmentDataProtectionService>());
+				var gate = new EnhancedAiAccessService(flags.Object, settings.Object, new Resgrid.Services.AddonEntitlementService(subscriptions.Object), Mock.Of<IDepartmentDataProtectionService>());
 
 				(await gate.CanUseAsync(DepartmentId, FeatureFlagKeys.AiKnowledge)).Should().BeTrue();
 

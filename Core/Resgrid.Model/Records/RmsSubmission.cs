@@ -135,7 +135,13 @@ namespace Resgrid.Model
 
 	public enum RmsSignatureMethod
 	{
-		WebAttestation = 1
+		WebAttestation = 1,
+
+		/// <summary>S0: an approval signed after a fresh step-up (L2); the shared SignatureRecord carries the proof.</summary>
+		StepUp = 2,
+
+		/// <summary>S0: an approval signed with a passkey assertion bound to the revision checksum (L2).</summary>
+		Passkey = 3
 	}
 
 	/// <summary>Officer attestation captured at finalize: signer, role, intent, statement version, method, time, and the revision checksum it binds to.</summary>

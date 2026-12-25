@@ -800,6 +800,8 @@ namespace Resgrid.Services
 				var others = Work(window?.Segments)
 					.Where(s => Same(s.UserId, input.UserId))
 					.Where(s => !(input.ReplacesShiftDayId.HasValue && s.ShiftDayId == input.ReplacesShiftDayId))
+					.Where(s => !(s.Source == RosterSegmentSources.Standing && s.ShiftId.HasValue && input.LeavesStandingShiftIds?.Contains(s.ShiftId.Value) == true &&
+						input.LeavesFromLocalDate.HasValue && clock.LocalDate(s.StartsOnUtc) >= input.LeavesFromLocalDate.Value.Date))
 					.Where(s => !(input.ShiftDayId.HasValue && s.ShiftDayId == input.ShiftDayId &&
 						(!input.IncludesOtherWorkOnShiftDay || (s.StartsOnUtc == startUtc && s.EndsOnUtc == endUtc))))
 					.ToList();

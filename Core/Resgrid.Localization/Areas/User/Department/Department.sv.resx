@@ -60,7 +60,7 @@
   </resheader>
 
   <data name="DeleteDepartmentSettingsInfo" xml:space="preserve">
-    <value>Request deletion of your department. This is a permanent and non-reversable operation that takes 25 days to complete and needs to run after hours. During the wait period you can cancel the request if you choose.</value>
+    <value>Request deletion of your department. This is a permanent and non-reversible operation that takes 25 days to complete and needs to run after hours. During the wait period you can cancel the request if you choose.</value>
   </data>
   <data name="RequestDepartmentDeletion" xml:space="preserve">
     <value>Request Department Deletion</value>
@@ -115,6 +115,12 @@
   </data>
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Also Dispatch To Entire Group</value>
+  </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Larma externa resurser</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>När detta är av kan enheter och personer i externa grupper läggas till på ett larm, som visar och registrerar dem, men Resgrid skickar inget till dem: en operatör begär dem från deras organisation. Larmplaner föreslår dem fortfarande; automatisk utlarmning lägger inte till dem på larmet utan lämnar en anteckning som ber om dem. Slå på det om de organisationerna också använder Resgrid och förväntar sig att bli larmade.</value>
   </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shift Settings</value>
@@ -372,13 +378,13 @@
     <value>Delete Department</value>
   </data>
   <data name="DeleteDepartmentInfo" xml:space="preserve">
-    <value>Here you can request deletion of your department. Only the Account Owner can request the deletion of the department. All users and data associated with your department will be removed from the Resgrid system after the process is complete. This process is not reversable! At any time before the process is complete you can cancel the request and keep your data retained. Your department will be deleted 25 days after it’s been requested.</value>
+    <value>Here you can request deletion of your department. Only the Account Owner can request the deletion of the department. All users and data associated with your department will be removed from the Resgrid system after the process is complete. This process is not reversible! At any time before the process is complete you can cancel the request and keep your data retained. Your department will be deleted 25 days after it’s been requested.</value>
   </data>
   <data name="RequestDeletion" xml:space="preserve">
     <value>Request Deletion</value>
   </data>
   <data name="CheckToDelete" xml:space="preserve">
-    <value>Check the box below to confim your deletion request</value>
+    <value>Check the box below to confirm your deletion request</value>
   </data>
   <data name="ConfirmDelete" xml:space="preserve">
     <value>I Understand and agree to the deletion process</value>
@@ -745,6 +751,12 @@
   </data>
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>Gäller rekommendationer av närmaste enhet och listan över närmaste enheter. ”Snabbaste insats” lägger utryckningstiden till restiden och använder körtider när sortering efter beräknad körtid är på. ”Kortaste avstånd” väljer den enhet som ligger närmast händelsen fågelvägen, oavsett utryckningstid eller körtid.</value>
+  </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Använd egna resurser först</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Larmplaner väljer enheter och personer från externa grupper endast för det som de egna inte kan täcka, även när en extern enhet är närmare. Egna resurser inom sin viloperiod går ändå först. En grupp markeras som extern på dess redigeringssida.</value>
   </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Stationernas minimitäckning</value>
@@ -2924,5 +2936,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Din avdelning har nått sin gräns för att skicka inbjudningar för tillfället, så inbjudningarna skickades inte. Försök igen senare eller kontakta Resgrids support om du behöver skicka fler.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Sortering</value>
   </data>
 </root>

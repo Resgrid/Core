@@ -386,10 +386,6 @@
     <value>La cadena de su departamento aprueba y sella este acuerdo. La contrafirma del departamento asociado mediante el vínculo de departamento aún no está disponible.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Los procesos de nómina tendrán una cadena de aprobación cuando existan procesos de nómina en Resgrid.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>Esperando su aprobación</value>
     <comment>machine-translated</comment>

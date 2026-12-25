@@ -1,0 +1,675 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="EquipmentService" xml:space="preserve">
+    <value>Onderhoud materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Onderhoudsvereisten en vervaldatums voor blustoestellen en ander brandbeveiligingsmaterieel op de site</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Classes" xml:space="preserve">
+    <value>Materieelklassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoClasses" xml:space="preserve">
+    <value>Nog geen materieelklassen. Voeg er een toe vanuit een voorinstelling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddClass" xml:space="preserve">
+    <value>Materieelklasse toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset" xml:space="preserve">
+    <value>Voorinstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryItems" xml:space="preserve">
+    <value>Voorraadartikelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryItemsHelp" xml:space="preserve">
+    <value>Elk middel met serienummer van deze artikelen zit in de klasse. Houd Ctrl of Cmd ingedrukt om er meerdere te kiezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>{0} items</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequirementCount" xml:space="preserve">
+    <value>{0} vereisten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemCountOne" xml:space="preserve">
+    <value>{0} artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequirementCountOne" xml:space="preserve">
+    <value>{0} vereiste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueList" xml:space="preserve">
+    <value>Te doen en over tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingDue" xml:space="preserve">
+    <value>Er is niets te doen, over tijd of mislukt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueHelp" xml:space="preserve">
+    <value>Een vereiste telt pas voor een middel nadat iemand bevestigt dat ze van toepassing is; niet-bevestigde vereisten worden nooit als te doen getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueMore" xml:space="preserve">
+    <value>De eerste {0} van {1} items die te doen zijn. Open een klasse om alle middelen ervan te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Asset" xml:space="preserve">
+    <value>Materieelstuk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>Materieelstukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requirement" xml:space="preserve">
+    <value>Vereiste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requirements" xml:space="preserve">
+    <value>Onderhoudsvereisten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextDue" xml:space="preserve">
+    <value>Volgende vervaldatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Truncated" xml:space="preserve">
+    <value>Alleen de eerste 2000 middelen worden getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Materieelregister (CSV)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAssets" xml:space="preserve">
+    <value>Nog geen middelen met serienummer van deze artikelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unconfirmed" xml:space="preserve">
+    <value>Niet bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>Niet van toepassing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDateYet" xml:space="preserve">
+    <value>Nog geen datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmFor" xml:space="preserve">
+    <value>Bevestigen voor de gekozen middelen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Applies" xml:space="preserve">
+    <value>Van toepassing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorOn" xml:space="preserve">
+    <value>Fabricage of laatste test</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastServiceOn" xml:space="preserve">
+    <value>Laatste onderhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmSelected" xml:space="preserve">
+    <value>Bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmHelp" xml:space="preserve">
+    <value>Gebruik de datum op het etiket of label. Een cyclus vanaf de fabricage (zoals een hydrostatische test) heeft de datum van fabricage of van de laatste test nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContractorImport" xml:space="preserve">
+    <value>Import van onderhoud door aannemer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportHelp" xml:space="preserve">
+    <value>Een CSV met een koprij: asset (tag of serienummer), service (een vereistecode), date (yyyy-mm-dd), result (pass, fail, serviced, replaced, missing), vendor, technician, tag number. Bekijk eerst het voorbeeld en importeer daarna de geldige rijen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportFile" xml:space="preserve">
+    <value>CSV-bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPaste" xml:space="preserve">
+    <value>Of plak de rijen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPreview" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportCommit" xml:space="preserve">
+    <value>{0} rijen importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportSummary" xml:space="preserve">
+    <value>{0} rijen klaar, {1} met problemen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Line" xml:space="preserve">
+    <value>Regel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerformedOn" xml:space="preserve">
+    <value>Uitgevoerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem" xml:space="preserve">
+    <value>Probleem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRoute" xml:space="preserve">
+    <value>Een ronde starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteHelp" xml:space="preserve">
+    <value>Loop één vereiste na voor elk middel van deze klasse op één locatie en registreer elk resultaat in één sessie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllLocations" xml:space="preserve">
+    <value>Alle locaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Every" xml:space="preserve">
+    <value>om de {0} {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryOneDays" xml:space="preserve">
+    <value>elke dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryOneMonths" xml:space="preserve">
+    <value>elke maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryOneYears" xml:space="preserve">
+    <value>elk jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>inactief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRequirement" xml:space="preserve">
+    <value>Vereiste toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClassSettings" xml:space="preserve">
+    <value>Klasse-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Korte code die de import van de aannemer gebruikt, zoals annual, 6-year of hydro-5.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Interval" xml:space="preserve">
+    <value>Interval</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Basis" xml:space="preserve">
+    <value>Te rekenen vanaf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Performer" xml:space="preserve">
+    <value>Uitgevoerd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadDays" xml:space="preserve">
+    <value>Aantal dagen vooraf verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssetNotInAnyClass" xml:space="preserve">
+    <value>Het artikel van dit middel zit in geen enkele materieelklasse.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ServiceHistory" xml:space="preserve">
+    <value>Onderhoudshistoriek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Nog geen onderhoud geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Vendor" xml:space="preserve">
+    <value>Onderhoudsbedrijf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Technician" xml:space="preserve">
+    <value>Technicus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagNumber" xml:space="preserve">
+    <value>Labelnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Bron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrder" xml:space="preserve">
+    <value>Werkorder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordService" xml:space="preserve">
+    <value>Onderhoud registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateWorkOrderOnFail" xml:space="preserve">
+    <value>Een werkorder aanmaken wanneer het afgekeurd is of ontbreekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Record" xml:space="preserve">
+    <value>Registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Route" xml:space="preserve">
+    <value>Ronde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteProgress" xml:space="preserve">
+    <value>{0} van {1} geregistreerd, {2} afgekeurd, {3} ontbreken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteCompleted" xml:space="preserve">
+    <value>Ronde voltooid op {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteRunHelp" xml:space="preserve">
+    <value>Registreer elk middel zodra u erbij komt. Een afkeuring maakt hier geen werkorder aan; open het middel om er een aan te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Recorded" xml:space="preserve">
+    <value>Geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteRoute" xml:space="preserve">
+    <value>Ronde voltooien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultPass" xml:space="preserve">
+    <value>In orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultFail" xml:space="preserve">
+    <value>Niet in orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultServiced" xml:space="preserve">
+    <value>Onderhouden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultReplaced" xml:space="preserve">
+    <value>Vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultRelocated" xml:space="preserve">
+    <value>Verplaatst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultMissing" xml:space="preserve">
+    <value>Ontbreekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResultNotApplicable" xml:space="preserve">
+    <value>Niet van toepassing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusUnknown" xml:space="preserve">
+    <value>Niet bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusOk" xml:space="preserve">
+    <value>OK</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDueSoon" xml:space="preserve">
+    <value>Binnenkort te keuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusOverdue" xml:space="preserve">
+    <value>Te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusFailed" xml:space="preserve">
+    <value>Niet in orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindExtinguisher" xml:space="preserve">
+    <value>Draagbare blustoestellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHoseCabinet" xml:space="preserve">
+    <value>Haspelkasten en droge of natte stijgleidingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindFireDoor" xml:space="preserve">
+    <value>Branddeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindEmergencyLighting" xml:space="preserve">
+    <value>Noodverlichting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindEyewashShower" xml:space="preserve">
+    <value>Oogdouches en nooddouches</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindAed" xml:space="preserve">
+    <value>AED's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindSpillKit" xml:space="preserve">
+    <value>Absorptiekits</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindGasDetector" xml:space="preserve">
+    <value>Draagbare gasdetectoren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindScba" xml:space="preserve">
+    <value>Ademluchttoestellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindOther" xml:space="preserve">
+    <value>Ander materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitDays" xml:space="preserve">
+    <value>dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitMonths" xml:space="preserve">
+    <value>maanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitYears" xml:space="preserve">
+    <value>jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisFromLastService" xml:space="preserve">
+    <value>Laatste onderhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisFromAnchor" xml:space="preserve">
+    <value>Fabricage of laatste test (vaste cyclus)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerformerMember" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerformerContractor" xml:space="preserve">
+    <value>Externe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>Ingevoerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceRoute" xml:space="preserve">
+    <value>Ronde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceCsvImport" xml:space="preserve">
+    <value>Import van aannemer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>De aanvraag kon niet worden voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAssetClassNotFound" xml:space="preserve">
+    <value>De materieelklasse is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAssetNotFound" xml:space="preserve">
+    <value>Het middel is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAssetNotInClass" xml:space="preserve">
+    <value>Het middel zit niet in deze materieelklasse.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve">
+    <value>Het middel bevindt zich niet op de locatie van deze ronde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAssetAmbiguous" xml:space="preserve">
+    <value>Meer dan één middel heeft deze tag of dit serienummer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFutureTime" xml:space="preserve">
+    <value>De datum mag niet in de toekomst liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportEmpty" xml:space="preserve">
+    <value>De import is leeg of te groot.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve">
+    <value>De import heeft meer dan 5000 rijen. Splits hem op in kleinere bestanden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve">
+    <value>Deze klasse heeft meer dan 20000 middelen, te veel voor één register. Verdeel de artikelen over kleinere klassen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve">
+    <value>Al geregistreerd door een eerdere import.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportHeaderInvalid" xml:space="preserve">
+    <value>De koprij heeft de kolommen asset, service en date nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>De inhoud van het formulier is ongeldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMaintenanceUnavailable" xml:space="preserve">
+    <value>Onderhoud is niet ingeschakeld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPerformedOnInvalid" xml:space="preserve">
+    <value>De onderhoudsdatum ontbreekt of is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>U hebt geen machtiging om dit te doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve">
+    <value>Hiervoor is Readiness Pro nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRequirementCodeTaken" xml:space="preserve">
+    <value>Een andere vereiste van deze klasse gebruikt deze code al.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRequirementNotFound" xml:space="preserve">
+    <value>De vereiste is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorResultInvalid" xml:space="preserve">
+    <value>Het resultaat is niet pass, fail, serviced, replaced of missing.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRouteCompleted" xml:space="preserve">
+    <value>De ronde is al voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRouteHasNoAssets" xml:space="preserve">
+    <value>Geen middelen van deze klasse op die locatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRouteNotFound" xml:space="preserve">
+    <value>De ronde is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTextTooLong" xml:space="preserve">
+    <value>Een tekstveld is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInventoryPermissionRequired" xml:space="preserve">
+    <value>U kunt deze voorraadartikelen niet zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInventoryOperationFailed" xml:space="preserve">
+    <value>De voorraad kon niet worden gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve">
+    <value>Deze klasse heeft meer middelen dan een import kan koppelen (20.000). Splits de klasse op voordat u importeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve">
+    <value>Een veld tussen aanhalingstekens is niet afgesloten, dus deze rij is niet gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPreviewChanged" xml:space="preserve">
+    <value>De importtekst is gewijzigd sinds het voorbeeld. Kijk het nieuwe voorbeeld na en importeer daarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNothingCommitted" xml:space="preserve">
+    <value>Er is niets geïmporteerd: geen enkele rij is nog geldig. Kijk de problemen hieronder na.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportCommitted" xml:space="preserve">
+    <value>{0} rijen geïmporteerd; {1} al geregistreerd, {2} afgewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPreviewShown" xml:space="preserve">
+    <value>De eerste 500 rijen en elke rij met een probleem worden getoond ({0} rijen in het bestand).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemNotListed" xml:space="preserve">
+    <value>{0} (niet in de artikellijst)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueIncomplete" xml:space="preserve">
+    <value>Sommige klassen hebben meer middelen dan deze lijst leest, dus mogelijk staat niet elk middel dat te doen is erin. Open een klasse om alle middelen ervan te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrderNotCreated" xml:space="preserve">
+    <value>Het resultaat is geregistreerd, maar de bijbehorende correctieve werkorder kon niet worden aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve">
+    <value>Een werkorder aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordNotAllowed" xml:space="preserve">
+    <value>Om onderhoud te registreren zijn Readiness Pro en de machtiging om werkorders te beheren of de voorraad te corrigeren nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteNoRequirement" xml:space="preserve">
+    <value>Deze klasse heeft geen actieve vereiste die leden zelf uitvoeren, dus er kan geen ronde worden gestart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteRecordedResults" xml:space="preserve">
+    <value>Deze voltooide ronde toont het resultaat dat voor elk middel is geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRecordingChanged" xml:space="preserve">
+    <value>Dit formulier is al met andere gegevens opgeslagen. Laad het middel opnieuw om nog een onderhoud te registreren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve">
+    <value>Een ronde kan maximaal 2000 middelen omvatten. Kies een locatie met minder middelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RouteTruncated" xml:space="preserve">
+    <value>Deze locatie bevat nu meer dan 2000 middelen, dus alleen de eerste 2000 worden getoond en de ronde kan niet worden voltooid. Start een ronde voor een kleinere locatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCsvMalformed" xml:space="preserve">
+    <value>Een aanhalingsteken staat verkeerd in deze rij (aanhalingstekens mogen alleen een volledig veld omsluiten), dus de rij is niet gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAssetChanged" xml:space="preserve">
+    <value>Deze tag of dit serienummer verwijst niet meer naar hetzelfde middel als in het voorbeeld, dus de rij is niet geschreven. Bekijk het voorbeeld van het bestand opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DuePage" xml:space="preserve">
+    <value>Items {0}–{1} van {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntervalUnit" xml:space="preserve">
+    <value>Intervaleenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPreviewAll" xml:space="preserve">
+    <value>De andere {0} geldige rijen tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Geen juridisch advies. De voorgestelde onderhoudsintervallen zijn uitgangspunten uit gangbare normen en praktijken van fabrikanten. De voor u geldende voorschriften, de bevoegde overheid, uw verzekeraar en de instructies van de fabrikant bepalen wat vereist is: laat elk interval door hen bevestigen voordat u erop vertrouwt.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -1680,4 +1680,16 @@
   <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
     <value>Άσκηση σε ακτή ή ανοιχτά νερά με ομοίωμα ως θύμα, κολυμβητές ασφαλείας και σκάφος διάσωσης σε ετοιμότητα.</value>
   </data>
+  <data name="lms_class_signoff_step_up_required" xml:space="preserve">
+    <value>Η υπογραφή του παρουσιολογίου απαιτεί πρόσθετη επαλήθευση ταυτότητας. Επαληθεύστε την ταυτότητά σας και δοκιμάστε ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_signoff_refused" xml:space="preserve">
+    <value>Η υπογραφή του παρουσιολογίου απορρίφθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignOffStepUpHelp" xml:space="preserve">
+    <value>Η υπογραφή δεσμεύεται στο παρουσιολόγιο όπως είναι τώρα· θα σας ζητηθεί να επαληθεύσετε την ταυτότητά σας.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

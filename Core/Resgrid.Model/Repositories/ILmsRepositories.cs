@@ -168,7 +168,8 @@ namespace Resgrid.Model.Repositories
 		/// </summary>
 		Task<List<LmsEnrollment>> GetCompletionRepairCandidatesAsync(int afterId, int take, CancellationToken cancellationToken = default);
 
-		Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int take);
+		/// <summary>Started, idle enrollments not reminded since their last activity, with an ID above <paramref name="afterId"/>, in ID order.</summary>
+		Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int afterId, int take);
 
 		/// <summary>Claims the reminder (sets ReminderSentOn) only if no other run did; false when already claimed.</summary>
 		Task<bool> ClaimReminderAsync(int departmentId, int lmsEnrollmentId, DateTime? previousReminderOn, DateTime utcNow, CancellationToken cancellationToken = default);

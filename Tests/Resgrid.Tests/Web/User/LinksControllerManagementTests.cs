@@ -98,7 +98,7 @@ namespace Resgrid.Tests.Web.User
 				Mock.Of<IUnitsService>(), Mock.Of<IActionLogsService>(), Mock.Of<IDepartmentGroupsService>(), Mock.Of<IUserStateService>(),
 				Mock.Of<IPersonnelRolesService>(), Mock.Of<ILimitsService>(), Mock.Of<IMappingService>(), Mock.Of<IDepartmentSettingsService>(),
 				Mock.Of<IStringLocalizer<Resgrid.Localization.Common>>(), Mock.Of<ILinkedProtocolService>(), Mock.Of<IMutualAidCountersignService>(),
-				Mock.Of<IRecordDeploymentPartnerService>(), _signatures.Object)
+				Mock.Of<IRecordDeploymentPartnerService>(), _signatures.Object, Mock.Of<IDepartmentAbuseLimiter>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = http }
 			};
@@ -348,7 +348,7 @@ namespace Resgrid.Tests.Web.User
 			builder.Services.AddSingleton(departments.Object);
 			foreach (var service in new[] { typeof(IEmailService), typeof(ICallsService), typeof(IUnitsService), typeof(IActionLogsService), typeof(IDepartmentGroupsService),
 				typeof(IUserStateService), typeof(IPersonnelRolesService), typeof(IMappingService), typeof(IDepartmentSettingsService), typeof(ILinkedProtocolService),
-				typeof(IMutualAidCountersignService), typeof(IRecordDeploymentPartnerService), typeof(ISignatureService) })
+				typeof(IDepartmentAbuseLimiter), typeof(IMutualAidCountersignService), typeof(IRecordDeploymentPartnerService), typeof(ISignatureService) })
 				builder.Services.AddSingleton(service, ((Mock)Activator.CreateInstance(typeof(Mock<>).MakeGenericType(service))!).Object);
 
 			List<string> Writes() => _links.Invocations

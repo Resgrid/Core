@@ -120,6 +120,7 @@ namespace Resgrid.Tests.Services
 			_previousAccessor = ClaimsAuthorizationHelper._httpContextAccessor;
 			var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(new[] {
 				new Claim(ClaimTypes.PrimarySid, Joiner), new Claim(ClaimTypes.PrimaryGroupSid, "1") }, "Test")) };
+			http.Connection.RemoteIpAddress = System.Net.IPAddress.Loopback;
 			ClaimsAuthorizationHelper._httpContextAccessor = new HttpContextAccessor { HttpContext = http };
 
 			_departments = new Mock<IDepartmentsService>();
@@ -140,7 +141,7 @@ namespace Resgrid.Tests.Services
 				departmentGroupsService: null, departmentSettingsService: null, passwordRecoveryService: null,
 				eventAggregator: null, protectedReadService: null, businessOperationsAccess: null,
 				limitsService: _limits.Object, profileLocalizer: strings.Object, mfaPolicyService: null, mfaEvidenceService: null, ssoBroker: null,
-				ssoReturnTargets: null)
+				ssoReturnTargets: null, joinCodeThrottle: new Resgrid.Services.JoinCodeThrottle(new Resgrid.Tests.Security.Live.InMemoryCacheProvider()))
 			{
 				ControllerContext = new ControllerContext { HttpContext = http },
 				TempData = new TempDataDictionary(http, Mock.Of<ITempDataProvider>())

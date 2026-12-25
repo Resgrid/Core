@@ -2817,6 +2817,10 @@ namespace Resgrid.Web.Services.Controllers
 			{
 				prompts.Add($"There are no upcoming shifts for department {department.Name}.");
 			}
+			else if (twilioRequest.Digits is "6" or "7" && !await IsCallerNumberVerifiedAsync(userId, twilioRequest.From))
+			{
+				prompts.Add(TwilioVoicePromptCatalog.UnverifiedNumberCannotSet);
+			}
 			else if (twilioRequest.Digits == "6") // Set current status
 			{
 				var options = await _customStateService.GetCustomPersonnelStatusesOrDefaultsAsync(department.DepartmentId);
@@ -2953,7 +2957,12 @@ namespace Resgrid.Web.Services.Controllers
 				else if (int.TryParse(twilioRequest.Digits, out int digit) && digit > 0 && digit <= activeOptions.Count)
 				{
 					var selectedOption = activeOptions[digit - 1];
-					if (selectedOption != null)
+					if (!await IsCallerNumberVerifiedAsync(userId, twilioRequest.From))
+					{
+						await AppendVoicePromptAsync(response, TwilioVoicePromptCatalog.UnverifiedNumberCannotSet, department.DepartmentId);
+						response.Hangup();
+					}
+					else if (selectedOption != null)
 					{
 						using (StatusWriteActor.Begin(userId, StatusSetOrigins.Voice))
 							await _actionLogsService.SetUserActionAsync(userId, department.DepartmentId, selectedOption.CustomStateDetailId);
@@ -2997,8 +3006,15 @@ namespace Resgrid.Web.Services.Controllers
 				else if (int.TryParse(twilioRequest.Digits, out int digit) && digit > 0 && digit <= activeOptions.Count)
 				{
 					var selectedOption = activeOptions[digit - 1];
-					await _userStateService.CreateUserState(userId, department.DepartmentId, selectedOption.CustomStateDetailId);
-					await AppendVoicePromptAsync(response, TwilioVoicePromptCatalog.StaffingMarked(selectedOption.ButtonText), department.DepartmentId);
+					if (await IsCallerNumberVerifiedAsync(userId, twilioRequest.From))
+					{
+						await _userStateService.CreateUserState(userId, department.DepartmentId, selectedOption.CustomStateDetailId);
+						await AppendVoicePromptAsync(response, TwilioVoicePromptCatalog.StaffingMarked(selectedOption.ButtonText), department.DepartmentId);
+					}
+					else
+					{
+						await AppendVoicePromptAsync(response, TwilioVoicePromptCatalog.UnverifiedNumberCannotSet, department.DepartmentId);
+					}
 					response.Hangup();
 				}
 				else
@@ -3014,6 +3030,26 @@ namespace Resgrid.Web.Services.Controllers
 			}
 
 			return CreateVoiceContentResult(response);
+		}
+
+		/// <summary>
+		/// Whether the caller's number is one this member verified. Caller id is easy to fake and the profile lookups fall back to an
+		/// unverified match, so an unverified number may listen to the menu but never act as the member (the text command rule too).
+		/// </summary>
+		private async Task<bool> IsCallerNumberVerifiedAsync(string userId, string from)
+		{
+			var number = from?.Replace("+", "");
+			if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(number))
+				return false;
+
+			bool IsCaller(UserProfile profile) => string.Equals(profile?.UserId, userId, StringComparison.OrdinalIgnoreCase);
+
+			var mobile = await _userProfileService.GetProfileByMobileNumberAsync(number);
+			if (IsCaller(mobile) && mobile.MobileNumberVerified == true)
+				return true;
+
+			var home = await _userProfileService.GetProfileByHomeNumberAsync(number);
+			return IsCaller(home) && home.HomeNumberVerified == true;
 		}
 
 		/// <summary>

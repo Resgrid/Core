@@ -1,4 +1,5 @@
 using System;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Localization.Areas.User.Signatures;
 using Resgrid.Web.Attributes;
 using Resgrid.Framework;
@@ -47,15 +48,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IMutualAidCountersignService _countersign;
 		private readonly IRecordDeploymentPartnerService _deploymentPartners;
 		private readonly ISignatureService _signatures;
+		private readonly IDepartmentAbuseLimiter _departmentAbuseLimiter;
 
 		public LinksController(IDepartmentLinksService departmentLinksService, IDepartmentsService departmentsService, IEmailService emailService,
 			ICallsService callsService, IUnitsService unitsService, IActionLogsService actionLogsService, IDepartmentGroupsService departmentGroupsService,
 			IUserStateService userStateService, IPersonnelRolesService personnelRolesService, ILimitsService limitsService, IMappingService mappingService,
 			IDepartmentSettingsService departmentSettingsService, IStringLocalizer<Resgrid.Localization.Common> localizer, ILinkedProtocolService linkedProtocols,
-			IMutualAidCountersignService countersign, IRecordDeploymentPartnerService deploymentPartners, ISignatureService signatures)
+			IMutualAidCountersignService countersign, IRecordDeploymentPartnerService deploymentPartners, ISignatureService signatures,
+			IDepartmentAbuseLimiter departmentAbuseLimiter)
 		{
 			_deploymentPartners = deploymentPartners;
 			_signatures = signatures;
+			_departmentAbuseLimiter = departmentAbuseLimiter;
 			_linkedProtocols = linkedProtocols;
 			_countersign = countersign;
 			_departmentLinksService = departmentLinksService;
@@ -106,7 +110,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!await _limitsService.CanDepartmentUseLinksAsync(DepartmentId))
 			{
-				model.Message = $"Unable to a created a link while on the Free Plan.";
+				model.Message = ScreenTexts.Get("Lists.LinkFreePlan");
 				return View(model);
 			}
 			
@@ -114,19 +118,26 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (linkedDepartment == null)
 			{
-				model.Message = $"Unable to find a department with a link code of {model.LinkCode}, please check the code and try again.";
+				model.Message = ScreenTexts.Get("Lists.LinkCodeNotFound", model.LinkCode);
 				return View(model);
 			}
 
 			if (linkedDepartment.DepartmentId == DepartmentId)
 			{
-				model.Message = $"Unable to a link to your own department.";
+				model.Message = ScreenTexts.Get("Lists.LinkOwnDepartment");
 				return View(model);
 			}
 
 			if (!await _limitsService.CanDepartmentUseLinksAsync(linkedDepartment.DepartmentId))
 			{
-				model.Message = $"Unable to a link to a department on the Free Plan.";
+				model.Message = ScreenTexts.Get("Lists.LinkOtherFreePlan");
+				return View(model);
+			}
+
+			var existingLinks = await _departmentLinksService.GetAllLinksForDepartmentAsync(DepartmentId);
+			if (existingLinks != null && existingLinks.Any(l => l.DepartmentId == DepartmentId && l.LinkedDepartmentId == linkedDepartment.DepartmentId))
+			{
+				model.Message = _localizer["DepartmentLinkAlreadyExists"];
 				return View(model);
 			}
 
@@ -150,7 +161,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			};
 
 			await _departmentLinksService.SaveAsync(link, cancellationToken);
-			await _emailService.SendNewDepartmentLinkMailAsync(link);
+
+			// The link stands without its notice, so a department past its message cap only loses the email.
+			if (await _departmentAbuseLimiter.TryAcquireMessageSendAsync(await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false), cancellationToken))
+				await _emailService.SendNewDepartmentLinkMailAsync(link);
 
 			return RedirectToAction("Index");
 		}

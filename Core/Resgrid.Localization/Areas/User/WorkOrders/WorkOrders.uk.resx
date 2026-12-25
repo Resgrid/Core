@@ -538,4 +538,12 @@
     <value>Давню несправність із контрольного списку опрацьовано</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>Витрати затверджуються електронним підписом на сторінці операцій наряду на роботу. Ця форма фіксує лише відхилення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>Завершений наряд на роботу закривається електронним підписом перевіряючого на сторінці наряду, а не зміною статусу.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

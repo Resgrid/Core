@@ -527,6 +527,26 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		}
 
 		[Test]
+		public async Task An_emailed_reply_starts_by_naming_the_department_that_wrote_it()
+		{
+			var item = AddItem(DispatcherQueueItemKinds.Email, DispatcherQueueItemStates.Accepted, Me);
+			item.SourceAddress = "caller@example.org";
+			_departments.Setup(x => x.GetDepartmentByIdAsync(Dept, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = Dept, Name = "Test County Fire" });
+			_limiter.Setup(x => x.TryAcquireExternalEmailAsync(It.IsAny<Department>(), 1, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			Email sent = null;
+			var email = new Mock<IEmailSender>();
+			email.Setup(x => x.Send(It.IsAny<Email>())).Callback((Email e) => sent = e).ReturnsAsync(true);
+			var service = new DispatcherConversationService(_store.MessagesRepository, _store.ItemsRepository, _store.EventsRepository, _presence.Object,
+				new Mock<IDispatcherDeskNotifier>().Object, _texts.Object, email.Object, _settings.Object,
+				abuseLimiter: _limiter.Object, departmentsService: _departments.Object) { UtcNow = () => _now };
+
+			(await service.SendReplyAsync(Dept, ItemId, Me, "On our way")).Success.Should().BeTrue();
+
+			sent.TextBody.Should().StartWith("This is a reply from the dispatch desk of Test County Fire").And.EndWith("On our way");
+			_store.Messages.Single().Body.Should().Be("On our way", "the desk's own record keeps what the dispatcher wrote");
+		}
+
+		[Test]
 		public async Task A_text_reply_counts_against_the_departments_cap_on_outside_numbers()
 		{
 			AddItem(DispatcherQueueItemKinds.Text, DispatcherQueueItemStates.Accepted, Me);

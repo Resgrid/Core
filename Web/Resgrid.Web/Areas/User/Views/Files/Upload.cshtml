@@ -1,7 +1,8 @@
 ﻿@using Resgrid.Web.Helpers
 @model Resgrid.WebCore.Areas.User.Models.Files.UploadFileView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-  ViewBag.Title = "Resgrid | New Upload";
+  ViewBag.Title = "Resgrid | " + screenText["Files.NewUpload"];
 }
 
 @section Styles
@@ -11,13 +12,13 @@
 
 <div class="row wrapper border-bottom white-bg page-heading">
   <div class="col-sm-4">
-    <h2>File Upload</h2>
+    <h2>@screenText["Files.FileUpload"]</h2>
     <ol class="breadcrumb">
       <li>
-        <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+        <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
       </li>
       <li class="active">
-        <strong>New Upload</strong>
+        <strong>@screenText["Files.NewUpload"]</strong>
       </li>
     </ol>
   </div>
@@ -46,33 +47,33 @@
               </div>
             </div>
             <div class="form-group">
-              <label class="col-sm-2 control-label">Type</label>
+              <label class="col-sm-2 control-label">@commonLocalizer["Type"]</label>
               <div class="col-sm-10">@if (Model.Type == 1)
                                 {
-                                    <span>Call File</span>
+                                    <span>@screenText["Files.CallFile"]</span>
                                 } else if (Model.Type == 2)
                                 {
-                                    <span>Call Image</span>
+                                    <span>@screenText["Files.CallImage"]</span>
                                 }
                             </div>
             </div>
             <div class="form-group">
-              <label class="col-sm-2 control-label">Name</label>
-              <div class="col-sm-10"><input type="text" class="form-control" placeholder="Name of the File" asp-for="Name"></div>
+              <label class="col-sm-2 control-label">@commonLocalizer["Name"]</label>
+              <div class="col-sm-10"><input type="text" class="form-control" placeholder="@screenText["Files.NamePlaceholder"]" asp-for="Name"></div>
             </div>
             <div class="form-group">
               <label class="col-sm-2 control-label">
-                File
+                @screenText["Files.File"]
               </label>
               <div class="col-sm-10">
                 <input name="fileToUpload" id="fileToUpload" type="file" />
-                <div class="alert alert-info" role="alert">Not all files types are allowed! File must be less then 10MB in size and must have one of these extensions (.png, .jpg, .jpeg, .gif, .pdf, .doc, .docx, .txt, .ppt, .pptx, .pps, .ppsx, .odt, .xls, .xlsx, .mp4, .mp3)</div>
+                <div class="alert alert-info" role="alert">@screenText["Files.AllowedTypes", ".png, .jpg, .jpeg, .gif, .pdf, .doc, .docx, .txt, .ppt, .pptx, .pps, .ppsx, .odt, .xls, .xlsx, .mp4, .mp3"]</div>
               </div>
             </div>
             <div class="form-group">
               <div class="col-sm-4 col-sm-offset-2">
-                <a class="btn btn-white" onclick="window.history.go(-1); return false;">Cancel</a>
-                <button class="btn btn-primary" type="submit">Upload File</button>
+                <a class="btn btn-white" onclick="window.history.go(-1); return false;">@commonLocalizer["Cancel"]</a>
+                <button class="btn btn-primary" type="submit">@screenText["Files.UploadFile"]</button>
               </div>
             </div>
           </form>

@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.CustomStatuses.CustomStatusesIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
   ViewBag.Title = "Resgrid | " + @localizer["CustomStatusesHeader"];
 
@@ -31,7 +32,7 @@
           <h5>@localizer["CurrentUnitStatusesHeader"]</h5>
           <div class="ibox-tools">
             <div class="buttons-actions">
-              <a title="@departmentTerms.Apply("Add a new Custom Unit Statuses")" class="btn btn-success" asp-controller="CustomStatuses" asp-action="Templates" asp-route-area="User" asp-route-type="2">@departmentTerms.Apply("Add Unit Statuses")</a>
+              <a title="@screenText["CustomStatuses.AddUnitStatusesTitle"]" class="btn btn-success" asp-controller="CustomStatuses" asp-action="Templates" asp-route-area="User" asp-route-type="2">@screenText["CustomStatuses.AddUnitStatuses"]</a>
             </div>
           </div>
         </div>
@@ -44,7 +45,7 @@
                   @commonLocalizer["Name"]
                 </th>
                 <th>
-                  @commonLocalizer["Count"]
+                  @screenText["CustomStatuses.Count"]
                 </th>
                 <th>
                   @commonLocalizer["Description"]

@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Pago de este período de facturación: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Incluido en este servidor</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Solo alojado</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Este es un servidor autoalojado: el complemento está incluido para todos los departamentos sin costo. Un administrador del departamento aún puede desactivar su módulo.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Requiere un servicio alojado por Resgrid, por lo que no está disponible en un servidor autoalojado.</value></data>
 </root>

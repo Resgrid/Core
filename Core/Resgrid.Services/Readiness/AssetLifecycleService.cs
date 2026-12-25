@@ -319,11 +319,11 @@ namespace Resgrid.Services
 		public async Task<string> AddPresetAsync(ChecklistActor actor, AssetClassKind kind, List<string> itemIds)
 		{
 			var preset = AssetClassPresets.All().FirstOrDefault(p => p.Kind == kind) ?? throw new WorkOrderException(400, "InvalidInput");
-			var classInput = new AssetClassInput { Name = preset.Name, Kind = kind, ItemIds = itemIds ?? new List<string>() };
+			var classInput = new AssetClassInput { Name = StarterLists.Text(preset.Name), Kind = kind, ItemIds = itemIds ?? new List<string>() };
 			var (name, items) = ClassFields(classInput);
 			var requirements = preset.Requirements.Select(r => new AssetRequirementInput
 			{
-				Name = r.Name, Code = r.Code, IntervalUnit = (AssetIntervalUnit)r.IntervalUnit, Interval = r.Interval, Basis = (AssetDueBasis)r.Basis, Performer = (AssetServicePerformer)r.Performer, LeadDays = r.LeadDays
+				Name = StarterLists.Text(r.Name), Code = r.Code, IntervalUnit = (AssetIntervalUnit)r.IntervalUnit, Interval = r.Interval, Basis = (AssetDueBasis)r.Basis, Performer = (AssetServicePerformer)r.Performer, LeadDays = r.LeadDays
 			}).Select(r => (Input: r, Fields: RequirementFields(r))).ToList();
 			await RequireManageAsync(actor);
 			// The class, every preset requirement and their audits commit together: a failed requirement write leaves no half-made class for a

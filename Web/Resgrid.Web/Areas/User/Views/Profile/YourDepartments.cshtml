@@ -3,6 +3,7 @@
 @using System.Text;
 @model Resgrid.Web.Areas.User.Models.Profile.YourDepartmentsView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
   ViewBag.Title = "Resgrid | " + @localizer["YourDepartmentsHeader"];
 }
@@ -24,7 +25,7 @@
   </div>
   <div class="col-sm-8">
     <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-      <a title="Join Department" class="btn btn-success" href="#joinDepartmentModal" data-toggle="modal">@localizer["JoinDepartment"]</a>
+      <a title="@localizer["JoinDepartment"]" class="btn btn-success" href="#joinDepartmentModal" data-toggle="modal">@localizer["JoinDepartment"]</a>
     </div>
   </div>
 </div>
@@ -34,6 +35,15 @@
   <div class="row">
     <div class="col-xs-12">
       <div class="alert alert-danger" style="margin-top:15px;">@joinDepartmentError</div>
+    </div>
+  </div>
+}
+
+@if (TempData["YourDepartmentsMessage"] is string yourDepartmentsMessage)
+{
+  <div class="row">
+    <div class="col-xs-12">
+      <div class="alert alert-success" style="margin-top:15px;">@yourDepartmentsMessage</div>
     </div>
   </div>
 }
@@ -73,21 +83,21 @@
 
 						if (m.IsAdmin.HasValue && m.IsAdmin.Value || m.Department.ManagingUserId == Model.UserId)
 						{
-						  sb.Append("Admin");
+						  sb.Append(screenText["Profile.MemberAdmin"].Value);
 						}
 						else
 						{
-						  sb.Append("Normal");
+						  sb.Append(screenText["Profile.MemberNormal"].Value);
 						}
 
 						if (m.IsDisabled.HasValue && m.IsDisabled.Value)
 						{
-						  sb.Append(sb.Length > 0 ? ", Disabled" : "Disabled");
+						  sb.Append(sb.Length > 0 ? ", " : "").Append(screenText["Profile.MemberDisabled"].Value);
 						}
 
 						if (m.IsHidden.HasValue && m.IsHidden.Value)
 						{
-						  sb.Append(sb.Length > 0 ? ", Hidden" : "Hidden");
+						  sb.Append(sb.Length > 0 ? ", " : "").Append(screenText["Profile.MemberHidden"].Value);
 						}
                       }
 
@@ -106,6 +116,15 @@
 							@Html.AntiForgeryToken()
 							<input type="hidden" name="departmentId" value="@m.DepartmentId" />
 							<button type="submit" class="btn btn-xs btn-info" data-confirm="@localizer["SetAsDefaultWarning"]">@localizer["SetAsDefault"]</button>
+						</form>
+					  }
+
+                      @if (Model.SsoLinkableDepartmentIds.Contains(m.DepartmentId))
+					  {
+						<form asp-controller="Profile" asp-action="AllowSingleSignOn" asp-route-area="User" method="post" style="display:inline">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="departmentId" value="@m.DepartmentId" />
+							<button type="submit" class="btn btn-xs btn-default" data-confirm="@localizer["AllowSsoWarning"]">@localizer["AllowSso"]</button>
 						</form>
 					  }
 

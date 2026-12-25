@@ -17,6 +17,12 @@ namespace Resgrid.Config
 
 		public static int AccessTokenExpiryMinutes = 1440;
 
+		/// <summary>
+		/// Lifetime of a client_credentials (system or department service) access token; never longer than
+		/// <see cref="AccessTokenExpiryMinutes"/>. Changing the secret does not end a token already issued, so this is how long an old one works.
+		/// </summary>
+		public static int ServiceAccessTokenExpiryMinutes = 60;
+
 		public static int RefreshTokenExpiryDays = 365;
 
 		public static int NonMobileRefreshTokenExpiryDays = 2;

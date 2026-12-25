@@ -12,6 +12,11 @@ namespace Resgrid.Model.Repositories
 	public interface ILmsClassSessionsRepository : IRepository<LmsClassSession>
 	{
 		Task<LmsClassSession> GetByIdForDepartmentAsync(int departmentId, int lmsClassSessionId);
+		/// <summary>
+		/// Serialises counting and taking the seats of one session across hosts (a database lock on its own connection), so two people cannot
+		/// both take the last seat. Dispose releases it; null when it could not be had in time.
+		/// </summary>
+		Task<IAsyncDisposable> AcquireSeatLockAsync(int departmentId, int lmsClassSessionId, CancellationToken cancellationToken = default);
 		/// <summary>Sessions overlapping the window (either bound may be open), not deleted unless asked.</summary>
 		Task<List<LmsClassSession>> GetForDepartmentAsync(int departmentId, DateTime? fromUtc, DateTime? toUtc, bool includeDeleted = false);
 		Task<List<LmsClassSession>> GetBySeriesAsync(int departmentId, string seriesKey);

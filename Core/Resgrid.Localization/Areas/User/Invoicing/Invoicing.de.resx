@@ -377,4 +377,7 @@
   <data name="invoicing_send_limit_reached" xml:space="preserve">
     <value>Ihre Abteilung hat ihr Sendelimit vorerst erreicht, daher wurde diese Rechnung nicht gesendet. Versuchen Sie es später erneut oder wenden Sie sich an den Resgrid-Support, wenn Sie mehr senden müssen.</value>
   </data>
+  <data name="invoicing_recipient_invalid" xml:space="preserve">
+    <value>Geben Sie eine einzelne gültige E-Mail-Adresse ein. Für mehrere Empfänger senden Sie einmal an jede Adresse.</value>
+  </data>
 </root>

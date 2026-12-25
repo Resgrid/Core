@@ -127,12 +127,13 @@ namespace Resgrid.Services
 				}
 				// A seat added from this preset before (renamed or not), or one the department named like it.
 				var already = existing.FirstOrDefault(p => string.Equals(p.PresetKey, preset.Key, StringComparison.OrdinalIgnoreCase));
-				if (already != null || names.Contains(preset.Name))
+				var label = StarterLists.Text(preset.Name);
+				if (already != null || names.Any(n => StarterLists.Same(preset.Name, n)))
 				{
 					result.Positions.Add(new EccPositionOutcome
 					{
-						Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Exists,
-						ShiftPositionId = (already ?? existing.FirstOrDefault(p => string.Equals((p.Name ?? string.Empty).Trim(), preset.Name, StringComparison.CurrentCultureIgnoreCase)))?.ShiftPositionId
+						Key = preset.Key, Name = label, Outcome = EccPositionOutcomes.Exists,
+						ShiftPositionId = (already ?? existing.FirstOrDefault(p => StarterLists.Same(preset.Name, p.Name)))?.ShiftPositionId
 					});
 					continue;
 				}
@@ -142,7 +143,7 @@ namespace Resgrid.Services
 				{
 					outcome = await _positions.SavePositionAsync(new ShiftPosition
 					{
-						DepartmentId = departmentId, ShiftId = shiftId, Name = preset.Name, MinimumCount = Math.Max(0, preset.MinimumCount), IsRequired = preset.IsRequired,
+						DepartmentId = departmentId, ShiftId = shiftId, Name = label, MinimumCount = Math.Max(0, preset.MinimumCount), IsRequired = preset.IsRequired,
 						QualificationMode = 0, SortOrder = nextOrder, PresetKey = preset.Key
 					}, userId, cancellationToken);
 				}
@@ -150,10 +151,10 @@ namespace Resgrid.Services
 				{
 					// Another request added this preset between the read above and the insert: UX_ShiftPositions_Dept_Shift_PresetKey (M0464) kept its
 					// seat and refused this one, so nothing is left to remove. Reported like a repeat.
-					names.Add(preset.Name);
+					names.Add(label);
 					result.Positions.Add(new EccPositionOutcome
 					{
-						Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Exists,
+						Key = preset.Key, Name = label, Outcome = EccPositionOutcomes.Exists,
 						ShiftPositionId = await PresetPositionIdAsync(departmentId, shiftId, preset.Key)
 					});
 					continue;
@@ -162,18 +163,18 @@ namespace Resgrid.Services
 				{
 					result.Positions.Add(new EccPositionOutcome
 					{
-						Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Failed, Error = (outcome?.Error ?? RotationErrors.NotAllowed).ToString()
+						Key = preset.Key, Name = label, Outcome = EccPositionOutcomes.Failed, Error = (outcome?.Error ?? RotationErrors.NotAllowed).ToString()
 					});
 					// Rotations off or not allowed: every other preset would be refused the same way.
 					if (outcome == null || outcome.Error == RotationErrors.Disabled || outcome.Error == RotationErrors.NotAllowed)
 						break;
 					continue;
 				}
-				names.Add(preset.Name);
+				names.Add(label);
 				nextOrder++;
 				result.Positions.Add(new EccPositionOutcome
 				{
-					Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Added, ShiftPositionId = outcome.Value?.ShiftPositionId
+					Key = preset.Key, Name = label, Outcome = EccPositionOutcomes.Added, ShiftPositionId = outcome.Value?.ShiftPositionId
 				});
 			}
 			return result;

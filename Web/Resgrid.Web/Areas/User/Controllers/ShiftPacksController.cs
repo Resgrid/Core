@@ -359,7 +359,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public static EmsDemandPageView BuildDemandPage(EmsDemandCurveView curve, CultureInfo culture)
 		{
 			culture ??= CultureInfo.CurrentCulture;
-			var days = culture.DateTimeFormat.AbbreviatedDayNames.ToList();
+			var days = CultureInfo.CurrentUICulture.DateTimeFormat.AbbreviatedDayNames.ToList();
 			var page = new EmsDemandPageView { Curve = curve, DayNames = days };
 			foreach (var hour in curve?.Curve?.Hours ?? new List<DemandHour>())
 				page.Labels.Add(days[hour.DayOfWeek] + " " + hour.Hour.ToString("00", CultureInfo.InvariantCulture));
@@ -383,7 +383,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public static string DemandCsv(EmsDemandCurveView curve, CultureInfo culture, Func<string, string> text)
 		{
 			culture ??= CultureInfo.CurrentCulture;
-			var days = culture.DateTimeFormat.DayNames;
+			var days = CultureInfo.CurrentUICulture.DateTimeFormat.DayNames;
 			var csv = new StringBuilder();
 			csv.AppendLine(string.Join(",", new[]
 			{
@@ -409,7 +409,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var text = value ?? string.Empty;
 			// A cell a spreadsheet would run as a formula is kept as text.
-			if (text.Length > 0 && "=+-@".IndexOf(text[0]) >= 0)
+			if (text.Length > 0 && "=+-@\t\r".IndexOf(text[0]) >= 0)
 				text = "'" + text;
 			return "\"" + text.Replace("\"", "\"\"") + "\"";
 		}
@@ -428,7 +428,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var settings = pack.Settings;
 			var view = new EmsDemandSettingsView
 			{
-				Pack = pack, DayNames = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames.ToList(),
+				Pack = pack, DayNames = CultureInfo.CurrentUICulture.DateTimeFormat.AbbreviatedDayNames.ToList(),
 				// Unrounded: the field posts the stored threshold back unchanged when the admin leaves it alone.
 				UhuHighWaterPercent = settings.UhuHighWater * 100m
 			};
@@ -668,7 +668,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var pack = await _alerts.GetAsync(DepartmentId, UserId, cancellationToken);
 			return View(new DeploymentAlertsPageView
 			{
-				Pack = pack, AlertDaysText = string.Join(", ", pack.Settings.Days()), TodayText = pack.TodayLocal.ToString("D", CultureInfo.CurrentCulture)
+				Pack = pack, AlertDaysText = string.Join(", ", pack.Settings.Days()), TodayText = pack.TodayLocal.ToString("D", CultureInfo.CurrentUICulture)
 			});
 		}
 

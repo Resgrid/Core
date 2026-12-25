@@ -21,7 +21,7 @@ namespace Resgrid.Tests.Services
 	[TestFixture]
 	public class InvoicingLocalizationTests
 	{
-		public static IEnumerable<string> Cultures => SupportedLocales.GetSupportedCultures();
+		public static IEnumerable<string> Cultures => Resgrid.Tests.Localization.LanguagesInProgress.CulturesFor("Areas/User/Invoicing/Invoicing");
 
 		[Test]
 		public void Invoicing_views_controllers_and_service_errors_resolve_real_resource_keys()
@@ -75,6 +75,7 @@ namespace Resgrid.Tests.Services
 			["de"] = new[] { "Status", "Name", "Minimum", "Links", "ItemTypeMaterial", "LiveMode", "SandboxMode" },
 			["es"] = new[] { "Total", "SubTotal", "ItemTypeMaterial" },
 			["fr"] = new[] { "Total", "Description", "Notes", "Actions", "ItemType", "Taxable", "Address", "Minimum" },
+			["nl"] = new[] { "BusinessOperations", "ItemType", "Links", "LiveMode", "MethodOnline", "Minimum", "Open", "SamUei", "Status" },
 			["it"] = new[] { "MethodOnline", "Minimum", "LiveMode", "SandboxMode" },
 			["pl"] = new[] { "Status", "MethodOnline", "Minimum" },
 			["sv"] = new[] { "Status", "Default", "MethodCheck", "MethodOnline", "ItemTypeMaterial", "Links", "Minimum" },

@@ -12,6 +12,7 @@ using Resgrid.Web.Areas.User.Models.Command;
 using Microsoft.AspNetCore.Authorization;
 using Resgrid.Providers.Claims;
 using Resgrid.Model.CommandBoards;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Web.Helpers;
 
 namespace Resgrid.Web.Areas.User.Controllers
@@ -73,7 +74,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var template = CommandBoardTemplateCatalog.GetById(templateId);
 				if (template != null)
-					model.Command = template.CreateDefinition(model.UnitTypes, model.PersonnelRoles);
+					model.Command = CommandBoardTemplateText.Word(template.CreateDefinition(model.UnitTypes, model.PersonnelRoles), template);
 			}
 
 			return View(model);
@@ -87,10 +88,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.Command == null)
 				model.Command = new CommandDefinition();
 
+			// Always a new row: a posted id would make the save take over that board, whoever owns it.
+			model.Command.CommandDefinitionId = 0;
 			model.Command.Assignments = ParseAssignmentsFromForm(form);
 
 			if (string.IsNullOrWhiteSpace(model.Command?.Name))
-				ModelState.AddModelError("Command.Name", "Command name is required.");
+				ModelState.AddModelError("Command.Name", ScreenTexts.Get("Command.NameRequired"));
 
 			if (ModelState.IsValid)
 			{
@@ -140,7 +143,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var postedAssignments = ParseAssignmentsFromForm(form);
 
 			if (string.IsNullOrWhiteSpace(model.Command?.Name))
-				ModelState.AddModelError("Command.Name", "Command name is required.");
+				ModelState.AddModelError("Command.Name", ScreenTexts.Get("Command.NameRequired"));
 
 			if (ModelState.IsValid)
 			{
@@ -199,7 +202,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.CallTypes = await _callsService.GetCallTypesForDepartmentAsync(DepartmentId);
 
 			var types = new List<CallType>();
-			types.Add(new CallType() { Type = HttpContext.WithDepartmentTerms("Any Call Type") });
+			types.Add(new CallType() { Type = HttpContext.WithDepartmentTerms(ScreenTexts.Get("Command.AnyCallType")) });
 			if (model.CallTypes != null)
 				types.AddRange(model.CallTypes);
 

@@ -418,7 +418,7 @@ namespace Resgrid.Services.Records
 
 		public async Task<RmsExternalOrder> RecordSourceSnapshotAsync(int departmentId, string userId, string orderId, string sourceVersion, byte[] artifact, string fileName, string contentType, CancellationToken cancellationToken = default)
 		{
-			var order = await RequireEditableAsync(departmentId, userId, orderId, true);
+			var order = await RequireEditableAsync(departmentId, userId, orderId);
 			if (artifact == null || artifact.Length == 0) throw new ArgumentException("A snapshot needs the source artifact.", nameof(artifact));
 			var now = DateTime.UtcNow;
 			await InTransactionAsync(async () =>
@@ -464,9 +464,10 @@ namespace Resgrid.Services.Records
 			return order;
 		}
 
-		private async Task<RmsExternalOrder> RequireEditableAsync(int departmentId, string userId, string orderId, bool includeArtifact = false)
+		private async Task<RmsExternalOrder> RequireEditableAsync(int departmentId, string userId, string orderId)
 		{
-			var order = await _orders.GetByIdForDepartmentAsync(departmentId, orderId, includeArtifact) ?? throw new ArgumentException("Unknown deployment.", nameof(orderId));
+			// With the artifact: every caller saves the whole row (TouchAsync), and a row read without the bytes would erase the stored order file.
+			var order = await _orders.GetByIdForDepartmentAsync(departmentId, orderId, true) ?? throw new ArgumentException("Unknown deployment.", nameof(orderId));
 			if (!await _authorization.CanUserViewRecordAsync(userId, order.RecordId, departmentId) || !await _authorization.HasPermissionAsync(userId, departmentId, PermissionTypes.CreateRecord))
 				throw new UnauthorizedAccessException("Editing this deployment is not authorized.");
 			if (order.Status == (int)RmsExternalOrderStatus.ClosedOut) throw new InvalidOperationException("The deployment is closed out; amend the Record to change it.");

@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
@@ -95,7 +96,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!CanEditReport(aggregate.Report)) return Forbid();
 			try { await _attachments.RemoveAsync(DepartmentId, UserId, id, attachmentId, rowVersion, cancellationToken); }
 			catch (UnauthorizedAccessException) { return Forbid(); }
-			catch (RecordConcurrencyException) { TempData["RecordsError"] = "The report changed. Reload before removing the attachment."; }
+			catch (RecordConcurrencyException) { TempData["RecordsError"] = ScreenTexts.Get("IncidentReports.ChangedReloadBeforeRemoving"); }
 			catch (InvalidOperationException ex) { TempData["RecordsError"] = ex.Message; }
 			return RedirectToAction(nameof(Details), new { id });
 		}
@@ -108,18 +109,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var aggregate = await LoadAuthorizedAsync(id);
 			if (aggregate == null) return NotFound();
 			if (!CanEditReport(aggregate.Report)) return Forbid();
-			if (file == null || file.Length <= 0 || file.Length > RecordAttachmentHygiene.MaxBytes) return BadRequest("Choose a file up to 25 MB.");
+			if (file == null || file.Length <= 0 || file.Length > RecordAttachmentHygiene.MaxBytes) return BadRequest(ScreenTexts.Get("IncidentReports.ChooseFileUpTo25Mb"));
 			try
 			{
 				using var input = file.OpenReadStream(); using var data = new MemoryStream();
 				var buffer = new byte[81920]; int read;
 				while ((read = await input.ReadAsync(buffer, cancellationToken)) > 0)
-				{ if (data.Length + read > RecordAttachmentHygiene.MaxBytes) return BadRequest("The file exceeds 25 MB."); await data.WriteAsync(buffer.AsMemory(0, read), cancellationToken); }
+				{ if (data.Length + read > RecordAttachmentHygiene.MaxBytes) return BadRequest(ScreenTexts.Get("IncidentReports.FileExceeds25Mb")); await data.WriteAsync(buffer.AsMemory(0, read), cancellationToken); }
 				await _attachments.AddAsync(DepartmentId, UserId, id, rowVersion, file.FileName, file.ContentType, data.ToArray(), description, cancellationToken, classification);
-				TempData["RecordsMessage"] = "Attachment saved. Files are downloadable after scanning succeeds.";
+				TempData["RecordsMessage"] = ScreenTexts.Get("IncidentReports.AttachmentSaved");
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
-			catch (RecordConcurrencyException) { TempData["RecordsError"] = "The report changed during upload. Reload and attach the file again."; }
+			catch (RecordConcurrencyException) { TempData["RecordsError"] = ScreenTexts.Get("IncidentReports.ChangedDuringUpload"); }
 			catch (InvalidOperationException ex) { TempData["RecordsError"] = ex.Message; }
 			catch (ArgumentException ex) { TempData["RecordsError"] = ex.Message; }
 			return RedirectToAction(nameof(Details), new { id });
@@ -152,7 +153,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			try
 			{
 				await _submissionWorker.ReconcileAsync(DepartmentId, UserId, submissionId, rowVersion, externalId, reason, cancellationToken);
-				TempData["RecordsMessage"] = "Destination receipt verified. Status polling will resume.";
+				TempData["RecordsMessage"] = ScreenTexts.Get("IncidentReports.DestinationReceiptVerified");
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
 			catch (InvalidOperationException ex) { TempData["RecordsError"] = ex.Message; }
@@ -183,7 +184,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				IncludeClosed = closed,
 				DeletePurgeDays = IncidentReportsService.DeletedPurgeDays(),
 				Page = Math.Max(1, page),
-				States = Enum.GetValues(typeof(RmsRecordState)).Cast<RmsRecordState>().Select(s => new SelectListItem { Value = ((int)s).ToString(), Text = s.ToString() }).ToList()
+				States = Enum.GetValues(typeof(RmsRecordState)).Cast<RmsRecordState>().Select(s => new SelectListItem { Value = ((int)s).ToString(), Text = BuiltInNames.ForEnum(s) }).ToList()
 			};
 			if (TempData["RecordsMessage"] is string message)
 				model.Message = message;
@@ -512,7 +513,29 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!attested)
 				return await DetailsWithErrorAsync(id, _localizer["Attestation"]);
 
-			return await TransitionAsync(id, () => _incidentReports.FinalizeAsync(DepartmentId, UserId, id, rowVersion, IncidentReportsService.AttestationStatementVersion, IpAddressHelper.GetRequestIP(Request, true), reasonCode, reasonText, cancellationToken));
+			return await TransitionAsync(id, () => _incidentReports.FinalizeAsync(DepartmentId, UserId, id, rowVersion, IncidentReportsService.AttestationStatementVersion, IpAddressHelper.GetRequestIP(Request, true), reasonCode, reasonText, cancellationToken, ApprovalProof()));
+		}
+
+		/// <summary>
+		/// S0: an approver finalizing another member's report signs it at L2 — this action requires a fresh step-up (the department's
+		/// Signatures rule; the form is held and replayed across it) and the service binds the signature to the revision's checksum.
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Record_Finalize)]
+		[Resgrid.Web.Attributes.RequiresRecentTwoFactor(RequireForOperation = true, StepUpArea = Resgrid.Model.Security.StepUpArea.Signatures)]
+		public async Task<IActionResult> ApproveFinalize(string id, long rowVersion, bool attested, string reasonCode, string reasonText, CancellationToken cancellationToken)
+		{
+			if (!attested)
+				return await DetailsWithErrorAsync(id, _localizer["Attestation"]);
+
+			return await TransitionAsync(id, () => _incidentReports.FinalizeAsync(DepartmentId, UserId, id, rowVersion, IncidentReportsService.AttestationStatementVersion, IpAddressHelper.GetRequestIP(Request, true), reasonCode, reasonText, cancellationToken, ApprovalProof()));
+		}
+
+		private SignatureProof ApprovalProof()
+		{
+			var proof = SignatureProof.SessionOnly(UserId, IpAddressHelper.GetRequestIP(Request, true), Request?.Headers["User-Agent"].ToString());
+			return Resgrid.Web.Helpers.WebStepUpProof.Apply(proof, HttpContext);
 		}
 
 		[HttpPost]
@@ -704,6 +727,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			catch (IncidentReportValidationException ex)
 			{
 				return await DetailsWithErrorAsync(id, _localizer["ValidationBlocked"] + " " + ex.Message);
+			}
+			catch (InvalidOperationException ex) when (ex.Message == IncidentReportsService.ApprovalStepUpRequired)
+			{
+				// S0: the approval's signature needs a fresh step-up (or passkey) and the session has none.
+				return await DetailsWithErrorAsync(id, _localizer["ApprovalStepUpRequired"]);
 			}
 			catch (Exception ex) when (ex is ArgumentException || ex is RecordTransitionException || ex is InvalidOperationException)
 			{

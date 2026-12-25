@@ -583,6 +583,38 @@
       "Availability": "available"
     },
     {
+      "Id": "setting.CallMapLayers",
+      "AreaId": "mapping",
+      "LabelKey": "Setting.CallMapLayers",
+      "HelpKey": "SettingHelp.CallMapLayers",
+      "Binding": "DepartmentSettingTypes.CallMapLayers",
+      "ValueType": "structured",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Mapping",
+        "Action": "Layers"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-23T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.mapping",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "setting.CallMapLayers",
+      "DefaultValue": "missing = hydrants shown, each map layer by its own default (an event layer: while its event runs)",
+      "AllowedValues": "For hydrants and for each of the department's map layers: same as other maps, show or hide. Validated by the owning editor and IDepartmentSettingsService; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "DepartmentSettings",
+      "Availability": "available"
+    },
+    {
       "Id": "setting.OfflineMapPacksConfig",
       "AreaId": "mapping",
       "LabelKey": "Setting.OfflineMapPacksConfig",
@@ -1525,7 +1557,8 @@
         }
       ],
       "SettingIds": [
-        "module.MappingDisabled"
+        "module.MappingDisabled",
+        "setting.CallMapLayers"
       ],
       "RuleIds": [],
       "Prominence": "Detail",
@@ -2338,6 +2371,17 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-11-19T00:00:00Z"
+    },
+    {
+      "Id": "setting.CallMapLayers",
+      "Locale": "en",
+      "TitleKey": "Setting.CallMapLayers",
+      "Body": "Layers on call maps. Which layers the maps for entering and opening calls start with, set under Mapping, Layers. Hydrants and each of the department's map layers can follow the other maps, always start shown or always start hidden, so a call's pin is not buried. It covers new, updated, archived and scheduled calls on the website and the map for picking a call's location in the apps. Anyone can still switch a hidden layer on while the map is open; the next call starts from the setting again.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "setting-callmaplayers",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-23T00:00:00Z"
     }
   ]
 }

@@ -124,6 +124,9 @@ namespace Resgrid.Web.Services.Controllers
 		/// department's email format can read), 400 on a failure worth retrying.
 		/// </returns>
 		[HttpPost("Receive")]
+		[Filters.InboundEmailWebhook]
+		// Postmark accepts mail up to 35 MB, which base64 in its JSON makes about a third larger.
+		[RequestSizeLimit(50_000_000)]
 		[Consumes(MediaTypeNames.Application.Json)]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -468,7 +471,7 @@ namespace Resgrid.Web.Services.Controllers
 
 										var onDesk = true;
 										if (holdAsPending)
-											onDesk = await _dispatcherEmailCallService.OnPendingCallSavedAsync(savedCall, message.FromFull?.Email, callEmail.Subject, cancellationToken);
+											onDesk = await _dispatcherEmailCallService.OnPendingCallSavedAsync(savedCall, ReplyableSender(message), callEmail.Subject, cancellationToken);
 										else
 											await QueueCallBroadcastAsync(savedCall, cancellationToken);
 
@@ -857,7 +860,7 @@ namespace Resgrid.Web.Services.Controllers
 				catch (Exception ex)
 				{
 					Framework.Logging.LogException(ex);
-					return BadRequest(ex.ToString());
+					return BadRequest();
 				}
 			}
 			else
@@ -1046,7 +1049,7 @@ namespace Resgrid.Web.Services.Controllers
 			if (call.State == (int)CallStates.Pending)
 			{
 				if (receipt.Has(InboundEmailPendingSteps.CallAddedEvent))
-					onDesk = await _dispatcherEmailCallService.OnPendingCallSavedAsync(call, message.FromFull?.Email, message.Subject, cancellationToken);
+					onDesk = await _dispatcherEmailCallService.OnPendingCallSavedAsync(call, ReplyableSender(message), message.Subject, cancellationToken);
 			}
 			else if (receipt.Has(InboundEmailPendingSteps.CallBroadcast))
 			{
@@ -1237,6 +1240,11 @@ namespace Resgrid.Web.Services.Controllers
 				return false;
 			}
 		}
+
+		/// <summary>The sender for the dispatcher desk, which can only be answered when the email's From is authenticated.</summary>
+		private static string ReplyableSender(PostmarkInboundMessage message) =>
+			Resgrid.Services.InboundSenderAuthentication.ReplyableSender(message.FromFull?.Email,
+				message.Headers?.Select(x => new KeyValuePair<string, string>(x.Name, x.Value)));
 
 		/// <summary>
 		/// Email intake (call-intake-and-ai-destinations-plan.md): null when <paramref name="localPart"/> is not an intake channel's

@@ -97,7 +97,11 @@ namespace Resgrid.Services
 
 		public async Task<MfaEvidence> GetLatestFirstFactorAsync(string userId, string sessionKey, long currentGeneration,
 			CancellationToken cancellationToken = default)
-			=> await CountsForSessionAsync(await GetLatestAsync(userId, sessionKey, MfaEvidenceKind.FirstFactor, currentGeneration, cancellationToken));
+		{
+			var latest = await CountsForSessionAsync(await GetLatestAsync(userId, sessionKey, MfaEvidenceKind.FirstFactor, currentGeneration, cancellationToken));
+			// A password confirmed only to link a provider was accepted where the department may refuse passwords; it proves nothing else.
+			return latest?.Purpose == (int)MfaEvidencePurpose.SsoLink ? null : latest;
+		}
 
 		public async Task<bool> HasFreshFirstFactorAsync(string userId, string sessionKey, long currentGeneration, TimeSpan maxAge,
 			DateTime utcNow, CancellationToken cancellationToken = default)
@@ -132,6 +136,17 @@ namespace Resgrid.Services
 				MfaEvidencePurpose.Reauthentication, currentGeneration, _time.GetUtcNow().UtcDateTime, cancellationToken));
 			// Only the two first factors a member can enter again count; anything else recorded under this purpose is not a step-up.
 			return latest != null && (latest.Method == (int)MfaEvidenceMethod.Password || latest.Method == (int)MfaEvidenceMethod.Sso) ? latest : null;
+		}
+
+		public async Task<bool> HasSsoLinkConfirmationAsync(string userId, string sessionKey, long currentGeneration, int departmentId,
+			CancellationToken cancellationToken = default)
+		{
+			if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(sessionKey))
+				return false;
+
+			var latest = await CountsForSessionAsync(await _evidence.GetLatestForPurposeAsync(userId, sessionKey, MfaEvidenceKind.FirstFactor,
+				MfaEvidencePurpose.SsoLink, currentGeneration, _time.GetUtcNow().UtcDateTime, cancellationToken));
+			return latest?.Method == (int)MfaEvidenceMethod.Password && latest.DepartmentId == departmentId;
 		}
 
 		/// <summary>

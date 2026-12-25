@@ -28,5 +28,8 @@ namespace Resgrid.Web.Areas.User.Models.Dispatch
 
 		/// <summary>Root-relative URL of the call type's icon (uploaded, else built-in); null when the type has none.</summary>
 		public string TypeIconUrl { get; set; }
+
+		/// <summary>The signed-in member is on this call (ICallsService.GetActiveCallIdsDispatchedToUserAsync). Set on the active list only.</summary>
+		public bool IsCurrentUserOnCall { get; set; }
 	}
 }

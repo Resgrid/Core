@@ -195,13 +195,13 @@
     <value>Recovery Code Login</value>
   </data>
   <data name="RecoveryCodeLoginDescription" xml:space="preserve">
-    <value>You have lost access to your authenticator app. Enter one of your recovery codes below. Each recovery code can only be used once.</value>
+    <value>Saisissez l'un des codes de récupération affichés par Resgrid lorsque vous avez activé l'authentification à deux facteurs. Ils ressemblent à XXXXX-XXXXX, ne proviennent pas de votre application d'authentification et ne servent qu'une fois chacun.</value>
   </data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve">
     <value>Recovery Code</value>
   </data>
   <data name="RecoveryCodePlaceholder" xml:space="preserve">
-    <value>xxxx-xxxx-xxxx</value>
+    <value>XXXXX-XXXXX</value>
   </data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve">
     <value>Log In with Recovery Code</value>
@@ -210,10 +210,10 @@
     <value>Use authenticator app instead</value>
   </data>
   <data name="InvalidCodeLogin" xml:space="preserve">
-    <value>Invalid authenticator code.</value>
+    <value>Ce code n'est pas valide ou a déjà été utilisé. Attendez que votre application d'authentification affiche un nouveau code, puis réessayez.</value>
   </data>
   <data name="InvalidRecoveryCode" xml:space="preserve">
-    <value>Invalid recovery code.</value>
+    <value>Ce code de récupération n'est pas valide ou a déjà été utilisé. Créer de nouveaux codes annule tous les anciens : utilisez la série la plus récente.</value>
   </data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve">
     <value>Replace Authenticator</value>
@@ -423,7 +423,7 @@
     <value>L'authentification unique a pris trop de temps. Recommencez.</value>
   </data>
   <data name="SsoAccessDenied" xml:space="preserve">
-    <value>Ce compte ne peut pas se connecter ici avec l'authentification unique.</value>
+    <value>Ce compte ne peut pas se connecter ici avec l'authentification unique. Si vous appartenez à plusieurs services, connectez-vous avec votre mot de passe Resgrid, ouvrez Vos services et autorisez d'abord l'authentification unique pour ce service.</value>
   </data>
   <data name="SsoAccountMismatch" xml:space="preserve">
     <value>Votre fournisseur d'identité a connecté un autre compte. Recommencez avec le compte que vous utilisez ici.</value>
@@ -663,5 +663,11 @@
   <data name="StepUpReauthenticateIntro" xml:space="preserve">
     <value>Pour votre sécurité, confirmez qu’il s’agit bien de vous pour continuer : saisissez votre mot de passe ou reconnectez-vous auprès du fournisseur d’identité de votre organisation. Cela ne vous déconnecte pas et ne prolonge pas votre session.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ReauthenticateEntryIntro" xml:space="preserve">
+    <value>Vous vous êtes connecté avec l'authentification unique d'un autre service. Confirmez votre mot de passe Resgrid pour passer à ce service.</value>
+  </data>
+  <data name="CodeLockedOutError" xml:space="preserve">
+    <value>Trop de tentatives échouées. Patientez quelques minutes et réessayez.</value>
   </data>
 </root>

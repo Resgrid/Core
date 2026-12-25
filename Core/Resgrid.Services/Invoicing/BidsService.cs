@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Events;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Invoicing;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
@@ -374,8 +375,9 @@ namespace Resgrid.Services.Invoicing
 			var profile = string.IsNullOrWhiteSpace(bid.CustomerBillingProfileId) ? null : await _profiles.GetByIdForDepartmentAsync(bid.CustomerBillingProfileId, departmentId);
 			var contact = await _contactsService.GetContactByIdAsync(bid.ContactId);
 			await ResolveContactForWorkloadAsync(contact, departmentId);
-			var recipient = !string.IsNullOrWhiteSpace(toEmail) ? toEmail.Trim() : profile?.BillingEmail ?? contact?.Email;
+			var recipient = !string.IsNullOrWhiteSpace(toEmail) ? toEmail.Trim() : (profile?.BillingEmail ?? contact?.Email)?.Trim();
 			if (string.IsNullOrWhiteSpace(recipient) || ProtectedDataEnvelope.HasEnvelopePrefix(recipient) || recipient == ProtectedDataEnvelope.RedactionValue) throw new InvalidOperationException("bids_no_recipient_email");
+			if (!InvoicingService.IsSingleEmailAddress(recipient)) throw new InvalidOperationException("bids_recipient_invalid");
 
 			var pdf = await GetBidPdfCoreAsync(bidId, departmentId, workload: true);
 			if (pdf == null || pdf.Length == 0) throw new InvalidOperationException("bids_pdf_unavailable");
@@ -448,11 +450,20 @@ namespace Resgrid.Services.Invoicing
 		{
 			var expired = 0;
 			var enabled = new Dictionary<int, bool>();
+			var todays = new Dictionary<int, DateTime>();
 			foreach (var bid in (await _bids.GetExpiryCandidatesAsync(asOfUtc))?.ToList() ?? new List<Bid>())
 			{
 				if (!enabled.TryGetValue(bid.DepartmentId, out var ok)) { ok = departmentEnabled == null || await departmentEnabled(bid.DepartmentId); enabled[bid.DepartmentId] = ok; }
 				if (!ok) continue;
-				try { await ExpireBidAsync(bid.BidId, bid.DepartmentId, cancellationToken); expired++; }
+				try
+				{
+					// A bid is valid through its ValidUntil day where the department is, not until that day starts in UTC.
+					if (!todays.TryGetValue(bid.DepartmentId, out var today))
+						todays[bid.DepartmentId] = today = asOfUtc.TimeConverter(await _departmentsService.GetDepartmentByIdAsync(bid.DepartmentId, false)).Date;
+					if (bid.ValidUntil.HasValue && bid.ValidUntil.Value.Date >= today) continue;
+					await ExpireBidAsync(bid.BidId, bid.DepartmentId, cancellationToken);
+					expired++;
+				}
 				catch (Exception ex) { Logging.LogException(ex, $"Bid {bid.BidId} could not be expired."); }
 			}
 			return expired;

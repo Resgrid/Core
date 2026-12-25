@@ -13,6 +13,8 @@
     <PackageReference Include="Autofac" Version="8.2.0" />
     <!-- Evaluated in Phase 0 (passkey workbook section 3): minimum 4.1.0 for its security fixes; core package only. -->
     <PackageReference Include="Fido2" Version="4.1.0" />
+    <!-- Fido2 4.1.0 asks for System.Formats.Cbor 9.0.0, which carries GHSA-vmv3-wvjp-wqpj. -->
+    <PackageReference Include="System.Formats.Cbor" Version="9.0.24" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Resgrid.Config\Resgrid.Config.csproj" />

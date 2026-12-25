@@ -35,6 +35,9 @@ namespace Resgrid.Tests.Web.Services
 			_authorizationService
 				.Setup(x => x.CanUserViewUnitLocationViaMatrixAsync(UnitId, "unit-location-user", DepartmentId))
 				.ReturnsAsync(true);
+			_authorizationService
+				.Setup(x => x.CanUserViewUnitViaMatrixAsync(UnitId, "unit-location-user", DepartmentId))
+				.ReturnsAsync(true);
 
 			_unitsService
 				.Setup(service => service.GetUnitByIdAsync(UnitId))

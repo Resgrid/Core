@@ -35,6 +35,7 @@ namespace Resgrid.Services
 			PublicFormLimit.Invite => (SessionSecurityConfig.InviteIpLimitPerHour, TimeSpan.FromHours(1)),
 			PublicFormLimit.CallExportPdf => (SessionSecurityConfig.CallPrintRendersPerCallPerHour, TimeSpan.FromHours(1)),
 			PublicFormLimit.RegistrationLookup => (SessionSecurityConfig.RegistrationLookupIpLimitPerHour, TimeSpan.FromHours(1)),
+			PublicFormLimit.InboundEmailRefused => (SessionSecurityConfig.InboundEmailRefusedIpLimitPerHour, TimeSpan.FromHours(1)),
 			_ => (0, TimeSpan.FromHours(1))
 		};
 

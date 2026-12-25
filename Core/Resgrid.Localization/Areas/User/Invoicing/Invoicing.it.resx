@@ -377,4 +377,7 @@
   <data name="invoicing_send_limit_reached" xml:space="preserve">
     <value>Il tuo dipartimento ha raggiunto per ora il limite di invio, quindi questa fattura non è stata inviata. Riprova più tardi o contatta l'assistenza Resgrid se devi inviarne altre.</value>
   </data>
+  <data name="invoicing_recipient_invalid" xml:space="preserve">
+    <value>Inserisci un solo indirizzo e-mail valido. Per inviare a più persone, esegui l’invio una volta per ogni indirizzo.</value>
+  </data>
 </root>

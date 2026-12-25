@@ -28,7 +28,7 @@
 					@localizer["CancelFailureHeader"]
 				</div>
 				<div class="panel-body">
-					<p>@localizer["CancelFailureInfo"]</p>
+					<p>@localizer[ViewBag.ContactSupport == true ? "CancelContactSupport" : "CancelFailureInfo"]</p>
 				</div>
 			</div>
 		</div>

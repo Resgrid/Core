@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
@@ -160,7 +161,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// 1. Every field must have a non-empty label
 			if (fieldForms.Any(f => string.IsNullOrWhiteSpace(f.Label)))
 			{
-				ModelState.AddModelError(string.Empty, "All fields must have a label.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Admin2.Udf.LabelRequired"));
 				return View(model);
 			}
 
@@ -174,8 +175,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (invalidNames.Any())
 			{
 				ModelState.AddModelError(string.Empty,
-					$"Invalid machine name(s): {string.Join(", ", invalidNames.Select(n => $"'{n}'"))}. " +
-					"Machine names must start with a letter or underscore and contain only letters, digits, and underscores.");
+					ScreenTexts.Get("Admin2.Udf.InvalidNames", string.Join(", ", invalidNames.Select(n => $"'{n}'"))));
 				return View(model);
 			}
 
@@ -190,8 +190,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (duplicates.Any())
 			{
 				ModelState.AddModelError(string.Empty,
-					$"Duplicate machine name(s): {string.Join(", ", duplicates.Select(d => $"'{d}'"))}. " +
-					"Each field machine name must be unique within the same entity type.");
+					ScreenTexts.Get("Admin2.Udf.DuplicateNames", string.Join(", ", duplicates.Select(d => $"'{d}'"))));
 				return View(model);
 			}
 

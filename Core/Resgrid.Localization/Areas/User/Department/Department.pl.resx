@@ -60,7 +60,7 @@
   </resheader>
 
   <data name="DeleteDepartmentSettingsInfo" xml:space="preserve">
-    <value>Request deletion of your department. This is a permanent and non-reversable operation that takes 25 days to complete and needs to run after hours. During the wait period you can cancel the request if you choose.</value>
+    <value>Request deletion of your department. This is a permanent and non-reversible operation that takes 25 days to complete and needs to run after hours. During the wait period you can cancel the request if you choose.</value>
   </data>
   <data name="RequestDepartmentDeletion" xml:space="preserve">
     <value>Request Department Deletion</value>
@@ -115,6 +115,12 @@
   </data>
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Also Dispatch To Entire Group</value>
+  </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Powiadamiaj zasoby zewnętrzne</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>Gdy wyłączone, jednostki i osoby z grup zewnętrznych można dodać do wezwania, które je pokazuje i zapisuje, ale Resgrid nic im nie wysyła: dyspozytor zamawia je w ich organizacji. Karty zadysponowania nadal je proponują; automatyczne dysponowanie nie dodaje ich do wezwania i zostawia notatkę z prośbą o nie. Włącz, jeśli te organizacje też używają Resgrid i oczekują powiadomień.</value>
   </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shift Settings</value>
@@ -372,13 +378,13 @@
     <value>Delete Department</value>
   </data>
   <data name="DeleteDepartmentInfo" xml:space="preserve">
-    <value>Here you can request deletion of your department. Only the Account Owner can request the deletion of the department. All users and data associated with your department will be removed from the Resgrid system after the process is complete. This process is not reversable! At any time before the process is complete you can cancel the request and keep your data retained. Your department will be deleted 25 days after it’s been requested.</value>
+    <value>Here you can request deletion of your department. Only the Account Owner can request the deletion of the department. All users and data associated with your department will be removed from the Resgrid system after the process is complete. This process is not reversible! At any time before the process is complete you can cancel the request and keep your data retained. Your department will be deleted 25 days after it’s been requested.</value>
   </data>
   <data name="RequestDeletion" xml:space="preserve">
     <value>Request Deletion</value>
   </data>
   <data name="CheckToDelete" xml:space="preserve">
-    <value>Check the box below to confim your deletion request</value>
+    <value>Check the box below to confirm your deletion request</value>
   </data>
   <data name="ConfirmDelete" xml:space="preserve">
     <value>I Understand and agree to the deletion process</value>
@@ -745,6 +751,12 @@
   </data>
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>Dotyczy rekomendacji najbliższej jednostki i listy najbliższych jednostek. „Najszybsze przybycie” dodaje czas wyjazdu do czasu dojazdu i korzysta z czasów przejazdu, gdy włączone jest sortowanie według szacowanego czasu dojazdu. „Najkrótsza odległość” wybiera jednostkę najbliższą miejsca zdarzenia w linii prostej, niezależnie od czasu wyjazdu i dojazdu.</value>
+  </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Najpierw własne zasoby</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Karty zadysponowania wybierają jednostki i osoby z grup zewnętrznych tylko do tego, czego nie mogą pokryć własne, nawet gdy jednostka zewnętrzna jest bliżej. Własne zasoby w okresie odpoczynku nadal mają pierwszeństwo. Grupę oznacza się jako zewnętrzną na jej stronie edycji.</value>
   </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Minimalne pokrycie stacji</value>
@@ -2924,5 +2936,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Twoja jednostka osiągnęła na razie limit wysyłania zaproszeń, więc zaproszenia nie zostały wysłane. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną Resgrid, jeśli musisz wysłać więcej.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Sortowanie</value>
   </data>
 </root>

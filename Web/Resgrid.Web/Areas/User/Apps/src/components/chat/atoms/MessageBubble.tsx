@@ -1,6 +1,6 @@
 import { memo, useRef, useState } from 'react';
 import { ChatMessageType, type ChatMessageDto } from '../types';
-import { formatClockTime, isSafeUrl, linkifySegments, parseMetadata } from '../chatFormat';
+import { formatClockTime, isSafeUrl, linkifySegments, parseMetadata, replyCountText } from '../chatFormat';
 import Avatar from './Avatar';
 import ReactionChips from './ReactionChips';
 import AttachmentImage from './AttachmentImage';
@@ -8,6 +8,7 @@ import AckStatus from './AckStatus';
 import { QUICK_REACTIONS } from './emoji';
 import { usePopoverClose } from './usePopoverClose';
 import { moderationText } from '../moderationI18n';
+import { screenText } from '../../../runtime/screenText';
 
 export interface MessageBubbleCallbacks {
   onReact?: (message: ChatMessageDto, emoji: string, mine: boolean) => void;
@@ -98,7 +99,7 @@ function MessageBubble(props: MessageBubbleProps) {
                 onOpen={props.onOpenImage}
               />
             ) : (
-              <span className="rgchat-convo__sub">📷 Photo</span>
+              <span className="rgchat-convo__sub">📷 {screenText('Chat.Photo', 'Photo')}</span>
             )}
             {message.Body ? <div className="rgchat-bubble__caption"><BubbleText body={message.Body} /></div> : null}
           </>
@@ -122,13 +123,13 @@ function MessageBubble(props: MessageBubbleProps) {
       case ChatMessageType.Location: {
         const location = metadata.location;
         if (!location) {
-          return <span>📍 Shared location</span>;
+          return <span>📍 {screenText('Chat.SharedLocation', 'Shared location')}</span>;
         }
         const href = `https://www.google.com/maps/search/?api=1&query=${location.latitude},${location.longitude}`;
         return (
           <a className="rgchat-bubble__location" href={href} target="_blank" rel="noopener noreferrer">
             <div className="rgchat-bubble__location-map">📍</div>
-            <div className="rgchat-bubble__caption">{location.label ?? 'Shared location'}</div>
+            <div className="rgchat-bubble__caption">{location.label ?? screenText('Chat.SharedLocation', 'Shared location')}</div>
           </a>
         );
       }
@@ -165,13 +166,13 @@ function MessageBubble(props: MessageBubbleProps) {
       <div className="rgchat-msg__col">
         {showAuthor && (
           <div className="rgchat-msg__meta">
-            <span className="rgchat-msg__author">{message.SenderDisplayName ?? 'Unknown'}</span>
+            <span className="rgchat-msg__author">{message.SenderDisplayName ?? screenText('Chat.UnknownSender', 'Unknown')}</span>
             <span>{formatClockTime(message.SentOn)}</span>
           </div>
         )}
 
         <div className={`${bubbleClasses.join(' ')}${props.highlighted ? ' rgchat-bubble--flash' : ''}`}>
-          {isUrgent && !isDeleted && <span className="rgchat-bubble__urgent-tag">⚠ Urgent</span>}
+          {isUrgent && !isDeleted && <span className="rgchat-bubble__urgent-tag">⚠ {screenText('Chat.Urgent', 'Urgent')}</span>}
 
           {editing ? (
             <div>
@@ -193,33 +194,33 @@ function MessageBubble(props: MessageBubbleProps) {
                     setEditing(false);
                   }}
                 >
-                  Save
+                  {screenText('Save', 'Save')}
                 </button>
                 <button type="button" className="rgchat-btn rgchat-btn--ghost" onClick={() => setEditing(false)}>
-                  Cancel
+                  {screenText('Cancel', 'Cancel')}
                 </button>
               </div>
             </div>
           ) : (
             <>
               {renderContent()}
-              {message.EditedOn && !isDeleted && <span className="rgchat-bubble__edited">(edited)</span>}
-              {isPending && <span className="rgchat-bubble__status">Sending…</span>}
+              {message.EditedOn && !isDeleted && <span className="rgchat-bubble__edited">{screenText('Chat.Edited', '(edited)')}</span>}
+              {isPending && <span className="rgchat-bubble__status">{screenText('Profile.Sending', 'Sending…')}</span>}
             </>
           )}
         </div>
 
         {isFailed && (
           <div className="rgchat-failed">
-            <span className="rgchat-failed__label">Not sent.</span>
+            <span className="rgchat-failed__label">{screenText('Chat.NotSent', 'Not sent.')}</span>
             {props.onRetrySend && (
               <button type="button" className="rgchat-failed__action" onClick={() => props.onRetrySend?.(message)}>
-                Retry
+                {screenText('Chat.Retry', 'Retry')}
               </button>
             )}
             {props.onDiscardFailed && (
               <button type="button" className="rgchat-failed__action rgchat-failed__action--danger" onClick={() => props.onDiscardFailed?.(message)}>
-                Delete
+                {screenText('Delete', 'Delete')}
               </button>
             )}
           </div>
@@ -237,7 +238,7 @@ function MessageBubble(props: MessageBubbleProps) {
 
         {message.ThreadReplyCount > 0 && props.onOpenThread && (
           <button type="button" className="rgchat-thread-link" onClick={() => props.onOpenThread?.(message)}>
-            {message.ThreadReplyCount} {message.ThreadReplyCount === 1 ? 'reply' : 'replies'}
+            {replyCountText(message.ThreadReplyCount)}
           </button>
         )}
       </div>
@@ -249,8 +250,8 @@ function MessageBubble(props: MessageBubbleProps) {
               <button
                 type="button"
                 className="rgchat-msg__action"
-                title="React"
-                aria-label="Add reaction"
+                title={screenText('Chat.React', 'React')}
+                aria-label={screenText('Chat.AddReaction', 'Add reaction')}
                 onClick={() => setShowReactions((value) => !value)}
               >
                 😊
@@ -275,17 +276,17 @@ function MessageBubble(props: MessageBubbleProps) {
             </div>
           )}
           {props.onOpenThread && (
-            <button type="button" className="rgchat-msg__action" title="Reply in thread" aria-label="Reply in thread" onClick={() => props.onOpenThread?.(message)}>
+            <button type="button" className="rgchat-msg__action" title={screenText('Chat.ReplyInThread', 'Reply in thread')} aria-label={screenText('Chat.ReplyInThread', 'Reply in thread')} onClick={() => props.onOpenThread?.(message)}>
               💬
             </button>
           )}
           {canEdit && (
-            <button type="button" className="rgchat-msg__action" title="Edit" aria-label="Edit message" onClick={() => { setEditText(message.Body ?? ''); setEditing(true); }}>
+            <button type="button" className="rgchat-msg__action" title={screenText('Edit', 'Edit')} aria-label={screenText('Chat.EditMessage', 'Edit message')} onClick={() => { setEditText(message.Body ?? ''); setEditing(true); }}>
               ✏️
             </button>
           )}
           {props.onPin && canModerate && (
-            <button type="button" className="rgchat-msg__action" title={message.PinnedOn ? 'Unpin' : 'Pin'} aria-label={message.PinnedOn ? 'Unpin message' : 'Pin message'} onClick={() => props.onPin?.(message, !message.PinnedOn)}>
+            <button type="button" className="rgchat-msg__action" title={message.PinnedOn ? screenText('Chat.Unpin', 'Unpin') : screenText('Chat.Pin', 'Pin')} aria-label={message.PinnedOn ? screenText('Chat.UnpinMessage', 'Unpin message') : screenText('Chat.PinMessage', 'Pin message')} onClick={() => props.onPin?.(message, !message.PinnedOn)}>
               📌
             </button>
           )}
@@ -295,7 +296,7 @@ function MessageBubble(props: MessageBubbleProps) {
             </button>
           )}
           {canDelete && props.onDelete && (
-            <button type="button" className="rgchat-msg__action" title="Delete" aria-label="Delete message" onClick={() => props.onDelete?.(message)}>
+            <button type="button" className="rgchat-msg__action" title={screenText('Delete', 'Delete')} aria-label={screenText('Chat.DeleteMessage', 'Delete message')} onClick={() => props.onDelete?.(message)}>
               🗑️
             </button>
           )}
@@ -306,8 +307,8 @@ function MessageBubble(props: MessageBubbleProps) {
         <button
           type="button"
           className="rgchat-msg__overflow"
-          title="Message actions"
-          aria-label="Message actions"
+          title={screenText('Chat.MessageActions', 'Message actions')}
+          aria-label={screenText('Chat.MessageActions', 'Message actions')}
           onClick={() => setShowOverflow((value) => !value)}
         >
           ⋯

@@ -182,7 +182,8 @@ namespace Resgrid.Services
 
 			if (users != null && users.Any())
 			{
-				if (users.Count > limit.PersonnelLimit)
+				// Unknown limits (billing did not answer) refuse adds, not members who are already here.
+				if (!limit.IsUnknown && users.Count > limit.PersonnelLimit)
 					users = users.Take(limit.PersonnelLimit).ToList();
 
 				switch (personnelSortOrder)

@@ -659,11 +659,13 @@ namespace Resgrid.Services
 
 				try
 				{
-					await _novuProvider.SendUserDispatch(call.Title, call.SubTitle, userId, call.DepartmentCode, string.Format("C{0}", call.CallId), soundType, true, call.ActiveCallCount, color);
+					// False is a push Novu refused; PushUnavailableException, one worth another try, goes to the caller.
+					return await _novuProvider.SendUserDispatch(call.Title, call.SubTitle, userId, call.DepartmentCode, string.Format("C{0}", call.CallId), soundType, true, call.ActiveCallCount, color);
 				}
-				catch (Exception ex)
+				catch (Exception ex) when (ex is not PushUnavailableException)
 				{
 					Framework.Logging.LogException(ex);
+					return false;
 				}
 			}
 
@@ -686,14 +688,13 @@ namespace Resgrid.Services
 
 			try
 			{
-				await _novuProvider.SendUnitDispatch(call.Title, call.SubTitle, unitId, call.DepartmentCode, string.Format("C{0}", call.CallId), soundType, true, call.ActiveCallCount, color);
+				return await _novuProvider.SendUnitDispatch(call.Title, call.SubTitle, unitId, call.DepartmentCode, string.Format("C{0}", call.CallId), soundType, true, call.ActiveCallCount, color);
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (ex is not PushUnavailableException)
 			{
 				Framework.Logging.LogException(ex);
+				return false;
 			}
-
-			return true;
 		}
 
 		public async Task<bool> PushNotificationUnit(StandardPushMessage message, int unitId)

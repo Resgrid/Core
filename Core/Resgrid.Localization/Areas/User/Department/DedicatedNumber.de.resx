@@ -765,7 +765,7 @@ Ablauf der Bereitstellungsgenehmigung — {8}</value>
   <data name="IntakeHistory.Verify" xml:space="preserve">
     <value>Herkunft prüfen</value>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>Eintrag prüfen</value>
   </data>
   <data name="IntakeHistory.Reviewer" xml:space="preserve">
@@ -952,4 +952,6 @@ Ablauf der Bereitstellungsgenehmigung — {8}</value>
   <data name="VoiceReview.Restart" xml:space="preserve"><value>Szenario neu starten</value></data>
   <data name="VoiceReview.Finish" xml:space="preserve"><value>Aufnahme abgeschlossen</value></data>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Die Meldungen für diesen Monat können unvollständig sein, da einige Originale vor Beginn der dauerhaften Zählung abgelaufen sind.</value></data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Ihre Änderungen wurden gespeichert.</value></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>Ihre Änderungen konnten nicht gespeichert werden. Prüfen Sie die Felder, laden Sie die Seite neu und versuchen Sie es erneut.</value></data>
 </root>

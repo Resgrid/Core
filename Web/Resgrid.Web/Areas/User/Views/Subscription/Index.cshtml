@@ -5,6 +5,7 @@
 @model Resgrid.Web.Areas.User.Models.Subscription.SubscriptionView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Subscription.Subscription> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Addons.Addons> addonLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["SubscriptionHeader"];
 
@@ -228,11 +229,11 @@
             <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
                 @if (Model.IsPaddleDepartment)
                 {
-                    <a title="Cancel" class="btn btn-danger" href="@Url.Action("Cancel", "Subscription", new { Area = "User" })">@localizer["CancelSub"]</a>
+                    <a title="@commonLocalizer["Cancel"]" class="btn btn-danger" href="@Url.Action("Cancel", "Subscription", new { Area = "User" })">@localizer["CancelSub"]</a>
                 }
                 else if (!string.IsNullOrWhiteSpace(Model.StripeCustomer))
                 {
-                    <a title="Manage Your Sub" class="btn btn-info" href="@Model.StripeCustomerPortalUrl">@localizer["ManageYourSubscription"]</a>
+                    <a title="@localizer["ManageYourSubscription"]" class="btn btn-info" href="@Model.StripeCustomerPortalUrl">@localizer["ManageYourSubscription"]</a>
                 }
             </div>
         </div>
@@ -280,7 +281,7 @@
                             else
                             {
                                 <span>
-                                    @currencySymbol@Model.Plan.Cost.ToString("N2")<small>/@localizer["month"]</small>
+                                    @currencySymbol@Model.Plan.Cost.ToString("N2")<small>/@localizer["Month"]</small>
                                 </span>
                             }
                         </h3>
@@ -289,8 +290,8 @@
                 <div class="row">
                     <div class="col-xs-12">
                         <h3>
-                            <span class="">@Model.PersonnelCount</span>/@Model.PersonnelLimit
-                            <small>@localizer["Entities"]</small>
+                            <span class="">@Model.PersonnelCount</span>/@(Model.PersonnelLimit == "Unlimited" ? screenText["Subscription.Unlimited"].Value : Model.PersonnelLimit)
+                            <small>@screenText["Subscription.Entities"]</small>
                         </h3>
                         <div class="progress">
                             <div class="progress-bar @ViewBag.PersonnelBarStyle" style="width: @Model.PersonnelBarPrecent%"></div>
@@ -318,11 +319,11 @@
                             <div class="panel-heading">
                                 <div class="panel-options">
                                     <ul class="nav nav-tabs">
-                                        <li class="@Model.IsEntitiesTabActive()"><a href="#tab-1" data-toggle="tab" aria-expanded="false">Entities</a></li>
+                                        <li class="@Model.IsEntitiesTabActive()"><a href="#tab-1" data-toggle="tab" aria-expanded="false">@screenText["Subscription.Entities"]</a></li>
 
                                         @if (Model.Plan != null && Model.Plan.PlanId < 36 && Model.Plan.PlanId != 1)
                                         {
-                                            <li class="@Model.IsLegacyTabActive()"><a href="#tab-2" data-toggle="tab" aria-expanded="true">Legacy Plan</a></li>
+                                            <li class="@Model.IsLegacyTabActive()"><a href="#tab-2" data-toggle="tab" aria-expanded="true">@screenText["Subscription.LegacyPlan"]</a></li>
                                         }
                                     </ul>
                                 </div>
@@ -333,14 +334,15 @@
 
                                         @if (Model.Plan == null || Model.Plan.PlanId == 1)
                                         {
-                                            <p>Select the number of Entities (Users + Units) you require using the slider or text box below.
-                                                @if (!isEU) { <text>Your first 10 entities are included at no charge — each</text> } else { <text>Each</text> }
-                                                additional pack of 10 entities is billed at the rate shown. Select "Buy Yearly" or "Buy Monthly" to proceed to checkout.</p>
+                                            <p>@screenText["Subscription.SelectEntities"]
+                                                @screenText["Subscription.EntitiesPacks"]
+                                                @if (!isEU) { <text>@screenText["Subscription.FreeEntitiesNote"]</text> }
+                                                @screenText["Subscription.SelectBuy", "\"" + localizer["BuyYearly"].Value + "\"", "\"" + localizer["BuyMonthly"].Value + "\""]</p>
 
                                             @if (isEU)
                                             {
                                                 <div class="alert alert-info" style="font-size:13px;">
-                                                    <strong>European Region</strong> — Pricing includes GDPR-compliant data hosting. All prices shown in EUR (@currencySymbol) with a regional adjustment. No free tier is available.
+                                                    <strong>@screenText["Subscription.EuropeanRegion"]</strong> — @screenText["Subscription.EuropeanPricing", currencySymbol]
                                                 </div>
                                             }
 
@@ -349,8 +351,8 @@
                                                 <form class="form-horizontal form-pricing" role="form">
 
                                                     <div class="price-slider">
-                                                        <h4 class="great">Entities</h4>
-                                                        <span>Users or Units sold in packs of 10</span>
+                                                        <h4 class="great">@screenText["Subscription.Entities"]</h4>
+                                                        <span>@screenText["Subscription.PacksOfTen"]</span>
                                                         <div class="col-sm-12">
                                                             <div id="slider">
                                                                 <div id="custom-handle" class="ui-slider-handle">
@@ -365,20 +367,20 @@
                                                     <div class="price-form">
                                                         <div class="form-group">
                                                             <div class="col-sm-12 text-center">
-                                                                <input id="amount-input" type="number" pattern="[0-9]" min="10" max="2000" step="10" value="10" /> <span>Entities</span>
+                                                                <input id="amount-input" type="number" pattern="[0-9]" min="10" max="2000" step="10" value="10" /> <span>@screenText["Subscription.Entities"]</span>
                                                             </div>
                                                         </div>
                                                         <div class="form-group">
-                                                            <label for="amount" class="col-sm-6 control-label">Monthly (@currencySymbol): </label>
-                                                            <span class="help-text">Monthly billing amount</span>
+                                                            <label for="amount" class="col-sm-6 control-label">@screenText["Subscription.MonthlyAmount", currencySymbol] </label>
+                                                            <span class="help-text">@screenText["Subscription.MonthlyAmountHelp"]</span>
                                                             <div class="col-sm-6">
                                                                 <input type="hidden" id="amount" class="form-control">
                                                                 <p class="price lead" id="monthly-label">0.00</p>
                                                             </div>
                                                         </div>
                                                         <div class="form-group">
-                                                            <label for="duration" class="col-sm-6 control-label">Yearly (@currencySymbol): </label>
-                                                            <span class="help-text">Yearly (annual) billing amount</span>
+                                                            <label for="duration" class="col-sm-6 control-label">@screenText["Subscription.YearlyAmount", currencySymbol] </label>
+                                                            <span class="help-text">@screenText["Subscription.YearlyAmountHelp"]</span>
                                                             <div class="col-sm-6">
                                                                 <input type="hidden" id="duration" class="form-control">
                                                                 <p class="price lead" id="yearly-label">0.00</p>
@@ -411,26 +413,26 @@
                                         else if (Model.Plan.PlanId >= 36)
                                         {
                                             <div class="alert alert-info alert-block">
-                                                <h4 class="alert alert-heading">Active Subscription</h4>
-                                                You currently have an activate subscription, thank you! To update the amount of entities you need, update your billing information, or cancel your subscription please use the "Manage Your Subscription" button. If you are a Invoice customer, please contact us to update your subscription.
+                                                <h4 class="alert alert-heading">@screenText["Subscription.ActiveSubscription"]</h4>
+                                                @screenText["Subscription.ActiveSubscriptionText"]
                                             </div>
 
                                             <div class="text-center">
                                                 @if (Model.IsPaddleDepartment)
                                                 {
-                                                    <a title="Cancel" class="btn btn-danger" href="@Url.Action("Cancel", "Subscription", new { Area = "User" })">@localizer["CancelSub"]</a>
+                                                    <a title="@commonLocalizer["Cancel"]" class="btn btn-danger" href="@Url.Action("Cancel", "Subscription", new { Area = "User" })">@localizer["CancelSub"]</a>
                                                 }
                                                 else if (!string.IsNullOrWhiteSpace(Model.StripeCustomer))
                                                 {
-                                                    <a title="Manage Your Sub" class="btn btn-info" href="@Model.StripeCustomerPortalUrl">@localizer["ManageYourSubscription"]</a>
+                                                    <a title="@localizer["ManageYourSubscription"]" class="btn btn-info" href="@Model.StripeCustomerPortalUrl">@localizer["ManageYourSubscription"]</a>
                                                 }
                                             </div>
                                         }
                                         else if (Model.Plan.PlanId != 1)
                                         {
                                             <div class="alert alert-info alert-block">
-                                                <h4 class="alert alert-heading">Active Legacy Subscription</h4>
-                                                You currently have an active legacy subscription. To change over to the Entity based subscription, please cancel your current subscription and then sign up for a new one. If you are a Invoice customer, please contact us to update your subscription. Click on the "Legacy Plan" tab to see more information about your current plan.
+                                                <h4 class="alert alert-heading">@screenText["Subscription.ActiveLegacySubscription"]</h4>
+                                                @screenText["Subscription.ActiveLegacySubscriptionText"]
                                             </div>
                                         }
                                     </div>
@@ -439,14 +441,14 @@
                                             <div class="col-xs-12">
                                                 <div class="alert alert-danger alert-block">
                                                     <h4 class="alert alert-heading">@localizer["Warning"]</h4>
-                                                    You are on a Legacy Plan. We do not offer these plans anymore. You can stay on this plan as long as you wish, but you will not be able to upgrade or downgrade your plan. If you wish to change your plan, you will need to cancel your current plan and then sign up for a new plan. We do not raise prices on departments with active billing relationships, so you can stay on this plan as long as you wish, you will need to use the "Change Billing Info" button below if you are using a Credit Card to pay. If you bill via Invoice your cost will stay the same if you renew.
+                                                    @screenText["Subscription.LegacyPlanText"]
                                                 </div>
 
                                                 <div class="text-center">
                                                     @if (!string.IsNullOrWhiteSpace(Model.StripeCustomer))
                                                     {
-                                                        <a title="Update or Change Billing Info" class="btn btn-success" href="#" onclick="stripeUpdate();">@localizer["ChangeBillingInfo"]</a>
-                                                        <a title="Cancel" class="btn btn-danger" href="@Url.Action("Cancel", "Subscription", new { Area = "User" })">@localizer["CancelSub"]</a>
+                                                        <a title="@localizer["ChangeBillingInfo"]" class="btn btn-success" href="#" onclick="stripeUpdate();">@localizer["ChangeBillingInfo"]</a>
+                                                        <a title="@commonLocalizer["Cancel"]" class="btn btn-danger" href="@Url.Action("Cancel", "Subscription", new { Area = "User" })">@localizer["CancelSub"]</a>
                                                     }
                                                 </div>
                                             </div>
@@ -559,6 +561,8 @@
                 <script src="https://js.stripe.com/v3/"></script>
             }
 
+            <partial name="_CheckoutTexts" />
+
             <script>
                 @if (!Model.IsPaddleDepartment) {
                     @:var stripe = Stripe('@Model.StripeKey');
@@ -601,7 +605,7 @@
 
                 function ensurePaddleInitialized() {
                     if (!paddleReady) {
-                        return Promise.reject(new Error(paddleConfigurationError || "Paddle checkout is not configured correctly. Please contact support."));
+                        return Promise.reject(new Error(paddleConfigurationError || checkoutText.paddleNotConfigured));
                     }
 
                     if (window.resgridPaddleInitialized && window.Paddle) {
@@ -633,7 +637,7 @@
                         script.onload = completeInitialization;
                         script.onerror = function () {
                             paddleInitializationPromise = null;
-                            reject(new Error("Unable to load Paddle checkout. Please try again."));
+                            reject(new Error(checkoutText.paddleLoadFailed));
                         };
 
                         document.head.appendChild(script);
@@ -644,10 +648,9 @@
 
                 function stripeCheckout(id) {
                     const amount = slider == 1 ? val : $("#amount").val();
-                    const minAmount = IS_EU ? 10 : 20;
 
-                    if (amount && amount >= minAmount && (!IS_EU ? amount > 10 : true)) {
-                        const packs = IS_EU ? (amount / 10) : (amount / 10) - 1;
+                    if (amount && amount >= 10) {
+                        const packs = amount / 10;
 
                         $.ajax({
                             url: resgrid.absoluteBaseUrl + '/User/Subscription/GetStripeSession?id=' + id + '&count=' + packs + discountQuery,
@@ -659,17 +662,17 @@
                                     sessionId: data.SessionId
                                 }).then(function (result) {
                                     if (result.error) {
-                                        swal({ title: "Purchase Error", text: "Error redirecting to Stripe: " + result.error.message, icon: "error", buttons: true, dangerMode: false });
+                                        swal({ title: checkoutText.purchaseError, text: checkoutText.stripeRedirectError.split('{0}').join(result.error.message), icon: "error", buttons: true, dangerMode: false });
                                     }
                                 });
                             } else {
-                                swal({ title: "Checkout Error", text: "Unable to create a checkout session. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                                swal({ title: checkoutText.checkoutError, text: checkoutText.sessionFailed, icon: "error", buttons: true, dangerMode: false });
                             }
                         }).fail(function () {
-                            swal({ title: "Connection Error", text: "Unable to reach the server. Please check your connection and try again.", icon: "error", buttons: true, dangerMode: false });
+                            swal({ title: checkoutText.connectionError, text: checkoutText.serverUnreachable, icon: "error", buttons: true, dangerMode: false });
                         });
                     } else {
-                        swal({ title: "Cannot Purchase", text: "Please select more entities to purchase a plan.", icon: "warning", buttons: true, dangerMode: false });
+                        swal({ title: checkoutText.cannotPurchase, text: checkoutText.selectMoreEntities, icon: "warning", buttons: true, dangerMode: false });
                     }
                 }
 
@@ -695,15 +698,14 @@
 
                 function paddleCheckout(id) {
                     if (!paddleReady) {
-                        swal({ title: "Checkout Unavailable", text: paddleConfigurationError || "Paddle checkout is not configured correctly. Please contact support.", icon: "error", buttons: true, dangerMode: false });
+                        swal({ title: checkoutText.checkoutUnavailable, text: paddleConfigurationError || checkoutText.paddleNotConfigured, icon: "error", buttons: true, dangerMode: false });
                         return;
                     }
 
                     const amount = slider == 1 ? val : $("#amount").val();
-                    const minAmount = IS_EU ? 10 : 20;
 
-                    if (amount && amount >= minAmount && (!IS_EU ? amount > 10 : true)) {
-                        const packs = IS_EU ? (amount / 10) : (amount / 10) - 1;
+                    if (amount && amount >= 10) {
+                        const packs = amount / 10;
 
                         $.ajax({
                             url: resgrid.absoluteBaseUrl + '/User/Subscription/GetPaddleCheckout?id=' + id + '&count=' + packs + discountQuery,
@@ -712,7 +714,7 @@
                         }).done(function (data) {
                             if (data) {
                                 if (data.HasActiveSub) {
-                                    swal({ title: "Active Subscription", text: "You already have an active subscription. Please manage your existing subscription instead.", icon: "warning", buttons: true, dangerMode: false });
+                                    swal({ title: checkoutText.activeSubscription, text: checkoutText.alreadySubscribed, icon: "warning", buttons: true, dangerMode: false });
                                     return;
                                 }
 
@@ -723,17 +725,17 @@
                                             transactionId: data.TransactionId
                                         });
                                     }).catch(function (error) {
-                                        swal({ title: "Checkout Error", text: (error && error.message) || "Unable to initialize Paddle checkout. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                                        swal({ title: checkoutText.checkoutError, text: (error && error.message) || checkoutText.paddleInitializeFailed, icon: "error", buttons: true, dangerMode: false });
                                     });
                                     return;
                                 }
 
                                 if (!data.PriceId) {
-                                    swal({ title: "Checkout Error", text: "Unable to create a checkout session. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                                    swal({ title: checkoutText.checkoutError, text: checkoutText.sessionFailed, icon: "error", buttons: true, dangerMode: false });
                                     return;
                                 }
                                 if (!/^pri_/.test(data.PriceId)) {
-                                    swal({ title: "Checkout Error", text: "Paddle checkout returned an unsupported checkout payload. Please contact support.", icon: "error", buttons: true, dangerMode: false });
+                                    swal({ title: checkoutText.checkoutError, text: checkoutText.paddleUnsupportedPayload, icon: "error", buttons: true, dangerMode: false });
                                     return;
                                 }
 
@@ -749,16 +751,16 @@
                                 ensurePaddleInitialized().then(function () {
                                     Paddle.Checkout.open(checkoutSettings);
                                 }).catch(function (error) {
-                                    swal({ title: "Checkout Error", text: (error && error.message) || "Unable to initialize Paddle checkout. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                                    swal({ title: checkoutText.checkoutError, text: (error && error.message) || checkoutText.paddleInitializeFailed, icon: "error", buttons: true, dangerMode: false });
                                 });
                             } else {
-                                swal({ title: "Checkout Error", text: "Unable to create a checkout session. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                                swal({ title: checkoutText.checkoutError, text: checkoutText.sessionFailed, icon: "error", buttons: true, dangerMode: false });
                             }
                         }).fail(function (xhr) {
-                            swal({ title: "Checkout Error", text: getAjaxErrorMessage(xhr, "Unable to reach the server. Please check your connection and try again."), icon: "error", buttons: true, dangerMode: false });
+                            swal({ title: checkoutText.checkoutError, text: getAjaxErrorMessage(xhr, checkoutText.serverUnreachable), icon: "error", buttons: true, dangerMode: false });
                         });
                     } else {
-                        swal({ title: "Cannot Purchase", text: "Please select more entities to purchase a plan.", icon: "warning", buttons: true, dangerMode: false });
+                        swal({ title: checkoutText.cannotPurchase, text: checkoutText.selectMoreEntities, icon: "warning", buttons: true, dangerMode: false });
                     }
                 }
 
@@ -814,7 +816,7 @@
                 function update(sliderFlag, sliderVal) {
                     let handle = $("#handle-text");
                     var $amount = sliderFlag == 1 ? sliderVal : $("#amount").val();
-                    var showButtons = IS_EU ? ($amount >= 10) : ($amount > 10);
+                    var showButtons = $amount >= 10;
 
                     handle.text($amount);
                     $("#amount").val($amount);
@@ -840,7 +842,6 @@
 
                 const calculateCostFromUsers = (totalNumUsers, isMonthly) => {
                     const pricingTiersMonthly = [
-                        { marginalUserSlots: 1, costPerUser: 0.0 },
                         { marginalUserSlots: 5, costPerUser: 20.0 },
                         { marginalUserSlots: 100, costPerUser: 2.0 },
                         { marginalUserSlots: 1000, costPerUser: 1.5 },
@@ -849,7 +850,6 @@
                     ];
 
                     const pricingTiersYearly = [
-                        { marginalUserSlots: 1, costPerUser: 0.0 },
                         { marginalUserSlots: 5, costPerUser: 200.0 },
                         { marginalUserSlots: 100, costPerUser: 20.0 },
                         { marginalUserSlots: 1000, costPerUser: 15.0 },
@@ -863,10 +863,11 @@
 
                     let tiers;
                     if (IS_EU) {
+                        // The first EU tier is one pack longer.
                         tiers = [{
-                            marginalUserSlots: baseTiers[0].marginalUserSlots + baseTiers[1].marginalUserSlots,
-                            costPerUser: baseTiers[1].costPerUser
-                        }].concat(baseTiers.slice(2));
+                            marginalUserSlots: baseTiers[0].marginalUserSlots + 1,
+                            costPerUser: baseTiers[0].costPerUser
+                        }].concat(baseTiers.slice(1));
                     } else {
                         tiers = baseTiers;
                     }

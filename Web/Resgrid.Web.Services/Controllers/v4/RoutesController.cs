@@ -58,11 +58,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public async Task<ActionResult<GetRoutePlansResult>> GetRoutePlans()
 		{
 			var plans = await _routeService.GetRoutePlansForDepartmentAsync(DepartmentId);
+			var stopCounts = await _routeService.GetRouteStopCountsForDepartmentAsync(DepartmentId);
 			var result = new GetRoutePlansResult();
 
 			foreach (var plan in plans)
 			{
-				var stops = await _routeService.GetRouteStopsForPlanAsync(plan.RoutePlanId);
 				result.Data.Add(new RoutePlanResultData
 				{
 					RoutePlanId = plan.RoutePlanId,
@@ -71,7 +71,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					UnitId = plan.UnitId,
 					RouteStatus = plan.RouteStatus,
 					RouteColor = plan.RouteColor,
-					StopsCount = stops.Count,
+					StopsCount = stopCounts.TryGetValue(plan.RoutePlanId, out var stops) ? stops : 0,
 					EstimatedDistanceMeters = plan.EstimatedDistanceMeters,
 					EstimatedDurationSeconds = plan.EstimatedDurationSeconds,
 					MapboxRouteProfile = plan.MapboxRouteProfile,
@@ -401,7 +401,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return NotFound();
 
 			var unit = await _unitsService.GetUnitByIdAsync(input.UnitId);
-			if (unit == null || unit.DepartmentId != DepartmentId)
+			if (unit == null || unit.DepartmentId != DepartmentId || unit.IsDeleted)
 				return NotFound();
 
 			// As on the web Start Route page: only an active plan can be run.
@@ -554,12 +554,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<GetRouteInstancesResult>> GetActiveRoutes()
 		{
-			var instances = await _routeService.GetInstancesForDepartmentAsync(DepartmentId);
-			var active = instances.Where(i => i.Status == (int)RouteInstanceStatus.InProgress || i.Status == (int)RouteInstanceStatus.Paused);
+			// The active runs only (not everything the department ever ran), each reloaded because that read leaves out the notes.
+			var active = await _routeService.GetActiveInstancesForDepartmentAsync(DepartmentId);
 
 			var result = new GetRouteInstancesResult();
-			foreach (var instance in active)
+			foreach (var summary in active)
 			{
+				var instance = await _routeService.GetInstanceByIdAsync(summary.RouteInstanceId) ?? summary;
 				result.Data.Add(MapInstanceToResult(instance));
 			}
 
@@ -580,11 +581,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (plan == null || plan.DepartmentId != DepartmentId)
 				return NotFound();
 
-			var instances = await _routeService.GetInstancesForDepartmentAsync(DepartmentId);
-			var filtered = instances.Where(i => i.RoutePlanId == routePlanId);
+			var instances = await _routeService.GetInstancesForPlanAsync(DepartmentId, routePlanId);
 
 			var result = new GetRouteInstancesResult();
-			foreach (var instance in filtered)
+			foreach (var instance in instances)
 			{
 				var data = MapInstanceToResult(instance);
 				data.RoutePlanName = plan.Name;
@@ -913,7 +913,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var result = new GetStopContactResult
 			{
-				Data = MapContactToResult(contact, stop.RouteStopId, stop.Name)
+				Data = MapContactToResult(contact, stop, CanViewContacts())
 			};
 
 			ResponseHelper.PopulateV4ResponseData(result);
@@ -937,7 +937,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var result = new GetRouteContactsResult();
 
 			var seenContactIds = new HashSet<string>();
-			var resolved = new List<(Contact Contact, string RouteStopId, string StopName)>();
+			var resolved = new List<(Contact Contact, RouteStop Stop)>();
 			foreach (var stop in stops.Where(s => !string.IsNullOrWhiteSpace(s.ContactId)))
 			{
 				if (!seenContactIds.Add(stop.ContactId))
@@ -945,7 +945,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 				var contact = await _contactsService.GetContactByIdAsync(stop.ContactId);
 				if (contact != null && contact.DepartmentId == DepartmentId)
-					resolved.Add((contact, stop.RouteStopId, stop.Name));
+					resolved.Add((contact, stop));
 			}
 
 			// One batched resolution for the whole route rather than one broker round trip per stop.
@@ -953,8 +953,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				resolved.Select(r => r.Contact).ToList(),
 				Request.Headers[DataProtectionController.GrantHeader].ToString(), UserId);
 
+			var canViewContacts = CanViewContacts();
 			foreach (var entry in resolved)
-				result.Data.Add(MapContactToResult(entry.Contact, entry.RouteStopId, entry.StopName));
+				result.Data.Add(MapContactToResult(entry.Contact, entry.Stop, canViewContacts));
 
 			result.PageSize = result.Data.Count;
 			ResponseHelper.PopulateV4ResponseData(result);
@@ -1376,8 +1377,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<GetActiveRouteInstancesResult>> GetActiveRouteInstances()
 		{
-			var instances = await _routeService.GetInstancesForDepartmentAsync(DepartmentId);
-			var active = instances.Where(i => i.Status == (int)RouteInstanceStatus.InProgress || i.Status == (int)RouteInstanceStatus.Paused);
+			var active = await _routeService.GetActiveInstancesForDepartmentAsync(DepartmentId);
 
 			var result = new GetActiveRouteInstancesResult();
 			foreach (var instance in active)
@@ -1429,12 +1429,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public async Task<ActionResult<GetScheduledRoutesResult>> GetScheduledRoutes()
 		{
 			var plans = await _routeService.GetRoutePlansForDepartmentAsync(DepartmentId);
+			var schedules = (await _routeService.GetSchedulesForDepartmentAsync(DepartmentId)).Where(s => s.IsActive)
+				.ToLookup(s => s.RoutePlanId, StringComparer.OrdinalIgnoreCase);
 			var result = new GetScheduledRoutesResult();
 
 			foreach (var plan in plans)
 			{
-				var schedules = await _routeService.GetSchedulesForPlanAsync(plan.RoutePlanId);
-				foreach (var schedule in schedules.Where(s => s.IsActive))
+				foreach (var schedule in schedules[plan.RoutePlanId])
 				{
 					result.Data.Add(new ScheduledRouteResultData
 					{
@@ -1461,13 +1462,35 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		#region Helpers
 
-		private static RouteStopContactResultData MapContactToResult(Contact contact, string routeStopId, string stopName)
+		private bool CanViewContacts()
 		{
+			return User?.HasClaim(ResgridClaimTypes.Resources.Contacts, ResgridClaimTypes.Actions.View) ?? false;
+		}
+
+		/// <param name="canViewContacts">
+		/// False (the View Contacts permission is restricted): the driver gets who to ask for and the phone number typed on the
+		/// stop itself, nothing else of the contact record.
+		/// </param>
+		private static RouteStopContactResultData MapContactToResult(Contact contact, RouteStop stop, bool canViewContacts)
+		{
+			if (!canViewContacts)
+				return new RouteStopContactResultData
+				{
+					ContactId = contact.ContactId,
+					RouteStopId = stop.RouteStopId,
+					StopName = stop.Name,
+					ContactType = contact.ContactType,
+					FirstName = contact.FirstName,
+					LastName = contact.LastName,
+					CompanyName = contact.CompanyName,
+					CellPhoneNumber = stop.ContactNumber
+				};
+
 			return new RouteStopContactResultData
 			{
 				ContactId = contact.ContactId,
-				RouteStopId = routeStopId,
-				StopName = stopName,
+				RouteStopId = stop.RouteStopId,
+				StopName = stop.Name,
 				ContactType = contact.ContactType,
 				FirstName = contact.FirstName,
 				LastName = contact.LastName,

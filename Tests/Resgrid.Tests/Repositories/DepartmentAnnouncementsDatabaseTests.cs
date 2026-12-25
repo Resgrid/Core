@@ -170,6 +170,25 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test]
+		public async Task A_long_history_is_listed_with_every_audience()
+		{
+			await Repository().CreateAsync(New("a", Now.AddHours(-1)));
+			await using (var connection = Connect(_connection))
+			{
+				const string columns = "DepartmentId, Title, Body, StartsOn, EndsOn, Revision, SendPush, CreatedOn, CreatedByUserId, UpdatedOn, UpdatedByUserId";
+				var (announcements, audiences) = (Table("DepartmentAnnouncements"), Table("DepartmentAnnouncementAudiences"));
+				for (var i = 0; i < 12; i++) // doubled to 4,096, over SQL Server's 2,100 parameters
+					await connection.ExecuteAsync($"INSERT INTO {announcements} ({columns}) SELECT {columns} FROM {announcements}");
+				await connection.ExecuteAsync($"DELETE FROM {audiences}");
+				await connection.ExecuteAsync($"INSERT INTO {audiences} (DepartmentAnnouncementId, Kind, RefId, DepartmentId) SELECT DepartmentAnnouncementId, 1, '12', DepartmentId FROM {announcements}");
+			}
+
+			var all = await Repository().GetForDepartmentAsync(DepartmentId);
+
+			all.Should().HaveCount(4096).And.OnlyContain(a => a.Audience.Count == 1 && a.Audience[0].DepartmentAnnouncementId == a.DepartmentAnnouncementId);
+		}
+
+		[Test]
 		public async Task A_member_is_given_what_is_showing_and_not_closed_oldest_first()
 		{
 			var second = await Repository().CreateAsync(New("second", Now.AddHours(-1)));

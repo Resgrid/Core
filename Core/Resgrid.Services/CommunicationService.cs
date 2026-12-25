@@ -1060,6 +1060,9 @@ namespace Resgrid.Services
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(call.DepartmentId))
 				return false;
 
+			if (await IsUnitHeldBackAsync(call.DepartmentId, unitId))
+				return false;
+
 			var safeCall = await _protectedProjectionService.BuildNotificationSafeCallAsync(call.DepartmentId, call, ProtectedDataEgressChannel.Push);
 
 			// A notice, not a dispatch: the notification sound and priority, never the call's dispatch tone.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -13,6 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
+using Moq;
 using NUnit.Framework;
 using Resgrid.Web.Helpers;
 using WebOptimizer;
@@ -77,6 +79,38 @@ namespace Resgrid.Tests.Web
 			}
 
 			allErrors.Should().BeEmpty();
+		}
+
+		[Test]
+		public void First_lookups_at_once_copy_the_assets_items_once()
+		{
+			// Copying them is unlocked: a second copy could run while a request that has the first wrapper expands the asset.
+			var copies = 0;
+			var asset = new Mock<IAsset>();
+			asset.SetupGet(a => a.Items).Returns(() =>
+			{
+				Interlocked.Increment(ref copies);
+				Thread.Sleep(50);
+				return new Dictionary<string, object>();
+			});
+			var shared = asset.Object;
+			var inner = new Mock<IAssetPipeline>();
+			inner.Setup(p => p.TryGetAssetFromRoute("/js/a.js", out shared)).Returns(true);
+			var pipeline = new SynchronizedAssetPipeline(inner.Object);
+			var found = new ConcurrentBag<IAsset>();
+			using var start = new Barrier(Requests);
+
+			var threads = Enumerable.Range(0, Requests).Select(_ => new Thread(() =>
+			{
+				start.SignalAndWait();
+				pipeline.TryGetAssetFromRoute("/js/a.js", out var wrapped);
+				found.Add(wrapped);
+			})).ToList();
+			threads.ForEach(t => t.Start());
+			threads.ForEach(t => t.Join());
+
+			copies.Should().Be(1);
+			found.Should().HaveCount(Requests).And.OnlyContain(a => ReferenceEquals(a, found.First()));
 		}
 
 		[Test]

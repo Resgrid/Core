@@ -78,11 +78,16 @@ namespace Resgrid.Repositories.DataRepository
 			var rows = announcements.Select(AsUtc).ToList();
 			if (rows.Count == 0) return rows;
 
-			var rules = (await QueryAsync<DepartmentAnnouncementAudience>(
-				$"SELECT * FROM {Tbl("DepartmentAnnouncementAudiences")} WHERE {InList("DepartmentAnnouncementId", "Ids")} ORDER BY {Col("Kind")}, {Col("RefId")}",
-				new { Ids = InListValue(rows.Select(r => r.DepartmentAnnouncementId)) }, cancellationToken)).ToLookup(r => r.DepartmentAnnouncementId);
-			foreach (var row in rows)
-				row.Audience = rules[row.DepartmentAnnouncementId].Where(r => r.DepartmentId == row.DepartmentId).ToList();
+			// In batches: the list includes every ended and withdrawn announcement, and SQL Server takes at most 2,100 parameters.
+			foreach (var batch in rows.Chunk(500))
+			{
+				var rules = (await QueryAsync<DepartmentAnnouncementAudience>(
+					$"SELECT * FROM {Tbl("DepartmentAnnouncementAudiences")} WHERE {InList("DepartmentAnnouncementId", "Ids")} ORDER BY {Col("Kind")}, {Col("RefId")}",
+					new { Ids = InListValue(batch.Select(r => r.DepartmentAnnouncementId)) }, cancellationToken)).ToLookup(r => r.DepartmentAnnouncementId);
+				foreach (var row in batch)
+					row.Audience = rules[row.DepartmentAnnouncementId].Where(r => r.DepartmentId == row.DepartmentId).ToList();
+			}
+
 			return rows;
 		}
 

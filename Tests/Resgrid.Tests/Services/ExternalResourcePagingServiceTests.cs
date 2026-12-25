@@ -11,6 +11,7 @@ using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 using Resgrid.Services;
+using Resgrid.Tests.Helpers;
 
 namespace Resgrid.Tests.Services
 {
@@ -77,7 +78,7 @@ namespace Resgrid.Tests.Services
 			(await _service.IsMemberHeldBackAsync(DepartmentId, "Partner")).Should().BeFalse("half an answer is not used");
 		}
 
-		[Test]
+		[Test, BroadcastEnabled]
 		public async Task Nothing_about_a_call_is_sent_to_a_held_back_unit_or_member()
 		{
 			var push = new Mock<IPushService>();
@@ -106,6 +107,7 @@ namespace Resgrid.Tests.Services
 			(await communication.SendUnitCallAsync(call, unit, null)).Should().BeFalse();
 			(await communication.SendUnitCallRenotificationAsync(call, unit, 1, 3, DispatchRenotifyChannels.Push)).Should().BeFalse();
 			(await communication.SendCancelUnitCallAsync(call, unit, null)).Should().BeFalse();
+			(await communication.SendCallClosedUnitAsync(call, 20, call.Department)).Should().BeFalse();
 
 			push.VerifyNoOtherCalls();
 			sms.VerifyNoOtherCalls();
@@ -116,6 +118,8 @@ namespace Resgrid.Tests.Services
 			// The same unit send goes out for the department's own.
 			await communication.SendUnitCallAsync(call, new CallDispatchUnit { CallId = 5, UnitId = 30 }, null);
 			push.Verify(x => x.PushCallUnit(It.IsAny<StandardPushCall>(), 30, It.IsAny<DepartmentCallPriority>()), Times.Once);
+			await communication.SendCallClosedUnitAsync(call, 30, call.Department);
+			push.Verify(x => x.PushNotificationUnit(It.IsAny<StandardPushMessage>(), 30), Times.Once);
 		}
 	}
 }

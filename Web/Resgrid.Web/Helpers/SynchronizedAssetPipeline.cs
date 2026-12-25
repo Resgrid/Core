@@ -29,6 +29,7 @@ namespace Resgrid.Web.Helpers
 	{
 		private readonly IAssetPipeline _inner;
 		private readonly ConditionalWeakTable<IAsset, SynchronizedAsset> _assets = new();
+		private readonly object _wrap = new();
 
 		public SynchronizedAssetPipeline(IAssetPipeline inner)
 		{
@@ -52,7 +53,15 @@ namespace Resgrid.Web.Helpers
 				return false;
 
 			// One wrapper per asset, so every request for it shares the same lock.
-			asset = _assets.GetValue(asset, a => new SynchronizedAsset(a));
+			if (!_assets.TryGetValue(asset, out var synchronized))
+			{
+				// GetValue runs its factory outside its own lock. A second wrapper could then be copying the asset's Items while a
+				// request that already has the first one expands the asset, which writes them.
+				lock (_wrap)
+					synchronized = _assets.GetValue(asset, a => new SynchronizedAsset(a));
+			}
+
+			asset = synchronized;
 			return true;
 		}
 

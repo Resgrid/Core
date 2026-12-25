@@ -175,6 +175,31 @@ namespace Resgrid.Tests.Web.User
 			model.Expires.Should().Be("Never");
 		}
 
+		[TestCase("", true)]
+		[TestCase("10", true)]
+		[TestCase("11", false)]
+		public async Task Index_on_a_self_hosted_server_lists_enhanced_ai_only_for_departments_that_have_it(string listed, bool shown)
+		{
+			var (url, on, departments) = (Resgrid.Config.SystemBehaviorConfig.BillingApiBaseUrl, Resgrid.Config.SystemBehaviorConfig.SelfHostedEntitlements, Resgrid.Config.AiConfig.SelfHostedDepartmentIds);
+			try
+			{
+				Resgrid.Config.SystemBehaviorConfig.BillingApiBaseUrl = "";
+				Resgrid.Config.SystemBehaviorConfig.SelfHostedEntitlements = true;
+				Resgrid.Config.AiConfig.SelfHostedDepartmentIds = listed;
+
+				var model = await IndexModelAsync(BuildController());
+
+				var visible = model.Addons.Where(a => a.IsVisible(model.HasActiveSubscription)).ToList();
+				visible.Any(a => a.Definition.Type == PlanAddonTypes.EnhancedAi && a.IncludedOnThisServer).Should().Be(shown);
+				visible.Any(a => a.Definition.Type == PlanAddonTypes.EnhancedAi).Should().Be(shown);
+				visible.Single(a => a.Definition.Type == PlanAddonTypes.ReadinessPro).IncludedOnThisServer.Should().BeTrue("the list limits Enhanced AI only");
+			}
+			finally
+			{
+				(Resgrid.Config.SystemBehaviorConfig.BillingApiBaseUrl, Resgrid.Config.SystemBehaviorConfig.SelfHostedEntitlements, Resgrid.Config.AiConfig.SelfHostedDepartmentIds) = (url, on, departments);
+			}
+		}
+
 		[Test]
 		public async Task Index_offers_an_addon_only_while_its_toggle_is_on()
 		{

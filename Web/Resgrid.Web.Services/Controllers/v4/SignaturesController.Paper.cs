@@ -16,6 +16,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 	/// </summary>
 	public partial class SignaturesController
 	{
+		/// <summary>Records who signed a paper copy of the subject, with the member's own attestation bound to its current revision.</summary>
 		[HttpPost("RecordPaperSignature")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]

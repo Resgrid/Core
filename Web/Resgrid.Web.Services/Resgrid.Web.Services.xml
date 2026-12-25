@@ -8943,6 +8943,9 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.SignaturesController.CanActOnAsync(Resgrid.Model.SignatureSubjectKinds,System.String)">
             <summary>The member may act on the subject in its own module (the web pages' rule).</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SignaturesController.RecordPaperSignature(Resgrid.Web.Services.Controllers.v4.PaperSignatureInput,System.Threading.CancellationToken)">
+            <summary>Records who signed a paper copy of the subject, with the member's own attestation bound to its current revision.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.SignaturesController.GetSignaturePoint(System.Int32,System.String)">
             <summary>The signature point of one subject for this member; 404 when the kind has no point or the subject is not theirs to see.</summary>
         </member>

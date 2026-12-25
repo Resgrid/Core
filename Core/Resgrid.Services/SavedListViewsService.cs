@@ -55,11 +55,11 @@ namespace Resgrid.Services
 
 			var existing = await _views.GetForListAsync(departmentId, userId, listKey) ?? new List<SavedListView>();
 			var own = existing.Where(v => string.Equals(v.UserId, userId, StringComparison.OrdinalIgnoreCase)).ToList();
-			if (own.Count >= SavedListViewRules.MaxPerMember || (share && existing.Count(v => v.IsShared) >= SavedListViewRules.MaxSharedPerList))
+			// Saving under a name the member already used replaces that view (same sharing rule applies), so it never adds to the limits.
+			var same = own.FirstOrDefault(v => v.IsShared == share && string.Equals(v.Name, cleanName, StringComparison.CurrentCultureIgnoreCase));
+			if (same == null && (own.Count >= SavedListViewRules.MaxPerMember || (share && existing.Count(v => v.IsShared) >= SavedListViewRules.MaxSharedPerList)))
 				return (null, SavedListViewErrors.TooMany);
 
-			// Saving under a name the member already used replaces that view (same sharing rule applies).
-			var same = own.FirstOrDefault(v => v.IsShared == share && string.Equals(v.Name, cleanName, StringComparison.CurrentCultureIgnoreCase));
 			if (same != null)
 				await _views.DeleteViewAsync(departmentId, same.SavedListViewId, CancellationToken.None);
 

@@ -41,7 +41,7 @@ var resgrid;
             function answersHtml(node) {
                 var html = '';
                 (node.answers || []).forEach(function (answer, i) {
-                    var id = 'cf-' + node.key + '-a' + i;
+                    var id = 'cf-' + esc(node.key) + '-a' + i;
                     html += '<div class="rgw-grid caseflow-answer" data-index="' + i + '">';
                     if (node.questionType === 1) {
                         html += '<div class="form-group"><span class="control-label">' + esc(t('answer')) + '</span><div><strong>' + esc(answer.key === 'yes' ? t('yes') : t('no')) + '</strong></div></div>';
@@ -65,7 +65,7 @@ var resgrid;
             }
 
             function nodeHtml(node, index) {
-                var id = 'cf-' + node.key;
+                var id = 'cf-' + esc(node.key);
                 var kind = node.kind === 3 ? t('outcome') : node.kind === 2 ? t('instruction') : (node.stage === 0 ? t('entryQuestion') : t('question'));
                 var html = '<div class="panel panel-default rgw-builder-item caseflow-step" data-key="' + esc(node.key) + '">' +
                     '<div class="panel-heading rgw-builder-heading"><span class="rgw-builder-title">' + esc((index + 1) + '. ' + kind) +

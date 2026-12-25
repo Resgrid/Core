@@ -341,7 +341,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			// Self-hosted (G2): no billing read; each card says what this server includes and what needs a Resgrid-hosted service.
 			if (Resgrid.Config.SelfHostedMode.IsActive)
-				return AddonCatalog.All.Select(definition => SelfHostedAddonEligibility.IsIncluded(definition.Type)
+				return AddonCatalog.All
+					// The operator can limit Enhanced AI to listed departments; for the others it is neither included nor a hosted service.
+					.Where(definition => definition.Type != PlanAddonTypes.EnhancedAi || Resgrid.Config.SelfHostedMode.IsOperatorModelDepartment(DepartmentId))
+					.Select(definition => SelfHostedAddonEligibility.IsIncluded(definition.Type)
 					? new AddonAvailability { Definition = definition, Offered = true, IncludedOnThisServer = true }
 					: new AddonAvailability { Definition = definition, Offered = false, HostedOnly = true }).ToList();
 

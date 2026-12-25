@@ -356,6 +356,23 @@ namespace Resgrid.Tests.Protocols
 			(await Views(full).Service.SaveAsync(Dept, "me", SavedListKeys.Protocols, "one more", "q=a", false, false)).Error.Should().Be(SavedListViewErrors.TooMany);
 		}
 
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task a_view_can_be_replaced_at_the_limit_but_not_added(bool shared)
+		{
+			var limit = shared ? SavedListViewRules.MaxSharedPerList : SavedListViewRules.MaxPerMember;
+			// The shared limit counts every manager's views; only the first of them is this member's.
+			var full = Enumerable.Range(1, limit).Select(i => new SavedListView { SavedListViewId = i, UserId = shared && i > 1 ? "boss" : "me", Name = "v" + i, IsShared = shared }).ToList();
+			var (service, repository) = Views(full);
+
+			(await service.SaveAsync(Dept, "me", SavedListKeys.Protocols, "V1", "q=new", shared, true)).Error.Should().Be(SavedListViewErrors.None);
+			repository.Verify(r => r.DeleteViewAsync(Dept, 1, It.IsAny<CancellationToken>()), Times.Once);
+			repository.Verify(r => r.InsertAsync(It.Is<SavedListView>(v => v.QueryString == "q=new"), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Once);
+
+			(await service.SaveAsync(Dept, "me", SavedListKeys.Protocols, "one more", "q=new", shared, true)).Error.Should().Be(SavedListViewErrors.TooMany);
+			repository.Verify(r => r.DeleteViewAsync(Dept, It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Once, "a refused save removes nothing");
+		}
+
 		[Test]
 		public async Task saving_under_a_used_name_replaces_that_view_and_delete_respects_ownership()
 		{

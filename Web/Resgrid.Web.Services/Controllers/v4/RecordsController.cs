@@ -37,6 +37,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public const int MaxPageSize = 200;
 
 		private readonly IRecordsService _recordsService;
+		private readonly ISignaturePointService _signaturePoints;
+		private readonly IMfaEvidenceService _mfaEvidence;
+		private readonly IMfaPolicyService _mfaPolicy;
 		private readonly IRecordsCutoverService _cutoverService;
 		private readonly IRecordsAuthorizationService _recordsAuthorizationService;
 		private readonly IFeatureToggleService _featureToggleService;
@@ -56,8 +59,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public RecordsController(IRecordsService recordsService, IRecordsCutoverService cutoverService, IRecordsAuthorizationService recordsAuthorizationService,
 			IFeatureToggleService featureToggleService, IDepartmentSettingsService departmentSettingsService, IDepartmentDataProtectionService dataProtectionService,
 			IRecordsSearchService recordsSearch, IRecordAttachmentUploadService uploads, IRecordsApiIdempotencyService idempotency, IRecordsDashboardService dashboard,
-			IRecordDefinitionsService definitions, IRecordsRevealService reveal, IRecordsBulkPacketService bulk)
+			IRecordDefinitionsService definitions, IRecordsRevealService reveal, IRecordsBulkPacketService bulk, ISignaturePointService signaturePoints = null,
+			IMfaEvidenceService mfaEvidence = null, IMfaPolicyService mfaPolicy = null)
 		{
+			_signaturePoints = signaturePoints;
+			_mfaEvidence = mfaEvidence;
+			_mfaPolicy = mfaPolicy;
 			_bulk = bulk;
 			_definitions = definitions;
 			_reveal = reveal;
@@ -756,7 +763,25 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[Authorize(Policy = ResgridResources.Record_Approve)]
 		public Task<ActionResult<RecordResult>> Approve(RecordCommandInput input, CancellationToken cancellationToken)
 		{
-			return CommandAsync(input, false, _ => _recordsService.ApproveAsync(DepartmentId, UserId, input.RecordId, cancellationToken));
+			// S0: the approval is an L2 signature through the shared layer (the signature point records the approval once it is stored); a
+			// session without a fresh step-up is refused with "records_approval_step_up_required" so the app steps up and retries.
+			if (_signaturePoints == null || !_signaturePoints.IsRegistered(SignatureSubjectKinds.RecordApproval))
+				return CommandAsync(input, false, _ => _recordsService.ApproveAsync(DepartmentId, UserId, input.RecordId, cancellationToken));
+
+			return CommandAsync(input, false, async _ =>
+			{
+				var proof = await ApiSignatureProof.BuildAsync(HttpContext, UserId, DepartmentId, _mfaEvidence, _mfaPolicy, cancellationToken);
+				var signed = await _signaturePoints.SignAsync(DepartmentId, UserId, SignatureSubjectKinds.RecordApproval, input.RecordId, proof, cancellationToken);
+				if (signed.NeedsStepUp)
+					throw new InvalidOperationException(Resgrid.Services.Records.IncidentReportsService.ApprovalStepUpRequired);
+				if (signed.Refusal == SignaturePointRefusals.NotFound)
+					throw new UnauthorizedAccessException();
+				if (signed.Refusal == SignaturePointRefusals.ModuleRefused)
+					throw new InvalidOperationException(signed.Error ?? "record_approval_refused");
+				if (!signed.Succeeded)
+					throw new UnauthorizedAccessException();
+				return await _recordsService.GetAsync(DepartmentId, input.RecordId, false);
+			});
 		}
 
 		/// <summary>Finalize: validates, writes the immutable revision and attestation, emits the lifecycle events. Attested must be true. Online-only by design.</summary>

@@ -112,6 +112,8 @@ namespace Resgrid.Workers.Events.Console
 		private static void SetConnectionString()
 		{
 			ConfigProcessor.LoadAndProcessEnvVariables(Configuration.AsEnumerable());
+			// G2: a self-hosted entitlement switch on a server with the Billing API must never start (REQ-G2-01).
+			Resgrid.Config.SelfHostedMode.EnsureConsistentAtStartup();
 
 			// Inject the connection string into the in-memory ConfigurationManager.ConnectionStrings
 			// collection for legacy consumers. We intentionally do NOT persist the .dll.config to disk

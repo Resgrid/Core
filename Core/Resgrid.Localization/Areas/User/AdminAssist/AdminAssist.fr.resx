@@ -2221,7 +2221,8 @@
     <value>Profil de caviardage par défaut dans le flux de travail de divulgation associé. Vérifiez le contenu réellement proposé pour diffusion avant approbation.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Membre autorisé responsable de l'approbation de la diffusion. La sélection d'un approbateur n'accorde pas les autorisations manquantes ni l'accès aux données protégées.</value>
+    <value>Membre autorisé responsable de l'approbation de la diffusion. La sélection d'un approbateur n'accorde pas les autorisations manquantes ni l'accès aux données protégées. Lorsqu'il est défini, l'approbateur signe chaque production au niveau 2 avant qu'elle puisse être diffusée.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Délai de vérification de divulgation configuré. Vérifiez les obligations locales auprès du responsable ; la valeur par défaut n'établit pas un délai légal.</value>
@@ -8949,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Ouvrez le document et utilisez Remettre l'appareil au signataire, ou demandez une signature par lien. Les liens sont inclus dans le module complémentaire du document et utilisent le service de signature électronique partagé de cette installation ; rien n'est à configurer par service.</value>
+    <value>Ouvrez le document et utilisez Remettre l'appareil au signataire, ou demandez une signature par lien. Les liens sont inclus dans le module complémentaire du document et utilisent le service de signature électronique partagé de cette installation ; rien n'est à configurer par service. Si la personne a signé une copie papier, utilisez Signé sur papier pour enregistrer son nom avec votre propre attestation ; les noms saisis ne sont plus acceptés sur les rapports de temps et les inspections.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9925,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Cloner dans la bibliothèque, sous forme de brouillons dans votre langue, des ensembles de départ rédigés par Resgrid (directives opérationnelles incendie, recherche et sauvetage, dangers industriels, continuité des activités, politiques des forces de l'ordre, consignes de poste de sécurité, politiques en milieu de travail et une structure SMU sans texte clinique), la source, la licence et la version étant conservées sur chaque version.</value>
+    <value>Cloner dans la bibliothèque, sous forme de brouillons dans votre langue, des ensembles de départ rédigés par Resgrid (directives opérationnelles incendie, recherche et sauvetage, dangers industriels, continuité des activités, politiques des forces de l'ordre, consignes de poste de sécurité, politiques en milieu de travail et une structure SMU sans texte clinique), la source, la licence et la version étant conservées sur chaque version. Les NASEMSO National Model EMS Clinical Guidelines v3.0 sont clonées telles que publiées, en anglais uniquement, avec des doses à confirmer avec votre directeur médical.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">

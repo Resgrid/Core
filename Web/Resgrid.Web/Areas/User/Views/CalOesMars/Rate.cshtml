@@ -60,13 +60,18 @@
                             <dt>@localizer["ObservedStatus"]</dt><dd>@(p.ObservedExternalStatus ?? "—") @(departmentTime.Date(p.ObservedOn))</dd>
                             <dt>@localizer["Version"]</dt><dd>@p.RowVersion</dd>
                         </dl>
-                        @foreach (var next in Model.NextStatuses)
+                        @* Signed locally is reached by the signer's e-signature below (CalOesRateProfileSignature point), not a typed name. *@
+                        @foreach (var next in Model.NextStatuses.Where(s => s != Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsRateProfileStatuses.SignedLocally))
                         {
                             <form method="post" asp-action="SetRateStatus" asp-route-id="@p.CalOesMarsRateProfileId" asp-route-status="@((int)next)" class="inline m-r-xs">
                                 @Html.AntiForgeryToken()
-                                @if (next == Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsRateProfileStatuses.SignedLocally) { <input type="text" name="signedByName" class="form-control input-sm inline" style="width:180px" placeholder="@localizer["SignedByName"]" required /> }
                                 <button type="submit" class="btn btn-sm @(next == Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsRateProfileStatuses.Superseded ? "btn-danger" : "btn-default")">@localizer["SetRateStatus" + next]</button>
                             </form>
+                        }
+                        @if (p.Status >= (int)Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsRateProfileStatuses.Reviewed)
+                        {
+                            @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.CalOesRateProfileSignature, subjectId = p.CalOesMarsRateProfileId,
+                                returnUrl = Url.Action("Rate", new { id = p.CalOesMarsRateProfileId }) })
                         }
                         @if (p.IsEditable)
                         {

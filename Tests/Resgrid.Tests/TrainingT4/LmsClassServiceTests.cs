@@ -59,6 +59,7 @@ namespace Resgrid.Tests.TrainingT4
 			public readonly Mock<ILmsGateService> Gate = new Mock<ILmsGateService>();
 			public readonly HashSet<string> Unseated = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			public LmsClassService Service;
+			public readonly Mock<ISignatureService> Signatures = new Mock<ISignatureService>();
 			public LmsLessonPlanService LessonPlans;
 			public LmsClassSweepService Sweep;
 
@@ -175,7 +176,7 @@ namespace Resgrid.Tests.TrainingT4
 					Mock.Of<ILmsClassResourceBookingsRepository>(), planRepo.Object, versionRepo.Object, TrainingPlans.Object, PlanItems.Object,
 					Mock.Of<ILmsCourseService>(), Mock.Of<ITrainingService>(), Calendar.Object, Departments.Object, groups.Object, roles.Object, certifications.Object, settings.Object,
 					learningRecords.Object, writer.Object, shifts.Object, Mock.Of<ILmsTrainingRequestService>(), Gate.Object, Notifier.Object, new UnavailableTrainingTimecardOffers(),
-					new ILmsPostClassEvaluation[0], Events.Object, LearnerMail.Object, Learners.Object);
+					new ILmsPostClassEvaluation[0], Events.Object, LearnerMail.Object, Learners.Object, new Lazy<ISignatureService>(() => Signatures.Object));
 				LessonPlans = new LmsLessonPlanService(planRepo.Object, versionRepo.Object, Mock.Of<IEventAggregator>());
 				Sweep = new LmsClassSweepService(SessionRepo.Object, EnrollmentRepo.Object, Service, Access.Object, Departments.Object, Notifier.Object, Mock.Of<IEventAggregator>(),
 					LearnerMail.Object);
@@ -298,6 +299,69 @@ namespace Resgrid.Tests.TrainingT4
 			session.GpsRadiusMeters = 200;
 			Func<Task> noGps = () => h.Service.SignInAsync(Dept, session.LmsClassSessionId, "walker", code, null, null, now);
 			(await noGps.Should().ThrowAsync<InvalidOperationException>()).WithMessage("lms_class_gps_required");
+		}
+
+		// ---------------------------------------------------------------- e-Sign S3: the roster sign-off is an L2 signature
+
+		private static (Harness h, LmsClassSession session) SignableClass()
+		{
+			var h = new Harness("a", "b", "lead");
+			var start = DateTime.UtcNow.AddHours(-3);
+			var session = h.Add(capacity: 10, starts: start);
+			foreach (var user in new[] { "a", "b" })
+				h.Enrollments.Save(new LmsClassEnrollment { DepartmentId = Dept, LmsClassSessionId = session.LmsClassSessionId, UserId = user, Status = (int)LmsClassEnrollmentStatuses.Enrolled, EnrolledOn = start.AddDays(-2) });
+			var a = h.Enrollments.Rows.Single(e => e.UserId == "a");
+			a.CheckInOn = start;
+			a.CheckOutOn = start.AddMinutes(90);
+			a.CheckInMethod = (int)LmsClassCheckInMethods.Qr;
+			h.Instructors.Save(new LmsClassInstructor { DepartmentId = Dept, LmsClassSessionId = session.LmsClassSessionId, UserId = "lead" });
+			return (h, session);
+		}
+
+		[Test]
+		public async Task Signing_off_with_a_proof_signs_the_final_roster_before_any_record_is_written()
+		{
+			var (h, session) = SignableClass();
+			SignatureRequest request = null;
+			h.Signatures.Setup(s => s.SignAsync(It.IsAny<SignatureRequest>(), It.IsAny<SignatureProof>(), It.IsAny<CancellationToken>()))
+				.Callback<SignatureRequest, SignatureProof, CancellationToken>((r, _, __) => { request = r; h.Writes.Should().BeEmpty("the signature comes first"); })
+				.ReturnsAsync(new SignatureResult { Outcome = SignatureOutcomes.Signed, Record = new SignatureRecord { SignatureRecordId = 7 } });
+
+			await h.Service.SignOffAsync(Dept, session.LmsClassSessionId, "lead", DateTime.UtcNow, CancellationToken.None, SignatureProof.SessionOnly("lead"));
+
+			request.Should().NotBeNull();
+			request.Use.Should().BeSameAs(SignatureUse.LmsClassRosterSignOff);
+			request.SubjectId.Should().Be(session.LmsClassSessionId.ToString());
+			var stored = h.Sessions.Rows.Single(s => s.LmsClassSessionId == session.LmsClassSessionId);
+			request.ArtifactSha256.Should().Be(Resgrid.Services.Signatures.LmsClassRosterSignature.Hash(stored,
+				h.Enrollments.Rows.Where(e => e.LmsClassSessionId == session.LmsClassSessionId), h.Instructors.Rows.Where(i => i.LmsClassSessionId == session.LmsClassSessionId)),
+				"the stored roster after sign-off hashes to what was signed, so verification holds");
+			request.StatementText.Should().Contain(Resgrid.Model.SignaturePolicy.ShortCode(request.ArtifactSha256));
+			h.Writes.Should().ContainSingle();
+		}
+
+		[Test]
+		public async Task A_refused_roster_signature_writes_nothing()
+		{
+			var (h, session) = SignableClass();
+			h.Signatures.Setup(s => s.SignAsync(It.IsAny<SignatureRequest>(), It.IsAny<SignatureProof>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new SignatureResult { Outcome = SignatureOutcomes.StepUpRequired });
+
+			Func<Task> signOff = () => h.Service.SignOffAsync(Dept, session.LmsClassSessionId, "lead", DateTime.UtcNow, CancellationToken.None, SignatureProof.SessionOnly("lead"));
+
+			(await signOff.Should().ThrowAsync<InvalidOperationException>()).WithMessage(Resgrid.Services.Signatures.LmsClassRosterSignature.StepUpRequired);
+			h.Writes.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Signing_off_without_a_proof_takes_no_signature()
+		{
+			var (h, session) = SignableClass();
+
+			await h.Service.SignOffAsync(Dept, session.LmsClassSessionId, "lead", DateTime.UtcNow);
+
+			h.Signatures.Verify(s => s.SignAsync(It.IsAny<SignatureRequest>(), It.IsAny<SignatureProof>(), It.IsAny<CancellationToken>()), Times.Never);
+			h.Writes.Should().ContainSingle();
 		}
 
 		[Test]

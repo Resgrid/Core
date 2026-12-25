@@ -1837,4 +1837,10 @@
   <data name="Preset_ca_on_esa" xml:space="preserve">
     <value>Ontario Employment Standards Act</value>
   </data>
+  <data name="ErrorPayrollApprovalRequired" xml:space="preserve">
+    <value>This payroll run needs its approval before the file can be downloaded. Submit it from the export list.</value>
+  </data>
+  <data name="ErrorPayrollApprovalChanged" xml:space="preserve">
+    <value>The approval for this payroll run no longer matches its file. Submit it for approval again.</value>
+  </data>
 </root>

@@ -225,6 +225,12 @@ namespace Resgrid.Model
 		/// <summary>The active members holding a licensed seat now (enabled, active, within the purchased seats in enable order); empty unless licensed.</summary>
 		public HashSet<string> SeatHolderUserIds { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+		/// <summary>
+		/// Included on this self-hosted server (industrial-ert-self-hosted-gap-plan.md G2): no billing, no packs, no dunning or lapse, and every
+		/// active member holds a seat (<see cref="SeatHolderUserIds"/>). <see cref="Packs"/> is then <see cref="SelfHostedAddonEligibility.UnlimitedPacks"/>, a figure that never binds.
+		/// </summary>
+		public bool SelfHosted { get; init; }
+
 		/// <summary>The flag on and a running add-on, or a failed renewal inside its dunning grace.</summary>
 		public bool Licensed => Offered && WorkforceProSubscription.IsEntitled(State);
 
@@ -284,6 +290,9 @@ namespace Resgrid.Model
 	{
 		public bool Offered { get; init; }
 		public WorkforceProSubscriptionStates State { get; init; }
+
+		/// <summary>Included on this self-hosted server (G2): every active member holds a seat; the seat switches and packs are not shown.</summary>
+		public bool SelfHosted { get; init; }
 		public DateTime? PaidThroughUtc { get; init; }
 
 		/// <summary>When the dunning grace ends (State DunningGrace), UTC.</summary>

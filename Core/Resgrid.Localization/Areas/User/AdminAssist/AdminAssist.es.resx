@@ -2221,7 +2221,8 @@
     <value>Perfil de censura predeterminado en el flujo de trabajo de divulgación correspondiente. Revise la divulgación propuesta real antes de aprobarla.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Miembro autorizado responsable de aprobar la divulgación. Seleccionar un aprobador no otorga los permisos faltantes ni acceso a datos protegidos.</value>
+    <value>Miembro autorizado responsable de aprobar la divulgación. Seleccionar un aprobador no otorga los permisos faltantes ni acceso a datos protegidos. Si se establece, el aprobador firma cada paquete en el nivel 2 antes de que pueda divulgarse.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Plazo configurado para la revisión de divulgación. Verifique las obligaciones locales con el responsable; el valor predeterminado no establece un plazo legal.</value>
@@ -8949,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Abra el documento y use Entregar el dispositivo al firmante o solicite una firma por enlace. Los enlaces se incluyen en el complemento del documento y usan el servicio de firma electrónica compartido de esta instalación; no hay nada que configurar por departamento.</value>
+    <value>Abra el documento y use Entregar el dispositivo al firmante o solicite una firma por enlace. Los enlaces se incluyen en el complemento del documento y usan el servicio de firma electrónica compartido de esta instalación; no hay nada que configurar por departamento. Si la persona firmó una copia en papel, use Firmado en papel para registrar su nombre con su propia declaración; ya no se aceptan nombres escritos en informes de tiempo e inspecciones.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9925,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Clone conjuntos iniciales redactados por Resgrid (SOG de bomberos, búsqueda y rescate, peligros industriales, continuidad del negocio, políticas de fuerzas del orden, consignas de puestos de seguridad, políticas del lugar de trabajo y un esquema de EMS sin texto clínico) en la biblioteca como borradores en su idioma, conservando en cada versión la fuente, la licencia y la versión.</value>
+    <value>Clone conjuntos iniciales redactados por Resgrid (SOG de bomberos, búsqueda y rescate, peligros industriales, continuidad del negocio, políticas de fuerzas del orden, consignas de puestos de seguridad, políticas del lugar de trabajo y un esquema de EMS sin texto clínico) en la biblioteca como borradores en su idioma, conservando en cada versión la fuente, la licencia y la versión. Las NASEMSO National Model EMS Clinical Guidelines v3.0 se clonan tal como se publicaron, solo en inglés, con dosis que debe confirmar con su director médico.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">

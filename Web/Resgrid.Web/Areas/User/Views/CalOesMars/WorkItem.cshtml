@@ -136,7 +136,8 @@
                             <div class="form-group"><label class="col-sm-3 control-label">@localizer["SupplyNumbers"]</label><div class="col-sm-9"><input type="text" class="form-control f-field" data-field="SupplyNumbers" value="@f.SupplyNumbers" disabled="@(!Model.CanEdit)" /></div></div>
 
                             <h4>@localizer["BoxSignatures"]</h4>
-                            <div class="form-group"><label class="col-sm-3 control-label">@localizer["RespondingSigner"]</label><div class="col-sm-5"><input type="text" class="form-control f-field" data-field="RespondingSignerName" value="@f.RespondingSignerName" disabled="@(!Model.CanEdit)" /></div><div class="col-sm-4"><input type="datetime-local" step="0.001" class="form-control f-field" data-field="RespondingSignedOn" value="@(departmentTime.Input(f.RespondingSignedOn))" disabled="@(!Model.CanEdit)" /></div></div>
+                            @* The responding agency's signer is written by the e-signature panel below the form (CalOesF42ResponderSignature point). *@
+                            <div class="form-group"><label class="col-sm-3 control-label">@localizer["RespondingSigner"]</label><div class="col-sm-9"><p class="form-control-static">@(string.IsNullOrWhiteSpace(f.RespondingSignerName) ? "—" : f.RespondingSignerName) @(f.RespondingSignedOn.HasValue ? "· " + departmentTime.Format(f.RespondingSignedOn) : "")</p><span class="help-block">@localizer["RespondingSignerSignatureHelp"]</span></div></div>
                             <div class="form-group"><label class="col-sm-3 control-label">@localizer["IncidentAuthorizer"]</label><div class="col-sm-5"><input type="text" class="form-control f-field" data-field="IncidentAuthorizerName" value="@f.IncidentAuthorizerName" disabled="@(!Model.CanEdit)" /></div><div class="col-sm-4"><input type="datetime-local" step="0.001" class="form-control f-field" data-field="IncidentAuthorizedOn" value="@(departmentTime.Input(f.IncidentAuthorizedOn))" disabled="@(!Model.CanEdit)" /></div></div>
                             <div class="form-group"><div class="col-sm-9 col-sm-offset-3"><div class="checkbox"><label><input type="checkbox" id="docOnly" checked="@f.DocumentationOnly" disabled="@(!Model.CanEdit)" /> @localizer["DocumentationOnly"]</label></div><span class="help-block">@localizer["DocumentationOnlyHelp"]</span></div></div>
 
@@ -156,6 +157,9 @@
                                 <div class="form-group"><div class="col-sm-9 col-sm-offset-3"><button type="submit" class="btn btn-primary">@localizer["Save"]</button></div></div>
                             }
                         </form>
+                        @* e-Signature §20: the responding agency's signer signs the F-42 as prepared; the signature records the name and time. *@
+                        @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.CalOesF42ResponderSignature, subjectId = w.CalOesMarsWorkItemId,
+                            returnUrl = Url.Action("WorkItem", new { id = w.CalOesMarsWorkItemId }) })
                     }
                     else if (e != null)
                     {

@@ -20,7 +20,10 @@
     </div>
     <div class="col-sm-4">
         <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-            <a id="workforceProBillingButton" class="btn btn-primary top-button" asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@addonLocalizer["WorkforceProSeatsBilling"]</a>
+            @if (!summary.SelfHosted)
+            {
+                <a id="workforceProBillingButton" class="btn btn-primary top-button" asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@addonLocalizer["WorkforceProSeatsBilling"]</a>
+            }
         </div>
     </div>
 </div>
@@ -41,6 +44,13 @@
             <div class="ibox float-e-margins" id="workforce-pro-seats">
                 <div class="ibox-title"><h5><i class="fa fa-id-badge" aria-hidden="true"></i> @title</h5></div>
                 <div class="ibox-content">
+                    @if (summary.SelfHosted)
+                    {
+                        @* Self-hosted (G2): every active member holds a seat; nothing to buy or switch. *@
+                        <p id="workforce-pro-included">@addonLocalizer["IncludedOnThisServerNote"]</p>
+                    }
+                    else
+                    {
                     <p>@addonLocalizer["WorkforceProSeatsIntro"]</p>
                     <p>
                         <strong id="workforce-pro-seat-counter">@string.Format(addonLocalizer["WorkforceProSeatCounter"].Value, summary.EnabledSeats, summary.PurchasedSeats, summary.AvailableSeats)</strong>
@@ -105,6 +115,7 @@
                         </table>
                     </div>
                     <p class="text-muted small m-t-sm m-b-none">@addonLocalizer["WorkforceProBillingFreeNote"]</p>
+                    }
                 </div>
             </div>
         </div>

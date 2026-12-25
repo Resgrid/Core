@@ -386,10 +386,6 @@
     <value>تعتمد سلسلة قسمك هذه الاتفاقية وتختمها. أما التوقيع المقابل من القسم الشريك عبر رابط القسم فغير متاح بعد.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>ستحصل دورات الرواتب على سلسلة اعتماد عندما تتوفر دورات الرواتب في Resgrid.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>بانتظار اعتمادك</value>
     <comment>machine-translated</comment>

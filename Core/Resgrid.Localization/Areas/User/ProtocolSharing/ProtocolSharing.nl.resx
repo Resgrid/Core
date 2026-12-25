@@ -1154,4 +1154,44 @@
     <value>Voorgesteld voor uw organisatie</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CsvOpens" xml:space="preserve">
+    <value>Keer geopend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvReaders" xml:space="preserve">
+    <value>Lezersdagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvCallViews" xml:space="preserve">
+    <value>Gezien bij oproepen (liddagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReads" xml:space="preserve">
+    <value>Protocollen geopend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReadsDetail" xml:space="preserve">
+    <value>{0} lezersdagen · {1} gezien bij oproepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensDetail" xml:space="preserve">
+    <value>{0} lezersdagen · {1} bij oproepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHeader" xml:space="preserve">
+    <value>Gelezen per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHelp" xml:space="preserve">
+    <value>Openen telt elke keer dat een lid een protocol opende om het te lezen. Lezersdagen en gezien bij oproepen tellen elk lid één keer per dag. Protocollen die offline in de apps worden gelezen, worden niet geteld. Het tellen begon met deze versie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsEmpty" xml:space="preserve">
+    <value>In deze periode is geen protocol gelezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayColumn" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

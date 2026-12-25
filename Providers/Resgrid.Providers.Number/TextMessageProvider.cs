@@ -157,14 +157,14 @@ namespace Resgrid.Providers.NumberProvider
 
 		public async Task<bool> SendTextMessageViaTwillio(string number, string message, string departmentNumber)
 		{
-			TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
 			MessageResource messageResource;
 			try
 			{
 				messageResource = await MessageResource.CreateAsync(
 					from: new PhoneNumber(Config.NumberProviderConfig.TwilioResgridNumber),
 					to: new PhoneNumber(number),
-					body: message);
+					body: message,
+					client: TwilioClients.Paging());
 
 				Resgrid.Model.AdminAssist.DispatchTraceTelemetry.ProviderResult(
 					Resgrid.Model.AdminAssist.DispatchTraceProvider.Twilio, Resgrid.Model.AdminAssist.DispatchTraceChannel.Sms,
@@ -197,6 +197,7 @@ namespace Resgrid.Providers.NumberProvider
 				using var client = new RestClient(_signalWireConnections, false, options =>
 				{
 					options.BaseUrl = new Uri(Config.NumberProviderConfig.SignalWireApiUrl);
+					options.Timeout = Config.DispatchDeliveryConfig.ProviderTimeout;
 					options.Authenticator = new HttpBasicAuthenticator(Config.NumberProviderConfig.SignalWireAccountSid, Config.NumberProviderConfig.SignalWireApiKey);
 				});
 				var request = new RestRequest(GenerateSendTextMessageUrlForSignalWire(), Method.Post);
@@ -244,6 +245,7 @@ namespace Resgrid.Providers.NumberProvider
 			}
 			catch (Exception ex)
 			{
+				Framework.Logging.LogException(ex);
 				return false;
 			}
 		}

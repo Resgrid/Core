@@ -1345,4 +1345,300 @@
     <value>Uw organisatie heeft voorlopig haar verzendlimiet bereikt, dus de ondertekeningslink is niet verzonden. Probeer het later opnieuw, of neem contact op met de support van Resgrid als u meer moet verzenden.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SealReaderTrustHint" xml:space="preserve">
+    <value>Adobe Reader en andere pdf-lezers tonen de ondertekenaar van het zegel als niet geverifieerd ("geldigheid onbekend"), tenzij ze het zegelcertificaat van deze site vertrouwen; het zegel ontdekt een gewijzigd bestand toch. Het certificaat en de stappen om het te vertrouwen staan op de vertrouwenspagina van Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignButton" xml:space="preserve">
+    <value>Ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedByOn" xml:space="preserve">
+    <value>Ondertekend door {0} op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointNotYours" xml:space="preserve">
+    <value>Dit is nu niet aan u om te ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointSigned" xml:space="preserve">
+    <value>Ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointStepUpRequired" xml:space="preserve">
+    <value>Voor deze handtekening moet u uw identiteit opnieuw bevestigen (tweede factor of passkey). Onderteken opnieuw om door te gaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNone" xml:space="preserve">
+    <value>De handtekening is niet opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedUnknownPoint" xml:space="preserve">
+    <value>Dit item kan niet worden ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotFound" xml:space="preserve">
+    <value>Het te ondertekenen item is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotAllowed" xml:space="preserve">
+    <value>U mag dit nu niet ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedAlreadySigned" xml:space="preserve">
+    <value>U hebt deze versie al ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedRefused" xml:space="preserve">
+    <value>De handtekening is geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedModuleRefused" xml:space="preserve">
+    <value>De beslissing kon niet worden geregistreerd, dus de handtekening is ongeldig gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentReportApprovalStatement" xml:space="preserve">
+    <value>Ik keur incidentrapport {0} (revisie {1}, inhoudscode {2}) goed als juist en volledig voor vrijgave.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalTitle" xml:space="preserve">
+    <value>Record {0} goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalStatement" xml:space="preserve">
+    <value>Ik keur record {0} goed zoals nagekeken (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalAuthorCannotApprove" xml:space="preserve">
+    <value>De auteur van een record kan het niet goedkeuren; een andere goedkeurder moet ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureTitle" xml:space="preserve">
+    <value>{0} ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureStatement" xml:space="preserve">
+    <value>Ik onderteken {0} en bevestig de inhoud van het record zoals getoond (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceTitle" xml:space="preserve">
+    <value>Vergunning {0} afgeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceStatement" xml:space="preserve">
+    <value>Ik keur vergunning {0} goed en geef ze af zoals nagekeken (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalTitle" xml:space="preserve">
+    <value>Bevindingen voor dossier {0} goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalStatement" xml:space="preserve">
+    <value>Ik keur de bevindingen goed die voor onderzoeksdossier {0} zijn geregistreerd (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalTitle" xml:space="preserve">
+    <value>Vrijgave {0} goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalStatement" xml:space="preserve">
+    <value>Ik keur goed dat het openbaarmakingspakket {0} wordt vrijgegeven zoals voorbereid (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceTitle" xml:space="preserve">
+    <value>Voorwaarden voor {0} aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceStatement" xml:space="preserve">
+    <value>Ik aanvaard de voorwaarden van {0} namens de organisatie (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalTitle" xml:space="preserve">
+    <value>Uitgaven voor werkorder {0} goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalStatement" xml:space="preserve">
+    <value>Ik keur de gevraagde uitgaven voor werkorder {0} goed (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationTitle" xml:space="preserve">
+    <value>Werkorder {0} verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationStatement" xml:space="preserve">
+    <value>Ik verifieer dat het werk van werkorder {0} voltooid is zoals geregistreerd (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessTitle" xml:space="preserve">
+    <value>Telling {0} bijwonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessStatement" xml:space="preserve">
+    <value>Ik was getuige van voorraadtelling {0} en bevestig de getelde hoeveelheden zoals geregistreerd (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureTitle" xml:space="preserve">
+    <value>Tijdrapport {0} ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureStatement" xml:space="preserve">
+    <value>Ik onderteken tijdrapport {0} en bevestig de uren, het materieel en de kosten zoals geregistreerd (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationTitle" xml:space="preserve">
+    <value>{0} bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationStatement" xml:space="preserve">
+    <value>Ik verklaar dat nalevingsdocument {0} actueel en juist is zoals geüpload (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureTitle" xml:space="preserve">
+    <value>Tariefprofiel {0} ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureStatement" xml:space="preserve">
+    <value>Ik onderteken tariefprofiel {0} zoals nagekeken voor terugbetaling door Cal OES (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureTitle" xml:space="preserve">
+    <value>F-42 voor {0} ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureStatement" xml:space="preserve">
+    <value>Ik onderteken de F-42 voor {0} als ondertekenaar van de uitrukkende dienst (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalTitle" xml:space="preserve">
+    <value>Tijdregistratie {0} goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalStatement" xml:space="preserve">
+    <value>Ik keur incidenttijdregistratie {0} goed zoals gecertificeerd (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalTitle" xml:space="preserve">
+    <value>Vrijgave van {0} goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalStatement" xml:space="preserve">
+    <value>Ik keur de demobilisatievrijgave van {0} goed zoals gepland (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationTitle" xml:space="preserve">
+    <value>Verklaring over belangenconflict voor {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationStatement" xml:space="preserve">
+    <value>Ik verklaar dat ik geen belangenconflict heb bij aankoopaanvraag {0} (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceTitle" xml:space="preserve">
+    <value>Ontvangst {0} aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceStatement" xml:space="preserve">
+    <value>Ik aanvaard ontvangst {0} en bevestig dat de goederen of diensten zijn ontvangen zoals geregistreerd (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalTitle" xml:space="preserve">
+    <value>Tweede goedkeuring voor importrun {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalStatement" xml:space="preserve">
+    <value>Ik geef de tweede goedkeuring voor importrun {0} zoals getoond in het voorbeeld (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationTitle" xml:space="preserve">
+    <value>Opleiding {0} verifiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationStatement" xml:space="preserve">
+    <value>Ik verifieer de ingediende opleiding {0} zoals nagekeken (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalTitle" xml:space="preserve">
+    <value>Ruil {0} goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalStatement" xml:space="preserve">
+    <value>Ik keur shiftruil {0} goed (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffTitle" xml:space="preserve">
+    <value>Dispatcherdesk {0} aftekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffStatement" xml:space="preserve">
+    <value>Ik teken de dispatcherdesk af voor {0} (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotReady" xml:space="preserve">
+    <value>Dit kan in de huidige staat niet worden ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotAllowed" xml:space="preserve">
+    <value>U hebt geen toestemming om dit te ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonSeparation" xml:space="preserve">
+    <value>Het lid dat dit heeft voorbereid of aangevraagd, kan het niet ondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonDecided" xml:space="preserve">
+    <value>Hierover is al beslist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointLmsClassRosterSignOffStatement" xml:space="preserve">
+    <value>Ik teken de deelnemerslijst van {0} op {1} af: {2} aanwezig, zoals geregistreerd (inhoudscode {3}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationStatement" xml:space="preserve">
+    <value>Ik verklaar dat {0} een papieren exemplaar van {1} heeft ondertekend (inhoudscode {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationProtectedStatement" xml:space="preserve">
+    <value>Ik verklaar dat de persoon van wie ik de naam heb geregistreerd, een papieren exemplaar van {0} heeft ondertekend (inhoudscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureTitle" xml:space="preserve">
+    <value>Op papier ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureHelp" xml:space="preserve">
+    <value>Gebruik dit wanneer de persoon een papieren exemplaar heeft ondertekend in plaats van in Resgrid. Registreer de naam; uw eigen verklaring wordt erbij bewaard en is aan deze versie gekoppeld. Bewaar het papieren exemplaar zoals uw archiefbeleid voorschrijft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameLabel" xml:space="preserve">
+    <value>Naam van de persoon die ondertekende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureSubmit" xml:space="preserve">
+    <value>Papieren handtekening registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecorded" xml:space="preserve">
+    <value>Papieren handtekening geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureListTitle" xml:space="preserve">
+    <value>Papieren handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecordedBy" xml:space="preserve">
+    <value>Geregistreerd door {0} op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameRequired" xml:space="preserve">
+    <value>Vul de naam in van de persoon die ondertekende (maximaal 200 tekens).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureUnavailable" xml:space="preserve">
+    <value>Voor dit item kan geen papieren handtekening worden geregistreerd, of het is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNotRecorded" xml:space="preserve">
+    <value>De naam kon niet bij dit item worden opgeslagen, dus er is niets geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

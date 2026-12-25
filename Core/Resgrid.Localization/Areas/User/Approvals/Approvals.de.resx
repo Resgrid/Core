@@ -386,10 +386,6 @@
     <value>Die Kette Ihrer Abteilung genehmigt und versiegelt diese Vereinbarung. Die Gegenzeichnung der Partnerabteilung über die Abteilungsverknüpfung ist noch nicht verfügbar.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Lohnabrechnungsläufe erhalten eine Genehmigungskette, sobald es Lohnabrechnungsläufe in Resgrid gibt.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>Wartet auf Ihre Genehmigung</value>
     <comment>machine-translated</comment>

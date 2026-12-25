@@ -178,6 +178,47 @@
                         }
                     </form>
 
+                    @* §18.2 saved views: the member's own and the department's shared filters; save the filters on screen under a name. *@
+                    <div class="rgw-toolbar m-t-xs" id="protocolSavedViews">
+                        <span class="control-label"><i class="fa fa-bookmark-o" aria-hidden="true"></i> @localizer["SavedViewsLabel"]</span>
+                        @if (Model.SavedViews.Count == 0)
+                        {
+                            <span class="text-muted small">@localizer["NoSavedViews"]</span>
+                        }
+                        @foreach (var saved in Model.SavedViews)
+                        {
+                            var active = Model.CurrentViewQuery != null && string.Equals(Model.CurrentViewQuery, saved.QueryString, StringComparison.Ordinal);
+                            var mine = string.Equals(saved.UserId, Model.UserId, StringComparison.OrdinalIgnoreCase);
+                            <span class="btn-group btn-group-xs">
+                                <a class="btn btn-xs @(active ? "btn-primary" : "btn-default")" href="@(Url.Action("Index", "Protocols", new { area = "User" }) + "?" + saved.QueryString)" aria-current="@(active ? "true" : null)">
+                                    @if (saved.IsShared) { <i class="fa fa-users" aria-hidden="true"></i><span class="sr-only">@localizer["SharedViewLabel"]</span> }
+                                    @saved.Name
+                                </a>
+                                @if (mine || (saved.IsShared && Model.CanShareViews))
+                                {
+                                    <form method="post" style="display: inline-block; margin: 0;" action="@Url.Action("DeleteView", "Protocols", new { area = "User", id = saved.SavedListViewId })">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-xs btn-default" data-confirm="@string.Format(localizer["DeleteViewConfirm"].Value, saved.Name)" title="@localizer["DeleteViewButton"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only"> @localizer["DeleteViewButton"] @saved.Name</span></button>
+                                    </form>
+                                }
+                            </span>
+                        }
+                        @if (Model.CurrentViewQuery != null)
+                        {
+                            <form method="post" class="form-inline" style="display: inline-block; margin: 0;" asp-controller="Protocols" asp-action="SaveView" asp-route-area="User">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="query" value="@Model.CurrentViewQuery" />
+                                <label class="sr-only" for="savedViewName">@localizer["SavedViewNameLabel"]</label>
+                                <input id="savedViewName" name="name" type="text" class="form-control input-sm" style="max-width: 200px;" maxlength="100" required placeholder="@localizer["SavedViewNamePlaceholder"]" />
+                                @if (Model.CanShareViews)
+                                {
+                                    <label class="checkbox-inline small"><input type="checkbox" name="share" value="true" /> @localizer["ShareViewLabel"]</label>
+                                }
+                                <button type="submit" class="btn btn-sm btn-default"><i class="fa fa-bookmark" aria-hidden="true"></i> @localizer["SaveViewButton"]</button>
+                            </form>
+                        }
+                    </div>
+
                     @if (Model.Rows.Count == 0)
                     {
                         <div class="text-center m-t-lg m-b-lg" role="status">
@@ -202,6 +243,10 @@
                                         <th>@localizer["OwnerLabel"]</th>
                                         <th>@localizer["ReviewDueLabel"]</th>
                                         <th>@localizer["UsedOnCallsColumn"]</th>
+                                        @if (Model.ShowAcknowledgments)
+                                        {
+                                            <th>@localizer["AcknowledgedColumn"]</th>
+                                        }
                                         <th class="rgw-row-actions">@commonLocalizer["Action"]</th>
                                     </tr>
                                 </thead>
@@ -255,6 +300,26 @@
                                                 }
                                             </td>
                                             <td>@row.CallsLast30Days</td>
+                                            @if (Model.ShowAcknowledgments)
+                                            {
+                                                <td style="min-width: 120px;">
+                                                    @if (Model.Acknowledgments.TryGetValue(t.DispatchProtocolId, out var ack) && ack.Assigned > 0)
+                                                    {
+                                                        <a class="rgw-progress-honest" href="@(Url.Action("View", "Protocols", new { area = "User", id = t.DispatchProtocolId }) + "#protocol-acknowledgments")" aria-label="@string.Format(localizer["AcknowledgedOfAssigned"].Value, ack.Acknowledged, ack.Assigned)">
+                                                            <div class="progress m-b-none" aria-hidden="true"><div class="progress-bar" style="width: @(ack.Percent)%"></div></div>
+                                                            <span class="small">@(ack.Percent)% · @ack.Acknowledged / @ack.Assigned</span>
+                                                            @if (ack.Overdue > 0)
+                                                            {
+                                                                <small class="rgw-sub text-danger">@string.Format(localizer["AckOverdueCount"].Value, ack.Overdue)</small>
+                                                            }
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted small">@localizer["AckNotRequired"]</span>
+                                                    }
+                                                </td>
+                                            }
                                             <td class="rgw-row-actions">
                                                 <a href="@Url.Action("View", "Protocols", new { area = "User", id = t.DispatchProtocolId })" class="btn btn-xs btn-info"><i class="fa fa-eye" aria-hidden="true"></i> @localizer["OpenButton"]<span class="sr-only"> @t.Name</span></a>
                                                 @if (Model.CanCreate && !t.IsDeleted && t.Status != (int)ProtocolStatuses.Retired)

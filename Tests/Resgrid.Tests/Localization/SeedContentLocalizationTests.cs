@@ -34,7 +34,7 @@ namespace Resgrid.Tests.Localization
 			static List<string> Distinct(IEnumerable<string> values) => values.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct(StringComparer.Ordinal).ToList();
 			return new Dictionary<string, List<string>>(StringComparer.Ordinal)
 			{
-				[SeedContentLocalization.ProtocolTemplates] = Distinct(ProtocolTemplateLibrary.Sets.SelectMany(ProtocolTemplateLibrary.TextOf)),
+				[SeedContentLocalization.ProtocolTemplates] = Distinct(ProtocolTemplateLibrary.TranslatedSets.SelectMany(ProtocolTemplateLibrary.TextOf)),
 				[SeedContentLocalization.StarterCourses] = Distinct(LmsStarterCourseCatalog.All.SelectMany(LmsStarterCourseCatalog.TextOf)),
 				[SeedContentLocalization.LessonPlans] = Distinct(LmsLessonPlanStarterCatalog.All.SelectMany(LmsLessonPlanStarterCatalog.TextOf)),
 				[SeedContentLocalization.SkillTemplates] = Distinct(LmsSkillTemplateCatalog.AllText()),
@@ -155,6 +155,20 @@ namespace Resgrid.Tests.Localization
 			listed.Except(expected).Should().BeEmpty("a text that is gone or reworded leaves the list");
 		}
 
+		[TestCaseSource(typeof(SeedContentLocalization), nameof(SeedContentLocalization.Languages))]
+		public void An_English_only_set_is_never_translated(string language)
+		{
+			ProtocolTemplateLibrary.EnglishOnlySets.Should().Contain("nasemso-ems-clinical-guidelines");
+			foreach (var key in ProtocolTemplateLibrary.EnglishOnlySets)
+			{
+				var english = ProtocolTemplateLibrary.Get(key);
+				english.Should().NotBeNull(key + " ships");
+				ProtocolTemplateLibrary.Get(key, language).Should().BeSameAs(english, "clinical text, doses and units reach the reader as published");
+				ProtocolTemplateLibrary.SetsFor(language).Should().Contain(english);
+				ProtocolTemplateLibrary.TranslatedSets.Should().NotContain(english);
+			}
+		}
+
 		[Test]
 		public void A_language_picks_its_variant_and_anything_else_falls_back_to_English()
 		{
@@ -179,7 +193,7 @@ namespace Resgrid.Tests.Localization
 		[TestCaseSource(typeof(SeedContentLocalization), nameof(SeedContentLocalization.Languages))]
 		public void Translated_variants_keep_every_identifier_and_the_structure(string language)
 		{
-			foreach (var set in ProtocolTemplateLibrary.Sets)
+			foreach (var set in ProtocolTemplateLibrary.TranslatedSets)
 			{
 				var localized = ProtocolTemplateLibrary.Localized(set, language);
 				localized.Set.Key.Should().Be(set.Set.Key);

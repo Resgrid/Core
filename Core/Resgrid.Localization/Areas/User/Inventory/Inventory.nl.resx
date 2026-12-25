@@ -1977,4 +1977,12 @@
     <value>Elke locatie kan één minimum hebben, van 0 of meer.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CountWitnessSignatureRequired" xml:space="preserve">
+    <value>Een telling wordt bijgewoond met een e-handtekening op de pagina van de telling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountWitnessSignatureHelp" xml:space="preserve">
+    <value>Een onafhankelijke getuige ondertekent deze telling met een e-handtekening. Ondertekenen voltooit de telling. De momentopname moet nog actueel zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

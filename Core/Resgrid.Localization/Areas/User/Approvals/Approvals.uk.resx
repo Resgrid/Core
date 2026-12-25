@@ -386,10 +386,6 @@
     <value>Ланцюжок вашого підрозділу затверджує й запечатує цю угоду. Контрпідпис партнерського підрозділу через зв'язок підрозділів поки недоступний.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Нарахування зарплати отримають ланцюжок затвердження, щойно нарахування зарплати з'являться в Resgrid.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>Чекають на ваше затвердження</value>
     <comment>machine-translated</comment>

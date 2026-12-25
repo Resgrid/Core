@@ -813,4 +813,12 @@
   <data name="InvalidParLevel" xml:space="preserve">
     <value>Chaque emplacement peut avoir un minimum, de 0 ou plus.</value>
   </data>
+  <data name="CountWitnessSignatureRequired" xml:space="preserve">
+    <value>Un comptage est attesté par signature électronique sur la page du comptage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountWitnessSignatureHelp" xml:space="preserve">
+    <value>Un témoin indépendant signe ce comptage par signature électronique. La signature termine le comptage. L'instantané doit toujours être à jour.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

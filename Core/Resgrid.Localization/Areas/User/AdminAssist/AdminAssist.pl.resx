@@ -2221,7 +2221,8 @@
     <value>Domyślny profil zaciemniania w nadrzędnym przepływie pracy udostępniania. Przed zatwierdzeniem sprawdź rzeczywisty proponowany zakres udostępnienia.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Upoważniony członek odpowiedzialny za zatwierdzanie udostępniania. Wybranie zatwierdzającego nie przyznaje brakujących uprawnień ani dostępu do danych chronionych.</value>
+    <value>Upoważniony członek odpowiedzialny za zatwierdzanie udostępniania. Wybranie zatwierdzającego nie przyznaje brakujących uprawnień ani dostępu do danych chronionych. Jeśli jest ustawiony, zatwierdzający podpisuje każdy pakiet na poziomie 2, zanim będzie mógł zostać udostępniony.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Skonfigurowany termin przeglądu udostępnienia. Zweryfikuj lokalne obowiązki z odpowiedzialną osobą; wartość domyślna nie ustanawia terminu prawnego.</value>
@@ -8949,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Otwórz dokument i użyj opcji Przekaż urządzenie podpisującemu albo poproś o podpis przez link. Linki są częścią dodatku, do którego należy dokument, i korzystają ze wspólnej usługi e-podpisu tej instalacji; dla jednostki nie trzeba niczego konfigurować.</value>
+    <value>Otwórz dokument i użyj opcji Przekaż urządzenie podpisującemu albo poproś o podpis przez link. Linki są częścią dodatku, do którego należy dokument, i korzystają ze wspólnej usługi e-podpisu tej instalacji; dla jednostki nie trzeba niczego konfigurować. Jeśli osoba podpisała papierową kopię, użyj opcji Podpisano na papierze, aby zapisać jej imię i nazwisko ze swoim poświadczeniem; wpisane nazwiska nie są już przyjmowane w raportach czasu i inspekcjach.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9925,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Klonuj do biblioteki zestawy startowe przygotowane przez Resgrid (SOG straży pożarnej, ratownictwo poszukiwawcze, zagrożenia przemysłowe, ciągłość działania, zasady organów ścigania, instrukcje posterunkowe ochrony, zasady w miejscu pracy i konspekt ratownictwa medycznego bez tekstu klinicznego) jako wersje robocze w twoim języku, ze źródłem, licencją i numerem wersji zachowanymi przy każdej wersji.</value>
+    <value>Klonuj do biblioteki zestawy startowe przygotowane przez Resgrid (SOG straży pożarnej, ratownictwo poszukiwawcze, zagrożenia przemysłowe, ciągłość działania, zasady organów ścigania, instrukcje posterunkowe ochrony, zasady w miejscu pracy i konspekt ratownictwa medycznego bez tekstu klinicznego) jako wersje robocze w twoim języku, ze źródłem, licencją i numerem wersji zachowanymi przy każdej wersji. Wytyczne NASEMSO National Model EMS Clinical Guidelines v3.0 są klonowane w opublikowanej postaci, wyłącznie po angielsku, z dawkami do potwierdzenia z twoim dyrektorem medycznym.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">

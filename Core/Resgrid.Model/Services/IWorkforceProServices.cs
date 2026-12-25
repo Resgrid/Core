@@ -93,5 +93,11 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Departments with an add-on state row, after <paramref name="afterDepartmentId"/>.</summary>
 		Task<System.Collections.Generic.List<int>> DepartmentsAsync(int afterDepartmentId, int take = 500);
+
+		/// <summary>
+		/// The departments the pay and bid sweeps visit, after <paramref name="afterDepartmentId"/>: those with an add-on state row, or on a
+		/// self-hosted server (G2, where no billing state is ever recorded) every department; each sweep still asks the gate per department.
+		/// </summary>
+		Task<System.Collections.Generic.List<int>> SweepDepartmentsAsync(int afterDepartmentId, int take = 500);
 	}
 }

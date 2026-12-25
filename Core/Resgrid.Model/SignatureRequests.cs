@@ -169,6 +169,8 @@ namespace Resgrid.Model
 		/// The <see cref="ESignProviderAccount"/> whose token created the envelope (M0438); null = the installation's shared platform
 		/// token. New requests always use the shared team and leave this null; a value only remains on requests created while their
 		/// department had its own team, and every later call for that envelope (reconcile, completion, withdraw) keeps using its token.
+		/// Read only: never written (<see cref="IgnoredProperties"/>), and null once M0514 has dropped the column, which it does only
+		/// when no open request still carries a pin.
 		/// </summary>
 		public int? ESignProviderAccountId { get; set; }
 
@@ -229,7 +231,7 @@ namespace Resgrid.Model
 		public int IdType => 0;
 
 		[NotMapped]
-		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "IsOpen" };
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "IsOpen", "ESignProviderAccountId" };
 	}
 
 	/// <summary>
@@ -877,6 +879,13 @@ namespace Resgrid.Model
 		public SealedDocument LatestSealed { get; set; }
 		public bool RemoteAvailable { get; set; }
 		public SignatureRequestRefusals RemoteRefusal { get; set; }
+
+		/// <summary>The subject kind keeps the name of a person who signed a paper copy (<see cref="Services.ISignaturePaperTarget"/>), so "Signed on paper" is offered.</summary>
+		public bool PaperAvailable { get; set; }
+
+		/// <summary>Members' "signed on paper" attestations on this subject, newest first, checked against the subject's current hash.</summary>
+		public List<SignatureVerification> PaperAttestations { get; set; } = new List<SignatureVerification>();
+
 		public SignatureRequestRecord Open => Requests.Where(r => r.IsOpen).OrderByDescending(r => r.CreatedOn).FirstOrDefault();
 		public SignatureRequestRecord LatestCompleted => Requests.Where(r => r.Status == (int)SignatureRequestStatuses.Completed).OrderByDescending(r => r.CompletedOn).FirstOrDefault();
 	}

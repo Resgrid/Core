@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Importo pagato per questo periodo di fatturazione: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Incluso in questo server</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Solo in hosting</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Questo è un server self-hosted: il componente aggiuntivo è incluso gratuitamente per ogni dipartimento. Un amministratore del dipartimento può comunque disattivarne il modulo.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Richiede un servizio ospitato da Resgrid, quindi non è disponibile su un server self-hosted.</value></data>
 </root>

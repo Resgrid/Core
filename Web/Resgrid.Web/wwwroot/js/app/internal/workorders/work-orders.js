@@ -8,7 +8,8 @@
         if (!input) { input = document.createElement('input'); input.type = 'hidden'; input.name = name; form.appendChild(input); }
         input.value = value || '';
     }
-    document.querySelectorAll('form.work-order-form').forEach(function (form) {
+    // The shared signature panel (spend approval, verification) posts a full page too, so it carries the page's grant like the edit forms.
+    document.querySelectorAll('form.work-order-form, form.rg-signature-form').forEach(function (form) {
         if (config.protectedData && config.grant) {
             hidden(form, '__ResgridProtectedGrant', config.grant);
             hidden(form, '__ResgridProtectedGrantExpiresOn', config.expiry);
@@ -29,6 +30,7 @@
         if (error) { error.textContent = message || config.error; error.hidden = false; error.scrollIntoView({ block: 'nearest' }); }
     }
     $(function () {
+    if (config.protectedData && window.resgridAdpReveal) document.querySelectorAll('form.rg-signature-form').forEach(function (form) { window.resgridAdpReveal.bindForm(form); });
     document.querySelectorAll('form.work-order-command').forEach(function (form) {
         if (config.protectedData && window.resgridAdpReveal) window.resgridAdpReveal.bindForm(form);
         form.addEventListener('submit', async function (event) {

@@ -38,6 +38,10 @@
             <a class="btn btn-white" asp-controller="LmsSkills" asp-action="TaskBook" asp-route-area="User" asp-route-id="@view.TaskBook.LmsTaskBookId"><i class="fa fa-book" aria-hidden="true"></i> @view.TaskBook.PositionCode</a>
         }
     </div>
+    @if (view.SealState == "sealed")
+    {
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_SealReaderTrustHint.cshtml")
+    }
 
     @if (evaluation.Status == (int)LmsSkillEvaluationStatuses.Completed && view.SealState != "sealed")
     {

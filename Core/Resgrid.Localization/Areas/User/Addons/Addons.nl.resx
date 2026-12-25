@@ -844,4 +844,20 @@
     <value>Betaald voor deze facturatieperiode: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="StatusIncluded" xml:space="preserve">
+    <value>Inbegrepen op deze server</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusHostedOnly" xml:space="preserve">
+    <value>Alleen gehost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve">
+    <value>Dit is een zelfgehoste server: de add-on is zonder kosten inbegrepen voor elke organisatie. Een organisatiebeheerder kan de module nog steeds uitschakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HostedOnlyNote" xml:space="preserve">
+    <value>Heeft een dienst nodig die Resgrid host en is daarom niet beschikbaar op een zelfgehoste server.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

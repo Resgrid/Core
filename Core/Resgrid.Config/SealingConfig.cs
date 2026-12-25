@@ -3,8 +3,9 @@ namespace Resgrid.Config
 	/// <summary>
 	/// L3 sealing (e-Signature S1, plan §22.2/§22.4): the resgrid-sealing EU DSS REST sidecar, the RFC 3161 timestamp authority,
 	/// the signing certificate source and the sealed-document bucket. Everything is blank by default, so sealing fails closed:
-	/// documents are recorded "Signed, sealing pending" and worker 90 retries until an operator configures all four. The CA,
-	/// HSM/remote-signing and TSA choices are open (§25.5). Environment keys follow RESGRID__SealingConfig__{Field}.
+	/// documents are recorded "Signed, sealing pending" and worker 90 retries until an operator configures all four. Resgrid's
+	/// hosted clusters seal with a PKCS#12 seal certificate from the Resgrid CA (decision 2026-12-07); a CSC API v2 remote signing
+	/// service is supported as CertificateSource "remote". Environment keys follow RESGRID__SealingConfig__{Field}.
 	/// </summary>
 	public static class SealingConfig
 	{
@@ -27,8 +28,9 @@ namespace Resgrid.Config
 
 		// ---- Signing certificate -------------------------------------------------------------------------------------
 
-		/// <summary>"" (none: fail closed), "pkcs12" (a .p12/.pfx file, development and self-hosting) or "remote" (an HSM or CA
-		/// remote hash signer registered as IRemoteHashSigner).</summary>
+		/// <summary>"" (none: fail closed), "pkcs12" (a .p12/.pfx file: Resgrid's hosted clusters seal this way with a seal
+		/// certificate from the Resgrid CA, ca.resgrid.systems; also development and self-hosting) or "remote" (a Cloud Signature
+		/// Consortium API v2.0 remote signing service, set with the Csc* fields below; incomplete Csc* settings fail closed).</summary>
 		public static string CertificateSource = "";
 
 		/// <summary>pkcs12: path to the .p12/.pfx file (key + certificate + chain).</summary>
@@ -38,6 +40,41 @@ namespace Resgrid.Config
 		public static string Pkcs12Base64 = "";
 
 		public static string Pkcs12Password = "";
+
+		// ---- remote: Cloud Signature Consortium (CSC) API v2.0 remote signing ---------------------------------------------
+
+		/// <summary>remote: the CSC API v2 base URI including its version path, e.g. https://rssp.example.com/csc/v2. Resgrid calls
+		/// {base}/credentials/info, {base}/credentials/authorize and {base}/signatures/signHash. Blank = the remote signer is not
+		/// configured (sealing stays pending).</summary>
+		public static string CscBaseUrl = "";
+
+		/// <summary>remote: the OAuth 2.0 token endpoint for the client-credentials grant. Blank = {CscBaseUrl}/oauth2/token.</summary>
+		public static string CscTokenUrl = "";
+
+		/// <summary>remote: the OAuth 2.0 client id (client-credentials grant, sent with CscClientSecret in the form body).</summary>
+		public static string CscClientId = "";
+
+		/// <summary>remote: the OAuth 2.0 client secret. A secret: set it from a Secret, never a ConfigMap.</summary>
+		public static string CscClientSecret = "";
+
+		/// <summary>remote: optional OAuth 2.0 scope for the token request (for example "service"). Blank sends none.</summary>
+		public static string CscTokenScope = "";
+
+		/// <summary>remote: a static bearer token instead of the client-credentials grant, for services that issue long-lived API
+		/// tokens. Used only when CscClientId is blank. A secret.</summary>
+		public static string CscBearerToken = "";
+
+		/// <summary>remote: the credentialID of the seal key and certificate at the service. Its certificate chain and key algorithm
+		/// are read once per process from credentials/info, so a renewed certificate needs a restart.</summary>
+		public static string CscCredentialId = "";
+
+		/// <summary>remote: the credential's PIN (password), sent as authData to credentials/authorize when the credential uses
+		/// explicit authorization; unused for implicit authorization. A secret. A credential that needs a one-time password or an
+		/// interactive "oauth2code" authorization cannot seal unattended and is refused (sealing stays pending).</summary>
+		public static string CscCredentialPin = "";
+
+		/// <summary>remote: timeout of each CSC call (token, info, authorize, signHash) in seconds; at least 5.</summary>
+		public static int CscTimeoutSeconds = 30;
 
 		// ---- Sealed-document store (RustFS / any S3-compatible endpoint; its own bucket) --------------------------------
 

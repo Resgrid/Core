@@ -221,6 +221,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("Details", new { id });
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
+			// e-Sign §20: the department's release approver has not signed this production yet (the approval panel on the page).
+			catch (InvalidOperationException ex) when (ex.Message == Resgrid.Services.Records.RecordsDisclosureService.ReleaseApprovalRequired)
+			{
+				return await DetailsWithErrorAsync(id, _localizer["DisclosureReleaseApprovalRequired"]);
+			}
 			catch (Exception ex) when (ex is ArgumentException || ex is RecordTransitionException || ex is InvalidOperationException)
 			{
 				return await DetailsWithErrorAsync(id, ex.Message);

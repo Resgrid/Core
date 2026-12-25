@@ -16,8 +16,9 @@ namespace Resgrid.Services
 	/// <summary>
 	/// Protocol analytics (P5; free, never behind the LMS): usage by protocol and version, determinant distribution and override rate (P4 case
 	/// data on CallProtocols), time on protocol (the P3 step log), acknowledgment compliance (P2) and protocol gaps (library and Unified Search
-	/// queries that found nothing, and open K1 knowledge gaps). Managers of the library only (authors, approvers, admins). The maths is
-	/// <see cref="ProtocolAnalytics"/>; this reads the rows once per report.
+	/// queries that found nothing, and open K1 knowledge gaps), and protocol reads from the ProtocolUsageDaily rollup (opens, reader-days and
+	/// call views per protocol, version and day). Managers of the library only (authors, approvers, admins). The maths is
+	/// <see cref="ProtocolAnalytics"/> and <see cref="ProtocolUsageMath"/>; this reads the rows once per report.
 	/// </summary>
 	public class ProtocolAnalyticsService : IProtocolAnalyticsService
 	{
@@ -28,10 +29,13 @@ namespace Resgrid.Services
 		private readonly IProtocolAcknowledgmentsRepository _acknowledgments;
 		private readonly IKnowledgeGapsService _gaps;
 		private readonly IEventAggregator _eventAggregator;
+		private readonly IProtocolUsageDailyRepository _usage;
 
 		public ProtocolAnalyticsService(IProtocolAnalyticsRepository analytics, IProtocolSearchMissesRepository misses, IProtocolsService protocolsService,
-			IProtocolLibraryService library, IProtocolAcknowledgmentsRepository acknowledgments, IKnowledgeGapsService gaps, IEventAggregator eventAggregator)
+			IProtocolLibraryService library, IProtocolAcknowledgmentsRepository acknowledgments, IKnowledgeGapsService gaps, IEventAggregator eventAggregator,
+			IProtocolUsageDailyRepository usage)
 		{
+			_usage = usage;
 			_analytics = analytics;
 			_misses = misses;
 			_protocolsService = protocolsService;
@@ -80,6 +84,18 @@ namespace Resgrid.Services
 			{
 				// Search misses are a side table: the dashboard still answers without them.
 				Logging.LogException(ex, "Protocol search misses could not be read.");
+			}
+
+			try
+			{
+				// P5: protocol reads from the daily rollup (opens, reader-days, call views; each protocol and version, and per day).
+				ProtocolUsageMath.Apply(report, await _usage.GetSummaryAsync(departmentId, from, to), await _usage.GetDailyAsync(departmentId, from, to));
+			}
+			catch (Exception ex)
+			{
+				// The rollup is a side table: the dashboard still answers without reads.
+				Logging.LogException(ex, "Protocol reads could not be read for the protocol dashboard.");
+				ProtocolUsageMath.Apply(report, null, null);
 			}
 
 			try

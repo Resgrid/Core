@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>المدفوع لفترة الفوترة هذه: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>مضمّن في هذا الخادم</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>في استضافة Resgrid فقط</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>هذا خادم مستضاف ذاتيًا: الإضافة مضمّنة مجانًا لكل قسم. لا يزال بإمكان مسؤول القسم إيقاف تشغيل وحدتها.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>تتطلب خدمة تستضيفها Resgrid، لذا فهي غير متاحة على خادم مستضاف ذاتيًا.</value></data>
 </root>

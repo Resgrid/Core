@@ -2221,7 +2221,8 @@
     <value>Standardprofil för maskering i det underliggande arbetsflödet för utlämning. Granska den faktiska föreslagna utlämningen innan godkännande.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Behörig medlem som ansvarar för att godkänna utlämning. Att välja en godkännare ger inte saknade behörigheter eller åtkomst till skyddade data.</value>
+    <value>Behörig medlem som ansvarar för att godkänna utlämning. Att välja en godkännare ger inte saknade behörigheter eller åtkomst till skyddade data. När den är vald signerar godkännaren varje utlämning på nivå 2 innan den kan lämnas ut.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Konfigurerad tidsgräns för granskning av utlämning. Verifiera lokala skyldigheter med den ansvariga; standardvärdet fastställer ingen juridisk tidsfrist.</value>
@@ -8949,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Öppna dokumentet och använd Lämna enheten till undertecknaren, eller begär en signatur via länk. Länkar ingår i tillägget som dokumentet hör till och använder installationens gemensamma e-signeringstjänst; inget behöver konfigureras per organisation.</value>
+    <value>Öppna dokumentet och använd Lämna enheten till undertecknaren, eller begär en signatur via länk. Länkar ingår i tillägget som dokumentet hör till och använder installationens gemensamma e-signeringstjänst; inget behöver konfigureras per organisation. Om personen undertecknade en papperskopia använder du Undertecknat på papper för att registrera namnet med ditt eget intygande; inskrivna namn tas inte längre emot på tidrapporter och inspektioner.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9925,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Klona startpaket skrivna av Resgrid (insatsriktlinjer för räddningstjänst, sök och räddning, industririsker, kontinuitetsplanering, policyer för polisverksamhet, postinstruktioner för bevakning, arbetsplatspolicyer och en disposition för ambulanssjukvård utan medicinsk text) till biblioteket som utkast på ert språk, med källa, licens och version sparade på varje version.</value>
+    <value>Klona startpaket skrivna av Resgrid (insatsriktlinjer för räddningstjänst, sök och räddning, industririsker, kontinuitetsplanering, policyer för polisverksamhet, postinstruktioner för bevakning, arbetsplatspolicyer och en disposition för ambulanssjukvård utan medicinsk text) till biblioteket som utkast på ert språk, med källa, licens och version sparade på varje version. NASEMSO National Model EMS Clinical Guidelines v3.0 klonas som de publicerades, endast på engelska, med doser som ni bekräftar med er medicinskt ansvariga läkare.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">

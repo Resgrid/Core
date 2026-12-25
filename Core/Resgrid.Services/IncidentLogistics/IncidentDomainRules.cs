@@ -492,6 +492,15 @@ namespace Resgrid.Services.IncidentLogistics
 				if (string.Equals(commitment.CommittedByUserId, receipt.AcceptedByUserId, StringComparison.OrdinalIgnoreCase) && !await IncidentProcurementRule.SinglePersonAsync(_settings, change.Actor.DepartmentId))
 					throw new IncidentRuleException("SeparationOfDuties");
 			}
+			// e-Sign §20: moving to Accepted is the acceptance itself (the signed acceptance records it): the acceptor and the time are the
+			// person who accepts and now, and the committer does not accept unless single-person operation is acknowledged.
+			if (MovedTo(change, (int)IncidentReceiptStatuses.Accepted) && !string.IsNullOrWhiteSpace(change.Actor.UserId))
+			{
+				if (string.Equals(commitment.CommittedByUserId, change.Actor.UserId, StringComparison.OrdinalIgnoreCase) && !await IncidentProcurementRule.SinglePersonAsync(_settings, change.Actor.DepartmentId))
+					throw new IncidentRuleException("SeparationOfDuties");
+				receipt.AcceptedByUserId = change.Actor.UserId;
+				receipt.AcceptedOn = DateTime.UtcNow;
+			}
 		}
 
 		public override async Task AfterSaveAsync(IncidentLedgerChange<PurchaseReceipt> change, CancellationToken cancellationToken)

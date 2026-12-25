@@ -34,7 +34,7 @@ namespace Resgrid.Providers.Marketing
 				return false;
 
 			string temp = string.Format(Config.LinksConfig.BitlyApi, ACCESS_TOKEN, "google.com");
-			using (HttpClient client = new HttpClient())
+			using (HttpClient client = new HttpClient { Timeout = Config.DispatchDeliveryConfig.ProviderTimeout })
 			{
 				HttpResponseMessage res = await client.GetAsync(temp);
 				return res.IsSuccessStatusCode;
@@ -61,7 +61,7 @@ namespace Resgrid.Providers.Marketing
 			{
 				if (await CheckAccessToken())
 				{
-					using (HttpClient client = new HttpClient())
+					using (HttpClient client = new HttpClient { Timeout = Config.DispatchDeliveryConfig.ProviderTimeout })
 					{
 						string temp = string.Format(Config.LinksConfig.BitlyApi, ACCESS_TOKEN, WebUtility.UrlEncode(long_url));
 						var res = await client.GetAsync(temp);
@@ -84,7 +84,7 @@ namespace Resgrid.Providers.Marketing
 			}
 			else if (Config.SystemBehaviorConfig.LinkProviderType == Config.LinksProviderTypes.Polr)
 			{
-				using (HttpClient client = new HttpClient())
+				using (HttpClient client = new HttpClient { Timeout = Config.DispatchDeliveryConfig.ProviderTimeout })
 				{
 					string temp = string.Format(Config.LinksConfig.PolrApi, Config.LinksConfig.PolrAccessToken, WebUtility.UrlEncode(long_url));
 					var res = await client.GetAsync(temp);
@@ -103,7 +103,7 @@ namespace Resgrid.Providers.Marketing
 			{
 				try
 				{
-					using (HttpClient client = new HttpClient())
+					using (HttpClient client = new HttpClient { Timeout = Config.DispatchDeliveryConfig.ProviderTimeout })
 					{
 						client.DefaultRequestHeaders.Add("X-API-KEY", Config.LinksConfig.KuttAccessToken);
 						client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));

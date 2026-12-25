@@ -1469,7 +1469,7 @@ namespace Resgrid.Services
 			return null;
 		}
 
-		public async Task<GetActivePaddleSubscriptionData> GetActivePaddleSubscriptionAsync(string paddleCustomerId)
+		public async Task<GetActivePaddleSubscriptionData> GetActivePaddleSubscriptionAsync(string paddleCustomerId, int departmentId)
 		{
 			if (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
 			{
@@ -1481,6 +1481,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 
 				var response = await client.ExecuteAsync<GetActivePaddleSubscriptionResult>(request);
 
@@ -1496,7 +1497,7 @@ namespace Resgrid.Services
 			return null;
 		}
 
-		public async Task<GetActivePaddleSubscriptionData> GetActivePTTPaddleSubscriptionAsync(string paddleCustomerId)
+		public async Task<GetActivePaddleSubscriptionData> GetActivePTTPaddleSubscriptionAsync(string paddleCustomerId, int departmentId)
 		{
 			if (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
 			{
@@ -1508,6 +1509,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 
 				var response = await client.ExecuteAsync<GetActivePaddleSubscriptionResult>(request);
 
@@ -1523,7 +1525,7 @@ namespace Resgrid.Services
 			return null;
 		}
 
-		public async Task<bool> ChangePaddleSubscriptionAsync(string paddleCustomerId, string paddlePriceId)
+		public async Task<bool> ChangePaddleSubscriptionAsync(string paddleCustomerId, string paddlePriceId, int departmentId)
 		{
 			if (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
 			{
@@ -1535,6 +1537,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 				request.AddParameter("paddlePriceId", paddlePriceId, ParameterType.QueryString);
 
 				var response = await client.ExecuteAsync<GetHasActiveSubForDepartmentFromStripeResult>(request);
@@ -1551,7 +1554,7 @@ namespace Resgrid.Services
 			return false;
 		}
 
-		public async Task<bool> ModifyPaddlePTTAddonSubscriptionAsync(string paddleCustomerId, long quantity, PlanAddon planAddon)
+		public async Task<bool> ModifyPaddlePTTAddonSubscriptionAsync(string paddleCustomerId, long quantity, PlanAddon planAddon, int departmentId)
 		{
 			if (planAddon != null && PlanAddon.IsDedicatedAddon(planAddon))
 				return false;
@@ -1566,6 +1569,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 				request.AddParameter("quantity", quantity, ParameterType.QueryString);
 				request.AddParameter("planAddonId", planAddon.PlanAddonId, ParameterType.QueryString);
 
@@ -1583,7 +1587,7 @@ namespace Resgrid.Services
 			return false;
 		}
 
-		public async Task<bool> CancelPaddleSubscriptionAsync(string paddleCustomerId)
+		public async Task<bool> CancelPaddleSubscriptionAsync(string paddleCustomerId, int departmentId)
 		{
 			if (!String.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) && !String.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
 			{
@@ -1595,6 +1599,7 @@ namespace Resgrid.Services
 				request.AddHeader("X-API-Key", Config.ApiConfig.BackendInternalApikey);
 				request.AddHeader("Content-Type", "application/json");
 				request.AddParameter("paddleCustomerId", Uri.EscapeDataString(paddleCustomerId), ParameterType.QueryString);
+				request.AddParameter("departmentId", departmentId, ParameterType.QueryString);
 
 				var response = await client.ExecuteAsync<GetHasActiveSubForDepartmentFromStripeResult>(request);
 

@@ -2221,7 +2221,8 @@
     <value>Profilo di oscuramento predefinito nel flusso di lavoro di divulgazione del proprietario. Esamina il rilascio effettivamente proposto prima dell'approvazione.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Membro autorizzato responsabile dell'approvazione del rilascio della divulgazione. La selezione di un approvatore non concede permessi mancanti o accesso ai dati protetti.</value>
+    <value>Membro autorizzato responsabile dell'approvazione del rilascio della divulgazione. La selezione di un approvatore non concede permessi mancanti o accesso ai dati protetti. Se impostato, l'approvatore firma ogni produzione al livello 2 prima che possa essere rilasciata.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Termine configurato per la revisione della divulgazione. Verifica gli obblighi locali con il responsabile; il valore predefinito non stabilisce una scadenza legale.</value>
@@ -8949,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Apri il documento e usa Consegna il dispositivo al firmatario, oppure richiedi una firma tramite link. I link sono inclusi nel componente aggiuntivo del documento e usano il servizio di firma elettronica condiviso di questa installazione; non c'è nulla da configurare per reparto.</value>
+    <value>Apri il documento e usa Consegna il dispositivo al firmatario, oppure richiedi una firma tramite link. I link sono inclusi nel componente aggiuntivo del documento e usano il servizio di firma elettronica condiviso di questa installazione; non c'è nulla da configurare per reparto. Se la persona ha firmato una copia cartacea, usa Firmato su carta per registrarne il nome con la tua attestazione; i nomi digitati non sono più accettati su rapporti ore e ispezioni.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9925,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Clona nella libreria, come bozze nella tua lingua, i set iniziali scritti da Resgrid (SOG antincendio, ricerca e soccorso, rischi industriali, continuità operativa, politiche per le forze dell'ordine, ordini di servizio per la vigilanza, politiche aziendali e uno schema EMS senza testo clinico), con fonte, licenza e versione conservate in ogni versione.</value>
+    <value>Clona nella libreria, come bozze nella tua lingua, i set iniziali scritti da Resgrid (SOG antincendio, ricerca e soccorso, rischi industriali, continuità operativa, politiche per le forze dell'ordine, ordini di servizio per la vigilanza, politiche aziendali e uno schema EMS senza testo clinico), con fonte, licenza e versione conservate in ogni versione. Le NASEMSO National Model EMS Clinical Guidelines v3.0 vengono clonate come pubblicate, solo in inglese, con dosi da confermare con il tuo direttore sanitario.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">

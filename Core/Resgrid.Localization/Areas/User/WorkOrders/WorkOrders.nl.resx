@@ -1732,4 +1732,12 @@
     <value>Ouder checklistgebrek opgelost</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>Uitgaven goedkeuren gebeurt met een e-handtekening op de operationele pagina van de werkorder. Dit formulier registreert alleen een afwijzing.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>Een voltooide werkorder wordt gesloten met de e-handtekening van de verificateur op de werkorderpagina, niet met een statuswijziging.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

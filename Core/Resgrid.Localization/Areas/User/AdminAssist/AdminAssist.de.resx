@@ -2221,7 +2221,8 @@
     <value>Standard-Schwärzungsprofil im zuständigen Offenlegungsworkflow. Prüfen Sie die tatsächlich vorgeschlagene Freigabe vor der Genehmigung.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Autorisiertes Mitglied, das für die Genehmigung der Offenlegung zuständig ist. Die Auswahl eines Genehmigenden gewährt keine fehlenden Berechtigungen oder Zugriff auf geschützte Daten.</value>
+    <value>Autorisiertes Mitglied, das für die Genehmigung der Offenlegung zuständig ist. Die Auswahl eines Genehmigenden gewährt keine fehlenden Berechtigungen oder Zugriff auf geschützte Daten. Wenn festgelegt, signiert die genehmigende Person jedes Paket auf Stufe 2, bevor es freigegeben werden kann.</value>
+    <comment>machine-translated</comment>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Konfigurierte Frist für die Offenlegungsprüfung. Klären Sie lokale Verpflichtungen mit dem zuständigen Verantwortlichen; der Standardwert begründet keine gesetzliche Frist.</value>
@@ -8949,7 +8950,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Öffnen Sie das Dokument und wählen Sie „Gerät an Unterzeichner übergeben“ oder fordern Sie eine Unterschrift per Link an. Links gehören zum Add-on des Dokuments und nutzen den gemeinsamen E-Signatur-Dienst dieser Installation; pro Abteilung ist nichts einzurichten.</value>
+    <value>Öffnen Sie das Dokument und wählen Sie „Gerät an Unterzeichner übergeben“ oder fordern Sie eine Unterschrift per Link an. Links gehören zum Add-on des Dokuments und nutzen den gemeinsamen E-Signatur-Dienst dieser Installation; pro Abteilung ist nichts einzurichten. Hat die Person eine Papierfassung unterschrieben, erfassen Sie ihren Namen unter „Auf Papier unterschrieben“ mit Ihrer eigenen Bestätigung; getippte Namen werden bei Zeitberichten und Inspektionen nicht mehr angenommen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9925,7 +9926,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Übernehmen Sie von Resgrid verfasste Startpakete (Einsatzrichtlinien der Feuerwehr, Suche und Rettung, Industriegefahren, Betriebskontinuität, Richtlinien für Polizei und Strafverfolgung, Postenanweisungen für Sicherheitsdienste, Richtlinien für den Arbeitsplatz und eine Gliederung für den Rettungsdienst ohne medizinischen Text) als Entwürfe in Ihrer Sprache in die Bibliothek, wobei Quelle, Lizenz und Version bei jeder Fassung erhalten bleiben.</value>
+    <value>Übernehmen Sie von Resgrid verfasste Startpakete (Einsatzrichtlinien der Feuerwehr, Suche und Rettung, Industriegefahren, Betriebskontinuität, Richtlinien für Polizei und Strafverfolgung, Postenanweisungen für Sicherheitsdienste, Richtlinien für den Arbeitsplatz und eine Gliederung für den Rettungsdienst ohne medizinischen Text) als Entwürfe in Ihrer Sprache in die Bibliothek, wobei Quelle, Lizenz und Version bei jeder Fassung erhalten bleiben. Die NASEMSO National Model EMS Clinical Guidelines v3.0 werden unverändert und nur auf Englisch übernommen, mit Dosierungen, die Sie mit Ihrem ärztlichen Leiter abstimmen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">

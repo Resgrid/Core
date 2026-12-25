@@ -339,6 +339,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// </summary>
 		private async Task<List<AddonAvailability>> GetAddonAvailabilityAsync(PlanAddon pttAddon)
 		{
+			// Self-hosted (G2): no billing read; each card says what this server includes and what needs a Resgrid-hosted service.
+			if (Resgrid.Config.SelfHostedMode.IsActive)
+				return AddonCatalog.All.Select(definition => SelfHostedAddonEligibility.IsIncluded(definition.Type)
+					? new AddonAvailability { Definition = definition, Offered = true, IncludedOnThisServer = true }
+					: new AddonAvailability { Definition = definition, Offered = false, HostedOnly = true }).ToList();
+
 			var plans = new List<PlanAddon>();
 			var held = new List<PaymentAddon>();
 			try
@@ -848,35 +854,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					var paddleCustomerId = await _departmentSettingsService.GetPaddleCustomerIdForDepartmentAsync(DepartmentId);
 
-					if (!String.IsNullOrWhiteSpace(paddleCustomerId))
-					{
-						var result = await _subscriptionsService.CancelPaddleSubscriptionAsync(paddleCustomerId);
+					// Without a customer of its own the department may still hold a plan, bought through a Paddle customer that is linked to
+					// another department: the Billing API finds the subscription by department.
+					var result = await _subscriptionsService.CancelPaddleSubscriptionAsync(paddleCustomerId, DepartmentId);
 
-						var auditEvent = new AuditEvent();
-						auditEvent.Before = paddleCustomerId;
-						auditEvent.DepartmentId = DepartmentId;
-						auditEvent.UserId = UserId;
-						auditEvent.Type = AuditLogTypes.SubscriptionCancelled;
-						auditEvent.After = result.ToString();
-						auditEvent.Successful = result;
-						auditEvent.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
-						auditEvent.ServerName = Environment.MachineName;
-						auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
-						_eventAggregator.SendMessage<AuditEvent>(auditEvent);
+					var auditEvent = new AuditEvent();
+					auditEvent.Before = String.IsNullOrWhiteSpace(paddleCustomerId) ? payment.SubscriptionId : paddleCustomerId;
+					auditEvent.DepartmentId = DepartmentId;
+					auditEvent.UserId = UserId;
+					auditEvent.Type = AuditLogTypes.SubscriptionCancelled;
+					auditEvent.After = result.ToString();
+					auditEvent.Successful = result;
+					auditEvent.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
+					auditEvent.ServerName = Environment.MachineName;
+					auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
+					_eventAggregator.SendMessage<AuditEvent>(auditEvent);
 
-						if (result)
-						{
-							// Paddle cancels at the end of the billing period.
-							await NotifyDedicatedNumberOfPlanCancellationAsync(payment.EndingOn);
-							return RedirectToAction("CancelSuccess", "Subscription", new { Area = "User" });
-						}
-						else
-							return RedirectToAction("CancelFailure", "Subscription", new { Area = "User" });
-					}
-					else
-					{
+					if (!result)
 						return RedirectToAction("CancelFailure", "Subscription", new { Area = "User" });
-					}
+
+					// Paddle cancels at the end of the billing period.
+					await NotifyDedicatedNumberOfPlanCancellationAsync(payment.EndingOn);
+					return RedirectToAction("CancelSuccess", "Subscription", new { Area = "User" });
 				}
 				else if (payment.Method == (int)PaymentMethods.Stripe)
 				{
@@ -1204,13 +1203,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return StatusCode(StatusCodes.Status502BadGateway, ScreenTexts.Get("Subscription.PaddleNoCheckoutData"));
 			}
 
-			bool hasActiveSub = false;
-			if (!string.IsNullOrWhiteSpace(paddleCustomerId))
-			{
-				var subscription = await _subscriptionsService.GetActivePaddleSubscriptionAsync(paddleCustomerId);
-				if (subscription != null)
-					hasActiveSub = true;
-			}
+			var hasActiveSub = await _subscriptionsService.GetActivePaddleSubscriptionAsync(paddleCustomerId, DepartmentId) != null;
 
 			return Json(new
 			{
@@ -1246,7 +1239,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var paddleCustomer = await _departmentSettingsService.GetPaddleCustomerIdForDepartmentAsync(DepartmentId);
 
-			var addon = await _subscriptionsService.GetActivePTTPaddleSubscriptionAsync(paddleCustomer);
+			var addon = await _subscriptionsService.GetActivePTTPaddleSubscriptionAsync(paddleCustomer, DepartmentId);
 
 			if (addon != null)
 			{
@@ -1280,7 +1273,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				auditEvent.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
 				_eventAggregator.SendMessage<AuditEvent>(auditEvent);
 
-				var result = await _subscriptionsService.ModifyPaddlePTTAddonSubscriptionAsync(paddleCustomer, model.Quantity, addonPlan);
+				var result = await _subscriptionsService.ModifyPaddlePTTAddonSubscriptionAsync(paddleCustomer, model.Quantity, addonPlan, DepartmentId);
 
 				if (result)
 					return RedirectToAction("PaymentComplete", "Subscription", new { Area = "User", planId = 0 });

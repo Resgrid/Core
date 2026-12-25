@@ -24,6 +24,8 @@
     var d = Model.Detail;
     var o = d.Order;
     var c = d.Input.Content;
+    // Closed is reached by the verifier's e-signature (WorkOrderVerification point), not by the status dialog.
+    var transitions = d.Transitions.Where(s => s != WorkOrderStatus.Closed).ToArray();
     ViewBag.Title = "Resgrid | " + o.Number;
     ViewData["Tab"] = "Index";
     ViewData["Title"] = o.Number + " — " + o.Title;
@@ -54,7 +56,7 @@
                     <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> @localizer["AcceptAssignment"]</button>
                 </form>
             }
-            @if (d.Transitions.Length > 0)
+            @if (transitions.Length > 0)
             {
                 <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#work-order-transition"><i class="fa fa-exchange"></i> @localizer["ChangeStatus"]</button>
             }
@@ -357,6 +359,12 @@
                     </table>
                 </div>
 
+                @* e-Signature §20: closing a completed work order is the verifier's signature (the status list no longer offers Closed). *@
+                @if (o.Status is WorkOrderStatus.Completed or WorkOrderStatus.Closed)
+                {
+                    @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.WorkOrderVerification, subjectId = d.Order.Id, returnUrl = Url.Action("Detail", new { id = d.Order.Id }) })
+                }
+
                 @* e-Signature S3 (Readiness Pro): the vendor accepts the completed work, in person on this device or by a Resgrid link with
                    a one-time code; the signature binds to the order's operational content and the evidence is sealed. *@
                 @if (o.Status is WorkOrderStatus.Completed or WorkOrderStatus.Closed)
@@ -367,7 +375,7 @@
                         canRequest = d.CanManage, returnUrl = Url.Action("Detail", new { id = d.Order.Id }) })
                 }
                 @* ── Dialogs ────────────────────────────────────────────────────── *@
-                @if (d.Transitions.Length > 0)
+                @if (transitions.Length > 0)
                 {
                     <div class="modal fade rgw-modal" id="work-order-transition" tabindex="-1" role="dialog" aria-labelledby="work-order-transition-title">
                         <div class="modal-dialog modal-lg" role="document">
@@ -385,7 +393,7 @@
                                             <div class="form-group">
                                                 <label for="transition-status">@localizer["Status"]</label>
                                                 <select class="form-control" id="transition-status" name="Status">
-                                                    @foreach (var status in d.Transitions)
+                                                    @foreach (var status in transitions)
                                                     {
                                                         <option value="@((int)status)">@localizer["Status" + status]</option>
                                                     }
@@ -406,10 +414,6 @@
                                             <div class="form-group rgw-wide">
                                                 <label for="transition-cause">@localizer["Cause"]</label>
                                                 <textarea class="form-control" id="transition-cause" name="Cause" rows="2" maxlength="4000"></textarea>
-                                            </div>
-                                            <div class="form-group rgw-wide">
-                                                <label for="transition-evidence">@localizer["VerificationEvidence"]</label>
-                                                <textarea class="form-control" id="transition-evidence" name="VerificationEvidence" rows="2" maxlength="4000"></textarea>
                                             </div>
                                             <div class="form-group rgw-wide">
                                                 <div class="checkbox"><label><input type="checkbox" name="ConfirmTasksComplete" value="true" /> @localizer["ConfirmTasksComplete"]</label></div>

@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Zapłacono za ten okres rozliczeniowy: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Zawarte na tym serwerze</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Tylko w hostingu Resgrid</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>To jest serwer samodzielnie hostowany: dodatek jest bezpłatnie dostępny dla każdego działu. Administrator działu nadal może wyłączyć jego moduł.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Wymaga usługi hostowanej przez Resgrid, dlatego nie jest dostępny na serwerze samodzielnie hostowanym.</value></data>
 </root>

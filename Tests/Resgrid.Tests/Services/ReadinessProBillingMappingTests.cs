@@ -115,7 +115,7 @@ namespace Resgrid.Tests.Services
 			var service = new SubscriptionsService(null, null, null, null, null, null, null, null);
 			var addon = new PlanAddon { AddonType = (int)PlanAddonTypes.ReadinessPro };
 			var result = paddle
-				? await service.ModifyPaddlePTTAddonSubscriptionAsync("customer", 1, addon)
+				? await service.ModifyPaddlePTTAddonSubscriptionAsync("customer", 1, addon, 1)
 				: await service.ModifyPTTAddonSubscriptionAsync("customer", 1, addon);
 			result.Should().BeFalse();
 		}

@@ -51,6 +51,21 @@ namespace Resgrid.Config
 		public static string BillingApiBaseUrl = "";
 
 		/// <summary>
+		/// Self-hosted add-on entitlement (industrial-ert-self-hosted-gap-plan.md G2, owner decision 2026-11-26): on a self-hosted
+		/// server every add-on that does not rely on a system Resgrid pays for or manages is included for every department, with no
+		/// licence and no billing. Readiness Pro, the LMS, Workforce Pro, Business Operations (not Stripe pay links), Incident Back
+		/// Office and Enhanced AI on the operator's own model; never the dedicated number, managed migration, push relay or
+		/// Resgrid's KMS. The feature flags setup switches and each department's module switches still apply.
+		/// <para>
+		/// Explicit on purpose: self-hosted mode is on only when this is true AND <see cref="BillingApiBaseUrl"/> is blank, so a
+		/// hosted cluster with a missing billing setting never unlocks add-ons. Every host refuses to start when this is true while
+		/// <see cref="BillingApiBaseUrl"/> is set (<see cref="SelfHostedMode.EnsureConsistentAtStartup"/>). resgrid-setup writes it
+		/// true on new installs and asks once on upgrade (decision ERT-D1).
+		/// </para>
+		/// </summary>
+		public static bool SelfHostedEntitlements = false;
+
+		/// <summary>
 		/// When true, new accounts must select and pay for a plan during registration.
 		/// Free tier signups are not allowed. Intended for EU-Central deployments.
 		/// </summary>

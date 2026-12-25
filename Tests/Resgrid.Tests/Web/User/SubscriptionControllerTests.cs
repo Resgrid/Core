@@ -38,7 +38,7 @@ namespace Resgrid.Tests.Web.User
 			Resgrid.Web.Helpers.ClaimsAuthorizationHelper._httpContextAccessor = null;
 		}
 
-		private SubscriptionController BuildController()
+		private SubscriptionController BuildController(string paddleCustomerId = "paddle-customer")
 		{
 			var department = new Department
 			{
@@ -73,7 +73,7 @@ namespace Resgrid.Tests.Web.User
 
 			var departmentSettingsService = new Mock<IDepartmentSettingsService>();
 			departmentSettingsService.Setup(x => x.GetPaddleCustomerIdForDepartmentAsync(DepartmentId))
-				.ReturnsAsync("paddle-customer");
+				.ReturnsAsync(paddleCustomerId);
 
 			_flags = new Mock<IFeatureToggleService>();
 
@@ -109,6 +109,26 @@ namespace Resgrid.Tests.Web.User
 				ControllerContext = new ControllerContext { HttpContext = httpContext },
 				TempData = new Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionary(httpContext, Mock.Of<Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider>())
 			};
+		}
+
+		/// <summary>
+		/// A department whose plan was bought through a Paddle customer linked to another department has no customer id of its own.
+		/// </summary>
+		[TestCase("paddle-customer", true, "CancelSuccess")]
+		[TestCase("", true, "CancelSuccess")]
+		[TestCase("", false, "CancelFailure")]
+		public async Task Cancel_asks_for_the_paddle_plan_of_this_department(string customerId, bool cancelled, string expected)
+		{
+			var controller = BuildController(customerId);
+			controller.HttpContext.Connection.RemoteIpAddress = System.Net.IPAddress.Loopback;
+			_subscriptionsService.Setup(x => x.GetCurrentPaymentForDepartmentAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new Payment { DepartmentId = DepartmentId, PlanId = 36, Method = (int)PaymentMethods.Paddle, SubscriptionId = "sub_own", EndingOn = DateTime.UtcNow.AddDays(30) });
+			_subscriptionsService.Setup(x => x.CancelPaddleSubscriptionAsync(customerId, DepartmentId)).ReturnsAsync(cancelled);
+
+			var result = await controller.Cancel(new CancelView { Confirm = true }, default);
+
+			result.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be(expected);
+			_subscriptionsService.Verify(x => x.CancelPaddleSubscriptionAsync(customerId, DepartmentId), Times.Once);
 		}
 
 		private void Toggle(string key, bool enabled) =>

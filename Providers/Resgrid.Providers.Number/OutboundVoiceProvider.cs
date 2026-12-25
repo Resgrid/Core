@@ -12,12 +12,31 @@ namespace Resgrid.Providers.NumberProvider
 {
 	public class OutboundVoiceProvider : IOutboundVoiceProvider
 	{
+		/// <summary>
+		/// False when Twilio refused the call for good (a bad number, say). Anything that may pass, no answer or a full queue,
+		/// throws so that the caller can try again.
+		/// </summary>
+		private static async Task<bool> PlaceDispatchCallAsync(CreateCallOptions options)
+		{
+			try
+			{
+				var phoneCall = await CallResource.CreateAsync(options, TwilioClients.Paging());
+				Resgrid.Model.AdminAssist.DispatchTraceTelemetry.ProviderResult(
+					Resgrid.Model.AdminAssist.DispatchTraceProvider.Twilio, Resgrid.Model.AdminAssist.DispatchTraceChannel.Voice,
+					phoneCall?.Sid, Resgrid.Model.AdminAssist.DispatchProviderOutcome.CreationStatus(phoneCall?.Status?.ToString()));
+				return true;
+			}
+			catch (Twilio.Exceptions.ApiException ex) when (ex.Status >= 400 && ex.Status < 500 && ex.Status != 408 && ex.Status != 429)
+			{
+				Resgrid.Framework.Logging.LogException(ex);
+				return false;
+			}
+		}
+
 		public async Task<bool> CommunicateCallAsync(string phoneNumber, UserProfile profile, Call call)
 		{
 			if (profile == null)
 				return false;
-
-			TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
 
 			if (!profile.VoiceForCall)
 				return false;
@@ -46,11 +65,7 @@ namespace Resgrid.Providers.NumberProvider
 					// moment the call is answered and dispatch playback starts immediately;
 					// a voicemail simply records the dispatch prompt.
 
-					var phoneCall = await CallResource.CreateAsync(options);
-					Resgrid.Model.AdminAssist.DispatchTraceTelemetry.ProviderResult(
-						Resgrid.Model.AdminAssist.DispatchTraceProvider.Twilio, Resgrid.Model.AdminAssist.DispatchTraceChannel.Voice,
-						phoneCall?.Sid, Resgrid.Model.AdminAssist.DispatchProviderOutcome.CreationStatus(phoneCall?.Status?.ToString()));
-					return true;
+					return await PlaceDispatchCallAsync(options);
 				}
 			}
 
@@ -63,11 +78,7 @@ namespace Resgrid.Providers.NumberProvider
 					options.Method = "GET";
 					// No machine detection — see the mobile branch above.
 
-					var phoneCall = await CallResource.CreateAsync(options);
-					Resgrid.Model.AdminAssist.DispatchTraceTelemetry.ProviderResult(
-						Resgrid.Model.AdminAssist.DispatchTraceProvider.Twilio, Resgrid.Model.AdminAssist.DispatchTraceChannel.Voice,
-						phoneCall?.Sid, Resgrid.Model.AdminAssist.DispatchProviderOutcome.CreationStatus(phoneCall?.Status?.ToString()));
-					return true;
+					return await PlaceDispatchCallAsync(options);
 				}
 			}
 

@@ -94,6 +94,8 @@ namespace Resgrid.Web.ServicesCore
 		{
 			bool configResult = ConfigProcessor.LoadAndProcessConfig(Configuration["AppOptions:ConfigPath"]);
 			bool envConfigResult = ConfigProcessor.LoadAndProcessEnvVariables(Configuration.AsEnumerable());
+			// G2: a self-hosted entitlement switch on a server with the Billing API must never start (REQ-G2-01).
+			Resgrid.Config.SelfHostedMode.EnsureConsistentAtStartup();
 
 			Framework.Logging.Initialize(ExternalErrorConfig.ExternalErrorServiceUrlForApi);
 

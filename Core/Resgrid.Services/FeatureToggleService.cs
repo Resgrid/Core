@@ -291,6 +291,11 @@ namespace Resgrid.Services
 		{
 			try
 			{
+				// Self-hosted mode (G2): no plan tiers exist; the synthesized plan is the free plan (id 1), which would fail every plan-gated
+				// flag closed. The operator's setup switches the flag, so it behaves as a normal toggle.
+				if (Config.SelfHostedMode.IsActive)
+					return true;
+
 				var plan = await _subscriptionsService.GetCurrentPlanForDepartmentAsync(departmentId, false);
 
 				// When billing is not configured (no plan), do not gate - the flag behaves as a normal toggle.

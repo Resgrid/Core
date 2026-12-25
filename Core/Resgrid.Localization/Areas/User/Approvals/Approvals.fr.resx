@@ -386,10 +386,6 @@
     <value>La chaîne de votre département approuve et scelle cet accord. Le contreseing du département partenaire via le lien de département n'est pas encore disponible.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Les traitements de paie auront une chaîne d'approbation lorsque les traitements de paie existeront dans Resgrid.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>En attente de votre approbation</value>
     <comment>machine-translated</comment>

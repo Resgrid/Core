@@ -89,7 +89,7 @@ namespace Resgrid.Tests.LmsBilling
 			_sponsorships = new Mock<ILmsSponsorshipService>();
 			_sponsorships.Setup(s => s.GetGrantAsync(It.IsAny<int>())).ReturnsAsync(() => _grant);
 
-			_access = new LmsAccessService(_flags.Object, _settings.Object, _billing.Object, _states.Object, lapses.Object, _seats.Object, _departments.Object,
+			_access = new LmsAccessService(_flags.Object, _settings.Object, new Resgrid.Services.AddonEntitlementService(_billing.Object), _states.Object, lapses.Object, _seats.Object, _departments.Object,
 				Mock.Of<Resgrid.Model.Providers.IEventAggregator>(), new Lazy<ILmsSponsorshipService>(() => _sponsorships.Object));
 		}
 

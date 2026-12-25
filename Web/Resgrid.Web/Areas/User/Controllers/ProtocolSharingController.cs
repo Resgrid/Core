@@ -564,7 +564,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public static readonly string[] CsvHeaderKeys =
 		{
 			"CsvNumber", "CsvName", "CsvCalls", "CsvByTrigger", "CsvByDispatcher", "CsvByAi", "CsvRemoved", "CsvVersions", "CsvWithDeterminant", "CsvOverridden",
-			"CsvOverrideRate", "CsvDeterminants", "CsvTimedCalls", "CsvMedianMinutes", "CsvMeanMinutes", "CsvAckAssigned", "CsvAckSigned", "CsvAckOverdue", "CsvAckCompliance"
+			"CsvOverrideRate", "CsvDeterminants", "CsvTimedCalls", "CsvMedianMinutes", "CsvMeanMinutes", "CsvAckAssigned", "CsvAckSigned", "CsvAckOverdue", "CsvAckCompliance",
+			"CsvOpens", "CsvReaders", "CsvCallViews"
 		};
 
 		[HttpGet]

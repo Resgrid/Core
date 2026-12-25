@@ -16,6 +16,16 @@ namespace Resgrid.Providers.EmailProvider
 {
 	public class PostmarkEmailSender : IEmailSender
 	{
+		/// <summary>
+		/// Only the synchronous Send honours SmtpClient.Timeout (SendMailAsync waits forever on a server that stops answering),
+		/// so it runs on a pool thread.
+		/// </summary>
+		private static Task SendBoundedAsync(SmtpClient client, MailMessage mail)
+		{
+			client.Timeout = (int)DispatchDeliveryConfig.EmailTimeout.TotalMilliseconds;
+			return Task.Run(() => client.Send(mail));
+		}
+
 		public async Task<bool> SendEmail(MailMessage email)
 		{
 			try
@@ -33,7 +43,7 @@ namespace Resgrid.Providers.EmailProvider
 
 				var newClient = new PostmarkClient(Config.OutboundEmailServerConfig.PostmarkApiKey);
 
-				var response = await newClient.SendMessageAsync(message);
+				var response = await newClient.SendMessageAsync(message).WaitAsync(DispatchDeliveryConfig.EmailTimeout);
 				Resgrid.Model.AdminAssist.DispatchTraceTelemetry.ProviderResult(
 					Resgrid.Model.AdminAssist.DispatchTraceProvider.Postmark, Resgrid.Model.AdminAssist.DispatchTraceChannel.Email,
 					response.MessageID.ToString(), response.ErrorCode == 0);
@@ -94,7 +104,7 @@ namespace Resgrid.Providers.EmailProvider
 							message.AddAttachment(email.AttachmentData, email.AttachmentName, email.AttachmentContentType);
 						}
 
-						var response = await newClient.SendMessageAsync(message);
+						var response = await newClient.SendMessageAsync(message).WaitAsync(DispatchDeliveryConfig.EmailTimeout);
 						Resgrid.Model.AdminAssist.DispatchTraceTelemetry.ProviderResult(
 							Resgrid.Model.AdminAssist.DispatchTraceProvider.Postmark, Resgrid.Model.AdminAssist.DispatchTraceChannel.Email,
 							response.MessageID.ToString(), response.ErrorCode == 0);
@@ -127,7 +137,7 @@ namespace Resgrid.Providers.EmailProvider
 									smtpClient.Credentials = new System.Net.NetworkCredential(OutboundEmailServerConfig.UserName, OutboundEmailServerConfig.Password);
 								}
 
-								smtpClient.Send(mail);
+								await SendBoundedAsync(smtpClient, mail);
 								return true;
 							}
 						}
@@ -152,7 +162,7 @@ namespace Resgrid.Providers.EmailProvider
 								smtpClient.Credentials = new System.Net.NetworkCredential(OutboundEmailServerConfig.UserName, OutboundEmailServerConfig.Password);
 							}
 
-							smtpClient.Send(mail);
+							await SendBoundedAsync(smtpClient, mail);
 							return true;
 						}
 					}
@@ -174,7 +184,7 @@ namespace Resgrid.Providers.EmailProvider
 					})
 					{
 						smtpClient.Credentials = new System.Net.NetworkCredential(Config.OutboundEmailServerConfig.UserName, Config.OutboundEmailServerConfig.Password);
-						smtpClient.Send(mail);
+						await SendBoundedAsync(smtpClient, mail);
 						return true;
 					}
 				}

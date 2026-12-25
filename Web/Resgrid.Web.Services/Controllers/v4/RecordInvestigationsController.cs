@@ -26,10 +26,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 	public class RecordInvestigationsController : RecordsPreventionApiControllerBase
 	{
 		private readonly IRecordsInvestigationsService _investigations;
+		private readonly ISignaturePointService _signaturePoints;
+		private readonly IMfaEvidenceService _mfaEvidence;
+		private readonly IMfaPolicyService _mfaPolicy;
 
-		public RecordInvestigationsController(IRecordsInvestigationsService investigations, IRecordsCutoverService cutover) : base(cutover)
+		public RecordInvestigationsController(IRecordsInvestigationsService investigations, IRecordsCutoverService cutover, ISignaturePointService signaturePoints = null,
+			IMfaEvidenceService mfaEvidence = null, IMfaPolicyService mfaPolicy = null) : base(cutover)
 		{
 			_investigations = investigations;
+			_signaturePoints = signaturePoints;
+			_mfaEvidence = mfaEvidence;
+			_mfaPolicy = mfaPolicy;
 		}
 
 		private InvestigationCaseSavedResult Wrap(RmsInvestigationCase c) => Done(new InvestigationCaseSavedResult { Data = RecordsRms5ApiMapper.ToCase(c), PageSize = 1 });
@@ -176,7 +183,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public async Task<ActionResult<InvestigationCaseSavedResult>> ApproveFindings(string caseId, CancellationToken cancellationToken)
 		{
 			if (!await FlagOnAsync()) return NotFound();
-			try { return Ok(Wrap(await _investigations.ApproveFindingsAsync(DepartmentId, UserId, caseId, cancellationToken))); }
+			try
+			{
+				// §20: approving findings is an L2 signature (InvestigationFindingsApproval); the point checks the reviewer, signs, then approves.
+				// Without a fresh step-up the call is refused with records_signature_step_up_required so the app steps up and retries.
+				if (_signaturePoints == null || !_signaturePoints.IsRegistered(SignatureSubjectKinds.InvestigationFindingsApproval))
+					return Ok(Wrap(await _investigations.ApproveFindingsAsync(DepartmentId, UserId, caseId, cancellationToken)));
+				await SignAtPointAsync(_signaturePoints, _mfaEvidence, _mfaPolicy, SignatureSubjectKinds.InvestigationFindingsApproval, caseId, cancellationToken);
+				return Ok(Wrap((await _investigations.GetAsync(DepartmentId, UserId, caseId, IpAddressHelper.GetRequestIP(Request, true)))?.Case));
+			}
 			catch (Exception ex) { return Fail(ex); }
 		}
 

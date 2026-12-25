@@ -14,11 +14,17 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 		{
 			Execute.Sql("ALTER TABLE signaturerequests ADD COLUMN IF NOT EXISTS esignprovideraccountid integer NULL;");
 
+			// The backfill only runs while the legacy table exists: M0514 drops it, and a re-run after that has nothing to copy.
 			Execute.Sql(@"
-UPDATE signaturerequests r SET esignprovideraccountid = a.esignprovideraccountid
+DO $$
+BEGIN
+	IF to_regclass('public.esignprovideraccounts') IS NOT NULL THEN
+		EXECUTE 'UPDATE signaturerequests r SET esignprovideraccountid = a.esignprovideraccountid
 FROM esignprovideraccounts a
 WHERE a.departmentid = r.departmentid AND a.providerkind = r.providerkind
-	AND r.providerkind = 1 AND r.providerenvelopeid IS NOT NULL AND r.esignprovideraccountid IS NULL;");
+	AND r.providerkind = 1 AND r.providerenvelopeid IS NOT NULL AND r.esignprovideraccountid IS NULL';
+	END IF;
+END $$;");
 		}
 
 		public override void Down()

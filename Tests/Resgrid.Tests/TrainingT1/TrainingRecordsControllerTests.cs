@@ -250,6 +250,24 @@ namespace Resgrid.Tests.TrainingT1
 		}
 
 		[Test]
+		public async Task A_member_submission_is_not_approved_from_the_queue_form_but_opens_its_signed_review()
+		{
+			// Plan §20: approving a submission is a signature after a fresh step-up, taken only on the review page.
+			ScopeIs(RecordsManager());
+			var submission = Record(9, OtherMember, LearningRecordStatuses.Pending);
+			submission.SourceKind = (int)LearningRecordSourceKinds.ExternalSubmission;
+			_records.Setup(x => x.GetRecordAsync(DepartmentId, 9)).ReturnsAsync(submission);
+
+			var result = await _controller.Verify(9, "ok", 2.5m, CancellationToken.None);
+
+			var redirect = result.Should().BeOfType<RedirectToActionResult>().Which;
+			redirect.ControllerName.Should().Be("TrainingReviews");
+			redirect.ActionName.Should().Be("Review");
+			redirect.RouteValues["id"].Should().Be(9);
+			_records.Verify(x => x.VerifyAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal?>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
 		public async Task Applying_history_with_nothing_ticked_writes_nothing()
 		{
 			ScopeIs(RecordsManager());

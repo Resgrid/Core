@@ -41,6 +41,18 @@ namespace Resgrid.Model.Services
 		/// <summary>Everything the subject's signature panel shows.</summary>
 		Task<SubjectSignatureSummary> GetSubjectSummaryAsync(int departmentId, SignatureSubjectKinds kind, string subjectId, string userId);
 
+		/// <summary>True when the subject kind keeps the name of a person who signed a paper copy, so "Signed on paper" can be recorded.</summary>
+		bool SupportsPaperSignature(SignatureSubjectKinds kind);
+
+		/// <summary>
+		/// "Signed on paper" (owner decision 2026-12-07, replacing typed customer and occupant names): the member attests (L1, or L2 where the
+		/// department requires a step-up) that <paramref name="signerName"/> signed a paper copy of the subject as it is now. The attestation is
+		/// bound to the subject's revision hash; the module then keeps the name in its own field (a protected Records field stays protected, and
+		/// for those subjects the statement does not repeat the name). The caller checks the member may act on the subject.
+		/// </summary>
+		Task<PaperSignatureResult> RecordPaperSignatureAsync(int departmentId, SignatureSubjectKinds kind, string subjectId, string signerName, string userId,
+			SignatureProof proof, CancellationToken cancellationToken = default);
+
 		/// <summary>Records signatures (RmsSignatures, decision 21) projected read-only into the shared signature list shape.</summary>
 		Task<List<SignatureVerification>> GetRecordSignaturesProjectionAsync(int departmentId, string recordId);
 
@@ -216,6 +228,34 @@ namespace Resgrid.Model.Services
 	/// books): who may open a request's detail, resend, withdraw or hand the device. Registered next to the kind's
 	/// <see cref="ISignatureSubjectSource"/>; the pages ask it, so the signing layer never depends on the module's types.
 	/// </summary>
+	/// <summary>
+	/// A module that keeps the name of a person who signed a paper copy of one of its external signature subjects ("Signed on paper", owner
+	/// decision 2026-12-07): the time report's customer and the inspection's occupant representative. Implemented by the kind's
+	/// <see cref="ISignatureSubjectSource"/>; called only after the member's attestation is stored.
+	/// </summary>
+	public interface ISignaturePaperTarget
+	{
+		SignatureSubjectKinds Kind { get; }
+
+		/// <summary>True when the module protects the name (Records under Advanced Data Protection): the attestation statement then leaves it out.</summary>
+		bool NameIsProtected { get; }
+
+		Task RecordPaperSignerAsync(int departmentId, string subjectId, string signerName, string userId, CancellationToken cancellationToken = default);
+	}
+
+	/// <summary>The outcome of recording a paper signature.</summary>
+	public sealed class PaperSignatureResult
+	{
+		/// <summary>Null when signed; otherwise why not: "paper_signer_name_required", "paper_signature_unsupported", "subject_not_found", or the signature outcome.</summary>
+		public string Error { get; set; }
+
+		public SignatureResult Signature { get; set; }
+
+		public bool Succeeded => Error == null && Signature?.Succeeded == true;
+
+		public bool NeedsStepUp => Signature?.Outcome is SignatureOutcomes.StepUpRequired or SignatureOutcomes.PasskeyRequired;
+	}
+
 	public interface ISignatureSubjectAccessRule
 	{
 		SignatureSubjectKinds Kind { get; }

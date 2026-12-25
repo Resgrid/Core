@@ -240,14 +240,21 @@ namespace Resgrid.Services
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
 
-			await _pushService.PushCallUnit(new StandardPushCall
+			try
 			{
-				CallId = callId,
-				Title = title,
-				SubTitle = body,
-				DepartmentId = departmentId,
-				DepartmentCode = department?.Code
-			}, unitId);
+				await _pushService.PushCallUnit(new StandardPushCall
+				{
+					CallId = callId,
+					Title = title,
+					SubTitle = body,
+					DepartmentId = departmentId,
+					DepartmentCode = department?.Code
+				}, unitId);
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex);
+			}
 		}
 
 		/// <summary>A lead's display name: profile name for Resgrid users, the entered name for external leads.</summary>

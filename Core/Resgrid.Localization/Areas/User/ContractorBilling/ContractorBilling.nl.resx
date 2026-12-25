@@ -1744,4 +1744,8 @@
     <value>Voer één geldig e-mailadres in. Om naar meer mensen te verzenden, verzendt u één keer naar elk adres.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AttestDocument" xml:space="preserve">
+    <value>Document bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

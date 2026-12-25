@@ -95,6 +95,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> _departmentLocalizer;
 		private readonly IOutstandingRequirementsService _outstandingRequirementsService;
 		private readonly ICallRoutesService _callRoutesService;
+		private readonly IProtocolUsageService _protocolUsageService;
 		private readonly IRouteService _routeService;
 		private readonly IPublicFormRateLimiter _formLimits;
 
@@ -127,8 +128,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IOutstandingRequirementsService outstandingRequirementsService, ICallResourceReleaseService callResourceReleaseService,
 			ICallBroadcastOutboxService callBroadcastOutboxService, ICallRoutesService callRoutesService, IRouteService routeService,
 			IPublicFormRateLimiter formLimits, ICompositeViewEngine viewEngine, IWebHostEnvironment hostEnvironment,
-			ICallPrintDirectionsService callPrintDirections, IDepartmentAbuseLimiter abuseLimiter, ISubscriptionsService subscriptionsService)
+			ICallPrintDirectionsService callPrintDirections, IDepartmentAbuseLimiter abuseLimiter, ISubscriptionsService subscriptionsService,
+			IProtocolUsageService protocolUsageService)
 		{
+			_protocolUsageService = protocolUsageService;
 			_subscriptionsService = subscriptionsService;
 			_abuseLimiter = abuseLimiter;
 			_callPrintDirections = callPrintDirections;
@@ -2312,6 +2315,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.ProtocolContentWithheld = model.Call?.Protocols != null && model.Call.Protocols.Any(Resgrid.Services.CallProtocolProtection.IsWithheld);
 
 			model.Protocols = await _protocolsService.GetDefinitionsForCallViewAsync(DepartmentId, model.Call?.Protocols?.Select(x => x.DispatchProtocolId));
+
+			// P5: the member saw the call's protocols (this department's only; counted once a day per protocol; never fails the page).
+			var owned = new HashSet<int>(model.Protocols.Where(x => x.DepartmentId == DepartmentId).Select(x => x.DispatchProtocolId));
+			await _protocolUsageService.RecordCallViewsAsync(DepartmentId, UserId,
+				(model.Call?.Protocols ?? new List<CallProtocol>()).Where(x => !x.IsRemoved && owned.Contains(x.DispatchProtocolId))
+					.Select(x => (x.DispatchProtocolId, x.ProtocolVersionId)), ProtocolUsageSurfaces.Web);
 		}
 
 		[Authorize(Policy = ResgridResources.Call_View)]

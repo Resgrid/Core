@@ -44,6 +44,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly AspNetAuthorization _authorization;
 		private readonly IStringLocalizer<Signatures> _text;
 		private readonly IReadOnlyList<ISignatureSubjectAccessRule> _accessRules;
+		private readonly ISignaturePointService _points;
 
 		public SignaturesController(ISignatureRequestService requests, IDocumentSealingService sealing, IESignAccountService accounts, IFeatureToggleService flags,
 			ITimeTrackingService timeTracking, IDeploymentService deployments, IBusinessOperationsAccessService businessOperations, IRecordsCutoverService cutover,
@@ -51,8 +52,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IReadinessAccessService readiness, IWorkOrderAuthorizationService workOrderAuthorization, IInventoryAuthorizationService inventoryAuthorization,
 			IDepartmentGroupsService groups, IUserProfileService profiles, IChecklistWitnessSignatureService checklistWitness, IProtectedGrantContext grant,
 			IPasskeyService passkeys, Microsoft.AspNetCore.Identity.UserManager<Resgrid.Model.Identity.IdentityUser> userManager,
-			IStringLocalizer<Resgrid.Localization.Areas.User.Checklists.Checklists> checklistText, IEnumerable<ISignatureSubjectAccessRule> accessRules)
+			IStringLocalizer<Resgrid.Localization.Areas.User.Checklists.Checklists> checklistText, IEnumerable<ISignatureSubjectAccessRule> accessRules,
+			ISignaturePointService points = null)
 		{
+			_points = points;
 			_accessRules = (accessRules ?? Enumerable.Empty<ISignatureSubjectAccessRule>()).ToList();
 			_readiness = readiness;
 			_workOrderAuthorization = workOrderAuthorization;

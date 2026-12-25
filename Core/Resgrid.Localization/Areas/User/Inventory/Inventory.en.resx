@@ -872,4 +872,10 @@
   <data name="InvalidParLevel" xml:space="preserve">
     <value>Each location can have one minimum, of 0 or more.</value>
   </data>
+  <data name="CountWitnessSignatureRequired" xml:space="preserve">
+    <value>A count is witnessed with an e-signature on the count's page.</value>
+  </data>
+  <data name="CountWitnessSignatureHelp" xml:space="preserve">
+    <value>An independent witness signs this count with an e-signature. Signing completes the count. The snapshot must still be current.</value>
+  </data>
 </root>

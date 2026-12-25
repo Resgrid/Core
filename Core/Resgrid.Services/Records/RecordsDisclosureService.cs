@@ -30,6 +30,12 @@ namespace Resgrid.Services.Records
 	{
 		public const string NumberPrefix = "PRR-";
 
+		/// <summary>
+		/// e-Sign §20: the error a release is refused with while the department's release approver (setting 77) has not signed the production's
+		/// current checksum (a DisclosureReleaseApproval signature).
+		/// </summary>
+		public const string ReleaseApprovalRequired = "records_disclosure_release_approval_required";
+
 		private readonly IRmsDisclosureRequestsRepository _requests;
 		private readonly IRmsDisclosureProductionsRepository _productions;
 		private readonly IRmsOperationalRecordsRepository _records;
@@ -42,13 +48,15 @@ namespace Resgrid.Services.Records
 		private readonly IRecordsProtectionService _protection;
 		private readonly IDomainEventOutboxService _outbox;
 		private readonly IDocumentNumberingService _numbering;
+		private readonly Lazy<ISignatureService> _signatures;
 
 		public RecordsDisclosureService(IRmsDisclosureRequestsRepository requests, IRmsDisclosureProductionsRepository productions,
 			IRmsOperationalRecordsRepository records, IRmsRevisionsRepository revisions, IRmsAccessAuditsRepository audits,
 			IRecordsAuthorizationService authorization, IDepartmentSettingsService settings, IUnitOfWork unitOfWork,
 			IRmsIncidentReportsRepository reports, IRecordsDocumentService documents, IRmsRecordAttachmentsRepository attachments, Resgrid.Model.Providers.IPdfProvider pdf, IRmsIncidentAnalysesRepository analyses, IRecordAttachmentScanner scanner, IRecordsUdfService udf,
-			IRecordsProtectionService protection, IDomainEventOutboxService outbox, IDocumentNumberingService numbering)
+			IRecordsProtectionService protection, IDomainEventOutboxService outbox, IDocumentNumberingService numbering, Lazy<ISignatureService> signatures = null)
 		{
+			_signatures = signatures;
 			_numbering = numbering;
 			_protection = protection;
 			_outbox = outbox;
@@ -241,6 +249,7 @@ namespace Resgrid.Services.Records
 
 			var request = await LoadAsync(departmentId, production.DisclosureRequestId);
 			RequireOpen(request);
+			await RequireReleaseApprovalAsync(departmentId, production);
 			var unresolved = (bool?)JObject.Parse(production.ArtifactJson)["scope_fully_resolved"] == false;
 			var now = DateTime.UtcNow;
 			var outboxIds = new List<long>();
@@ -444,6 +453,28 @@ namespace Resgrid.Services.Records
 					return number;
 			}
 			throw new InvalidOperationException("The disclosure numbering scope has too many occupied values.");
+		}
+
+		/// <summary>
+		/// e-Sign §20: when the department names a release approver (setting 77), a production is released only after that approver's valid
+		/// DisclosureReleaseApproval signature (L2) on its current checksum. The setting is read uncached, and an unreadable setting or a
+		/// missing signing layer refuses rather than releasing unapproved.
+		/// </summary>
+		private async Task RequireReleaseApprovalAsync(int departmentId, RmsDisclosureProduction production)
+		{
+			var approver = Blank((await _settings.GetRecordsDisclosureConfigAsync(departmentId, true))?.ReleaseApproverUserId);
+			if (approver == null)
+				return;
+
+			var checksum = production.Checksum?.ToLowerInvariant();
+			var verified = _signatures == null || string.IsNullOrEmpty(checksum) ? null
+				: await _signatures.Value.GetVerifiedForSubjectAsync(departmentId, SignatureSubjectKinds.DisclosureReleaseApproval, production.RmsDisclosureProductionId);
+			var approved = (verified ?? new List<SignatureVerification>()).Any(v => v?.Record != null && v.IsValid && !v.Record.IsVoided &&
+				string.Equals(v.Record.SignerUserId, approver, StringComparison.OrdinalIgnoreCase) &&
+				string.Equals(v.Record.RevisionId, checksum, StringComparison.Ordinal) &&
+				v.Record.Level >= (int)SignatureLevels.StepUp);
+			if (!approved)
+				throw new InvalidOperationException(ReleaseApprovalRequired);
 		}
 
 		private async Task<RecordsDisclosureConfig> SafeConfigAsync(int departmentId)

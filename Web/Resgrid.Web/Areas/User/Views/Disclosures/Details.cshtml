@@ -233,7 +233,14 @@
 									}
 								</tbody>
 							</table>
+							@await Html.PartialAsync("~/Areas/User/Views/Shared/_SealReaderTrustHint.cshtml")
 						</div>
+						@* e-Sign §20: the release approver (setting 77) approves each unreleased production with an L2 signature bound to its checksum;
+						   release waits for it. Nothing renders when the department has no approver set. *@
+						foreach (var production in Model.Productions.Where(p => !p.IsReleased).OrderByDescending(p => p.ProductionNumber))
+						{
+							@await Component.InvokeAsync("SignaturePoint", new { kind = SignatureSubjectKinds.DisclosureReleaseApproval, subjectId = production.RmsDisclosureProductionId })
+						}
 					}
 				</div>
 			</div>

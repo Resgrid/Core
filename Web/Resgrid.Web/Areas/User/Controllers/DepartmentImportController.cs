@@ -49,6 +49,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IAdminAssistRepository _assistRepository;
 		private readonly IProtocolLibraryService _protocolLibrary;
 		private readonly IProtocolAccessService _protocolAccess;
+		private readonly ISignaturePointService _points;
 
 		public DepartmentImportController(IDepartmentImportAccessService access, IDepartmentImportService imports, IImportUploadService uploads,
 			IImportMappingService mapping, IImportIssueService issues, IImportApprovalService approval, IImportRunService runs, IImportActivationService activation,
@@ -56,8 +57,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IInvitesService invites, Model.Repositories.IImportInvitesRepository importInvites, Model.Repositories.IImportReconciliationsRepository reconciliations,
 			IStringLocalizer<Resgrid.Localization.Areas.User.DepartmentImport.DepartmentImport> localizer, IImportConfigurationService configuration,
 			IModuleImpactService moduleImpacts, IPermissionImpactService permissionImpacts, IAdminAssistRepository assistRepository,
-			IProtocolLibraryService protocolLibrary, IProtocolAccessService protocolAccess)
+			IProtocolLibraryService protocolLibrary, IProtocolAccessService protocolAccess, ISignaturePointService points = null)
 		{
+			_points = points;
 			_protocolLibrary = protocolLibrary;
 			_protocolAccess = protocolAccess;
 			_configuration = configuration;
@@ -760,12 +762,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 		}
 
+		/// <summary>
+		/// The second (checker) approval. With the e-Sign point registered (§20) the approval is the checker's L2 signature bound to the run's
+		/// frozen approval digest: it is signed through the point, whose source approves the run only after the signature is stored. The Review
+		/// page shows the shared signature panel; this action stays for a held step-up replay and older pages.
+		/// </summary>
 		[HttpPost, ValidateAntiForgeryToken]
 		[RequiresRecentTwoFactor(RequireForOperation = true, VerificationWindowMinutes = 10)]
 		public async Task<IActionResult> ApproveAsChecker(string id, string runId, CancellationToken cancellationToken)
 		{
 			if (!await CanManageAsync())
 				return Unauthorized();
+			if (_points != null && _points.IsRegistered(SignatureSubjectKinds.ImportSecondApproval))
+			{
+				var proof = WebStepUpProof.Apply(SignatureProof.SessionOnly(UserId, IpAddressHelper.GetRequestIP(Request, true),
+					Request?.Headers["User-Agent"].ToString()), HttpContext);
+				var signed = await _points.SignAsync(DepartmentId, UserId, SignatureSubjectKinds.ImportSecondApproval, runId, proof, cancellationToken);
+				if (!signed.Succeeded)
+					TempData["ImportError"] = signed.Refusal == SignaturePointRefusals.ModuleRefused && !string.IsNullOrWhiteSpace(signed.Error)
+						? signed.Error
+						: Message("import_checker_signature_required");
+				return RedirectToAction(nameof(History), new { id });
+			}
 			try
 			{
 				await _approval.ApproveAsCheckerAsync(DepartmentId, UserId, runId, cancellationToken);

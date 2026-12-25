@@ -40,14 +40,16 @@ namespace Resgrid.Services.Dashboard.Widgets.Administration
 		private readonly ILimitsService _limitsService;
 		private readonly IAuthorizationService _authorizationService;
 		private readonly IFeatureToggleService _featureToggleService;
+		private readonly IAddonEntitlementService _entitlements;
 
 		public AdminPlanWidgetProvider(ISubscriptionsService subscriptionsService, ILimitsService limitsService, IAuthorizationService authorizationService,
-			IFeatureToggleService featureToggleService)
+			IFeatureToggleService featureToggleService, IAddonEntitlementService entitlements)
 		{
 			_subscriptionsService = subscriptionsService;
 			_limitsService = limitsService;
 			_authorizationService = authorizationService;
 			_featureToggleService = featureToggleService;
+			_entitlements = entitlements;
 		}
 
 		public async Task<object> GetDataAsync(DashboardWidgetContext context, CancellationToken cancellationToken)
@@ -94,6 +96,9 @@ namespace Resgrid.Services.Dashboard.Widgets.Administration
 
 		private async Task<List<AdminPlanAddon>> AddonsAsync(int departmentId)
 		{
+			if (Resgrid.Config.SelfHostedMode.IsActive)
+				return await SelfHostedAddonsAsync(departmentId);
+
 			var plans = new List<PlanAddon>();
 			var held = new List<PaymentAddon>();
 			try
@@ -125,6 +130,27 @@ namespace Resgrid.Services.Dashboard.Widgets.Administration
 					Cancelled = cancelled,
 					// A manual or invoiced grant runs on the DateTime.MaxValue sentinel; it has no end date to show.
 					EndsOn = cancelled && endsOn.HasValue && endsOn.Value.Date != DateTime.MaxValue.Date ? endsOn : null
+				});
+			}
+
+			return result;
+		}
+
+		/// <summary>
+		/// Self-hosted (G2): nothing is bought, so an add-on is held when this server includes it for the department, as the entitlement
+		/// service says (no Billing API read). Hosted-only and not-yet-available add-ons show as not held; nothing ends or is cancelled.
+		/// </summary>
+		private async Task<List<AdminPlanAddon>> SelfHostedAddonsAsync(int departmentId)
+		{
+			var result = new List<AdminPlanAddon>();
+			foreach (var (type, flag) in Addons)
+			{
+				var entitlement = await _entitlements.GetAsync(departmentId, type);
+				result.Add(new AdminPlanAddon
+				{
+					Key = type.ToString(),
+					Offered = flag == null || await _featureToggleService.IsEnabledAsync(flag, departmentId),
+					Held = entitlement?.IsEntitled == true
 				});
 			}
 

@@ -121,7 +121,7 @@ namespace Resgrid.Tests.Providers
 		}
 
 		[Test]
-		public async Task SendAsync_should_not_retry_a_timeout()
+		public async Task SendAsync_should_retry_a_timeout_only_once()
 		{
 			var calls = 0;
 			var send = Sequence(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout."));
@@ -129,8 +129,8 @@ namespace Resgrid.Tests.Providers
 			Func<Task> act = () => _retry.SendAsync(() => { calls++; return send(); });
 
 			await act.Should().ThrowAsync<TaskCanceledException>();
-			calls.Should().Be(1);
-			_retry.RetriesSuppressed.Should().BeFalse();
+			calls.Should().Be(2);
+			_retry.RetriesSuppressed.Should().BeTrue("the next recipients must not each wait out two timeouts");
 		}
 
 		[Test]

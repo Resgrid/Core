@@ -2333,7 +2333,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="DisclosureReleaseApproverHelp" xml:space="preserve">
-    <value>Het lid dat samengestelde pakketten vrijgeeft. Laat leeg voor elke organisatiebeheerder.</value>
+    <value>Het lid dat elk samengesteld pakket met een handtekening moet goedkeuren voordat het wordt vrijgegeven. Laat leeg om elke organisatiebeheerder zonder die goedkeuring te laten vrijgeven.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="DisclosureApproverAnyAdmin" xml:space="preserve">
@@ -8113,6 +8113,42 @@
   </data>
   <data name="BulkDeliveryLimitReached" xml:space="preserve">
     <value>Het pakket is niet gemaild: uw organisatie heeft haar verzendlimiet voorlopig bereikt. Download het in plaats daarvan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalSignsHelp" xml:space="preserve">
+    <value>Het rapport van een ander lid goedkeuren is een handtekening: u bevestigt uw identiteit opnieuw en de handtekening wordt aan deze revisie gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveAndFinalize" xml:space="preserve">
+    <value>Goedkeuren en afronden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepUpRequired" xml:space="preserve">
+    <value>Om dit rapport goed te keuren, moet u uw identiteit opnieuw bevestigen (tweede factor of passkey). Gebruik Goedkeuren en afronden opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisclosureReleaseApprovalRequired" xml:space="preserve">
+    <value>Dit pakket kan niet worden vrijgegeven totdat de goedkeurder van de vrijgave het ondertekent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueBySignature" xml:space="preserve">
+    <value>Geef de vergunning af door ze te ondertekenen in het afgiftepaneel op de vergunningspagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueSignatureHelp" xml:space="preserve">
+    <value>Ondertekenen geeft de vergunning af. Ze gaat in op de opgeslagen ingangsdatum (of op de dag van ondertekening) en loopt tot de opgeslagen vervaldatum (of voor de geldigheidsduur van het vergunningstype). Stel de datums in met Bewerken voordat u ondertekent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>Laat leeg om de vergunning te laten ingaan op de dag van afgifte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsApproveBySignature" xml:space="preserve">
+    <value>Keur de bevindingen goed door ze te ondertekenen in het goedkeuringspaneel op de dossierpagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConnectorTermsReferenceRequired" xml:space="preserve">
+    <value>Noteer waar de voorwaarden van de bron staan voordat u ze aanvaardt.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

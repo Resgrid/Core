@@ -1888,7 +1888,7 @@
       "DocumentationId": "permission.ExportPayroll",
       "DefaultValue": "No permission row: department admins only",
       "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); no group lock",
-      "EvidenceSource": "WorkforcePayPermissionCatalog read by WorkforcePayService (HoldsExport) on the MVC TimePay Board and Export pages and the v4 TimePay API. Locks, reopens and every batch created or downloaded are audited (WorkforceTimecardDecided, WorkforcePayrollExported)",
+      "EvidenceSource": "WorkforcePayPermissionCatalog read by WorkforcePayService (HoldsExport) on the MVC TimePay Board and Export pages and the v4 TimePay API. Locks, reopens and every batch created or downloaded are audited (WorkforceTimecardDecided, WorkforcePayrollExported). Where the department has an approval chain for payroll runs (e-Sign S4, PayrollRunApprovalSource), DownloadExportBatchAsync refuses a batch until IApprovalGateService allows it (PayrollApprovalRequired, PayrollApprovalChanged)",
       "Availability": "available"
     },
     {
@@ -11389,7 +11389,7 @@
       "Id": "external-signatures",
       "Locale": "en",
       "TitleKey": "Feature.external-signatures",
-      "Body": "External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department.",
+      "Body": "External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department. When the person signed a paper copy, use Signed on paper to record their name with your own attestation; typed names are no longer taken on time reports and inspections.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "external-signatures",
       "PackVersion": "2026.09.25.2",

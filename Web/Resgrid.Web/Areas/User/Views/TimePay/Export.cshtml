@@ -112,6 +112,13 @@
                         }
                     </tbody>
                 </table>
+                @* e-Sign S4: the newest payroll run's approval (shown only where the department runs a chain for payroll runs). Its download
+                   waits for the approval; a re-export writes a new batch that needs its own. *@
+                var latestRun = Model.Batches.Where(b => !Model.Batches.Any(o => o.SupersedesBatchId == b.Id)).OrderByDescending(b => b.CreatedOn).FirstOrDefault();
+                if (latestRun != null)
+                {
+                    @await Component.InvokeAsync("ApprovalPanel", new { kind = Resgrid.Model.SignatureSubjectKinds.PayrollRunApproval, subjectId = latestRun.Id })
+                }
             }
         </div>
     </div>

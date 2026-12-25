@@ -42,12 +42,21 @@
     }
     var period = addon.Period == AddonBillingPeriod.Yearly ? addonLocalizer["PerYear"] : addonLocalizer["PerMonth"];
     var unit = addon.PerUserPack ? addonLocalizer["PerUserPack"].Value : addonLocalizer["PerDepartment"].Value;
-    var hasBadge = Model.Owned;
+    var selfHosted = Model.IncludedOnThisServer || Model.HostedOnly;
+    var hasBadge = Model.Owned || selfHosted;
     var title = addonLocalizer[addon.TitleKey];
 }
 <div class="rg-addon-col">
-    <div class="rg-addon-card addon-@addon.Key.ToLowerInvariant()@(Model.Owned ? " is-owned" : "")@(hasBadge ? " has-badge" : "")" data-addon="@addon.Key">
-        @if (Model.Owned)
+    <div class="rg-addon-card addon-@addon.Key.ToLowerInvariant()@(Model.Owned || Model.IncludedOnThisServer ? " is-owned" : "")@(hasBadge ? " has-badge" : "")" data-addon="@addon.Key">
+        @if (Model.IncludedOnThisServer)
+        {
+            <span class="rg-addon-badge"><i class="fa fa-check" aria-hidden="true"></i> @addonLocalizer["StatusIncluded"]</span>
+        }
+        else if (Model.HostedOnly)
+        {
+            <span class="rg-addon-badge is-ending">@addonLocalizer["StatusHostedOnly"]</span>
+        }
+        else if (Model.Owned)
         {
             if (Model.Cancelled && Model.EndsOn.HasValue)
             {
@@ -66,7 +75,11 @@
             </div>
         </div>
         <div class="rg-addon-price-row">
-            @if (addon.IsPackAddon)
+            @if (selfHosted)
+            {
+                @* Self-hosted (G2): no prices; the server includes the add-on or cannot offer it. *@
+            }
+            else if (addon.IsPackAddon)
             {
                 @* The Billing API prices pack add-ons: the row is its status's schedule, or no price at all. *@
                 @await Component.InvokeAsync("PackAddonPrice", new { type = addon.Type })
@@ -83,9 +96,13 @@
                 <li><i class="fa fa-check" aria-hidden="true"></i> @addonLocalizer[key]</li>
             }
         </ul>
-        <p class="rg-addon-card-note">@addonLocalizer[addon.NoteKey]</p>
+        <p class="rg-addon-card-note">@(Model.IncludedOnThisServer ? addonLocalizer["IncludedOnThisServerNote"] : Model.HostedOnly ? addonLocalizer["HostedOnlyNote"] : addonLocalizer[addon.NoteKey])</p>
         <div class="rg-addon-actions">
-            @if (Model.Owned)
+            @if (selfHosted)
+            {
+                @* Nothing to buy or manage on a self-hosted server. *@
+            }
+            else if (Model.Owned)
             {
                 <a href="@actionUrl" class="btn btn-addon-outline">@addonLocalizer["ManageAddon"]</a>
             }

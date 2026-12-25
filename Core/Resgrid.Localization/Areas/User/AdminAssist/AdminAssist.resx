@@ -2194,7 +2194,7 @@
     <value>Default redaction profile in the owning disclosure workflow. Review the actual proposed release before approval.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Authorized member responsible for disclosure release approval. Selecting an approver does not grant missing permissions or protected-data access.</value>
+    <value>Authorized member responsible for disclosure release approval. Selecting an approver does not grant missing permissions or protected-data access. When set, the approver signs each production at level 2 before it can be released.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Configured disclosure review clock. Verify local obligations with the responsible owner; the default does not establish a legal deadline.</value>

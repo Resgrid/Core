@@ -171,7 +171,7 @@
                 <form method="post" asp-controller="LmsClasses" asp-action="SignOff" asp-route-area="User" class="d-inline">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@session.LmsClassSessionId" />
-                    <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-check-square-o" aria-hidden="true"></i> @(session.SignedOffOn.HasValue ? localizer["SignOffAgain"] : localizer["SignOff"])</button>
+                    <button type="submit" class="btn btn-primary btn-sm" title="@localizer["SignOffStepUpHelp"]"><i class="fa fa-check-square-o" aria-hidden="true"></i> @(session.SignedOffOn.HasValue ? localizer["SignOffAgain"] : localizer["SignOff"])</button>
                 </form>
             }
         </div>

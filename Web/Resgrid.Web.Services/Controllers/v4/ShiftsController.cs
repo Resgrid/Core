@@ -45,6 +45,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly ILaborRulesService _laborRulesService;
 		private readonly Resgrid.Model.Providers.IEventAggregator _eventAggregator;
 		private readonly IShiftPositionsService _shiftPositionsService;
+		private readonly ISignatureService _signatures;
 
 		public ShiftsController(
 			IShiftsService shiftsService,
@@ -60,12 +61,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IRosterService rosterService,
 			ILaborRulesService laborRulesService,
 			Resgrid.Model.Providers.IEventAggregator eventAggregator,
-			IShiftPositionsService shiftPositionsService
+			IShiftPositionsService shiftPositionsService,
+			ISignatureService signatures = null
 		)
 		{
 			_eventAggregator = eventAggregator;
 			_shiftPositionsService = shiftPositionsService;
 			_laborRulesService = laborRulesService;
+			_signatures = signatures;
 			_shiftsService = shiftsService;
 			_departmentsService = departmentsService;
 			_personnelRolesService = personnelRolesService;
@@ -943,10 +946,23 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!laborGate.Proceeds)
 				return LaborRuleRefusal(laborGate);
 
+			// Plan §20: the approval is an L1 signature, taken after the checks above and voided when the approval is not recorded.
+			SignatureResult signature = null;
+			if (_signatures != null && Resgrid.Services.Signatures.ShiftTradeApprovalSignature.NeedsSignature(trade, input.Approve))
+			{
+				signature = await Resgrid.Services.Signatures.ShiftTradeApprovalSignature.SignAsync(_signatures, DepartmentId, trade,
+					await ApiSignatureProof.BuildAsync(HttpContext, UserId, DepartmentId, null, null, cancellationToken), cancellationToken);
+				if (signature?.Succeeded != true)
+					return OperationResult(ShiftActionErrors.NotAllowed);
+			}
+
 			var reviewed = await _shiftsService.ReviewTradeAsync(input.ShiftSignupTradeId, input.Approve, UserId, input.Note, cancellationToken);
 
 			if (reviewed.Success)
 				await _laborRulesService.CompleteGateAsync(laborGate, UserId, cancellationToken);
+			else
+				await Resgrid.Services.Signatures.OperationalSignatures.VoidQuietlyAsync(_signatures, DepartmentId, signature, UserId,
+					"approval_not_recorded: " + reviewed.Error);
 
 			return WithLaborRuleFindings(reviewed.Success
 				? OperationResult(ShiftActionErrors.None, input.ShiftSignupTradeId.ToString(), status: ResponseHelper.Updated)

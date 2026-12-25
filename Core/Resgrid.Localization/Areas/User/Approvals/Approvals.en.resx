@@ -304,9 +304,6 @@
   <data name="PartnerSignatureOwedNote" xml:space="preserve">
     <value>Your department's chain approves and seals this agreement. The partner department's countersignature over the department link is not available yet.</value>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Payroll runs will get an approval chain when payroll runs exist in Resgrid.</value>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>Waiting for your approval</value>
   </data>

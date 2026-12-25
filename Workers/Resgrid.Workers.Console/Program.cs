@@ -191,6 +191,8 @@ namespace Resgrid.Workers.Console
 			element.SetValue(settings, true);
 
 			ConfigProcessor.LoadAndProcessEnvVariables(Configuration.AsEnumerable());
+			// G2: a self-hosted entitlement switch on a server with the Billing API must never start (REQ-G2-01).
+			Resgrid.Config.SelfHostedMode.EnsureConsistentAtStartup();
 		}
 	}
 

@@ -92,6 +92,8 @@ namespace Resgrid.Services
 				.As<IInventoryIssuanceService>().As<IInventoryMigrationService>().As<IInventoryPurchasingService>().As<IInventoryOperationsService>().As<IInventoryAlertService>().As<IInventoryImportService>().As<Resgrid.Model.Checklists.IChecklistAssetSource>().As<Resgrid.Model.Checklists.IChecklistHistoricalAssetSource>().InstancePerLifetimeScope();
 			builder.RegisterType<InventoryAlertNotifications>().AsSelf().InstancePerLifetimeScope();
 			builder.RegisterType<InventoryScheduledReportService>().As<IInventoryScheduledReportService>().InstancePerLifetimeScope();
+			// G2: the one add-on entitlement decision every gate consults (billing, or self-hosted mode).
+			builder.RegisterType<AddonEntitlementService>().As<IAddonEntitlementService>().InstancePerLifetimeScope();
 			builder.RegisterType<ReadinessAccessService>().As<IReadinessAccessService>().InstancePerLifetimeScope();
 			// Industrial ERT G3 FW1/FW2 (Readiness Pro) and G5 M3 scan labels (core).
 			builder.RegisterType<FireProtectionService>().As<IFireProtectionService>().InstancePerLifetimeScope();
@@ -406,6 +408,12 @@ namespace Resgrid.Services
 			// SM10b/SM11: verifying task completion and review approval signatures (text subject ids) resolves through these.
 			builder.RegisterType<DepartmentTaskCompletionArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
 			builder.RegisterType<ChecklistReviewApprovalArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			// e-Sign S3: verifying an LMS class roster sign-off recomputes the roster from the stored class.
+			builder.RegisterType<Signatures.LmsClassRosterArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			// Plan §20: shift trade approvals and the dispatcher's own desk sign-off are signed where they are decided (the controllers);
+			// these recompute their artifacts for verification.
+			builder.RegisterType<Signatures.ShiftTradeApprovalArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.DispatcherDeskSignOffArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
 			builder.RegisterType<DepartmentTaskScheduledReportService>().As<IDepartmentTaskScheduledReportService>().InstancePerLifetimeScope();
 			builder.RegisterType<WorkforceProStateAnnouncer>().As<IWorkforceProStateAnnouncer>().InstancePerLifetimeScope();
 			// Workforce Pro SM11 Supervisor review (shifts plan §11.5); the checklist cycle is broken with Lazy<T> on both sides.
@@ -572,8 +580,8 @@ namespace Resgrid.Services
 			builder.RegisterType<Signatures.WorkOrderVendorAcceptanceSignatureSource>().As<ISignatureSubjectSource>().InstancePerLifetimeScope();
 			builder.RegisterType<Signatures.InventoryIssueReceiptSignatureSource>().As<ISignatureSubjectSource>().InstancePerLifetimeScope();
 			// e-Signature S4 approval chains (M0385-M0386, worker 97): the chain service on the S3 request, the module gate, one module source per
-			// approval kind (IBO requisitions and IAP, Business Ops invoices and MARS packages, mutual-aid agreements; payroll runs have no entity
-			// yet), the signing layer's view of each kind, the IBO ledger gates and the notifications (EventTypes 73-74).
+			// approval kind (IBO requisitions and IAP, Business Ops invoices and MARS packages, mutual-aid agreements, Shifts time off, Workforce Pro
+			// payroll runs), the signing layer's view of each kind, the IBO ledger gates and the notifications (EventTypes 73-74).
 			builder.RegisterType<Approvals.ApprovalChainService>().As<IApprovalChainService>().InstancePerLifetimeScope();
 			builder.RegisterType<Approvals.ApprovalGateService>().As<IApprovalGateService>().InstancePerLifetimeScope();
 			builder.RegisterType<Approvals.ApprovalNotificationService>().As<IApprovalNotificationService>().InstancePerLifetimeScope();
@@ -585,9 +593,11 @@ namespace Resgrid.Services
 			builder.RegisterType<Approvals.MutualAidAgreementApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
 			builder.RegisterType<Approvals.TimeOffRequestApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
 			builder.RegisterType<Approvals.TimecardApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
+			// e-Sign S4: Workforce Pro SM7 payroll runs (export batches) approved before the file is downloaded.
+			builder.RegisterType<Approvals.PayrollRunApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
 			foreach (var approvalKind in new[] { Model.SignatureSubjectKinds.PurchaseRequisitionApproval, Model.SignatureSubjectKinds.IncidentPlanApproval, Model.SignatureSubjectKinds.InvoiceApproval,
 				Model.SignatureSubjectKinds.CalOesMarsPackageApproval, Model.SignatureSubjectKinds.MutualAidAgreementApproval, Model.SignatureSubjectKinds.TimeOffRequestApproval,
-				Model.SignatureSubjectKinds.TimecardApproval })
+				Model.SignatureSubjectKinds.TimecardApproval, Model.SignatureSubjectKinds.PayrollRunApproval })
 			{
 				var kind = approvalKind;
 				builder.Register(c => new Approvals.ApprovalSignatureSubjectSource(kind, c.Resolve<System.Collections.Generic.IEnumerable<IApprovalSubjectSource>>(), c.Resolve<Lazy<IApprovalChainService>>()))
@@ -668,6 +678,8 @@ namespace Resgrid.Services
 			builder.RegisterType<ContentSets.LmsSetFiles>().As<ILmsSetFiles>().InstancePerLifetimeScope();
 			builder.RegisterType<ContentSets.ContentSetNotifier>().As<IContentSetNotifier>().InstancePerLifetimeScope();
 			builder.RegisterType<ContentSets.ContentSetPublishedHook>().As<IContentVersionPublishedHook>().InstancePerLifetimeScope();
+			// P1: the published protocol version is sealed at L3 when it goes into force (not only on download).
+			builder.RegisterType<Signatures.ProtocolVersionSealingHook>().As<IContentVersionPublishedHook>().InstancePerLifetimeScope();
 			builder.RegisterType<ContentSets.ContentSetLinkAccessListener>().As<IDepartmentLinkAccessListener>().InstancePerLifetimeScope();
 			builder.RegisterType<ContentSets.LmsSponsorshipService>().As<ILmsSponsorshipService>().InstancePerLifetimeScope();
 			builder.RegisterType<Approvals.MutualAidCountersignService>().As<IMutualAidCountersignService>().InstancePerLifetimeScope();
@@ -682,6 +694,40 @@ namespace Resgrid.Services
 			builder.RegisterType<ProtocolPublicPageService>().As<IProtocolPublicPageService>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolTemplateLibraryService>().As<IProtocolTemplateLibraryService>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolAnalyticsService>().As<IProtocolAnalyticsService>().InstancePerLifetimeScope();
+			builder.RegisterType<ProtocolUsageService>().As<IProtocolUsageService>().InstancePerLifetimeScope();
+			builder.RegisterType<SavedListViewsService>().As<ISavedListViewsService>().InstancePerLifetimeScope();
+			// e-Sign §20: the shared signing path of every signature point (each point registers its source below as ISignaturePointSource
+			// and ISignatureArtifactSource, so verification recomputes the same artifact).
+			builder.RegisterType<Signatures.SignaturePointService>().As<ISignaturePointService>().InstancePerLifetimeScope();
+			// S0: Records approvals at L2 (incident report approval verifies against the revision; operational record approval is a signature point).
+			builder.RegisterType<Records.IncidentReportApprovalArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Records.RecordApprovalSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			// §20 Records: definition Signature fields (L1), permit issuance, investigation findings approval and disclosure release approval (L2), connector terms (L1).
+			builder.RegisterType<Records.RecordFieldSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Records.PermitIssuanceSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Records.InvestigationFindingsApprovalSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Records.DisclosureReleaseApprovalSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Records.ConnectorTermsAcceptanceSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			// §20 Incident Back Office (time approval, demob release, procurement conflict attestation, receipt acceptance), import second
+			// approval, and training submission verification (signed in the service, verified here).
+			builder.RegisterType<Signatures.IncidentTimeApprovalSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.DemobReleaseApprovalSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.ProcurementConflictAttestationSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.PurchaseReceiptAcceptanceSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.ImportSecondApprovalSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.TrainingSubmissionVerificationArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			// §20 Readiness and Business Ops: work order spend approval and verification, controlled count witness, time report contractor
+			// signature, compliance document attestation (L1), Cal OES rate profile and F-42 responder signatures.
+			builder.RegisterType<Signatures.BusinessOpsSignerPermissions>().AsSelf().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.WorkOrderSpendApprovalSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.WorkOrderVerificationSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.InventoryCountWitnessSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.TimeReportContractorSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.ComplianceDocumentAttestationSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.CalOesRateProfileSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Signatures.CalOesF42ResponderSignatureSource>().As<ISignaturePointSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			// Owner decision 2026-12-07: "signed on paper" replaces typed customer and occupant names; verified against the subject's revision.
+			builder.RegisterType<Signatures.PaperSignatureAttestationArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
 			builder.RegisterType<CommunityExchangeService>().As<ICommunityExchangeService>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolExchangeItemSource>().As<IExchangeItemSource>().InstancePerLifetimeScope();
 			builder.RegisterType<TrainingExchangeItemSource>().As<IExchangeItemSource>().InstancePerLifetimeScope();

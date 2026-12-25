@@ -315,8 +315,12 @@ namespace Resgrid.Web.Areas.User.Models.Records
 	{
 		public PermitAggregate Aggregate { get; set; }
 		public RmsPermit Permit => Aggregate.Permit;
-		public List<SelectListItem> Transitions => RmsEnumDisplay.Items<RmsPermitState>(includeZero: false).Where(i => i.Value != Permit.State.ToString()).ToList();
+		/// <summary>The transition form's targets: never the current state, and never Issued while issuing is a signature (<see cref="IssueBySignature"/>).</summary>
+		public List<SelectListItem> Transitions => RmsEnumDisplay.Items<RmsPermitState>(includeZero: false)
+			.Where(i => i.Value != Permit.State.ToString() && !(IssueBySignature && i.Value == ((int)RmsPermitState.Issued).ToString())).ToList();
 		public List<SelectListItem> Outcomes => RmsEnumDisplay.Items<RmsPlanReviewOutcome>(includeZero: false);
+		/// <summary>e-Sign §20: the permit is issued by an L2 signature on the page (the PermitIssuance point), not by the transition form.</summary>
+		public bool IssueBySignature { get; set; }
 		/// <summary>Member names for the hot-work operator and authorizer.</summary>
 		public Dictionary<string, string> Names { get; set; } = new Dictionary<string, string>();
 		/// <summary>Fire protection (Readiness Pro) is available, so a hot-work permit can start its fire watch here.</summary>
@@ -433,6 +437,8 @@ namespace Resgrid.Web.Areas.User.Models.Records
 		public bool IsLead => Aggregate.CallerRole == RmsInvestigationRole.Lead;
 		public bool CanWrite => !Case.IsClosed && (Aggregate.CallerRole == RmsInvestigationRole.Lead || Aggregate.CallerRole == RmsInvestigationRole.Investigator);
 		public bool CanReview => Aggregate.CallerRole == RmsInvestigationRole.Lead || Aggregate.CallerRole == RmsInvestigationRole.Reviewer;
+		/// <summary>e-Sign §20: findings are approved by an L2 signature on the page (the InvestigationFindingsApproval point), not the approve button.</summary>
+		public bool ApproveBySignature { get; set; }
 		public List<SelectListItem> Roles => RmsEnumDisplay.Items<RmsInvestigationRole>(includeZero: false);
 		public List<SelectListItem> NoteKinds => RmsEnumDisplay.Items<RmsInvestigationNoteKind>(includeZero: false);
 		public List<SelectListItem> EvidenceKinds => RmsEnumDisplay.Items<RmsInvestigationEvidenceKind>(includeZero: false);

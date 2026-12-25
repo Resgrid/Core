@@ -22,14 +22,16 @@ namespace Resgrid.Services
 		private readonly ISubscriptionsService _subscriptions;
 		private readonly IDepartmentsService _departments;
 		private readonly IAddressService _addresses;
+		private readonly IAddonEntitlementService _entitlements;
 
 		public DedicatedNumberAccessService(IFeatureToggleService flags, ISubscriptionsService subscriptions, IDepartmentsService departments,
-			IAddressService addresses)
+			IAddressService addresses, IAddonEntitlementService entitlements)
 		{
 			_flags = flags;
 			_subscriptions = subscriptions;
 			_departments = departments;
 			_addresses = addresses;
+			_entitlements = entitlements;
 		}
 
 		public async Task<DedicatedNumberAccess> GetAccessAsync(int departmentId)
@@ -60,26 +62,15 @@ namespace Resgrid.Services
 
 			// Generic billing helpers synthesize free forever payments when billing is unconfigured; a paid add-on must never be granted
 			// through that fallback, and the number lifecycle must never act on it either, so the state is unknown.
+			// Self-hosted mode keeps it unknown too: numbers live on Resgrid's Twilio account, so the add-on is hosted-only (G2).
 			if (!IsBillingConfigured())
 				return null;
 
 			try
 			{
-				var plans = await _subscriptions.GetAllAddonPlansByTypeAsync(PlanAddonTypes.DedicatedNumber);
-				var ids = plans?.Where(x => x != null && x.AddonType == (int)PlanAddonTypes.DedicatedNumber && !string.IsNullOrWhiteSpace(x.PlanAddonId))
-					.Select(x => x.PlanAddonId).Distinct().ToList();
-				if (ids == null || ids.Count == 0)
-					return null;
-
 				// No entitlement cache: cancellation and renewal take effect on the next request.
-				var payments = await _subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, ids);
-				if (payments == null)
-					return null;
-
-				var now = DateTime.UtcNow;
-				return payments.Any(x => x != null && x.DepartmentId == departmentId && ids.Contains(x.PlanAddonId) &&
-					x.EffectiveOn != default && x.EffectiveOn <= now && x.EndingOn > now &&
-					!string.Equals(x.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase) && x.EndingOn != DateTime.MaxValue);
+				var entitlement = await _entitlements.GetAsync(departmentId, PlanAddonTypes.DedicatedNumber);
+				return entitlement?.Source == AddonEntitlementSources.Billing ? entitlement.AsTriState : null;
 			}
 			catch (Exception ex)
 			{
@@ -237,7 +228,6 @@ namespace Resgrid.Services
 			return null;
 		}
 
-		private static bool IsBillingConfigured() =>
-			!string.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl) && !string.IsNullOrWhiteSpace(ApiConfig.BackendInternalApikey);
+		private static bool IsBillingConfigured() => SelfHostedMode.IsBillingConfigured;
 	}
 }

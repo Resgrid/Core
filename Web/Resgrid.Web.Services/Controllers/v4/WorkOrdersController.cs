@@ -52,7 +52,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[HttpPost("UpdateWorkOrder")]
 		public async Task<IActionResult> UpdateWorkOrder([FromBody] WorkOrderUpdateInput input) { Required(input); await _orders.UpdateAsync(Actor, input.Id, Required(input.Input)); return Reply(await _orders.GetAsync(Actor, input.Id)); }
 		[HttpPost("SetWorkOrderStatus")]
-		public async Task<IActionResult> SetWorkOrderStatus([FromBody] WorkOrderStatusInput input) { Required(input); await _orders.TransitionAsync(Actor, input.Id, Required(input.Input)); return Reply(await _orders.GetAsync(Actor, input.Id)); }
+		public async Task<IActionResult> SetWorkOrderStatus([FromBody] WorkOrderStatusInput input)
+		{
+			Required(input);
+			// Closing a completed work order is an e-signature: sign the WorkOrderVerification point (Signatures/SignPoint).
+			if (Required(input.Input).Status == WorkOrderStatus.Closed) throw new WorkOrderException(409, "VerificationSignatureRequired");
+			await _orders.TransitionAsync(Actor, input.Id, input.Input); return Reply(await _orders.GetAsync(Actor, input.Id));
+		}
 		[HttpPost("AssignWorkOrder")]
 		public async Task<IActionResult> AssignWorkOrder([FromBody] WorkOrderAssignInput input) { Required(input); await _orders.AssignAsync(Actor, input.Id, Required(input.Input)); return Reply(await _orders.GetAsync(Actor, input.Id)); }
 		[HttpPost("AcceptWorkOrderAssignment")]

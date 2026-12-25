@@ -44,11 +44,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IMfaPolicyService _mfaPolicy;
 
 		private readonly IStepUpCapabilityService _stepUp;
+		private readonly IProtocolUsageService _usage;
 
 		public ProtocolsController(IProtocolsService protocolsService, IStepUpCapabilityService stepUp, IAuthorizationService authorizationService = null, ICallsService callsService = null, IEventAggregator eventAggregator = null,
 			IProtocolAccessService protocolAccess = null, IProtocolLibraryService library = null, ISignatureService signatures = null, IMfaEvidenceService evidence = null,
-			IMfaPolicyService mfaPolicy = null)
+			IMfaPolicyService mfaPolicy = null, IProtocolUsageService usage = null)
 		{
+			_usage = usage;
 			_stepUp = stepUp;
 			_protocolsService = protocolsService;
 			_authorizationService = authorizationService;
@@ -128,9 +130,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return NotFound();
 
 			var versions = await CurrentVersionsAsync(new List<DispatchProtocol> { protocol });
-			result.Data = ConvertProtocolData(protocol, versions.TryGetValue(protocol.DispatchProtocolId, out var v) ? v : null);
+			var current = versions.TryGetValue(protocol.DispatchProtocolId, out var v) ? v : null;
+			result.Data = ConvertProtocolData(protocol, current);
 			result.PageSize = 1;
 			result.Status = ResponseHelper.Success;
+
+			// P5: an app opened the protocol (the daily rollup; never fails the read).
+			if (_usage != null)
+				await _usage.RecordOpenAsync(DepartmentId, UserId, protocol.DispatchProtocolId, current?.ProtocolVersionId ?? protocol.CurrentVersionId, ProtocolUsageSurfaces.Api);
 
 			return Ok(result);
 		}

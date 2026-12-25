@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.Services;
@@ -11,15 +10,15 @@ namespace Resgrid.Services
 	{
 		private readonly IFeatureToggleService _flags;
 		private readonly IDepartmentSettingsService _settings;
-		private readonly ISubscriptionsService _subscriptions;
+		private readonly IAddonEntitlementService _entitlements;
 		private readonly IDepartmentDataProtectionService _protection;
 
-		public EnhancedAiAccessService(IFeatureToggleService flags, IDepartmentSettingsService settings, ISubscriptionsService subscriptions,
+		public EnhancedAiAccessService(IFeatureToggleService flags, IDepartmentSettingsService settings, IAddonEntitlementService entitlements,
 			IDepartmentDataProtectionService protection)
 		{
 			_flags = flags;
 			_settings = settings;
-			_subscriptions = subscriptions;
+			_entitlements = entitlements;
 			_protection = protection;
 		}
 
@@ -90,8 +89,8 @@ namespace Resgrid.Services
 				return OwnLlmProviderStatus.Unknown;
 			}
 
-			// SystemBehaviorConfig.BillingApiBaseUrl is documented as never set on an open-source install.
-			if (!IsBillingConfigured())
+			// SystemBehaviorConfig.BillingApiBaseUrl is documented as never set on an open-source install (self-hosted mode included).
+			if (!Config.SelfHostedMode.IsBillingConfigured)
 				return OwnLlmProviderStatus.Allowed;
 
 			return await GetActiveAddonStateAsync(departmentId) switch
@@ -102,37 +101,17 @@ namespace Resgrid.Services
 			};
 		}
 
-		private static bool IsBillingConfigured() =>
-			!string.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) &&
-			!string.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey);
-
 		public async Task<bool?> GetActiveAddonStateAsync(int departmentId)
 		{
 			if (departmentId <= 0)
 				return false;
 
-			// Generic billing helpers synthesize free forever PTT payments when billing is unconfigured.
-			// A paid add-on must not grant access through that fallback (Readiness Pro precedent).
-			if (!IsBillingConfigured())
-				return false;
-
 			try
 			{
-				var plans = await _subscriptions.GetAllAddonPlansByTypeAsync(PlanAddonTypes.EnhancedAi);
-				var ids = plans?.Where(x => x != null && x.AddonType == (int)PlanAddonTypes.EnhancedAi &&
-					!string.IsNullOrWhiteSpace(x.PlanAddonId)).Select(x => x.PlanAddonId).Distinct().ToList();
-				if (ids == null || ids.Count == 0)
-					return null;
-
-				// No entitlement cache: cancellation and renewal take effect on the next request.
-				var payments = await _subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, ids);
-				if (payments == null)
-					return null;
-				var now = DateTime.UtcNow;
-				return payments.Any(x => x != null && x.DepartmentId == departmentId &&
-					ids.Contains(x.PlanAddonId) && x.EffectiveOn != default && x.EffectiveOn <= now && x.EndingOn > now &&
-					!string.Equals(x.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase) &&
-					x.EndingOn != DateTime.MaxValue);
+				// A live billing window, or self-hosted mode on the operator's own model (G2, ERT-D16: every department unless
+				// AiConfig.SelfHostedDepartmentIds lists others). Billing unconfigured without self-hosted mode is false, never the
+				// synthesized free-forever row; billing that cannot answer is null. No entitlement cache.
+				return (await _entitlements.GetAsync(departmentId, PlanAddonTypes.EnhancedAi))?.AsTriState;
 			}
 			catch (Exception ex)
 			{

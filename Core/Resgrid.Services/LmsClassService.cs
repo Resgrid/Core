@@ -57,6 +57,7 @@ namespace Resgrid.Services
 		private readonly IEventAggregator _events;
 		private readonly ILmsLearnerClassMailer _learnerMail;
 		private readonly ILmsExternalLearnersRepository _learners;
+		private readonly Lazy<ISignatureService> _signatures;
 
 		public LmsClassService(ILmsClassSessionsRepository sessions, ILmsClassEnrollmentsRepository enrollments, ILmsClassInstructorsRepository instructors,
 			ILmsClassCostLinesRepository costs, ILmsTrainingResourcesRepository resources, ILmsClassResourceBookingsRepository bookings,
@@ -65,7 +66,8 @@ namespace Resgrid.Services
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, ICertificationService certifications,
 			IDepartmentSettingsService settings, ILearningRecordService learningRecords, ILearningRecordWriter writer, IShiftsService shifts,
 			ILmsTrainingRequestService requests, ILmsGateService gate, ILmsClassNotifier notifier, ITrainingTimecardOffers timecards,
-			IEnumerable<ILmsPostClassEvaluation> evaluations, IEventAggregator events, ILmsLearnerClassMailer learnerMail, ILmsExternalLearnersRepository learners)
+			IEnumerable<ILmsPostClassEvaluation> evaluations, IEventAggregator events, ILmsLearnerClassMailer learnerMail, ILmsExternalLearnersRepository learners,
+			Lazy<ISignatureService> signatures = null)
 		{
 			_sessions = sessions;
 			_enrollments = enrollments;
@@ -96,6 +98,7 @@ namespace Resgrid.Services
 			_events = events;
 			_learnerMail = learnerMail;
 			_learners = learners;
+			_signatures = signatures;
 		}
 
 		#region Reads
@@ -1278,7 +1281,8 @@ namespace Resgrid.Services
 		private static string NormalizeName(string name) =>
 			string.Join(" ", (name ?? string.Empty).Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
 
-		public async Task<LmsClassSignOffResult> SignOffAsync(int departmentId, int lmsClassSessionId, string signerUserId, DateTime utcNow, CancellationToken cancellationToken = default)
+		public async Task<LmsClassSignOffResult> SignOffAsync(int departmentId, int lmsClassSessionId, string signerUserId, DateTime utcNow, CancellationToken cancellationToken = default,
+			SignatureProof proof = null)
 		{
 			var session = await RequireAsync(departmentId, lmsClassSessionId);
 			if (session.Status == (int)LmsClassSessionStatuses.Cancelled)
@@ -1351,6 +1355,26 @@ namespace Resgrid.Services
 			}
 
 			var drafts = LmsClassRules.SignOffDrafts(session, roster, hours, instructors, objectives, signerUserId);
+
+			// e-Sign S3: the instructor signs the roster as it now stands (L2) before any record is written; a refusal writes nothing.
+			if (proof != null && _signatures != null)
+			{
+				var artifact = Signatures.LmsClassRosterSignature.Hash(session, roster, instructors);
+				var attended = roster.Count(e => e.Status == (int)LmsClassEnrollmentStatuses.Enrolled && e.Attendance == (int)LmsClassAttendanceStates.Attended);
+				var signed = await _signatures.Value.SignAsync(new SignatureRequest
+				{
+					DepartmentId = departmentId,
+					Use = SignatureUse.LmsClassRosterSignOff,
+					SubjectId = session.LmsClassSessionId.ToString(CultureInfo.InvariantCulture),
+					RevisionId = utcNow.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture),
+					ArtifactSha256 = artifact,
+					StatementText = Resgrid.Localization.Areas.User.Signatures.SignatureTexts.Get("PointLmsClassRosterSignOffStatement", CultureInfo.CurrentUICulture.Name,
+						session.Title, session.StartsOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), attended, SignaturePolicy.ShortCode(artifact))
+				}, proof, cancellationToken);
+				if (signed?.Succeeded != true)
+					throw new InvalidOperationException(signed?.Outcome is SignatureOutcomes.StepUpRequired or SignatureOutcomes.PasskeyRequired
+						? Signatures.LmsClassRosterSignature.StepUpRequired : "lms_class_signoff_refused");
+			}
 			var write = await _writer.WriteSourceAsync(departmentId, LearningRecordSourceKinds.ClassSession, session.LmsClassSessionId.ToString(CultureInfo.InvariantCulture),
 				drafts, signerUserId, cancellationToken) ?? new LearningRecordWriteResult();
 

@@ -28,9 +28,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IInventoryMigrationService _migration;
 		private readonly IInventoryAuthorizationService _authorization;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Inventory.Inventory> _strings;
+		private readonly ISignaturePointService _points;
 		public InventoryController(IInventoryCatalogService catalog, IInventoryStockService stock, IInventoryTransferService transfers, IInventoryIssuanceService issuance,
-			IInventoryMigrationService migration, IInventoryAuthorizationService authorization, IStringLocalizer<Resgrid.Localization.Areas.User.Inventory.Inventory> strings, IInventoryPurchasingService purchasing = null)
-		{ _catalog = catalog; _stock = stock; _transfers = transfers; _issuance = issuance; _migration = migration; _authorization = authorization; _strings = strings; _purchasing = purchasing; }
+			IInventoryMigrationService migration, IInventoryAuthorizationService authorization, IStringLocalizer<Resgrid.Localization.Areas.User.Inventory.Inventory> strings, IInventoryPurchasingService purchasing = null,
+			ISignaturePointService points = null)
+		{ _points = points; _catalog = catalog; _stock = stock; _transfers = transfers; _issuance = issuance; _migration = migration; _authorization = authorization; _strings = strings; _purchasing = purchasing; }
 		private InventoryActor Actor => new InventoryActor { DepartmentId = DepartmentId, UserId = UserId, GrantToken = Request.Headers[DataProtectionController.GrantHeader].ToString() };
 		private OkObjectResult Reply<T>(T value, int count = 1, bool more = false, int page = 0)
 		{
@@ -174,7 +176,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{ Required(input); RequireRequestId(input.RequestId); return Reply(await _issuance.IssueKitAsync(Actor, input)); }
 		[HttpPost("Witness")]
 		public async Task<IActionResult> Witness([FromBody] InventoryWitnessInput input)
-		{ Required(input); RequireRequestId(input.RequestId); return Reply(await _stock.WitnessAsync(Actor, input.RequestId, input.Attestation)); }
+		{
+			Required(input); RequireRequestId(input.RequestId);
+			// A completed count is witnessed by an e-signature: sign the InventoryCountWitness point (Signatures/SignPoint) with the request id.
+			if (_points != null && await _points.GetAsync(DepartmentId, null, Resgrid.Model.SignatureSubjectKinds.InventoryCountWitness, input.RequestId) != null)
+				throw new InventoryException(409, "CountWitnessSignatureRequired");
+			return Reply(await _stock.WitnessAsync(Actor, input.RequestId, input.Attestation));
+		}
 		[HttpPost("RebuildStocks")]
 		public async Task<IActionResult> RebuildStocks() { await _stock.RebuildStocksAsync(Actor); return Reply(new { Rebuilt = true }); }
 		[HttpGet("GetUnitEquipment")]

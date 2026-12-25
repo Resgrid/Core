@@ -1024,4 +1024,226 @@
   <data name="RefusalSendLimitReached" xml:space="preserve">
     <value>Your department has reached its sending limit for now, so the signing link was not sent. Try again later, or contact Resgrid support if you need to send more.</value>
   </data>
+  <data name="SealReaderTrustHint" xml:space="preserve">
+    <value>Adobe Reader and other PDF readers show the seal's signer as not verified ("validity unknown") unless they trust this site's seal certificate; the seal still detects a changed file. The certificate and the steps to trust it are on the Resgrid trust page.</value>
+  </data>
+  <data name="SignButton" xml:space="preserve">
+    <value>Sign</value>
+  </data>
+  <data name="SignedByOn" xml:space="preserve">
+    <value>Signed by {0} on {1}</value>
+  </data>
+  <data name="SignaturePointNotYours" xml:space="preserve">
+    <value>This is not yours to sign now.</value>
+  </data>
+  <data name="SignaturePointSigned" xml:space="preserve">
+    <value>Signed.</value>
+  </data>
+  <data name="SignaturePointStepUpRequired" xml:space="preserve">
+    <value>This signature needs you to verify your identity again (step-up or passkey). Sign again to continue.</value>
+  </data>
+  <data name="SignaturePointRefusedNone" xml:space="preserve">
+    <value>The signature was not stored.</value>
+  </data>
+  <data name="SignaturePointRefusedUnknownPoint" xml:space="preserve">
+    <value>This item cannot be signed.</value>
+  </data>
+  <data name="SignaturePointRefusedNotFound" xml:space="preserve">
+    <value>The item to sign was not found.</value>
+  </data>
+  <data name="SignaturePointRefusedNotAllowed" xml:space="preserve">
+    <value>You are not allowed to sign this now.</value>
+  </data>
+  <data name="SignaturePointRefusedAlreadySigned" xml:space="preserve">
+    <value>You already signed this version.</value>
+  </data>
+  <data name="SignaturePointRefusedRefused" xml:space="preserve">
+    <value>The signature was refused.</value>
+  </data>
+  <data name="SignaturePointRefusedModuleRefused" xml:space="preserve">
+    <value>The decision could not be recorded, so the signature was voided.</value>
+  </data>
+  <data name="PointIncidentReportApprovalStatement" xml:space="preserve">
+    <value>I approve incident report {0} (revision {1}, content code {2}) as accurate and complete for release.</value>
+  </data>
+  <data name="PointRecordApprovalTitle" xml:space="preserve">
+    <value>Approve record {0}</value>
+  </data>
+  <data name="PointRecordApprovalStatement" xml:space="preserve">
+    <value>I approve record {0} as reviewed (content code {1}).</value>
+  </data>
+  <data name="PointRecordApprovalAuthorCannotApprove" xml:space="preserve">
+    <value>The author of a record cannot approve it; another approver must sign.</value>
+  </data>
+  <data name="PointRecordFieldSignatureTitle" xml:space="preserve">
+    <value>Sign {0}</value>
+  </data>
+  <data name="PointRecordFieldSignatureStatement" xml:space="preserve">
+    <value>I sign {0} and confirm the record's content as shown (content code {1}).</value>
+  </data>
+  <data name="PointPermitIssuanceTitle" xml:space="preserve">
+    <value>Issue permit {0}</value>
+  </data>
+  <data name="PointPermitIssuanceStatement" xml:space="preserve">
+    <value>I approve and issue permit {0} as reviewed (content code {1}).</value>
+  </data>
+  <data name="PointInvestigationFindingsApprovalTitle" xml:space="preserve">
+    <value>Approve findings for case {0}</value>
+  </data>
+  <data name="PointInvestigationFindingsApprovalStatement" xml:space="preserve">
+    <value>I approve the findings recorded for investigation case {0} (content code {1}).</value>
+  </data>
+  <data name="PointDisclosureReleaseApprovalTitle" xml:space="preserve">
+    <value>Approve release {0}</value>
+  </data>
+  <data name="PointDisclosureReleaseApprovalStatement" xml:space="preserve">
+    <value>I approve releasing disclosure production {0} as prepared (content code {1}).</value>
+  </data>
+  <data name="PointConnectorTermsAcceptanceTitle" xml:space="preserve">
+    <value>Accept terms for {0}</value>
+  </data>
+  <data name="PointConnectorTermsAcceptanceStatement" xml:space="preserve">
+    <value>I accept the terms of {0} on behalf of the department (content code {1}).</value>
+  </data>
+  <data name="PointWorkOrderSpendApprovalTitle" xml:space="preserve">
+    <value>Approve spending on work order {0}</value>
+  </data>
+  <data name="PointWorkOrderSpendApprovalStatement" xml:space="preserve">
+    <value>I approve the requested spending on work order {0} (content code {1}).</value>
+  </data>
+  <data name="PointWorkOrderVerificationTitle" xml:space="preserve">
+    <value>Verify work order {0}</value>
+  </data>
+  <data name="PointWorkOrderVerificationStatement" xml:space="preserve">
+    <value>I verify that the work on work order {0} is complete as recorded (content code {1}).</value>
+  </data>
+  <data name="PointInventoryCountWitnessTitle" xml:space="preserve">
+    <value>Witness count {0}</value>
+  </data>
+  <data name="PointInventoryCountWitnessStatement" xml:space="preserve">
+    <value>I witnessed inventory count {0} and confirm the counted quantities as recorded (content code {1}).</value>
+  </data>
+  <data name="PointTimeReportContractorSignatureTitle" xml:space="preserve">
+    <value>Sign time report {0}</value>
+  </data>
+  <data name="PointTimeReportContractorSignatureStatement" xml:space="preserve">
+    <value>I sign time report {0} and confirm its hours, equipment and charges as recorded (content code {1}).</value>
+  </data>
+  <data name="PointComplianceDocumentAttestationTitle" xml:space="preserve">
+    <value>Attest {0}</value>
+  </data>
+  <data name="PointComplianceDocumentAttestationStatement" xml:space="preserve">
+    <value>I attest that compliance document {0} is current and accurate as uploaded (content code {1}).</value>
+  </data>
+  <data name="PointCalOesRateProfileSignatureTitle" xml:space="preserve">
+    <value>Sign rate profile {0}</value>
+  </data>
+  <data name="PointCalOesRateProfileSignatureStatement" xml:space="preserve">
+    <value>I sign rate profile {0} as reviewed for Cal OES reimbursement (content code {1}).</value>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureTitle" xml:space="preserve">
+    <value>Sign F-42 for {0}</value>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureStatement" xml:space="preserve">
+    <value>I sign the F-42 record for {0} as the responding agency's signer (content code {1}).</value>
+  </data>
+  <data name="PointIncidentTimeApprovalTitle" xml:space="preserve">
+    <value>Approve time record {0}</value>
+  </data>
+  <data name="PointIncidentTimeApprovalStatement" xml:space="preserve">
+    <value>I approve incident time record {0} as certified (content code {1}).</value>
+  </data>
+  <data name="PointDemobReleaseApprovalTitle" xml:space="preserve">
+    <value>Approve release for {0}</value>
+  </data>
+  <data name="PointDemobReleaseApprovalStatement" xml:space="preserve">
+    <value>I approve the demobilization release of {0} as planned (content code {1}).</value>
+  </data>
+  <data name="PointProcurementConflictAttestationTitle" xml:space="preserve">
+    <value>Conflict-of-interest attestation for {0}</value>
+  </data>
+  <data name="PointProcurementConflictAttestationStatement" xml:space="preserve">
+    <value>I attest that I have no conflict of interest in purchase requisition {0} (content code {1}).</value>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceTitle" xml:space="preserve">
+    <value>Accept receipt {0}</value>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceStatement" xml:space="preserve">
+    <value>I accept receipt {0} and confirm the goods or services were received as recorded (content code {1}).</value>
+  </data>
+  <data name="PointImportSecondApprovalTitle" xml:space="preserve">
+    <value>Second approval for import run {0}</value>
+  </data>
+  <data name="PointImportSecondApprovalStatement" xml:space="preserve">
+    <value>I give the second approval for import run {0} as previewed (content code {1}).</value>
+  </data>
+  <data name="PointTrainingSubmissionVerificationTitle" xml:space="preserve">
+    <value>Verify training {0}</value>
+  </data>
+  <data name="PointTrainingSubmissionVerificationStatement" xml:space="preserve">
+    <value>I verify training submission {0} as reviewed (content code {1}).</value>
+  </data>
+  <data name="PointShiftTradeApprovalTitle" xml:space="preserve">
+    <value>Approve trade {0}</value>
+  </data>
+  <data name="PointShiftTradeApprovalStatement" xml:space="preserve">
+    <value>I approve shift trade {0} (content code {1}).</value>
+  </data>
+  <data name="PointDispatcherDeskSignOffTitle" xml:space="preserve">
+    <value>Sign off the dispatcher desk {0}</value>
+  </data>
+  <data name="PointDispatcherDeskSignOffStatement" xml:space="preserve">
+    <value>I sign off the dispatcher desk for {0} (content code {1}).</value>
+  </data>
+  <data name="PointReasonNotReady" xml:space="preserve">
+    <value>This cannot be signed in its current state.</value>
+  </data>
+  <data name="PointReasonNotAllowed" xml:space="preserve">
+    <value>You do not have permission to sign this.</value>
+  </data>
+  <data name="PointReasonSeparation" xml:space="preserve">
+    <value>The member who prepared or requested this cannot sign it.</value>
+  </data>
+  <data name="PointReasonDecided" xml:space="preserve">
+    <value>This has already been decided.</value>
+  </data>
+  <data name="PointLmsClassRosterSignOffStatement" xml:space="preserve">
+    <value>I sign off the roster of {0} on {1}: {2} attended, as recorded (content code {3}).</value>
+  </data>
+  <data name="PointPaperSignatureAttestationStatement" xml:space="preserve">
+    <value>I attest that {0} signed a paper copy of {1} (content code {2}).</value>
+  </data>
+  <data name="PointPaperSignatureAttestationProtectedStatement" xml:space="preserve">
+    <value>I attest that the person whose name I recorded signed a paper copy of {0} (content code {1}).</value>
+  </data>
+  <data name="PaperSignatureTitle" xml:space="preserve">
+    <value>Signed on paper</value>
+  </data>
+  <data name="PaperSignatureHelp" xml:space="preserve">
+    <value>Use this when the person signed a paper copy instead of signing in Resgrid. Record their name; your own attestation is kept with it and is tied to this version. Keep the paper copy as your records policy requires.</value>
+  </data>
+  <data name="PaperSignatureNameLabel" xml:space="preserve">
+    <value>Name of the person who signed</value>
+  </data>
+  <data name="PaperSignatureSubmit" xml:space="preserve">
+    <value>Record paper signature</value>
+  </data>
+  <data name="PaperSignatureRecorded" xml:space="preserve">
+    <value>Paper signature recorded.</value>
+  </data>
+  <data name="PaperSignatureListTitle" xml:space="preserve">
+    <value>Paper signatures</value>
+  </data>
+  <data name="PaperSignatureRecordedBy" xml:space="preserve">
+    <value>Recorded by {0} on {1}</value>
+  </data>
+  <data name="PaperSignatureNameRequired" xml:space="preserve">
+    <value>Enter the name of the person who signed (up to 200 characters).</value>
+  </data>
+  <data name="PaperSignatureUnavailable" xml:space="preserve">
+    <value>This item does not take a paper signature, or it was not found.</value>
+  </data>
+  <data name="PaperSignatureNotRecorded" xml:space="preserve">
+    <value>The name could not be saved on this item, so nothing was recorded.</value>
+  </data>
 </root>

@@ -4129,4 +4129,116 @@
   <data name="DuplicateNamedApprover" xml:space="preserve">
     <value>Вибирайте кожного погоджувача за іменем лише один раз.</value>
   </data>
+  <data name="SavedViewsLabel" xml:space="preserve">
+    <value>Збережені подання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSavedViews" xml:space="preserve">
+    <value>Поки немає. Відфільтруйте список і збережіть подання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedViewLabel" xml:space="preserve">
+    <value>Спільне для підрозділу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteViewButton" xml:space="preserve">
+    <value>Видалити подання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteViewConfirm" xml:space="preserve">
+    <value>Видалити збережене подання «{0}»?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewNameLabel" xml:space="preserve">
+    <value>Назва подання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewNamePlaceholder" xml:space="preserve">
+    <value>Назвіть це подання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareViewLabel" xml:space="preserve">
+    <value>Поділитися з підрозділом</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveViewButton" xml:space="preserve">
+    <value>Зберегти подання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewSaved" xml:space="preserve">
+    <value>Подання «{0}» збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewDeleted" xml:space="preserve">
+    <value>Збережене подання видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewNotFound" xml:space="preserve">
+    <value>Збережене подання не знайдено або ви не можете його видалити.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorUnknownList" xml:space="preserve">
+    <value>Для цього списку не можна зберігати подання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorNameRequired" xml:space="preserve">
+    <value>Дайте поданню назву.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorNothingToSave" xml:space="preserve">
+    <value>Виберіть принаймні один фільтр перед збереженням подання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorTooMany" xml:space="preserve">
+    <value>Список досяг ліміту збережених подань (25 власних, 50 спільних). Спершу видаліть одне.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorNotAllowedToShare" xml:space="preserve">
+    <value>Лише менеджери протоколів можуть ділитися поданням із підрозділом.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgedColumn" xml:space="preserve">
+    <value>Підтверджено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgedOfAssigned" xml:space="preserve">
+    <value>{0} з {1} підтвердили</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckOverdueCount" xml:space="preserve">
+    <value>{0} прострочено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckNotRequired" xml:space="preserve">
+    <value>Не потрібно</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgmentsTab" xml:space="preserve">
+    <value>Підтвердження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckFilterByGroupButton" xml:space="preserve">
+    <value>Фільтрувати за групою</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingThemeLabel" xml:space="preserve">
+    <value>Тема читання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingLargeText" xml:space="preserve">
+    <value>Великий текст</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingLargeTextHelp" xml:space="preserve">
+    <value>Більший текст для читання на відстані або на малому екрані (зберігається в цьому браузері)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingNight" xml:space="preserve">
+    <value>Ніч</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingNightHelp" xml:space="preserve">
+    <value>Світлий текст на темному тлі для читання в темряві (зберігається в цьому браузері)</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

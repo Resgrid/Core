@@ -194,169 +194,159 @@ namespace Resgrid.Services
 
 		public async Task<bool> SendCallAsync(Call call, CallDispatch dispatch, string departmentNumber, int departmentId, UserProfile profile = null, string address = null)
 		{
+			return await SendCallChannelsAsync(call, dispatch, departmentNumber, departmentId, AllCallChannels, profile, address) != DispatchSendOutcome.NotEligible;
+		}
+
+		private const DispatchRenotifyChannels AllCallChannels = DispatchRenotifyChannels.Push | DispatchRenotifyChannels.Sms | DispatchRenotifyChannels.Voice
+			| DispatchRenotifyChannels.Email | DispatchRenotifyChannels.ChatPlatform;
+
+		public async Task<DispatchSendOutcome> SendCallChannelsAsync(Call call, CallDispatch dispatch, string departmentNumber, int departmentId,
+			DispatchRenotifyChannels channels, UserProfile profile = null, string address = null)
+		{
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
-			{ DispatchTraceTelemetry.Observe(DispatchTraceStage.Skipped, reason: DispatchTraceReason.BroadcastDisabled, recipientId: dispatch.UserId); return false; }
+			{ DispatchTraceTelemetry.Observe(DispatchTraceStage.Skipped, reason: DispatchTraceReason.BroadcastDisabled, recipientId: dispatch.UserId); return DispatchSendOutcome.NotEligible; }
 
 			if (!await CanSendToUser(dispatch.UserId, departmentId) || await IsMemberHeldBackAsync(departmentId, dispatch.UserId))
-			{ DispatchTraceTelemetry.Observe(DispatchTraceStage.Skipped, reason: DispatchTraceReason.MemberIneligible, recipientId: dispatch.UserId); return false; }
+			{ DispatchTraceTelemetry.Observe(DispatchTraceStage.Skipped, reason: DispatchTraceReason.MemberIneligible, recipientId: dispatch.UserId); return DispatchSendOutcome.NotEligible; }
 
 			if (profile == null)
 				profile = await _userProfileService.GetProfileByUserIdAsync(dispatch.UserId);
 
+			bool Wants(DispatchRenotifyChannels channel) => (channels & channel) == channel;
+
+			var smsVerified = profile != null && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending();
+			var emailVerified = profile != null && profile.EmailVerified.IsContactMethodAllowedForSending();
+			var voiceVerified = profile != null && (profile.VoiceCallMobile ? profile.MobileNumberVerified : profile.HomeNumberVerified).IsPhoneNumberAllowedForSending();
+
 			if (profile != null)
 			{
-				void Skipped(DispatchTraceChannel channel, bool enabled, bool verified = true)
+				void Skipped(DispatchRenotifyChannels wanted, DispatchTraceChannel channel, bool enabled, bool verified = true)
 				{
-					if (!enabled || !verified) DispatchTraceTelemetry.Observe(DispatchTraceStage.Skipped, channel,
+					if (Wants(wanted) && (!enabled || !verified)) DispatchTraceTelemetry.Observe(DispatchTraceStage.Skipped, channel,
 						!enabled ? DispatchTraceReason.ChannelDisabled : DispatchTraceReason.ContactUnverified, dispatch.UserId);
 				}
-				Skipped(DispatchTraceChannel.Push, profile.SendPush);
-				Skipped(DispatchTraceChannel.Sms, profile.SendSms, profile.MobileNumberVerified.IsPhoneNumberAllowedForSending());
-				Skipped(DispatchTraceChannel.Email, profile.SendEmail, profile.EmailVerified.IsContactMethodAllowedForSending());
-				Skipped(DispatchTraceChannel.Voice, profile.VoiceForCall, (profile.VoiceCallMobile ? profile.MobileNumberVerified : profile.HomeNumberVerified).IsPhoneNumberAllowedForSending());
+				Skipped(DispatchRenotifyChannels.Push, DispatchTraceChannel.Push, profile.SendPush);
+				Skipped(DispatchRenotifyChannels.Sms, DispatchTraceChannel.Sms, profile.SendSms, smsVerified);
+				Skipped(DispatchRenotifyChannels.Email, DispatchTraceChannel.Email, profile.SendEmail, emailVerified);
+				Skipped(DispatchRenotifyChannels.Voice, DispatchTraceChannel.Voice, profile.VoiceForCall, voiceVerified);
 			}
 
-			// ADP egress (plan section 9): per-channel notification-safe views, resolved BEFORE any
-			// template, provider DTO, or TTS prompt is built. For unprotected departments every one
-			// of these is the original call; for protected departments each channel gets the
-			// sanitized clone unless its egress mode explicitly allows protected content.
-			var chatCall = await _protectedProjectionService.BuildNotificationSafeCallAsync(departmentId, call, ProtectedDataEgressChannel.ChatPlatform, profile?.Language);
-			var pushCall = await _protectedProjectionService.BuildNotificationSafeCallAsync(departmentId, call, ProtectedDataEgressChannel.Push, profile?.Language);
-			var smsCall = await _protectedProjectionService.BuildNotificationSafeCallAsync(departmentId, call, ProtectedDataEgressChannel.Sms, profile?.Language);
-			var emailCall = await _protectedProjectionService.BuildNotificationSafeCallAsync(departmentId, call, ProtectedDataEgressChannel.Email, profile?.Language);
-			var voiceCall = await _protectedProjectionService.BuildNotificationSafeCallAsync(departmentId, call, ProtectedDataEgressChannel.Voice, profile?.Language);
+			// ADP egress (plan section 9): each channel resolves its notification-safe view BEFORE any template, provider DTO, or
+			// TTS prompt is built. For unprotected departments every one of these is the original call; for protected departments
+			// each channel gets the sanitized clone unless its egress mode explicitly allows protected content.
+			Task<Call> SafeCallAsync(ProtectedDataEgressChannel channel) =>
+				_protectedProjectionService.BuildNotificationSafeCallAsync(departmentId, call, channel, profile?.Language);
 
-			// The pre-resolved address parameter is protected location data; it only survives for a
-			// channel whose safe view is the original call.
-			var pushAddress = ReferenceEquals(pushCall, call) ? address : null;
+			var sent = false;
+			var failed = false;
 
-			// Outbound chat platforms as a sibling channel for call dispatches; failures are isolated.
-			try
-			{
-				await _chatbotOutboundService.SendToUserAsync(dispatch.UserId, departmentId,
-					new ChatbotOutboundMessage
-					{
-						Type = ChatbotOutboundType.Dispatch,
-						Title = string.Format("Call {0}", chatCall.Name),
-						Body = string.IsNullOrWhiteSpace(chatCall.Address) ? chatCall.NatureOfCall : chatCall.Address,
-						ReferenceId = chatCall.CallId.ToString()
-					});
-			}
-			catch (Exception ex)
-			{
-				Logging.LogException(ex);
-			}
-
-			// Send a Push Notification
-			if (profile == null || profile.SendPush)
+			// Each channel stands alone: one that fails must not cost the member the others. The slowest goes last. False is a
+			// page that was refused, which another try would not change; an exception is one worth trying again.
+			async Task AttemptAsync(Func<Task<bool>> send)
 			{
 				try
 				{
-					var spc = await BuildUserPushCallAsync(pushCall, pushAddress, departmentId);
-
-					await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Push, dispatch.UserId, () => _pushService.PushCall(spc, dispatch.UserId, profile, pushCall.CallPriority));
+					if (await send())
+						sent = true;
 				}
 				catch (Exception ex)
 				{
+					failed = true;
 					Logging.LogException(ex);
 				}
 			}
 
-			// Send an SMS Message
-			if (profile == null || profile.SendSms)
-			{
-				if (profile != null && profile.MobileNumberVerified.IsPhoneNumberAllowedForSending())
+			if (Wants(DispatchRenotifyChannels.Push) && (profile == null || profile.SendPush))
+				await AttemptAsync(async () =>
 				{
+					var pushCall = await SafeCallAsync(ProtectedDataEgressChannel.Push);
+					// The pre-resolved address parameter is protected location data; it only survives for a
+					// channel whose safe view is the original call.
+					var spc = await BuildUserPushCallAsync(pushCall, ReferenceEquals(pushCall, call) ? address : null, departmentId);
+
+					return await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Push, dispatch.UserId, () => _pushService.PushCall(spc, dispatch.UserId, profile, pushCall.CallPriority));
+				});
+
+			if (Wants(DispatchRenotifyChannels.Sms) && smsVerified && profile.SendSms)
+				await AttemptAsync(async () =>
+				{
+					var smsCall = await SafeCallAsync(ProtectedDataEgressChannel.Sms);
+
 					// The plan is checked by SmsService, which remembers it: asking the Billing API here again for every recipient held up
 					// everyone paged after them.
-					// Caller-resolved address wins for an unsanitized channel (same precedence as the
-					// cancellation path); a sanitized channel gets no address at all.
-					var pinDelivered = false;
 					try
 					{
 						var challenge = await _adpRelease.Value.CreateChallengeAsync(departmentId, call.CallId, dispatch.UserId,
-							profile?.MobileNumber, ProtectedDataEgressChannel.Sms);
-						if (challenge != null)
-							pinDelivered = await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Sms, dispatch.UserId, () => _smsService.SendProtectedDispatchChallengeAsync(profile, departmentId, departmentNumber,
-								Resgrid.Localization.Areas.User.SystemMessages.SystemMessagesResources.Get("AdpPinSmsChallenge", profile?.Language, challenge)));
+							profile.MobileNumber, ProtectedDataEgressChannel.Sms);
+						if (challenge != null && await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Sms, dispatch.UserId, () => _smsService.SendProtectedDispatchChallengeAsync(profile, departmentId, departmentNumber,
+								Resgrid.Localization.Areas.User.SystemMessages.SystemMessagesResources.Get("AdpPinSmsChallenge", profile.Language, challenge))))
+							return true;
 					}
 					catch (Exception ex) { Logging.LogException(ex, $"ADP PIN challenge unavailable for department {departmentId}, call {call.CallId}; sending the safe dispatch notice."); }
-					if (!pinDelivered)
-					{
-						// Each channel stands alone: a failed text must not cost the member their email and phone call.
-						try
-						{
-							await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Sms, dispatch.UserId, () => _smsService.SendCallAsync(smsCall, dispatch, departmentNumber, departmentId, profile,
-								ReferenceEquals(smsCall, call) ? (address ?? smsCall.Address) : null));
-						}
-						catch (Exception ex)
-						{
-							Logging.LogException(ex);
-						}
-					}
-				}
-			}
 
-			// Send an Email
-			if (profile == null || profile.SendEmail)
-			{
-				if (profile != null && profile.EmailVerified.IsContactMethodAllowedForSending())
+					// Caller-resolved address wins for an unsanitized channel (same precedence as the
+					// cancellation path); a sanitized channel gets no address at all.
+					return await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Sms, dispatch.UserId, () => _smsService.SendCallAsync(smsCall, dispatch, departmentNumber, departmentId, profile,
+						ReferenceEquals(smsCall, call) ? (address ?? smsCall.Address) : null));
+				});
+
+			if (Wants(DispatchRenotifyChannels.Voice) && voiceVerified && profile.VoiceForCall)
+				await AttemptAsync(async () =>
 				{
-					try
-					{
-						await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Email, dispatch.UserId, () => _emailService.SendCallAsync(emailCall, dispatch, profile));
-					}
-					catch (Exception ex)
-					{
-						Logging.LogException(ex);
-					}
-				}
-			}
+					if (!await DoesPlanIncludeCallsAsync(departmentId))
+						return false;
 
-			// Initiate a Telephone Call
-			if (profile == null || profile.VoiceForCall)
-			{
-				bool voiceAllowed = profile != null &&
-					(profile.VoiceCallMobile
-						? profile.MobileNumberVerified.IsPhoneNumberAllowedForSending()
-						: profile.HomeNumberVerified.IsPhoneNumberAllowedForSending());
+					var voiceCall = await SafeCallAsync(ProtectedDataEgressChannel.Voice);
+					return await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Voice, dispatch.UserId, () => _outboundVoiceProvider.CommunicateCallAsync(departmentNumber, profile, voiceCall));
+				});
 
-				if (voiceAllowed)
+			if (Wants(DispatchRenotifyChannels.Email) && emailVerified && profile.SendEmail)
+				await AttemptAsync(async () =>
 				{
-					try
-					{
+					var emailCall = await SafeCallAsync(ProtectedDataEgressChannel.Email);
+					return await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Email, dispatch.UserId, () => _emailService.SendCallAsync(emailCall, dispatch, profile));
+				});
 
-						if ((!Config.SystemBehaviorConfig.DoNotBroadcast || Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
-							&& await DoesPlanIncludeCallsAsync(departmentId))
-							await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.Voice, dispatch.UserId, () => _outboundVoiceProvider.CommunicateCallAsync(departmentNumber, profile, voiceCall));
-					}
-					catch (Exception ex)
-					{
-						Logging.LogException(ex);
-					}
-				}
-			}
+			if (Wants(DispatchRenotifyChannels.ChatPlatform))
+				await AttemptAsync(async () =>
+				{
+					var chatCall = await SafeCallAsync(ProtectedDataEgressChannel.ChatPlatform);
+					var delivered = await _chatbotOutboundService.SendToUserAsync(dispatch.UserId, departmentId,
+						new ChatbotOutboundMessage
+						{
+							Type = ChatbotOutboundType.Dispatch,
+							Title = string.Format("Call {0}", chatCall.Name),
+							Body = string.IsNullOrWhiteSpace(chatCall.Address) ? chatCall.NatureOfCall : chatCall.Address,
+							ReferenceId = chatCall.CallId.ToString()
+						});
+					return delivered?.DeliveredPlatforms?.Count > 0;
+				});
 
-			return true;
+			return failed ? DispatchSendOutcome.Failed : sent ? DispatchSendOutcome.Sent : DispatchSendOutcome.NothingToSend;
 		}
 
 		public async Task<bool> SendUnitCallAsync(Call call, CallDispatchUnit dispatch, string departmentNumber, string address = null)
 		{
+			return await SendUnitCallPushAsync(call, dispatch, address) != DispatchSendOutcome.NotEligible;
+		}
+
+		public async Task<DispatchSendOutcome> SendUnitCallPushAsync(Call call, CallDispatchUnit dispatch, string address = null)
+		{
 			if (await IsUnitHeldBackAsync(call.DepartmentId, dispatch.UnitId))
-				return false;
+				return DispatchSendOutcome.NotEligible;
 
 			var (spc, safeUnitCall) = await BuildUnitPushCallAsync(call, dispatch, address);
 
 			try
 			{
-				await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.UnitPush, dispatch.UnitId.ToString(), () => _pushService.PushCallUnit(spc, dispatch.UnitId, safeUnitCall.CallPriority));
+				return await DispatchTraceTelemetry.AttemptAsync(DispatchTraceChannel.UnitPush, dispatch.UnitId.ToString(), () => _pushService.PushCallUnit(spc, dispatch.UnitId, safeUnitCall.CallPriority))
+					? DispatchSendOutcome.Sent : DispatchSendOutcome.NothingToSend;
 			}
 			catch (Exception ex)
 			{
 				Logging.LogException(ex);
+				return DispatchSendOutcome.Failed;
 			}
-
-			return true;
 		}
 
 		public async Task<bool> SendCallRenotificationAsync(Call call, string userId, int attempt, int maxAttempts, DispatchRenotifyChannels channels,

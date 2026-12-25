@@ -813,4 +813,12 @@
   <data name="InvalidParLevel" xml:space="preserve">
     <value>Każda lokalizacja może mieć jedno minimum, równe 0 lub więcej.</value>
   </data>
+  <data name="CountWitnessSignatureRequired" xml:space="preserve">
+    <value>Inwentaryzację poświadcza się podpisem elektronicznym na stronie inwentaryzacji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountWitnessSignatureHelp" xml:space="preserve">
+    <value>Niezależny świadek podpisuje tę inwentaryzację podpisem elektronicznym. Podpis kończy inwentaryzację. Migawka musi być nadal aktualna.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

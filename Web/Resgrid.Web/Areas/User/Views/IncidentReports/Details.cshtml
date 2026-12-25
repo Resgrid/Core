@@ -78,7 +78,7 @@
 					<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">@localizer["Export"] <span class="caret"></span></button>
 					<ul class="dropdown-menu dropdown-menu-right">
 						<li><a asp-controller="RecordDocuments" asp-action="Export" asp-route-kind="IncidentReport" asp-route-id="@r.RmsIncidentReportId" asp-route-format="pdf"><i class="fa fa-print"></i> @localizer["Print"]</a></li>
-						<li><a asp-controller="RecordDocuments" asp-action="Export" asp-route-kind="IncidentReport" asp-route-id="@r.RmsIncidentReportId" asp-route-format="pdf" asp-route-sealedCopy="true"><i class="fa fa-shield" aria-hidden="true"></i> @sealedText["SealedPdfButton"]</a></li>
+						<li><a asp-controller="RecordDocuments" asp-action="Export" asp-route-kind="IncidentReport" asp-route-id="@r.RmsIncidentReportId" asp-route-format="pdf" asp-route-sealedCopy="true" title="@sealedText["SealReaderTrustHint"]"><i class="fa fa-shield" aria-hidden="true"></i> @sealedText["SealedPdfButton"]</a></li>
 						<li><a asp-controller="RecordDocuments" asp-action="Export" asp-route-kind="IncidentReport" asp-route-id="@r.RmsIncidentReportId" asp-route-format="json"><i class="fa fa-file-code-o"></i> @localizer["ExportJson"]</a></li>
 						<li><a asp-controller="RecordDocuments" asp-action="Export" asp-route-kind="IncidentReport" asp-route-id="@r.RmsIncidentReportId" asp-route-format="csv"><i class="fa fa-file-text-o"></i> @localizer["ExportCsv"]</a></li>
 					</ul>
@@ -580,11 +580,17 @@
 				<div class="ibox">
 					<div class="ibox-title"><h5><i class="fa fa-check"></i> @localizer["Finalize"]</h5></div>
 					<div class="ibox-content">
-						<form method="post" asp-controller="IncidentReports" asp-action="Finalize" asp-route-area="User" asp-route-id="@r.RmsIncidentReportId">
+						@* S0: finalizing another member's report is an L2 approval (fresh step-up, signature bound to the revision checksum). *@
+						@{ var approving = Resgrid.Services.Records.IncidentReportsService.IsApproval(ClaimsAuthorizationHelper.GetUserId(), r.AuthorUserId, false, false); }
+						<form method="post" asp-controller="IncidentReports" asp-action="@(approving ? "ApproveFinalize" : "Finalize")" asp-route-area="User" asp-route-id="@r.RmsIncidentReportId">
 							@Html.AntiForgeryToken()
 							<input type="hidden" name="rowVersion" value="@r.RowVersion" />
 							<div class="checkbox"><label><input type="checkbox" name="attested" value="true" /> @localizer["Attestation"]</label></div>
-							<button type="submit" class="btn btn-primary btn-block">@localizer["Finalize"]</button>
+							@if (approving)
+							{
+								<p class="help-block small"><i class="fa fa-shield" aria-hidden="true"></i> @localizer["ApprovalSignsHelp"]</p>
+							}
+							<button type="submit" class="btn btn-primary btn-block">@(approving ? localizer["ApproveAndFinalize"] : localizer["Finalize"])</button>
 						</form>
 					</div>
 				</div>

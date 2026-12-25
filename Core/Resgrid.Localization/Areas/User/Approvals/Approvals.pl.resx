@@ -386,10 +386,6 @@
     <value>Łańcuch Twojego oddziału zatwierdza i pieczętuje to porozumienie. Kontrasygnata oddziału partnerskiego w ramach powiązania oddziałów nie jest jeszcze dostępna.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Naliczenia listy płac otrzymają łańcuch zatwierdzania, gdy naliczenia listy płac pojawią się w Resgrid.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>Czekające na Twoje zatwierdzenie</value>
     <comment>machine-translated</comment>

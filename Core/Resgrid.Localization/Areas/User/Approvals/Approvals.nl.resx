@@ -386,10 +386,6 @@
     <value>De keten van uw organisatie keurt deze overeenkomst goed en verzegelt ze. Medeondertekening door de partnerorganisatie via de organisatiekoppeling is nog niet beschikbaar.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Loonverwerkingen krijgen een goedkeuringsketen zodra er loonverwerkingen in Resgrid bestaan.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>Wacht op uw goedkeuring</value>
     <comment>machine-translated</comment>

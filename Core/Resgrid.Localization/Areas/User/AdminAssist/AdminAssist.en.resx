@@ -2221,7 +2221,7 @@
     <value>Default redaction profile in the owning disclosure workflow. Review the actual proposed release before approval.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.ReleaseApproverUserId">
-    <value>Authorized member responsible for disclosure release approval. Selecting an approver does not grant missing permissions or protected-data access.</value>
+    <value>Authorized member responsible for disclosure release approval. Selecting an approver does not grant missing permissions or protected-data access. When set, the approver signs each production at level 2 before it can be released.</value>
   </data>
   <data xml:space="preserve" name="FieldHelp.RecordsDisclosureConfig.StatutoryClockDays">
     <value>Configured disclosure review clock. Verify local obligations with the responsible owner; the default does not establish a legal deadline.</value>
@@ -8782,7 +8782,7 @@
     <value>A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident.</value>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department.</value>
+    <value>Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department. When the person signed a paper copy, use Signed on paper to record their name with your own attestation; typed names are no longer taken on time reports and inspections.</value>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
     <value>My Acknowledgments</value>
@@ -9514,7 +9514,7 @@
     <value>Protocol Template Library</value>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Clone starter sets written by Resgrid (fire SOGs, search and rescue, industrial hazards, business continuity, law enforcement policies, security post orders, workplace policies and an EMS outline without clinical text) into the library as drafts in your language, with the source, licence and version kept on each version.</value>
+    <value>Clone starter sets written by Resgrid (fire SOGs, search and rescue, industrial hazards, business continuity, law enforcement policies, security post orders, workplace policies and an EMS outline without clinical text) into the library as drafts in your language, with the source, licence and version kept on each version. The NASEMSO National Model EMS Clinical Guidelines v3.0 are cloned as published, in English only, with doses to confirm with your medical director.</value>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">
     <value>Community Exchange</value>

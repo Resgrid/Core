@@ -11705,7 +11705,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Open het document en gebruik Toestel aan ondertekenaar geven, of vraag een handtekening via link. Links horen bij de add-on waartoe het document behoort en gebruiken de gedeelde e-ondertekendienst van deze installatie; per organisatie hoeft niets te worden ingesteld.</value>
+    <value>Open het document en gebruik Toestel aan ondertekenaar geven, of vraag een handtekening via link. Links horen bij de add-on waartoe het document behoort en gebruiken de gedeelde e-ondertekendienst van deze installatie; per organisatie hoeft niets te worden ingesteld. Heeft de persoon een papieren exemplaar ondertekend, gebruik dan Op papier ondertekend om de naam met uw eigen verklaring te registreren; getypte namen worden niet meer aanvaard op tijdrapporten en inspecties.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -12681,7 +12681,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.protocol-template-library" xml:space="preserve">
-    <value>Kopieer door Resgrid geschreven startsets (brandweer-SOG's, search and rescue, industriële gevaren, bedrijfscontinuïteit, beleid voor politiediensten, postinstructies voor bewaking, werkplekbeleid en een EMS-raamwerk zonder klinische tekst) als concepten in uw taal naar de bibliotheek, met bron, licentie en versie bij elke versie.</value>
+    <value>Kopieer door Resgrid geschreven startsets (brandweer-SOG's, search and rescue, industriële gevaren, bedrijfscontinuïteit, beleid voor politiediensten, postinstructies voor bewaking, werkplekbeleid en een EMS-raamwerk zonder klinische tekst) als concepten in uw taal naar de bibliotheek, met bron, licentie en versie bij elke versie. De NASEMSO National Model EMS Clinical Guidelines v3.0 worden gekopieerd zoals gepubliceerd, alleen in het Engels, met doseringen die u met uw medisch directeur moet bevestigen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.community-exchange" xml:space="preserve">

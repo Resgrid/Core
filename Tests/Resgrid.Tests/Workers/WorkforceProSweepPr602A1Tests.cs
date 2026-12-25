@@ -24,6 +24,8 @@ namespace Resgrid.Tests.Workers
 			var announcer = new Mock<IWorkforceProStateAnnouncer>();
 			announcer.Setup(x => x.DepartmentsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(new List<int>());
 			announcer.Setup(x => x.DepartmentsAsync(0, 2)).ReturnsAsync(new List<int> { 4 });
+			announcer.Setup(x => x.SweepDepartmentsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(new List<int>());
+			announcer.Setup(x => x.SweepDepartmentsAsync(0, 2)).ReturnsAsync(new List<int> { 4 });
 			var now = new DateTime(2027, 1, 5, 12, 17, 0, DateTimeKind.Utc);
 			var bids = new Mock<IShiftBidService>();
 			bids.Setup(b => b.SweepAsync(4, now, It.IsAny<CancellationToken>())).ReturnsAsync(new ShiftBidSweepResult { TimedOut = 1, TurnsStarted = 1, Failed = 2 });

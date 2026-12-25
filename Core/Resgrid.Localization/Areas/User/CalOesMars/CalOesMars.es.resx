@@ -565,4 +565,12 @@
   <data name="SurveyBlocker_workforce_unavailable" xml:space="preserve"><value>Los datos salariales no están disponibles para este departamento.</value></data>
   <data name="workforce_disabled" xml:space="preserve"><value>Los datos salariales no están habilitados para este departamento.</value></data>
   <data name="calmars_approval_required" xml:space="preserve"><value>Este paquete necesita su aprobación antes de la entrega al portal. Preséntelo primero para aprobación.</value><comment>machine-translated</comment></data>
+  <data name="calmars_rate_signature_required" xml:space="preserve">
+    <value>Un perfil de tarifas revisado se firma con una firma electrónica en la página de tarifas, no con un nombre escrito.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RespondingSignerSignatureHelp" xml:space="preserve">
+    <value>Se completa con la firma electrónica del firmante de la agencia que responde, debajo del formulario.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

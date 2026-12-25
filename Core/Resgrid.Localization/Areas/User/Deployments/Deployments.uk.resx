@@ -285,4 +285,12 @@
   <data name="timereports_scope_invalid" xml:space="preserve"><value>Цей екіпаж або особа не активні в цьому розгортанні.</value></data>
   <data name="timereports_subject_covered" xml:space="preserve"><value>Цей екіпаж або особа вже мають час в іншому звіті за цей день.</value></data>
   <data name="timereports_self_approval" xml:space="preserve"><value>Ви подали цей звіт про час або в ньому є ваші години, тому його має затвердити інший затверджувач.</value></data>
+  <data name="timereports_contractor_signature_required" xml:space="preserve">
+    <value>Підрядник підписує звіт про час електронним підписом на сторінці звіту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="timereports_typed_signer_retired" xml:space="preserve">
+    <value>Введені вручну імена більше не приймаються. Клієнт підписує в Resgrid на сторінці звіту, або ви записуєте там паперовий підпис зі своїм засвідченням.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -13,6 +13,7 @@ using Resgrid.Model.Identity;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
+using Resgrid.Services.Signatures;
 
 namespace Resgrid.Services
 {
@@ -123,11 +124,16 @@ namespace Resgrid.Services
 		private readonly IPermissionsService _permissions;
 		private readonly ITrainingRecordNoticeService _notices;
 		private readonly IEventAggregator _events;
+		// e-Sign §20: a reviewer's approval with a proof is an L2 signature through the shared layer (lazy: the signing layer reaches the
+		// training artifact source, which reads learning records).
+		private readonly Lazy<ISignatureService> _signatures;
 
 		public TrainingSubmissionService(ILearningRecordService records, ILearningRecordsRepository ledger, ILearningRecordReviewEventsRepository reviewEvents,
 			ITrainingReviewDigestsRepository digests, IAuthorizationService authorization, IDepartmentsService departments, IDepartmentGroupsService groups,
-			IPersonnelRolesService roles, IPermissionsService permissions, ITrainingRecordNoticeService notices, IEventAggregator events)
+			IPersonnelRolesService roles, IPermissionsService permissions, ITrainingRecordNoticeService notices, IEventAggregator events,
+			Lazy<ISignatureService> signatures = null)
 		{
+			_signatures = signatures;
 			_records = records;
 			_ledger = ledger;
 			_reviewEvents = reviewEvents;
@@ -341,17 +347,31 @@ namespace Resgrid.Services
 		}
 
 		public Task<TrainingSubmissionOutcome> ApproveAsync(int departmentId, int learningRecordId, string reviewerUserId, string note, decimal? hours,
-			CancellationToken cancellationToken = default) =>
-			ApproveCoreAsync(departmentId, learningRecordId, reviewerUserId, note, hours, null, cancellationToken);
+			CancellationToken cancellationToken = default, SignatureProof proof = null) =>
+			ApproveCoreAsync(departmentId, learningRecordId, reviewerUserId, note, hours, null, proof, cancellationToken);
 
 		private async Task<TrainingSubmissionOutcome> ApproveCoreAsync(int departmentId, int learningRecordId, string reviewerUserId, string note, decimal? hours,
-			TrainingSubmissionReviewerScope scope, CancellationToken cancellationToken)
+			TrainingSubmissionReviewerScope scope, SignatureProof proof, CancellationToken cancellationToken)
 		{
 			var (record, refusal) = await ReviewableAsync(departmentId, learningRecordId, reviewerUserId, scope);
 			if (refusal != null)
 				return TrainingSubmissionOutcome.Fail(refusal);
 
 			var text = TrainingSubmissionRules.Note(note);
+			// e-Sign §20: with a proof, the reviewer signs the submission as approved (the hours they approve) before anything is verified; a
+			// refused signature (no fresh step-up) verifies nothing, and a verification that then fails voids the signature.
+			SignatureResult signed = null;
+			if (proof != null && _signatures != null)
+			{
+				if (hours.HasValue && (hours.Value < 0 || hours.Value > LearningRecordService.MaxHours))
+					return TrainingSubmissionOutcome.Fail("learning_record_hours_invalid");
+				var evidence = await _records.GetEvidenceFilesAsync(departmentId, new[] { record.LearningRecordId }) ?? new List<LearningRecordFile>();
+				signed = await TrainingSubmissionSignature.SignAsync(_signatures.Value, departmentId, record, TrainingSubmissionSignature.ApprovedHours(record, hours),
+					evidence, proof, cancellationToken);
+				if (signed?.Succeeded != true)
+					return TrainingSubmissionOutcome.Fail(TrainingSubmissionSignature.StepUpRequired);
+			}
+
 			LearningRecord approved;
 			try
 			{
@@ -359,11 +379,20 @@ namespace Resgrid.Services
 			}
 			catch (InvalidOperationException ex) when (IsCode(ex))
 			{
+				await VoidSignatureAsync(departmentId, signed, reviewerUserId, ex.Message);
 				return TrainingSubmissionOutcome.Fail(ex.Message);
+			}
+			catch (Exception ex) when (signed != null)
+			{
+				await VoidSignatureAsync(departmentId, signed, reviewerUserId, ex.GetType().Name);
+				throw;
 			}
 
 			if (approved == null)
+			{
+				await VoidSignatureAsync(departmentId, signed, reviewerUserId, "learning_record_not_found");
 				return TrainingSubmissionOutcome.Fail("learning_record_not_found");
+			}
 
 			await AddEventAsync(approved, TrainingSubmissionEventKinds.Approved, reviewerUserId, text, 0, cancellationToken);
 			await _notices.NotifyMemberAsync(approved, TrainingRecordNoticeKinds.SubmissionApproved, text, cancellationToken);
@@ -431,8 +460,23 @@ namespace Resgrid.Services
 			return new TrainingSubmissionOutcome { Record = asked, ReviewRequired = true };
 		}
 
+		/// <summary>The approval was signed but not recorded: the signature is voided so it never stands for a decision that was not made (never throws).</summary>
+		private async Task VoidSignatureAsync(int departmentId, SignatureResult signed, string userId, string reason)
+		{
+			if (signed?.Record == null || _signatures == null)
+				return;
+			try
+			{
+				await _signatures.Value.VoidAsync(departmentId, signed.Record.SignatureRecordId, userId, "module_refused: " + reason, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Signature {signed.Record.SignatureRecordId} could not be voided after its training approval was not recorded.");
+			}
+		}
+
 		public async Task<TrainingBulkReviewResult> BulkApproveAsync(int departmentId, IEnumerable<int> learningRecordIds, string reviewerUserId, string note,
-			CancellationToken cancellationToken = default)
+			CancellationToken cancellationToken = default, SignatureProof proof = null)
 		{
 			var result = new TrainingBulkReviewResult();
 			var ids = (learningRecordIds ?? Enumerable.Empty<int>()).Where(i => i > 0).Distinct().ToList();
@@ -449,7 +493,7 @@ namespace Resgrid.Services
 				}
 
 				cancellationToken.ThrowIfCancellationRequested();
-				var outcome = await ApproveCoreAsync(departmentId, id, reviewerUserId, note, null, scope, cancellationToken);
+				var outcome = await ApproveCoreAsync(departmentId, id, reviewerUserId, note, null, scope, proof, cancellationToken);
 				if (outcome.Refusal == null)
 					result.Approved.Add(id);
 				else

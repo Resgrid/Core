@@ -33,13 +33,18 @@ namespace Resgrid.Tests.Workers
 			_tasks.Setup(x => x.SweepDepartmentsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(new List<int>());
 			_tasks.Setup(x => x.SweepDepartmentAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(new DepartmentTaskSweepResult());
 			_announcer.Setup(x => x.DepartmentsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(new List<int>());
+			_announcer.Setup(x => x.SweepDepartmentsAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(new List<int>());
 		}
 
 		private void TaskPages(params List<int>[] pages) => Pages(pages, (after, take, page) =>
 			_tasks.Setup(x => x.SweepDepartmentsAsync(after, take)).ReturnsAsync(page));
 
 		private void AddonPages(params List<int>[] pages) => Pages(pages, (after, take, page) =>
-			_announcer.Setup(x => x.DepartmentsAsync(after, take)).ReturnsAsync(page));
+		{
+			_announcer.Setup(x => x.DepartmentsAsync(after, take)).ReturnsAsync(page);
+			// The pay and bid passes page through SweepDepartmentsAsync (the state rows when hosted), the same list here.
+			_announcer.Setup(x => x.SweepDepartmentsAsync(after, take)).ReturnsAsync(page);
+		});
 
 		/// <summary>Each page is asked for after the previous page's last id, with take 2.</summary>
 		private static void Pages(List<int>[] pages, Action<int, int, List<int>> setup)

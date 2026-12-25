@@ -4113,7 +4113,7 @@ Public Protocol Pages Publish a protocol's version in force, or a category as a 
 <a id="protocol-template-library"></a>
 ## Protocol Template Library
 
-Protocol Template Library Clone starter sets written by Resgrid (fire SOGs, search and rescue, industrial hazards, business continuity, law enforcement policies, security post orders, workplace policies and an EMS outline without clinical text) into the library as drafts in your language, with the source, licence and version kept on each version.
+Protocol Template Library Clone starter sets written by Resgrid (fire SOGs, search and rescue, industrial hazards, business continuity, law enforcement policies, security post orders, workplace policies and an EMS outline without clinical text) into the library as drafts in your language, with the source, licence and version kept on each version. The NASEMSO National Model EMS Clinical Guidelines v3.0 are cloned as published, in English only, with doses to confirm with your medical director.
 
 <a id="community-exchange"></a>
 ## Community Exchange
@@ -4470,7 +4470,7 @@ Default: unset. Source: RecordsDisclosureConfig.DefaultRedactionProfile.
 <a id="field-recordsdisclosureconfig-releaseapproveruserid"></a>
 ## Records Disclosure Config / Release Approver User ID
 
-Records Disclosure Config / Release Approver User ID. Authorized member responsible for disclosure release approval. Selecting an approver does not grant missing permissions or protected-data access.
+Records Disclosure Config / Release Approver User ID. Authorized member responsible for disclosure release approval. Selecting an approver does not grant missing permissions or protected-data access. When set, the approver signs each production at level 2 before it can be released.
 
 Default: unset. Source: RecordsDisclosureConfig.ReleaseApproverUserId.
 
@@ -4532,12 +4532,12 @@ Hydrants and water sources Hydrants and water sources with their inspection and 
 <a id="record-permits"></a>
 ## Permits
 
-Permits Permits and their approval status. Assign review responsibility; a software state is not a hazardous-work safety clearance. After each call, the officer completes an incident report from the call and a supervisor reviews it. Know which reports your department completes and who reviews them. Records may need to be enabled for your department.
+Permits Permits and their approval status. Assign review responsibility; a software state is not a hazardous-work safety clearance. Issuing a permit is a level 2 signature by a prevention administrator (the Issue permit panel), bound to the approved permit. After each call, the officer completes an incident report from the call and a supervisor reviews it. Know which reports your department completes and who reviews them. Records may need to be enabled for your department.
 
 <a id="record-investigations"></a>
 ## Investigations
 
-Investigations Restricted case records, such as fire investigations. Keep case responsibility and access separate from general department visibility. After each call, the officer completes an incident report from the call and a supervisor reviews it. Know which reports your department completes and who reviews them. Records may need to be enabled for your department.
+Investigations Restricted case records, such as fire investigations. Keep case responsibility and access separate from general department visibility. Approving findings is a level 2 signature by a case lead or reviewer other than the findings' author; recording findings again needs a new approval. After each call, the officer completes an incident report from the call and a supervisor reviews it. Know which reports your department completes and who reviews them. Records may need to be enabled for your department.
 
 <a id="record-evidence"></a>
 ## Evidence capture and provenance
@@ -5510,7 +5510,7 @@ Sealed documents and Verify a document Certificates, transcripts, protocol PDFs 
 <a id="external-signatures"></a>
 ## External signatures
 
-External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department.
+External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department. When the person signed a paper copy, use Signed on paper to record their name with your own attestation; typed names are no longer taken on time reports and inspections.
 
 <a id="ai-authoring-aids"></a>
 ## Drafting aids

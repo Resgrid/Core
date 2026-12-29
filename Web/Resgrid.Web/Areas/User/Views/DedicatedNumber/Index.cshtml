@@ -29,7 +29,7 @@
 			<p><strong>@localizer["StopTitle"]</strong></p>
 			@if (schedule.StoppedOn.HasValue)
 			{
-				<p>@string.Format((Model.PlanStopped ? localizer["StopPlan"] : localizer["StopAddon"]).Value, Model.LocalDate(schedule.StoppedOn.Value))</p>
+				<p>@string.Format((Model.PlanStopped ? localizer["StopPlan"] : Model.OverQuantity ? localizer["StopQuantity"] : localizer["StopAddon"]).Value, Model.LocalDate(schedule.StoppedOn.Value))</p>
 			}
 			@if (schedule.IntakeStopped)
 			{
@@ -41,7 +41,7 @@
 			{
 				<p>@string.Format(localizer["StopIntakeOn"].Value, number.PhoneNumber, Model.LocalDateTime(schedule.IntakeStopsOn.Value))</p>
 			}
-			<p>@string.Format(localizer["StopReleaseOn"].Value, Model.LocalDate(schedule.ReleaseOn))</p>
+			<p>@string.Format((Model.OverQuantity ? localizer["StopReleaseOnQuantity"] : localizer["StopReleaseOn"]).Value, Model.LocalDate(schedule.ReleaseOn))</p>
 			<p class="small" style="margin-bottom: 0;">
 				@(sent.Count == 0 ? localizer["StopWarningsNone"].Value : string.Format(localizer["StopWarningsSent"].Value, string.Join(", ", sent)))
 				@if (schedule.LastWarningOn.HasValue)
@@ -50,6 +50,35 @@
 				}
 			</p>
 		</div>
+	}
+
+	// The channel of one kind that listens on a number: its name and a link to it, else a way to set one up.
+	async Task Channel(DepartmentPhoneNumber number, IntakeChannel channel, IntakeChannelTypes type, bool capable)
+	{
+		if (channel != null)
+		{
+			<a asp-controller="IntakeChannels" asp-action="Edit" asp-route-area="User" asp-route-id="@channel.IntakeChannelId">@channel.Name</a>
+			@if (!channel.IsEnabled)
+			{
+				<span class="label label-default">@localizer["ChannelOff"]</span>
+			}
+			@if (!String.IsNullOrWhiteSpace(channel.Description))
+			{
+				<br /><small class="text-muted">@channel.Description</small>
+			}
+		}
+		else if (!capable)
+		{
+			<span class="text-muted">@localizer["ChannelNotSupported"]</span>
+		}
+		else
+		{
+			<span class="text-muted">@localizer["ChannelNone"]</span>
+			@if (number.Status == (int)DepartmentPhoneNumberStatuses.Active)
+			{
+				<a asp-controller="IntakeChannels" asp-action="Edit" asp-route-area="User" asp-route-type="@((int)type)">@localizer["ChannelSetUp"]</a>
+			}
+		}
 	}
 }
 
@@ -84,6 +113,35 @@
 		{
 			<p><i class="fa fa-check text-success" aria-hidden="true"></i> @localizer["AddonActive"]</p>
 			<p><a class="btn btn-default btn-sm" asp-controller="DedicatedNumberBilling" asp-action="Index" asp-route-area="User">@localizer["ManageBilling"]</a></p>
+			<p id="dedicatedNumberCount">@string.Format(localizer["NumbersHeld"].Value, Model.Numbers.Count, access.PaidNumbers)</p>
+			@if (Model.CanChangeQuantity)
+			{
+				var plan = Model.Billing;
+				var planQuantity = Math.Max(1, plan.Quantity);
+				@if (plan.ScheduledQuantity.HasValue && plan.PaidThroughUtc.HasValue)
+				{
+					<p class="text-warning" id="dedicatedNumberScheduled">@string.Format(localizer["QuantityScheduled"].Value, Model.LocalDate(plan.PaidThroughUtc.Value), plan.ScheduledQuantity.Value)</p>
+				}
+				<form method="post" class="form-inline" asp-controller="DedicatedNumberBilling" asp-action="ChangeQuantity" asp-route-area="User" id="dedicatedNumberQuantityForm"
+					  data-confirm-text="@localizer["QuantityConfirm"]">
+					@Html.AntiForgeryToken()
+					<input type="hidden" name="expectedQuantity" value="@planQuantity" />
+					<div class="form-group">
+						<label for="quantity">@localizer["QuantityLabel"]</label>
+						<input type="number" id="quantity" name="quantity" class="form-control" min="1" max="@plan.MaximumQuantity" step="1" value="@(plan.ScheduledQuantity ?? planQuantity)" required />
+					</div>
+					<button type="submit" class="btn btn-primary btn-sm">@localizer["QuantityChange"]</button>
+				</form>
+				@if (plan.ContractedUnitAmount.HasValue && !String.IsNullOrEmpty(plan.ContractedRenewalCurrency))
+				{
+					<p class="help-block">@string.Format(localizer["QuantityPrice"].Value, plan.ContractedUnitAmount.Value.ToString("N2") + " " + plan.ContractedRenewalCurrency)</p>
+				}
+				<p class="help-block">@localizer["QuantityHelp"]</p>
+			}
+			else if (Model.Numbers.Count >= access.PaidNumbers)
+			{
+				<p class="help-block" id="dedicatedNumberLimit">@localizer["LimitReached"]</p>
+			}
 		}
 		else if (!access.HasBillingRelationship)
 		{
@@ -113,6 +171,14 @@
 					{
 						<input type="hidden" name="quoteRevision" value="@billing.QuoteRevision" />
 					}
+					@if (Model.CanChooseQuantity)
+					{
+						<div class="form-group">
+							<label for="quantity">@localizer["QuantityLabel"]</label>
+							<input type="number" id="quantity" name="quantity" class="form-control" style="max-width: 120px;" min="1" max="@billing.MaximumQuantity" step="1" value="1" required />
+							<span class="help-block">@string.Format(localizer["QuantityPrice"].Value, symbol + billing.MonthlyAmount.ToString("N0"))</span>
+						</div>
+					}
 					<button type="submit" class="btn btn-primary btn-sm">
 						<i class="fa fa-lock" aria-hidden="true"></i> @string.Format(addonLocalizer["BillingBuy"].Value, addonLocalizer["DedicatedNumberTitle"].Value)
 					</button>
@@ -134,32 +200,91 @@
 		</div>
 	</div>
 
-	@if (Model.Active != null)
+	@if (Model.Numbers.Count > 0)
 	{
-		var number = Model.Active;
 		<div class="ibox">
 			<div class="ibox-title"><h5>@localizer["ActiveTitle"]</h5></div>
-			<div class="ibox-content" id="dedicatedNumberActive">
-			<p class="lead"><strong>@number.PhoneNumber</strong> <small>@DedicatedNumberView.CountryName(number.CountryCode)</small></p>
+			<div class="ibox-content">
+				<p>@localizer["NumbersHelp"]</p>
+				<div class="table-responsive">
+					<table class="table table-striped rgw-table" id="dedicatedNumbers">
+						<thead>
+							<tr>
+								<th>@localizer["ResultsNumber"]</th>
+								<th>@localizer["Status"]</th>
+								<th>@localizer["TextChannel"]</th>
+								<th>@localizer["PhoneChannel"]</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach (var row in Model.Numbers)
+							{
+								<tr>
+									<td><a href="#number-@row.Number.DepartmentPhoneNumberId"><strong>@row.Number.PhoneNumber</strong></a></td>
+									<td>
+										@switch (row.Status)
+										{
+											case DepartmentPhoneNumberStatuses.Active:
+												<span class="label label-primary">@localizer["Status.Active"]</span>
+												break;
+											case DepartmentPhoneNumberStatuses.Lapsed:
+												<span class="label label-warning">@localizer["Status.Lapsed"]</span>
+												break;
+											default:
+												<span class="label label-default">@localizer["Status.Provisioning"]</span>
+												break;
+										}
+									</td>
+									<td>@{ await Channel(row.Number, row.TextChannel, IntakeChannelTypes.Sms, row.Number.SmsCapable); }</td>
+									<td>@{ await Channel(row.Number, row.PhoneChannel, IntakeChannelTypes.Voice, row.Number.VoiceCapable); }</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	}
+
+	@foreach (var row in Model.Numbers)
+	{
+		var number = row.Number;
+		var id = number.DepartmentPhoneNumberId;
+		<div class="ibox dedicated-number" id="number-@id">
+			<div class="ibox-title"><h5>@number.PhoneNumber <small>@DedicatedNumberView.CountryName(number.CountryCode)</small></h5></div>
+			<div class="ibox-content">
 			@if (number.ProvisionedOn.HasValue)
 			{
 				<p class="text-muted">@string.Format(localizer["ProvisionedOn"].Value, number.ProvisionedOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</p>
 			}
-			@if (Model.ActiveSchedule != null)
+			@if (row.Status == DepartmentPhoneNumberStatuses.Provisioning)
 			{
-				ReleaseSchedule(number, Model.ActiveSchedule, "dedicatedNumberReleaseSchedule");
+				<div class="alert alert-info">@string.Format(localizer["ProvisioningText"].Value, number.PhoneNumber)</div>
+			}
+			else if (row.Schedule != null)
+			{
+				ReleaseSchedule(number, row.Schedule, "release-schedule-" + id);
+			}
+			else if (row.Status == DepartmentPhoneNumberStatuses.Lapsed)
+			{
+				<div class="alert alert-warning">
+					@string.Format(localizer["LapsedText"].Value, number.PhoneNumber, number.ReleaseAfter.HasValue ? Model.LocalDate(number.ReleaseAfter.Value) : "")
+				</div>
 			}
 			else if (!access.HasActiveAddon)
 			{
 				<div class="alert alert-warning">@localizer["AddonEnding"]</div>
 			}
 
-			<form class="form-horizontal" method="post" asp-controller="DedicatedNumber" asp-action="UpdateIntake" asp-route-area="User" id="dedicatedNumberIntakeForm">
+			@if (row.Status == DepartmentPhoneNumberStatuses.Active)
+			{
+			<form class="form-horizontal dedicated-number-intake" method="post" asp-controller="DedicatedNumber" asp-action="UpdateIntake" asp-route-area="User">
 				@Html.AntiForgeryToken()
+				<input type="hidden" name="departmentPhoneNumberId" value="@id" />
 				<div class="form-group">
 					<div class="col-sm-10">
 						<div class="checkbox">
-							<label><input type="checkbox" id="smsIntakeEnabled" name="smsIntakeEnabled" value="true" checked="@number.SmsIntakeEnabled" /> @localizer["SmsIntake"]</label>
+							<label><input type="checkbox" name="smsIntakeEnabled" value="true" checked="@number.SmsIntakeEnabled" /> @localizer["SmsIntake"]</label>
 						</div>
 						<span class="help-block">@localizer["SmsIntakeHelp"]</span>
 					</div>
@@ -167,7 +292,7 @@
 				<div class="form-group">
 					<div class="col-sm-10">
 						<div class="checkbox">
-							<label><input type="checkbox" id="voiceIntakeEnabled" name="voiceIntakeEnabled" value="true" checked="@number.VoiceIntakeEnabled" /> @localizer["VoiceIntake"]</label>
+							<label><input type="checkbox" name="voiceIntakeEnabled" value="true" checked="@number.VoiceIntakeEnabled" /> @localizer["VoiceIntake"]</label>
 						</div>
 						<span class="help-block">@localizer["VoiceIntakeHelp"]</span>
 						@if (!Model.VoiceIntakeAvailable)
@@ -179,7 +304,7 @@
 				<div class="form-group">
 					<div class="col-sm-10" style="padding-left: 40px;">
 						<div class="checkbox">
-							<label><input type="checkbox" id="voiceRecordingEnabled" name="voiceRecordingEnabled" value="true" checked="@number.VoiceRecordingEnabled" /> @localizer["VoiceRecording"]</label>
+							<label><input type="checkbox" name="voiceRecordingEnabled" value="true" checked="@number.VoiceRecordingEnabled" /> @localizer["VoiceRecording"]</label>
 						</div>
 						<span class="help-block">@localizer["VoiceRecordingHelp"]</span>
 						<span class="help-block text-warning">@localizer["VoiceRecordingLegal"]</span>
@@ -190,63 +315,31 @@
 				<input type="hidden" name="voiceRecordingEnabled" value="false" />
 				<button type="submit" class="btn btn-primary">@localizer["SaveIntake"]</button>
 			</form>
-
-			</div>
-		</div>
-		<div class="ibox">
-			<div class="ibox-title"><h5>@localizer["ReleaseTitle"]</h5></div>
-			<div class="ibox-content">
-			<p>@localizer["ReleaseHelp"]</p>
-			<form method="post" asp-controller="DedicatedNumber" asp-action="Release" asp-route-area="User" id="dedicatedNumberReleaseForm">
-				@Html.AntiForgeryToken()
-				<input type="hidden" name="departmentPhoneNumberId" value="@number.DepartmentPhoneNumberId" />
-				<div class="checkbox">
-					<label><input type="checkbox" id="confirmRelease" name="confirmRelease" value="true" required /> @localizer["ReleaseConfirm"]</label>
-				</div>
-				<button type="submit" class="btn btn-danger">@localizer["Release"]</button>
-			</form>
-			</div>
-		</div>
-	}
-
-	@if (Model.Lapsed != null)
-	{
-		var number = Model.Lapsed;
-		<div class="ibox">
-			<div class="ibox-title"><h5>@localizer["LapsedTitle"]</h5></div>
-			<div class="ibox-content" id="dedicatedNumberLapsed">
-			@if (Model.LapsedSchedule != null)
-			{
-				ReleaseSchedule(number, Model.LapsedSchedule, "dedicatedNumberLapsedSchedule");
 			}
-			else
+			else if (row.Status == DepartmentPhoneNumberStatuses.Lapsed && access.HasActiveAddon && !Model.PlanStopped)
 			{
-				<div class="alert alert-warning">
-					@string.Format(localizer["LapsedText"].Value, number.PhoneNumber, number.ReleaseAfter.HasValue ? Model.LocalDate(number.ReleaseAfter.Value) : "")
-				</div>
-			}
-			@if (access.HasActiveAddon && !Model.PlanStopped)
-			{
-				<form method="post" asp-controller="DedicatedNumber" asp-action="Reactivate" asp-route-area="User" style="display: inline-block;">
+				<form method="post" asp-controller="DedicatedNumber" asp-action="Reactivate" asp-route-area="User">
 					@Html.AntiForgeryToken()
+					<input type="hidden" name="departmentPhoneNumberId" value="@id" />
 					<button type="submit" class="btn btn-primary">@localizer["Reactivate"]</button>
 				</form>
 			}
-			<form method="post" asp-controller="DedicatedNumber" asp-action="Release" asp-route-area="User" style="margin-top: 15px;">
-				@Html.AntiForgeryToken()
-				<input type="hidden" name="departmentPhoneNumberId" value="@number.DepartmentPhoneNumberId" />
-				<div class="checkbox">
-					<label><input type="checkbox" id="confirmLapsedRelease" name="confirmRelease" value="true" required /> @localizer["ReleaseConfirm"]</label>
-				</div>
-				<button type="submit" class="btn btn-danger btn-sm">@localizer["ReleaseNow"]</button>
-			</form>
+
+			@if (row.Status != DepartmentPhoneNumberStatuses.Provisioning)
+			{
+				<hr />
+				<p><strong>@localizer["ReleaseTitle"]</strong><br />@localizer["ReleaseHelp"]</p>
+				<form method="post" asp-controller="DedicatedNumber" asp-action="Release" asp-route-area="User" class="dedicated-number-release">
+					@Html.AntiForgeryToken()
+					<input type="hidden" name="departmentPhoneNumberId" value="@id" />
+					<div class="checkbox">
+						<label><input type="checkbox" name="confirmRelease" value="true" required /> @localizer["ReleaseConfirm"]</label>
+					</div>
+					<button type="submit" class="btn btn-danger btn-sm">@localizer["Release"]</button>
+				</form>
+			}
 			</div>
 		</div>
-	}
-
-	@if (Model.Provisioning != null)
-	{
-		<div class="alert alert-info" id="dedicatedNumberProvisioning">@string.Format(localizer["ProvisioningText"].Value, Model.Provisioning.PhoneNumber)</div>
 	}
 
 	@if (Model.LastFailure != null)
@@ -368,7 +461,7 @@
 									<td>@result.PostalCode</td>
 									<td>
 										<form method="post" asp-controller="DedicatedNumber" asp-action="Provision" asp-route-area="User" class="dedicated-number-provision"
-											  data-confirm="@string.Format(localizer["ProvisionConfirm"].Value, result.PhoneNumber)">
+											  data-confirm-text="@string.Format(localizer["ProvisionConfirm"].Value, result.PhoneNumber)">
 											@Html.AntiForgeryToken()
 											<input type="hidden" name="phoneNumber" value="@result.PhoneNumber" />
 											<button type="submit" class="btn btn-success btn-xs">@localizer["Provision"]</button>
@@ -423,10 +516,24 @@
 			sync();
 		})();
 
+		// More numbers are charged at once: ask before posting.
+		// data-confirm-text, not data-confirm: jquery-ujs asks for every data-confirm form by itself, so the question would come twice.
+		var quantityForm = document.getElementById('dedicatedNumberQuantityForm');
+		if (quantityForm) {
+			quantityForm.addEventListener('submit', function (e) {
+				var more = Number(quantityForm.elements.quantity.value) > Number(quantityForm.elements.expectedQuantity.value);
+				if (more && !window.confirm(quantityForm.getAttribute('data-confirm-text'))) {
+					e.preventDefault();
+					return;
+				}
+				quantityForm.querySelector('button').disabled = true;
+			});
+		}
+
 		// One purchase per click: ask first, then disable every buy button so a double click cannot start a second request.
 		document.querySelectorAll('form.dedicated-number-provision').forEach(function (form) {
 			form.addEventListener('submit', function (e) {
-				if (!window.confirm(form.getAttribute('data-confirm'))) {
+				if (!window.confirm(form.getAttribute('data-confirm-text'))) {
 					e.preventDefault();
 					return;
 				}

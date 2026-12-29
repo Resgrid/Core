@@ -7927,7 +7927,7 @@
     <value>The managing member buys the add-on on the Private Inbound Dispatch Number page or its billing page, and a department admin then provisions a local number.</value>
   </data>
   <data name="FeatureAdoption.addon-dedicated-number" xml:space="preserve">
-    <value>Sold only with an active paid entity plan, and bought or cancelled by the managing member. Billed monthly per department, even on an annual plan. When the add-on ends, the number stops taking texts and calls and is released after a grace period unless the add-on is renewed.</value>
+    <value>Sold only with an active paid entity plan, and bought or cancelled by the managing member. Billed monthly per number, even on an annual plan. When the add-on ends, the number stops taking texts and calls and is released after a grace period unless the add-on is renewed.</value>
   </data>
   <data name="Feature.intake-channels" xml:space="preserve">
     <value>Intake channels</value>

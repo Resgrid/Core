@@ -4428,4 +4428,22 @@
   <data name="AuditLogTypeLmsStandardsSettingsChanged" xml:space="preserve">
     <value>Zmieniono ustawienia xAPI</value>
   </data>
+  <data name="AuditLogTypeIntakeChannelCreated" xml:space="preserve">
+    <value>Utworzono kanał przyjmowania zgłoszeń</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelUpdated" xml:space="preserve">
+    <value>Zaktualizowano kanał przyjmowania zgłoszeń</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelDeleted" xml:space="preserve">
+    <value>Usunięto kanał przyjmowania zgłoszeń</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberProvisioned" xml:space="preserve">
+    <value>Uruchomiono prywatny numer przychodzący dyspozytorni</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberUpdated" xml:space="preserve">
+    <value>Zaktualizowano prywatny numer przychodzący dyspozytorni</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberReleased" xml:space="preserve">
+    <value>Zwolniono prywatny numer przychodzący dyspozytorni</value>
+  </data>
 </root>

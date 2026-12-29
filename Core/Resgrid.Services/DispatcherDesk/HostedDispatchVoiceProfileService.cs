@@ -281,9 +281,19 @@ public sealed partial class HostedDispatchVoiceProfileService(IHostedDispatchLan
 		var access = await approvals.GetAsync(actor, "en", token);
 		if (access.Error != HostedDispatchLanguageApprovalError.None)
 			return null;
-		var number = await numbers.GetActiveForDepartmentAsync(actor.DepartmentId);
-		return number?.DepartmentId == actor.DepartmentId && number.VoiceCapable && number.Status == (int)DepartmentPhoneNumberStatuses.Active
-			? number : null;
+		// A department has one hosted profile, for one number: the number its deployment is qualified for, else the one the profile was
+		// written for, else its longest-held voice number.
+		var active = (await numbers.GetAllForDepartmentAsync(actor.DepartmentId) ?? [])
+			.Where(n => n.DepartmentId == actor.DepartmentId && n.VoiceCapable && n.Status == (int)DepartmentPhoneNumberStatuses.Active)
+			.OrderBy(n => n.CreatedOn).ToList();
+		if (active.Count <= 1)
+			return active.FirstOrDefault();
+		var qualified = active.FirstOrDefault(n =>
+			HostedDispatchLanguageApprovalService.FindQualifiedDeployment(actor.DepartmentId, n.DepartmentPhoneNumberId, clock.GetUtcNow()) != null);
+		if (qualified != null)
+			return qualified;
+		var profiled = (await LatestAsync(actor.DepartmentId, token))?.NumberId;
+		return active.FirstOrDefault(n => n.DepartmentPhoneNumberId == profiled) ?? active[0];
 	}
 
 	private async Task<ProfileEvidence> LatestAsync(int department, CancellationToken token)

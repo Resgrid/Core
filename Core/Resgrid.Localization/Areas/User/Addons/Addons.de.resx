@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>Mitglieder erreichen über dieselbe Nummer das Sprachmenü</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>Sprachannahme mit Enhanced AI macht aus Anruferantworten ausstehende Einsätze</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>Nur eingehend: Antworten kommen von der Resgrid-Hauptnummer</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>Monatliche Abrechnung pro Abteilung, auch bei einem Jahrestarif. Erfordert einen aktiven Entity-Tarif. In den USA Nummern aus den USA und Kanada; in der EU eine Nummer in Ihrem Land, sofern verfügbar.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>Monatliche Abrechnung pro Nummer, auch bei einem Jahrestarif. Erfordert einen aktiven Entity-Tarif. In den USA Nummern aus den USA und Kanada; in der EU eine Nummer in Ihrem Land, sofern verfügbar.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>Verschlüsselung und abgesicherter Zugriff für sensible Daten</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>Verschlüsselung auf Feldebene für Gesundheits- und personenbezogene Daten</value></data>

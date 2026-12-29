@@ -2199,6 +2199,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (textImportFormat.HasValue)
 				model.TextCallType = textImportFormat.Value;
 
+			// The form renders neither switch, so both would bind to false. Use the stored values for the check below, and never save them here.
+			model.EnableTextToCall = await _departmentSettingsService.GetDepartmentIsTextCallImportEnabledAsync(DepartmentId);
+			model.EnableTextCommand = await _departmentSettingsService.GetDepartmentIsTextCommandEnabledAsync(DepartmentId);
+
 			if (model.EnableTextCommand && model.EnableTextToCall && String.IsNullOrWhiteSpace(model.DepartmentTextToCallSourceNumbers))
 				ModelState.AddModelError("DepartmentTextToCallSourceNumbers",
 					ScreenTexts.Get("Department.TextSourceNumbersRequired"));
@@ -2212,10 +2216,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 					await _departmentSettingsService.DeleteSettingAsync(DepartmentId, DepartmentSettingTypes.TextToCallSourceNumbers, cancellationToken);
 
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.TextCallType.ToString(), DepartmentSettingTypes.TextToCallImportFormat,
-					cancellationToken);
-				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.EnableTextToCall.ToString(), DepartmentSettingTypes.EnableTextToCall,
-					cancellationToken);
-				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.EnableTextCommand.ToString(), DepartmentSettingTypes.EnableTextCommand,
 					cancellationToken);
 			}
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -6,6 +7,8 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Events;
+using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 using Resgrid.Services.Intake;
@@ -21,13 +24,19 @@ namespace Resgrid.Tests.Intake
 		private Mock<IIntakeChannelsRepository> _repository;
 		private Mock<IDepartmentSettingsService> _settings;
 		private Mock<IEncryptionService> _encryption;
+		private Mock<IDepartmentPhoneNumbersRepository> _numbers;
 		private IntakeChannelsService _service;
 		private IntakeChannel _saved;
+		private Mock<IEventAggregator> _events;
+		private List<AuditEvent> _audits;
 
 		[SetUp]
 		public void SetUp()
 		{
 			_saved = null;
+			_audits = new List<AuditEvent>();
+			_events = new Mock<IEventAggregator>();
+			_events.Setup(e => e.SendMessage(It.IsAny<AuditEvent>())).Callback((AuditEvent audit) => _audits.Add(audit));
 			_repository = new Mock<IIntakeChannelsRepository>();
 			_repository.Setup(r => r.SaveOrUpdateAsync(It.IsAny<IntakeChannel>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 				.ReturnsAsync((IntakeChannel c, CancellationToken _, bool __) =>
@@ -37,10 +46,12 @@ namespace Resgrid.Tests.Intake
 					return c;
 				});
 			_settings = new Mock<IDepartmentSettingsService>();
+			_numbers = new Mock<IDepartmentPhoneNumbersRepository>();
+			Provisioned();
 			_encryption = new Mock<IEncryptionService>();
 			_encryption.Setup(e => e.Encrypt(It.IsAny<string>())).Returns((string s) => "E(" + s + ")");
 			_encryption.Setup(e => e.Decrypt(It.IsAny<string>())).Returns((string s) => s.Substring(2, s.Length - 3));
-			_service = new IntakeChannelsService(_repository.Object, _settings.Object, _encryption.Object, TimeProvider.System);
+			_service = new IntakeChannelsService(_repository.Object, _settings.Object, _encryption.Object, TimeProvider.System, _numbers.Object, _events.Object);
 		}
 
 		[TestCase(IntakeChannelTypes.Sms, "(775) 555-0100", "+17755550100")]
@@ -130,6 +141,97 @@ namespace Resgrid.Tests.Intake
 			}, "admin");
 
 			(await save.Should().ThrowAsync<IntakeChannelValidationException>()).Which.Code.Should().Be("InvalidAddress");
+		}
+
+		private void Provisioned(params DepartmentPhoneNumber[] numbers) =>
+			_numbers.Setup(n => n.GetAllByDepartmentIdAsync(DepartmentId)).ReturnsAsync(numbers);
+
+		private static DepartmentPhoneNumber Number(DepartmentPhoneNumberStatuses status = DepartmentPhoneNumberStatuses.Active, bool sms = true, bool voice = true,
+			DateTime? releasedOn = null, int departmentId = DepartmentId) => new DepartmentPhoneNumber
+		{
+			DepartmentPhoneNumberId = "n", DepartmentId = departmentId, PhoneNumber = "+17755550100", Status = (int)status, SmsCapable = sms, VoiceCapable = voice,
+			ReleasedOn = releasedOn
+		};
+
+		private Task<IntakeChannel> SaveAsync(IntakeChannelTypes type, string address, string id = null, bool enabled = true) =>
+			_service.SaveChannelAsync(new IntakeChannel
+			{
+				IntakeChannelId = id, DepartmentId = DepartmentId, Name = "Line", ChannelType = (int)type, Address = address,
+				ProcessingMode = (int)IntakeProcessingModes.Template, IsEnabled = enabled
+			}, "admin");
+
+		private async Task RefusedAsync(Func<Task> act, string code)
+		{
+			(await act.Should().ThrowAsync<IntakeChannelValidationException>()).Which.Code.Should().Be(code);
+			_saved.Should().BeNull();
+		}
+
+		[TestCase(IntakeChannelTypes.Sms)]
+		[TestCase(IntakeChannelTypes.Voice)]
+		public async Task a_phone_channel_listens_only_on_the_departments_provisioned_number(IntakeChannelTypes type)
+		{
+			await RefusedAsync(() => SaveAsync(type, "+17755550100"), "NumberNotProvisioned");
+
+			Provisioned(Number());
+			await RefusedAsync(() => SaveAsync(type, "+17755550199"), "NumberNotProvisioned");
+			(await SaveAsync(type, "(775) 555-0100")).Address.Should().Be("+17755550100");
+		}
+
+		[Test]
+		public async Task a_number_that_is_not_in_service_or_not_the_departments_is_refused()
+		{
+			foreach (var number in new[]
+			{
+				Number(DepartmentPhoneNumberStatuses.Provisioning), Number(DepartmentPhoneNumberStatuses.Lapsed), Number(DepartmentPhoneNumberStatuses.Released),
+				Number(DepartmentPhoneNumberStatuses.Failed), Number(releasedOn: DateTime.UtcNow), Number(departmentId: 99)
+			})
+			{
+				Provisioned(number);
+				await RefusedAsync(() => SaveAsync(IntakeChannelTypes.Sms, "+17755550100"), "NumberNotProvisioned");
+			}
+		}
+
+		[Test]
+		public async Task the_number_must_be_able_to_do_the_transport()
+		{
+			Provisioned(Number(sms: false));
+			await RefusedAsync(() => SaveAsync(IntakeChannelTypes.Sms, "+17755550100"), "NumberNotProvisioned");
+			(await _service.GetProvisionedNumbersAsync(DepartmentId, IntakeChannelTypes.Voice)).Should().Equal("+17755550100");
+			(await _service.GetProvisionedNumbersAsync(DepartmentId, IntakeChannelTypes.WhatsApp)).Should().BeEmpty();
+
+			Provisioned(Number(voice: false));
+			await RefusedAsync(() => SaveAsync(IntakeChannelTypes.Voice, "+17755550100"), "NumberNotProvisioned");
+		}
+
+		[Test]
+		public async Task a_channel_without_a_provisioned_number_can_be_edited_or_turned_off_but_not_on()
+		{
+			var channel = new IntakeChannel { IntakeChannelId = "c", DepartmentId = DepartmentId, ChannelType = (int)IntakeChannelTypes.Sms, Address = "+17755550100", IsEnabled = false };
+			_repository.Setup(r => r.GetByIdAsync("c")).ReturnsAsync(channel);
+
+			await RefusedAsync(() => _service.SetEnabledAsync(DepartmentId, "c", true, "admin"), "NumberNotProvisioned");
+			await RefusedAsync(() => SaveAsync(IntakeChannelTypes.Sms, "+17755550100", "c"), "NumberNotProvisioned");
+			await RefusedAsync(() => SaveAsync(IntakeChannelTypes.Sms, "+17755550199", "c", enabled: false), "NumberNotProvisioned");
+			channel.IsEnabled.Should().BeFalse();
+
+			(await SaveAsync(IntakeChannelTypes.Sms, "+17755550100", "c", enabled: false)).Name.Should().Be("Line");
+			channel.IsEnabled = true;
+			(await _service.SetEnabledAsync(DepartmentId, "c", false, "admin")).IsEnabled.Should().BeFalse();
+
+			Provisioned(Number());
+			(await _service.SetEnabledAsync(DepartmentId, "c", true, "admin")).IsEnabled.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task an_email_channel_listens_only_on_the_resgrid_dispatch_domain()
+		{
+			var domain = Resgrid.Config.InboundEmailConfig.DispatchDomain;
+			foreach (var address in new[] { "transfers@gmail.com", "transfers@", "transfers@evil@" + domain, "transfers@" + domain + ".evil.com", "transfers@" + Resgrid.Config.InboundEmailConfig.ListsDomain })
+				await RefusedAsync(() => SaveAsync(IntakeChannelTypes.Email, address), "EmailDomainNotResgrid");
+
+			(await SaveAsync(IntakeChannelTypes.Email, "Transfers")).Address.Should().Be("transfers");
+			(await SaveAsync(IntakeChannelTypes.Email, "Transfers@" + domain.ToUpperInvariant())).Address.Should().Be("transfers");
+			(await SaveAsync(IntakeChannelTypes.Email, "transfers@" + Resgrid.Config.InboundEmailConfig.DispatchTestDomain)).Address.Should().Be("transfers");
 		}
 
 		[Test]
@@ -236,11 +338,84 @@ namespace Resgrid.Tests.Intake
 			var channel = new IntakeChannel { IntakeChannelId = "c", DepartmentId = DepartmentId, IsEnabled = true, ChannelType = (int)IntakeChannelTypes.Voice };
 			_repository.Setup(r => r.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, "+17755550100")).ReturnsAsync(channel);
 
-			await _service.DisableChannelsForAddressAsync(99, IntakeChannelTypes.Voice, "+17755550100");
+			await _service.DisableChannelsForAddressAsync(99, IntakeChannelTypes.Voice, "+17755550100", "admin");
 			channel.IsEnabled.Should().BeTrue();
 
-			await _service.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Voice, "+17755550100");
+			await _service.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Voice, "+17755550100", "admin");
 			channel.IsEnabled.Should().BeFalse();
+		}
+
+		private void Existing(params IntakeChannel[] channels) => _repository.Setup(r => r.GetLiveForDepartmentAsync(DepartmentId)).ReturnsAsync(channels.ToList());
+
+		private Task<IntakeChannel> SaveEmailAsync(string name, string address, string id = null, string description = null) =>
+			_service.SaveChannelAsync(new IntakeChannel
+			{
+				IntakeChannelId = id, DepartmentId = DepartmentId, Name = name, Description = description, ChannelType = (int)IntakeChannelTypes.Email, Address = address,
+				ProcessingMode = (int)IntakeProcessingModes.Template, IsEnabled = true
+			}, "admin");
+
+		[Test]
+		public async Task a_department_has_several_email_channels_each_on_its_own_address()
+		{
+			var first = new IntakeChannel { IntakeChannelId = "a", DepartmentId = DepartmentId, Name = "Site A", ChannelType = (int)IntakeChannelTypes.Email, Address = "sitea" };
+			Existing(first);
+			_repository.Setup(r => r.GetLiveByAddressAsync((int)IntakeChannelTypes.Email, "sitea")).ReturnsAsync(first);
+
+			await RefusedAsync(() => SaveEmailAsync("Site B", "SiteA"), "AddressInUse");
+			(await SaveEmailAsync("Site B", "siteb")).Address.Should().Be("siteb");
+		}
+
+		[Test]
+		public async Task a_number_takes_one_channel_of_each_type()
+		{
+			Provisioned(Number());
+			_repository.Setup(r => r.GetLiveByAddressAsync((int)IntakeChannelTypes.Sms, "+17755550100"))
+				.ReturnsAsync(new IntakeChannel { IntakeChannelId = "text", DepartmentId = DepartmentId, Name = "Texts" });
+
+			await RefusedAsync(() => SaveAsync(IntakeChannelTypes.Sms, "+17755550100"), "AddressInUse");
+			(await SaveAsync(IntakeChannelTypes.Voice, "+17755550100")).Address.Should().Be("+17755550100");
+		}
+
+		[Test]
+		public async Task channel_names_are_unique_in_the_department_and_the_description_is_kept()
+		{
+			Existing(new IntakeChannel { IntakeChannelId = "a", DepartmentId = DepartmentId, Name = "Site A" });
+
+			await RefusedAsync(() => SaveEmailAsync(" site a ", "siteb"), "NameInUse");
+			var saved = await SaveEmailAsync("Site B", "siteb", description: "  North gate  ");
+			saved.Description.Should().Be("North gate");
+		}
+
+		[Test]
+		public async Task a_channel_made_for_a_number_takes_a_free_name()
+		{
+			Existing(new IntakeChannel { IntakeChannelId = "a", DepartmentId = DepartmentId, Name = "Dedicated number" });
+
+			var created = await _service.EnsureChannelAsync(DepartmentId, IntakeChannelTypes.Sms, "7755550100", "Dedicated number", "admin");
+
+			created.Name.Should().StartWith("Dedicated number").And.NotBe("Dedicated number");
+		}
+
+		[Test]
+		public async Task channels_made_and_turned_off_for_a_number_are_audited()
+		{
+			var created = await _service.EnsureChannelAsync(DepartmentId, IntakeChannelTypes.Sms, "7755550100", "Dedicated number", "admin");
+			_repository.Setup(r => r.GetLiveByAddressAsync((int)IntakeChannelTypes.Sms, "+17755550100")).ReturnsAsync(created);
+			await _service.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Sms, "+17755550100", null);
+
+			_audits.Select(a => (a.Type, a.UserId)).Should().Equal((AuditLogTypes.IntakeChannelCreated, "admin"), (AuditLogTypes.IntakeChannelUpdated, DedicatedNumberActor.SystemUserId));
+			_audits[1].Before.Should().Contain("\"IsEnabled\":true");
+			_audits[1].After.Should().Contain("\"IsEnabled\":false");
+		}
+
+		[Test]
+		public void the_audit_of_a_webhook_never_carries_its_secret_or_token()
+		{
+			var snapshot = IntakeChannelAudit.Snapshot(new IntakeChannel
+				{ IntakeChannelId = "w", Name = "Hook", ChannelType = (int)IntakeChannelTypes.Webhook, Address = "url-token", WebhookSecretProtected = "enc1:secret" });
+
+			snapshot.Should().Contain("Hook").And.NotContain("url-token").And.NotContain("enc1");
+			IntakeChannelAudit.Event(DepartmentId, "admin", snapshot, null).Type.Should().Be(AuditLogTypes.IntakeChannelDeleted);
 		}
 
 		[Test]

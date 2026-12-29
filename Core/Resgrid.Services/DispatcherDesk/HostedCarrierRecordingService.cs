@@ -168,8 +168,9 @@ public sealed class HostedCarrierRecordingService(IHostedCarrierRecordingReposit
 		if (grant?.Revision != leg.HostedApprovalRevision || grant?.Qualification?.CarrierRecordingAllowed != true ||
 			(grant.Purposes & HostedDispatchLanguageScope.Voice) == 0)
 			return false;
-		var number = await numbers.GetActiveForDepartmentAsync(leg.DepartmentId);
+		var number = await numbers.GetForDepartmentAsync(leg.DepartmentId, leg.HostedNumberId);
 		return number?.DepartmentId == leg.DepartmentId && number.DepartmentPhoneNumberId == leg.HostedNumberId &&
+			number.Status == (int)DepartmentPhoneNumberStatuses.Active &&
 			VoiceIntakeRecording.IsEnabledFor(number);
 	}
 

@@ -15,7 +15,7 @@
 		// they are on). The voice sections need an active voice number: without one the controller refuses them.
 		var departmentId = ClaimsAuthorizationHelper.GetDepartmentId();
 		var isOwner = string.Equals((await departments.GetDepartmentByIdAsync(departmentId, bypassCache: false))?.ManagingUserId, ClaimsAuthorizationHelper.GetUserId(), StringComparison.OrdinalIgnoreCase);
-		var hasVoiceNumber = isOwner && await phoneNumbers.GetActiveForDepartmentAsync(departmentId) is { VoiceCapable: true, Status: (int)DepartmentPhoneNumberStatuses.Active };
+		var hasVoiceNumber = isOwner && (await phoneNumbers.GetAllForDepartmentAsync(departmentId)).Any(n => n.VoiceCapable && n.Status == (int)DepartmentPhoneNumberStatuses.Active);
 
 		void Add(string section, string label, string icon, bool visible)
 		{

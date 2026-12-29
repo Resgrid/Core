@@ -215,10 +215,10 @@
     <value>Phone call (voice)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>The department's private inbound dispatch number in international format, for example +17755550100. That number creates its own channel when it is set up.</value>
+    <value>One of your department's private inbound dispatch numbers. Each number can have one text channel; one is created when the number is set up.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>The department's private inbound dispatch number in international format. Callers who are not members are taken through spoken questions by Enhanced AI voice intake.</value>
+    <value>One of your department's private inbound dispatch numbers. Each number can have one phone channel. Callers who are not members are taken through spoken questions by Enhanced AI voice intake.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>The part before the @. Email sent to that name at {0} becomes a pending call. It must differ from your department's dispatch email address.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>Open the settings</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>Email intake works only on Resgrid's own domain. Enter the part before the @, or an address at {0}.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Choose a phone number Resgrid set up for your department. Texts and calls to any other number never reach intake.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Your department has no active private inbound dispatch number for this channel type.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Set up a number</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>Another intake channel already has that name. Choose a different name.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Optional. What this channel is for, such as the site or partner it serves. Only your administrators see it.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (used by {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Every number your department holds already has a channel of this type. Each number takes one text channel and one phone channel.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>See your numbers and their channels</value>
   </data>
 </root>

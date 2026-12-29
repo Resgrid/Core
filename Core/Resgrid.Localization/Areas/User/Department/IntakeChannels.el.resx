@@ -215,10 +215,10 @@
     <value>Τηλεφωνική κλήση (φωνή)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>Ο ιδιωτικός εισερχόμενος αριθμός διεκπεραίωσης του φορέα σε διεθνή μορφή, για παράδειγμα +17755550100. Αυτός ο αριθμός δημιουργεί μόνος του το κανάλι του κατά τη ρύθμιση.</value>
+    <value>Ένας από τους ιδιωτικούς εισερχόμενους αριθμούς διεκπεραίωσης του φορέα σας. Κάθε αριθμός μπορεί να έχει ένα κανάλι SMS· δημιουργείται όταν ρυθμίζεται ο αριθμός.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>Ο ιδιωτικός εισερχόμενος αριθμός διεκπεραίωσης του φορέα σε διεθνή μορφή. Όσοι καλούν χωρίς να είναι μέλη απαντούν σε φωνητικές ερωτήσεις της φωνητικής λήψης Enhanced AI.</value>
+    <value>Ένας από τους ιδιωτικούς εισερχόμενους αριθμούς διεκπεραίωσης του φορέα σας. Κάθε αριθμός μπορεί να έχει ένα κανάλι τηλεφώνου. Όσοι καλούν χωρίς να είναι μέλη απαντούν σε φωνητικές ερωτήσεις της φωνητικής λήψης Enhanced AI.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>Το μέρος πριν από το @. Τα email προς αυτό το όνομα στο {0} γίνονται κλήσεις σε αναμονή. Πρέπει να διαφέρει από τη διεύθυνση email αποστολής του φορέα σας.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>Άνοιγμα ρυθμίσεων</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>Η λήψη μέσω email λειτουργεί μόνο στον τομέα του Resgrid. Πληκτρολογήστε το μέρος πριν από το @ ή μια διεύθυνση στο {0}.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Επιλέξτε έναν αριθμό τηλεφώνου που έχει ρυθμίσει το Resgrid για τον φορέα σας. Μηνύματα και κλήσεις προς άλλον αριθμό δεν φτάνουν ποτέ στη λήψη.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Ο φορέας σας δεν έχει ενεργό ιδιωτικό εισερχόμενο αριθμό διεκπεραίωσης για αυτόν τον τύπο καναλιού.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Ρύθμιση αριθμού</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>Ένα άλλο κανάλι εισερχομένων έχει ήδη αυτό το όνομα. Επιλέξτε διαφορετικό όνομα.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Περιγραφή</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Προαιρετική. Σε τι χρησιμεύει το κανάλι, για παράδειγμα ποια τοποθεσία ή συνεργάτη εξυπηρετεί. Τη βλέπουν μόνο οι διαχειριστές σας.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (χρησιμοποιείται από: {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Κάθε αριθμός του φορέα σας έχει ήδη κανάλι αυτού του τύπου. Κάθε αριθμός δέχεται ένα κανάλι SMS και ένα κανάλι τηλεφώνου.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>Δείτε τους αριθμούς σας και τα κανάλια τους</value>
   </data>
 </root>

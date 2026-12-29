@@ -267,11 +267,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>Het eigen inkomende dispatchnummer van de organisatie in internationaal formaat, bijvoorbeeld +17755550100. Dat nummer maakt zijn eigen kanaal aan wanneer het wordt ingesteld.</value>
+    <value>Een van de eigen inkomende dispatchnummers van uw organisatie. Elk nummer kan één sms-kanaal hebben; dat wordt aangemaakt bij het instellen van het nummer.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>Het eigen inkomende dispatchnummer van de organisatie in internationaal formaat. Melders die geen lid zijn, worden door de Enhanced AI-spraakintake via gesproken vragen begeleid.</value>
+    <value>Een van de eigen inkomende dispatchnummers van uw organisatie. Elk nummer kan één telefoonkanaal hebben. Melders die geen lid zijn, worden door de Enhanced AI-spraakintake via gesproken vragen begeleid.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Help.Email" xml:space="preserve">
@@ -480,6 +480,46 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>De instellingen openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>E-mailintake werkt alleen op het domein van Resgrid. Voer het gedeelte vóór de @ in, of een adres bij {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Kies een telefoonnummer dat Resgrid voor uw organisatie heeft ingesteld. Berichten en oproepen naar een ander nummer bereiken de intake nooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Uw organisatie heeft geen actief eigen inkomend dispatchnummer voor dit kanaaltype.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Een nummer instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>Een ander intakekanaal heeft die naam al. Kies een andere naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Optioneel. Waarvoor dit kanaal dient, bijvoorbeeld voor welke locatie of partner. Alleen uw beheerders zien dit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (gebruikt door {1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Elk nummer van uw organisatie heeft al een kanaal van dit type. Elk nummer kan één sms-kanaal en één telefoonkanaal hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>Uw nummers en hun kanalen bekijken</value>
     <comment>machine-translated</comment>
   </data>
 </root>

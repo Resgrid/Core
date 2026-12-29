@@ -81,16 +81,19 @@ namespace Resgrid.Services
 		private readonly ICacheProvider _cacheProvider;
 		private readonly Resgrid.Model.AdminAssist.IAdminAssistRepository _operatingProfileRepository;
 		private readonly Lazy<IRecordsAuthorizationService> _operatingProfileAuthorization;
+		private readonly IDepartmentPhoneNumbersRepository _departmentPhoneNumbers;
 
 		public DepartmentSettingsService(IDepartmentSettingsRepository departmentSettingsRepository, IAddressService addressService,
 			IGeoLocationProvider geoLocationProvider, ICacheProvider cacheProvider,
 			Resgrid.Model.Repositories.Queries.IUnitOfWork moduleUnit = null, IFeatureFlagMutationObserver moduleObserver = null, Lazy<IFeatureToggleService> moduleFlags = null,
-			Resgrid.Model.AdminAssist.IAdminAssistRepository operatingProfileRepository = null, Lazy<IRecordsAuthorizationService> operatingProfileAuthorization = null)
+			Resgrid.Model.AdminAssist.IAdminAssistRepository operatingProfileRepository = null, Lazy<IRecordsAuthorizationService> operatingProfileAuthorization = null,
+			IDepartmentPhoneNumbersRepository departmentPhoneNumbers = null)
 		{
 			_departmentSettingsRepository = departmentSettingsRepository;
 			_addressService = addressService;
 			_geoLocationProvider = geoLocationProvider;
 			_cacheProvider = cacheProvider;
+			_departmentPhoneNumbers = departmentPhoneNumbers;
 			_moduleUnit = moduleUnit; _moduleObserver = moduleObserver; _moduleFlags = moduleFlags;
 			_operatingProfileRepository = operatingProfileRepository; _operatingProfileAuthorization = operatingProfileAuthorization;
 		}
@@ -563,7 +566,12 @@ namespace Resgrid.Services
 			if (settingValue != null)
 				return settingValue.DepartmentId;
 
-			return null;
+			// The setting names one number; a department's other private inbound dispatch numbers (M0515) identify it just as well.
+			var number = IntakeChannelAddresses.PhoneNumber(phoneNumber);
+			if (number == null || _departmentPhoneNumbers == null)
+				return null;
+
+			return (await _departmentPhoneNumbers.GetByNumberAsync(number, new[] { (int)DepartmentPhoneNumberStatuses.Active }))?.FirstOrDefault()?.DepartmentId;
 		}
 
 		public async Task<bool> GetDepartmentIsTextCallImportEnabledAsync(int departmentId)

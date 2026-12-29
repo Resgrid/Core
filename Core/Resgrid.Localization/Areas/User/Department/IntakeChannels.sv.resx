@@ -215,10 +215,10 @@
     <value>Telefonsamtal (röst)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>Organisationens privata inkommande larmnummer i internationellt format, till exempel +17755550100. Det numret skapar sin egen kanal när det konfigureras.</value>
+    <value>Ett av er organisations privata inkommande larmnummer. Varje nummer kan ha en sms-kanal; den skapas när numret konfigureras.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>Organisationens privata inkommande larmnummer i internationellt format. Uppringare som inte är medlemmar svarar på talade frågor från Enhanced AI:s röstmottagning.</value>
+    <value>Ett av er organisations privata inkommande larmnummer. Varje nummer kan ha en telefonkanal. Uppringare som inte är medlemmar svarar på talade frågor från Enhanced AI:s röstmottagning.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>Delen före @. E-post till det namnet på {0} blir ett väntande larm. Den måste skilja sig från er organisations larm-e-postadress.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>Öppna inställningarna</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>E-postmottagning fungerar bara på Resgrids egen domän. Ange delen före @ eller en adress på {0}.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Välj ett telefonnummer som Resgrid har konfigurerat för er organisation. Meddelanden och samtal till andra nummer når aldrig mottagningen.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Er organisation har inget aktivt privat inkommande larmnummer för den här kanaltypen.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Konfigurera ett nummer</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>En annan mottagningskanal har redan det namnet. Välj ett annat namn.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beskrivning</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Valfritt. Vad kanalen används till, till exempel vilken plats eller partner den gäller. Endast era administratörer ser den.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (används av {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Alla er organisations nummer har redan en kanal av den här typen. Varje nummer kan ha en sms-kanal och en telefonkanal.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>Se era nummer och deras kanaler</value>
   </data>
 </root>

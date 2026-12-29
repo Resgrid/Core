@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>Medlemmar ringer samma nummer för att nå röstmenyn</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>Röstmottagning med Enhanced AI gör uppringares svar till väntande ärenden</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>Bara inkommande: svar kommer från Resgrids huvudnummer</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>Faktureras månadsvis per avdelning, även med en årsplan. Kräver en aktiv enhetsplan. I USA nummer från USA och Kanada; i EU ett nummer i ert land där det finns.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>Faktureras månadsvis per nummer, även med en årsplan. Kräver en aktiv enhetsplan. I USA nummer från USA och Kanada; i EU ett nummer i ert land där det finns.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>Kryptering och förstärkt åtkomst för känsliga uppgifter</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>Kryptering på fältnivå för hälso- och personuppgifter</value></data>

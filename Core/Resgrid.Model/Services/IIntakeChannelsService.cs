@@ -20,7 +20,19 @@ namespace Resgrid.Model.Services
 		/// <summary>The enabled channel listening on this transport and (normalized) address, else null.</summary>
 		Task<IntakeChannel> ResolveChannelAsync(IntakeChannelTypes channelType, string address);
 
-		/// <summary>Creates or updates a channel (address normalized, uniqueness per transport + address enforced).</summary>
+		/// <summary>The channel holding this (normalized) address on the transport, switched off or not, else null.</summary>
+		Task<IntakeChannel> FindChannelAsync(IntakeChannelTypes channelType, string address);
+
+		/// <summary>
+		/// The numbers a Text message (SMS) or Phone call (voice) channel of the department may listen on: its Active private inbound
+		/// dispatch numbers that can do that transport, in use by a channel or not (each takes one channel of each kind). Empty for every other channel type.
+		/// </summary>
+		Task<List<string>> GetProvisionedNumbersAsync(int departmentId, IntakeChannelTypes channelType);
+
+		/// <summary>
+		/// Creates or updates a channel (address normalized; the name unique in the department, the address unique on its transport). Email channels listen only on
+		/// Resgrid's dispatch email domain, SMS and voice channels only on <see cref="GetProvisionedNumbersAsync"/>.
+		/// </summary>
 		Task<IntakeChannel> SaveChannelAsync(IntakeChannel channel, string userId, CancellationToken cancellationToken = default);
 
 		/// <summary>Soft-deletes the department's channel; false when it does not exist.</summary>
@@ -33,8 +45,8 @@ namespace Resgrid.Model.Services
 		Task<IntakeChannel> EnsureChannelAsync(int departmentId, IntakeChannelTypes channelType, string address, string name, string userId,
 			CancellationToken cancellationToken = default);
 
-		/// <summary>Disables the department's channels on this transport and address (number released or lapsed).</summary>
-		Task DisableChannelsForAddressAsync(int departmentId, IntakeChannelTypes channelType, string address, CancellationToken cancellationToken = default);
+		/// <summary>Disables the department's channel on this transport and address (number released or lapsed, or its text intake switched off).</summary>
+		Task DisableChannelsForAddressAsync(int departmentId, IntakeChannelTypes channelType, string address, string userId, CancellationToken cancellationToken = default);
 
 		/// <summary>The address as channels store it for the transport (E.164 numbers, lower-cased email local parts, …).</summary>
 		string NormalizeAddress(IntakeChannelTypes channelType, string address);
@@ -55,7 +67,8 @@ namespace Resgrid.Model.Services
 	/// <summary>A channel that cannot be saved; <see cref="Code"/> names the problem for the admin page.</summary>
 	public sealed class IntakeChannelValidationException : System.InvalidOperationException
 	{
-		/// <summary>"InvalidAddress", "AddressInUse", "InvalidType", "InvalidMode", "InvalidTemplate", "InvalidSenders", "NameRequired", "NotFound".</summary>
+		/// <summary>"InvalidAddress", "AddressInUse", "InvalidType", "InvalidMode", "InvalidTemplate", "InvalidSenders", "NameRequired", "NameInUse", "NotFound",
+		/// "EmailDomainNotResgrid", "NumberNotProvisioned".</summary>
 		public string Code { get; }
 
 		public IntakeChannelValidationException(string code) : base("Intake channel: " + code)

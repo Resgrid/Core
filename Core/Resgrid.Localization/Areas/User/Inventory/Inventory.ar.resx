@@ -702,4 +702,5 @@
     <value>يوقّع شاهد مستقل على هذا الجرد بتوقيع إلكتروني. يؤدي التوقيع إلى إكمال الجرد. يجب أن تظل اللقطة حديثة.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LocationHolderExists" xml:space="preserve"><value>لدى هذه المحطة أو الوحدة أو الشخص أو الحاوية موقع بالفعل. استخدم الموقع الحالي، أو أضف موقعًا من نوع «منشأة» واجعل الموقع الحالي العنصر الأعلى له.</value><comment>machine-translated</comment></data>
 </root>

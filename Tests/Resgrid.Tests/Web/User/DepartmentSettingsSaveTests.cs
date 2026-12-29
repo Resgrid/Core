@@ -16,6 +16,7 @@ using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
 using Resgrid.Web.Areas.User.Controllers;
 using Resgrid.Web.Areas.User.Models;
+using Resgrid.Web.Areas.User.Models.Departments.Text;
 
 namespace Resgrid.Tests.Web.User
 {
@@ -126,6 +127,38 @@ namespace Resgrid.Tests.Web.User
 			var view = System.IO.File.ReadAllText(System.IO.Path.Combine(directory!.FullName, "Web", "Resgrid.Web", "Areas", "User", "Views", "Department", "Settings.cshtml"));
 
 			view.Should().NotContain("MapHideUnavailable").And.NotContain("MapZoomLevel").And.NotContain("RefreshTime");
+		}
+
+		[TestCase(true, true)]
+		[TestCase(true, false)]
+		[TestCase(false, true)]
+		[TestCase(false, false)]
+		public async Task Saving_the_text_settings_form_leaves_the_text_switches_it_does_not_render_alone(bool textToCall, bool textCommand)
+		{
+			_settings.Setup(s => s.GetDepartmentIsTextCallImportEnabledAsync(DepartmentId)).ReturnsAsync(textToCall);
+			_settings.Setup(s => s.GetDepartmentIsTextCommandEnabledAsync(DepartmentId)).ReturnsAsync(textCommand);
+			var model = new TextSetupModel { DepartmentTextToCallSourceNumbers = "5555550100" };
+
+			await _controller.TextSettings(model, CancellationToken.None);
+
+			_settings.Verify(s => s.SaveOrUpdateSettingAsync(DepartmentId, It.IsAny<string>(), DepartmentSettingTypes.EnableTextToCall, It.IsAny<CancellationToken>()), Times.Never);
+			_settings.Verify(s => s.SaveOrUpdateSettingAsync(DepartmentId, It.IsAny<string>(), DepartmentSettingTypes.EnableTextCommand, It.IsAny<CancellationToken>()), Times.Never);
+			_settings.Verify(s => s.SaveOrUpdateSettingAsync(DepartmentId, "5555550100", DepartmentSettingTypes.TextToCallSourceNumbers, It.IsAny<CancellationToken>()), Times.Once,
+				"fields the form does render are still saved");
+			model.EnableTextToCall.Should().Be(textToCall);
+			model.EnableTextCommand.Should().Be(textCommand);
+		}
+
+		[Test]
+		public async Task Text_settings_with_both_stored_switches_on_still_need_source_numbers()
+		{
+			_settings.Setup(s => s.GetDepartmentIsTextCallImportEnabledAsync(DepartmentId)).ReturnsAsync(true);
+			_settings.Setup(s => s.GetDepartmentIsTextCommandEnabledAsync(DepartmentId)).ReturnsAsync(true);
+
+			await _controller.TextSettings(new TextSetupModel(), CancellationToken.None);
+
+			_controller.ModelState[nameof(TextSetupModel.DepartmentTextToCallSourceNumbers)].Errors.Should().ContainSingle();
+			_settings.Verify(s => s.DeleteSettingAsync(DepartmentId, DepartmentSettingTypes.TextToCallSourceNumbers, It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[TestCase("Security", "Security")]

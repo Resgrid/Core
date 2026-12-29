@@ -62,7 +62,7 @@
     <value>Private Inbound Dispatch Number</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>Die eigene Telefonnummer Ihrer Abteilung. SMS an diese Nummer werden zu ausstehenden Einsätzen, die Disponenten prüfen, und Mitglieder erreichen über sie das Sprachmenü.</value>
+    <value>Die eigenen Telefonnummern Ihrer Abteilung, zum Beispiel eine pro Standort. SMS an eine Nummer werden zu ausstehenden Einsätzen, die Disponenten prüfen, und Mitglieder erreichen über sie das Sprachmenü.</value>
   </data>
   <data name="AddonTitle" xml:space="preserve">
     <value>Zusatzmodul</value>
@@ -89,7 +89,7 @@
     <value>Add-on kaufen</value>
   </data>
   <data name="ActiveTitle" xml:space="preserve">
-    <value>Ihre Nummer</value>
+    <value>Ihre Nummern und ihre Eingangskanäle</value>
   </data>
   <data name="ProvisionedOn" xml:space="preserve">
     <value>Bereitgestellt am {0}</value>
@@ -136,17 +136,11 @@
   <data name="Release" xml:space="preserve">
     <value>Nummer freigeben</value>
   </data>
-  <data name="LapsedTitle" xml:space="preserve">
-    <value>Nummer pausiert</value>
-  </data>
   <data name="LapsedText" xml:space="preserve">
     <value>{0} nimmt seit dem Ende des Add-ons keine SMS und Anrufe mehr an. Die Nummer wird am {1} freigegeben, sofern das Add-on nicht verlängert wird.</value>
   </data>
   <data name="Reactivate" xml:space="preserve">
     <value>Nummer wieder in Betrieb nehmen</value>
-  </data>
-  <data name="ReleaseNow" xml:space="preserve">
-    <value>Jetzt freigeben</value>
   </data>
   <data name="ProvisioningText" xml:space="preserve">
     <value>Der Kauf von {0} läuft. Aktualisieren Sie diese Seite in einer Minute.</value>
@@ -185,13 +179,13 @@
     <value>Ort</value>
   </data>
   <data name="ProvisionConfirm" xml:space="preserve">
-    <value>{0} als Nummer Ihrer Abteilung bereitstellen?</value>
+    <value>{0} für Ihre Abteilung einrichten?</value>
   </data>
   <data name="Provision" xml:space="preserve">
     <value>Bereitstellen</value>
   </data>
   <data name="Provisioned" xml:space="preserve">
-    <value>{0} ist jetzt die Nummer Ihrer Abteilung.</value>
+    <value>{0} gehört jetzt Ihrer Abteilung.</value>
   </data>
   <data name="ProvisionFailed" xml:space="preserve">
     <value>Der Anbieter konnte diese Nummer nicht bereitstellen. Wählen Sie eine andere.</value>
@@ -215,7 +209,7 @@
     <value>Ihre Abteilung benötigt zuerst das Add-on „Private Inbound Dispatch Number“.</value>
   </data>
   <data name="Error.AlreadyHasNumber" xml:space="preserve">
-    <value>Ihre Abteilung hat bereits eine Nummer.</value>
+    <value>Ihre Abteilung hat bereits alle Nummern, die ihr Add-on bezahlt.</value>
   </data>
   <data name="Error.CountryNotAllowed" xml:space="preserve">
     <value>Nummern in diesem Land sind für Ihre Abteilung nicht verfügbar.</value>
@@ -236,13 +230,13 @@
     <value>Die Nummer empfängt nur SMS: Sie werden zu ausstehenden Einsätzen, und Antworten kommen von der Resgrid-Hauptnummer.</value>
   </data>
   <data name="BillingLapseNote" xml:space="preserve">
-    <value>Endet das Add-on, nimmt die Nummer keine SMS und Anrufe mehr an und wird {0} Tage später freigegeben, sofern Sie nicht verlängern.</value>
+    <value>Endet das Add-on, nehmen Ihre Nummern keine SMS und Anrufe mehr an und werden {0} Tage später zurückgegeben, sofern Sie nicht verlängern.</value>
   </data>
   <data name="BillingVoiceNote" xml:space="preserve">
     <value>Die Sprachannahme für Anrufer, die keine Mitglieder sind, erfordert das Add-on Enhanced AI.</value>
   </data>
   <data name="ManageNumber" xml:space="preserve">
-    <value>Ihre Nummer verwalten</value>
+    <value>Nummern verwalten</value>
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>Private Einsatz-Eingangsnummer</value>
@@ -954,4 +948,88 @@ Ablauf der Bereitstellungsgenehmigung — {8}</value>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Die Meldungen für diesen Monat können unvollständig sein, da einige Originale vor Beginn der dauerhaften Zählung abgelaufen sind.</value></data>
   <data name="Feedback.Saved" xml:space="preserve"><value>Ihre Änderungen wurden gespeichert.</value></data>
   <data name="Feedback.Rejected" xml:space="preserve"><value>Ihre Änderungen konnten nicht gespeichert werden. Prüfen Sie die Felder, laden Sie die Seite neu und versuchen Sie es erneut.</value></data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Status.Active" xml:space="preserve">
+    <value>In Betrieb</value>
+  </data>
+  <data name="Status.Lapsed" xml:space="preserve">
+    <value>Pausiert</value>
+  </data>
+  <data name="Status.Provisioning" xml:space="preserve">
+    <value>Wird eingerichtet</value>
+  </data>
+  <data name="TextChannel" xml:space="preserve">
+    <value>SMS-Kanal</value>
+  </data>
+  <data name="PhoneChannel" xml:space="preserve">
+    <value>Telefonkanal</value>
+  </data>
+  <data name="ChannelOff" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="ChannelNotSupported" xml:space="preserve">
+    <value>Von dieser Nummer nicht unterstützt</value>
+  </data>
+  <data name="ChannelNone" xml:space="preserve">
+    <value>Keiner</value>
+  </data>
+  <data name="ChannelSetUp" xml:space="preserve">
+    <value>Kanal einrichten</value>
+  </data>
+  <data name="StopQuantity" xml:space="preserve">
+    <value>Seit {0} hat die Abteilung mehr Nummern, als ihr Add-on bezahlt; diese Nummer ist daher nicht mehr abgedeckt.</value>
+  </data>
+  <data name="StopReleaseOnQuantity" xml:space="preserve">
+    <value>Die Nummer wird am {0} an den Telefonanbieter zurückgegeben. Bezahlen Sie vorher für mehr Nummern, um sie zu behalten.</value>
+  </data>
+  <data name="NumbersHeld" xml:space="preserve">
+    <value>Ihre Abteilung hat {0} der {1} Nummern, die ihr Add-on bezahlt.</value>
+  </data>
+  <data name="NumbersHelp" xml:space="preserve">
+    <value>Jede Nummer kann einen SMS-Eingangskanal und einen Telefon-Eingangskanal versorgen.</value>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>Ihre Abteilung hat bereits alle Nummern, die ihr Add-on bezahlt. Das verwaltende Mitglied kann hier weitere hinzufügen; wird die Option nicht angezeigt, wenden Sie sich an Resgrid.</value>
+  </data>
+  <data name="QuantityLabel" xml:space="preserve">
+    <value>Zu bezahlende Nummern</value>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>Ändern</value>
+  </data>
+  <data name="QuantityPrice" xml:space="preserve">
+    <value>{0} pro Nummer und Monat</value>
+  </data>
+  <data name="QuantityHelp" xml:space="preserve">
+    <value>Zusätzliche Nummern werden sofort für den Rest des Abrechnungszeitraums berechnet. Weniger Nummern gelten ab dem nächsten Abrechnungsdatum; hat Ihre Abteilung dann mehr Nummern, als sie bezahlt, nehmen die neuesten keine SMS und Anrufe mehr an und werden später zurückgegeben.</value>
+  </data>
+  <data name="QuantityConfirm" xml:space="preserve">
+    <value>Diese Nummern hinzufügen? Ihrer Abteilung wird sofort der Rest des Abrechnungszeitraums und danach jeder Monat berechnet.</value>
+  </data>
+  <data name="QuantityScheduled" xml:space="preserve">
+    <value>Ab {0} bezahlt das Add-on {1} Nummern.</value>
+  </data>
+  <data name="QuantitySet" xml:space="preserve">
+    <value>Das Add-on bezahlt jetzt {0} Nummern.</value>
+  </data>
+  <data name="QuantityReduced" xml:space="preserve">
+    <value>Ab dem nächsten Abrechnungsdatum bezahlt das Add-on {0} Nummern.</value>
+  </data>
+  <data name="QuantityStale" xml:space="preserve">
+    <value>Die Anzahl der bezahlten Nummern hat sich inzwischen geändert. Prüfen Sie sie und versuchen Sie es erneut.</value>
+  </data>
+  <data name="QuantityRange" xml:space="preserve">
+    <value>Wählen Sie zwischen 1 und {0} Nummern.</value>
+  </data>
+  <data name="QuantityUnavailable" xml:space="preserve">
+    <value>Die Anzahl kann nicht geändert werden, weil das Abonnement nicht verlängert wird oder außerhalb dieser Seite verwaltet wird.</value>
+  </data>
+  <data name="QuantityFailed" xml:space="preserve">
+    <value>Die Anzahl konnte nicht geändert werden. Prüfen Sie Ihre Zahlungsmethode oder versuchen Sie es später erneut.</value>
+  </data>
+  <data name="BillingQuantityNote" xml:space="preserve">
+    <value>Der Preis gilt pro Nummer. Das verwaltende Mitglied kann auf der Seite „Private Inbound Dispatch Number“ Nummern hinzufügen oder entfernen.</value>
+  </data>
 </root>

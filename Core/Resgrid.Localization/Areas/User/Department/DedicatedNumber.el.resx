@@ -62,7 +62,7 @@
     <value>Private Inbound Dispatch Number</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>Ο δικός σας αριθμός τηλεφώνου για το τμήμα. Τα SMS προς αυτόν γίνονται εκκρεμείς κλήσεις που εξετάζουν οι συντονιστές, και τα μέλη μπορούν να τον καλούν για το φωνητικό μενού.</value>
+    <value>Οι δικοί σας αριθμοί τηλεφώνου για το τμήμα, για παράδειγμα ένας για κάθε τοποθεσία. Τα SMS προς έναν αριθμό γίνονται εκκρεμείς κλήσεις που εξετάζουν οι συντονιστές, και τα μέλη μπορούν να τον καλούν για το φωνητικό μενού.</value>
   </data>
   <data name="AddonTitle" xml:space="preserve">
     <value>Πρόσθετο</value>
@@ -89,7 +89,7 @@
     <value>Αγορά του πρόσθετου</value>
   </data>
   <data name="ActiveTitle" xml:space="preserve">
-    <value>Ο αριθμός σας</value>
+    <value>Οι αριθμοί σας και τα κανάλια εισερχομένων τους</value>
   </data>
   <data name="ProvisionedOn" xml:space="preserve">
     <value>Ενεργοποιήθηκε στις {0}</value>
@@ -136,17 +136,11 @@
   <data name="Release" xml:space="preserve">
     <value>Αποδέσμευση αριθμού</value>
   </data>
-  <data name="LapsedTitle" xml:space="preserve">
-    <value>Αριθμός σε αναμονή</value>
-  </data>
   <data name="LapsedText" xml:space="preserve">
     <value>Ο {0} σταμάτησε να δέχεται SMS και κλήσεις όταν έληξε το πρόσθετο. Θα αποδεσμευτεί στις {1}, εκτός αν ανανεωθεί το πρόσθετο.</value>
   </data>
   <data name="Reactivate" xml:space="preserve">
     <value>Επαναφορά του αριθμού σε λειτουργία</value>
-  </data>
-  <data name="ReleaseNow" xml:space="preserve">
-    <value>Αποδέσμευση τώρα</value>
   </data>
   <data name="ProvisioningText" xml:space="preserve">
     <value>Η αγορά του {0} βρίσκεται σε εξέλιξη. Ανανεώστε αυτή τη σελίδα σε ένα λεπτό.</value>
@@ -185,13 +179,13 @@
     <value>Τοποθεσία</value>
   </data>
   <data name="ProvisionConfirm" xml:space="preserve">
-    <value>Ενεργοποίηση του {0} ως αριθμού του τμήματός σας;</value>
+    <value>Να δοθεί ο {0} στο τμήμα σας;</value>
   </data>
   <data name="Provision" xml:space="preserve">
     <value>Ενεργοποίηση</value>
   </data>
   <data name="Provisioned" xml:space="preserve">
-    <value>Ο {0} είναι πλέον ο αριθμός του τμήματός σας.</value>
+    <value>Ο {0} ανήκει πλέον στο τμήμα σας.</value>
   </data>
   <data name="ProvisionFailed" xml:space="preserve">
     <value>Ο πάροχος δεν μπόρεσε να διαθέσει αυτόν τον αριθμό. Επιλέξτε άλλον.</value>
@@ -215,7 +209,7 @@
     <value>Το τμήμα σας χρειάζεται πρώτα το πρόσθετο Private Inbound Dispatch Number.</value>
   </data>
   <data name="Error.AlreadyHasNumber" xml:space="preserve">
-    <value>Το τμήμα σας έχει ήδη αριθμό.</value>
+    <value>Το τμήμα σας έχει ήδη όλους τους αριθμούς που πληρώνει το πρόσθετό του.</value>
   </data>
   <data name="Error.CountryNotAllowed" xml:space="preserve">
     <value>Οι αριθμοί σε αυτή τη χώρα δεν είναι διαθέσιμοι για το τμήμα σας.</value>
@@ -236,13 +230,13 @@
     <value>Ο αριθμός μόνο λαμβάνει SMS: γίνονται εκκρεμείς κλήσεις και οι απαντήσεις έρχονται από τον κύριο αριθμό του Resgrid.</value>
   </data>
   <data name="BillingLapseNote" xml:space="preserve">
-    <value>Αν λήξει το πρόσθετο, ο αριθμός σταματά να δέχεται SMS και κλήσεις και αποδεσμεύεται {0} ημέρες αργότερα, εκτός αν το ανανεώσετε.</value>
+    <value>Αν λήξει το πρόσθετο, οι αριθμοί σας σταματούν να δέχονται SMS και κλήσεις και επιστρέφονται {0} ημέρες αργότερα, εκτός αν το ανανεώσετε.</value>
   </data>
   <data name="BillingVoiceNote" xml:space="preserve">
     <value>Η φωνητική λήψη για όσους καλούν χωρίς να είναι μέλη απαιτεί το πρόσθετο Enhanced AI.</value>
   </data>
   <data name="ManageNumber" xml:space="preserve">
-    <value>Διαχείριση του αριθμού σας</value>
+    <value>Διαχείριση των αριθμών σας</value>
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>Ιδιωτικός εισερχόμενος αριθμός διεκπεραίωσης</value>
@@ -954,4 +948,88 @@
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Οι αναφορές αυτού του μήνα ενδέχεται να είναι ελλιπείς επειδή ορισμένα πρωτότυπα είχαν λήξει πριν αρχίσει η μόνιμη καταμέτρηση.</value></data>
   <data name="Feedback.Saved" xml:space="preserve"><value>Οι αλλαγές σας αποθηκεύτηκαν.</value></data>
   <data name="Feedback.Rejected" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση των αλλαγών σας. Ελέγξτε τα πεδία, ανανεώστε τη σελίδα και δοκιμάστε ξανά.</value></data>
+  <data name="Status" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="Status.Active" xml:space="preserve">
+    <value>Σε λειτουργία</value>
+  </data>
+  <data name="Status.Lapsed" xml:space="preserve">
+    <value>Σε αναστολή</value>
+  </data>
+  <data name="Status.Provisioning" xml:space="preserve">
+    <value>Σε ρύθμιση</value>
+  </data>
+  <data name="TextChannel" xml:space="preserve">
+    <value>Κανάλι SMS</value>
+  </data>
+  <data name="PhoneChannel" xml:space="preserve">
+    <value>Κανάλι τηλεφώνου</value>
+  </data>
+  <data name="ChannelOff" xml:space="preserve">
+    <value>Ανενεργό</value>
+  </data>
+  <data name="ChannelNotSupported" xml:space="preserve">
+    <value>Δεν υποστηρίζεται από αυτόν τον αριθμό</value>
+  </data>
+  <data name="ChannelNone" xml:space="preserve">
+    <value>Κανένα</value>
+  </data>
+  <data name="ChannelSetUp" xml:space="preserve">
+    <value>Ρύθμιση καναλιού</value>
+  </data>
+  <data name="StopQuantity" xml:space="preserve">
+    <value>Από τις {0} το τμήμα έχει περισσότερους αριθμούς από όσους πληρώνει το πρόσθετό του, οπότε αυτός ο αριθμός δεν καλύπτεται πλέον.</value>
+  </data>
+  <data name="StopReleaseOnQuantity" xml:space="preserve">
+    <value>Ο αριθμός θα επιστραφεί στον πάροχο στις {0}. Πληρώστε για περισσότερους αριθμούς πριν από τότε για να τον κρατήσετε.</value>
+  </data>
+  <data name="NumbersHeld" xml:space="preserve">
+    <value>Το τμήμα σας έχει {0} από τους {1} αριθμούς που πληρώνει το πρόσθετό του.</value>
+  </data>
+  <data name="NumbersHelp" xml:space="preserve">
+    <value>Κάθε αριθμός μπορεί να τροφοδοτεί ένα κανάλι SMS και ένα κανάλι τηλεφώνου.</value>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>Το τμήμα σας έχει ήδη όλους τους αριθμούς που πληρώνει το πρόσθετό του. Το μέλος που διαχειρίζεται το τμήμα μπορεί να προσθέσει κι άλλους εδώ· αν δεν εμφανίζεται η επιλογή, επικοινωνήστε με τη Resgrid.</value>
+  </data>
+  <data name="QuantityLabel" xml:space="preserve">
+    <value>Αριθμοί προς πληρωμή</value>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>Αλλαγή</value>
+  </data>
+  <data name="QuantityPrice" xml:space="preserve">
+    <value>{0} ανά αριθμό τον μήνα</value>
+  </data>
+  <data name="QuantityHelp" xml:space="preserve">
+    <value>Οι επιπλέον αριθμοί χρεώνονται αμέσως για το υπόλοιπο της περιόδου χρέωσης. Οι λιγότεροι ισχύουν από την επόμενη ημερομηνία χρέωσης· αν τότε το τμήμα έχει περισσότερους αριθμούς από όσους πληρώνει, οι νεότεροι σταματούν να δέχονται SMS και κλήσεις και αργότερα επιστρέφονται.</value>
+  </data>
+  <data name="QuantityConfirm" xml:space="preserve">
+    <value>Να προστεθούν αυτοί οι αριθμοί; Το τμήμα σας χρεώνεται τώρα για το υπόλοιπο της περιόδου χρέωσης και μετά κάθε μήνα.</value>
+  </data>
+  <data name="QuantityScheduled" xml:space="preserve">
+    <value>Από τις {0} το πρόσθετο πληρώνει {1} αριθμούς.</value>
+  </data>
+  <data name="QuantitySet" xml:space="preserve">
+    <value>Το πρόσθετο πληρώνει τώρα {0} αριθμούς.</value>
+  </data>
+  <data name="QuantityReduced" xml:space="preserve">
+    <value>Το πρόσθετο θα πληρώνει {0} αριθμούς από την επόμενη ημερομηνία χρέωσης.</value>
+  </data>
+  <data name="QuantityStale" xml:space="preserve">
+    <value>Το πλήθος των πληρωμένων αριθμών άλλαξε στο μεταξύ. Ελέγξτε το και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="QuantityRange" xml:space="preserve">
+    <value>Επιλέξτε από 1 έως {0} αριθμούς.</value>
+  </data>
+  <data name="QuantityUnavailable" xml:space="preserve">
+    <value>Η ποσότητα δεν μπορεί να αλλάξει επειδή η συνδρομή δεν ανανεώνεται ή η διαχείρισή της γίνεται εκτός αυτής της σελίδας.</value>
+  </data>
+  <data name="QuantityFailed" xml:space="preserve">
+    <value>Η ποσότητα δεν άλλαξε. Ελέγξτε τον τρόπο πληρωμής ή δοκιμάστε αργότερα.</value>
+  </data>
+  <data name="BillingQuantityNote" xml:space="preserve">
+    <value>Η τιμή είναι ανά αριθμό. Το μέλος που διαχειρίζεται το τμήμα μπορεί να προσθέσει ή να αφαιρέσει αριθμούς στη σελίδα Private Inbound Dispatch Number.</value>
+  </data>
 </root>

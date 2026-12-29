@@ -10669,7 +10669,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureAdoption.addon-dedicated-number" xml:space="preserve">
-    <value>Alleen verkocht bij een actief betaald entiteitsabonnement, en gekocht of geannuleerd door de hoofdbeheerder. Maandelijks gefactureerd per organisatie, ook bij een jaarabonnement. Wanneer de add-on eindigt, neemt het nummer geen sms'en en oproepen meer aan en wordt het na een respijtperiode vrijgegeven, tenzij de add-on wordt verlengd.</value>
+    <value>Alleen verkocht bij een actief betaald entiteitsabonnement, en gekocht of geannuleerd door de hoofdbeheerder. Maandelijks gefactureerd per nummer, ook bij een jaarabonnement. Wanneer de add-on eindigt, neemt het nummer geen sms'en en oproepen meer aan en wordt het na een respijtperiode vrijgegeven, tenzij de add-on wordt verlengd.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.intake-channels" xml:space="preserve">

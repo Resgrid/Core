@@ -333,7 +333,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="DedicatedNumberNote" xml:space="preserve">
-    <value>Maandelijks gefactureerd per organisatie, ook bij een jaarabonnement. Vereist een actief entiteitsabonnement. In de VS Amerikaanse en Canadese nummers; in de EU een nummer in uw land waar beschikbaar.</value>
+    <value>Maandelijks gefactureerd per nummer, ook bij een jaarabonnement. Vereist een actief entiteitsabonnement. In de VS Amerikaanse en Canadese nummers; in de EU een nummer in uw land waar beschikbaar.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="AdpTitle" xml:space="preserve">

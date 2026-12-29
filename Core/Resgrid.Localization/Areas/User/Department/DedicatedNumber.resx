@@ -62,7 +62,7 @@
     <value>Private Inbound Dispatch Number</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>Your department's own phone number. Texts to it become pending calls for dispatchers to review, and members can call it to reach the voice menu.</value>
+    <value>Your department's own phone numbers, for example one for each site. Texts to a number become pending calls for dispatchers to review, and members can call it to reach the voice menu.</value>
   </data>
   <data name="AddonTitle" xml:space="preserve">
     <value>Add-on</value>
@@ -89,7 +89,7 @@
     <value>Buy the add-on</value>
   </data>
   <data name="ActiveTitle" xml:space="preserve">
-    <value>Your number</value>
+    <value>Your numbers and their intake channels</value>
   </data>
   <data name="ProvisionedOn" xml:space="preserve">
     <value>Provisioned on {0}</value>
@@ -136,17 +136,11 @@
   <data name="Release" xml:space="preserve">
     <value>Release number</value>
   </data>
-  <data name="LapsedTitle" xml:space="preserve">
-    <value>Number on hold</value>
-  </data>
   <data name="LapsedText" xml:space="preserve">
     <value>{0} stopped taking texts and calls when the add-on ended. It will be released on {1} unless the add-on is renewed.</value>
   </data>
   <data name="Reactivate" xml:space="preserve">
     <value>Put the number back in service</value>
-  </data>
-  <data name="ReleaseNow" xml:space="preserve">
-    <value>Release it now</value>
   </data>
   <data name="ProvisioningText" xml:space="preserve">
     <value>The purchase of {0} is in progress. Refresh this page in a minute.</value>
@@ -185,13 +179,13 @@
     <value>Location</value>
   </data>
   <data name="ProvisionConfirm" xml:space="preserve">
-    <value>Provision {0} as your department's number?</value>
+    <value>Provision {0} for your department?</value>
   </data>
   <data name="Provision" xml:space="preserve">
     <value>Provision</value>
   </data>
   <data name="Provisioned" xml:space="preserve">
-    <value>{0} is now your department's number.</value>
+    <value>{0} now belongs to your department.</value>
   </data>
   <data name="ProvisionFailed" xml:space="preserve">
     <value>The carrier could not provide that number. Choose another one.</value>
@@ -215,7 +209,7 @@
     <value>Your department needs the Private Inbound Dispatch Number add-on first.</value>
   </data>
   <data name="Error.AlreadyHasNumber" xml:space="preserve">
-    <value>Your department already has a number.</value>
+    <value>Your department already holds every number its add-on pays for.</value>
   </data>
   <data name="Error.CountryNotAllowed" xml:space="preserve">
     <value>Numbers in that country are not available for your department.</value>
@@ -236,13 +230,13 @@
     <value>The number only receives texts: they become pending calls, and any reply comes from the main Resgrid number.</value>
   </data>
   <data name="BillingLapseNote" xml:space="preserve">
-    <value>If the add-on ends, the number stops taking texts and calls and is released {0} days later unless you renew.</value>
+    <value>If the add-on ends, your numbers stop taking texts and calls and are released {0} days later unless you renew.</value>
   </data>
   <data name="BillingVoiceNote" xml:space="preserve">
     <value>Voice intake for callers who are not members needs the Enhanced AI add-on.</value>
   </data>
   <data name="ManageNumber" xml:space="preserve">
-    <value>Manage your number</value>
+    <value>Manage your numbers</value>
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>Private inbound dispatch number</value>
@@ -954,4 +948,88 @@ Deployment approval expires — {8}</value>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Reports for this month may be incomplete because some originals expired before durable counting began.</value></data>
   <data name="Feedback.Saved" xml:space="preserve"><value>Your changes were saved.</value></data>
   <data name="Feedback.Rejected" xml:space="preserve"><value>Your changes could not be saved. Check the fields, refresh the page and try again.</value></data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Status.Active" xml:space="preserve">
+    <value>In service</value>
+  </data>
+  <data name="Status.Lapsed" xml:space="preserve">
+    <value>On hold</value>
+  </data>
+  <data name="Status.Provisioning" xml:space="preserve">
+    <value>Being set up</value>
+  </data>
+  <data name="TextChannel" xml:space="preserve">
+    <value>Text channel</value>
+  </data>
+  <data name="PhoneChannel" xml:space="preserve">
+    <value>Phone channel</value>
+  </data>
+  <data name="ChannelOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="ChannelNotSupported" xml:space="preserve">
+    <value>Not supported by this number</value>
+  </data>
+  <data name="ChannelNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ChannelSetUp" xml:space="preserve">
+    <value>Set up a channel</value>
+  </data>
+  <data name="StopQuantity" xml:space="preserve">
+    <value>Since {0} the department holds more numbers than its add-on pays for, so this number is no longer covered.</value>
+  </data>
+  <data name="StopReleaseOnQuantity" xml:space="preserve">
+    <value>The number will be released to the carrier on {0}. Pay for more numbers before then to keep it.</value>
+  </data>
+  <data name="NumbersHeld" xml:space="preserve">
+    <value>Your department holds {0} of the {1} numbers its add-on pays for.</value>
+  </data>
+  <data name="NumbersHelp" xml:space="preserve">
+    <value>Each number can feed one text intake channel and one phone intake channel.</value>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>Your department already holds every number its add-on pays for. The managing member can add more numbers here; if the option is not shown, contact Resgrid.</value>
+  </data>
+  <data name="QuantityLabel" xml:space="preserve">
+    <value>Numbers to pay for</value>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="QuantityPrice" xml:space="preserve">
+    <value>{0} per number each month</value>
+  </data>
+  <data name="QuantityHelp" xml:space="preserve">
+    <value>More numbers are charged now for the rest of the billing period. Fewer numbers take effect on the next billing date; if your department then holds more numbers than it pays for, the newest ones stop taking texts and calls and are later released.</value>
+  </data>
+  <data name="QuantityConfirm" xml:space="preserve">
+    <value>Add these numbers? Your department is charged now for the rest of the billing period, and each month after that.</value>
+  </data>
+  <data name="QuantityScheduled" xml:space="preserve">
+    <value>From {0} the add-on pays for {1} numbers.</value>
+  </data>
+  <data name="QuantitySet" xml:space="preserve">
+    <value>The add-on now pays for {0} numbers.</value>
+  </data>
+  <data name="QuantityReduced" xml:space="preserve">
+    <value>The add-on will pay for {0} numbers from the next billing date.</value>
+  </data>
+  <data name="QuantityStale" xml:space="preserve">
+    <value>The number of paid numbers changed in the meantime. Check it and try again.</value>
+  </data>
+  <data name="QuantityRange" xml:space="preserve">
+    <value>Choose between 1 and {0} numbers.</value>
+  </data>
+  <data name="QuantityUnavailable" xml:space="preserve">
+    <value>The quantity cannot be changed because the subscription does not renew or is managed outside this page.</value>
+  </data>
+  <data name="QuantityFailed" xml:space="preserve">
+    <value>The quantity could not be changed. Check your payment method or try again later.</value>
+  </data>
+  <data name="BillingQuantityNote" xml:space="preserve">
+    <value>The price is per number. The managing member can add or remove numbers on the Private Inbound Dispatch Number page.</value>
+  </data>
 </root>

@@ -403,6 +403,15 @@
             department's email format can read), 400 on a failure worth retrying.
             </returns>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.EmailController.CombineAnswers(Microsoft.AspNetCore.Mvc.ActionResult,System.Collections.Generic.List{Microsoft.AspNetCore.Mvc.ActionResult})">
+            <summary>
+            One answer for an email that went to intake channels and perhaps a dispatch address too: a retry when any part needs one
+            (the parts that worked recognise the redelivery), otherwise 200, because at least a channel took it.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.EmailController.ReceiveForRecipientAsync(PostmarkDotNet.PostmarkInboundMessage,Resgrid.Web.Services.Helpers.InboundEmailRecipient,System.Threading.CancellationToken)">
+            <summary>Handles the email for one Resgrid address that is not an intake channel (null: the email names no Resgrid address).</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.EmailController.AnswerUpdateAsync(Resgrid.Model.InboundEmailReceiptClaim,Resgrid.Model.Services.EmailCallUpdateResult,Microsoft.AspNetCore.Mvc.ActionResult)">
             <summary>
             Postmark's answer once the CAD update engine handled a dispatch email: the create path's own answer for a new call; 409 (the
@@ -524,12 +533,6 @@
         </member>
         <member name="F:Resgrid.Web.Services.Controllers.EmailController.IntakeAcknowledgementSubject">
             <summary>The receipt reply's subject (fixed: nothing from the incoming email is repeated, its subject included).</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Controllers.EmailController.SendIntakeAcknowledgementAsync(PostmarkDotNet.PostmarkInboundMessage,System.String,System.Int32,System.Threading.CancellationToken)">
-            <summary>
-            The receipt reply, from do-not-reply and marked auto-replied (RFC 3834), never to automated senders or in answer to an
-            automatic message, so two systems can never bounce acknowledgements back and forth.
-            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.PaymentWebhooksController">
             <summary>
@@ -4083,6 +4086,36 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherLanguagesController.SaveShiftOverride(Resgrid.Web.Services.Controllers.v4.DispatcherShiftLanguageInput,System.Threading.CancellationToken)">
             <summary>Temporarily removes declared language skills for the current shift day only.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.EmailIntakeController">
+            <summary>
+            Hands email received by the SMTP relay to the department's email intake channels, where it becomes a pending call exactly as
+            email received through Postmark does.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.EmailIntakeController.MaxMessageIdLength">
+            <summary>The longest message id kept as it is; the intake claim stores 256 characters, and a cut id could match another email's.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.EmailIntakeController.GetChannelByCode(System.String)">
+            <summary>
+            Finds the email intake channel an address on the dispatch domain belongs to. A switched-off channel is found too: its email
+            is refused, and logged as refused, by the channel itself.
+            </summary>
+            <param name="code">The part of the address before the @.</param>
+            <returns>The channel and its department, or a not-found response. 401 when it belongs to a department the caller cannot act for.</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.EmailIntakeController.Receive(Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput,System.Threading.CancellationToken)">
+            <summary>Gives an email to the intake channel it was addressed to.</summary>
+            <param name="input">The email.</param>
+            <param name="cancellationToken">Request cancellation.</param>
+            <returns>
+            200 with the outcome, a refusal included, since sending the email again would not change it; 200 with a not-found status when
+            no channel has the address; 401 when the channel belongs to a department the caller cannot act for; 409 while an earlier
+            delivery of the same email is still creating its call (retry); 503 when creating the call failed (retry).
+            </returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.EmailIntakeController.CanActFor(Resgrid.Model.IntakeChannel)">
+            <summary>The system key acts for every department, any other caller only for its own.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.FactorRecoveryController">
             <summary>
@@ -20797,6 +20830,69 @@
         <member name="P:Resgrid.Web.Services.Models.v4.IntakeScreening.DismissIntakeCallResultData.BlockedUntilUtc">
             <summary>When the block ends (UTC); null = until an admin lifts it, or no block.</summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput">
+            <summary>An email received for an intake channel's address.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput.Code">
+            <summary>The part of the recipient address before the @, on the dispatch domain.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput.MessageId">
+            <summary>The email's stable id (its Message-Id). The same id never creates a second call in the same channel.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput.Sender">
+            <summary>The From address.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput.SenderName">
+            <summary>The From display name.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput.Subject">
+            <summary>The subject.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput.Body">
+            <summary>The body as plain text.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput.SentOnUtc">
+            <summary>The Date header in UTC, when the email has a readable one.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput.AutoSubmitted">
+            <summary>The Auto-Submitted header: an automatic email gets no acknowledgement.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeInput.Precedence">
+            <summary>The Precedence header: bulk and list email gets no acknowledgement.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeChannelResult">
+            <summary>The email intake channel an address belongs to.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeChannelResult.Data">
+            <summary>Response Data</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeChannelResultData">
+            <summary>The email intake channel an address belongs to.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeChannelResultData.IntakeChannelId">
+            <summary>Id of the intake channel</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeChannelResultData.DepartmentId">
+            <summary>Id of the department that owns the channel</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeResult">
+            <summary>What the intake channel did with an email.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeResult.Data">
+            <summary>Response Data</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeResultData">
+            <summary>What the intake channel did with an email.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeResultData.State">
+            <summary>The outcome: CallCreated, AddedToCall, Duplicate, SenderNotAllowed, Refused and the other intake log states</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeResultData.CallId">
+            <summary>Id of the call the email made or was added to, when there is one</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Intake.EmailIntakeResultData.Reason">
+            <summary>Why the email was refused, when it was</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Inventory.InventoryAdjustmentInput">
             <summary>A positive quantity delta with an explicit direction, never an absolute replacement balance.</summary>
         </member>
@@ -30764,6 +30860,51 @@
         </member>
         <member name="M:Resgrid.Web.Services.Helpers.HttpProtectedGrantContext.SessionOf(Microsoft.AspNetCore.Http.HttpContext)">
             <summary>The validated session of an HTTP request, for controllers that check a grant themselves.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.InboundEmailRecipientTypes">
+            <summary>What a Resgrid inbound address asks for, by its domain (<see cref="T:Resgrid.Config.InboundEmailConfig"/>).</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.InboundEmailRecipientTypes.Dispatch">
+            <summary>The dispatch domain: a department's dispatch code or an email intake channel.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.InboundEmailRecipient">
+            <summary>One Resgrid address an inbound email was sent to.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Helpers.InboundEmailRecipient.LocalPart">
+            <summary>The part before the @, as the sender wrote it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Helpers.InboundEmailRecipient.BounceEmail">
+            <summary>Distribution lists: the member address a bounce is about (list+member=example.com@lists), else empty.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.InboundEmailRecipients">
+            <summary>
+            Finds the Resgrid addresses in a Postmark inbound message. The domain must match exactly, ignoring case: part of a longer
+            domain (code@dispatch.example.com.other.net) is somebody else's address.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.InboundEmailRecipients.Find(PostmarkDotNet.PostmarkInboundMessage)">
+            <summary>
+            Every distinct Resgrid address, in the order the dispatch path prefers them: To, then Cc, then Bcc, then the address
+            Postmark received the mail for (<c>OriginalRecipient</c>, the only place a forwarded message names it), then the
+            Received-SPF header when nothing else names one. Cc and Bcc are read from the end, because the last Resgrid address there
+            has always been the one dispatched.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.InboundEmailRecipients.Parse(System.String)">
+            <summary>The Resgrid address in <paramref name="address"/>, or null when it is not one.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.IntakeEmailAcknowledgement">
+            <summary>
+            The receipt reply to an email an intake channel took, whichever way the email arrived (Postmark or the SMTP relay): from
+            do-not-reply and marked auto-replied (RFC 3834), never to automated senders or in answer to an automatic message, so two
+            systems can never bounce acknowledgements back and forth.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.IntakeEmailAcknowledgement.Subject">
+            <summary>Fixed: the incoming subject may carry incident or patient detail, and the reply never repeats message content.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.IntakeEmailAcknowledgement.SendAsync(Resgrid.Model.Providers.IEmailSender,Resgrid.Model.Services.IDepartmentAbuseLimiter,System.String,System.String,System.Int32,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Sends the reply when it may be sent. Never throws: the call already exists.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons">
             <summary>

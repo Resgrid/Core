@@ -1,38 +1,35 @@
-@* Text Messaging Settings: the department's dedicated number (Dedicated Number add-on) and a link to manage it. Reads the
+@* Text Messaging Settings: the department's dedicated numbers (Dedicated Number add-on) and a link to manage them. Reads the
    department's number rows only (no billing call), so the settings page stays as fast as before. *@
 @inject Resgrid.Model.Services.IDepartmentPhoneNumbersService departmentPhoneNumbers
 @inject Resgrid.Model.Services.IDepartmentsService summaryDepartments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> dedicatedNumberLocalizer
 @{
 	var numbers = await departmentPhoneNumbers.GetAllForDepartmentAsync(ClaimsAuthorizationHelper.GetDepartmentId());
-	var activeNumber = numbers.FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active);
-	var lapsedNumber = numbers.FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Lapsed);
+	var active = numbers.Where(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active).OrderBy(n => n.CreatedOn).ToList();
+	var onHold = numbers.Where(n => n.Status == (int)DepartmentPhoneNumberStatuses.Lapsed).OrderBy(n => n.CreatedOn).ToList();
 	// ReleaseAfter is UTC: shown as the department's date, as the Dedicated Number page shows it (DedicatedNumberView.LocalDate).
-	var releaseOn = "";
-	if (activeNumber == null && lapsedNumber?.ReleaseAfter != null)
-	{
-		var summaryDepartment = await summaryDepartments.GetDepartmentByIdAsync(lapsedNumber.DepartmentId, false);
-		releaseOn = (summaryDepartment == null ? lapsedNumber.ReleaseAfter.Value : lapsedNumber.ReleaseAfter.Value.TimeConverter(summaryDepartment)).ToString("D", System.Globalization.CultureInfo.CurrentUICulture);
-	}
+	var summaryDepartment = onHold.Count == 0 ? null : await summaryDepartments.GetDepartmentByIdAsync(onHold[0].DepartmentId, false);
+	string ReleaseOn(DepartmentPhoneNumber number) => number.ReleaseAfter == null ? "" :
+		(summaryDepartment == null ? number.ReleaseAfter.Value : number.ReleaseAfter.Value.TimeConverter(summaryDepartment)).ToString("D", System.Globalization.CultureInfo.CurrentUICulture);
 }
 <div class="form-group" id="dedicatedNumberSummary">
 	<label class="col-sm-2 control-label">@dedicatedNumberLocalizer["TextSettingsTitle"]</label>
 	<div class="col-sm-10">
-		<p class="form-control-static">
-			@if (activeNumber != null)
-			{
-				<strong>@activeNumber.PhoneNumber</strong>
-				<span class="text-muted">@(activeNumber.SmsIntakeEnabled ? dedicatedNumberLocalizer["TextSettingsActive"] : dedicatedNumberLocalizer["TextSettingsSmsOff"])</span>
-			}
-			else if (lapsedNumber != null)
-			{
-				@string.Format(dedicatedNumberLocalizer["TextSettingsLapsed"].Value, lapsedNumber.PhoneNumber, releaseOn)
-			}
-			else
-			{
-				@dedicatedNumberLocalizer["TextSettingsNone"]
-			}
-		</p>
+		@foreach (var number in active)
+		{
+			<p class="form-control-static">
+				<strong>@number.PhoneNumber</strong>
+				<span class="text-muted">@(number.SmsIntakeEnabled ? dedicatedNumberLocalizer["TextSettingsActive"] : dedicatedNumberLocalizer["TextSettingsSmsOff"])</span>
+			</p>
+		}
+		@foreach (var number in onHold)
+		{
+			<p class="form-control-static">@string.Format(dedicatedNumberLocalizer["TextSettingsLapsed"].Value, number.PhoneNumber, ReleaseOn(number))</p>
+		}
+		@if (active.Count == 0 && onHold.Count == 0)
+		{
+			<p class="form-control-static">@dedicatedNumberLocalizer["TextSettingsNone"]</p>
+		}
 		<a class="btn btn-default btn-sm" asp-controller="DedicatedNumber" asp-action="Index" asp-route-area="User">@dedicatedNumberLocalizer["TextSettingsLink"]</a>
 		<span class="help-block m-b-none">@dedicatedNumberLocalizer["TextSettingsInboundOnly"]</span>
 	</div>

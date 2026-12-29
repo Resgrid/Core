@@ -39,6 +39,41 @@ namespace Resgrid.Repositories.DataRepository
 			return (await QueryAsync<DepartmentPhoneNumber>(sql, new { Statuses = InListValue(statuses) }, cancellationToken)).ToList();
 		}
 
+		private static readonly string[] ClaimColumns =
+		{
+			"DepartmentPhoneNumberId", "DepartmentId", "PhoneNumber", "Provider", "ProviderNumberId", "CountryCode", "SmsCapable", "VoiceCapable", "Status",
+			"SmsIntakeEnabled", "VoiceIntakeEnabled", "VoiceRecordingEnabled", "ProvisionedByUserId", "ReleaseWarningsSent", "CreatedOn"
+		};
+
+		public async Task<bool> TryClaimAsync(DepartmentPhoneNumber row, int maxHeld, CancellationToken cancellationToken = default)
+		{
+			if (row == null)
+				throw new ArgumentNullException(nameof(row));
+
+			const string held = "1, 2, 3"; // Provisioning, Active, Lapsed: DepartmentPhoneNumber.IsHeld.
+			var values = string.Join(", ", ClaimColumns.Select(c => P + c));
+
+			// The count and the insert are one statement. SQL Server holds the counted key range until it ends, so a second claim of the
+			// department waits and counts the first. PostgreSQL would count from a snapshot taken before that wait, so the department is
+			// locked by a statement of its own first: both run in the command's one implicit transaction, and the insert sees what the
+			// previous holder of the lock committed.
+			var sql = IsPostgres
+				? $"SELECT pg_advisory_xact_lock(515, {P}DepartmentId); INSERT INTO {Tbl("DepartmentPhoneNumbers")} ({Cols(ClaimColumns)}) SELECT {values} " +
+				  $"WHERE (SELECT COUNT(*) FROM {Tbl("DepartmentPhoneNumbers")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("Status")} IN ({held})) < {P}MaxHeld"
+				: $"INSERT INTO {Tbl("DepartmentPhoneNumbers")} ({Cols(ClaimColumns)}) SELECT {values} " +
+				  $"WHERE (SELECT COUNT(*) FROM {Tbl("DepartmentPhoneNumbers")} WITH (UPDLOCK, HOLDLOCK, INDEX([IX_DepartmentPhoneNumbers_Department])) " +
+				  $"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("Status")} IN ({held})) < {P}MaxHeld";
+
+			var inserted = await ExecuteAsync(sql, new
+			{
+				row.DepartmentPhoneNumberId, row.DepartmentId, row.PhoneNumber, row.Provider, row.ProviderNumberId, row.CountryCode, row.SmsCapable, row.VoiceCapable,
+				row.Status, row.SmsIntakeEnabled, row.VoiceIntakeEnabled, row.VoiceRecordingEnabled, row.ProvisionedByUserId, row.ReleaseWarningsSent,
+				CreatedOn = DatabaseTimestamp(row.CreatedOn), MaxHeld = maxHeld
+			}, cancellationToken);
+
+			return inserted == 1;
+		}
+
 		public async Task<bool> TryBeginReleaseAsync(string departmentPhoneNumberId, int expectedStatus, DateTime startedOn, CancellationToken cancellationToken = default)
 		{
 			if (string.IsNullOrWhiteSpace(departmentPhoneNumberId))

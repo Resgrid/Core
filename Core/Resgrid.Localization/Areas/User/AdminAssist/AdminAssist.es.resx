@@ -8021,7 +8021,7 @@
     <value>El miembro gestor compra el complemento en la página Private Inbound Dispatch Number o en su página de facturación, y después un administrador del departamento activa un número local.</value>
   </data>
   <data name="FeatureAdoption.addon-dedicated-number" xml:space="preserve">
-    <value>Solo se vende con un plan de entidades de pago activo, y lo compra o cancela el miembro gestor. Se factura mensualmente por departamento, incluso con un plan anual. Cuando el complemento termina, el número deja de recibir mensajes y llamadas y se libera tras un período de gracia, salvo que se renueve el complemento.</value>
+    <value>Solo se vende con un plan de entidades de pago activo, y lo compra o cancela el miembro gestor. Se factura mensualmente por número, incluso con un plan anual. Cuando el complemento termina, el número deja de recibir mensajes y llamadas y se libera tras un período de gracia, salvo que se renueve el complemento.</value>
   </data>
   <data name="Feature.intake-channels" xml:space="preserve">
     <value>Canales de entrada</value>

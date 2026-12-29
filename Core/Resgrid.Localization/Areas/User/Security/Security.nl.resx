@@ -5811,4 +5811,28 @@
     <value>xAPI-instellingen gewijzigd</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeIntakeChannelCreated" xml:space="preserve">
+    <value>Intakekanaal aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeIntakeChannelUpdated" xml:space="preserve">
+    <value>Intakekanaal bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeIntakeChannelDeleted" xml:space="preserve">
+    <value>Intakekanaal verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberProvisioned" xml:space="preserve">
+    <value>Eigen inkomend meldnummer in gebruik genomen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberUpdated" xml:space="preserve">
+    <value>Eigen inkomend meldnummer bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberReleased" xml:space="preserve">
+    <value>Eigen inkomend meldnummer vrijgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

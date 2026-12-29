@@ -276,15 +276,7 @@ namespace Resgrid.Providers.NumberProvider
 
 			try
 			{
-				var name = string.IsNullOrWhiteSpace(friendlyName) ? null : friendlyName.Trim();
-				if (name != null && name.Length > 64)
-					name = name.Substring(0, 64);
-
-				var created = await IncomingPhoneNumberResource.CreateAsync(phoneNumber: new PhoneNumber(phoneNumber), friendlyName: name,
-					smsUrl: smsUrl, smsMethod: DedicatedNumberCarrierSettings.SmsMethod,
-					voiceUrl: voiceUrl, voiceMethod: DedicatedNumberCarrierSettings.VoiceMethod,
-					voiceFallbackUrl: fallbackUrl, voiceFallbackMethod: fallbackUrl == null ? null : DedicatedNumberCarrierSettings.VoiceFallbackMethod,
-					bundleSid: DedicatedNumberCarrierSettings.BundleSidFor(countryCode));
+				var created = await IncomingPhoneNumberResource.CreateAsync(PurchaseOptions(phoneNumber, countryCode, friendlyName, smsUrl, voiceUrl, fallbackUrl));
 
 				if (created == null || string.IsNullOrWhiteSpace(created.Sid))
 				{
@@ -313,6 +305,35 @@ namespace Resgrid.Providers.NumberProvider
 			}
 		}
 
+		/// <summary>The purchase request: the webhooks and the friendly name the number is listed under in the Twilio console.</summary>
+		public static CreateIncomingPhoneNumberOptions PurchaseOptions(string phoneNumber, string countryCode, string friendlyName, Uri smsUrl, Uri voiceUrl,
+			Uri fallbackUrl)
+		{
+			var name = string.IsNullOrWhiteSpace(friendlyName) ? null : friendlyName.Trim();
+			if (name != null && name.Length > 64)
+				name = name.Substring(0, 64);
+
+			var options = new CreateIncomingPhoneNumberOptions
+			{
+				PhoneNumber = new PhoneNumber(phoneNumber),
+				FriendlyName = name,
+				SmsUrl = smsUrl,
+				SmsMethod = DedicatedNumberCarrierSettings.SmsMethod,
+				VoiceUrl = voiceUrl,
+				VoiceMethod = DedicatedNumberCarrierSettings.VoiceMethod,
+				BundleSid = DedicatedNumberCarrierSettings.BundleSidFor(countryCode)
+			};
+
+			// Set only with a fallback: Twilio's HttpMethod converts implicitly from string and throws a NullReferenceException on a null one.
+			if (fallbackUrl != null)
+			{
+				options.VoiceFallbackUrl = fallbackUrl;
+				options.VoiceFallbackMethod = DedicatedNumberCarrierSettings.VoiceFallbackMethod;
+			}
+
+			return options;
+		}
+
 		private async Task<CarrierNumberPurchase> ReconcilePurchaseAsync(string phoneNumber, Exception purchaseFailure, CarrierNumberPurchase result)
 		{
 			try
@@ -321,6 +342,7 @@ namespace Resgrid.Providers.NumberProvider
 				if (held != null)
 					return held;
 
+				Framework.Logging.LogException(purchaseFailure, $"Twilio purchase of dedicated number {phoneNumber} failed; the account does not hold the number.");
 				result.Error = "The carrier purchase failed: " + purchaseFailure.GetType().Name;
 				return result;
 			}

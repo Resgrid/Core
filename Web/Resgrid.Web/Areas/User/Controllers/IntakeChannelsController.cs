@@ -84,8 +84,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					IntakeChannelId = channel.IntakeChannelId,
 					Name = channel.Name,
+					Description = channel.Description,
 					ChannelType = (IntakeChannelTypes)channel.ChannelType,
-					Address = channel.ChannelType == (int)IntakeChannelTypes.Webhook ? null : channel.Address,
+					Address = channel.ChannelType == (int)IntakeChannelTypes.Webhook ? null
+						: channel.ChannelType == (int)IntakeChannelTypes.Email ? channel.Address + "@" + Config.InboundEmailConfig.DispatchDomain
+						: channel.Address,
 					ProcessingMode = (IntakeProcessingModes)channel.ProcessingMode,
 					IsEnabled = channel.IsEnabled,
 					ThisMonth = channel.ChannelType == (int)IntakeChannelTypes.Voice ? voiceCount : counts.GetValueOrDefault(channel.IntakeChannelId)
@@ -218,13 +221,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model == null)
 				return BadRequest();
 
-			IntakeChannel before = null;
+			string before = null;
 			if (!model.IsNew)
 			{
-				before = await _channels.GetChannelByIdAsync(DepartmentId, model.IntakeChannelId);
-				if (before == null)
+				var existing = await _channels.GetChannelByIdAsync(DepartmentId, model.IntakeChannelId);
+				if (existing == null)
 					return NotFound();
-				before = Snapshot(before);
+				before = IntakeChannelAudit.Snapshot(existing);
 			}
 
 			IntakeChannel saved;
@@ -235,6 +238,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					IntakeChannelId = model.IsNew ? null : model.IntakeChannelId,
 					DepartmentId = DepartmentId,
 					Name = model.Name,
+					Description = model.Description,
 					ChannelType = model.ChannelType,
 					Address = model.Address,
 					ProcessingMode = model.ProcessingMode,
@@ -253,7 +257,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return View(await WithLookupsAsync(model));
 			}
 
-			Audit(before, saved);
+			Audit(before, IntakeChannelAudit.Snapshot(saved));
 
 			// A new webhook gets its secret now, shown on this response only (never through a redirect or TempData cookie).
 			if (model.IsNew && saved.ChannelType == (int)IntakeChannelTypes.Webhook)
@@ -283,8 +287,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (channel == null || channel.ChannelType != (int)IntakeChannelTypes.Webhook)
 				return NotFound();
 
+			var before = IntakeChannelAudit.Snapshot(channel);
 			var secret = await _channels.RotateWebhookSecretAsync(DepartmentId, id, UserId, cancellationToken);
-			Audit(Snapshot(channel), Snapshot(channel), "WebhookSecretRotated");
+			if (secret == null)
+				return NotFound();
+
+			Audit(before, IntakeChannelAudit.Snapshot(await _channels.GetChannelByIdAsync(DepartmentId, id) ?? channel, "WebhookSecretRotated"));
 			return View("Webhook", await WebhookViewAsync(id, secret));
 		}
 
@@ -293,15 +301,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Department_Update)]
 		public async Task<IActionResult> SetEnabled(string id, bool enabled, CancellationToken cancellationToken)
 		{
-			var before = await _channels.GetChannelByIdAsync(DepartmentId, id);
-			if (before == null)
+			var existing = await _channels.GetChannelByIdAsync(DepartmentId, id);
+			if (existing == null)
 				return NotFound();
 
-			before = Snapshot(before);
+			var before = IntakeChannelAudit.Snapshot(existing);
 			try
 			{
 				var saved = await _channels.SetEnabledAsync(DepartmentId, id, enabled, UserId, cancellationToken);
-				Audit(before, saved);
+				if (saved == null)
+					return NotFound();
+
+				Audit(before, IntakeChannelAudit.Snapshot(saved));
 				TempData["IntakeChannelsMessage"] = _localizer["Saved"].Value;
 			}
 			catch (IntakeChannelValidationException ex)
@@ -317,11 +328,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Department_Update)]
 		public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
 		{
-			var before = await _channels.GetChannelByIdAsync(DepartmentId, id);
-			if (before == null)
+			var existing = await _channels.GetChannelByIdAsync(DepartmentId, id);
+			if (existing == null)
 				return NotFound();
 
-			before = Snapshot(before);
+			var before = IntakeChannelAudit.Snapshot(existing);
 			if (await _channels.DeleteChannelAsync(DepartmentId, id, UserId, cancellationToken))
 			{
 				Audit(before, null);
@@ -385,6 +396,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private async Task<IntakeChannelEditView> WithLookupsAsync(IntakeChannelEditView model)
 		{
 			model.EmailDomain = Config.InboundEmailConfig.DispatchDomain;
+			model.ProvisionedNumbers = await _channels.GetProvisionedNumbersAsync(DepartmentId, (IntakeChannelTypes)model.ChannelType) ?? new List<string>();
+			// A number takes one channel of each kind: the ones another channel of this kind has are shown with its name, not offered.
+			if (model.ProvisionedNumbers.Count > 0)
+				model.NumbersInUse = (await _channels.GetChannelsForDepartmentAsync(DepartmentId))
+					.Where(c => c.ChannelType == model.ChannelType && !string.Equals(c.IntakeChannelId, model.IntakeChannelId, StringComparison.OrdinalIgnoreCase) &&
+						model.ProvisionedNumbers.Contains(c.Address))
+					.GroupBy(c => c.Address).ToDictionary(g => g.Key, g => g.First().Name);
 			model.Priorities = (await _calls.GetActiveCallPrioritiesForDepartmentAsync(DepartmentId) ?? new List<DepartmentCallPriority>())
 				.Where(p => p != null && !p.IsDeleted).OrderBy(p => p.Sort)
 				.Select(p => new KeyValuePair<int, string>(p.DepartmentCallPriorityId, p.Name)).ToList();
@@ -413,6 +431,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			IntakeChannelId = channel.IntakeChannelId,
 			Name = channel.Name,
+			Description = channel.Description,
 			ChannelType = channel.ChannelType,
 			Address = channel.ChannelType == (int)IntakeChannelTypes.Webhook ? null : channel.Address,
 			ProcessingMode = channel.ProcessingMode,
@@ -433,6 +452,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 					return _localizer["Error.InvalidAddress"].Value;
 				case "AddressInUse":
 					return _localizer["Error.AddressInUse"].Value;
+				case "EmailDomainNotResgrid":
+					return _localizer["Error.EmailDomainNotResgrid", Config.InboundEmailConfig.DispatchDomain].Value;
+				case "NumberNotProvisioned":
+					return _localizer["Error.NumberNotProvisioned"].Value;
+				case "NameInUse":
+					return _localizer["Error.NameInUse"].Value;
 				case "NameRequired":
 					return _localizer["Error.NameRequired"].Value;
 				case "InvalidSenders":
@@ -440,17 +465,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 				default:
 					return _localizer["Error.Invalid"].Value;
 			}
-		}
-
-		/// <summary>The channel as audited: everything but the webhook secret.</summary>
-		private static IntakeChannel Snapshot(IntakeChannel channel)
-		{
-			if (channel == null)
-				return null;
-
-			var copy = JsonConvert.DeserializeObject<IntakeChannel>(JsonConvert.SerializeObject(channel));
-			copy.WebhookSecretProtected = string.IsNullOrWhiteSpace(channel.WebhookSecretProtected) ? null : "(set)";
-			return copy;
 		}
 
 		private static object BlockSnapshot(IntakeBlockedSender block) => new
@@ -484,20 +498,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 			});
 		}
 
-		private void Audit(IntakeChannel before, IntakeChannel after, string change = null)
+		/// <summary>One change to a channel (IntakeChannelAudit snapshots), with the request behind it; nothing when nothing changed.</summary>
+		private void Audit(string before, string after)
 		{
-			_events.SendMessage(new AuditEvent
-			{
-				DepartmentId = DepartmentId,
-				UserId = UserId,
-				Type = AuditLogTypes.DepartmentSettingsChanged,
-				Before = before == null ? null : JsonConvert.SerializeObject(new { IntakeChannel = Snapshot(before) }),
-				After = after == null ? null : JsonConvert.SerializeObject(new { IntakeChannel = Snapshot(after), Change = change }),
-				Successful = true,
-				IpAddress = IpAddressHelper.GetRequestIP(Request, true),
-				ServerName = Environment.MachineName,
-				UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}"
-			});
+			if (before == after)
+				return;
+
+			var audit = IntakeChannelAudit.Event(DepartmentId, UserId, before, after);
+			audit.IpAddress = IpAddressHelper.GetRequestIP(Request, true);
+			audit.UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}";
+			_events.SendMessage(audit);
 		}
 	}
 }

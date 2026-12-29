@@ -215,10 +215,10 @@
     <value>Телефонний дзвінок (голос)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>Приватний вхідний диспетчерський номер підрозділу в міжнародному форматі, наприклад +17755550100. Цей номер сам створює свій канал під час налаштування.</value>
+    <value>Один із приватних вхідних диспетчерських номерів вашого підрозділу. Кожен номер може мати один канал SMS; він створюється під час налаштування номера.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>Приватний вхідний диспетчерський номер підрозділу в міжнародному форматі. Абоненти, які не є членами, відповідають на голосові запитання голосового приймання Enhanced AI.</value>
+    <value>Один із приватних вхідних диспетчерських номерів вашого підрозділу. Кожен номер може мати один телефонний канал. Абоненти, які не є членами, відповідають на голосові запитання голосового приймання Enhanced AI.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>Частина перед @. Листи на цю назву в {0} стають викликами в очікуванні. Вона має відрізнятися від адреси диспетчерської пошти вашого підрозділу.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>Відкрити налаштування</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>Приймання пошти працює лише в домені Resgrid. Введіть частину перед @ або адресу в {0}.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Виберіть номер телефону, який Resgrid налаштував для вашого підрозділу. Повідомлення та дзвінки на інші номери ніколи не потрапляють до приймання.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Ваш підрозділ не має активного приватного вхідного диспетчерського номера для цього типу каналу.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Налаштувати номер</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>Інший канал надходження вже має таку назву. Виберіть іншу назву.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Опис</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Необов'язково. Для чого цей канал, наприклад який об'єкт або партнера він обслуговує. Його бачать лише адміністратори.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (використовує {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Усі номери вашого підрозділу вже мають канал цього типу. Кожен номер може мати один канал SMS і один телефонний канал.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>Переглянути номери та їхні канали</value>
   </data>
 </root>

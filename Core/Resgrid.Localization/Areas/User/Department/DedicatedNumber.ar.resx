@@ -1032,4 +1032,7 @@
   <data name="BillingQuantityNote" xml:space="preserve">
     <value>السعر لكل رقم. يمكن للعضو المدير إضافة أرقام أو إزالتها في صفحة Private Inbound Dispatch Number.</value>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>لكل رقم</value>
+  </data>
 </root>

@@ -29,6 +29,8 @@ namespace Resgrid.Tests.Web.User
 				[Path.Combine(user, "Views", "DedicatedNumber", "Index.cshtml")] = "localizer",
 				[Path.Combine(user, "Views", "Department", "_DedicatedNumberSummary.cshtml")] = "dedicatedNumberLocalizer",
 				[Path.Combine(user, "Views", "Department", "CallSettings.cshtml")] = "dedicatedNumberLocalizer",
+				[Path.Combine(user, "Views", "Shared", "_AddonBilling.cshtml")] = "dedicatedNumberLocalizer",
+				[Path.Combine(user, "Views", "Shared", "_AddonCard.cshtml")] = "dedicatedNumberLocalizer",
 				[Path.Combine(user, "Controllers", "DedicatedNumberController.cs")] = "_localizer",
 				[Path.Combine(user, "Controllers", "DedicatedNumberBillingController.cs")] = "_strings"
 			};
@@ -40,7 +42,7 @@ namespace Resgrid.Tests.Web.User
 			// DedicatedNumberController.ErrorText builds "Error." + the refusal.
 			keys.UnionWith(Enum.GetNames(typeof(Resgrid.Model.DedicatedNumberErrors)).Select(name => "Error." + name));
 
-			keys.Should().Contain(new[] { "PageTitle", "RequiresEntityPlan", "TextSettingsLink", "Provisioned" });
+			keys.Should().Contain(new[] { "PageTitle", "RequiresEntityPlan", "TextSettingsLink", "Provisioned", "PerNumber" });
 			var resources = Read(Path.Combine(ResourceDirectory(), "DedicatedNumber.resx"));
 			keys.Except(resources.Keys).Should().BeEmpty("dedicated number pages must not show untranslated resource identifiers");
 		}

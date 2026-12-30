@@ -1032,4 +1032,7 @@ Wygaśnięcie zatwierdzenia wdrożenia — {8}</value>
   <data name="BillingQuantityNote" xml:space="preserve">
     <value>Cena dotyczy jednego numeru. Członek zarządzający może dodawać i usuwać numery na stronie Private Inbound Dispatch Number.</value>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>za numer</value>
+  </data>
 </root>

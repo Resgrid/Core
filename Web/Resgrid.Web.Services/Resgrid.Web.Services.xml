@@ -6304,6 +6304,9 @@
             ICustomStateService.GetDefaultPersonnelStatusAsync) is shown when there is no status inside the auto-available hour.
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PersonnelController.DestinationTypeOf(Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData)">
+            <summary>The status's destination type; an untyped legacy row's follows from its built-in status.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.PersonnelController.ApplyMemberIdentificationNumberAsync(Resgrid.Model.UserProfile)">
             <summary>
             Replaces the profile's legacy global identification number with the DEPARTMENT-SCOPED one
@@ -23495,6 +23498,12 @@
             The timestamp of the last action. This is converted UTC to the departments, or users, TimeZone.
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusTimestampUtc">
+            <summary>
+            The timestamp of the last action in UTC/GMT, serialised with an explicit "Z". StatusTimestamp carries no zone, so a client
+            cannot tell which instant it is.
+            </summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusDestinationId">
             <summary>
             The current action/status destination id for the user
@@ -23535,6 +23544,12 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingTimestamp">
             <summary>
             The timestamp of the last state/staffing level. This is converted UTC to the departments, or users, TimeZone.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingTimestampUtc">
+            <summary>
+            The timestamp of the last state/staffing level in UTC/GMT, serialised with an explicit "Z". StaffingTimestamp carries no zone, so a client
+            cannot tell which instant it is.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Location">
@@ -31191,6 +31206,17 @@
         </member>
         <member name="M:Resgrid.Web.Services.Helpers.SharedSessionEndpoints.IsOperatorActivity(Microsoft.AspNetCore.Http.HttpRequest)">
             <summary>True when the client marked this request as caused by the operator (<c>X-Resgrid-Operator-Activity: 1</c>).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.StatusDestinationNames">
+            <summary>
+            Names the destinations of a list of current statuses (unit and personnel rosters), reading calls, stations and POIs once
+            for the whole list and only when a status points at one. A call outside the caller's dispatch scope, or no longer active,
+            has no name.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.StatusDestinationNames.FillAsync``1(System.Int32,System.String,System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.ValueTuple{System.String,System.Nullable{System.Int32}}},System.Action{``0,System.String})">
+            <param name="destination">A row's destination id (as the API writes it) and DestinationEntityTypes value.</param>
+            <param name="setName">Receives the name of each row whose destination could be named.</param>
         </member>
         <member name="T:Resgrid.Web.Services.Helpers.StatusWriteReplayKeys">
             <summary>

@@ -1022,6 +1022,40 @@ namespace Resgrid.Tests.Services
 			_channels.Verify(c => c.EnsureChannelAsync(It.IsAny<int>(), It.IsAny<IntakeChannelTypes>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
+		/// <summary>PR #614: a number being released is never restored, so it must not hold the one place the department pays for.</summary>
+		[Test]
+		public async Task A_number_being_released_leaves_its_paid_place_to_the_one_on_hold()
+		{
+			var leaving = Held(DepartmentPhoneNumberStatuses.Active);
+			leaving.ReleasedOn = DateTime.UtcNow;
+			var onHold = Held(DepartmentPhoneNumberStatuses.Lapsed, number: Second, releaseAfter: DateTime.UtcNow.AddDays(5));
+
+			(await _service.ReactivateAsync(DepartmentId, onHold.DepartmentPhoneNumberId, "admin")).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
+		}
+
+		[Test]
+		public async Task A_due_release_is_skipped_when_the_paid_number_began_leaving_after_the_sweeps_billing_read()
+		{
+			var now = DateTime.UtcNow;
+			var main = Held(DepartmentPhoneNumberStatuses.Active);
+			var due = Held(DepartmentPhoneNumberStatuses.Lapsed, number: Second, releaseAfter: now.AddHours(-1));
+			due.AddonInactiveSince = now.AddDays(-30);
+			var reads = 0;
+			_access.Setup(a => a.GetPaymentStateAsync(DepartmentId)).ReturnsAsync(() =>
+			{
+				// The second read is the due release's own recheck: an admin has started releasing the main number meanwhile.
+				if (++reads == 2)
+					Row(main.DepartmentPhoneNumberId).ReleasedOn = now;
+				return new DedicatedNumberPaymentState { AddonActive = true, PaidEntityPlan = true, PaidNumbers = 1 };
+			});
+
+			await _service.ProcessLifecycleAsync(now);
+
+			reads.Should().Be(2);
+			Row(due.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Lapsed, "the next sweep restores it");
+			_carrier.Verify(c => c.ReleaseDedicatedNumberAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
 		[Test]
 		public async Task A_release_the_carrier_refused_can_still_be_reactivated()
 		{

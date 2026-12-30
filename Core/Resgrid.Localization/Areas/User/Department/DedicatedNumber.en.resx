@@ -1032,4 +1032,7 @@ Deployment approval expires — {8}</value>
   <data name="BillingQuantityNote" xml:space="preserve">
     <value>The price is per number. The managing member can add or remove numbers on the Private Inbound Dispatch Number page.</value>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>per number</value>
+  </data>
 </root>

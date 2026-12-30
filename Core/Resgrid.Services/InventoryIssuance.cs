@@ -45,7 +45,7 @@ namespace Resgrid.Services
 			foreach (var other in await _store.RelatedAsync<InventoryAsset>(actor.DepartmentId, "ItemId", item.Id))
 				if (string.Equals(Decode<InventoryAssetContent>(await RevealAsync(actor, other)).SerialNumber, details.SerialNumber, StringComparison.OrdinalIgnoreCase)) throw new InventoryException(409, "DuplicateSerial");
 			var asset = New<InventoryAsset>(actor); if (id != null) { Id(id); asset.Id = id; }
-			asset.ItemId = item.Id; asset.LotId = lotId; asset.ExpiresOn = expiresOn?.ToUniversalTime(); asset.AcquiredOn = Now; asset.Status = (int)InventoryAssetStatus.InService;
+			asset.ItemId = item.Id; asset.LotId = lotId; asset.ExpiresOn = InventoryDay.ToStored(expiresOn); asset.AcquiredOn = Now; asset.Status = (int)InventoryAssetStatus.InService;
 			asset.CreatedBy = performer ?? actor.UserId; asset.Content = JsonConvert.SerializeObject(details); await SaveAsync(actor, asset); return asset;
 		}
 		private async Task CreateKitContainerAsync(InventoryActor actor, string assetId, string performer)
@@ -90,7 +90,7 @@ namespace Resgrid.Services
 		{
 			await ValidateIssueAccessAsync(actor, input);
 			if (input.Note?.Length > 16000) throw new InventoryException(400, "InvalidText");
-			if (await ReachedAsync(actor.DepartmentId, input.ExpectedReturnOn?.ToUniversalTime())) throw new InventoryException(400, "ReturnDateInPast");
+			if (await ReachedAsync(actor.DepartmentId, InventoryDay.ToStored(input.ExpectedReturnOn))) throw new InventoryException(400, "ReturnDateInPast");
 			await ValidatePostingItemAsync(actor, IssuePosting(input));
 			if (input.AssetId != null)
 			{
@@ -115,7 +115,7 @@ namespace Resgrid.Services
 				await ValidateIssueAsync(actor, input); var location = await HolderLocationAsync(actor, input.UnitId, input.UserId);
 				var issuance = New<InventoryIssuance>(actor); issuance.CreatedBy = performer ?? actor.UserId; issuance.ItemId = input.ItemId; issuance.AssetId = input.AssetId; issuance.LotId = input.LotId;
 				issuance.Quantity = input.Quantity; issuance.IssuedToUserId = input.UserId; issuance.IssuedToUnitId = input.UnitId; issuance.LocationId = location.Id;
-				issuance.IssuedOn = Now; issuance.ExpectedReturnOn = input.ExpectedReturnOn?.ToUniversalTime(); issuance.Status = 0;
+				issuance.IssuedOn = Now; issuance.ExpectedReturnOn = InventoryDay.ToStored(input.ExpectedReturnOn); issuance.Status = 0;
 				issuance.ReferenceType = (int)input.ReferenceType; issuance.ReferenceId = input.ReferenceId; issuance.Content = JsonConvert.SerializeObject(new { input.Note, IssuedByUserId = performer ?? actor.UserId });
 				// Keep these identities in memory until every line has validated.
 				issuances.Add(issuance);

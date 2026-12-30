@@ -21,6 +21,7 @@
         : status == null ? AddonCatalog.CurrencySymbol : string.Equals(status.Currency, "EUR", StringComparison.OrdinalIgnoreCase) ? "€" : "$";
     var period = addon.Period == AddonBillingPeriod.Yearly ? addonLocalizer["PerYear"] : addonLocalizer["PerMonth"];
     var unit = addon.IsPackAddon ? string.Format(addonLocalizer["PerMemberPack"].Value, pricing?.PackSize ?? addon.PackSize)
+        : isDedicatedNumber ? dedicatedNumberLocalizer["PerNumber"].Value
         : addon.PerUserPack ? addonLocalizer["PerUserPack"].Value : addonLocalizer["PerDepartment"].Value;
     string Money(decimal value) => symbol + value.ToString("N0");
 }

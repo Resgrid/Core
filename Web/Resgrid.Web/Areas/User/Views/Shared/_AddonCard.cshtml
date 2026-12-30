@@ -2,6 +2,7 @@
 @using Resgrid.Model
 @using Resgrid.Web.Areas.User.Models.Subscription
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Addons.Addons> addonLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> dedicatedNumberLocalizer
 @*
     One Subscription page add-on card. Copy and flat prices come from AddonCatalog and the Addons resource, so the card, the add-on's
     billing page and resgrid.com/pricing say the same thing. A pack add-on's price row is the Billing API's (PackAddonPriceViewComponent).
@@ -41,7 +42,8 @@
             break;
     }
     var period = addon.Period == AddonBillingPeriod.Yearly ? addonLocalizer["PerYear"] : addonLocalizer["PerMonth"];
-    var unit = addon.PerUserPack ? addonLocalizer["PerUserPack"].Value : addonLocalizer["PerDepartment"].Value;
+    var unit = addon.Type == PlanAddonTypes.DedicatedNumber ? dedicatedNumberLocalizer["PerNumber"].Value
+        : addon.PerUserPack ? addonLocalizer["PerUserPack"].Value : addonLocalizer["PerDepartment"].Value;
     var selfHosted = Model.IncludedOnThisServer || Model.HostedOnly;
     var hasBadge = Model.Owned || selfHosted;
     var title = addonLocalizer[addon.TitleKey];

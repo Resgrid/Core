@@ -601,7 +601,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 
 		private Task FillDestinationNamesAsync(IEnumerable<PersonnelInfoResultData> people) =>
-			_destinationNames.FillAsync(DepartmentId, UserId, people, p => (p.StatusDestinationId, p.StatusDestinationType), (p, name) => p.StatusDestinationName = name);
+			_destinationNames.FillAsync(DepartmentId, UserId, people, p => (p.StatusDestinationId, DestinationTypeOf(p)), (p, name) => p.StatusDestinationName = name);
+
+		/// <summary>The status's destination type; an untyped legacy row's follows from its built-in status.</summary>
+		private static int? DestinationTypeOf(PersonnelInfoResultData person) =>
+			int.TryParse(person.StatusId, out var actionTypeId)
+				? (int)new ActionLog { ActionTypeId = actionTypeId, DestinationType = person.StatusDestinationType }.GetEffectiveDestinationType()
+				: person.StatusDestinationType;
 
 		private async Task<List<FilterResult>> GetFilterOptions()
 		{

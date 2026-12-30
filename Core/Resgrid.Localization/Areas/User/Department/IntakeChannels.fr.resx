@@ -215,10 +215,10 @@
     <value>Appel téléphonique (voix)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>Le numéro privé de répartition du service au format international, par exemple +17755550100. Ce numéro crée son propre canal lors de sa mise en place.</value>
+    <value>Un des numéros privés de répartition de votre service. Chaque numéro peut avoir un canal SMS ; il est créé lors de la configuration du numéro.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>Le numéro privé de répartition du service au format international. Les appelants qui ne sont pas membres répondent aux questions vocales de l'accueil vocal Enhanced AI.</value>
+    <value>Un des numéros privés de répartition de votre service. Chaque numéro peut avoir un canal téléphonique. Les appelants qui ne sont pas membres répondent aux questions vocales de l'accueil vocal Enhanced AI.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>La partie avant le @. Les e-mails envoyés à ce nom chez {0} deviennent des appels en attente. Elle doit différer de l'adresse e-mail de répartition de votre service.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>Ouvrir les paramètres</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>La réception par e-mail ne fonctionne que sur le domaine de Resgrid. Saisissez la partie avant le @ ou une adresse chez {0}.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Choisissez un numéro de téléphone que Resgrid a mis en place pour votre service. Les messages et appels vers un autre numéro n'arrivent jamais.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Votre service n'a pas de numéro privé de répartition actif pour ce type de canal.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Mettre en place un numéro</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>Un autre canal d'entrée porte déjà ce nom. Choisissez un autre nom.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Facultatif. À quoi sert ce canal, par exemple le site ou le partenaire concerné. Seuls vos administrateurs la voient.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (utilisé par {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Tous les numéros de votre service ont déjà un canal de ce type. Chaque numéro accepte un canal SMS et un canal téléphonique.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>Voir vos numéros et leurs canaux</value>
   </data>
 </root>

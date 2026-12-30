@@ -69,7 +69,7 @@
                                             @localizer["CallNoteType"]
                                         </td>
                                         <td>
-                                            @Html.Raw(t.AddedOn.ToShortDateString())
+                                            @Html.Raw(DepartmentTime.From(ViewData).Local(t.AddedOn).ToShortDateString())
                                         </td>
                                         <td>
                                             @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())

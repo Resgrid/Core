@@ -43,6 +43,7 @@
 				<div class="ibox-content">
 					<p>@localizer["PageIntro"]</p>
 					<p class="text-muted">@localizer["ChatRules"]</p>
+					<p><a asp-controller="DedicatedNumber" asp-action="Index" asp-route-area="User" id="intakeNumbersLink">@localizer["NumbersLink"]</a></p>
 
 					@if (!Model.FeatureEnabled)
 					{
@@ -80,7 +81,13 @@
 									@foreach (var channel in Model.Channels)
 									{
 										<tr>
-											<td>@channel.Name</td>
+											<td>
+												@channel.Name
+												@if (!String.IsNullOrWhiteSpace(channel.Description))
+												{
+													<br /><small class="text-muted">@channel.Description</small>
+												}
+											</td>
 											<td>@localizer["Type." + channel.ChannelType]</td>
 											<td>
 												@if (channel.ChannelType == IntakeChannelTypes.Webhook)
@@ -162,7 +169,7 @@
 											</td>
 											<td>@localizer["Type." + block.ChannelType]</td>
 											<td>@block.BlockedByName</td>
-											<td>@block.BlockedOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</td>
+											<td>@DepartmentTime.From(ViewData).Local(block.BlockedOn).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</td>
 											<td>
 												@if (block.Expired)
 												{
@@ -170,7 +177,7 @@
 												}
 												else if (block.ExpiresOn.HasValue)
 												{
-													@block.ExpiresOn.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+													@DepartmentTime.From(ViewData).Local(block.ExpiresOn.Value).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
 												}
 												else
 												{

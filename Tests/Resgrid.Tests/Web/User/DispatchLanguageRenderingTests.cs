@@ -27,6 +27,7 @@ namespace Resgrid.Tests.Web.User
 {
 	/// <summary>Renders the private dispatch number, language and intake pages through the production views (no layout).</summary>
 	[Area("User")]
+	[DepartmentLocalTime]
 	public class DispatchLanguageRenderingController : Controller
 	{
 		private static readonly DateTimeOffset At = new(2026, 12, 20, 14, 30, 0, TimeSpan.Zero);
@@ -58,8 +59,27 @@ namespace Resgrid.Tests.Web.User
 				case "Number":
 					return Page("Index", new DedicatedNumberView
 					{
-						Access = new DedicatedNumberAccess { HasActiveAddon = true, HasBillingRelationship = true, IsOffered = true, AllowedCountries = ["US"] },
-						Active = new DepartmentPhoneNumber { DepartmentPhoneNumberId = "n1", PhoneNumber = "+17755550100", CountryCode = "US", SmsIntakeEnabled = true, ProvisionedOn = At.UtcDateTime }
+						Access = new DedicatedNumberAccess { HasActiveAddon = true, HasBillingRelationship = true, IsOffered = true, PaidNumbers = 3, AllowedCountries = ["US"] },
+						IsOwner = true,
+						Billing = new DedicatedNumberBillingStatus
+						{
+							Active = true, Quantity = 3, ScheduledQuantity = 2, MaximumQuantity = 50, CanChangeQuantity = true, PaidThroughUtc = At.UtcDateTime,
+							ContractedUnitAmount = 45, ContractedRenewalCurrency = "USD"
+						},
+						Numbers =
+						[
+							new()
+							{
+								Number = new() { DepartmentPhoneNumberId = "n1", PhoneNumber = "+17755550100", CountryCode = "US", Status = (int)DepartmentPhoneNumberStatuses.Active, SmsCapable = true, VoiceCapable = true, SmsIntakeEnabled = true, ProvisionedOn = At.UtcDateTime },
+								TextChannel = new() { IntakeChannelId = "c1", Name = "Site A texts", Description = "North <gate>", IsEnabled = true },
+								PhoneChannel = new() { IntakeChannelId = "c2", Name = "Site A calls" }
+							},
+							new()
+							{
+								Number = new() { DepartmentPhoneNumberId = "n2", PhoneNumber = "+17755550122", CountryCode = "US", Status = (int)DepartmentPhoneNumberStatuses.Active, SmsCapable = true, AddonInactiveSince = At.UtcDateTime },
+								Schedule = DedicatedNumberReleaseSchedule.For(new() { Status = (int)DepartmentPhoneNumberStatuses.Active, AddonInactiveSince = At.UtcDateTime })
+							}
+						]
 					});
 				case "NumberSearch":
 					return Page("Index", new DedicatedNumberView
@@ -137,7 +157,7 @@ namespace Resgrid.Tests.Web.User
 			builder.Services.AddSingleton(departments.Object);
 			DepartmentPhoneNumber activeNumber = new() { DepartmentId = 12, VoiceCapable = true, Status = (int)DepartmentPhoneNumberStatuses.Active };
 			var numbers = new Mock<IDepartmentPhoneNumbersService>();
-			numbers.Setup(x => x.GetActiveForDepartmentAsync(12)).ReturnsAsync(() => activeNumber);
+			numbers.Setup(x => x.GetAllForDepartmentAsync(12)).ReturnsAsync(() => activeNumber == null ? new List<DepartmentPhoneNumber>() : new List<DepartmentPhoneNumber> { activeNumber });
 			builder.Services.AddSingleton(numbers.Object);
 			builder.Services.AddWebOptimizerForTests();
 			builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
@@ -168,6 +188,8 @@ namespace Resgrid.Tests.Web.User
 					var html = await response.Content.ReadAsStringAsync();
 					response.StatusCode.Should().Be(HttpStatusCode.OK, $"{page}: {html}");
 					html.Should().Contain("rgw-page-heading", page).And.Contain("class=\"breadcrumb\"", page).And.Contain("wrapper-content rgw-page", page);
+					if (page is "IntakeHistory" or "RecordingProvenance")
+						html.Should().Contain("6:30", page + " shows 14:30 UTC in the department's Pacific time");
 					// A missing resource renders as its own key.
 					html.Should().NotMatchRegex(@">\s*(LanguageApproval|LanguageDelegation|VoiceProfile|VoiceReview|VoiceEvidence|SiteDirectory|IntakeUsage|IntakeHistory|SmsEvidence|CaptionArchive|EvidenceHold)\.\w+", page);
 					return html;
@@ -183,7 +205,16 @@ namespace Resgrid.Tests.Web.User
 						html.Should().Contain($"href=\"/User/HostedDispatchLanguage/{other}\"", $"{section} links to {other}");
 				}
 				foreach (var page in new[] { "Number", "NumberSearch" })
-					(await Render(page)).Should().MatchRegex(CurrentTab("DedicatedNumber")).And.Contain("href=\"/User/HostedDispatchLanguage\"");
+					(await Render(page)).Should().MatchRegex(CurrentTab("DedicatedNumber")).And.Contain("href=\"/User/HostedDispatchLanguage\"")
+						.And.Contain("data-confirm-text=").And.NotContain("data-confirm=", "jquery-ujs would ask a second time");
+				// Every number is listed with the intake channel of each kind that listens on it, or a way to add one.
+				var numbersPage = await Render("Number");
+				numbersPage.Should().Contain("Your department holds 2 of the 3 numbers its add-on pays for.")
+					.And.MatchRegex("IntakeChannels/Edit/c1\"[^>]*>Site A texts</a>").And.Contain("North &lt;gate&gt;").And.MatchRegex("IntakeChannels/Edit/c2\"[^>]*>Site A calls</a>")
+					.And.Contain("IntakeChannels/Edit?type=" + (int)IntakeChannelTypes.Sms).And.Contain("Not supported by this number")
+					.And.Contain("this number is no longer covered").And.Contain("name=\"expectedQuantity\" value=\"3\"").And.Contain("the add-on pays for 2 numbers")
+					.And.NotMatchRegex(@">\s*(Quantity|Channel|Status\.|Numbers|Stop)\w+\s*<");
+				System.Text.RegularExpressions.Regex.Matches(numbersPage, "name=\"departmentPhoneNumberId\" value=\"n2\"").Count.Should().Be(2, "the intake and release forms name their number");
 				foreach (var page in new[] { "Index", "IndexCurrent", "IndexUnavailable", "Preview" })
 					(await Render(page)).Should().MatchRegex(CurrentTab("HostedDispatchLanguage"));
 				(await Render("PreviewVoiceProfile")).Should().MatchRegex(CurrentTab("HostedDispatchLanguage/VoiceProfile"));

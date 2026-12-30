@@ -1367,6 +1367,8 @@ namespace Resgrid.Providers.Messaging
 				channel = "notifications";
 			else if (IsShiftBidEventCode(eventCode)) // Workforce Pro SM8 bid turns ("BT:{roundId}"; "b" would fall to "calls")
 				channel = "notifications";
+			else if (IsWeatherAlertEventCode(eventCode)) // Weather alerts ("W:{weatherAlertId}"; "w" would fall to "calls")
+				channel = "notifications";
 			else if (eventCode.ToLower().StartsWith("m")) // message
 				channel = "messages";
 			else if (eventCode.ToLower().StartsWith("c")) //call
@@ -1384,6 +1386,10 @@ namespace Resgrid.Providers.Messaging
 		/// <summary>Shifts SM5 vacancy offers ("VO:{token}") and recall or poll answers ("RC:{token}"; not "RCA:", a recurring-call alert).</summary>
 		private static bool IsShiftOutreachEventCode(string eventCode) =>
 			eventCode != null && (eventCode.StartsWith("vo:", StringComparison.OrdinalIgnoreCase) || eventCode.StartsWith("rc:", StringComparison.OrdinalIgnoreCase));
+
+		/// <summary>Weather alerts: "W:{weatherAlertId}" (WeatherAlertService).</summary>
+		private static bool IsWeatherAlertEventCode(string eventCode) =>
+			eventCode != null && eventCode.StartsWith("w:", StringComparison.OrdinalIgnoreCase);
 
 		private static bool IsTimeOffEventCode(string eventCode) =>
 			eventCode != null && eventCode.StartsWith("to:", StringComparison.OrdinalIgnoreCase);

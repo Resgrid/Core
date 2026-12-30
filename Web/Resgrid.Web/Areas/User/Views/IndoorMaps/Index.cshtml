@@ -46,7 +46,7 @@
                                         <tr>
                                             <td>@map.Name</td>
                                             <td>@map.Description</td>
-                                            <td>@map.AddedOn.ToString("g")</td>
+                                            <td>@DepartmentTime.From(ViewData).Local(map.AddedOn).ToString("g")</td>
                                             <td style="text-align:right;">
                                                 <a class="btn btn-primary btn-xs" asp-controller="IndoorMaps" asp-action="Floors" asp-route-id="@map.IndoorMapId" asp-route-area="User"><i class="fa fa-layer-group"></i> @localizer["Floors"]</a>
                                                 <a class="btn btn-info btn-xs" asp-controller="IndoorMaps" asp-action="Edit" asp-route-id="@map.IndoorMapId" asp-route-area="User"><i class="fa fa-pencil"></i> @localizer["Edit"]</a>

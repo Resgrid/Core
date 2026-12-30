@@ -4428,4 +4428,22 @@
   <data name="AuditLogTypeLmsStandardsSettingsChanged" xml:space="preserve">
     <value>Налаштування xAPI змінено</value>
   </data>
+  <data name="AuditLogTypeIntakeChannelCreated" xml:space="preserve">
+    <value>Канал прийому створено</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelUpdated" xml:space="preserve">
+    <value>Канал прийому оновлено</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelDeleted" xml:space="preserve">
+    <value>Канал прийому видалено</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberProvisioned" xml:space="preserve">
+    <value>Приватний вхідний диспетчерський номер придбано</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberUpdated" xml:space="preserve">
+    <value>Приватний вхідний диспетчерський номер оновлено</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberReleased" xml:space="preserve">
+    <value>Приватний вхідний диспетчерський номер звільнено</value>
+  </data>
 </root>

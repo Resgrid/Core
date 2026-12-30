@@ -21,6 +21,7 @@ using Resgrid.Web.Helpers;
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	[Area("User")]
+	[DepartmentLocalTime]
 	public class UnitTrackingController : SecureBaseController
 	{
 		private readonly IUnitTrackingService _unitTrackingService;

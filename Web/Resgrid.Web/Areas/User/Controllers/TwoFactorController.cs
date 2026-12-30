@@ -34,6 +34,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	// Authentication and session flows stay available during a department operation lock (ADP plan section 20.2): signing in
 	// and out, locking and unlocking a shared session, and verifying a second factor touch no department data.
 	[Resgrid.Web.Filters.AllowDuringDepartmentLock]
+	[DepartmentLocalTime]
 	public class TwoFactorController : SecureBaseController
 	{
 		private readonly UserManager<IdentityUser> _userManager;

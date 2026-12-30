@@ -62,7 +62,7 @@
     <value>Private Inbound Dispatch Number</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>رقم الهاتف الخاص بقسمك. تتحول الرسائل النصية المرسلة إليه إلى بلاغات معلقة يراجعها المرسلون، ويمكن للأعضاء الاتصال به للوصول إلى القائمة الصوتية.</value>
+    <value>أرقام الهاتف الخاصة بقسمك، مثل رقم لكل موقع. تتحول الرسائل النصية المرسلة إلى الرقم إلى بلاغات معلقة يراجعها المرسلون، ويمكن للأعضاء الاتصال به للوصول إلى القائمة الصوتية.</value>
   </data>
   <data name="AddonTitle" xml:space="preserve">
     <value>الإضافة</value>
@@ -89,7 +89,7 @@
     <value>شراء الإضافة</value>
   </data>
   <data name="ActiveTitle" xml:space="preserve">
-    <value>رقمك</value>
+    <value>أرقامك وقنوات استقبالها</value>
   </data>
   <data name="ProvisionedOn" xml:space="preserve">
     <value>فُعِّل في {0}</value>
@@ -136,17 +136,11 @@
   <data name="Release" xml:space="preserve">
     <value>تحرير الرقم</value>
   </data>
-  <data name="LapsedTitle" xml:space="preserve">
-    <value>الرقم معلّق</value>
-  </data>
   <data name="LapsedText" xml:space="preserve">
     <value>توقف {0} عن استقبال الرسائل والمكالمات عند انتهاء الإضافة. سيُحرَّر في {1} ما لم تُجدَّد الإضافة.</value>
   </data>
   <data name="Reactivate" xml:space="preserve">
     <value>إعادة الرقم إلى الخدمة</value>
-  </data>
-  <data name="ReleaseNow" xml:space="preserve">
-    <value>تحريره الآن</value>
   </data>
   <data name="ProvisioningText" xml:space="preserve">
     <value>شراء {0} قيد التنفيذ. حدّث هذه الصفحة بعد دقيقة.</value>
@@ -185,13 +179,13 @@
     <value>الموقع</value>
   </data>
   <data name="ProvisionConfirm" xml:space="preserve">
-    <value>تفعيل {0} رقمًا لقسمك؟</value>
+    <value>هل تريد تخصيص {0} لقسمك؟</value>
   </data>
   <data name="Provision" xml:space="preserve">
     <value>تفعيل</value>
   </data>
   <data name="Provisioned" xml:space="preserve">
-    <value>أصبح {0} رقم قسمك الآن.</value>
+    <value>أصبح {0} تابعًا لقسمك الآن.</value>
   </data>
   <data name="ProvisionFailed" xml:space="preserve">
     <value>تعذّر على شركة الاتصالات توفير هذا الرقم. اختر رقمًا آخر.</value>
@@ -215,7 +209,7 @@
     <value>يحتاج قسمك أولًا إلى إضافة Private Inbound Dispatch Number.</value>
   </data>
   <data name="Error.AlreadyHasNumber" xml:space="preserve">
-    <value>لدى قسمك رقم بالفعل.</value>
+    <value>يملك قسمك بالفعل كل الأرقام التي تدفع عنها إضافته.</value>
   </data>
   <data name="Error.CountryNotAllowed" xml:space="preserve">
     <value>الأرقام في هذا البلد غير متاحة لقسمك.</value>
@@ -236,13 +230,13 @@
     <value>الرقم يستقبل الرسائل فقط: تتحول إلى بلاغات معلقة، وتصل أي ردود من رقم Resgrid الرئيسي.</value>
   </data>
   <data name="BillingLapseNote" xml:space="preserve">
-    <value>إذا انتهت الإضافة، يتوقف الرقم عن استقبال الرسائل والمكالمات ويُحرَّر بعد {0} يومًا ما لم تجدّد.</value>
+    <value>إذا انتهت الإضافة، تتوقف أرقامك عن استقبال الرسائل والمكالمات وتُعاد بعد {0} يومًا ما لم تجددها.</value>
   </data>
   <data name="BillingVoiceNote" xml:space="preserve">
     <value>يتطلب الاستقبال الصوتي للمتصلين من غير الأعضاء إضافة Enhanced AI.</value>
   </data>
   <data name="ManageNumber" xml:space="preserve">
-    <value>إدارة رقمك</value>
+    <value>إدارة أرقامك</value>
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>رقم الإرسال الوارد الخاص</value>
@@ -954,4 +948,91 @@
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>قد تكون تقارير هذا الشهر غير مكتملة لأن بعض السجلات الأصلية انتهت صلاحيتها قبل بدء العدّ الدائم.</value></data>
   <data name="Feedback.Saved" xml:space="preserve"><value>تم حفظ تغييراتك.</value></data>
   <data name="Feedback.Rejected" xml:space="preserve"><value>تعذّر حفظ تغييراتك. تحقّق من الحقول وحدّث الصفحة ثم حاول مرة أخرى.</value></data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Status.Active" xml:space="preserve">
+    <value>قيد الخدمة</value>
+  </data>
+  <data name="Status.Lapsed" xml:space="preserve">
+    <value>معلّق</value>
+  </data>
+  <data name="Status.Provisioning" xml:space="preserve">
+    <value>قيد الإعداد</value>
+  </data>
+  <data name="TextChannel" xml:space="preserve">
+    <value>قناة الرسائل النصية</value>
+  </data>
+  <data name="PhoneChannel" xml:space="preserve">
+    <value>قناة الهاتف</value>
+  </data>
+  <data name="ChannelOff" xml:space="preserve">
+    <value>متوقفة</value>
+  </data>
+  <data name="ChannelNotSupported" xml:space="preserve">
+    <value>غير مدعوم في هذا الرقم</value>
+  </data>
+  <data name="ChannelNone" xml:space="preserve">
+    <value>لا يوجد</value>
+  </data>
+  <data name="ChannelSetUp" xml:space="preserve">
+    <value>إعداد قناة</value>
+  </data>
+  <data name="StopQuantity" xml:space="preserve">
+    <value>منذ {0} يملك القسم أرقامًا أكثر مما تدفع عنه إضافته، لذلك لم يعد هذا الرقم مشمولًا.</value>
+  </data>
+  <data name="StopReleaseOnQuantity" xml:space="preserve">
+    <value>سيُعاد الرقم إلى شركة الاتصالات في {0}. ادفع مقابل أرقام أكثر قبل ذلك للاحتفاظ به.</value>
+  </data>
+  <data name="NumbersHeld" xml:space="preserve">
+    <value>يملك قسمك {0} من أصل {1} من الأرقام التي تدفع عنها إضافته.</value>
+  </data>
+  <data name="NumbersHelp" xml:space="preserve">
+    <value>يمكن لكل رقم أن يغذي قناة استقبال نصية واحدة وقناة استقبال هاتفية واحدة.</value>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>يملك قسمك بالفعل كل الأرقام التي تدفع عنها إضافته. يمكن للعضو المدير إضافة المزيد هنا، وإذا لم يظهر الخيار فتواصل مع Resgrid.</value>
+  </data>
+  <data name="QuantityLabel" xml:space="preserve">
+    <value>عدد الأرقام المدفوعة</value>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>تغيير</value>
+  </data>
+  <data name="QuantityPrice" xml:space="preserve">
+    <value>{0} لكل رقم شهريًا</value>
+  </data>
+  <data name="QuantityHelp" xml:space="preserve">
+    <value>تُحتسب الأرقام الإضافية فورًا عن بقية فترة الفوترة. ويسري العدد الأقل من تاريخ الفوترة التالي، وإذا كان لدى قسمك حينها أرقام أكثر مما يدفع عنه، تتوقف أحدثها عن استقبال الرسائل والمكالمات ثم تُعاد لاحقًا.</value>
+  </data>
+  <data name="QuantityConfirm" xml:space="preserve">
+    <value>هل تريد إضافة هذه الأرقام؟ سيُخصم من قسمك الآن عن بقية فترة الفوترة، ثم كل شهر.</value>
+  </data>
+  <data name="QuantityScheduled" xml:space="preserve">
+    <value>اعتبارًا من {0} يكون عدد الأرقام التي تدفع عنها الإضافة {1}.</value>
+  </data>
+  <data name="QuantitySet" xml:space="preserve">
+    <value>عدد الأرقام التي تدفع عنها الإضافة الآن: {0}.</value>
+  </data>
+  <data name="QuantityReduced" xml:space="preserve">
+    <value>عدد الأرقام التي ستدفع عنها الإضافة من تاريخ الفوترة التالي: {0}.</value>
+  </data>
+  <data name="QuantityStale" xml:space="preserve">
+    <value>تغيّر عدد الأرقام المدفوعة في هذه الأثناء. تحقق منه وحاول مجددًا.</value>
+  </data>
+  <data name="QuantityRange" xml:space="preserve">
+    <value>اختر عددًا بين 1 و{0}.</value>
+  </data>
+  <data name="QuantityUnavailable" xml:space="preserve">
+    <value>لا يمكن تغيير العدد لأن الاشتراك لا يتجدد أو يُدار خارج هذه الصفحة.</value>
+  </data>
+  <data name="QuantityFailed" xml:space="preserve">
+    <value>تعذّر تغيير العدد. تحقق من وسيلة الدفع أو حاول لاحقًا.</value>
+  </data>
+  <data name="BillingQuantityNote" xml:space="preserve">
+    <value>السعر لكل رقم. يمكن للعضو المدير إضافة أرقام أو إزالتها في صفحة Private Inbound Dispatch Number.</value>
+  </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>لكل رقم</value>
+  </data>
 </root>

@@ -9,6 +9,7 @@ using Moq;
 using NUnit.Framework;
 using Resgrid.Config;
 using Resgrid.Model;
+using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Identity;
 using Resgrid.Model.Providers;
@@ -40,6 +41,9 @@ namespace Resgrid.Tests.Services
 		private Mock<ICommunicationService> _communication;
 		private Mock<IGeoLocationProvider> _geo;
 		private Mock<IAddressService> _addresses;
+		private Mock<IEventAggregator> _events;
+		private List<AuditEvent> _audits;
+		private int _paid;
 		private DepartmentPhoneNumbersService _service;
 		private Department _department;
 		private string _textToCall;
@@ -59,6 +63,10 @@ namespace Resgrid.Tests.Services
 			DedicatedNumberAddonConfig.ReleaseWarningDays = "15,5,1";
 
 			_repository = new MemoryNumbers();
+			_paid = 1;
+			_audits = new List<AuditEvent>();
+			_events = new Mock<IEventAggregator>();
+			_events.Setup(e => e.SendMessage(It.IsAny<AuditEvent>())).Callback((AuditEvent audit) => _audits.Add(audit));
 			_addon = true;
 			_plan = true;
 			_delivered = true;
@@ -66,13 +74,13 @@ namespace Resgrid.Tests.Services
 			_access = new Mock<IDedicatedNumberAccessService>();
 			_access.Setup(a => a.GetAccessAsync(It.IsAny<int>())).ReturnsAsync(() => new DedicatedNumberAccess
 			{
-				HasBillingRelationship = _plan == true, IsOffered = true, HasActiveAddon = _addon == true, BillingProvider = "Stripe", AllowedCountries = _allowedCountries
+				HasBillingRelationship = _plan == true, IsOffered = true, HasActiveAddon = _addon == true, BillingProvider = "Stripe", AllowedCountries = _allowedCountries, PaidNumbers = _paid
 			});
 			_access.Setup(a => a.HasActiveAddonAsync(It.IsAny<int>())).ReturnsAsync(() => _addon == true);
 			_access.Setup(a => a.GetActiveAddonStateAsync(It.IsAny<int>())).ReturnsAsync(() => _addon);
 			// The real service reads the plan only while the add-on is paid (DedicatedNumberAccessServiceTests).
 			_access.Setup(a => a.GetPaymentStateAsync(It.IsAny<int>())).ReturnsAsync(() => _addon == true
-				? new DedicatedNumberPaymentState { AddonActive = true, PaidEntityPlan = _plan }
+				? new DedicatedNumberPaymentState { AddonActive = true, PaidEntityPlan = _plan, PaidNumbers = _paid }
 				: new DedicatedNumberPaymentState { AddonActive = _addon });
 
 			_carrier = new Mock<INumberProvider>();
@@ -113,7 +121,7 @@ namespace Resgrid.Tests.Services
 			_addresses = new Mock<IAddressService>();
 
 			_service = new DepartmentPhoneNumbersService(_repository, _access.Object, _carrier.Object, _phoneNumbers.Object, _channels.Object, _settings.Object,
-				_departments.Object, _communication.Object, _geo.Object, _addresses.Object);
+				_departments.Object, _communication.Object, _geo.Object, _addresses.Object, _events.Object);
 		}
 
 		[TearDown]
@@ -137,6 +145,9 @@ namespace Resgrid.Tests.Services
 			_repository.Rows.Add(row);
 			return row;
 		}
+
+		/// <summary>The department's one held number (null when it holds none).</summary>
+		private string OnlyId() => _repository.Rows.SingleOrDefault(r => r.DepartmentId == DepartmentId && r.IsHeld)?.DepartmentPhoneNumberId;
 
 		private DepartmentPhoneNumber Row(string id) => _repository.Rows.Single(r => r.DepartmentPhoneNumberId == id);
 
@@ -238,19 +249,19 @@ namespace Resgrid.Tests.Services
 		{
 			Held(DepartmentPhoneNumberStatuses.Active);
 
-			var row = await _service.UpdateIntakeOptionsAsync(DepartmentId, false, true, true, "admin");
+			var row = await _service.UpdateIntakeOptionsAsync(DepartmentId, OnlyId(), false, true, true, "admin");
 
 			row.SmsIntakeEnabled.Should().BeFalse();
 			row.VoiceIntakeEnabled.Should().BeTrue();
 			row.VoiceRecordingEnabled.Should().BeTrue("the recording switch is stored with the other intake options");
-			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Sms, Number, It.IsAny<CancellationToken>()), Times.Once);
-			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Voice, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Sms, Number, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Voice, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 
-			await _service.UpdateIntakeOptionsAsync(DepartmentId, true, true, false, "admin");
+			await _service.UpdateIntakeOptionsAsync(DepartmentId, OnlyId(), true, true, false, "admin");
 			_channels.Verify(c => c.EnsureChannelAsync(DepartmentId, IntakeChannelTypes.Sms, Number, It.IsAny<string>(), "admin", It.IsAny<CancellationToken>()), Times.Once);
 
 			_repository.Rows.Clear();
-			(await FluentActions.Awaiting(() => _service.UpdateIntakeOptionsAsync(DepartmentId, true, true, false, "admin")).Should().ThrowAsync<DedicatedNumberException>())
+			(await FluentActions.Awaiting(() => _service.UpdateIntakeOptionsAsync(DepartmentId, OnlyId(), true, true, false, "admin")).Should().ThrowAsync<DedicatedNumberException>())
 				.Which.Error.Should().Be(DedicatedNumberErrors.NoActiveNumber);
 		}
 
@@ -266,8 +277,8 @@ namespace Resgrid.Tests.Services
 			Row(row.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Lapsed);
 			Row(row.DepartmentPhoneNumberId).ReleaseAfter.Should().Be(releaseAfter);
 			_textToCall.Should().BeNull();
-			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Sms, Number, It.IsAny<CancellationToken>()), Times.Once);
-			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Voice, Number, It.IsAny<CancellationToken>()), Times.Once);
+			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Sms, Number, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Voice, Number, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
 			(await _service.GetByNumberAsync(Number)).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Lapsed, "intake still finds a lapsed number to answer it");
 		}
 
@@ -277,7 +288,7 @@ namespace Resgrid.Tests.Services
 			var row = Held(DepartmentPhoneNumberStatuses.Active);
 			_textToCall = "15555550123";
 
-			(await _service.ReleaseAsync(row.DepartmentPhoneNumberId)).Should().BeTrue();
+			(await _service.ReleaseAsync(row.DepartmentPhoneNumberId, "admin")).Should().BeTrue();
 
 			_textToCall.Should().Be("15555550123");
 			Row(row.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Released);
@@ -292,12 +303,12 @@ namespace Resgrid.Tests.Services
 			_textToCall = "17755550100";
 			_carrier.Setup(c => c.ReleaseDedicatedNumberAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-			(await _service.ReleaseAsync(row.DepartmentPhoneNumberId)).Should().BeFalse();
+			(await _service.ReleaseAsync(row.DepartmentPhoneNumberId, "admin")).Should().BeFalse();
 
 			Row(row.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
 			Row(row.DepartmentPhoneNumberId).LastError.Should().NotBeNullOrEmpty();
 			_textToCall.Should().Be("17755550100");
-			_channels.Verify(c => c.DisableChannelsForAddressAsync(It.IsAny<int>(), It.IsAny<IntakeChannelTypes>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_channels.Verify(c => c.DisableChannelsForAddressAsync(It.IsAny<int>(), It.IsAny<IntakeChannelTypes>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -323,7 +334,7 @@ namespace Resgrid.Tests.Services
 			Row(row.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Lapsed);
 			Row(row.DepartmentPhoneNumberId).ReleaseAfter.Should().Be(t0.AddDays(30), "release is T0 + ReleaseGraceDays, not the lapse time + grace");
 			_textToCall.Should().BeNull();
-			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Sms, Number, It.IsAny<CancellationToken>()), Times.Once);
+			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Sms, Number, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
 
 			(await _service.ProcessLifecycleAsync(t0.AddDays(30).AddMinutes(-1))).Should().Be(0);
 			_carrier.Verify(c => c.ReleaseDedicatedNumberAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -406,7 +417,7 @@ namespace Resgrid.Tests.Services
 			(await _service.ProcessLifecycleAsync(DateTime.UtcNow)).Should().Be(0);
 			Row(lapsed.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Lapsed);
 
-			(await FluentActions.Awaiting(() => _service.ReactivateAsync(DepartmentId, "admin")).Should().ThrowAsync<DedicatedNumberException>())
+			(await FluentActions.Awaiting(() => _service.ReactivateAsync(DepartmentId, OnlyId(), "admin")).Should().ThrowAsync<DedicatedNumberException>())
 				.Which.Error.Should().Be(DedicatedNumberErrors.PlanRequired);
 		}
 
@@ -740,12 +751,12 @@ namespace Resgrid.Tests.Services
 			var lapsed = Held(DepartmentPhoneNumberStatuses.Lapsed, releaseAfter: DateTime.UtcNow.AddDays(3));
 			lapsed.ReleaseWarningsSent = 3;
 			_addon = false;
-			(await FluentActions.Awaiting(() => _service.ReactivateAsync(DepartmentId, "admin")).Should().ThrowAsync<DedicatedNumberException>())
+			(await FluentActions.Awaiting(() => _service.ReactivateAsync(DepartmentId, OnlyId(), "admin")).Should().ThrowAsync<DedicatedNumberException>())
 				.Which.Error.Should().Be(DedicatedNumberErrors.AddonRequired);
 
 			_addon = true;
 			_plan = null;
-			(await _service.ReactivateAsync(DepartmentId, "admin")).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active, "an unreadable plan does not block the admin");
+			(await _service.ReactivateAsync(DepartmentId, OnlyId(), "admin")).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active, "an unreadable plan does not block the admin");
 			Row(lapsed.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
 			Row(lapsed.DepartmentPhoneNumberId).ReleaseWarningsSent.Should().Be(0);
 		}
@@ -796,8 +807,8 @@ namespace Resgrid.Tests.Services
 		[Test]
 		public async Task Two_admins_buying_different_numbers_at_once_buy_one()
 		{
-			// PR #588: both requests passed the "already has a number" read before either claim landed. The department index lets only one
-			// claim insert; the other is refused before the carrier is asked.
+			// PR #588: both requests passed the "already has a number" read before either claim landed. The claim counts what
+			// the department holds as it inserts; the other is refused before the carrier is asked.
 			_repository.BeforeInsert = entity =>
 			{
 				_repository.BeforeInsert = null;
@@ -904,7 +915,7 @@ namespace Resgrid.Tests.Services
 			_addon = true;
 			_repository.FailNextRoutingStateWrite = true;
 
-			(await _service.ReactivateAsync(DepartmentId, "admin")).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
+			(await _service.ReactivateAsync(DepartmentId, OnlyId(), "admin")).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
 
 			storedDuringRouting.Should().Be(DepartmentPhoneNumbersService.RoutingIncompleteError, "the marker is stored with the reactivation, before routing starts");
 			Row(lapsed.DepartmentPhoneNumberId).LastError.Should().Be(DepartmentPhoneNumbersService.RoutingIncompleteError,
@@ -1002,13 +1013,47 @@ namespace Resgrid.Tests.Services
 
 			// Paying again: the admin cannot reactivate it, and neither does the paying sweep; it finishes the release instead.
 			_addon = true;
-			(await _service.ReactivateAsync(DepartmentId, "admin")).Should().BeNull();
+			(await _service.ReactivateAsync(DepartmentId, OnlyId(), "admin")).Should().BeNull();
 			Row(row.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Lapsed);
 
 			_carrier.Setup(c => c.ReleaseDedicatedNumberAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 			(await _service.ProcessLifecycleAsync(row.ReleaseAfter.Value.AddHours(2))).Should().Be(1);
 			Row(row.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Released);
 			_channels.Verify(c => c.EnsureChannelAsync(It.IsAny<int>(), It.IsAny<IntakeChannelTypes>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		/// <summary>PR #614: a number being released is never restored, so it must not hold the one place the department pays for.</summary>
+		[Test]
+		public async Task A_number_being_released_leaves_its_paid_place_to_the_one_on_hold()
+		{
+			var leaving = Held(DepartmentPhoneNumberStatuses.Active);
+			leaving.ReleasedOn = DateTime.UtcNow;
+			var onHold = Held(DepartmentPhoneNumberStatuses.Lapsed, number: Second, releaseAfter: DateTime.UtcNow.AddDays(5));
+
+			(await _service.ReactivateAsync(DepartmentId, onHold.DepartmentPhoneNumberId, "admin")).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
+		}
+
+		[Test]
+		public async Task A_due_release_is_skipped_when_the_paid_number_began_leaving_after_the_sweeps_billing_read()
+		{
+			var now = DateTime.UtcNow;
+			var main = Held(DepartmentPhoneNumberStatuses.Active);
+			var due = Held(DepartmentPhoneNumberStatuses.Lapsed, number: Second, releaseAfter: now.AddHours(-1));
+			due.AddonInactiveSince = now.AddDays(-30);
+			var reads = 0;
+			_access.Setup(a => a.GetPaymentStateAsync(DepartmentId)).ReturnsAsync(() =>
+			{
+				// The second read is the due release's own recheck: an admin has started releasing the main number meanwhile.
+				if (++reads == 2)
+					Row(main.DepartmentPhoneNumberId).ReleasedOn = now;
+				return new DedicatedNumberPaymentState { AddonActive = true, PaidEntityPlan = true, PaidNumbers = 1 };
+			});
+
+			await _service.ProcessLifecycleAsync(now);
+
+			reads.Should().Be(2);
+			Row(due.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Lapsed, "the next sweep restores it");
+			_carrier.Verify(c => c.ReleaseDedicatedNumberAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -1023,7 +1068,7 @@ namespace Resgrid.Tests.Services
 			Row(row.DepartmentPhoneNumberId).ReleasedOn.Should().BeNull("the carrier answered and kept the number");
 
 			_addon = true;
-			(await _service.ReactivateAsync(DepartmentId, "admin")).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
+			(await _service.ReactivateAsync(DepartmentId, OnlyId(), "admin")).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
 		}
 
 		[TestCase("+1 (775) 555-0100", "+17755550100")]
@@ -1038,6 +1083,112 @@ namespace Resgrid.Tests.Services
 		}
 
 		/// <summary>In-memory DepartmentPhoneNumbers: the statuses the unique index and the queries filter on behave as the SQL does.</summary>
+		private const string Second = "+17755550122", Third = "+17755550133";
+
+		/// <summary>Three numbers in service, the longest held first.</summary>
+		private (DepartmentPhoneNumber Main, DepartmentPhoneNumber Second, DepartmentPhoneNumber Third) ThreeHeld()
+		{
+			var main = Held(DepartmentPhoneNumberStatuses.Active);
+			var second = Held(DepartmentPhoneNumberStatuses.Active, number: Second);
+			var third = Held(DepartmentPhoneNumberStatuses.Active, number: Third);
+			(main.CreatedOn, second.CreatedOn, third.CreatedOn) = (DateTime.UtcNow.AddDays(-30), DateTime.UtcNow.AddDays(-20), DateTime.UtcNow.AddDays(-10));
+			(second.ProviderNumberId, third.ProviderNumberId) = ("PN2", "PN3");
+			return (main, second, third);
+		}
+
+		[Test]
+		public async Task A_department_holds_as_many_numbers_as_it_pays_for_each_with_its_own_channels()
+		{
+			_paid = 3;
+			foreach (var number in new[] { Number, Second, Third })
+				(await _service.ProvisionAsync(DepartmentId, number, "admin")).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
+
+			(await FluentActions.Awaiting(() => _service.ProvisionAsync(DepartmentId, "+17755550144", "admin")).Should().ThrowAsync<DedicatedNumberException>())
+				.Which.Error.Should().Be(DedicatedNumberErrors.AlreadyHasNumber);
+
+			foreach (var number in new[] { Number, Second, Third })
+				foreach (var type in new[] { IntakeChannelTypes.Sms, IntakeChannelTypes.Voice })
+					_channels.Verify(c => c.EnsureChannelAsync(DepartmentId, type, number, It.IsAny<string>(), "admin", It.IsAny<CancellationToken>()), Times.Once);
+			_textToCall.Should().Be("17755550100", "the longest-held number stays the main one");
+		}
+
+		[Test]
+		public async Task Intake_switches_and_a_release_touch_only_the_chosen_number()
+		{
+			_paid = 3;
+			var (main, second, third) = ThreeHeld();
+			_textToCall = "17755550100";
+
+			await _service.UpdateIntakeOptionsAsync(DepartmentId, second.DepartmentPhoneNumberId, false, true, false, "admin");
+			Row(second.DepartmentPhoneNumberId).SmsIntakeEnabled.Should().BeFalse();
+			Row(main.DepartmentPhoneNumberId).SmsIntakeEnabled.Should().BeTrue();
+			Row(third.DepartmentPhoneNumberId).SmsIntakeEnabled.Should().BeTrue();
+			_channels.Verify(c => c.DisableChannelsForAddressAsync(DepartmentId, IntakeChannelTypes.Sms, Second, "admin", It.IsAny<CancellationToken>()), Times.Once);
+
+			(await _service.ReleaseAsync(main.DepartmentPhoneNumberId, "admin")).Should().BeTrue();
+			_carrier.Verify(c => c.ReleaseDedicatedNumberAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+			Row(second.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
+			_textToCall.Should().Be("17755550122", "the next longest-held number becomes the main one");
+		}
+
+		[Test]
+		public async Task Another_departments_number_cannot_be_changed()
+		{
+			var theirs = Held(DepartmentPhoneNumberStatuses.Active, departmentId: 7);
+
+			(await FluentActions.Awaiting(() => _service.UpdateIntakeOptionsAsync(DepartmentId, theirs.DepartmentPhoneNumberId, false, false, false, "admin"))
+				.Should().ThrowAsync<DedicatedNumberException>()).Which.Error.Should().Be(DedicatedNumberErrors.NoActiveNumber);
+			(await _service.GetForDepartmentAsync(DepartmentId, theirs.DepartmentPhoneNumberId)).Should().BeNull();
+			(await _service.ReactivateAsync(DepartmentId, theirs.DepartmentPhoneNumberId, "admin")).Should().BeNull();
+		}
+
+		[Test]
+		public async Task Paying_for_fewer_numbers_stops_warns_about_and_releases_only_the_newest()
+		{
+			var (main, second, third) = ThreeHeld();
+			_paid = 2;
+			var t0 = DateTime.UtcNow;
+
+			await _service.ProcessLifecycleAsync(t0);
+			Row(main.DepartmentPhoneNumberId).AddonInactiveSince.Should().BeNull();
+			Row(second.DepartmentPhoneNumberId).AddonInactiveSince.Should().BeNull();
+			Row(third.DepartmentPhoneNumberId).AddonInactiveSince.Should().Be(t0);
+			_sent.Should().NotBeEmpty().And.OnlyContain(s => s.Text.Contains(Third) && !s.Text.Contains(Number));
+
+			await _service.ProcessLifecycleAsync(t0.AddHours(72));
+			Row(third.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Lapsed);
+
+			// It cannot be put back over the paid quantity, and it comes back by itself once the department pays for it again.
+			(await FluentActions.Awaiting(() => _service.ReactivateAsync(DepartmentId, third.DepartmentPhoneNumberId, "admin")).Should().ThrowAsync<DedicatedNumberException>())
+				.Which.Error.Should().Be(DedicatedNumberErrors.AlreadyHasNumber);
+			_paid = 3;
+			await _service.ProcessLifecycleAsync(t0.AddHours(73));
+			Row(third.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Active);
+
+			_paid = 2;
+			await _service.ProcessLifecycleAsync(t0.AddDays(10));
+			await _service.ProcessLifecycleAsync(t0.AddDays(13));
+			await _service.ProcessLifecycleAsync(t0.AddDays(40));
+			Row(third.DepartmentPhoneNumberId).Status.Should().Be((int)DepartmentPhoneNumberStatuses.Released);
+			_carrier.Verify(c => c.ReleaseDedicatedNumberAsync("PN3", It.IsAny<CancellationToken>()), Times.Once);
+			_carrier.Verify(c => c.ReleaseDedicatedNumberAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task Setting_up_changing_and_releasing_a_number_are_audited_with_who_and_from_where()
+		{
+			var actor = new DedicatedNumberActor("admin", "203.0.113.7", "Fixture browser");
+			var row = await _service.ProvisionAsync(DepartmentId, Number, actor);
+			await _service.UpdateIntakeOptionsAsync(DepartmentId, row.DepartmentPhoneNumberId, false, false, false, actor);
+			await _service.ReleaseAsync(row.DepartmentPhoneNumberId, actor);
+
+			_audits.Select(a => a.Type).Should().Equal(AuditLogTypes.DedicatedNumberProvisioned, AuditLogTypes.DedicatedNumberUpdated, AuditLogTypes.DedicatedNumberReleased);
+			_audits.Should().OnlyContain(a => a.DepartmentId == DepartmentId && a.UserId == "admin" && a.IpAddress == "203.0.113.7" && a.UserAgent == "Fixture browser" && a.Successful);
+			_audits[0].After.Should().Contain(Number);
+			_audits[1].Before.Should().Contain("\"SmsIntakeEnabled\":true");
+			_audits[1].After.Should().Contain("\"SmsIntakeEnabled\":false");
+		}
+
 		private sealed class MemoryNumbers : IDepartmentPhoneNumbersRepository
 		{
 			public readonly List<DepartmentPhoneNumber> Rows = new List<DepartmentPhoneNumber>();
@@ -1062,6 +1213,17 @@ namespace Resgrid.Tests.Services
 			/// <summary>Runs just before an insert is checked: a concurrent request's write landing between a check and the insert.</summary>
 			public Action<DepartmentPhoneNumber> BeforeInsert;
 
+			public Task<bool> TryClaimAsync(DepartmentPhoneNumber row, int maxHeld, CancellationToken cancellationToken = default)
+			{
+				BeforeInsert?.Invoke(row);
+				if (Rows.Count(r => r.IsHeld && r.DepartmentId == row.DepartmentId) >= maxHeld)
+					return Task.FromResult(false);
+				if (Rows.Any(r => r.IsHeld && r.PhoneNumber == row.PhoneNumber))
+					throw new InvalidOperationException("Cannot insert duplicate key row in object 'DepartmentPhoneNumbers' with unique index 'UX_DepartmentPhoneNumbers_Number'.");
+				Rows.Add(Copy(row));
+				return Task.FromResult(true);
+			}
+
 			/// <summary>Runs just before a conditional write: a concurrent writer landing between a read and the write.</summary>
 			public Action<string> BeforeConditionalWrite;
 
@@ -1071,9 +1233,6 @@ namespace Resgrid.Tests.Services
 				// UX_DepartmentPhoneNumbers_Number: one Provisioning / Active / Lapsed row per number.
 				if (entity.IsHeld && Rows.Any(r => r.IsHeld && r.PhoneNumber == entity.PhoneNumber))
 					throw new InvalidOperationException("Cannot insert duplicate key row in object 'DepartmentPhoneNumbers' with unique index 'UX_DepartmentPhoneNumbers_Number'.");
-				// UX_DepartmentPhoneNumbers_DepartmentHeld: one Provisioning / Active / Lapsed row per department.
-				if (entity.IsHeld && Rows.Any(r => r.IsHeld && r.DepartmentId == entity.DepartmentId))
-					throw new InvalidOperationException("Cannot insert duplicate key row in object 'DepartmentPhoneNumbers' with unique index 'UX_DepartmentPhoneNumbers_DepartmentHeld'.");
 				Rows.Add(Copy(entity));
 				return Task.FromResult(entity);
 			}

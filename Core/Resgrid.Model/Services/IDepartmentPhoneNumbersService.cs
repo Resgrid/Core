@@ -11,8 +11,19 @@ namespace Resgrid.Model.Services
 	/// </summary>
 	public interface IDepartmentPhoneNumbersService
 	{
-		/// <summary>The department's Active number, else null.</summary>
+		/// <summary>
+		/// The department's main number: its longest-held Active one, else null. A department may hold several (one per site, say); anything
+		/// about a particular number reads it with <see cref="GetForDepartmentAsync"/> or <see cref="GetByNumberAsync"/>.
+		/// </summary>
 		Task<DepartmentPhoneNumber> GetActiveForDepartmentAsync(int departmentId);
+
+		/// <summary>The department's number by id, of any status; null when the department has no such number.</summary>
+		Task<DepartmentPhoneNumber> GetForDepartmentAsync(int departmentId, string departmentPhoneNumberId);
+
+		/// <summary>
+		/// Checks (and with <paramref name="repair"/> restores) the carrier-side voice fallback on every Active voice number of the
+		/// department. Verified only when all of them are; otherwise the first number's problem.
+		/// </summary>
 		Task<Providers.PrivateVoiceFallbackStatus> VerifyPrivateVoiceFallbackAsync(int departmentId, bool repair, CancellationToken token);
 
 		/// <summary>The department's numbers of any status, newest first.</summary>
@@ -42,36 +53,38 @@ namespace Resgrid.Model.Services
 			CancellationToken cancellationToken = default);
 
 		/// <summary>
-		/// Buys the number for the department (requires the add-on; one Active number per department), points its SMS and voice
-		/// webhooks at Resgrid, ensures the SMS + Voice intake channels and mirrors it into TextToCallNumber.
+		/// Buys the number for the department (requires the add-on, and fewer numbers held than it pays for), points its SMS and voice
+		/// webhooks at Resgrid, ensures the number's own SMS + Voice intake channels and, for the first number, mirrors it into
+		/// TextToCallNumber.
 		/// </summary>
-		Task<DepartmentPhoneNumber> ProvisionAsync(int departmentId, string phoneNumber, string userId, CancellationToken cancellationToken = default);
+		Task<DepartmentPhoneNumber> ProvisionAsync(int departmentId, string phoneNumber, DedicatedNumberActor actor, CancellationToken cancellationToken = default);
 
 		/// <summary>
-		/// Turns SMS / voice intake, and the recording of voice intake calls (M0332; the caller must accept it at the gate), on the
-		/// department's Active number on or off.
+		/// Turns SMS / voice intake, and the recording of voice intake calls (M0332; the caller must accept it at the gate), on one of the
+		/// department's Active numbers on or off.
 		/// </summary>
-		Task<DepartmentPhoneNumber> UpdateIntakeOptionsAsync(int departmentId, bool smsIntakeEnabled, bool voiceIntakeEnabled, bool voiceRecordingEnabled,
-			string userId, CancellationToken cancellationToken = default);
+		Task<DepartmentPhoneNumber> UpdateIntakeOptionsAsync(int departmentId, string departmentPhoneNumberId, bool smsIntakeEnabled, bool voiceIntakeEnabled,
+			bool voiceRecordingEnabled, DedicatedNumberActor actor, CancellationToken cancellationToken = default);
 
-		/// <summary>Marks the department's Active number Lapsed (add-on ended) with a release date; intake stops.</summary>
+		/// <summary>Marks the department's Active numbers Lapsed (add-on ended) with a release date; intake stops.</summary>
 		Task MarkLapsedAsync(int departmentId, DateTime releaseAfterUtc, CancellationToken cancellationToken = default);
 
 		/// <summary>Returns the number to the carrier and marks it Released (department deletion, cancellation after grace).</summary>
-		Task<bool> ReleaseAsync(string departmentPhoneNumberId, CancellationToken cancellationToken = default);
+		Task<bool> ReleaseAsync(string departmentPhoneNumberId, DedicatedNumberActor actor, CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// Worker 80 (plan §8 D10/D12): for each department holding a number, records T0 when it is first seen to have stopped paying,
 		/// warns its admins (stopped, then before release), lapses the number at T0 + LapseDelayHours, releases it at T0 + ReleaseGraceDays,
-		/// and restores it when payment resumes before release. Unknown billing changes nothing. Returns numbers whose status changed.
+		/// and restores it when payment resumes before release. While the add-on pays for fewer numbers than the department has in service, the
+		/// newest ones over the paid quantity go the same way. Unknown billing changes nothing. Returns numbers whose status changed.
 		/// </summary>
 		Task<int> ProcessLifecycleAsync(DateTime nowUtc, CancellationToken cancellationToken = default);
 
 		/// <summary>
-		/// Puts the department's Lapsed number back in service once the add-on is active again (before it was released): Active, release
-		/// date cleared, intake channels re-enabled and TextToCallNumber restored. Null when there is no Lapsed number to restore.
+		/// Puts the department's Lapsed number back in service once the add-on pays for it again (before it was released): Active, release
+		/// date cleared and intake channels re-enabled. Null when the number is not the department's Lapsed (or already Active) one.
 		/// </summary>
-		Task<DepartmentPhoneNumber> ReactivateAsync(int departmentId, string userId, CancellationToken cancellationToken = default);
+		Task<DepartmentPhoneNumber> ReactivateAsync(int departmentId, string departmentPhoneNumberId, DedicatedNumberActor actor, CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// Department deletion: returns numbers read before the department's rows were purged to the carrier (best effort, logged).

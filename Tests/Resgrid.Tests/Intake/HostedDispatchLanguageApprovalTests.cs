@@ -75,7 +75,7 @@ public sealed class HostedDispatchLanguageApprovalTests
 			.ReturnsAsync(new DepartmentMember { DepartmentId = DepartmentId, UserId = OwnerId });
 
 		_numbers = new Mock<IDepartmentPhoneNumbersService>();
-		_numbers.Setup(n => n.GetActiveForDepartmentAsync(DepartmentId)).ReturnsAsync(new DepartmentPhoneNumber
+		_numbers.Setup(n => n.GetForDepartmentAsync(DepartmentId, It.IsAny<string>())).ReturnsAsync(new DepartmentPhoneNumber
 		{
 			DepartmentId = DepartmentId, DepartmentPhoneNumberId = NumberId, PhoneNumber = "+15555550100",
 			Status = (int)DepartmentPhoneNumberStatuses.Active, SmsCapable = true, SmsIntakeEnabled = true
@@ -312,7 +312,7 @@ public sealed class HostedDispatchLanguageApprovalTests
 	public async Task Replaced_number_approval_and_a_failed_audit_write_cannot_enable_processing()
 	{
 		var preview = await ReviewAsync();
-		_numbers.Setup(n => n.GetActiveForDepartmentAsync(DepartmentId)).ReturnsAsync(new DepartmentPhoneNumber
+		_numbers.Setup(n => n.GetForDepartmentAsync(DepartmentId, It.IsAny<string>())).ReturnsAsync(new DepartmentPhoneNumber
 		{
 			DepartmentId = DepartmentId, DepartmentPhoneNumberId = "replacement", Status = (int)DepartmentPhoneNumberStatuses.Active,
 			PhoneNumber = "+15555550101", SmsCapable = true, SmsIntakeEnabled = true

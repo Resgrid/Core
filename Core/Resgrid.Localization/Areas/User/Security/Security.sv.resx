@@ -4428,4 +4428,22 @@
   <data name="AuditLogTypeLmsStandardsSettingsChanged" xml:space="preserve">
     <value>xAPI-inställningar ändrade</value>
   </data>
+  <data name="AuditLogTypeIntakeChannelCreated" xml:space="preserve">
+    <value>Intagskanal skapad</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelUpdated" xml:space="preserve">
+    <value>Intagskanal uppdaterad</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelDeleted" xml:space="preserve">
+    <value>Intagskanal borttagen</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberProvisioned" xml:space="preserve">
+    <value>Privat inkommande larmnummer skaffat</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberUpdated" xml:space="preserve">
+    <value>Privat inkommande larmnummer uppdaterat</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberReleased" xml:space="preserve">
+    <value>Privat inkommande larmnummer frisläppt</value>
+  </data>
 </root>

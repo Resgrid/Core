@@ -369,7 +369,10 @@ namespace Resgrid.Services
 			{
 				string soundType = SoundCode(PushSoundTypes.ModernMessage);
 
-				var eventCode = string.Format("M{0}", message.MessageId);
+				// A notice with no saved message (a weather alert) carries its own code; "M0" would open nothing.
+				var eventCode = !string.IsNullOrWhiteSpace(message.Id)
+					? message.Id
+					: string.Format("M{0}", message.MessageId);
 
 				try
 				{

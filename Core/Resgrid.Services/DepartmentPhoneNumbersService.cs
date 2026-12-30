@@ -6,8 +6,10 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 using Resgrid.Config;
 using Resgrid.Model;
+using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Identity;
 using Resgrid.Model.Providers;
@@ -19,15 +21,18 @@ namespace Resgrid.Services
 	/// <summary>
 	/// Dedicated department numbers (Dedicated Number add-on, PlanAddonTypes 7; call-intake-and-ai-destinations-plan.md D1/D5, §8 D10–D13).
 	/// A department with the add-on searches (country, state / province, city, postal code, area code, digits or near its address) and
-	/// buys one Twilio number; it routes inbound SMS to intake (inbound only) and inbound voice to the member IVR and Enhanced AI voice
-	/// intake. The Active number is mirrored into the legacy TextToCallNumber setting (DepartmentSettingTypes 10).
+	/// buys Twilio numbers, as many as the add-on's quantity pays for (M0515; one per site, say). Each routes its inbound SMS to intake
+	/// (inbound only) and its inbound voice to the member IVR and Enhanced AI voice intake through its own text and phone channel. One of
+	/// them, the main number, is mirrored into the legacy TextToCallNumber setting (DepartmentSettingTypes 10).
 	/// <para>
 	/// Stopped paying (D10) = no paid add-on interval, or the plan known not to be an active paid entity plan; unknown billing changes
 	/// nothing. T0 (<see cref="DepartmentPhoneNumber.AddonInactiveSince"/>) is when worker 80 first sees it. Intake stops at
 	/// T0 + <see cref="DedicatedNumberAddonConfig.LapseDelayHours"/> (Lapsed), the number is released at T0 +
 	/// <see cref="DedicatedNumberAddonConfig.ReleaseGraceDays"/>, and paying again before release restores it. The department's active
-	/// admins are warned at T0 and <see cref="DedicatedNumberAddonConfig.ReleaseWarningDays"/> before release (D12).
+	/// admins are warned at T0 and <see cref="DedicatedNumberAddonConfig.ReleaseWarningDays"/> before release (D12). An add-on that pays for
+	/// fewer numbers than are in service covers the longest-held ones; the newer ones go through the same stop, warnings and release.
 	/// </para>
+	/// <para>Every purchase, change, hold, restore and release is audited here, the worker's as well as an admin's.</para>
 	/// </summary>
 	public sealed class DepartmentPhoneNumbersService : IDepartmentPhoneNumbersService
 	{
@@ -60,10 +65,12 @@ namespace Resgrid.Services
 		private readonly ICommunicationService _communication;
 		private readonly IGeoLocationProvider _geo;
 		private readonly IAddressService _addresses;
+		private readonly IEventAggregator _events;
 
 		public DepartmentPhoneNumbersService(IDepartmentPhoneNumbersRepository repository, IDedicatedNumberAccessService access, INumberProvider carrier,
 			IPhoneNumberProcesserProvider phoneNumbers, IIntakeChannelsService intakeChannels, IDepartmentSettingsService settings,
-			IDepartmentsService departments, ICommunicationService communication, IGeoLocationProvider geo, IAddressService addresses)
+			IDepartmentsService departments, ICommunicationService communication, IGeoLocationProvider geo, IAddressService addresses,
+			IEventAggregator events)
 		{
 			_repository = repository;
 			_access = access;
@@ -75,18 +82,45 @@ namespace Resgrid.Services
 			_communication = communication;
 			_geo = geo;
 			_addresses = addresses;
+			_events = events;
 		}
 
 		public async Task<DepartmentPhoneNumber> GetActiveForDepartmentAsync(int departmentId) =>
-			(await GetAllForDepartmentAsync(departmentId)).FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active);
+			InService(await GetAllForDepartmentAsync(departmentId)).FirstOrDefault();
+
+		/// <summary>The Active numbers, longest held first (the main number leads); one being released comes after the rest.</summary>
+		private static List<DepartmentPhoneNumber> InService(IEnumerable<DepartmentPhoneNumber> rows) =>
+			LongestHeldFirst(rows.Where(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active)).OrderBy(n => n.ReleasedOn.HasValue).ToList();
+
+		/// <summary>How many Active numbers fill the paid quantity: one being released is leaving and is never restored, so it does not.</summary>
+		private static int StayingInService(IEnumerable<DepartmentPhoneNumber> rows) => InService(rows).Count(n => !n.ReleasedOn.HasValue);
+
+		private static IOrderedEnumerable<DepartmentPhoneNumber> LongestHeldFirst(IEnumerable<DepartmentPhoneNumber> rows) =>
+			rows.OrderBy(n => n.CreatedOn).ThenBy(n => n.DepartmentPhoneNumberId, StringComparer.Ordinal);
+
+		public async Task<DepartmentPhoneNumber> GetForDepartmentAsync(int departmentId, string departmentPhoneNumberId) =>
+			string.IsNullOrWhiteSpace(departmentPhoneNumberId) ? null
+				: (await GetAllForDepartmentAsync(departmentId)).FirstOrDefault(n => string.Equals(n.DepartmentPhoneNumberId, departmentPhoneNumberId, StringComparison.OrdinalIgnoreCase));
 
 		public async Task<PrivateVoiceFallbackStatus> VerifyPrivateVoiceFallbackAsync(int departmentId, bool repair, CancellationToken token)
 		{
-			var number = await GetActiveForDepartmentAsync(departmentId);
-			return number?.DepartmentId == departmentId && number.VoiceCapable && number.Provider == "Twilio" &&
-				!string.IsNullOrWhiteSpace(number.ProviderNumberId) && IntakeChannelAddresses.PhoneNumber(number.PhoneNumber) == number.PhoneNumber
-					? await _carrier.VerifyPrivateVoiceFallbackAsync(number.ProviderNumberId, number.PhoneNumber, repair, token)
-					: PrivateVoiceFallbackStatus.NumberUnavailable;
+			var numbers = InService(await GetAllForDepartmentAsync(departmentId)).Where(n => n.VoiceCapable).ToList();
+			if (numbers.Count == 0)
+				return PrivateVoiceFallbackStatus.NumberUnavailable;
+
+			var result = PrivateVoiceFallbackStatus.Verified;
+			foreach (var number in numbers)
+			{
+				// Every number is checked (and repaired) even after one has failed.
+				var status = number.Provider == "Twilio" && !string.IsNullOrWhiteSpace(number.ProviderNumberId) &&
+					IntakeChannelAddresses.PhoneNumber(number.PhoneNumber) == number.PhoneNumber
+						? await _carrier.VerifyPrivateVoiceFallbackAsync(number.ProviderNumberId, number.PhoneNumber, repair, token)
+						: PrivateVoiceFallbackStatus.NumberUnavailable;
+				if (result == PrivateVoiceFallbackStatus.Verified)
+					result = status;
+			}
+
+			return result;
 		}
 
 		public async Task<List<DepartmentPhoneNumber>> GetAllForDepartmentAsync(int departmentId)
@@ -271,7 +305,7 @@ namespace Resgrid.Services
 
 		private static bool IsAsciiDigit(char c) => c >= '0' && c <= '9';
 
-		public async Task<DepartmentPhoneNumber> ProvisionAsync(int departmentId, string phoneNumber, string userId, CancellationToken cancellationToken = default)
+		public async Task<DepartmentPhoneNumber> ProvisionAsync(int departmentId, string phoneNumber, DedicatedNumberActor actor, CancellationToken cancellationToken = default)
 		{
 			var e164 = NormalizeE164(phoneNumber);
 			if (departmentId <= 0 || e164 == null)
@@ -290,8 +324,8 @@ namespace Resgrid.Services
 			if (country == null || access.AllowedCountries == null || !access.AllowedCountries.Contains(country))
 				throw new DedicatedNumberException(DedicatedNumberErrors.CountryNotAllowed);
 
-			// One number per department: a Lapsed number comes back through ReactivateAsync instead of a second purchase.
-			if ((await GetAllForDepartmentAsync(departmentId)).Any(n => n.IsHeld))
+			// As many numbers as the add-on pays for. A Lapsed number counts: it comes back through ReactivateAsync instead of a new purchase.
+			if ((await GetAllForDepartmentAsync(departmentId)).Count(n => n.IsHeld) >= access.PaidNumbers)
 				throw new DedicatedNumberException(DedicatedNumberErrors.AlreadyHasNumber);
 			if ((await _repository.GetByNumberAsync(e164, HeldStatuses, cancellationToken))?.Any() == true)
 				throw new DedicatedNumberException(DedicatedNumberErrors.NumberUnavailable);
@@ -309,17 +343,18 @@ namespace Resgrid.Services
 				Status = (int)DepartmentPhoneNumberStatuses.Provisioning,
 				SmsIntakeEnabled = true,
 				VoiceIntakeEnabled = false,
-				ProvisionedByUserId = userId,
+				ProvisionedByUserId = actor?.UserId,
 				CreatedOn = now
 			};
 
 			// The Provisioning row claims the number before anything is bought (UX_DepartmentPhoneNumbers_Number), so a failed or crashed
-			// purchase is visible and two departments can never buy the same number. It also claims the department's one number
-			// (UX_DepartmentPhoneNumbers_DepartmentHeld): two admins buying different numbers at once cannot both insert, whatever order
+			// purchase is visible and two departments can never buy the same number. The claim also counts what the department holds, one
+			// claim at a time: admins buying different numbers at once cannot together hold more than the add-on pays for, whatever order
 			// their checks above ran in.
+			bool claimed;
 			try
 			{
-				await _repository.InsertAsync(row, cancellationToken, true);
+				claimed = await _repository.TryClaimAsync(row, access.PaidNumbers, cancellationToken);
 			}
 			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 			{
@@ -329,19 +364,11 @@ namespace Resgrid.Services
 			{
 				if ((await _repository.GetByNumberAsync(e164, HeldStatuses, CancellationToken.None))?.Any(r => r.DepartmentPhoneNumberId != row.DepartmentPhoneNumberId) == true)
 					throw new DedicatedNumberException(DedicatedNumberErrors.NumberUnavailable);
-				if ((await GetAllForDepartmentAsync(departmentId)).Any(n => n.IsHeld && n.DepartmentPhoneNumberId != row.DepartmentPhoneNumberId))
-					throw new DedicatedNumberException(DedicatedNumberErrors.AlreadyHasNumber);
 				throw;
 			}
 
-			// Defense in depth behind the department index: if two claims ever coexist, only the earliest proceeds to the carrier.
-			var claims = (await GetAllForDepartmentAsync(departmentId)).Where(n => n.IsHeld).ToList();
-			var winner = claims.OrderBy(n => n.CreatedOn).ThenBy(n => n.DepartmentPhoneNumberId, StringComparer.Ordinal).FirstOrDefault();
-			if (winner != null && winner.DepartmentPhoneNumberId != row.DepartmentPhoneNumberId)
-			{
-				await FailAsync(row, "Another number request for the department was already in progress.", CancellationToken.None);
+			if (!claimed)
 				throw new DedicatedNumberException(DedicatedNumberErrors.AlreadyHasNumber);
-			}
 
 			CarrierNumberPurchase purchase;
 			try
@@ -370,6 +397,7 @@ namespace Resgrid.Services
 				var error = purchase?.Error ?? "The carrier returned no number.";
 				Framework.Logging.LogError($"Dedicated number purchase failed for DepartmentId: {departmentId}, number {e164}: {error}");
 				await FailAsync(row, error, CancellationToken.None);
+				Audit(row, actor, AuditLogTypes.DedicatedNumberProvisioned, null, "PurchaseFailed", successful: false);
 				return row;
 			}
 
@@ -389,27 +417,32 @@ namespace Resgrid.Services
 				throw;
 			}
 
-			await StartRoutingAsync(row, userId);
+			Audit(row, actor, AuditLogTypes.DedicatedNumberProvisioned, null);
+			await StartRoutingAsync(row, actor?.UserId);
 			return row;
 		}
 
-		public async Task<DepartmentPhoneNumber> UpdateIntakeOptionsAsync(int departmentId, bool smsIntakeEnabled, bool voiceIntakeEnabled, bool voiceRecordingEnabled,
-			string userId, CancellationToken cancellationToken = default)
+		public async Task<DepartmentPhoneNumber> UpdateIntakeOptionsAsync(int departmentId, string departmentPhoneNumberId, bool smsIntakeEnabled, bool voiceIntakeEnabled,
+			bool voiceRecordingEnabled, DedicatedNumberActor actor, CancellationToken cancellationToken = default)
 		{
-			var row = await GetActiveForDepartmentAsync(departmentId) ?? throw new DedicatedNumberException(DedicatedNumberErrors.NoActiveNumber);
+			var row = await GetForDepartmentAsync(departmentId, departmentPhoneNumberId);
+			if (row?.Status != (int)DepartmentPhoneNumberStatuses.Active)
+				throw new DedicatedNumberException(DedicatedNumberErrors.NoActiveNumber);
 
+			var before = Snapshot(row);
 			row.SmsIntakeEnabled = smsIntakeEnabled;
 			row.VoiceIntakeEnabled = voiceIntakeEnabled;
 			// Kept as set even with voice intake off: it applies again when voice intake is turned back on.
 			row.VoiceRecordingEnabled = voiceRecordingEnabled;
 			row.UpdatedOn = DateTime.UtcNow;
 			await _repository.UpdateAsync(row, cancellationToken, true);
+			Audit(row, actor, AuditLogTypes.DedicatedNumberUpdated, before);
 
 			// SMS intake is the SMS channel; the voice channel also carries the member IVR, so the voice switch is read from the row by intake.
 			if (smsIntakeEnabled)
-				await EnsureChannelAsync(row, IntakeChannelTypes.Sms, userId);
+				await EnsureChannelAsync(row, IntakeChannelTypes.Sms, actor?.UserId);
 			else
-				await DisableChannelAsync(row, IntakeChannelTypes.Sms);
+				await DisableChannelAsync(row, IntakeChannelTypes.Sms, actor?.UserId);
 
 			return row;
 		}
@@ -420,7 +453,7 @@ namespace Resgrid.Services
 				await LapseAsync(row, releaseAfterUtc, cancellationToken);
 		}
 
-		public async Task<bool> ReleaseAsync(string departmentPhoneNumberId, CancellationToken cancellationToken = default)
+		public async Task<bool> ReleaseAsync(string departmentPhoneNumberId, DedicatedNumberActor actor, CancellationToken cancellationToken = default)
 		{
 			if (string.IsNullOrWhiteSpace(departmentPhoneNumberId))
 				return false;
@@ -429,18 +462,16 @@ namespace Resgrid.Services
 			if (row == null)
 				return false;
 
-			return await ReleaseRowAsync(row, DateTime.UtcNow, false, cancellationToken);
+			return await ReleaseRowAsync(row, DateTime.UtcNow, false, actor, cancellationToken);
 		}
 
-		public async Task<DepartmentPhoneNumber> ReactivateAsync(int departmentId, string userId, CancellationToken cancellationToken = default)
+		public async Task<DepartmentPhoneNumber> ReactivateAsync(int departmentId, string departmentPhoneNumberId, DedicatedNumberActor actor,
+			CancellationToken cancellationToken = default)
 		{
-			var rows = await GetAllForDepartmentAsync(departmentId);
-			var active = rows.FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active);
-			if (active != null)
-				return active;
-
-			var lapsed = rows.FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Lapsed);
-			if (lapsed == null)
+			var row = await GetForDepartmentAsync(departmentId, departmentPhoneNumberId);
+			if (row?.Status == (int)DepartmentPhoneNumberStatuses.Active)
+				return row;
+			if (row?.Status != (int)DepartmentPhoneNumberStatuses.Lapsed)
 				return null;
 
 			// D10: paying again means the add-on and the plan it needs. A plan known not to be one would only lapse the number again with a
@@ -450,12 +481,16 @@ namespace Resgrid.Services
 				throw new DedicatedNumberException(DedicatedNumberErrors.AddonRequired);
 			if (state.PaidEntityPlan == false)
 				throw new DedicatedNumberException(DedicatedNumberErrors.PlanRequired);
+			// Over the paid quantity the lifecycle would only put it (or another number) back on hold.
+			if (StayingInService(await GetAllForDepartmentAsync(departmentId)) >= state.PaidNumbers)
+				throw new DedicatedNumberException(DedicatedNumberErrors.AlreadyHasNumber);
 
 			// The row may have changed since it was read: worker 80 may have begun releasing it (then it is never restored) or restored it.
-			if (await RestoreAsync(lapsed, userId, cancellationToken))
-				return lapsed;
+			if (await RestoreAsync(row, actor, cancellationToken))
+				return row;
 
-			return await GetActiveForDepartmentAsync(departmentId);
+			var current = await GetForDepartmentAsync(departmentId, departmentPhoneNumberId);
+			return current?.Status == (int)DepartmentPhoneNumberStatuses.Active ? current : null;
 		}
 
 		public async Task<int> ReleaseAtCarrierAsync(IReadOnlyCollection<DepartmentPhoneNumber> numbers, CancellationToken cancellationToken = default)
@@ -527,7 +562,7 @@ namespace Resgrid.Services
 			// restored, so leaving it would strand the number half released.
 			foreach (var releasing in rows.Where(n => n.IsHeld && n.Status != (int)DepartmentPhoneNumberStatuses.Provisioning && n.ReleasedOn.HasValue).ToList())
 			{
-				if (await ReleaseRowAsync(releasing, nowUtc, false, cancellationToken))
+				if (await ReleaseRowAsync(releasing, nowUtc, false, DedicatedNumberActor.Automatic, cancellationToken))
 					changed++;
 			}
 
@@ -550,23 +585,37 @@ namespace Resgrid.Services
 			if (state.IsUnknown)
 				return changed;
 
-			var active = routing.Where(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active).ToList();
-			var lapsed = routing.Where(n => n.Status == (int)DepartmentPhoneNumberStatuses.Lapsed).OrderByDescending(n => n.CreatedOn).ToList();
+			var active = LongestHeldFirst(routing.Where(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active)).ToList();
+			var lapsed = LongestHeldFirst(routing.Where(n => n.Status == (int)DepartmentPhoneNumberStatuses.Lapsed)).ToList();
+			var reason = state.PlanStopped ? StopReasons.Plan : StopReasons.Addon;
 
 			if (state.Paying)
 			{
-				foreach (var row in active.Where(HasStopMarkers))
+				// The add-on covers the longest-held numbers in service first, so the main number outlives a smaller quantity.
+				var paid = state.PaidNumbers;
+				foreach (var row in active.Take(paid).Where(HasStopMarkers))
 				{
 					ClearStopMarkers(row);
 					row.UpdatedOn = nowUtc;
 					await _repository.UpdateAsync(row, cancellationToken, true);
 				}
 
-				// Paying again before the number was released (even past its release date, while the carrier still holds it).
-				if (active.Count == 0 && lapsed.Count > 0 && await RestoreAsync(lapsed[0], lapsed[0].ProvisionedByUserId, cancellationToken))
-					changed++;
+				// Paying again before a number was released (even past its release date, while the carrier still holds it): as many come back
+				// as the add-on pays for.
+				var inService = Math.Min(active.Count, paid);
+				var restorable = Math.Min(lapsed.Count, paid - inService);
+				foreach (var row in lapsed.Take(restorable))
+				{
+					if (await RestoreAsync(row, DedicatedNumberActor.Automatic, cancellationToken))
+						changed++;
+				}
 
-				return changed;
+				// Whatever the add-on no longer covers stops, is warned about and is released like an unpaid number.
+				active = active.Skip(paid).ToList();
+				lapsed = lapsed.Skip(restorable).ToList();
+				reason = StopReasons.Quantity;
+				if (active.Count == 0 && lapsed.Count == 0)
+					return changed;
 			}
 
 			// Stopped paying (D10). T0 is the first sweep that saw it; intake stops at T0 + LapseDelayHours, release at T0 + ReleaseGraceDays.
@@ -578,7 +627,7 @@ namespace Resgrid.Services
 					row.UpdatedOn = nowUtc;
 					await _repository.UpdateAsync(row, cancellationToken, true);
 					Framework.Logging.LogInfo($"DepartmentId {departmentId} stopped paying for dedicated number {row.PhoneNumber} " +
-						$"({(state.PlanStopped ? "plan" : "add-on")}); intake stops after {nowUtc + DedicatedNumberReleaseSchedule.LapseDelay:u}.");
+						$"({reason}); intake stops after {nowUtc + DedicatedNumberReleaseSchedule.LapseDelay:u}.");
 				}
 
 				if (nowUtc - row.AddonInactiveSince.Value >= DedicatedNumberReleaseSchedule.LapseDelay)
@@ -599,15 +648,28 @@ namespace Resgrid.Services
 					await _repository.UpdateAsync(row, cancellationToken, true);
 				}
 
-				if (row.ReleaseAfter.Value <= nowUtc && await ReleaseRowAsync(row, nowUtc, true, cancellationToken))
+				if (row.ReleaseAfter.Value <= nowUtc && await ReleaseRowAsync(row, nowUtc, true, DedicatedNumberActor.Automatic, cancellationToken))
 					changed++;
 			}
 
 			// D12: the admins hear about every number still held (a released one needs no warning).
 			foreach (var row in active.Concat(lapsed).Where(n => n.IsHeld))
-				await WarnAsync(row, state, nowUtc, cancellationToken);
+				await WarnAsync(row, reason, nowUtc, cancellationToken);
 
 			return changed;
+		}
+
+		/// <summary>Why a number stopped being paid for.</summary>
+		private enum StopReasons
+		{
+			/// <summary>The add-on has no paid interval.</summary>
+			Addon,
+
+			/// <summary>The plan the add-on needs is no longer an active paid entity plan.</summary>
+			Plan,
+
+			/// <summary>The add-on is paid, for fewer numbers than the department has in service.</summary>
+			Quantity
 		}
 
 		/// <summary>
@@ -616,7 +678,7 @@ namespace Resgrid.Services
 		/// Earlier due stages are marked sent without sending (a late sweep sends one message). Flags are saved only after an admin was
 		/// reached, so a failed send is retried by the next sweep and a sent stage never goes twice.
 		/// </summary>
-		private async Task WarnAsync(DepartmentPhoneNumber row, DedicatedNumberPaymentState state, DateTime nowUtc, CancellationToken cancellationToken)
+		private async Task WarnAsync(DepartmentPhoneNumber row, StopReasons reason, DateTime nowUtc, CancellationToken cancellationToken)
 		{
 			try
 			{
@@ -626,7 +688,7 @@ namespace Resgrid.Services
 					return;
 
 				var sent = (DedicatedNumberReleaseWarnings)row.ReleaseWarningsSent;
-				var stoppedDue = schedule.StoppedOn.Value + (state.PlanStopped ? PlanStopConfirmation : TimeSpan.Zero);
+				var stoppedDue = schedule.StoppedOn.Value + (reason == StopReasons.Plan ? PlanStopConfirmation : TimeSpan.Zero);
 				var stages = new List<(DedicatedNumberReleaseWarnings Stage, int Days, DateTime DueOn, int Order)>
 				{
 					(DedicatedNumberReleaseWarnings.Stopped, 0, stoppedDue, 0)
@@ -650,8 +712,8 @@ namespace Resgrid.Services
 					return;
 
 				var (title, text) = latest.Stage == DedicatedNumberReleaseWarnings.Stopped
-					? StoppedWarning(department, row, schedule, state, nowUtc)
-					: ReleaseWarning(department, row, schedule, state, nowUtc);
+					? StoppedWarning(department, row, schedule, reason, nowUtc)
+					: ReleaseWarning(department, row, schedule, reason, nowUtc);
 
 				if (!await NotifyAdminsAsync(department, title, text))
 					return;
@@ -684,16 +746,16 @@ namespace Resgrid.Services
 				if (endsOnUtc.HasValue && endsOnUtc.Value <= now.Add(PlanStopConfirmation))
 					return false;
 
-				var number = (await GetAllForDepartmentAsync(departmentId)).FirstOrDefault(n =>
-					n.Status == (int)DepartmentPhoneNumberStatuses.Active || n.Status == (int)DepartmentPhoneNumberStatuses.Lapsed);
-				if (number == null)
+				var numbers = LongestHeldFirst((await GetAllForDepartmentAsync(departmentId)).Where(n =>
+					n.Status == (int)DepartmentPhoneNumberStatuses.Active || n.Status == (int)DepartmentPhoneNumberStatuses.Lapsed)).ToList();
+				if (numbers.Count == 0)
 					return false;
 
 				var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
 				if (department?.DepartmentId != departmentId)
 					return false;
 
-				var (title, text) = CancellationNotice(department, number, cancelled, endsOnUtc);
+				var (title, text) = CancellationNotice(department, numbers, cancelled, endsOnUtc);
 				return await NotifyAdminsAsync(department, title, text);
 			}
 			catch (Exception ex)
@@ -730,14 +792,20 @@ namespace Resgrid.Services
 		// Outbound notices are English by design (outbound-message localization gap); dates are in the department's time zone.
 
 		private static (string Title, string Text) StoppedWarning(Department department, DepartmentPhoneNumber row, DedicatedNumberReleaseSchedule schedule,
-			DedicatedNumberPaymentState state, DateTime nowUtc)
+			StopReasons reason, DateTime nowUtc)
 		{
 			var lapse = schedule.IntakeStopsOn ?? nowUtc;
 			var intake = schedule.IntakeStopped || lapse <= nowUtc
 				? $"Texts and calls to {row.PhoneNumber} stopped on {LocalDateTime(lapse, department)}"
 				: $"Texts and calls to {row.PhoneNumber} stop on {LocalDateTime(lapse, department)}";
 
-			if (state.PlanStopped)
+			if (reason == StopReasons.Quantity)
+				return ("Private Inbound Dispatch Number: more numbers than the add-on pays for",
+					$"{department.Name}: the department has more private inbound dispatch numbers than its add-on pays for. " +
+					$"{intake} and the number is released on {LocalDate(schedule.ReleaseOn, department)}. " +
+					"Add a number to the add-on, or release a number you no longer need, before then to keep it.");
+
+			if (reason == StopReasons.Plan)
 				return ("Private Inbound Dispatch Number: plan payment stopped",
 					$"{department.Name}: the department's Resgrid plan is no longer an active paid plan, which the Private Inbound Dispatch Number add-on needs. " +
 					$"{intake} and the number is released on {LocalDate(schedule.ReleaseOn, department)}. Renew your plan before then to keep it.");
@@ -748,13 +816,19 @@ namespace Resgrid.Services
 		}
 
 		private static (string Title, string Text) ReleaseWarning(Department department, DepartmentPhoneNumber row, DedicatedNumberReleaseSchedule schedule,
-			DedicatedNumberPaymentState state, DateTime nowUtc)
+			StopReasons reason, DateTime nowUtc)
 		{
 			var days = Math.Max(1, (int)Math.Ceiling((schedule.ReleaseOn - nowUtc).TotalDays));
 			var inDays = days == 1 ? "1 day" : $"{days} days";
-			var reason = state.PlanStopped
-				? "the department's Resgrid plan is no longer an active paid plan, which the Private Inbound Dispatch Number add-on needs"
-				: "payment for the Private Inbound Dispatch Number add-on has stopped";
+			var why = reason switch
+			{
+				StopReasons.Plan => "the department's Resgrid plan is no longer an active paid plan, which the Private Inbound Dispatch Number add-on needs",
+				StopReasons.Quantity => "the department has more private inbound dispatch numbers than its add-on pays for",
+				_ => "payment for the Private Inbound Dispatch Number add-on has stopped"
+			};
+			var keep = reason == StopReasons.Quantity
+				? "Add a number to the add-on, or release a number you no longer need,"
+				: "Renew the add-on (and your plan)";
 			var lapse = schedule.IntakeStopsOn;
 			var intake = lapse == null ? "Texts and calls to it have stopped. "
 				: schedule.IntakeStopped || lapse.Value <= nowUtc ? $"Texts and calls to it stopped on {LocalDateTime(lapse.Value, department)}. "
@@ -762,25 +836,28 @@ namespace Resgrid.Services
 
 			return ($"Private Inbound Dispatch Number release in {inDays}",
 				$"{department.Name}: the private inbound dispatch number {row.PhoneNumber} will be released on {LocalDate(schedule.ReleaseOn, department)}, in {inDays}, " +
-				$"because {reason}. {intake}" +
-				"Renew the add-on (and your plan) before then to keep the number; once released it goes back to the carrier and may not be available again.");
+				$"because {why}. {intake}{keep} before then to keep the number; once released it goes back to the carrier and may not be available again.");
 		}
 
-		private static (string Title, string Text) CancellationNotice(Department department, DepartmentPhoneNumber row, DedicatedNumberCancellations cancelled,
+		private static (string Title, string Text) CancellationNotice(Department department, List<DepartmentPhoneNumber> rows, DedicatedNumberCancellations cancelled,
 			DateTime? endsOnUtc)
 		{
+			var numbers = rows.Select(r => r.PhoneNumber).ToList();
+			var listed = numbers.Count == 1 ? numbers[0] : string.Join(", ", numbers.Take(numbers.Count - 1)) + " and " + numbers[^1];
+			var them = numbers.Count == 1 ? "the number" : "the numbers";
+			var released = numbers.Count == 1 ? "the number is" : "the numbers are";
 			var plan = cancelled == DedicatedNumberCancellations.Plan;
 			var what = plan
 				? $"{department.Name}: the department's Resgrid plan was cancelled. The Private Inbound Dispatch Number add-on needs an active paid plan, so "
 				: $"{department.Name}: the Private Inbound Dispatch Number add-on renewal was cancelled. ";
-			var renew = plan ? "Renew the plan before then to keep the number." : "Renew the add-on before then to keep the number.";
+			var renew = plan ? $"Renew the plan before then to keep {them}." : $"Renew the add-on before then to keep {them}.";
 			var title = plan ? "Private Inbound Dispatch Number: plan cancelled" : "Private Inbound Dispatch Number add-on cancelled";
 
 			if (endsOnUtc.HasValue)
 			{
 				var end = endsOnUtc.Value;
-				var schedule = $"texts and calls to {row.PhoneNumber} stop on {LocalDateTime(end + DedicatedNumberReleaseSchedule.LapseDelay, department)} " +
-					$"and the number is released on {LocalDate(end + DedicatedNumberReleaseSchedule.Grace, department)}. ";
+				var schedule = $"texts and calls to {listed} stop on {LocalDateTime(end + DedicatedNumberReleaseSchedule.LapseDelay, department)} " +
+					$"and {released} released on {LocalDate(end + DedicatedNumberReleaseSchedule.Grace, department)}. ";
 				return (title, plan
 					? $"{what}when the plan ends on {LocalDate(end, department)}, {schedule}{renew}"
 					: $"{what}The add-on ends on {LocalDate(end, department)}; {schedule}{renew}");
@@ -788,7 +865,7 @@ namespace Resgrid.Services
 
 			var hours = Math.Max(0, DedicatedNumberAddonConfig.LapseDelayHours);
 			var grace = Math.Max(0, DedicatedNumberAddonConfig.ReleaseGraceDays);
-			var unknown = $"texts and calls to {row.PhoneNumber} stop {hours} hours after it ends and the number is released {grace} days after it ends. ";
+			var unknown = $"texts and calls to {listed} stop {hours} hours after it ends and {released} released {grace} days after it ends. ";
 			return (title, plan
 				? $"{what}when the plan ends, {unknown}{renew}"
 				: $"{what}When the paid period ends, {unknown}{renew}");
@@ -814,22 +891,25 @@ namespace Resgrid.Services
 
 		private async Task LapseAsync(DepartmentPhoneNumber row, DateTime releaseAfterUtc, CancellationToken cancellationToken)
 		{
+			var before = Snapshot(row);
 			row.Status = (int)DepartmentPhoneNumberStatuses.Lapsed;
 			row.ReleaseAfter = releaseAfterUtc;
 			row.AddonInactiveSince ??= DateTime.UtcNow;
 			row.UpdatedOn = DateTime.UtcNow;
 			await _repository.UpdateAsync(row, cancellationToken, true);
 			Framework.Logging.LogInfo($"Dedicated number {row.PhoneNumber} of DepartmentId {row.DepartmentId} lapsed; release after {releaseAfterUtc:u}.");
+			Audit(row, DedicatedNumberActor.Automatic, AuditLogTypes.DedicatedNumberUpdated, before, "OnHold");
 
-			await StopRoutingAsync(row);
+			await StopRoutingAsync(row, DedicatedNumberActor.SystemUserId);
 		}
 
 		/// <summary>
 		/// Lapsed → Active, as one conditional write: it loses to a release that already began (that number is never restored) and to a
 		/// concurrent restore. False when the row was no longer a restorable Lapsed row.
 		/// </summary>
-		private async Task<bool> RestoreAsync(DepartmentPhoneNumber row, string userId, CancellationToken cancellationToken)
+		private async Task<bool> RestoreAsync(DepartmentPhoneNumber row, DedicatedNumberActor actor, CancellationToken cancellationToken)
 		{
+			var before = Snapshot(row);
 			var now = DateTime.UtcNow;
 			// The routing-pending marker goes in with the reactivation: lapsing turned the channels off and cleared TextToCallNumber, so a
 			// restore interrupted before StartRoutingAsync finishes must still be retried by worker 80 (it clears the marker on success).
@@ -844,8 +924,9 @@ namespace Resgrid.Services
 			row.LastError = RoutingIncompleteError;
 			row.UpdatedOn = now;
 			Framework.Logging.LogInfo($"Dedicated number {row.PhoneNumber} of DepartmentId {row.DepartmentId} reactivated.");
+			Audit(row, actor, AuditLogTypes.DedicatedNumberUpdated, before, "BackInService");
 
-			await StartRoutingAsync(row, userId);
+			await StartRoutingAsync(row, actor?.UserId);
 			return true;
 		}
 
@@ -854,14 +935,16 @@ namespace Resgrid.Services
 		/// billing call, and an admin may reactivate meanwhile). Before the carrier is called the row is claimed (ReleasedOn set while its
 		/// status is unchanged), so a reactivation either wins first or can no longer happen; a carrier answer lost on the way, or a
 		/// release whose final write failed, leaves the claim and the next sweep finishes it (a number already gone answers 404 = released).
-		/// <paramref name="lifecycle"/>: worker 80's due release, which rechecks that the number is still Lapsed, due and unpaid.
+		/// <paramref name="lifecycle"/>: worker 80's due release, which rechecks that the number is still Lapsed, due and unpaid (or still over the paid quantity).
 		/// </summary>
-		private async Task<bool> ReleaseRowAsync(DepartmentPhoneNumber row, DateTime nowUtc, bool lifecycle, CancellationToken cancellationToken)
+		private async Task<bool> ReleaseRowAsync(DepartmentPhoneNumber row, DateTime nowUtc, bool lifecycle, DedicatedNumberActor actor,
+			CancellationToken cancellationToken)
 		{
 			var current = await _repository.GetByIdAsync(row.DepartmentPhoneNumberId);
 			if (current == null)
 				return false;
 
+			var before = Snapshot(current);
 			try
 			{
 				if (current.Status == (int)DepartmentPhoneNumberStatuses.Released)
@@ -882,7 +965,8 @@ namespace Resgrid.Services
 
 							// Paying again (the next sweep restores it) or unknown since the sweep's billing read: not released.
 							var state = await _access.GetPaymentStateAsync(current.DepartmentId) ?? new DedicatedNumberPaymentState();
-							if (!state.Stopped)
+							if (!state.Stopped && !(state.Paying &&
+								StayingInService(await GetAllForDepartmentAsync(current.DepartmentId)) >= state.PaidNumbers))
 								return false;
 						}
 
@@ -931,8 +1015,9 @@ namespace Resgrid.Services
 				current.UpdatedOn = current.ReleasedOn;
 				await _repository.UpdateAsync(current, CancellationToken.None, true);
 				Framework.Logging.LogInfo($"Dedicated number {current.PhoneNumber} of DepartmentId {current.DepartmentId} released.");
+				Audit(current, actor, AuditLogTypes.DedicatedNumberReleased, before);
 
-				await StopRoutingAsync(current);
+				await StopRoutingAsync(current, actor?.UserId);
 				return true;
 			}
 			finally
@@ -972,12 +1057,14 @@ namespace Resgrid.Services
 				Activate(stale, held);
 				await _repository.UpdateAsync(stale, CancellationToken.None, true);
 				Framework.Logging.LogInfo($"Dedicated number {stale.PhoneNumber} ({stale.ProviderNumberId}) of DepartmentId {stale.DepartmentId}: the unconfirmed purchase went through; now Active.");
+				Audit(stale, stale.ProvisionedByUserId, AuditLogTypes.DedicatedNumberProvisioned, null, "PurchaseConfirmed");
 				await StartRoutingAsync(stale, stale.ProvisionedByUserId);
 				return true;
 			}
 
 			Framework.Logging.LogError($"Dedicated number {stale.PhoneNumber} for DepartmentId {stale.DepartmentId} never finished provisioning; the carrier account does not hold it.");
 			await FailAsync(stale, "Provisioning did not complete and the carrier account does not hold the number; it can be bought again.", cancellationToken);
+			Audit(stale, stale.ProvisionedByUserId, AuditLogTypes.DedicatedNumberProvisioned, null, "PurchaseFailed", successful: false);
 			return true;
 		}
 
@@ -1015,8 +1102,8 @@ namespace Resgrid.Services
 		private static bool RoutingIncomplete(DepartmentPhoneNumber row) => string.Equals(row.LastError, RoutingIncompleteError, StringComparison.Ordinal);
 
 		/// <summary>
-		/// The Active number takes over TextToCallNumber and its intake channels (SMS only while SMS intake is on; voice always, it carries
-		/// the member IVR). Each step is best effort, the number is already bought, but an incomplete setup is recorded on the row
+		/// The Active number gets its intake channels (SMS only while SMS intake is on; voice always, it carries the member IVR) and takes over
+		/// TextToCallNumber unless that already names another of the department's Active numbers. Each step is best effort, the number is already bought, but an incomplete setup is recorded on the row
 		/// (<see cref="RoutingIncompleteError"/>) and worker 80 repeats it until every step succeeds.
 		/// </summary>
 		private async Task StartRoutingAsync(DepartmentPhoneNumber row, string userId)
@@ -1025,11 +1112,15 @@ namespace Resgrid.Services
 			try
 			{
 				var current = await _settings.GetTextToCallNumberForDepartmentAsync(row.DepartmentId);
-				if (!string.IsNullOrWhiteSpace(current) && Digits(current) != Digits(row.PhoneNumber))
-					Framework.Logging.LogInfo($"DepartmentId {row.DepartmentId} TextToCallNumber {current} is replaced by its dedicated number {row.PhoneNumber}.");
+				var another = !string.IsNullOrWhiteSpace(current) && Digits(current) != Digits(row.PhoneNumber);
+				if (!another || !InService(await GetAllForDepartmentAsync(row.DepartmentId)).Any(n => !n.ReleasedOn.HasValue && Digits(n.PhoneNumber) == Digits(current)))
+				{
+					if (another)
+						Framework.Logging.LogInfo($"DepartmentId {row.DepartmentId} TextToCallNumber {current} is replaced by its dedicated number {row.PhoneNumber}.");
 
-				// The legacy setting holds digits only (NumbersService.ProvisionNumberAsync); every existing reader expects that shape.
-				await _settings.SaveOrUpdateSettingAsync(row.DepartmentId, Digits(row.PhoneNumber), DepartmentSettingTypes.TextToCallNumber);
+					// The legacy setting holds digits only (NumbersService.ProvisionNumberAsync); every existing reader expects that shape.
+					await _settings.SaveOrUpdateSettingAsync(row.DepartmentId, Digits(row.PhoneNumber), DepartmentSettingTypes.TextToCallNumber);
+				}
 			}
 			catch (Exception ex)
 			{
@@ -1066,17 +1157,27 @@ namespace Resgrid.Services
 			}
 		}
 
-		/// <summary>Intake stops: both channels off, and TextToCallNumber cleared while it still names this number.</summary>
-		private async Task StopRoutingAsync(DepartmentPhoneNumber row)
+		/// <summary>
+		/// Intake stops: both channels off, and TextToCallNumber, while it still names this number, passed to the department's next number in
+		/// service or cleared when there is none.
+		/// </summary>
+		private async Task StopRoutingAsync(DepartmentPhoneNumber row, string userId)
 		{
-			await DisableChannelAsync(row, IntakeChannelTypes.Sms);
-			await DisableChannelAsync(row, IntakeChannelTypes.Voice);
+			await DisableChannelAsync(row, IntakeChannelTypes.Sms, userId);
+			await DisableChannelAsync(row, IntakeChannelTypes.Voice, userId);
 
 			try
 			{
 				var current = await _settings.GetTextToCallNumberForDepartmentAsync(row.DepartmentId);
-				if (!string.IsNullOrWhiteSpace(current) && Digits(current) == Digits(row.PhoneNumber))
+				if (string.IsNullOrWhiteSpace(current) || Digits(current) != Digits(row.PhoneNumber))
+					return;
+
+				var next = InService(await GetAllForDepartmentAsync(row.DepartmentId))
+					.FirstOrDefault(n => !n.ReleasedOn.HasValue && n.DepartmentPhoneNumberId != row.DepartmentPhoneNumberId);
+				if (next == null)
 					await _settings.DeleteSettingAsync(row.DepartmentId, DepartmentSettingTypes.TextToCallNumber);
+				else
+					await _settings.SaveOrUpdateSettingAsync(row.DepartmentId, Digits(next.PhoneNumber), DepartmentSettingTypes.TextToCallNumber);
 			}
 			catch (Exception ex)
 			{
@@ -1098,15 +1199,52 @@ namespace Resgrid.Services
 			}
 		}
 
-		private async Task DisableChannelAsync(DepartmentPhoneNumber row, IntakeChannelTypes type)
+		private async Task DisableChannelAsync(DepartmentPhoneNumber row, IntakeChannelTypes type, string userId)
 		{
 			try
 			{
-				await _intakeChannels.DisableChannelsForAddressAsync(row.DepartmentId, type, row.PhoneNumber);
+				await _intakeChannels.DisableChannelsForAddressAsync(row.DepartmentId, type, row.PhoneNumber, userId);
 			}
 			catch (Exception ex)
 			{
 				Framework.Logging.LogException(ex, $"Dedicated number {row.PhoneNumber}: the {type} intake channel could not be disabled for DepartmentId: {row.DepartmentId}");
+			}
+		}
+
+		/// <summary>The number as audited.</summary>
+		private static object Snapshot(DepartmentPhoneNumber row, string change = null) => new
+		{
+			row.DepartmentPhoneNumberId,
+			row.PhoneNumber,
+			Status = ((DepartmentPhoneNumberStatuses)row.Status).ToString(),
+			row.SmsIntakeEnabled,
+			row.VoiceIntakeEnabled,
+			row.VoiceRecordingEnabled,
+			row.ReleaseAfter,
+			Change = change
+		};
+
+		/// <summary>One audit row; an audit that cannot be queued never undoes what already happened at the carrier or in the database.</summary>
+		private void Audit(DepartmentPhoneNumber row, DedicatedNumberActor actor, AuditLogTypes type, object before, string change = null, bool successful = true)
+		{
+			try
+			{
+				_events.SendMessage(new AuditEvent
+				{
+					DepartmentId = row.DepartmentId,
+					UserId = string.IsNullOrWhiteSpace(actor?.UserId) ? DedicatedNumberActor.SystemUserId : actor.UserId,
+					Type = type,
+					Before = before == null ? null : JsonConvert.SerializeObject(before),
+					After = JsonConvert.SerializeObject(Snapshot(row, change)),
+					IpAddress = actor?.IpAddress,
+					UserAgent = actor?.UserAgent,
+					ServerName = Environment.MachineName,
+					Successful = successful
+				});
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"Dedicated number {row.PhoneNumber} of DepartmentId {row.DepartmentId}: {type} could not be audited.");
 			}
 		}
 

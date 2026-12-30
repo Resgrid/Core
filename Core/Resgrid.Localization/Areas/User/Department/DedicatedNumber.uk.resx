@@ -62,7 +62,7 @@
     <value>Private Inbound Dispatch Number</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>Власний номер телефону вашого підрозділу. SMS на цей номер стають викликами в очікуванні, які переглядають диспетчери, а члени можуть телефонувати на нього, щоб потрапити в голосове меню.</value>
+    <value>Власні номери телефону вашого підрозділу, наприклад по одному для кожного об'єкта. SMS на номер стають викликами в очікуванні, які переглядають диспетчери, а члени можуть телефонувати на нього, щоб потрапити в голосове меню.</value>
   </data>
   <data name="AddonTitle" xml:space="preserve">
     <value>Доповнення</value>
@@ -89,7 +89,7 @@
     <value>Придбати доповнення</value>
   </data>
   <data name="ActiveTitle" xml:space="preserve">
-    <value>Ваш номер</value>
+    <value>Ваші номери та їхні канали надходження</value>
   </data>
   <data name="ProvisionedOn" xml:space="preserve">
     <value>Підключено {0}</value>
@@ -136,17 +136,11 @@
   <data name="Release" xml:space="preserve">
     <value>Звільнити номер</value>
   </data>
-  <data name="LapsedTitle" xml:space="preserve">
-    <value>Номер призупинено</value>
-  </data>
   <data name="LapsedText" xml:space="preserve">
     <value>{0} перестав приймати SMS і дзвінки після завершення доповнення. Його буде звільнено {1}, якщо доповнення не поновлять.</value>
   </data>
   <data name="Reactivate" xml:space="preserve">
     <value>Повернути номер до роботи</value>
-  </data>
-  <data name="ReleaseNow" xml:space="preserve">
-    <value>Звільнити зараз</value>
   </data>
   <data name="ProvisioningText" xml:space="preserve">
     <value>Триває придбання номера {0}. Оновіть цю сторінку за хвилину.</value>
@@ -185,13 +179,13 @@
     <value>Розташування</value>
   </data>
   <data name="ProvisionConfirm" xml:space="preserve">
-    <value>Підключити {0} як номер вашого підрозділу?</value>
+    <value>Підключити {0} для вашого підрозділу?</value>
   </data>
   <data name="Provision" xml:space="preserve">
     <value>Підключити</value>
   </data>
   <data name="Provisioned" xml:space="preserve">
-    <value>{0} тепер номер вашого підрозділу.</value>
+    <value>{0} тепер належить вашому підрозділу.</value>
   </data>
   <data name="ProvisionFailed" xml:space="preserve">
     <value>Оператор не зміг надати цей номер. Виберіть інший.</value>
@@ -215,7 +209,7 @@
     <value>Вашому підрозділу спершу потрібне доповнення «Private Inbound Dispatch Number».</value>
   </data>
   <data name="Error.AlreadyHasNumber" xml:space="preserve">
-    <value>Ваш підрозділ уже має номер.</value>
+    <value>Ваш підрозділ уже має всі номери, які оплачує доповнення.</value>
   </data>
   <data name="Error.CountryNotAllowed" xml:space="preserve">
     <value>Номери в цій країні недоступні для вашого підрозділу.</value>
@@ -236,13 +230,13 @@
     <value>Номер лише приймає SMS: вони стають викликами в очікуванні, а відповіді надходять з основного номера Resgrid.</value>
   </data>
   <data name="BillingLapseNote" xml:space="preserve">
-    <value>Якщо доповнення завершиться, номер перестане приймати SMS і дзвінки і буде звільнений через {0} днів, якщо ви не поновите його.</value>
+    <value>Якщо доповнення завершиться, ваші номери перестануть приймати SMS і дзвінки та будуть повернені через {0} днів, якщо ви його не поновите.</value>
   </data>
   <data name="BillingVoiceNote" xml:space="preserve">
     <value>Голосовий прийом для абонентів, які не є членами, потребує доповнення Enhanced AI.</value>
   </data>
   <data name="ManageNumber" xml:space="preserve">
-    <value>Керувати номером</value>
+    <value>Керувати номерами</value>
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>Приватний вхідний диспетчерський номер</value>
@@ -954,4 +948,91 @@ Resgrid зберігає оригінали повідомлень, перекл
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Звіти за цей місяць можуть бути неповними, оскільки термін зберігання деяких оригіналів закінчився до початку постійного підрахунку.</value></data>
   <data name="Feedback.Saved" xml:space="preserve"><value>Ваші зміни збережено.</value></data>
   <data name="Feedback.Rejected" xml:space="preserve"><value>Не вдалося зберегти зміни. Перевірте поля, оновіть сторінку та спробуйте ще раз.</value></data>
+  <data name="Status" xml:space="preserve">
+    <value>Стан</value>
+  </data>
+  <data name="Status.Active" xml:space="preserve">
+    <value>Працює</value>
+  </data>
+  <data name="Status.Lapsed" xml:space="preserve">
+    <value>Призупинено</value>
+  </data>
+  <data name="Status.Provisioning" xml:space="preserve">
+    <value>Налаштовується</value>
+  </data>
+  <data name="TextChannel" xml:space="preserve">
+    <value>Канал SMS</value>
+  </data>
+  <data name="PhoneChannel" xml:space="preserve">
+    <value>Телефонний канал</value>
+  </data>
+  <data name="ChannelOff" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="ChannelNotSupported" xml:space="preserve">
+    <value>Не підтримується цим номером</value>
+  </data>
+  <data name="ChannelNone" xml:space="preserve">
+    <value>Немає</value>
+  </data>
+  <data name="ChannelSetUp" xml:space="preserve">
+    <value>Налаштувати канал</value>
+  </data>
+  <data name="StopQuantity" xml:space="preserve">
+    <value>З {0} підрозділ має більше номерів, ніж оплачує доповнення, тому цей номер більше не оплачено.</value>
+  </data>
+  <data name="StopReleaseOnQuantity" xml:space="preserve">
+    <value>Номер буде повернено оператору {0}. Щоб зберегти його, оплатіть більше номерів до цієї дати.</value>
+  </data>
+  <data name="NumbersHeld" xml:space="preserve">
+    <value>Ваш підрозділ має {0} з {1} номерів, які оплачує доповнення.</value>
+  </data>
+  <data name="NumbersHelp" xml:space="preserve">
+    <value>Кожен номер може живити один канал SMS і один телефонний канал.</value>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>Ваш підрозділ уже має всі номери, які оплачує доповнення. Керівний учасник може додати більше тут; якщо цієї можливості не видно, зверніться до Resgrid.</value>
+  </data>
+  <data name="QuantityLabel" xml:space="preserve">
+    <value>Кількість оплачуваних номерів</value>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>Змінити</value>
+  </data>
+  <data name="QuantityPrice" xml:space="preserve">
+    <value>{0} за номер на місяць</value>
+  </data>
+  <data name="QuantityHelp" xml:space="preserve">
+    <value>Додаткові номери оплачуються одразу за решту розрахункового періоду. Менша кількість діє з наступної дати оплати; якщо тоді підрозділ має більше номерів, ніж оплачує, найновіші перестають приймати SMS і дзвінки, а згодом повертаються оператору.</value>
+  </data>
+  <data name="QuantityConfirm" xml:space="preserve">
+    <value>Додати ці номери? З вашого підрозділу буде стягнуто плату зараз за решту розрахункового періоду, а потім щомісяця.</value>
+  </data>
+  <data name="QuantityScheduled" xml:space="preserve">
+    <value>З {0} кількість номерів, які оплачує доповнення: {1}.</value>
+  </data>
+  <data name="QuantitySet" xml:space="preserve">
+    <value>Кількість номерів, які тепер оплачує доповнення: {0}.</value>
+  </data>
+  <data name="QuantityReduced" xml:space="preserve">
+    <value>З наступної дати оплати кількість оплачуваних номерів: {0}.</value>
+  </data>
+  <data name="QuantityStale" xml:space="preserve">
+    <value>Кількість оплачуваних номерів тим часом змінилася. Перевірте її та спробуйте ще раз.</value>
+  </data>
+  <data name="QuantityRange" xml:space="preserve">
+    <value>Виберіть від 1 до {0} номерів.</value>
+  </data>
+  <data name="QuantityUnavailable" xml:space="preserve">
+    <value>Кількість не можна змінити, оскільки підписка не поновлюється або керується поза цією сторінкою.</value>
+  </data>
+  <data name="QuantityFailed" xml:space="preserve">
+    <value>Не вдалося змінити кількість. Перевірте спосіб оплати або спробуйте пізніше.</value>
+  </data>
+  <data name="BillingQuantityNote" xml:space="preserve">
+    <value>Ціна вказана за один номер. Керівний учасник може додавати або прибирати номери на сторінці Private Inbound Dispatch Number.</value>
+  </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>за номер</value>
+  </data>
 </root>

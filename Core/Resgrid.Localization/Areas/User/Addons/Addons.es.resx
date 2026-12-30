@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>Los miembros llaman al mismo número para acceder al menú de voz</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>La recepción por voz con Enhanced AI convierte las respuestas en llamadas pendientes</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>Solo entrante: las respuestas llegan desde el número principal de Resgrid</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>Facturación mensual por departamento, incluso con un plan anual. Requiere un plan de entidades activo. En EE. UU., números de Estados Unidos y Canadá; en la UE, un número de su país cuando esté disponible.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>Facturación mensual por número, incluso con un plan anual. Requiere un plan de entidades activo. En EE. UU., números de Estados Unidos y Canadá; en la UE, un número de su país cuando esté disponible.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>Cifrado y acceso reforzado para datos sensibles</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>Cifrado a nivel de campo para datos de salud y datos personales</value></data>

@@ -114,6 +114,20 @@ namespace Resgrid.Tests.Web.User
 		};
 
 		[Test]
+		public async Task A_note_expiry_typed_in_department_time_is_saved_as_utc()
+		{
+			M<IDepartmentsService>().Setup(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new Department { DepartmentId = DepartmentId, TimeZone = "Pacific Standard Time" });
+			ContactNote saved = null;
+			M<IContactsService>().Setup(x => x.SaveContactNoteAsync(It.IsAny<ContactNote>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((ContactNote n, CancellationToken _) => saved = n);
+
+			await Build().AddNote(new AddContactNoteView { ContactId = "c1", Note = "Gate code", ExpiresOn = new DateTime(2026, 12, 31, 17, 0, 0) }, CancellationToken.None);
+
+			saved.ExpiresOn.Should().Be(new DateTime(2027, 1, 1, 1, 0, 0));
+		}
+
+		[Test]
 		public async Task A_mailing_address_that_shared_the_physical_row_gets_a_row_of_its_own()
 		{
 			(await Build().Edit(EditForm(), CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();

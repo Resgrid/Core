@@ -4428,4 +4428,22 @@
   <data name="AuditLogTypeLmsStandardsSettingsChanged" xml:space="preserve">
     <value>Impostazioni xAPI modificate</value>
   </data>
+  <data name="AuditLogTypeIntakeChannelCreated" xml:space="preserve">
+    <value>Canale di ricezione creato</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelUpdated" xml:space="preserve">
+    <value>Canale di ricezione aggiornato</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelDeleted" xml:space="preserve">
+    <value>Canale di ricezione eliminato</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberProvisioned" xml:space="preserve">
+    <value>Numero privato di dispacciamento in entrata attivato</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberUpdated" xml:space="preserve">
+    <value>Numero privato di dispacciamento in entrata aggiornato</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberReleased" xml:space="preserve">
+    <value>Numero privato di dispacciamento in entrata rilasciato</value>
+  </data>
 </root>

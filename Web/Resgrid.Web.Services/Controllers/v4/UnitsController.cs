@@ -37,12 +37,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IUserDefinedFieldsService _userDefinedFieldsService;
 		private readonly IProtectedReadService _protectedReadService;
 		private readonly ICallStatusAttributionService _callStatusAttributionService;
+		private readonly StatusDestinationNames _destinationNames;
 
 		public UnitsController(IUnitsService unitsService, IDepartmentGroupsService departmentGroupsService,
 			ICustomStateService customStateService, Model.Services.IAuthorizationService authorizationService,
 			IDepartmentsService departmentsService, IUserDefinedFieldsService userDefinedFieldsService,
-			IProtectedReadService protectedReadService, ICallStatusAttributionService callStatusAttributionService)
+			IProtectedReadService protectedReadService, ICallStatusAttributionService callStatusAttributionService,
+			ICallsService callsService, IDispatchScopeService dispatchScopeService, IMappingService mappingService)
 		{
+			_destinationNames = new StatusDestinationNames(callsService, dispatchScopeService, departmentGroupsService, mappingService);
 			_callStatusAttributionService = callStatusAttributionService;
 			_unitsService = unitsService;
 			_departmentGroupsService = departmentGroupsService;
@@ -233,6 +236,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 						result.Data.Add(WithListDetails(ConvertUnitsInfoResultData(unit, unitState, customState, type, TimeZone, canViewLocation, roles, personnelNames), unit, workingCalls, externalGroupIds));
 					}
 				}
+
+				await _destinationNames.FillAsync(DepartmentId, UserId, result.Data, u => (u.CurrentDestinationId, u.CurrentDestinationType), (u, name) => u.CurrentDestinationName = name);
 
 				result.PageSize = result.Data.Count;
 				result.Status = ResponseHelper.Success;

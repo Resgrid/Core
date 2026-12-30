@@ -45,7 +45,7 @@ namespace Resgrid.Services
 			foreach (var other in await _store.RelatedAsync<InventoryAsset>(actor.DepartmentId, "ItemId", item.Id))
 				if (string.Equals(Decode<InventoryAssetContent>(await RevealAsync(actor, other)).SerialNumber, details.SerialNumber, StringComparison.OrdinalIgnoreCase)) throw new InventoryException(409, "DuplicateSerial");
 			var asset = New<InventoryAsset>(actor); if (id != null) { Id(id); asset.Id = id; }
-			asset.ItemId = item.Id; asset.LotId = lotId; asset.ExpiresOn = expiresOn?.ToUniversalTime(); asset.AcquiredOn = Now; asset.Status = (int)InventoryAssetStatus.InService;
+			asset.ItemId = item.Id; asset.LotId = lotId; asset.ExpiresOn = InventoryDay.ToStored(expiresOn); asset.AcquiredOn = Now; asset.Status = (int)InventoryAssetStatus.InService;
 			asset.CreatedBy = performer ?? actor.UserId; asset.Content = JsonConvert.SerializeObject(details); await SaveAsync(actor, asset); return asset;
 		}
 		private async Task CreateKitContainerAsync(InventoryActor actor, string assetId, string performer)
@@ -90,7 +90,7 @@ namespace Resgrid.Services
 		{
 			await ValidateIssueAccessAsync(actor, input);
 			if (input.Note?.Length > 16000) throw new InventoryException(400, "InvalidText");
-			if (input.ExpectedReturnOn.HasValue && input.ExpectedReturnOn.Value.ToUniversalTime() <= Now) throw new InventoryException(400, "ReturnDateInPast");
+			if (await ReachedAsync(actor.DepartmentId, InventoryDay.ToStored(input.ExpectedReturnOn))) throw new InventoryException(400, "ReturnDateInPast");
 			await ValidatePostingItemAsync(actor, IssuePosting(input));
 			if (input.AssetId != null)
 			{
@@ -98,7 +98,7 @@ namespace Resgrid.Services
 				if (asset.IsDeleted || asset.ItemId != input.ItemId || asset.LotId != input.LotId) throw new InventoryException(409, "AssetConflict");
 				if ((await _store.RelatedAsync<InventoryIssuance>(actor.DepartmentId, "AssetId", input.AssetId)).Any(x => x.Status is 0 or 2)) throw new InventoryException(409, "ReturnAssetFirst");
 				if (asset.CurrentLocationId != input.FromLocationId) throw new InventoryException(409, "AssetLocationConflict");
-				if (asset.Status != (int)InventoryAssetStatus.InService || asset.ExpiresOn <= Now) throw new InventoryException(409, "AssetNotAvailable");
+				if (asset.Status != (int)InventoryAssetStatus.InService || await ReachedAsync(actor.DepartmentId, asset.ExpiresOn)) throw new InventoryException(409, "AssetNotAvailable");
 			}
 		}
 		private static InventoryPosting IssuePosting(InventoryIssueInput input, string locationId = null, string issuanceId = null) => new InventoryPosting
@@ -115,7 +115,7 @@ namespace Resgrid.Services
 				await ValidateIssueAsync(actor, input); var location = await HolderLocationAsync(actor, input.UnitId, input.UserId);
 				var issuance = New<InventoryIssuance>(actor); issuance.CreatedBy = performer ?? actor.UserId; issuance.ItemId = input.ItemId; issuance.AssetId = input.AssetId; issuance.LotId = input.LotId;
 				issuance.Quantity = input.Quantity; issuance.IssuedToUserId = input.UserId; issuance.IssuedToUnitId = input.UnitId; issuance.LocationId = location.Id;
-				issuance.IssuedOn = Now; issuance.ExpectedReturnOn = input.ExpectedReturnOn?.ToUniversalTime(); issuance.Status = 0;
+				issuance.IssuedOn = Now; issuance.ExpectedReturnOn = InventoryDay.ToStored(input.ExpectedReturnOn); issuance.Status = 0;
 				issuance.ReferenceType = (int)input.ReferenceType; issuance.ReferenceId = input.ReferenceId; issuance.Content = JsonConvert.SerializeObject(new { input.Note, IssuedByUserId = performer ?? actor.UserId });
 				// Keep these identities in memory until every line has validated.
 				issuances.Add(issuance);
@@ -220,14 +220,14 @@ namespace Resgrid.Services
 		}
 		public async Task<List<InventoryEquipment>> GetIssuableAsync(InventoryActor actor, string itemId = null, string locationId = null)
 		{
-			await _auth.RequireAsync(actor); var result = new List<InventoryEquipment>();
-			foreach (var asset in (await AllAsync<InventoryAsset>(actor.DepartmentId)).Where(a => !a.IsDeleted && a.Status == 0 && a.CurrentLocationId != null && (!a.ExpiresOn.HasValue || a.ExpiresOn > Now) && (itemId == null || itemId == a.ItemId) && (locationId == null || locationId == a.CurrentLocationId)))
+			await _auth.RequireAsync(actor); var result = new List<InventoryEquipment>(); var day = await DayAsync(actor.DepartmentId);
+			foreach (var asset in (await AllAsync<InventoryAsset>(actor.DepartmentId)).Where(a => !a.IsDeleted && a.Status == 0 && a.CurrentLocationId != null && !day.Reached(a.ExpiresOn) && (itemId == null || itemId == a.ItemId) && (locationId == null || locationId == a.CurrentLocationId)))
 			{
 				try { var item = await GetAsync<InventoryItem>(actor, asset.ItemId); if (item.IsActive && !item.IsDeleted) result.Add(await EquipmentAsync(actor, asset)); } catch (InventoryException ex) when (ex.StatusCode is 403 or 404 || ex.Code == "LocationUnavailable") { }
 			}
 			foreach (var stock in (await AllAsync<InventoryStock>(actor.DepartmentId)).Where(s => s.Quantity > 0 && (itemId == null || itemId == s.ItemId) && (locationId == null || locationId == s.LocationId)))
 			{
-				try { var item = await GetAsync<InventoryItem>(actor, stock.ItemId); var lot = stock.LotId == null ? null : await GetAsync<InventoryLot>(actor, stock.LotId); if (item.IsActive && !item.IsDeleted && (lot == null || !lot.IsDeleted && (!lot.ExpiresOn.HasValue || lot.ExpiresOn > Now))) result.Add(await EquipmentAsync(actor, null, stock)); } catch (InventoryException ex) when (ex.StatusCode is 403 or 404 || ex.Code == "LocationUnavailable") { }
+				try { var item = await GetAsync<InventoryItem>(actor, stock.ItemId); var lot = stock.LotId == null ? null : await GetAsync<InventoryLot>(actor, stock.LotId); if (item.IsActive && !item.IsDeleted && (lot == null || !lot.IsDeleted && !day.Reached(lot.ExpiresOn))) result.Add(await EquipmentAsync(actor, null, stock)); } catch (InventoryException ex) when (ex.StatusCode is 403 or 404 || ex.Code == "LocationUnavailable") { }
 			}
 			return result;
 		}

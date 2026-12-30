@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>يتصل الأعضاء بالرقم نفسه للوصول إلى القائمة الصوتية</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>يحوّل الاستقبال الصوتي مع Enhanced AI إجابات المتصلين إلى بلاغات معلقة</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>للوارد فقط: تصل الردود من رقم Resgrid الرئيسي</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>تُفوتر شهريًا لكل قسم، حتى مع الخطة السنوية. تتطلب خطة كيانات نشطة. في الولايات المتحدة أرقام أمريكية وكندية؛ وفي الاتحاد الأوروبي رقم في بلدك حيثما توفر.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>تُفوتر شهريًا لكل رقم، حتى مع الخطة السنوية. تتطلب خطة كيانات نشطة. في الولايات المتحدة أرقام أمريكية وكندية؛ وفي الاتحاد الأوروبي رقم في بلدك حيثما توفر.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>تشفير ووصول بتحقق إضافي للبيانات الحساسة</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>تشفير على مستوى الحقول للمعلومات الصحية والشخصية</value></data>

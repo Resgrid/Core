@@ -41,7 +41,7 @@
                                         @Model.SourceFileName
                                         @if (Model.ImportedOn.HasValue)
                                         {
-                                            <span class="text-muted"> &middot; @localizer["ImportedOn"] @Model.ImportedOn.Value.ToString("g")</span>
+                                            <span class="text-muted"> &middot; @localizer["ImportedOn"] @DepartmentTime.From(ViewData).Local(Model.ImportedOn.Value).ToString("g")</span>
                                         }
                                     }
                                     else

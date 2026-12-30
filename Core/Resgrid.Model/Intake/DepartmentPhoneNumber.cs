@@ -42,8 +42,9 @@ namespace Resgrid.Model
 	/// <summary>
 	/// A department's dedicated phone number (M0323, Dedicated Number add-on, PlanAddonTypes 7): bought from Twilio for the
 	/// department, routing inbound SMS to intake and inbound voice to Enhanced AI voice intake (and the member IVR). Inbound
-	/// only for SMS (no per-department A2P 10DLC). At most one Active number per department. The legacy TextToCallNumber
-	/// setting (DepartmentSettingTypes 10) is kept in step with the Active number so existing readers keep working.
+	/// only for SMS (no per-department A2P 10DLC). A department holds as many numbers as its add-on pays for (M0515), each with at most one
+	/// text and one phone intake channel. The legacy TextToCallNumber setting (DepartmentSettingTypes 10) names one of them, the main
+	/// number, so existing readers keep working.
 	/// </summary>
 	[Table("DepartmentPhoneNumbers")]
 	public class DepartmentPhoneNumber : IEntity
@@ -201,6 +202,15 @@ namespace Resgrid.Model
 
 		public bool CanProvision => HasActiveAddon;
 
+		private readonly int? _paidNumbers;
+
+		/// <summary>How many numbers the active add-on pays for (its quantity; one when the billing row carries none), 0 without the add-on.</summary>
+		public int PaidNumbers
+		{
+			get => HasActiveAddon ? Math.Max(1, _paidNumbers ?? 1) : 0;
+			init => _paidNumbers = value;
+		}
+
 		/// <summary>The first entity-pack plan id (LimitsService: entity plans are PlanId 36 and up).</summary>
 		public const int FirstEntityPlanId = 36;
 
@@ -217,7 +227,7 @@ namespace Resgrid.Model
 		/// <summary>The department holds no active Dedicated Number add-on.</summary>
 		AddonRequired = 1,
 
-		/// <summary>The department already has a number (provisioning, active or held after lapsing).</summary>
+		/// <summary>The department already holds (provisioning, active or on hold after lapsing) as many numbers as its add-on pays for.</summary>
 		AlreadyHasNumber = 2,
 
 		/// <summary>Numbers may not be bought in that country for this department.</summary>
@@ -240,6 +250,20 @@ namespace Resgrid.Model
 
 		/// <summary>The department's plan is known not to be an active paid entity plan, which the add-on needs (plan §8 D10).</summary>
 		PlanRequired = 9
+	}
+
+	/// <summary>
+	/// Who acted on a private inbound dispatch number, for the audit log. A user id alone converts (no request behind it); nobody
+	/// (<see cref="Automatic"/>) is the lifecycle worker.
+	/// </summary>
+	public sealed record DedicatedNumberActor(string UserId, string IpAddress = null, string UserAgent = null)
+	{
+		/// <summary>The audit log's user id for work no member asked for.</summary>
+		public const string SystemUserId = "system";
+
+		public static readonly DedicatedNumberActor Automatic = new DedicatedNumberActor(SystemUserId);
+
+		public static implicit operator DedicatedNumberActor(string userId) => new DedicatedNumberActor(userId);
 	}
 
 	/// <summary>A refused dedicated number request; the admin sees <see cref="Error"/> as a localized message, so it never reaches Sentry.</summary>

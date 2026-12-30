@@ -106,7 +106,7 @@
                                                 }
                                             }
                                         </td>
-                                        <td>@wf.CreatedOn.ToString("yyyy-MM-dd")</td>
+                                        <td>@DepartmentTime.From(ViewData).Local(wf.CreatedOn).ToString("yyyy-MM-dd")</td>
                                         <td>
                                             <a asp-action="Edit" asp-route-workflowId="@wf.WorkflowId" class="btn btn-xs btn-primary"><i class="fa fa-pencil"></i> @localizer["Edit"]</a>
                                             <a asp-action="Runs" asp-route-workflowId="@wf.WorkflowId" class="btn btn-xs btn-default"><i class="fa fa-list"></i> @localizer["Runs"]</a>

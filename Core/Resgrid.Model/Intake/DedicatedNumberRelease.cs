@@ -19,6 +19,15 @@ namespace Resgrid.Model
 		/// <summary>True: the plan is an active paid entity plan. False: known not to be. Null: unknown or not read.</summary>
 		public bool? PaidEntityPlan { get; init; }
 
+		private readonly int? _paidNumbers;
+
+		/// <summary>How many numbers the paid add-on interval covers (its quantity; one when the billing row carries none), 0 without one.</summary>
+		public int PaidNumbers
+		{
+			get => AddonActive == true ? Math.Max(1, _paidNumbers ?? 1) : 0;
+			init => _paidNumbers = value;
+		}
+
 		/// <summary>The add-on has no paid interval (cancelled or unpaid).</summary>
 		public bool AddonStopped => AddonActive == false;
 

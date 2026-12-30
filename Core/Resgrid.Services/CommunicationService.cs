@@ -114,6 +114,8 @@ namespace Resgrid.Services
 			{
 				var spm = new StandardPushMessage();
 				spm.MessageId = message.MessageId;
+				// From the original message, not the projected one: a routing id only, no protected content.
+				spm.Id = message.PushEventCode;
 				spm.DepartmentCode = department?.Code;
 				spm.DepartmentId = departmentId;
 

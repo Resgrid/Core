@@ -42,6 +42,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly Model.Services.IAuthorizationService _authorizationService;
 		private readonly ICustomStateService _customStateService;
 		private readonly IUserDefinedFieldsService _userDefinedFieldsService;
+		private readonly StatusDestinationNames _destinationNames;
 
 		public PersonnelController(
 			IUsersService usersService,
@@ -55,9 +56,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IDepartmentSettingsService departmentSettingsService,
 			Model.Services.IAuthorizationService authorizationService,
 			ICustomStateService customStateService,
-			IUserDefinedFieldsService userDefinedFieldsService
+			IUserDefinedFieldsService userDefinedFieldsService,
+			ICallsService callsService,
+			IDispatchScopeService dispatchScopeService,
+			IMappingService mappingService
 			)
 		{
+			_destinationNames = new StatusDestinationNames(callsService, dispatchScopeService, departmentGroupsService, mappingService);
 			_usersService = usersService;
 			_actionLogsService = actionLogsService;
 			_departmentsService = departmentsService;
@@ -134,6 +139,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var defaultStatus = await _customStateService.GetDefaultPersonnelStatusAsync(DepartmentId);
 			result.Data = await ConvertPersonnelInfo(user, department, profile, group, roles, action, userState, canViewPII, canViewLocation, defaultStatus);
 			result.Data.IsExternal = IsExternalMember(group, await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId));
+
+			await FillDestinationNamesAsync(new[] { result.Data });
 
 			var udfValues = await _userDefinedFieldsService.GetFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Personnel, user.UserId);
 			// Only the values the caller may see: the Udf view right (ViewUdfFields) and each field's visibility, the
@@ -318,6 +325,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					result.Data.Add(s);
 				}
 			}
+
+			await FillDestinationNamesAsync(result.Data);
 
 			switch (personnelSortOrder)
 			{
@@ -509,13 +518,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 				personnelData.Staffing = "Available";
 				personnelData.StaffingColor = "#000";
 				personnelData.StaffingBaseType = (int)StaffingBaseTypes.Available;
-				personnelData.StaffingTimestamp = DateTime.UtcNow.TimeConverter(department);
+				personnelData.StaffingTimestampUtc = DateTime.UtcNow;
+				personnelData.StaffingTimestamp = personnelData.StaffingTimestampUtc.TimeConverter(department);
 			}
 			else
 			{
 				var staffing = await CustomStatesHelper.GetCustomPersonnelStaffing(department.DepartmentId, userState);
 
 				personnelData.StaffingId = userState.State.ToString();
+				personnelData.StaffingTimestampUtc = userState.Timestamp;
 				personnelData.StaffingTimestamp = userState.Timestamp.TimeConverter(department);
 
 				if (staffing != null)
@@ -538,7 +549,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// when it uses custom staff statuses (the built-in Standing By is not one of them); without it, Standing By.
 				var available = defaultStatus;
 
-				personnelData.StatusTimestamp = DateTime.UtcNow.TimeConverter(department);
+				personnelData.StatusTimestampUtc = DateTime.UtcNow;
+				personnelData.StatusTimestamp = personnelData.StatusTimestampUtc.TimeConverter(department);
 				personnelData.StatusId = (available?.CustomStateDetailId ?? (int)ActionTypes.StandingBy).ToString();
 				personnelData.Status = available?.ButtonText ?? "Standing By";
 				personnelData.StatusColor = available?.ButtonClassToColor() ?? "#777";
@@ -562,6 +574,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				}
 
 				personnelData.StatusId = action.ActionTypeId.ToString();
+				personnelData.StatusTimestampUtc = action.Timestamp;
 				personnelData.StatusTimestamp = action.Timestamp.TimeConverter(department);
 
 				if (canViewLocation)
@@ -586,6 +599,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			return personnelData;
 		}
+
+		private Task FillDestinationNamesAsync(IEnumerable<PersonnelInfoResultData> people) =>
+			_destinationNames.FillAsync(DepartmentId, UserId, people, p => (p.StatusDestinationId, DestinationTypeOf(p)), (p, name) => p.StatusDestinationName = name);
+
+		/// <summary>The status's destination type; an untyped legacy row's follows from its built-in status.</summary>
+		private static int? DestinationTypeOf(PersonnelInfoResultData person) =>
+			int.TryParse(person.StatusId, out var actionTypeId)
+				? (int)new ActionLog { ActionTypeId = actionTypeId, DestinationType = person.StatusDestinationType }.GetEffectiveDestinationType()
+				: person.StatusDestinationType;
 
 		private async Task<List<FilterResult>> GetFilterOptions()
 		{

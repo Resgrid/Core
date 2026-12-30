@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Resgrid.Web.Helpers;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Services;
@@ -17,6 +18,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// department's managing member may buy or cancel. An add-on is offered while its operator toggle is on for the department; once
 	/// held it stays manageable after the toggle goes off, matching the Subscription page cards.
 	/// </summary>
+	[DepartmentLocalTime]
 	public abstract class AddonBillingControllerBase : SecureBaseController
 	{
 		private static readonly Regex PaddleTransactionId = new Regex("^txn_[a-z0-9]{26}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);

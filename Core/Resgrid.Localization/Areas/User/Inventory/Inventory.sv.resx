@@ -821,4 +821,5 @@
     <value>Ett oberoende vittne signerar den här inventeringen med en e-signatur. Signaturen slutför inventeringen. Ögonblicksbilden måste fortfarande vara aktuell.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LocationHolderExists" xml:space="preserve"><value>Den här stationen, enheten, personen eller behållaren har redan en lagerplats. Använd den befintliga eller lägg till en lagerplats av typen Anläggning med den som överordnat objekt.</value><comment>machine-translated</comment></data>
 </root>

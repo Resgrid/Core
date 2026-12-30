@@ -127,7 +127,7 @@
                                                     <span class="label label-info"><i class="fa fa-upload" aria-hidden="true"></i> @localizer["FileUploading"]</span>
                                                 }
                                             </td>
-                                            <td>@artifact.CreatedOn.ToLocalTime().ToString("g")</td>
+                                            <td>@DepartmentTime.From(ViewData).Local(artifact.CreatedOn).ToString("g")</td>
                                         </tr>
                                     }
                                 </tbody>
@@ -222,7 +222,7 @@
                                     <option value="">@localizer["ContinueNothing"]</option>
                                     @foreach (var candidate in Model.ContinuationCandidates)
                                     {
-                                        <option value="@candidate.WorkspaceId" selected="@(Model.Continuation?.ConnectorReference == candidate.WorkspaceId)">@candidate.Name — @string.Format(localizer["ContinuationCandidateDetail"].Value, candidate.DatasetsImported, candidate.LastImportedOn?.ToLocalTime().ToString("d") ?? "")</option>
+                                        <option value="@candidate.WorkspaceId" selected="@(Model.Continuation?.ConnectorReference == candidate.WorkspaceId)">@candidate.Name — @string.Format(localizer["ContinuationCandidateDetail"].Value, candidate.DatasetsImported, DepartmentTime.From(ViewData).Local(candidate.LastImportedOn)?.ToString("d") ?? "")</option>
                                     }
                                 </select>
                             </div>

@@ -136,8 +136,9 @@ optional; see [Publish and track shipments](#publish-and-track-shipments).
 
 ## Configure GitHub Actions
 
-Set `RESGRID_RELEASE_NOTES_URL` to the Author `/api/v4/ReleaseNotes/Builds` endpoint and
-`RESGRID_RELEASE_PRODUCER_TOKEN` to the repository’s own credential. When the URL is empty, or the submit fails, the
+Set the **variable** `RESGRID_RELEASE_NOTES_URL` to the Author `/api/v4/ReleaseNotes/Builds` endpoint and the **secret**
+`RESGRID_RELEASE_PRODUCER_TOKEN` to the repository’s own credential. The workflows read the URL from `vars`: stored as a
+secret it counts as empty, and the submit step is skipped without an error. When the URL is empty, or the submit fails, the
 workflow keeps the receipt as a 14-day run artifact (`release-receipt*`, or `ota-release-receipt-*` for Omni OTA) for
 replay.
 

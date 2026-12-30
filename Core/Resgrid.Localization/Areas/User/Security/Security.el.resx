@@ -3068,6 +3068,24 @@
   <data name="AuditLogTypeLmsStandardsSettingsChanged" xml:space="preserve">
     <value>Άλλαξαν ρυθμίσεις xAPI</value>
   </data>
+  <data name="AuditLogTypeIntakeChannelCreated" xml:space="preserve">
+    <value>Δημιουργήθηκε κανάλι λήψης</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelUpdated" xml:space="preserve">
+    <value>Ενημερώθηκε κανάλι λήψης</value>
+  </data>
+  <data name="AuditLogTypeIntakeChannelDeleted" xml:space="preserve">
+    <value>Διαγράφηκε κανάλι λήψης</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberProvisioned" xml:space="preserve">
+    <value>Αποκτήθηκε ιδιωτικός εισερχόμενος αριθμός αποστολής</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberUpdated" xml:space="preserve">
+    <value>Ενημερώθηκε ιδιωτικός εισερχόμενος αριθμός αποστολής</value>
+  </data>
+  <data name="AuditLogTypeDedicatedNumberReleased" xml:space="preserve">
+    <value>Αποδεσμεύτηκε ιδιωτικός εισερχόμενος αριθμός αποστολής</value>
+  </data>
 </root>
 
 

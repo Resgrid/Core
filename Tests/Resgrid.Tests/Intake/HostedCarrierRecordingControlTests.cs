@@ -42,8 +42,8 @@ public sealed class HostedCarrierRecordingControlTests
 				Revision = 4, Purposes = HostedDispatchLanguagePurposes.GuidedVoice,
 				Qualification = new() { CarrierRecordingAllowed = true }
 			});
-			h.Numbers.Setup(x => x.GetActiveForDepartmentAsync(Dept))
-				.ReturnsAsync(new DepartmentPhoneNumber { DepartmentId = Dept, DepartmentPhoneNumberId = Number, VoiceRecordingEnabled = true });
+			h.Numbers.Setup(x => x.GetForDepartmentAsync(Dept, It.IsAny<string>()))
+				.ReturnsAsync(new DepartmentPhoneNumber { DepartmentId = Dept, DepartmentPhoneNumberId = Number, Status = (int)DepartmentPhoneNumberStatuses.Active, VoiceRecordingEnabled = true });
 			h.Control.SetupSequence(x => x.TryAuthorizeHostedLegAsync(It.IsAny<VoiceCarrierRecordingLeg>(), Ct)).ReturnsAsync(true).ReturnsAsync(false);
 			h.Control.Setup(x => x.SaveHostedCarrierStatusAsync(It.IsAny<VoiceCarrierRecordingLeg>(), Recording, null, Ct)).ReturnsAsync(true);
 			h.Carrier.Setup(x => x.StartInboundRecordingAsync(Call, It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(Recording);

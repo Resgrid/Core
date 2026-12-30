@@ -235,8 +235,8 @@ namespace Resgrid.Tests.Services
 			{
 				var message = new Message
 				{
-					MessageId = 42,
 					Type = (int)MessageTypes.WeatherAlert,
+					PushEventCode = "W:5f0c1e2a-0000-4000-8000-000000000001",
 					Subject = "Tornado Warning",
 					Body = "Take shelter immediately.",
 					ReceivingUserId = TestData.Users.TestUser1Id,
@@ -259,7 +259,7 @@ namespace Resgrid.Tests.Services
 				_emailServiceMock.Verify(m => m.SendMessageAsync(
 					message, "Weather Alert System", 1, profile, message.ReceivingUser), Times.Once());
 				_pushServiceMock.Verify(m => m.PushMessage(
-					It.IsAny<StandardPushMessage>(), TestData.Users.TestUser1Id, profile), Times.Once());
+					It.Is<StandardPushMessage>(push => push.Id == "W:5f0c1e2a-0000-4000-8000-000000000001"), TestData.Users.TestUser1Id, profile), Times.Once());
 				_chatbotOutboundServiceMock.Verify(m => m.SendToUserAsync(
 					It.IsAny<string>(), It.IsAny<int>(), It.IsAny<ChatbotOutboundMessage>()), Times.Never());
 			}

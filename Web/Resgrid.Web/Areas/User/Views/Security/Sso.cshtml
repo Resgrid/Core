@@ -390,7 +390,7 @@ Content-Type: application/scim+json
                                                 </a>
                                             }
                                         </td>
-                                        <td><small>@c.CreatedOn.ToString("yyyy-MM-dd")</small></td>
+                                        <td><small>@DepartmentTime.From(ViewData).Local(c.CreatedOn).ToString("yyyy-MM-dd")</small></td>
                                         <td>
                                             <div class="btn-group btn-group-xs">
                                                 <a asp-action="SsoEdit" asp-route-id="@c.DepartmentSsoConfigId"

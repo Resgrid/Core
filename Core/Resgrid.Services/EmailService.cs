@@ -437,7 +437,7 @@ namespace Resgrid.Services
 			Department d = await _departmentsService.GetDepartmentByIdAsync(unit.DepartmentId);
 
 			if (d != null)
-				dispatchedOn = troubleAlertEvent.TimeStamp.Value.FormatForDepartment(d);
+				dispatchedOn = troubleAlertEvent.TimeStamp.Value.TimeConverter(d).FormatForDepartment(d);
 			else
 				dispatchedOn = troubleAlertEvent.TimeStamp.Value.ToString("G") + " UTC";
 
@@ -573,9 +573,9 @@ namespace Resgrid.Services
 
 			var userProfile = await _userProfileService.GetProfileByUserIdAsync(department.ManagingUserId);
 
-			await _emailProvider.SendPaymentReciept(department.Name, userProfile.FullName.AsFirstNameLastName, payment.PurchaseOn.ToShortDateString() + " (UTC)", payment.Amount.ToString("C", Cultures.UnitedStates), user.Email,
-					((PaymentMethods)payment.Method).ToString(), payment.TransactionId, payment.Plan.Name, string.Format("{0} to {1}", payment.EffectiveOn.ToShortDateString(),
-					payment.EndingOn.ToShortDateString()), payment.EndingOn.ToShortDateString() + " " + payment.EndingOn.ToShortTimeString() + " (UTC)", payment.PaymentId);
+			await _emailProvider.SendPaymentReciept(department.Name, userProfile.FullName.AsFirstNameLastName, payment.PurchaseOn.TimeConverter(department).ToShortDateString(), payment.Amount.ToString("C", Cultures.UnitedStates), user.Email,
+					((PaymentMethods)payment.Method).ToString(), payment.TransactionId, payment.Plan.Name, string.Format("{0} to {1}", payment.EffectiveOn.TimeConverter(department).ToShortDateString(),
+					payment.EndingOn.TimeConverter(department).ToShortDateString()), payment.EndingOn.TimeConverter(department).ToShortDateString() + " " + payment.EndingOn.TimeConverter(department).ToShortTimeString(), payment.PaymentId);
 
 			return true;
 		}
@@ -601,7 +601,7 @@ namespace Resgrid.Services
 			if (profile != null)
 				name = profile.FullName.AsFirstNameLastName;
 
-			await _emailProvider.SendCancellationReciept(name, user.Email, payment.EndingOn.ToShortDateString(), department.Name);
+			await _emailProvider.SendCancellationReciept(name, user.Email, payment.EndingOn.TimeConverter(department).ToShortDateString(), department.Name);
 
 			return true;
 		}
@@ -621,9 +621,9 @@ namespace Resgrid.Services
 					planName = plan.Name;
 
 				if (profile != null)
-					await _emailProvider.SendChargeFailed(profile.FullName.AsFirstNameLastName, user.Email, payment.EndingOn.ToShortDateString(), department.Name, planName);
+					await _emailProvider.SendChargeFailed(profile.FullName.AsFirstNameLastName, user.Email, payment.EndingOn.TimeConverter(department).ToShortDateString(), department.Name, planName);
 				else
-					await _emailProvider.SendChargeFailed("", user.Email, payment.EndingOn.ToShortDateString(), department.Name, planName);
+					await _emailProvider.SendChargeFailed("", user.Email, payment.EndingOn.TimeConverter(department).ToShortDateString(), department.Name, planName);
 			}
 
 			return true;
@@ -637,7 +637,7 @@ namespace Resgrid.Services
 			var user = _usersService.GetUserById(department.ManagingUserId, false);
 			var profile = await _userProfileService.GetProfileByUserIdAsync(user.UserId);
 
-			await _emailProvider.SendRefundReciept(profile.FirstName + " " + profile.LastName, user.Email, department.Name, DateTime.UtcNow.ToShortDateString(), (float.Parse(charge.AmountRefunded.ToString()) / 100f).ToString("C", Cultures.UnitedStates),
+			await _emailProvider.SendRefundReciept(profile.FirstName + " " + profile.LastName, user.Email, department.Name, DateTime.UtcNow.TimeConverter(department).ToShortDateString(), (float.Parse(charge.AmountRefunded.ToString()) / 100f).ToString("C", Cultures.UnitedStates),
 					((PaymentMethods)payment.Method).ToString(), charge.Id, payment.PaymentId.ToString());
 
 			return true;
@@ -681,9 +681,9 @@ namespace Resgrid.Services
 
 			var user = _usersService.GetUserById(department.ManagingUserId, false);
 
-			await  _emailProvider.SendUpgradePaymentReciept(department.Name, newPayment.PurchaseOn.ToShortDateString() + " (UTC)", newPayment.Amount.ToString("C", Cultures.UnitedStates), user.Email,
-					((PaymentMethods)newPayment.Method).ToString(), newPayment.TransactionId, oldPayment.Plan.Name, newPayment.Plan.Name, string.Format("{0} to {1}", newPayment.EffectiveOn.ToShortDateString(),
-					newPayment.EndingOn.ToShortDateString()), newPayment.EndingOn.ToShortDateString() + " " + newPayment.EndingOn.ToShortTimeString() + " (UTC)");
+			await  _emailProvider.SendUpgradePaymentReciept(department.Name, newPayment.PurchaseOn.TimeConverter(department).ToShortDateString(), newPayment.Amount.ToString("C", Cultures.UnitedStates), user.Email,
+					((PaymentMethods)newPayment.Method).ToString(), newPayment.TransactionId, oldPayment.Plan.Name, newPayment.Plan.Name, string.Format("{0} to {1}", newPayment.EffectiveOn.TimeConverter(department).ToShortDateString(),
+					newPayment.EndingOn.TimeConverter(department).ToShortDateString()), newPayment.EndingOn.TimeConverter(department).ToShortDateString() + " " + newPayment.EndingOn.TimeConverter(department).ToShortTimeString());
 
 			return true;
 

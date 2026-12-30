@@ -424,7 +424,7 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			return null;
 
 		token.ThrowIfCancellationRequested();
-		var number = await numbers.GetActiveForDepartmentAsync(departmentId);
+		var number = await numbers.GetForDepartmentAsync(departmentId, qualified.NumberId);
 		token.ThrowIfCancellationRequested();
 		if (number?.DepartmentId != departmentId || number.Status != (int)DepartmentPhoneNumberStatuses.Active ||
 			number.DepartmentPhoneNumberId != qualified.NumberId || string.IsNullOrWhiteSpace(number.PhoneNumber))

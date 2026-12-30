@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>I membri chiamano lo stesso numero per accedere al menu vocale</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>La ricezione vocale con Enhanced AI trasforma le risposte in chiamate in attesa</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>Solo in entrata: le risposte arrivano dal numero principale di Resgrid</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>Fatturato mensilmente per dipartimento, anche con un piano annuale. Richiede un piano a entità attivo. Negli USA numeri di Stati Uniti e Canada; nell'UE un numero nel tuo paese, dove disponibile.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>Fatturato mensilmente per numero, anche con un piano annuale. Richiede un piano a entità attivo. Negli USA numeri di Stati Uniti e Canada; nell'UE un numero nel tuo paese, dove disponibile.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>Crittografia e accesso rafforzato per i dati sensibili</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>Crittografia a livello di campo per dati sanitari e personali</value></data>

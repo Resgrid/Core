@@ -1985,4 +1985,5 @@
     <value>Een onafhankelijke getuige ondertekent deze telling met een e-handtekening. Ondertekenen voltooit de telling. De momentopname moet nog actueel zijn.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LocationHolderExists" xml:space="preserve"><value>Deze post, eenheid, persoon of houder heeft al een locatie. Gebruik de bestaande locatie of voeg een locatie van het type Faciliteit toe met deze als bovenliggend item.</value><comment>machine-translated</comment></data>
 </root>

@@ -11,6 +11,7 @@ using Resgrid.Web.Helpers;
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	[Area("User")]
+	[DepartmentLocalTime]
 	public class WeatherAlertsController : SecureBaseController
 	{
 		#region Private Members and Constructors

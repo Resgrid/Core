@@ -47,12 +47,12 @@ namespace Resgrid.Services
 					if (line.LotId != null)
 					{
 						var lot = await GetAsync<InventoryLot>(actor, line.LotId); var lotDetails = Decode<InventoryLotContent>(lot);
-						if (lot.ItemId != item.Id || lot.IsDeleted || lot.ExpiresOn <= Now) throw new InventoryException(409, "LotMismatch");
+						if (lot.ItemId != item.Id || lot.IsDeleted || await ReachedAsync(actor.DepartmentId, lot.ExpiresOn)) throw new InventoryException(409, "LotMismatch");
 						if (lotDetails.UnitCost.HasValue && lotDetails.UnitCost != Decode<InventoryPurchaseOrderItemContent>(source).UnitCost) throw new InventoryException(409, "LotCostMismatch");
 						if (lotDetails.VendorId != null && lotDetails.VendorId != order.VendorId) throw new InventoryException(409, "LotVendorMismatch");
 					}
 					else if (item.RequiresLotTracking) throw new InventoryException(400, "LotRequired");
-					if (line.Asset != null && (line.Asset.ExpiresOn <= Now || item.RequiresExpiration && !line.Asset.ExpiresOn.HasValue)) throw new InventoryException(409, "ExpiryRequired");
+					if (line.Asset != null && (await ReachedAsync(actor.DepartmentId, line.Asset.ExpiresOn) || item.RequiresExpiration && !line.Asset.ExpiresOn.HasValue)) throw new InventoryException(409, "ExpiryRequired");
 				}
 			}
 			return detail;

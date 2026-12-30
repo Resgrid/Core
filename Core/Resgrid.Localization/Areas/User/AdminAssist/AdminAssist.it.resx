@@ -8021,7 +8021,7 @@
     <value>Il membro gestore acquista il componente aggiuntivo nella pagina Private Inbound Dispatch Number o nella sua pagina di fatturazione, poi un amministratore del dipartimento attiva un numero locale.</value>
   </data>
   <data name="FeatureAdoption.addon-dedicated-number" xml:space="preserve">
-    <value>Venduto solo con un piano a entità a pagamento attivo, e acquistato o annullato dal membro gestore. Fatturato mensilmente per dipartimento, anche con un piano annuale. Quando il componente aggiuntivo termina, il numero smette di ricevere SMS e chiamate e viene rilasciato dopo un periodo di tolleranza, salvo rinnovo.</value>
+    <value>Venduto solo con un piano a entità a pagamento attivo, e acquistato o annullato dal membro gestore. Fatturato mensilmente per numero, anche con un piano annuale. Quando il componente aggiuntivo termina, il numero smette di ricevere SMS e chiamate e viene rilasciato dopo un periodo di tolleranza, salvo rinnovo.</value>
   </data>
   <data name="Feature.intake-channels" xml:space="preserve">
     <value>Canali di ricezione</value>

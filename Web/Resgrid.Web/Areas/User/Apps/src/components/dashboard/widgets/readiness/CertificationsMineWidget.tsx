@@ -1,13 +1,14 @@
 import { EmptyState, ItemList, Note } from '../../primitives';
 import { useWidgetBadge } from '../hooks';
 import type { WidgetProps } from '../types';
-import { expiryText, joinMeta, rowsFor, toTone } from './readinessShared';
+import { calendarDay, expiryText, joinMeta, rowsFor, toTone } from './readinessShared';
 
 /** Core/Resgrid.Model/Dashboard/Widgets/Readiness/CertificationsMineWidgetData.cs */
 export interface CertificationsMineItem {
   CertificationId: number;
   Name?: string | null;
   Status: number;
+  /** A calendar day at midnight UTC: never shifted through a time zone. */
   ExpiresOn?: string | null;
   DaysUntilExpiry?: number | null;
   Tone?: string | null;
@@ -40,7 +41,7 @@ export default function CertificationsMineWidget({ data, size, t, ctx }: WidgetP
           key: String(item.CertificationId),
           title: item.Name || t(`${k}Unnamed`),
           href: MINE_URL,
-          meta: joinMeta(expiryText(t, k, item.DaysUntilExpiry), item.ExpiresOn ? ctx.format.date(item.ExpiresOn) : null),
+          meta: joinMeta(expiryText(t, k, item.DaysUntilExpiry), item.ExpiresOn ? calendarDay(item.ExpiresOn) : null),
           tone: toTone(item.Tone),
           icon: toTone(item.Tone) === 'bad' ? undefined : 'fa-certificate',
         }))}

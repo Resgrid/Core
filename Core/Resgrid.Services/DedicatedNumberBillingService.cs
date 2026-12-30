@@ -12,7 +12,7 @@ namespace Resgrid.Services
 	/// <summary>
 	/// Proxy to the Billing API's DedicatedNumberBilling controller (int-CommonApis; call-intake-and-ai-destinations-plan.md D1), cloned
 	/// from AiBillingService. POST actions carry the department in a JSON body, which is what the Billing API's DepartmentInput binds;
-	/// Checkout adds ReturnTo (a <see cref="DedicatedNumberCheckoutReturns"/> value).
+	/// Checkout adds ReturnTo (a <see cref="DedicatedNumberCheckoutReturns"/> value) and Quantity.
 	/// Returns null / false when billing is not configured or unreachable so callers fail closed; checkout is never an entitlement.
 	/// </summary>
 	public sealed class DedicatedNumberBillingService : IDedicatedNumberBillingService
@@ -56,8 +56,10 @@ namespace Resgrid.Services
 
 		public Task<DedicatedNumberBillingStatus> GetAsync(int departmentId) => CallAsync<DedicatedNumberBillingStatus>("Status", departmentId, false);
 		public Task<DedicatedNumberCheckout> BeginCheckoutAsync(int departmentId, DedicatedNumberCheckoutReturns returnTo = DedicatedNumberCheckoutReturns.BillingPage,
-			string quoteRevision = null) => CallAsync<DedicatedNumberCheckout>("Checkout", departmentId, true,
-				new { DepartmentId = departmentId, ReturnTo = (int)returnTo, QuoteRevision = quoteRevision });
+			string quoteRevision = null, int quantity = 1) => CallAsync<DedicatedNumberCheckout>("Checkout", departmentId, true,
+				new { DepartmentId = departmentId, ReturnTo = (int)returnTo, QuoteRevision = quoteRevision, Quantity = quantity });
+		public Task<DedicatedNumberQuantityChange> ChangeQuantityAsync(int departmentId, int quantity, int expectedQuantity) =>
+			CallAsync<DedicatedNumberQuantityChange>("ChangeQuantity", departmentId, true, new { DepartmentId = departmentId, Quantity = quantity, ExpectedQuantity = expectedQuantity });
 		public Task<bool> CancelRenewalAsync(int departmentId) => CallAsync<bool>("CancelRenewal", departmentId, true);
 	}
 }

@@ -30,12 +30,15 @@ namespace Resgrid.Tests.Web.User
 	[Area("User")]
 	public class ImportConfigureRenderingController : Controller
 	{
+		private static readonly Department Pacific = new Department { DepartmentId = 12, TimeZone = "Pacific Standard Time" };
+
 		public IActionResult Show()
 		{
 			// The workspace partials (_Shell, _Tabs, _Badge) are found next to the owning controller's views.
 			RouteData.Values["controller"] = "DepartmentImport";
+			ViewData[nameof(DepartmentTime)] = new DepartmentTime(Pacific);
 			RouteData.Values["action"] = "Configure";
-			var workspace = new ImportWorkspace { Id = "W1", DepartmentId = 12, Name = "Move from CAD", Status = (int)ImportWorkspaceStatus.Collecting, UpdatedOn = DateTime.UtcNow };
+			var workspace = new ImportWorkspace { Id = "W1", DepartmentId = 12, Name = "Move from CAD", Status = (int)ImportWorkspaceStatus.Collecting, UpdatedOn = new DateTime(2026, 12, 20, 14, 37, 0) };
 			var changes = new Dictionary<string, ImportConfigurationChange>
 			{
 				["terminology." + DepartmentTerms.Units] = Change("terminology." + DepartmentTerms.Units, "Apparatus", ImportConfigurationChangeState.Accepted, ImportConfigurationOrigin.Administrator),
@@ -122,6 +125,7 @@ namespace Resgrid.Tests.Web.User
 		/// <summary>The Files tab with two products chosen: the picker, their badges and the glossary drawer.</summary>
 		public IActionResult ShowFiles()
 		{
+			ViewData[nameof(DepartmentTime)] = new DepartmentTime(Pacific);
 			RouteData.Values["controller"] = "DepartmentImport";
 			RouteData.Values["action"] = "Files";
 			return PartialView("/Areas/User/Views/DepartmentImport/Files.cshtml", new ImportFilesView
@@ -149,6 +153,7 @@ namespace Resgrid.Tests.Web.User
 		public async Task Configure_tab_renders_every_group_with_origins_states_issues_and_editors()
 		{
 			var html = await RenderAsync("/User/ImportConfigureRendering/Show");
+			html.Should().Contain("6:37", "the last-saved time, 14:37 UTC, shows in the department's Pacific time");
 
 			html.Should().Contain("Profile and logo").And.Contain("Permissions").And.Contain("Numbering").And.Contain("Names");
 			html.Should().Contain("Missions").And.Contain("Suggested from your operating profile").And.Contain("From the data you are importing");

@@ -494,7 +494,9 @@ namespace Resgrid.Services
 										SystemGenerated = true,
 										IsBroadcast = true,
 										Type = (int)MessageTypes.WeatherAlert,
-										PushSubTitle = alert.Headline
+										PushSubTitle = alert.Headline,
+										// Never saved, so there is no message to open: the push and inbox item open the alert itself.
+										PushEventCode = $"W:{alert.WeatherAlertId}"
 									};
 
 									await _communicationService.SendMessageAsync(notifyMsg, "Weather Alert System", null, departmentId, null, department);

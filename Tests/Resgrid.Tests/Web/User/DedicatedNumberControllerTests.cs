@@ -38,11 +38,14 @@ namespace Resgrid.Tests.Web.User
 		private Mock<IDedicatedNumberAccessService> _access;
 		private Mock<Resgrid.Model.Services.IAuthorizationService> _authorization;
 		private DefaultHttpContext _httpContext;
+		private Mock<IIntakeChannelsService> _channels;
 
 		[SetUp]
 		public void SetUp()
 		{
 			_numbers = new Mock<IDepartmentPhoneNumbersService>();
+			_channels = new Mock<IIntakeChannelsService>();
+			_channels.Setup(c => c.GetChannelsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<IntakeChannel>());
 			_numbers.Setup(n => n.GetAllForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentPhoneNumber>());
 			_access = new Mock<IDedicatedNumberAccessService>();
 			_access.Setup(a => a.GetAccessAsync(DepartmentId)).ReturnsAsync(new DedicatedNumberAccess
@@ -59,6 +62,7 @@ namespace Resgrid.Tests.Web.User
 					new Claim(ResgridClaimTypes.Resources.Department, ResgridClaimTypes.Actions.Update)
 				}, "test"))
 			};
+			_httpContext.Connection.RemoteIpAddress = System.Net.IPAddress.Loopback;
 			Resgrid.Web.Helpers.ClaimsAuthorizationHelper._httpContextAccessor = new HttpContextAccessor { HttpContext = _httpContext };
 		}
 
@@ -78,25 +82,26 @@ namespace Resgrid.Tests.Web.User
 			departments.Setup(d => d.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>()))
 				.ReturnsAsync(new Department { DepartmentId = DepartmentId, Name = "Fixture", TimeZone = "Eastern Standard Time", ManagingUserId = managingUserId });
 			return new DedicatedNumberController(_numbers.Object, _access.Object, Mock.Of<IEnhancedAiAccessService>(), _authorization.Object, departments.Object,
-				Strings<Resgrid.Localization.Areas.User.Department.DedicatedNumber>(), (billing ?? new Mock<IDedicatedNumberBillingService>()).Object)
+				Strings<Resgrid.Localization.Areas.User.Department.DedicatedNumber>(), (billing ?? new Mock<IDedicatedNumberBillingService>()).Object, _channels.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = _httpContext },
 				TempData = new TempDataDictionary(_httpContext, Mock.Of<ITempDataProvider>())
 			};
 		}
 
-		private DedicatedNumberBillingController BillingController(Mock<IDedicatedNumberBillingService> billing)
+		private DedicatedNumberBillingController BillingController(Mock<IDedicatedNumberBillingService> billing, string managingUserId = UserId)
 		{
 			var flags = new Mock<IFeatureToggleService>();
 			flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.IntakeDedicatedNumber, DepartmentId)).ReturnsAsync(new FeatureFlagEvaluation { IsEnabled = true });
 			var departments = new Mock<IDepartmentsService>();
-			departments.Setup(d => d.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId, ManagingUserId = UserId });
+			departments.Setup(d => d.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId, ManagingUserId = managingUserId });
 			departments.Setup(d => d.GetDepartmentMemberAsync(UserId, DepartmentId, It.IsAny<bool>())).ReturnsAsync(new DepartmentMember { DepartmentId = DepartmentId, UserId = UserId });
 
 			return new DedicatedNumberBillingController(billing.Object, _access.Object, _numbers.Object, departments.Object, _authorization.Object, flags.Object,
 				Strings<Resgrid.Localization.Areas.User.Addons.Addons>(), Strings<Resgrid.Localization.Areas.User.Department.DedicatedNumber>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = _httpContext },
+				TempData = new TempDataDictionary(_httpContext, Mock.Of<ITempDataProvider>()),
 				Url = Mock.Of<IUrlHelper>()
 			};
 		}
@@ -122,11 +127,11 @@ namespace Resgrid.Tests.Web.User
 
 			(await controller.Provision(Number, CancellationToken.None)).Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/Public/Unauthorized");
 			(await controller.Release("any", true, CancellationToken.None)).Should().BeOfType<RedirectResult>();
-			(await controller.UpdateIntake(true, true, true, CancellationToken.None)).Should().BeOfType<RedirectResult>();
-			(await controller.Reactivate(CancellationToken.None)).Should().BeOfType<RedirectResult>();
+			(await controller.UpdateIntake("any", true, true, true, CancellationToken.None)).Should().BeOfType<RedirectResult>();
+			(await controller.Reactivate("any", CancellationToken.None)).Should().BeOfType<RedirectResult>();
 
-			_numbers.Verify(n => n.ProvisionAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
-			_numbers.Verify(n => n.ReleaseAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_numbers.Verify(n => n.ProvisionAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DedicatedNumberActor>(), It.IsAny<CancellationToken>()), Times.Never);
+			_numbers.Verify(n => n.ReleaseAsync(It.IsAny<string>(), It.IsAny<DedicatedNumberActor>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		private const string Number = "+17755550100";
@@ -138,12 +143,12 @@ namespace Resgrid.Tests.Web.User
 				{ new DepartmentPhoneNumber { DepartmentPhoneNumberId = "mine", DepartmentId = DepartmentId, Status = (int)DepartmentPhoneNumberStatuses.Active } });
 
 			(await Controller().Release("theirs", true, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
-			_numbers.Verify(n => n.ReleaseAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_numbers.Verify(n => n.ReleaseAsync(It.IsAny<string>(), It.IsAny<DedicatedNumberActor>(), It.IsAny<CancellationToken>()), Times.Never);
 
 			(await Controller().Release("mine", false, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>("an unconfirmed release changes nothing");
-			_numbers.Verify(n => n.ReleaseAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_numbers.Verify(n => n.ReleaseAsync(It.IsAny<string>(), It.IsAny<DedicatedNumberActor>(), It.IsAny<CancellationToken>()), Times.Never);
 
-			_numbers.Setup(n => n.ReleaseAsync("mine", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			_numbers.Setup(n => n.ReleaseAsync("mine", It.Is<DedicatedNumberActor>(a => a.UserId == UserId), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 			var controller = Controller();
 			(await controller.Release("mine", true, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
 			controller.TempData["DedicatedNumberMessage"].Should().Be("Released");
@@ -152,7 +157,7 @@ namespace Resgrid.Tests.Web.User
 		[Test]
 		public async Task A_refused_purchase_is_shown_to_the_admin_as_its_reason()
 		{
-			_numbers.Setup(n => n.ProvisionAsync(DepartmentId, Number, UserId, It.IsAny<CancellationToken>()))
+			_numbers.Setup(n => n.ProvisionAsync(DepartmentId, Number, It.Is<DedicatedNumberActor>(a => a.UserId == UserId), It.IsAny<CancellationToken>()))
 				.ThrowsAsync(new DedicatedNumberException(DedicatedNumberErrors.AddonRequired));
 			var controller = Controller();
 
@@ -164,13 +169,13 @@ namespace Resgrid.Tests.Web.User
 		[Test]
 		public async Task A_carrier_failure_is_reported_and_a_purchase_is_confirmed()
 		{
-			_numbers.Setup(n => n.ProvisionAsync(DepartmentId, Number, UserId, It.IsAny<CancellationToken>()))
+			_numbers.Setup(n => n.ProvisionAsync(DepartmentId, Number, It.Is<DedicatedNumberActor>(a => a.UserId == UserId), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new DepartmentPhoneNumber { PhoneNumber = Number, Status = (int)DepartmentPhoneNumberStatuses.Failed });
 			var controller = Controller();
 			await controller.Provision(Number, CancellationToken.None);
 			controller.TempData["DedicatedNumberError"].Should().Be("ProvisionFailed");
 
-			_numbers.Setup(n => n.ProvisionAsync(DepartmentId, Number, UserId, It.IsAny<CancellationToken>()))
+			_numbers.Setup(n => n.ProvisionAsync(DepartmentId, Number, It.Is<DedicatedNumberActor>(a => a.UserId == UserId), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new DepartmentPhoneNumber { PhoneNumber = Number, Status = (int)DepartmentPhoneNumberStatuses.Active });
 			controller = Controller();
 			await controller.Provision(Number, CancellationToken.None);
@@ -191,9 +196,75 @@ namespace Resgrid.Tests.Web.User
 				{ new DepartmentPhoneNumber { DepartmentPhoneNumberId = "mine", DepartmentId = DepartmentId, PhoneNumber = Number, Status = (int)DepartmentPhoneNumberStatuses.Active } });
 			view = (DedicatedNumberView)((ViewResult)await Controller().Index("US", "775")).Model;
 			view.CanSearch.Should().BeFalse();
-			view.Active.Should().NotBeNull();
+			view.Numbers.Should().ContainSingle();
 			_numbers.Verify(n => n.SearchAvailableAsync(It.IsAny<int>(), It.IsAny<DedicatedNumberSearch>(), It.IsAny<CancellationToken>()), Times.Once);
 			_numbers.Verify(n => n.SearchAvailableAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task The_page_lists_every_number_with_its_text_and_phone_channel_and_offers_another_while_paid_for()
+		{
+			DepartmentPhoneNumber Held(string id, string number, DepartmentPhoneNumberStatuses status, int daysAgo) => new DepartmentPhoneNumber
+				{ DepartmentPhoneNumberId = id, DepartmentId = DepartmentId, PhoneNumber = number, Status = (int)status, SmsCapable = true, VoiceCapable = true, CreatedOn = DateTime.UtcNow.AddDays(-daysAgo) };
+			_numbers.Setup(n => n.GetAllForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentPhoneNumber>
+			{
+				Held("site-b", "+17755550122", DepartmentPhoneNumberStatuses.Active, 5), Held("site-a", Number, DepartmentPhoneNumberStatuses.Active, 30),
+				Held("old", "+17755550199", DepartmentPhoneNumberStatuses.Released, 60)
+			});
+			_channels.Setup(c => c.GetChannelsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<IntakeChannel>
+			{
+				new IntakeChannel { IntakeChannelId = "a-text", Name = "Site A texts", ChannelType = (int)IntakeChannelTypes.Sms, Address = Number },
+				new IntakeChannel { IntakeChannelId = "a-phone", Name = "Site A calls", ChannelType = (int)IntakeChannelTypes.Voice, Address = Number },
+				new IntakeChannel { IntakeChannelId = "b-text", Name = "Site B texts", ChannelType = (int)IntakeChannelTypes.Sms, Address = "+17755550122" }
+			});
+			_access.Setup(a => a.GetAccessAsync(DepartmentId)).ReturnsAsync(new DedicatedNumberAccess
+				{ HasBillingRelationship = true, IsOffered = true, HasActiveAddon = true, PaidNumbers = 3, AllowedCountries = new[] { "US" } });
+
+			var view = (DedicatedNumberView)((ViewResult)await Controller().Index()).Model;
+
+			view.Numbers.Select(n => (n.Number.DepartmentPhoneNumberId, n.TextChannel?.Name, n.PhoneChannel?.Name)).Should().Equal(
+				("site-a", "Site A texts", "Site A calls"), ("site-b", "Site B texts", null));
+			view.CanSearch.Should().BeTrue("two of three paid numbers are held");
+		}
+
+		[Test]
+		public async Task Only_the_managing_member_changes_the_quantity_and_hears_the_outcome_on_the_number_page()
+		{
+			var billing = new Mock<IDedicatedNumberBillingService>();
+			billing.Setup(b => b.ChangeQuantityAsync(DepartmentId, 3, 1)).ReturnsAsync(new DedicatedNumberQuantityChange { Succeeded = true, Quantity = 3 });
+			billing.Setup(b => b.ChangeQuantityAsync(DepartmentId, 1, 3)).ReturnsAsync(new DedicatedNumberQuantityChange { Succeeded = true, Quantity = 3, ScheduledQuantity = 1 });
+			billing.Setup(b => b.ChangeQuantityAsync(DepartmentId, 4, 2)).ReturnsAsync(new DedicatedNumberQuantityChange { Error = "stale_quantity", Quantity = 3 });
+			billing.Setup(b => b.ChangeQuantityAsync(DepartmentId, 5, 3)).ReturnsAsync((DedicatedNumberQuantityChange)null);
+
+			foreach (var (quantity, expected, key, message) in new[]
+			{
+				(3, 1, DedicatedNumberController.MessageKey, "QuantitySet"), (1, 3, DedicatedNumberController.MessageKey, "QuantityReduced"),
+				(4, 2, DedicatedNumberController.ErrorKey, "QuantityStale"), (5, 3, DedicatedNumberController.ErrorKey, "QuantityFailed")
+			})
+			{
+				var controller = BillingController(billing);
+				(await controller.ChangeQuantity(quantity, expected)).Should().BeOfType<RedirectToActionResult>().Which.ControllerName.Should().Be("DedicatedNumber");
+				controller.TempData[key].Should().Be(message);
+			}
+
+			billing.Invocations.Clear();
+			(await BillingController(billing, "someone-else").ChangeQuantity(9, 1)).Should().BeOfType<ForbidResult>();
+			billing.Verify(b => b.ChangeQuantityAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+		}
+
+		[Test]
+		public async Task The_quantity_form_shows_only_while_the_billing_api_can_change_it()
+		{
+			_access.Setup(a => a.GetAccessAsync(DepartmentId)).ReturnsAsync(new DedicatedNumberAccess
+				{ HasBillingRelationship = true, IsOffered = true, HasActiveAddon = true, PaidNumbers = 2, AllowedCountries = new[] { "US" } });
+			var billing = new Mock<IDedicatedNumberBillingService>();
+			billing.Setup(b => b.GetAsync(DepartmentId)).ReturnsAsync(new DedicatedNumberBillingStatus { Active = true, Quantity = 2, MaximumQuantity = 50, CanChangeQuantity = true });
+			((DedicatedNumberView)((ViewResult)await Controller(billing: billing).Index()).Model).CanChangeQuantity.Should().BeTrue();
+			((DedicatedNumberView)((ViewResult)await Controller("someone-else", billing).Index()).Model).CanChangeQuantity.Should().BeFalse();
+
+			// A Billing API from before quantities reports none.
+			billing.Setup(b => b.GetAsync(DepartmentId)).ReturnsAsync(new DedicatedNumberBillingStatus { Active = true });
+			((DedicatedNumberView)((ViewResult)await Controller(billing: billing).Index()).Model).CanChangeQuantity.Should().BeFalse();
 		}
 
 		[Test]
@@ -243,17 +314,16 @@ namespace Resgrid.Tests.Web.User
 
 			var view = (DedicatedNumberView)((ViewResult)await Controller().Index()).Model;
 
-			view.ActiveSchedule.Should().NotBeNull();
-			view.ActiveSchedule.IntakeStopsOn.Should().Be(t0.AddHours(72));
-			view.ActiveSchedule.ReleaseOn.Should().Be(t0.AddDays(Resgrid.Config.DedicatedNumberAddonConfig.ReleaseGraceDays));
-			view.ActiveSchedule.WarningsSent.Should().Be(DedicatedNumberReleaseWarnings.Stopped);
+			view.Numbers.Single().Schedule.Should().NotBeNull();
+			view.Numbers.Single().Schedule.IntakeStopsOn.Should().Be(t0.AddHours(72));
+			view.Numbers.Single().Schedule.ReleaseOn.Should().Be(t0.AddDays(Resgrid.Config.DedicatedNumberAddonConfig.ReleaseGraceDays));
+			view.Numbers.Single().Schedule.WarningsSent.Should().Be(DedicatedNumberReleaseWarnings.Stopped);
 			view.Department.Should().NotBeNull("dates show in the department's time zone");
 
 			_numbers.Setup(n => n.GetAllForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentPhoneNumber>
 				{ new DepartmentPhoneNumber { DepartmentPhoneNumberId = "mine", DepartmentId = DepartmentId, PhoneNumber = Number, Status = (int)DepartmentPhoneNumberStatuses.Active } });
 			view = (DedicatedNumberView)((ViewResult)await Controller().Index()).Model;
-			view.ActiveSchedule.Should().BeNull();
-			view.LapsedSchedule.Should().BeNull();
+			view.Numbers.Single().Schedule.Should().BeNull();
 		}
 
 		[Test]
@@ -340,10 +410,9 @@ namespace Resgrid.Tests.Web.User
 			other.CanBuyHere.Should().BeFalse();
 			billing.Verify(b => b.GetAsync(It.IsAny<int>()), Times.Never);
 
-			// Held already, no entity plan, or not offered: the page never asks the Billing API.
+			// No entity plan, or not offered: the page never asks the Billing API.
 			foreach (var access in new[]
 			{
-				new DedicatedNumberAccess { HasBillingRelationship = true, IsOffered = true, HasActiveAddon = true, AllowedCountries = new[] { "US" } },
 				new DedicatedNumberAccess { HasBillingRelationship = false, IsOffered = true, AllowedCountries = Array.Empty<string>() },
 				new DedicatedNumberAccess { HasBillingRelationship = true, IsOffered = false, AllowedCountries = Array.Empty<string>() }
 			})
@@ -389,30 +458,30 @@ namespace Resgrid.Tests.Web.User
 		public async Task Checkout_started_on_the_number_page_returns_there_and_the_billing_page_keeps_its_own_return()
 		{
 			var billing = new Mock<IDedicatedNumberBillingService>();
-			billing.Setup(b => b.BeginCheckoutAsync(DepartmentId, It.IsAny<DedicatedNumberCheckoutReturns>(), It.IsAny<string>()))
+			billing.Setup(b => b.BeginCheckoutAsync(DepartmentId, It.IsAny<DedicatedNumberCheckoutReturns>(), It.IsAny<string>(), It.IsAny<int>()))
 				.ReturnsAsync(new DedicatedNumberCheckout { Provider = "Stripe", Url = "https://checkout.stripe.com/c/pay/cs_test", TransactionId = "cs_test" });
 
 			_httpContext.Request.ContentType = "application/x-www-form-urlencoded";
 			_httpContext.Request.Form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
 			{
-				["returnTo"] = DedicatedNumberBillingController.ReturnToNumberPage, ["quoteRevision"] = "displayed-quote"
+				["returnTo"] = DedicatedNumberBillingController.ReturnToNumberPage, ["quoteRevision"] = "displayed-quote", ["quantity"] = "3"
 			});
 			(await BillingController(billing).Checkout()).Should().BeOfType<JsonResult>();
-			billing.Verify(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.NumberPage, "displayed-quote"), Times.Once);
+			billing.Verify(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.NumberPage, "displayed-quote", 3), Times.Once);
 
 			foreach (var form in new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>[] { new(), new() { ["returnTo"] = "https://evil.example" }, new() { ["returnTo"] = "Number" } })
 			{
 				_httpContext.Request.Form = new FormCollection(form);
 				(await BillingController(billing).Checkout()).Should().BeOfType<JsonResult>();
 			}
-			billing.Verify(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.BillingPage, null), Times.Exactly(3));
+			billing.Verify(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.BillingPage, null, 1), Times.Exactly(3));
 		}
 
 		[Test]
 		public async Task Checkout_with_a_stale_quote_reloads_the_offer_without_a_checkout_destination()
 		{
 			var billing = new Mock<IDedicatedNumberBillingService>();
-			billing.Setup(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.BillingPage, "stale"))
+			billing.Setup(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.BillingPage, "stale", 1))
 				.ReturnsAsync(new DedicatedNumberCheckout { QuoteChanged = true });
 			_httpContext.Request.ContentType = "application/x-www-form-urlencoded";
 			_httpContext.Request.Form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues> { ["quoteRevision"] = "stale" });

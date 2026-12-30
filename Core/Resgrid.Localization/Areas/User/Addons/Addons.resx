@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>Members call the same number to reach the voice menu</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>Voice intake with Enhanced AI turns callers' answers into pending calls</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>Inbound only: replies come from the main Resgrid number</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>Billed monthly per department, even on an annual plan. Requires an active entity plan. US and Canadian numbers in the US; in the EU, a number in your country where available.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>Billed monthly per number, even on an annual plan. Requires an active entity plan. US and Canadian numbers in the US; in the EU, a number in your country where available.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>Encryption and step-up access for sensitive data</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>Field-level encryption for PHI and PII</value></data>

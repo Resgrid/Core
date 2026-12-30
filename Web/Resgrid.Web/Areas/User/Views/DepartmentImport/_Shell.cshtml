@@ -50,7 +50,7 @@
             {
                 <span>· <a asp-action="Support" asp-route-id="@Model.Workspace.Id"><i class="fa fa-envelope" aria-hidden="true"></i> @string.Format(localizer["UnreadMessages"].Value, summary.UnreadMessages)</a></span>
             }
-            <span>· @string.Format(localizer["LastSaved"].Value, Model.Workspace.UpdatedOn.ToLocalTime().ToString("g"))</span>
+            <span>· @string.Format(localizer["LastSaved"].Value, DepartmentTime.From(ViewData).Local(Model.Workspace.UpdatedOn).ToString("g"))</span>
         </div>
     </div>
     @if (grant != null && grant.Level == (int)ImportSupportAccessLevel.Operate)

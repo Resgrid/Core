@@ -45,6 +45,9 @@ namespace Resgrid.Services
 		{ _store = store; _auth = auth; _uow = uow; _read = read; _write = write; _outbox = outbox; _audit = audit; _units = units; _groups = groups; _clock = clock ?? TimeProvider.System; _legacyInventory = legacyInventory; _legacyTypes = legacyTypes; _workOrders = workOrders; _workOrderAuthorization = workOrderAuthorization; _recordsAuthorization = recordsAuthorization; _recordUsage = recordUsage; _contacts = contacts; _maintenanceOrders = maintenanceOrders; _workOrderMaintenance = workOrderMaintenance; _readinessAccess = readinessAccess; }
 		public Task<bool> IsMigratedAsync(int departmentId) => _store.HasLegacyMigrationAsync(departmentId);
 		private DateTime Now => _clock.GetUtcNow().UtcDateTime;
+		private async Task<InventoryDay> DayAsync(int departmentId) { var now = Now; return new InventoryDay(now, await _auth.DepartmentTimeAsync(departmentId, now) ?? now); }
+		/// <summary>True once an expiry or expected-return date has come in the department; undated rows never read the department.</summary>
+		private async Task<bool> ReachedAsync(int departmentId, DateTime? date) => date.HasValue && (await DayAsync(departmentId)).Reached(date);
 		private static void Id(string id) { if (!Guid.TryParseExact(id, "D", out var value) || value == Guid.Empty) throw new InventoryException(400, "InvalidIdentifier"); }
 		private static void Text(string text, int max = 250) { if (string.IsNullOrWhiteSpace(text) || text.Length > max || text == ProtectedDataEnvelope.RedactionValue) throw new InventoryException(400, "InvalidText"); }
 		private static void Quantity(decimal quantity, bool zero = false) { if (quantity < 0 || !zero && quantity == 0 || quantity > 100000000m || decimal.Round(quantity, 6) != quantity) throw new InventoryException(400, "InvalidQuantity"); }

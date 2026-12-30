@@ -8021,7 +8021,7 @@
     <value>Członek zarządzający kupuje dodatek na stronie Private Inbound Dispatch Number lub na jego stronie rozliczeń, a następnie administrator jednostki uruchamia lokalny numer.</value>
   </data>
   <data name="FeatureAdoption.addon-dedicated-number" xml:space="preserve">
-    <value>Sprzedawany tylko z aktywnym płatnym planem na jednostki; kupuje go lub anuluje członek zarządzający. Rozliczany co miesiąc za jednostkę, nawet przy planie rocznym. Po wygaśnięciu dodatku numer przestaje przyjmować SMS-y i połączenia i zostaje zwolniony po okresie karencji, chyba że dodatek zostanie odnowiony.</value>
+    <value>Sprzedawany tylko z aktywnym płatnym planem na jednostki; kupuje go lub anuluje członek zarządzający. Rozliczany co miesiąc za numer, nawet przy planie rocznym. Po wygaśnięciu dodatku numer przestaje przyjmować SMS-y i połączenia i zostaje zwolniony po okresie karencji, chyba że dodatek zostanie odnowiony.</value>
   </data>
   <data name="Feature.intake-channels" xml:space="preserve">
     <value>Kanały przyjmowania zgłoszeń</value>

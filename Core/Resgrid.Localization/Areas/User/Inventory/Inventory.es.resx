@@ -821,4 +821,5 @@
     <value>Un testigo independiente firma este recuento con una firma electrónica. La firma completa el recuento. La instantánea debe seguir vigente.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LocationHolderExists" xml:space="preserve"><value>Esta estación, unidad, persona o contenedor ya tiene una ubicación. Use la existente o añada una ubicación de tipo Instalación con ella como elemento superior.</value><comment>machine-translated</comment></data>
 </root>

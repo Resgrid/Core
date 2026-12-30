@@ -741,13 +741,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			cat.Description = category.Description;
 			cat.Color = category.Color;
 			cat.AddedOnUtc = category.AddedOn;
-			cat.AddedOn = category.AddedOn.FormatForDepartment(department);
+			cat.AddedOn = category.AddedOn.TimeConverterToString(department);
 			cat.AddedByUserId = category.AddedByUserId;
 			cat.AddedByUserName = addedProfile?.FullName.AsFirstNameLastName;
 			cat.EditedOnUtc = category.EditedOn;
 
 			if (category.EditedOn.HasValue)
-				cat.EditedOn = category.EditedOn.Value.FormatForDepartment(department);
+				cat.EditedOn = category.EditedOn.Value.TimeConverterToString(department);
 
 			cat.EditedByUserId = category.EditedByUserId;
 
@@ -805,13 +805,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			con.OfficePhoneNumber = contact.OfficePhoneNumber;
 
 			con.AddedOnUtc = contact.AddedOn;
-			con.AddedOn = contact.AddedOn.FormatForDepartment(department);
+			con.AddedOn = contact.AddedOn.TimeConverterToString(department);
 			con.AddedByUserId = contact.AddedByUserId;
 			con.AddedByUserName = addedProfile?.FullName.AsFirstNameLastName;
 
 			con.EditedOnUtc = contact.EditedOn;
 			if (contact.EditedOn.HasValue)
-				con.EditedOn = contact.EditedOn.Value.FormatForDepartment(department);
+				con.EditedOn = contact.EditedOn.Value.TimeConverterToString(department);
 
 			con.EditedByUserId = contact.EditedByUserId;
 			if (editedProfile != null)
@@ -839,19 +839,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (contactNote.ExpiresOn.HasValue)
 			{
 				conNote.ExpiresOnUtc = contactNote.ExpiresOn;
-				conNote.ExpiresOn = contactNote.ExpiresOn.Value.FormatForDepartment(department);
+				conNote.ExpiresOn = contactNote.ExpiresOn.Value.TimeConverterToString(department);
 			}
 
 			conNote.IsDeleted = contactNote.IsDeleted;
 			conNote.AddedOnUtc = contactNote.AddedOn;
-			conNote.AddedOn = contactNote.AddedOn.FormatForDepartment(department);
+			conNote.AddedOn = contactNote.AddedOn.TimeConverterToString(department);
 			conNote.AddedByUserId = contactNote.AddedByUserId;
 			conNote.AddedByName = addedProfile?.FullName.AsFirstNameLastName;
 
 			if (contactNote.EditedOn.HasValue)
 			{
 				conNote.EditedOnUtc = contactNote.EditedOn;
-				conNote.EditedOn = contactNote.EditedOn.Value.FormatForDepartment(department);
+				conNote.EditedOn = contactNote.EditedOn.Value.TimeConverterToString(department);
 				conNote.EditedByUserId = contactNote.EditedByUserId;
 				conNote.EditedByName = editedProfile?.FullName.AsFirstNameLastName;
 			}
@@ -898,21 +898,21 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			data.LastReviewedOnUtc = preplan.LastReviewedOn;
 			if (preplan.LastReviewedOn.HasValue)
-				data.LastReviewedOn = preplan.LastReviewedOn.Value.FormatForDepartment(department);
+				data.LastReviewedOn = preplan.LastReviewedOn.Value.TimeConverterToString(department);
 			data.ReviewedByUserId = preplan.ReviewedByUserId;
 
 			data.NextReviewDueUtc = preplan.NextReviewDue;
 			if (preplan.NextReviewDue.HasValue)
-				data.NextReviewDue = preplan.NextReviewDue.Value.FormatForDepartment(department);
+				data.NextReviewDue = preplan.NextReviewDue.Value.TimeConverterToString(department);
 			data.IsReviewOverdue = preplan.IsReviewOverdue(DateTime.UtcNow);
 
 			data.AddedOnUtc = preplan.AddedOn;
-			data.AddedOn = preplan.AddedOn.FormatForDepartment(department);
+			data.AddedOn = preplan.AddedOn.TimeConverterToString(department);
 			data.AddedByUserId = preplan.AddedByUserId;
 
 			data.EditedOnUtc = preplan.EditedOn;
 			if (preplan.EditedOn.HasValue)
-				data.EditedOn = preplan.EditedOn.Value.FormatForDepartment(department);
+				data.EditedOn = preplan.EditedOn.Value.TimeConverterToString(department);
 			data.EditedByUserId = preplan.EditedByUserId;
 
 			if (preplan.Hazards != null)
@@ -944,12 +944,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 			data.ShouldAlert = hazard.ShouldAlert;
 
 			data.AddedOnUtc = hazard.AddedOn;
-			data.AddedOn = hazard.AddedOn.FormatForDepartment(department);
+			data.AddedOn = hazard.AddedOn.TimeConverterToString(department);
 			data.AddedByUserId = hazard.AddedByUserId;
 
 			data.EditedOnUtc = hazard.EditedOn;
 			if (hazard.EditedOn.HasValue)
-				data.EditedOn = hazard.EditedOn.Value.FormatForDepartment(department);
+				data.EditedOn = hazard.EditedOn.Value.TimeConverterToString(department);
 			data.EditedByUserId = hazard.EditedByUserId;
 
 			data.RedactedFields = Resgrid.Services.ProtectedReadService.GetRedactedFieldIds(hazard, Resgrid.Services.ProtectedReadService.ContactPreplanHazardFieldAccessors);

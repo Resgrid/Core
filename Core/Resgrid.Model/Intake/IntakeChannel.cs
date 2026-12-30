@@ -62,6 +62,7 @@ namespace Resgrid.Model
 	{
 		public const int MaxNameLength = 100;
 		public const int MaxAddressLength = 256;
+		public const int MaxDescriptionLength = 500;
 
 		[Key]
 		[Required]
@@ -70,9 +71,13 @@ namespace Resgrid.Model
 		[Required]
 		public int DepartmentId { get; set; }
 
-		/// <summary>Shown on the pending call ("Hospital transfer line", "Mutual aid Slack").</summary>
+		/// <summary>Shown on the pending call ("Hospital transfer line", "Mutual aid Slack"); no two live channels of a department share one.</summary>
 		[MaxLength(MaxNameLength)]
 		public string Name { get; set; }
+
+		/// <summary>What the channel is for, for administrators (M0515); null when none was written.</summary>
+		[MaxLength(MaxDescriptionLength)]
+		public string Description { get; set; }
 
 		/// <summary>An <see cref="IntakeChannelTypes"/> value.</summary>
 		public int ChannelType { get; set; }

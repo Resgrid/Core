@@ -84,7 +84,7 @@
 					  }
                     </td>
                     <td>
-                      @Html.Raw(t.CreatedOn.ToShortDateString())
+                      @Html.Raw(DepartmentTime.From(ViewData).Local(t.CreatedOn).ToShortDateString())
                     </td>
                     <td>
                       <a href="@Url.Action("View", "Forms", new { area = "User", id = t.FormId })" class='btn btn-xs btn-info'>

@@ -14,6 +14,7 @@ using Resgrid.Model.Providers;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Bus;
 using Resgrid.Providers.Claims;
+using Resgrid.Web.Helpers;
 using Resgrid.Web.Areas.User.Models.Calendar;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -24,6 +25,7 @@ using IAuthorizationService = Resgrid.Model.Services.IAuthorizationService;
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	[Area("User")]
+	[DepartmentLocalTime]
 	public class CalendarController : SecureBaseController
 	{
 		#region Private Members and Constructors
@@ -1305,10 +1307,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var beforeJson = existing?.CloneJsonToString();
 
+			// The form shows and posts department-local times; the check-in is stored in UTC.
+			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
+			var checkInTime = PostedCheckInTimeToUtc(model.CheckIn.CheckInTime, existing?.CheckInTime, department);
+			var checkOutTime = model.CheckIn.CheckOutTime.HasValue
+				? PostedCheckInTimeToUtc(model.CheckIn.CheckOutTime.Value, existing?.CheckOutTime, department)
+				: (DateTime?)null;
+
 			var updated = await _calendarService.UpdateCheckInTimesAsync(
 				model.CheckIn.CalendarItemCheckInId,
-				model.CheckIn.CheckInTime,
-				model.CheckIn.CheckOutTime,
+				checkInTime,
+				checkOutTime,
 				model.CheckIn.CheckInNote,
 				model.CheckIn.CheckOutNote,
 				cancellationToken);
@@ -1331,6 +1340,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		// -- Helpers ------------------------------------------------------------------
+
+		/// <summary>
+		/// A time posted by the check-in form as UTC. The form shows minutes only, so a time nobody changed keeps its stored value:
+		/// its seconds, and which of the two repeated hours it was in when daylight saving time ended.
+		/// </summary>
+		private static DateTime PostedCheckInTimeToUtc(DateTime posted, DateTime? storedUtc, Department department)
+		{
+			if (storedUtc.HasValue)
+			{
+				var shown = storedUtc.Value.TimeConverter(department);
+				if (shown.AddTicks(-(shown.Ticks % TimeSpan.TicksPerMinute)) == posted)
+					return storedUtc.Value;
+			}
+
+			return posted.DepartmentLocalToUtc(department);
+		}
 
 		/// <summary>
 		/// The check-in authorization resolves the event's own department, which admits a member of several departments

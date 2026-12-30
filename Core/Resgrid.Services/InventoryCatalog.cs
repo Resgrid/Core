@@ -119,6 +119,11 @@ namespace Resgrid.Services
 				throw new InventoryException(409, "LocationHolderImmutable");
 			row.LocationType = (int)input.Type; row.GroupId = input.GroupId; row.UnitId = input.UnitId; row.UserId = input.UserId; row.ContainerAssetId = input.ContainerAssetId; row.ParentLocationId = input.ParentLocationId;
 			await _auth.ValidateHolderAsync(actor, row);
+			// A holder has one live location (UX_InventoryLocations_GroupId/UnitId/UserId/ContainerAssetId). The department lock is held, so this
+			// check cannot race another save. An existing location's holder never changes, so only a new one can collide.
+			if (input.Id == null && input.Type is not (InventoryLocationType.Facility or InventoryLocationType.External)
+				&& (await AllAsync<InventoryLocation>(actor.DepartmentId)).Any(x => !x.IsDeleted && SameHolder(x, row)))
+				throw new InventoryException(409, "LocationHolderExists");
 			if (row.ParentLocationId != null)
 			{
 				if (input.Type is not (InventoryLocationType.Facility or InventoryLocationType.External) || row.ParentLocationId == row.Id) throw new InventoryException(400, "InvalidLocationHierarchy");
@@ -135,6 +140,10 @@ namespace Resgrid.Services
 			row.IsDefault = input.IsDefault; row.Content = JsonConvert.SerializeObject(new InventoryLabel { Name = input.Name.Trim() });
 			await SaveAsync(actor, row, input.Id == null); await AuditAsync(actor, row, "InventoryLocationSaved"); return await RevealAsync(actor, row);
 		});
+		private static bool SameHolder(InventoryLocation a, InventoryLocation b) =>
+			a.GroupId.HasValue && a.GroupId == b.GroupId || a.UnitId.HasValue && a.UnitId == b.UnitId
+			|| a.UserId != null && string.Equals(a.UserId, b.UserId, StringComparison.OrdinalIgnoreCase)
+			|| a.ContainerAssetId != null && string.Equals(a.ContainerAssetId, b.ContainerAssetId, StringComparison.OrdinalIgnoreCase);
 		private async Task<InventoryLocation> HolderLocationAsync(InventoryActor actor, int? unitId, string userId)
 		{
 			var type = unitId.HasValue ? InventoryLocationType.Unit : InventoryLocationType.Personnel;
@@ -152,7 +161,7 @@ namespace Resgrid.Services
 			if (details.VendorId != null && (await GetAsync<InventoryVendor>(actor, details.VendorId)).IsDeleted) throw new InventoryException(409, "VendorUnavailable");
 			foreach (var other in await _store.RelatedAsync<InventoryLot>(actor.DepartmentId, "ItemId", item.Id))
 				if (Decode<InventoryLotContent>(await RevealAsync(actor, other)).LotNumber == details.LotNumber) throw new InventoryException(409, "DuplicateLot");
-			var row = New<InventoryLot>(actor); row.ItemId = item.Id; row.ExpiresOn = lot.ExpiresOn?.ToUniversalTime(); row.ReceivedOn = Now; row.Content = JsonConvert.SerializeObject(details);
+			var row = New<InventoryLot>(actor); row.ItemId = item.Id; row.ExpiresOn = InventoryDay.ToStored(lot.ExpiresOn); row.ReceivedOn = Now; row.Content = JsonConvert.SerializeObject(details);
 			await SaveAsync(actor, row); await AuditAsync(actor, row, "InventoryLotCreated"); return await RevealAsync(actor, row);
 		});
 		public Task ArchiveAsync<T>(InventoryActor actor, string id, int revision) where T : InventoryMutableRow => TransactionAsync(actor, async events =>

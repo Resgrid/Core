@@ -63,7 +63,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>Het eigen telefoonnummer van uw organisatie. Sms'en naar dit nummer worden wachtende interventies die dispatchers nakijken, en leden kunnen het bellen voor het spraakmenu.</value>
+    <value>De eigen telefoonnummers van uw organisatie, bijvoorbeeld één per locatie. Sms'en naar een nummer worden wachtende interventies die dispatchers nakijken, en leden kunnen het bellen voor het spraakmenu.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="AddonTitle" xml:space="preserve">
@@ -99,7 +99,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ActiveTitle" xml:space="preserve">
-    <value>Uw nummer</value>
+    <value>Uw nummers en hun intakekanalen</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ProvisionedOn" xml:space="preserve">
@@ -162,20 +162,12 @@
     <value>Nummer vrijgeven</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="LapsedTitle" xml:space="preserve">
-    <value>Nummer in wacht</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="LapsedText" xml:space="preserve">
     <value>{0} neemt geen sms'en en oproepen meer aan sinds de add-on is beëindigd. Het nummer wordt op {1} vrijgegeven, tenzij de add-on wordt verlengd.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Reactivate" xml:space="preserve">
     <value>Het nummer weer in dienst nemen</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ReleaseNow" xml:space="preserve">
-    <value>Nu vrijgeven</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ProvisioningText" xml:space="preserve">
@@ -227,7 +219,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ProvisionConfirm" xml:space="preserve">
-    <value>{0} in gebruik nemen als nummer van uw organisatie?</value>
+    <value>{0} instellen voor uw organisatie?</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Provision" xml:space="preserve">
@@ -235,7 +227,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Provisioned" xml:space="preserve">
-    <value>{0} is nu het nummer van uw organisatie.</value>
+    <value>{0} is nu van uw organisatie.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ProvisionFailed" xml:space="preserve">
@@ -267,7 +259,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Error.AlreadyHasNumber" xml:space="preserve">
-    <value>Uw organisatie heeft al een nummer.</value>
+    <value>Uw organisatie heeft al alle nummers die haar add-on betaalt.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Error.CountryNotAllowed" xml:space="preserve">
@@ -295,7 +287,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="BillingLapseNote" xml:space="preserve">
-    <value>Als de add-on eindigt, neemt het nummer geen sms'en en oproepen meer aan en wordt het {0} dagen later vrijgegeven, tenzij u verlengt.</value>
+    <value>Als de add-on stopt, ontvangen uw nummers geen sms'en en oproepen meer en worden ze {0} dagen later teruggegeven, tenzij u verlengt.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="BillingVoiceNote" xml:space="preserve">
@@ -303,7 +295,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ManageNumber" xml:space="preserve">
-    <value>Uw nummer beheren</value>
+    <value>Uw nummers beheren</value>
     <comment>machine-translated</comment>
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
@@ -1636,4 +1628,120 @@
   </data>
   <data name="Feedback.Saved" xml:space="preserve"><value>Uw wijzigingen zijn opgeslagen.</value><comment>machine-translated</comment></data>
   <data name="Feedback.Rejected" xml:space="preserve"><value>Uw wijzigingen konden niet worden opgeslagen. Controleer de velden, vernieuw de pagina en probeer het opnieuw.</value><comment>machine-translated</comment></data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Active" xml:space="preserve">
+    <value>In dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Lapsed" xml:space="preserve">
+    <value>In de wacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Provisioning" xml:space="preserve">
+    <value>Wordt ingesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextChannel" xml:space="preserve">
+    <value>Sms-kanaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhoneChannel" xml:space="preserve">
+    <value>Telefoonkanaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelOff" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelNotSupported" xml:space="preserve">
+    <value>Niet ondersteund door dit nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelNone" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelSetUp" xml:space="preserve">
+    <value>Een kanaal instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopQuantity" xml:space="preserve">
+    <value>Sinds {0} heeft de organisatie meer nummers dan haar add-on betaalt, dus dit nummer is niet meer gedekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopReleaseOnQuantity" xml:space="preserve">
+    <value>Het nummer gaat op {0} terug naar de telefoonprovider. Betaal vóór die datum voor meer nummers om het te behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumbersHeld" xml:space="preserve">
+    <value>Uw organisatie heeft {0} van de {1} nummers die haar add-on betaalt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumbersHelp" xml:space="preserve">
+    <value>Elk nummer kan één intakekanaal voor sms en één intakekanaal voor telefoon voeden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>Uw organisatie heeft al alle nummers die haar add-on betaalt. Het beherende lid kan hier nummers toevoegen; neem contact op met Resgrid als u die optie niet ziet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityLabel" xml:space="preserve">
+    <value>Te betalen nummers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>Wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityPrice" xml:space="preserve">
+    <value>{0} per nummer per maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityHelp" xml:space="preserve">
+    <value>Extra nummers worden nu aangerekend voor de rest van de factuurperiode. Minder nummers gelden vanaf de volgende factuurdatum; heeft uw organisatie dan meer nummers dan ze betaalt, dan ontvangen de nieuwste geen sms'en en oproepen meer en worden ze later teruggegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityConfirm" xml:space="preserve">
+    <value>Deze nummers toevoegen? Uw organisatie betaalt nu voor de rest van de factuurperiode en daarna elke maand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityScheduled" xml:space="preserve">
+    <value>Vanaf {0} betaalt de add-on {1} nummers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantitySet" xml:space="preserve">
+    <value>De add-on betaalt nu {0} nummers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityReduced" xml:space="preserve">
+    <value>De add-on betaalt vanaf de volgende factuurdatum {0} nummers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityStale" xml:space="preserve">
+    <value>Het aantal betaalde nummers is intussen gewijzigd. Controleer het en probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityRange" xml:space="preserve">
+    <value>Kies tussen 1 en {0} nummers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityUnavailable" xml:space="preserve">
+    <value>Het aantal kan niet worden gewijzigd omdat het abonnement niet wordt verlengd of buiten deze pagina wordt beheerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuantityFailed" xml:space="preserve">
+    <value>Het aantal kon niet worden gewijzigd. Controleer uw betaalmethode of probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingQuantityNote" xml:space="preserve">
+    <value>De prijs is per nummer. Het beherende lid kan nummers toevoegen of verwijderen op de pagina Privénummer voor inkomende dispatching.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>per nummer</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

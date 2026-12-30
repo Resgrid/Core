@@ -93,6 +93,16 @@ namespace Resgrid.Tests.Services
 				"N42", It.IsAny<string>()), Times.Once);
 		}
 
+		[TestCase("W:5f0c1e2a-0000-4000-8000-000000000001", "W:5f0c1e2a-0000-4000-8000-000000000001")]
+		[TestCase(null, "M42")]
+		public async Task message_push_uses_a_supplied_event_code_and_otherwise_the_message_id(string id, string expected)
+		{
+			await _pushService.PushMessage(Message(id), UserId, new UserProfile { UserId = UserId, SendMessagePush = true });
+
+			_novuProvider.Verify(x => x.SendUserMessage(It.IsAny<string>(), It.IsAny<string>(), UserId, DepartmentCode,
+				expected, It.IsAny<string>()), Times.Once);
+		}
+
 		[Test]
 		public async Task should_report_failure_when_the_user_has_push_turned_off()
 		{

@@ -20,7 +20,7 @@
 						{
 							<tr>
 								<td>@candidate.AttachmentId</td>
-								<td>@candidate.RecordedOnUtc?.ToString("g")</td>
+								<td>@DepartmentTime.From(ViewData).Local(candidate.RecordedOnUtc)?.ToString("g")</td>
 								<td>@candidate.Size</td>
 								<td class="rgw-row-actions">
 									<form method="post" asp-action="VerifyRecordingProvenance" asp-route-callId="@ViewBag.CallId">

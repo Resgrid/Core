@@ -215,10 +215,10 @@
     <value>Połączenie telefoniczne (głos)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>Prywatny numer dyspozytorski jednostki w formacie międzynarodowym, na przykład +17755550100. Ten numer tworzy własny kanał podczas konfiguracji.</value>
+    <value>Jeden z prywatnych numerów dyspozytorskich Twojej jednostki. Każdy numer może mieć jeden kanał SMS; powstaje on podczas konfiguracji numeru.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>Prywatny numer dyspozytorski jednostki w formacie międzynarodowym. Dzwoniący, którzy nie są członkami, odpowiadają na pytania głosowe przyjmowania głosowego Enhanced AI.</value>
+    <value>Jeden z prywatnych numerów dyspozytorskich Twojej jednostki. Każdy numer może mieć jeden kanał telefoniczny. Dzwoniący, którzy nie są członkami, odpowiadają na pytania głosowe przyjmowania głosowego Enhanced AI.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>Część przed znakiem @. Wiadomości e-mail wysłane na tę nazwę w {0} stają się oczekującymi zgłoszeniami. Musi się różnić od adresu e-mail dysponowania Twojej jednostki.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>Otwórz ustawienia</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>Przyjmowanie e-mail działa tylko w domenie Resgrid. Wpisz część przed znakiem @ lub adres w {0}.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Wybierz numer telefonu skonfigurowany przez Resgrid dla Twojej jednostki. Wiadomości i połączenia na inny numer nigdy nie trafiają do przyjmowania.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Twoja jednostka nie ma aktywnego prywatnego numeru dyspozytorskiego dla tego typu kanału.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Skonfiguruj numer</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>Inny kanał przyjmowania zgłoszeń ma już tę nazwę. Wybierz inną nazwę.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Opis</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Opcjonalnie. Do czego służy ten kanał, na przykład jaką lokalizację lub partnera obsługuje. Widzą go tylko administratorzy.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (używany przez {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Każdy numer Twojej jednostki ma już kanał tego typu. Każdy numer może mieć jeden kanał SMS i jeden kanał telefoniczny.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>Zobacz numery i ich kanały</value>
   </data>
 </root>

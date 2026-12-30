@@ -166,7 +166,7 @@
                             var key = "Event." + item.Action;
                             var text = localizer[key];
                             <li style="margin-bottom:4px">
-                                <span class="text-muted">@item.CreatedOn.ToLocalTime().ToString("g")</span>
+                                <span class="text-muted">@DepartmentTime.From(ViewData).Local(item.CreatedOn).ToString("g")</span>
                                 @(text.ResourceNotFound ? item.Action : text.Value)
                                 @if (item.ActorKind == (int)ImportActorKind.ResgridStaff)
                                 {

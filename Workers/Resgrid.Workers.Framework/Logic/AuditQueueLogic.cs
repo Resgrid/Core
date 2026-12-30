@@ -1028,6 +1028,19 @@ namespace Resgrid.Workers.Framework.Logic
 					auditLog.Data = GetSnapshotAuditData(auditEvent, "DepartmentAnnouncementId");
 					break;
 
+				// Intake channels and private inbound dispatch numbers (M0515): settings and status; a webhook's secret and URL token are never
+				// in the snapshot.
+				case AuditLogTypes.IntakeChannelCreated:
+				case AuditLogTypes.IntakeChannelUpdated:
+				case AuditLogTypes.IntakeChannelDeleted:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "IntakeChannelId");
+					break;
+				case AuditLogTypes.DedicatedNumberProvisioned:
+				case AuditLogTypes.DedicatedNumberUpdated:
+				case AuditLogTypes.DedicatedNumberReleased:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "DepartmentPhoneNumberId");
+					break;
+
 				// Shifts SM1/SM2 (§12.3): token, template and bulk-change snapshots carry ids, kinds, scopes and counts only; a token itself is
 				// never in the snapshot (only its hash is stored, and the snapshot leaves that out too).
 				case AuditLogTypes.ShiftCalendarFeedTokenChanged:

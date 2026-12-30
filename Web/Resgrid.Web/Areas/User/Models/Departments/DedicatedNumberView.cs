@@ -8,7 +8,22 @@ using Resgrid.Model.Helpers;
 
 namespace Resgrid.Web.Areas.User.Models.Departments
 {
-	/// <summary>Department → Dedicated Number: the add-on state, the department's number and a carrier search.</summary>
+	/// <summary>One held number and the intake channels that listen on it (at most one for texts and one for calls).</summary>
+	public sealed class DedicatedNumberRow
+	{
+		public DepartmentPhoneNumber Number { get; init; }
+
+		/// <summary>When intake stops and the number is released, once it is no longer paid for (plan §8 D10); null while it is.</summary>
+		public DedicatedNumberReleaseSchedule Schedule { get; init; }
+
+		public IntakeChannel TextChannel { get; init; }
+
+		public IntakeChannel PhoneChannel { get; init; }
+
+		public DepartmentPhoneNumberStatuses Status => (DepartmentPhoneNumberStatuses)Number.Status;
+	}
+
+	/// <summary>Department → Dedicated Number: the add-on state, the department's numbers with their intake channels, and a carrier search.</summary>
 	public sealed class DedicatedNumberView
 	{
 		/// <summary>Radius choices for a search near the department's address, in miles.</summary>
@@ -19,19 +34,10 @@ namespace Resgrid.Web.Areas.User.Models.Departments
 		/// <summary>The department, for its time zone; null shows UTC dates.</summary>
 		public Department Department { get; init; }
 
-		public DepartmentPhoneNumber Active { get; init; }
+		/// <summary>Every number the department holds: in service first, then on hold or being bought; longest held first.</summary>
+		public IReadOnlyList<DedicatedNumberRow> Numbers { get; init; } = Array.Empty<DedicatedNumberRow>();
 
-		public DepartmentPhoneNumber Lapsed { get; init; }
-
-		/// <summary>The Active number's intake stop and release dates once its department stopped paying (plan §8 D10); null while paying.</summary>
-		public DedicatedNumberReleaseSchedule ActiveSchedule { get; init; }
-
-		/// <summary>The Lapsed number's release date and the warnings sent.</summary>
-		public DedicatedNumberReleaseSchedule LapsedSchedule { get; init; }
-
-		public DepartmentPhoneNumber Provisioning { get; init; }
-
-		/// <summary>The latest failed purchase when it is newer than every held number (shown once, until a number is held).</summary>
+		/// <summary>The latest failed purchase when nothing newer happened since (at most a day old while the department holds numbers).</summary>
 		public DepartmentPhoneNumber LastFailure { get; init; }
 
 		/// <summary>The Enhanced AI add-on and Ai.VoiceIntake are both on, so the voice intake switch has an effect.</summary>
@@ -66,7 +72,7 @@ namespace Resgrid.Web.Areas.User.Models.Departments
 		/// <summary>Localized refusal of the last action, or null.</summary>
 		public string Error { get; init; }
 
-		/// <summary>The member is the department's managing member, the only one who may buy the add-on (set only while it can be bought).</summary>
+		/// <summary>The member is the department's managing member, the only one who may buy the add-on or change its quantity.</summary>
 		public bool IsOwner { get; init; }
 
 		/// <summary>The Billing API's offer for the managing member (provider, price, whether checkout is open); null when not asked or unavailable.</summary>
@@ -84,11 +90,20 @@ namespace Resgrid.Web.Areas.User.Models.Departments
 		/// <summary>The managing member can start a checkout right here.</summary>
 		public bool CanBuyHere => IsOwner && Billing != null && Billing.CheckoutAvailable && !Billing.Active && !Access.HasActiveAddon && !AwaitingActivation;
 
-		/// <summary>The department holds no number in any live state, so it may search for one.</summary>
-		public bool CanSearch => Access.HasActiveAddon && Active == null && Lapsed == null && Provisioning == null;
+		/// <summary>The department holds fewer numbers than its add-on pays for, so it may search for one.</summary>
+		public bool CanSearch => Access.HasActiveAddon && Numbers.Count < Access.PaidNumbers;
+
+		/// <summary>The managing member can change how many numbers the add-on pays for.</summary>
+		public bool CanChangeQuantity => IsOwner && Access.HasActiveAddon && Billing is { Active: true, CanChangeQuantity: true, MaximumQuantity: > 0 };
+
+		/// <summary>The number of numbers sold can be chosen at checkout (an older Billing API sells one).</summary>
+		public bool CanChooseQuantity => CanBuyHere && Billing.MaximumQuantity > 1;
 
 		/// <summary>The add-on is still paid, so the stop came from the plan (it is no longer an active paid entity plan).</summary>
 		public bool PlanStopped => Access.HasActiveAddon && !Access.HasBillingRelationship;
+
+		/// <summary>The add-on and the plan are both paid, so a stopped number is one more than the add-on pays for.</summary>
+		public bool OverQuantity => Access.HasActiveAddon && Access.HasBillingRelationship;
 
 		/// <summary>The allowed countries that take the US/Canada filters (state / province, postal code, area code, near).</summary>
 		public IReadOnlyList<string> NanpCountries => (Access.AllowedCountries ?? Array.Empty<string>()).Where(DedicatedNumberSearch.IsNanp).ToList();

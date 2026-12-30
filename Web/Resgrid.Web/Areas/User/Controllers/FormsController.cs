@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
+using Resgrid.Web.Helpers;
 using Resgrid.WebCore.Areas.User.Models.Forms;
 using Resgrid.WebCore.Areas.User.Models.Protocols;
 using IAuthorizationService = Resgrid.Model.Services.IAuthorizationService;
@@ -17,6 +18,7 @@ using IAuthorizationService = Resgrid.Model.Services.IAuthorizationService;
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	[Area("User")]
+	[DepartmentLocalTime]
 	public class FormsController : SecureBaseController
 	{
 		private readonly IFormsService _formsService;

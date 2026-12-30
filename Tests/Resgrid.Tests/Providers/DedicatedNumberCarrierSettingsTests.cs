@@ -75,6 +75,31 @@ namespace Resgrid.Tests.Providers
 		}
 
 		[Test]
+		public void A_purchase_without_a_voice_fallback_leaves_the_fallback_out()
+		{
+			var options = TwilioProvider.PurchaseOptions("+17755550100", "US", "Resgrid 55 Springfield Fire", new Uri("https://api.example.com/sms"),
+				new Uri("https://api.example.com/voice"), null);
+
+			options.VoiceFallbackUrl.Should().BeNull();
+			options.VoiceFallbackMethod.Should().BeNull();
+			options.FriendlyName.Should().Be("Resgrid 55 Springfield Fire");
+			options.SmsMethod.ToString().Should().Be("POST");
+			options.VoiceMethod.ToString().Should().Be("GET");
+		}
+
+		[Test]
+		public void A_purchase_with_a_voice_fallback_sends_it_as_a_post()
+		{
+			var fallback = new Uri("https://fallback.example.net/api/Twilio/PrivateVoiceIngressFallback");
+			var options = TwilioProvider.PurchaseOptions("+17755550100", "US", new string('x', 80), new Uri("https://api.example.com/sms"),
+				new Uri("https://api.example.com/voice"), fallback);
+
+			options.VoiceFallbackUrl.Should().Be(fallback);
+			options.VoiceFallbackMethod.ToString().Should().Be("POST");
+			options.FriendlyName.Should().HaveLength(64);
+		}
+
+		[Test]
 		public void Regulatory_bundles_are_read_per_country()
 		{
 			DedicatedNumberAddonConfig.RegulatoryBundles = "GB=BU111, de = BU222;FR=";

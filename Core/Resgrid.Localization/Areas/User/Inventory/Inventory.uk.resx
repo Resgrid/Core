@@ -821,4 +821,5 @@
     <value>Незалежний свідок підписує цей підрахунок електронним підписом. Підпис завершує підрахунок. Знімок має бути актуальним.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LocationHolderExists" xml:space="preserve"><value>Ця станція, підрозділ, особа або контейнер уже має місце зберігання. Скористайтеся наявним або додайте місце зберігання типу «Об’єкт», указавши наявне як батьківський елемент.</value><comment>machine-translated</comment></data>
 </root>

@@ -20,6 +20,7 @@ using Resgrid.Services;
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	[Area("User")]
+	[DepartmentLocalTime]
 	public class WorkflowsController : SecureBaseController
 	{
 		private readonly IWorkflowService _workflowService;

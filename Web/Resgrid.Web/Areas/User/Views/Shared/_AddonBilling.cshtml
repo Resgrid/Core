@@ -1,6 +1,7 @@
 @model Resgrid.Web.Areas.User.Models.Subscription.AddonBillingView
 @using Resgrid.Web.Areas.User.Models.Subscription
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Addons.Addons> addonLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> dedicatedNumberLocalizer
 @*
     Shared body of every add-on billing page (AddonBillingControllerBase). The billing state comes from the Billing API; this view
     only decides what to draw, and every action is re-checked server-side.
@@ -20,6 +21,7 @@
         : status == null ? AddonCatalog.CurrencySymbol : string.Equals(status.Currency, "EUR", StringComparison.OrdinalIgnoreCase) ? "€" : "$";
     var period = addon.Period == AddonBillingPeriod.Yearly ? addonLocalizer["PerYear"] : addonLocalizer["PerMonth"];
     var unit = addon.IsPackAddon ? string.Format(addonLocalizer["PerMemberPack"].Value, pricing?.PackSize ?? addon.PackSize)
+        : isDedicatedNumber ? dedicatedNumberLocalizer["PerNumber"].Value
         : addon.PerUserPack ? addonLocalizer["PerUserPack"].Value : addonLocalizer["PerDepartment"].Value;
     string Money(decimal value) => symbol + value.ToString("N0");
 }
@@ -123,7 +125,7 @@
                             <p>@string.Format(addonLocalizer["PacksNextMonth"].Value, Money(packs.NextMonthly))</p>
                             @if (packs.ScheduledPacks.HasValue && packs.ScheduledPacks.Value != packs.Packs && packs.NextBillingUtc.HasValue)
                             {
-                                <p class="text-muted">@string.Format(addonLocalizer["PacksScheduledNote"].Value, packs.NextBillingUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture), packs.ScheduledPacks.Value)</p>
+                                <p class="text-muted">@string.Format(addonLocalizer["PacksScheduledNote"].Value, DepartmentTime.From(ViewData).Local(packs.NextBillingUtc.Value).ToString("D", System.Globalization.CultureInfo.CurrentUICulture), packs.ScheduledPacks.Value)</p>
                             }
                         }
                         <ul class="rg-addon-features">
@@ -189,11 +191,11 @@
                             }
                             @if (status.Cancelled && status.PaidThroughUtc.HasValue)
                             {
-                                <p class="text-warning">@string.Format(addonLocalizer["BillingStatusCancelled"].Value, status.PaidThroughUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</p>
+                                <p class="text-warning">@string.Format(addonLocalizer["BillingStatusCancelled"].Value, DepartmentTime.From(ViewData).Local(status.PaidThroughUtc.Value).ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</p>
                             }
                             else if (status.PaidThroughUtc.HasValue)
                             {
-                                <p class="text-muted">@string.Format(addonLocalizer["BillingPaidThrough"].Value, status.PaidThroughUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</p>
+                                <p class="text-muted">@string.Format(addonLocalizer["BillingPaidThrough"].Value, DepartmentTime.From(ViewData).Local(status.PaidThroughUtc.Value).ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</p>
                             }
                         }
                         else if (!Model.AwaitingActivation)
@@ -209,6 +211,13 @@
                                 @if (status.QuoteRevision != null)
                                 {
                                     <input type="hidden" name="quoteRevision" value="@status.QuoteRevision" />
+                                }
+                                @if (isDedicatedNumber && status.MaximumQuantity > 1)
+                                {
+                                    <div class="form-group">
+                                        <label for="addon-checkout-quantity">@dedicatedNumberLocalizer["QuantityLabel"]</label>
+                                        <input type="number" id="addon-checkout-quantity" name="quantity" class="form-control" min="1" max="@status.MaximumQuantity" step="1" value="1" required />
+                                    </div>
                                 }
                                 @if (packs?.Pricing != null)
                                 {

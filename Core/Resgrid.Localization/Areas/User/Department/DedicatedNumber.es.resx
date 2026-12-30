@@ -62,7 +62,7 @@
     <value>Private Inbound Dispatch Number</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>El número de teléfono propio de su departamento. Los mensajes de texto que recibe se convierten en llamadas pendientes que revisan los despachadores, y los miembros pueden llamarlo para acceder al menú de voz.</value>
+    <value>Los números de teléfono propios de su departamento, por ejemplo uno para cada sede. Los mensajes de texto que recibe un número se convierten en llamadas pendientes que revisan los despachadores, y los miembros pueden llamarlo para acceder al menú de voz.</value>
   </data>
   <data name="AddonTitle" xml:space="preserve">
     <value>Complemento</value>
@@ -89,7 +89,7 @@
     <value>Comprar el complemento</value>
   </data>
   <data name="ActiveTitle" xml:space="preserve">
-    <value>Su número</value>
+    <value>Sus números y sus canales de entrada</value>
   </data>
   <data name="ProvisionedOn" xml:space="preserve">
     <value>Aprovisionado el {0}</value>
@@ -136,17 +136,11 @@
   <data name="Release" xml:space="preserve">
     <value>Liberar número</value>
   </data>
-  <data name="LapsedTitle" xml:space="preserve">
-    <value>Número en espera</value>
-  </data>
   <data name="LapsedText" xml:space="preserve">
     <value>{0} dejó de recibir mensajes y llamadas cuando terminó el complemento. Se liberará el {1} a menos que se renueve el complemento.</value>
   </data>
   <data name="Reactivate" xml:space="preserve">
     <value>Volver a poner el número en servicio</value>
-  </data>
-  <data name="ReleaseNow" xml:space="preserve">
-    <value>Liberarlo ahora</value>
   </data>
   <data name="ProvisioningText" xml:space="preserve">
     <value>La compra de {0} está en curso. Actualice esta página en un minuto.</value>
@@ -185,13 +179,13 @@
     <value>Ubicación</value>
   </data>
   <data name="ProvisionConfirm" xml:space="preserve">
-    <value>¿Aprovisionar {0} como número de su departamento?</value>
+    <value>¿Contratar {0} para su departamento?</value>
   </data>
   <data name="Provision" xml:space="preserve">
     <value>Aprovisionar</value>
   </data>
   <data name="Provisioned" xml:space="preserve">
-    <value>{0} es ahora el número de su departamento.</value>
+    <value>{0} pertenece ahora a su departamento.</value>
   </data>
   <data name="ProvisionFailed" xml:space="preserve">
     <value>El operador no pudo proporcionar ese número. Elija otro.</value>
@@ -215,7 +209,7 @@
     <value>Su departamento necesita primero el complemento Private Inbound Dispatch Number.</value>
   </data>
   <data name="Error.AlreadyHasNumber" xml:space="preserve">
-    <value>Su departamento ya tiene un número.</value>
+    <value>Su departamento ya tiene todos los números que paga su complemento.</value>
   </data>
   <data name="Error.CountryNotAllowed" xml:space="preserve">
     <value>Los números de ese país no están disponibles para su departamento.</value>
@@ -236,13 +230,13 @@
     <value>El número solo recibe mensajes: se convierten en llamadas pendientes y cualquier respuesta llega desde el número principal de Resgrid.</value>
   </data>
   <data name="BillingLapseNote" xml:space="preserve">
-    <value>Si el complemento termina, el número deja de recibir mensajes y llamadas y se libera {0} días después, a menos que lo renueve.</value>
+    <value>Si el complemento termina, sus números dejan de recibir mensajes y llamadas y se devuelven {0} días después, salvo que lo renueve.</value>
   </data>
   <data name="BillingVoiceNote" xml:space="preserve">
     <value>La recepción por voz para personas que llaman y no son miembros requiere el complemento Enhanced AI.</value>
   </data>
   <data name="ManageNumber" xml:space="preserve">
-    <value>Gestionar su número</value>
+    <value>Gestionar sus números</value>
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>Número privado de despacho</value>
@@ -954,4 +948,91 @@ Vigencia de la aprobación del despliegue — {8}</value>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Los informes de este mes pueden estar incompletos porque algunos originales caducaron antes de que comenzara el recuento permanente.</value></data>
   <data name="Feedback.Saved" xml:space="preserve"><value>Se guardaron los cambios.</value></data>
   <data name="Feedback.Rejected" xml:space="preserve"><value>No se pudieron guardar los cambios. Revise los campos, actualice la página e inténtelo de nuevo.</value></data>
+  <data name="Status" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="Status.Active" xml:space="preserve">
+    <value>En servicio</value>
+  </data>
+  <data name="Status.Lapsed" xml:space="preserve">
+    <value>En pausa</value>
+  </data>
+  <data name="Status.Provisioning" xml:space="preserve">
+    <value>En configuración</value>
+  </data>
+  <data name="TextChannel" xml:space="preserve">
+    <value>Canal de texto</value>
+  </data>
+  <data name="PhoneChannel" xml:space="preserve">
+    <value>Canal de teléfono</value>
+  </data>
+  <data name="ChannelOff" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="ChannelNotSupported" xml:space="preserve">
+    <value>No compatible con este número</value>
+  </data>
+  <data name="ChannelNone" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="ChannelSetUp" xml:space="preserve">
+    <value>Configurar un canal</value>
+  </data>
+  <data name="StopQuantity" xml:space="preserve">
+    <value>Desde el {0} el departamento tiene más números de los que paga su complemento, por lo que este número ya no está cubierto.</value>
+  </data>
+  <data name="StopReleaseOnQuantity" xml:space="preserve">
+    <value>El número se devolverá al operador el {0}. Pague por más números antes de esa fecha para conservarlo.</value>
+  </data>
+  <data name="NumbersHeld" xml:space="preserve">
+    <value>Su departamento tiene {0} de los {1} números que paga su complemento.</value>
+  </data>
+  <data name="NumbersHelp" xml:space="preserve">
+    <value>Cada número puede alimentar un canal de entrada de texto y un canal de entrada de teléfono.</value>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>Su departamento ya tiene todos los números que paga su complemento. El miembro administrador puede añadir más aquí; si la opción no aparece, contacte con Resgrid.</value>
+  </data>
+  <data name="QuantityLabel" xml:space="preserve">
+    <value>Números que se pagan</value>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>Cambiar</value>
+  </data>
+  <data name="QuantityPrice" xml:space="preserve">
+    <value>{0} por número al mes</value>
+  </data>
+  <data name="QuantityHelp" xml:space="preserve">
+    <value>Los números adicionales se cobran ahora por el resto del período de facturación. Una cantidad menor se aplica en la próxima fecha de facturación; si entonces su departamento tiene más números de los que paga, los más recientes dejan de recibir mensajes y llamadas y se devuelven después.</value>
+  </data>
+  <data name="QuantityConfirm" xml:space="preserve">
+    <value>¿Añadir estos números? Se cobra ahora a su departamento por el resto del período de facturación y después cada mes.</value>
+  </data>
+  <data name="QuantityScheduled" xml:space="preserve">
+    <value>A partir del {0} el complemento paga {1} números.</value>
+  </data>
+  <data name="QuantitySet" xml:space="preserve">
+    <value>El complemento paga ahora {0} números.</value>
+  </data>
+  <data name="QuantityReduced" xml:space="preserve">
+    <value>El complemento pagará {0} números a partir de la próxima fecha de facturación.</value>
+  </data>
+  <data name="QuantityStale" xml:space="preserve">
+    <value>La cantidad de números pagados cambió mientras tanto. Compruébela e inténtelo de nuevo.</value>
+  </data>
+  <data name="QuantityRange" xml:space="preserve">
+    <value>Elija entre 1 y {0} números.</value>
+  </data>
+  <data name="QuantityUnavailable" xml:space="preserve">
+    <value>No se puede cambiar la cantidad porque la suscripción no se renueva o se gestiona fuera de esta página.</value>
+  </data>
+  <data name="QuantityFailed" xml:space="preserve">
+    <value>No se pudo cambiar la cantidad. Compruebe su método de pago o inténtelo más tarde.</value>
+  </data>
+  <data name="BillingQuantityNote" xml:space="preserve">
+    <value>El precio es por número. El miembro administrador puede añadir o quitar números en la página Private Inbound Dispatch Number.</value>
+  </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>por número</value>
+  </data>
 </root>

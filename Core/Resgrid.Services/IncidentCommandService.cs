@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Events;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Queue;
 using Resgrid.Model.Repositories;
@@ -392,14 +393,14 @@ namespace Resgrid.Services
 				if (lastMarkerByUser.TryGetValue(status.UserId, out var lastMarker) && lastMarker >= baseline)
 					continue;
 
-				var overdueBy = Math.Abs(Math.Round(status.MinutesRemaining, 1));
+				var overdueBy = SpanText.Format(TimeSpan.FromMinutes(Math.Abs(status.MinutesRemaining)));
 				// Always resolve through the label helper so the log carries "Full Name (Group)" — never a user GUID.
 				var who = await ResolveUserLabelAsync(departmentId, status.UserId, status.FullName);
 
 				// The marker (UserId = the SUBJECT member) is both the dedup record and — via WriteLogAsync —
 				// the real-time IncidentCommandUpdated push that refreshes the board/PAR view.
 				await WriteLogAsync(command.IncidentCommandId, departmentId, callId, CommandLogEntryType.ParCritical,
-					$"PAR critical: {who} overdue for check-in by {overdueBy} min", status.UserId, cancellationToken);
+					$"PAR critical: {who} overdue for check-in by {overdueBy}", status.UserId, cancellationToken);
 
 				_eventAggregator.SendMessage<CriticalParDetectedEvent>(new CriticalParDetectedEvent
 				{

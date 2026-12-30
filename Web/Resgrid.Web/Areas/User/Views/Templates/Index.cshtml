@@ -64,7 +64,7 @@
                                             @localizer["CallQuickTemplateType"]
                                         </td>
                                         <td>
-                                            @Html.Raw(t.CreatedOn.ToShortDateString())
+                                            @Html.Raw(DepartmentTime.From(ViewData).Local(t.CreatedOn).ToShortDateString())
                                         </td>
                                         <td>
                                             @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())

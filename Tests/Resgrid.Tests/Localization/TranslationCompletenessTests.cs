@@ -704,6 +704,8 @@ namespace Resgrid.Tests.Localization
 			"ShiftAvailability|es|MinutesFormat", "ShiftAvailability|fr|MinutesFormat", "ShiftAvailability|it|MinutesFormat",
 			"ShiftAvailability|pl|MinutesFormat", "ShiftAvailability|sv|MinutesFormat", "ShiftAvailability|es|HoursFormat",
 			"ShiftAvailability|fr|HoursFormat", "ShiftAvailability|es|No", "ShiftAvailability|it|No",
+			// Private inbound dispatch numbers (2026-12-29): "Status" is the same column word in German and Swedish, "Description" in French.
+			"DedicatedNumber|de|Status", "DedicatedNumber|sv|Status", "IntakeChannels|fr|Description",
 			// Shifts SM5 callbacks (2026-12-07), checked side by side: "Status" is the same column word in German, Polish and Swedish.
 			"ShiftCallbacks|de|Col.Status", "ShiftCallbacks|pl|Col.Status", "ShiftCallbacks|sv|Col.Status",
 			// Workforce Pro SM6 hiring assistant (2026-12-08), checked side by side: the same word in these languages (Status, Name, Version, Hash,

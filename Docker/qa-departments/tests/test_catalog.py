@@ -5,7 +5,7 @@ from seeder.build import Builder, RunContext, memberships, username_for
 from seeder.catalog import load_catalog, resolve
 from seeder.flags import Flag, overrides_for, predict
 from seeder.identity import USERNAME_CHARACTERS
-from seeder.sqlgen import Row
+from seeder.sqlgen import Row, Update
 
 NOW = dt.datetime(2026, 11, 3, 12, 0, 0)
 FLAGS = [
@@ -36,6 +36,19 @@ class CatalogTests(unittest.TestCase):
         for username in usernames:
             self.assertRegex(username, USERNAME_CHARACTERS)
         self.assertTrue(memberships(departments, 't1'), 'the multi persona joins other departments')
+
+    def test_every_protocol_is_published(self):
+        """A draft protocol is left out of the apps' lists, so a seeded one always has its version 1.0 in force."""
+        seen = 0
+        for department in build_all():
+            protocols = [r for r in department.statements if isinstance(r, Row) and r.table == 'DispatchProtocols']
+            versions = [r for r in department.statements if isinstance(r, Row) and r.table == 'ProtocolVersions']
+            published = [u for u in department.statements if isinstance(u, Update) and u.table == 'DispatchProtocols']
+            self.assertEqual(len(protocols), len(versions))
+            self.assertEqual({p.key for p in protocols}, {(u.id.kind, u.id.name) for u in published})
+            self.assertTrue(all(u.values['Status'] == 1 and u.values['CurrentVersionId'] is not None for u in published))
+            seen += len(protocols)
+        self.assertGreater(seen, 0)
 
     def test_every_department_has_a_signable_admin(self):
         for department in build_all():

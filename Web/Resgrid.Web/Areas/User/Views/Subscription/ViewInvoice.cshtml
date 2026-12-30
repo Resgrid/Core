@@ -126,7 +126,7 @@
                         </tr>
                         <tr>
                             <td class="pull-right"><strong>@localizer["InvoiceDate"]</strong></td>
-                            <td>@Model.Payment.PurchaseOn.ToString("d")</td>
+                            <td>@DepartmentTime.From(ViewData).Local(Model.Payment.PurchaseOn).ToString("d")</td>
                         </tr>
                     </tbody>
                 </table>
@@ -156,7 +156,7 @@
                     <tbody>
                         <tr>
                             <td>@Model.Payment.Description</td>
-                            <td>@screenText["Subscription.DateRange", Model.Payment.EffectiveOn.ToString("d"), Model.Payment.EndingOn.ToString("d")]</td>
+                            <td>@screenText["Subscription.DateRange", DepartmentTime.From(ViewData).Local(Model.Payment.EffectiveOn).ToString("d"), DepartmentTime.From(ViewData).Local(Model.Payment.EndingOn).ToString("d")]</td>
                             <td>@Model.Payment.Amount.ToString("C", Cultures.UnitedStates)</td>
                         </tr>
                         <tr>

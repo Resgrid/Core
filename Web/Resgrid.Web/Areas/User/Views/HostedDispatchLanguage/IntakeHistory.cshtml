@@ -57,7 +57,7 @@
 		<section class="ibox">
 			<div class="ibox-title">
 				<h5>@localizer["IntakeHistory." + entry.Channel]</h5>
-				<time class="pull-right text-muted" datetime="@entry.Source.RecordedOnUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)">@entry.Source.RecordedOnUtc.ToString("g")</time>
+				<time class="pull-right text-muted" datetime="@entry.Source.RecordedOnUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)">@DepartmentTime.From(ViewData).Local(entry.Source.RecordedOnUtc).ToString("g")</time>
 			</div>
 			<div class="ibox-content">
 				<p class="text-muted">@localizer["IntakeHistory." + entry.Speaker] · @entry.Outcome</p>

@@ -16,6 +16,7 @@ using Resgrid.Web.Helpers;
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	[WorkOrderFormCulture, Area("User"), Authorize, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None), RequestSizeLimit(1024 * 1024)]
+	[DepartmentLocalTime]
 	public sealed partial class InventoryController : SecureBaseController
 	{
 		private readonly IInventoryCatalogService _catalog;

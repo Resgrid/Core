@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.Events;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Queries;
@@ -279,7 +280,8 @@ namespace Resgrid.Services
 				DispatchToPrinter = group.DispatchToPrinter,
 				PrinterData = group.PrinterData,
 				DispatchToFax = group.DispatchToFax,
-				FaxNumber = group.FaxNumber
+				FaxNumber = group.FaxNumber,
+				IsExternal = group.IsExternal
 			};
 		}
 
@@ -288,6 +290,11 @@ namespace Resgrid.Services
 			var groups = await _departmentGroupsRepository.GetAllGroupsByDepartmentIdAsync(departmentId);
 
 			return groups.ToList();
+		}
+
+		public async Task<HashSet<int>> GetExternalGroupIdsAsync(int departmentId)
+		{
+			return DepartmentGroupHierarchy.GetExternalGroupIds(await GetAllGroupsForDepartmentUnlimitedThinAsync(departmentId));
 		}
 
 		public async Task<DepartmentGroup> GetGroupByIdAsync(int departmentGroupId, bool bypassCache = true)
@@ -670,6 +677,24 @@ namespace Resgrid.Services
 				return items.ToList();
 
 			return new List<DepartmentGroupMember>();
+		}
+
+		public async Task<List<DepartmentGroupMember>> GetAllMembersForGroupAndAncestorsAsync(int groupId)
+		{
+			var members = new List<DepartmentGroupMember>();
+			var visited = new HashSet<int>();
+			int? currentId = groupId;
+
+			// The same walk as GetAllAdminsForGroupAndAncestorsAsync; the visited set stops a corrupt parent cycle.
+			while (currentId.HasValue && visited.Add(currentId.Value))
+			{
+				members.AddRange(await GetAllMembersForGroupAsync(currentId.Value));
+
+				var group = await GetGroupByIdAsync(currentId.Value, false);
+				currentId = group?.ParentDepartmentGroupId;
+			}
+
+			return members;
 		}
 
 		public List<DepartmentGroupMember> GetAllMembersForGroupAndChildGroups(DepartmentGroup group)

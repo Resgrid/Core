@@ -32,7 +32,7 @@
 	</div>
 	<div class="col-sm-4">
 		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-			<span class="label label-default" title="@localizer["DefinitionVersion"]">v@(Model.DefinitionVersion) · @Model.LifecyclePreset</span>
+			<span class="label label-default" title="@localizer["DefinitionVersion"]">v@(Model.DefinitionVersion) · @BuiltInNames.ForEnum(Model.LifecyclePreset)</span>
 			@if (Model.IsPreview) { <span class="label label-warning m-l-xs">@localizer["PreviewPack"]</span> }
 		</div>
 	</div>
@@ -109,7 +109,7 @@
 			<div class="ibox-content">
 				<div class="form-group">
 					<label class="col-sm-3 control-label">@localizer["Attachments"]</label>
-					<div class="col-sm-9"><input type="file" name="files" multiple /> <select name="AttachmentClassification" class="form-control m-t-xs" style="width:auto"><option value="1" selected>Unrestricted</option><option value="2">Restricted</option></select></div>
+					<div class="col-sm-9"><input type="file" name="files" multiple /> <select name="AttachmentClassification" class="form-control m-t-xs" style="width:auto"><option value="1" selected>@BuiltInNames.ForEnum(RmsEvidenceClassification.Unrestricted)</option><option value="2">@BuiltInNames.ForEnum(RmsEvidenceClassification.Restricted)</option></select></div>
 				</div>
 				@if (Model.IsAmendment)
 				{

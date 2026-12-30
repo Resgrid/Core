@@ -180,6 +180,12 @@ namespace Resgrid.Tests.WorkforcePay
 				.ReturnsAsync(new ProtectedReadResult());
 		}
 
+		private WorkforcePayService Service(Lazy<IApprovalGateService> approvalGate) => new WorkforcePayService(_rows, _workforcePro.Object, _flags.Object,
+			_permissions.Object, _departments.Object, _groups.Object, _roles.Object, _profiles.Object, _staffing.Object, _compensation.Object, _uow.Object, _audit.Object,
+			_events.Object, new Lazy<IProtectedReadService>(() => _read.Object), new Lazy<IProtectedWriteService>(() => _write.Object),
+			new Lazy<ITimeOffService>(() => _timeOff.Object), new Lazy<IWorkforceService>(() => _workforce.Object),
+			new Lazy<IBusinessOperationsAccessService>(() => _businessOps.Object), _profileRows.Object, _outbox.Object, _clock, approvalGate: approvalGate);
+
 		private WorkforcePayService Service(IWorkforcePaySources sources = null) => new WorkforcePayService(_rows, _workforcePro.Object, _flags.Object, _permissions.Object, _departments.Object, _groups.Object,
 			_roles.Object, _profiles.Object, _staffing.Object, _compensation.Object, _uow.Object, _audit.Object, _events.Object, new Lazy<IProtectedReadService>(() => _read.Object),
 			new Lazy<IProtectedWriteService>(() => _write.Object), new Lazy<ITimeOffService>(() => _timeOff.Object), new Lazy<IWorkforceService>(() => _workforce.Object),
@@ -380,6 +386,70 @@ namespace Resgrid.Tests.WorkforcePay
 			var hoursOnly = await Service().PreviewExportAsync(As(Admin), "hours-only", Cal1, Mon);
 			hoursOnly.LineCount.Should().Be(1, "a file of hours has nothing to say about a line with no hours");
 			hoursOnly.Warnings.Should().Contain(WorkforcePayService.AmountOnlyLinesWarning);
+		}
+
+		// ---------------------------------------------------------------- e-Sign S4: the payroll run approval gates the download
+
+		private async Task<WorkforcePayrollExportBatch> ExportedBatchAsync()
+		{
+			Seed();
+			var card = await MemberCardAsync(Mon.AddDays(1));
+			await Service().ApproveTimecardAsync(As(Admin), card.Id, 0);
+			(await Service().LockPeriodAsync(As(Admin), Cal1, Mon)).Should().Be(1);
+			Add(new WorkforcePayrollExportProfile { Id = "hours-only", Name = "Hours only", IncludeAmounts = false });
+			Adp<WorkforcePayrollExportBatch>();
+			return await Service().CreateExportBatchAsync(As(Admin), "hours-only", Cal1, Mon);
+		}
+
+		private static Lazy<IApprovalGateService> Gate(Resgrid.Model.Approvals.ApprovalGateResult result, string batchId)
+		{
+			var gate = new Mock<IApprovalGateService>();
+			gate.Setup(g => g.CheckAsync(Dept, SignatureSubjectKinds.PayrollRunApproval, batchId)).ReturnsAsync(result);
+			return new Lazy<IApprovalGateService>(() => gate.Object);
+		}
+
+		[Test]
+		public async Task S4_ABatchWithoutAnApprovalChain_Downloads()
+		{
+			var batch = await ExportedBatchAsync();
+
+			var file = await Service(Gate(new Resgrid.Model.Approvals.ApprovalGateResult { Required = false }, batch.Id)).DownloadExportBatchAsync(As(Admin), batch.Id);
+
+			file.Checksum.Should().Be(batch.Checksum);
+		}
+
+		[Test]
+		public async Task S4_ABatchAwaitingItsApproval_IsNotHandedToPayroll()
+		{
+			var batch = await ExportedBatchAsync();
+
+			var refused = await Refused(() => Service(Gate(new Resgrid.Model.Approvals.ApprovalGateResult { Required = true }, batch.Id))
+				.DownloadExportBatchAsync(As(Admin), batch.Id));
+
+			refused.StatusCode.Should().Be(409);
+			refused.Code.Should().Be("PayrollApprovalRequired");
+		}
+
+		[Test]
+		public async Task S4_ABatchChangedSinceItsApproval_IsRefusedAsChanged()
+		{
+			var batch = await ExportedBatchAsync();
+
+			var refused = await Refused(() => Service(Gate(new Resgrid.Model.Approvals.ApprovalGateResult { Required = true, ChangedSinceApproval = true }, batch.Id))
+				.DownloadExportBatchAsync(As(Admin), batch.Id));
+
+			refused.Code.Should().Be("PayrollApprovalChanged");
+		}
+
+		[Test]
+		public async Task S4_AnApprovedBatch_Downloads()
+		{
+			var batch = await ExportedBatchAsync();
+
+			var file = await Service(Gate(new Resgrid.Model.Approvals.ApprovalGateResult { Required = true, Approved = true }, batch.Id))
+				.DownloadExportBatchAsync(As(Admin), batch.Id);
+
+			file.BatchId.Should().Be(batch.Id);
 		}
 
 		// ---------------------------------------------------------------- O19: every punch is read
@@ -1074,7 +1144,7 @@ namespace Resgrid.Tests.WorkforcePay
 		{
 			var flags = new Mock<IFeatureToggleService>();
 			flags.Setup(f => f.EvaluateFreshAsync(It.IsAny<string>(), Dept)).ThrowsAsync(new TimeoutException("flags unreachable"));
-			var access = new BusinessOperationsAccessService(flags.Object, Mock.Of<IDepartmentSettingsService>(), Mock.Of<ISubscriptionsService>());
+			var access = new BusinessOperationsAccessService(flags.Object, Mock.Of<IDepartmentSettingsService>(), new Resgrid.Services.AddonEntitlementService(Mock.Of<ISubscriptionsService>()));
 
 			(await access.CanUseWorkforceAsync(Dept)).Should().BeFalse();
 			Func<Task> strict = () => access.CanUseWorkforceOrThrowAsync(Dept);

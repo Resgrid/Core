@@ -58,7 +58,8 @@ namespace Resgrid.Web.ViewComponents
 					return Content(string.Empty);
 
 				var summary = await LmsRequestGate.GetSummaryAsync(HttpContext, access, seats, ClaimsAuthorizationHelper.GetDepartmentId());
-				if (summary == null)
+				// Self-hosted (G2): every active member is seated; there is no switch to show.
+				if (summary == null || summary.SelfHosted)
 					return Content(string.Empty);
 
 				return View("~/Areas/User/Views/Shared/_LmsSeatSwitch.cshtml", new LmsSeatPanelView
@@ -93,7 +94,8 @@ namespace Resgrid.Web.ViewComponents
 
 				var departmentId = ClaimsAuthorizationHelper.GetDepartmentId();
 				var summary = await LmsRequestGate.GetSummaryAsync(HttpContext, access, seats, departmentId);
-				if (summary == null)
+				// Self-hosted (G2): every active member is seated; no counter or bulk switch.
+				if (summary == null || summary.SelfHosted)
 					return Content(string.Empty);
 
 				var list = (await groups.GetAllGroupsForDepartmentUnlimitedThinAsync(departmentId) ?? new List<DepartmentGroup>())

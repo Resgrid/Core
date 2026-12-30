@@ -67,11 +67,20 @@ namespace Resgrid.Repositories.DataRepository.Stores
 			await userManager.RemoveAuthenticationTokenAsync(user, StagedAuthenticatorKey.LoginProvider, StagedAuthenticatorKey.TokenName);
 			await mfaState.RecordTotpEnrollmentAsync(user.Id, DateTime.UtcNow, context, cancellationToken);
 			if (!await userManager.GetTwoFactorEnabledAsync(user))
-				await userManager.SetTwoFactorEnabledAsync(user, true);
+				ThrowIfNotSaved(await userManager.SetTwoFactorEnabledAsync(user, true), "Two-factor could not be turned on.");
 		}
 
+		/// <summary>New recovery codes, replacing the old ones. Identity answers null when the account could not be saved; that is a fault, never "no codes".</summary>
 		public static async Task<string[]> NewRecoveryCodesAsync(UserManager<IdentityUser> userManager, IdentityUser user) =>
-			(await userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, TwoFactorConfig.DefaultRecoveryCodeCount)).ToArray();
+			(await userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, TwoFactorConfig.DefaultRecoveryCodeCount))?.ToArray()
+				?? throw new InvalidOperationException("New recovery codes could not be saved.");
+
+		/// <summary>A factor change that did not reach the database must stop there, before anything that depends on it is changed.</summary>
+		public static void ThrowIfNotSaved(IdentityResult result, string message)
+		{
+			if (result is { Succeeded: false })
+				throw new InvalidOperationException(message + " " + string.Join(" ", result.Errors.Select(e => e.Code)));
+		}
 
 		/// <summary>
 		/// After a replacement: the old seed, remembered state (security stamp), every session and every piece of evidence

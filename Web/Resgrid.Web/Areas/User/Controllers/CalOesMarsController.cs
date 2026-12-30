@@ -326,6 +326,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!IsManager) return Unauthorized();
 			if (!Enum.IsDefined(typeof(CalOesMarsRateProfileStatuses), status)) return Refused(400, "calmars_rate_transition_invalid", "Rate", new { id });
+			// Signing a reviewed rate profile is the signer's e-signature (CalOesRateProfileSignature point), not a typed name.
+			if (status == (int)CalOesMarsRateProfileStatuses.SignedLocally) return Refused(400, "calmars_rate_signature_required", "Rate", new { id });
 			await _mars.SetRateProfileStatusAsync(id, DepartmentId, (CalOesMarsRateProfileStatuses)status, signedByName, UserId, Ip, Agent);
 			return Saved("Rate", new { id });
 		}, "Rate", new { id });
@@ -454,8 +456,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var snapshot = JsonConvert.DeserializeObject<CalOesMarsF42Snapshot>(snapshotJson ?? "{}") ?? new CalOesMarsF42Snapshot();
 			var time = Resgrid.Web.Helpers.DepartmentTime.From(ViewData);
             snapshot.ReturnedOn = time.ToUtc(snapshot.ReturnedOn);
-            snapshot.RespondingSignedOn = time.ToUtc(snapshot.RespondingSignedOn);
             snapshot.IncidentAuthorizedOn = time.ToUtc(snapshot.IncidentAuthorizedOn);
+            // The responding agency's signer is written by the e-signature (CalOesF42ResponderSignature point); a save keeps what is stored.
+            var stored = Resgrid.Services.CostRecovery.CalOesMarsService.Deserialize<CalOesMarsF42Snapshot>(item.SnapshotJson);
+            snapshot.RespondingSignerName = stored?.RespondingSignerName;
+            snapshot.RespondingSignedOn = stored?.RespondingSignedOn;
             foreach (var person in snapshot.Personnel ?? new List<CalOesMarsF42Person>())
             { person.CommittedOn = time.ToUtc(person.CommittedOn); person.ReleasedOn = time.ToUtc(person.ReleasedOn); }
             await _mars.SaveF42SnapshotAsync(id, DepartmentId, snapshot, UserId, Ip, Agent);

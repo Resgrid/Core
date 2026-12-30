@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Personnel.PersonnelRanksModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Personnel.Person> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["RanksHeader"];
 }
@@ -32,7 +33,7 @@
                     {
                         <div class="ibox-tools">
                             <div class="buttons-actions">
-                                <a title="Add a new rank" class="btn btn-success" asp-controller="Personnel" asp-action="AddRank" asp-route-area="User">@localizer["AddRank"]</a>
+                                <a title="@screenText["Personnel.AddNewRank"]" class="btn btn-success" asp-controller="Personnel" asp-action="AddRank" asp-route-area="User">@localizer["AddRank"]</a>
                             </div>
                         </div>
                     }

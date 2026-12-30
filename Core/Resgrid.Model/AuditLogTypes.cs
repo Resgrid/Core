@@ -871,6 +871,20 @@ ChecklistReminderSettingsUpdated,
 		CallbackListReset,
 		CallbackChargeCorrected,
 		ForcedHireAssigned,
-		CallbackOrderOverridden
+		CallbackOrderOverridden,
+		// Department announcements (M0511): one was published, edited or withdrawn (ids, times, audience and flags; never the text).
+		AnnouncementPublished,
+		AnnouncementEdited,
+		AnnouncementWithdrawn,
+		// Intake channels (M0515): one was created, changed (switched on or off and a new webhook secret included) or deleted, by an
+		// administrator or by its number going into or out of service. Settings only; never a webhook's secret or URL token.
+		IntakeChannelCreated,
+		IntakeChannelUpdated,
+		IntakeChannelDeleted,
+		// Private inbound dispatch numbers (M0515): one was bought (a refused purchase is unsuccessful), changed (options, on hold, back in
+		// service) or released.
+		DedicatedNumberProvisioned,
+		DedicatedNumberUpdated,
+		DedicatedNumberReleased
 	}
 }

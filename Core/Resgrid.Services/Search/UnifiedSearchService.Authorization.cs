@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Invoicing;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Search;
@@ -36,6 +37,8 @@ namespace Resgrid.Services.Search
 			public List<PersonnelRole> Roles;
 			public Permission PersonnelPermission;
 			public Permission UnitPermission;
+			/// <summary>See GetCoveredGroupIdsAsync; null until a unit hit needs it.</summary>
+			public HashSet<int> CoveredGroupIds;
 			public int CatalogVersion;
 			public long PolicyEpoch;
 			public bool ProtectedTextAllowed;
@@ -133,7 +136,7 @@ namespace Resgrid.Services.Search
 						if (!int.TryParse(hit.EntityId, out var unitId)) return false;
 						var unit = await _units.GetUnitByIdAsync(unitId);
 						return unit != null && unit.DepartmentId == departmentId &&
-							CanViewGroup(access.UnitPermission, unit.StationGroupId, access);
+							CanViewGroup(access.UnitPermission, unit.StationGroupId, access, await GetCoveredGroupIdsAsync(access));
 					case SearchEntityTypes.Personnel:
 						var member = await _departments.GetDepartmentMemberAsync(hit.EntityId, departmentId, true);
 						if (!ActiveMember(member, departmentId, hit.EntityId) || member.IsHidden == true) return false;
@@ -359,14 +362,27 @@ namespace Resgrid.Services.Search
 			return hit;
 		}
 
-		private bool CanViewGroup(Permission permission, int? targetGroupId, SearchAccess access)
+		/// <summary>
+		/// The caller's group and every group beneath it, the stations whose units they see when unit visibility is locked
+		/// to group (AuthorizationService.CanUserViewUnitAsync). Read once per search, and only when that lock is on.
+		/// </summary>
+		private async Task<HashSet<int>> GetCoveredGroupIdsAsync(SearchAccess access)
+		{
+			if (access.Principal.IsDepartmentAdmin || access.UnitPermission?.LockToGroup != true || access.Group == null)
+				return null;
+
+			return access.CoveredGroupIds ??= DepartmentGroupHierarchy.GetSelfAndDescendantIds(
+				await _groups.GetAllGroupsForDepartmentAsync(access.Principal.DepartmentId), access.Group.DepartmentGroupId);
+		}
+
+		private bool CanViewGroup(Permission permission, int? targetGroupId, SearchAccess access, HashSet<int> coveredGroupIds = null)
 		{
 			if (permission == null) return true;
 			if (permission.DepartmentId != access.Principal.DepartmentId) return false;
 			// The generic permission overload lets Everyone bypass LockToGroup. Visibility must apply the lock
 			// first, matching SecurityLogic's personnel/unit matrix without relying on its fail-open cache.
 			if (!access.Principal.IsDepartmentAdmin && permission.LockToGroup &&
-				(!targetGroupId.HasValue || targetGroupId != access.Group?.DepartmentGroupId)) return false;
+				(!targetGroupId.HasValue || targetGroupId != access.Group?.DepartmentGroupId && coveredGroupIds?.Contains(targetGroupId.Value) != true)) return false;
 			return _permissions.IsUserAllowed(permission, access.Principal.IsDepartmentAdmin,
 				access.Principal.IsGroupAdmin, access.Roles);
 		}

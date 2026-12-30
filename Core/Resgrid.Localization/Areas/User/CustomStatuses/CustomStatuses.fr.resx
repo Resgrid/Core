@@ -278,6 +278,12 @@
   <data name="NextStatusesLabel" xml:space="preserve">
     <value>Statuts suivants</value>
   </data>
+  <data name="TurnoutLabel" xml:space="preserve">
+    <value>Délai de départ (secondes)</value>
+  </data>
+  <data name="TurnoutHelp" xml:space="preserve">
+    <value>Temps nécessaire à une unité dans ce statut pour partir après son alerte, par exemple 180 avec l’équipage au poste ou 420 avec l’équipage à domicile. Les plans de déploiement, le tableau des unités les plus proches et les estimations d’arrivée l’utilisent à la place des délais du département. Laissez vide pour utiliser les délais du département.</value>
+  </data>
   <data name="NextStatusesHelp" xml:space="preserve">
     <value>Tant que ce statut est le statut actuel, les applications Unit et Responder ne proposent que les statuts cochés, avec un lien « Afficher tous les statuts » pour tout ce qui sort de la séquence. Laissez toutes les cases décochées pour proposer tous les statuts. Les répartiteurs et le site web peuvent toujours définir n’importe quel statut.</value>
   </data>

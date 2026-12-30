@@ -1,28 +1,29 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Command.NewCommandView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-	ViewBag.Title = "Resgrid | New Command Board";
+	ViewBag.Title = "Resgrid | " + screenText["Command.NewBoard"];
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-4">
-		<h2>New Command Board</h2>
+		<h2>@screenText["Command.NewBoard"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
-				<a asp-controller="Command" asp-action="Index" asp-route-area="User">Command Boards</a>
+				<a asp-controller="Command" asp-action="Index" asp-route-area="User">@screenText["Command.Boards"]</a>
 			</li>
 			<li class="active">
-				<strong>New Command Board</strong>
+				<strong>@screenText["Command.NewBoard"]</strong>
 			</li>
 		</ol>
 	</div>
 	<div class="col-sm-8">
 		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
 			<a class="btn btn-info" asp-controller="Command" asp-action="Templates" asp-route-area="User">
-				Browse Examples
+				@screenText["Command.BrowseExamples"]
 			</a>
 		</div>
 	</div>
@@ -52,8 +53,8 @@
 
 						<div class="form-group">
 							<div class="col-sm-4 col-sm-offset-2">
-								<a class="btn btn-white" asp-controller="Command" asp-action="Index" asp-route-area="User">Cancel</a>
-								<button class="btn btn-primary" type="submit">Create Command Board</button>
+								<a class="btn btn-white" asp-controller="Command" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
+								<button class="btn btn-primary" type="submit">@screenText["Command.CreateBoard"]</button>
 							</div>
 						</div>
 					</form>

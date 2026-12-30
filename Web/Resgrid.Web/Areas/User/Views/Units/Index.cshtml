@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Units.UnitsIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Units.Units> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var moduleTitle = await departmentTerms.NameAsync(DepartmentTerms.Units, commonLocalizer["UnitsModule"]);
     ViewBag.Title = "Resgrid | " + moduleTitle;
@@ -143,7 +144,7 @@
 
                                     if (state != null)
                                     {
-                                        stateText = state.ButtonText;
+                                        stateText = state.DisplayText();
                                         stateColor = state.ButtonColor;
                                         stateTextColor = state.TextColor;
                                     }
@@ -197,7 +198,7 @@
 
                                         if (state != null)
                                         {
-                                            stateText = state.ButtonText;
+                                            stateText = state.DisplayText();
                                             stateColor = state.ButtonColor;
                                             stateTextColor = state.TextColor;
                                         }
@@ -263,7 +264,7 @@
 
                                             if (state != null)
                                             {
-                                                stateText = state.ButtonText;
+                                                stateText = state.DisplayText();
                                                 stateColor = state.ButtonColor;
                                                 stateTextColor = state.TextColor;
                                             }
@@ -336,7 +337,7 @@
                 </div>
                 <div class="form-group">
                     <label class="control-label">
-                        @commonLocalizer["Destination"]
+                        @screenText["Shared.Destination"]
                     </label>
                     <div class="controls">
                         <select name="UnitStatusDestinationDropdown" id="UnitStatusDestinationDropdown"></select>
@@ -388,7 +389,7 @@
                 </div>
                 <div class="form-group">
                     <label class="control-label">
-                        @commonLocalizer["Destination"]
+                        @screenText["Shared.Destination"]
                     </label>
                     <div class="controls">
                         <select name="SelectedUnitStatusDestinationDropdown" id="SelectedUnitStatusDestinationDropdown"></select>

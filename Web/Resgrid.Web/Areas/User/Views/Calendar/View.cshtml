@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Framework
 @model Resgrid.Web.Areas.User.Models.Calendar.CalendarItemView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Calendar.Calendar> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["CalendarItemHeader"];
 }
@@ -146,7 +147,7 @@
                     <div class="event-header-flex">
                         <div class="event-date-badge">
                             <span class="badge-day">@Model.CalendarItem.Start.TimeConverter(Model.Department).Day</span>
-                            <span class="badge-month">@DateTimeHelpers.MonthToShortString(Model.CalendarItem.Start.TimeConverter(Model.Department).Month)</span>
+                            <span class="badge-month">@System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetAbbreviatedMonthName(Model.CalendarItem.Start.TimeConverter(Model.Department).Month)</span>
                             <span class="badge-year">@Model.CalendarItem.Start.TimeConverter(Model.Department).Year</span>
                         </div>
                         <div class="event-header-body">
@@ -186,7 +187,7 @@
                                 }
                                 @if (Model.IsRecurrenceParent)
                                 {
-                                    <span class="label label-warning m-l-xs"><i class="fa fa-repeat"></i> Recurring</span>
+                                    <span class="label label-warning m-l-xs"><i class="fa fa-repeat"></i> @screenText["Calendar.Recurring"]</span>
                                 }
                             </div>
                         </div>
@@ -202,7 +203,7 @@
         <div class="col-lg-7">
             <div class="ibox float-e-margins">
                 <div class="ibox-title">
-                    <h5><i class="fa fa-info-circle"></i> @commonLocalizer["Details"]</h5>
+                    <h5><i class="fa fa-info-circle"></i> @screenText["Calendar.Details"]</h5>
                 </div>
                 <div class="ibox-content">
                     <dl class="dl-horizontal">
@@ -210,22 +211,22 @@
                         <dd>
                             @if (Model.CalendarItem.IsAllDay)
                             {
-                                @Model.CalendarItem.Start.TimeConverter(Model.Department).ToString("dd MMMM yyyy")
+                                @Model.CalendarItem.Start.TimeConverter(Model.Department).ToString("dd MMMM yyyy", System.Globalization.CultureInfo.CurrentUICulture)
                             }
                             else
                             {
-                                @Model.CalendarItem.Start.TimeConverter(Model.Department).ToString("dd MMMM yyyy h:mm tt")
+                                @Model.CalendarItem.Start.TimeConverter(Model.Department).ToString("dd MMMM yyyy h:mm tt", System.Globalization.CultureInfo.CurrentUICulture)
                             }
                         </dd>
                         <dt class="detail-label">@commonLocalizer["End"]</dt>
                         <dd>
                             @if (Model.CalendarItem.IsAllDay)
                             {
-                                @Model.CalendarItem.End.TimeConverter(Model.Department).ToString("dd MMMM yyyy")
+                                @Model.CalendarItem.End.TimeConverter(Model.Department).ToString("dd MMMM yyyy", System.Globalization.CultureInfo.CurrentUICulture)
                             }
                             else
                             {
-                                @Model.CalendarItem.End.TimeConverter(Model.Department).ToString("dd MMMM yyyy h:mm tt")
+                                @Model.CalendarItem.End.TimeConverter(Model.Department).ToString("dd MMMM yyyy h:mm tt", System.Globalization.CultureInfo.CurrentUICulture)
                             }
                         </dd>
                         @if (!string.IsNullOrWhiteSpace(Model.CalendarItem.Location))
@@ -261,7 +262,7 @@
         <div class="col-lg-12">
             <div class="ibox float-e-margins">
                 <div class="ibox-title">
-                    <h5><i class="fa fa-users"></i> Attendees</h5>
+                    <h5><i class="fa fa-users"></i> @localizer["Attendees"]</h5>
                     <div class="ibox-tools">
                         <span class="badge">@Model.CalendarItem.Attendees.Count</span>
                     </div>
@@ -340,7 +341,7 @@
                     {
                         <div class="text-center text-muted" style="padding:30px 0;">
                             <i class="fa fa-users fa-2x" style="opacity:.3; display:block; margin-bottom:8px;"></i>
-                            No attendees yet.
+                            @screenText["Calendar.NoAttendees"]
                         </div>
                     }
                 </div>

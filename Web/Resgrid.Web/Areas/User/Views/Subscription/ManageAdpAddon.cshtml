@@ -104,30 +104,30 @@
                             @if (Model.EndingOn.HasValue)
                             {
                                 <dt>@localizer["AddonRenewsOnLabel"]</dt>
-                                <dd>@Model.EndingOn.Value.ToString("D")</dd>
+                                <dd>@Model.EndingOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture)</dd>
                             }
 
                             @if (Model.PaidThroughOn.HasValue)
                             {
                                 <dt>@localizer["AddonPaidThroughLabel"]</dt>
-                                <dd>@Model.PaidThroughOn.Value.ToString("D")</dd>
+                                <dd>@Model.PaidThroughOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture)</dd>
                             }
 
                             <dt>@localizer["AddonProtectionStateLabel"]</dt>
-                            <dd>@Model.ProtectionState.ToString()</dd>
+                            <dd>@BuiltInNames.ForEnum(Model.ProtectionState)</dd>
                         </dl>
 
                         @if (Model.IsInGrace)
                         {
                             <div class="alert alert-warning">
-                                @string.Format(localizer["AddonGraceNotice"].Value, Model.GraceEndsOn.Value.ToString("D"))
+                                @string.Format(localizer["AddonGraceNotice"].Value, Model.GraceEndsOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))
                             </div>
                         }
 
                         @if (Model.OffboardingEffectiveOn.HasValue)
                         {
                             <div class="alert alert-warning">
-                                @string.Format(localizer["AddonOffboardingNotice"].Value, Model.OffboardingEffectiveOn.Value.ToString("D"))
+                                @string.Format(localizer["AddonOffboardingNotice"].Value, Model.OffboardingEffectiveOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))
                             </div>
                         }
 

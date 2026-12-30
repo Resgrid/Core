@@ -62,6 +62,12 @@ namespace Resgrid.Web.Services.Models.v4.Mapping
 		/// </summary>
 		public bool IsOnByDefault { get; set; }
 
+		/// <summary>
+		/// Whether the maps for entering a call start with the layer switched on: the department's choice for call maps, or
+		/// <see cref="IsOnByDefault"/> when it made none.
+		/// </summary>
+		public bool IsOnForCallMaps { get; set; }
+
 		public string AddedById { get; set; }
 
 		public DateTime AddedOn { get; set; }

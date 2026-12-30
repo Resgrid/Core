@@ -1001,7 +1001,9 @@
   <data name="DefaultRedactionProfile" xml:space="preserve"><value>Default redaction profile</value></data>
   <data name="DefaultRedactionProfileHelp" xml:space="preserve"><value>Applied to a new request unless the officer chooses another.</value></data>
   <data name="DisclosureReleaseApprover" xml:space="preserve"><value>Release approver</value></data>
-  <data name="DisclosureReleaseApproverHelp" xml:space="preserve"><value>The member who releases produced packets. Leave unset for any department administrator.</value></data>
+  <data name="DisclosureReleaseApproverHelp" xml:space="preserve">
+    <value>The member who must approve each produced packet with a signature before it is released. Leave unset to let any department administrator release without that approval.</value>
+  </data>
   <data name="DisclosureApproverAnyAdmin" xml:space="preserve"><value>Any department administrator</value></data>
   <data name="RedactionProfileStandard" xml:space="preserve"><value>Standard - withhold restricted content</value></data>
   <data name="RedactionProfileNoPersonalIdentifiers" xml:space="preserve"><value>No personal identifiers - also withhold participant identities</value></data>
@@ -2765,4 +2767,31 @@
   </data>
   <data name="NumberingSettingsStale" xml:space="preserve"><value>Another save changed the numbering settings. Review the current settings before saving again.</value></data>
   <data name="BulkDeliveryLimitReached" xml:space="preserve"><value>It was not emailed: your department has reached its sending limit for now. Download it instead.</value></data>
+  <data name="ApprovalSignsHelp" xml:space="preserve">
+    <value>Approving another member's report is a signature: you verify your identity again and the signature binds to this revision.</value>
+  </data>
+  <data name="ApproveAndFinalize" xml:space="preserve">
+    <value>Approve and finalize</value>
+  </data>
+  <data name="ApprovalStepUpRequired" xml:space="preserve">
+    <value>Approving this report needs a fresh identity check (step-up or passkey). Use Approve and finalize again.</value>
+  </data>
+  <data name="DisclosureReleaseApprovalRequired" xml:space="preserve">
+    <value>This packet cannot be released until the release approver signs it.</value>
+  </data>
+  <data name="PermitIssueBySignature" xml:space="preserve">
+    <value>Issue the permit by signing it in the issue panel on the permit page.</value>
+  </data>
+  <data name="PermitIssueSignatureHelp" xml:space="preserve">
+    <value>Signing issues the permit. It takes effect on its saved effective date (or the day it is signed) and runs to its saved expiry date (or for the permit type's validity). Set the dates with Edit before signing.</value>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>Leave blank for the permit to take effect on the day it is issued.</value>
+  </data>
+  <data name="FindingsApproveBySignature" xml:space="preserve">
+    <value>Approve the findings by signing them in the approval panel on the case page.</value>
+  </data>
+  <data name="ConnectorTermsReferenceRequired" xml:space="preserve">
+    <value>Record where the source's terms are before accepting them.</value>
+  </data>
 </root>

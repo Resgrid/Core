@@ -108,6 +108,10 @@
                 }
                 <a class="btn btn-link" href="@Model.ReturnUrl"><i class="fa fa-arrow-left" aria-hidden="true"></i> @signatureText["BackLink"]</a>
             </div>
+            @if (Model.Sealed != null && Model.Sealed.IsSealed)
+            {
+                @await Html.PartialAsync("~/Areas/User/Views/Shared/_SealReaderTrustHint.cshtml")
+            }
         </div>
     </div>
 </div>

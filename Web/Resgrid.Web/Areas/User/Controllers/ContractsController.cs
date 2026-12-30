@@ -246,11 +246,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		#region Compliance documents
 
 		[HttpGet]
-		public async Task<IActionResult> Compliance(int? edit = null)
+		public async Task<IActionResult> Compliance(int? edit = null, int? attest = null)
 		{
 			var view = Page(new ComplianceView { EditingId = edit });
 			view.Documents = await _contracts.GetComplianceDocumentsAsync(DepartmentId);
 			if (edit.HasValue) view.Editing = view.Documents.FirstOrDefault(d => d.DepartmentComplianceDocumentId == edit.Value);
+			// e-Signature §20: the document whose attestation panel is open (ComplianceDocumentAttestation point).
+			if (attest.HasValue) view.Attesting = view.Documents.FirstOrDefault(d => d.DepartmentComplianceDocumentId == attest.Value);
 			return View(view);
 		}
 

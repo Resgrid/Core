@@ -27,7 +27,7 @@ namespace Resgrid.Tests.Localization
 				Voice = CommunicationTestMessageCatalog.GetVoicePrompts("en")[0]
 			};
 
-			foreach (var culture in SupportedLocales.GetSupportedCultures())
+			foreach (var culture in LanguagesInProgress.CompleteCultures())
 			{
 				if (culture == "en")
 					continue;

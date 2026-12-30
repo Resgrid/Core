@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageHeader" xml:space="preserve">
+    <value>Zelf gedefinieerde velden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageSubHeader" xml:space="preserve">
+    <value>Aangepaste velden voor entiteiten van de organisatie beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntityType" xml:space="preserve">
+    <value>Entiteitstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldCount" xml:space="preserve">
+    <value>Velden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDefinition" xml:space="preserve">
+    <value>Niet geconfigureerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Configure" xml:space="preserve">
+    <value>Configureren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDefinitionConfirm" xml:space="preserve">
+    <value>Alle configuratie van aangepaste velden voor {0} verwijderen? Dit kan niet ongedaan worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UdfSummaryTitle" xml:space="preserve">
+    <value>Definities van aangepaste velden per entiteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditDefinitionHeader" xml:space="preserve">
+    <value>Velden configureren — {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDefinitionHeader" xml:space="preserve">
+    <value>Velden configureren — {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldsSection" xml:space="preserve">
+    <value>Velddefinities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddField" xml:space="preserve">
+    <value>Veld toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFieldsAdded" xml:space="preserve">
+    <value>Er zijn nog geen velden toegevoegd. Klik op "Veld toevoegen" om het eerste veld te definiëren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>Systeemnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldLabel" xml:space="preserve">
+    <value>Label</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDataType" xml:space="preserve">
+    <value>Gegevenstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldEnabled" xml:space="preserve">
+    <value>Ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldVisibleMobile" xml:space="preserve">
+    <value>Mobiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldVisibleReports" xml:space="preserve">
+    <value>Rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldOrder" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveField" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveFieldConfirm" xml:space="preserve">
+    <value>Dit veld verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveDefinition" xml:space="preserve">
+    <value>Definitie opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldModalTitle" xml:space="preserve">
+    <value>Velddetails</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNameHelp" xml:space="preserve">
+    <value>Interne identificatie (letters, cijfers, underscores; moet met een letter of underscore beginnen). Moet uniek zijn binnen dit entiteitstype.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldLabelHelp" xml:space="preserve">
+    <value>Leesbaar label dat aan gebruikers wordt getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDescription" xml:space="preserve">
+    <value>Beschrijving / knopinfo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldPlaceholder" xml:space="preserve">
+    <value>Tijdelijke aanduiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDefaultValue" xml:space="preserve">
+    <value>Standaardwaarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroupName" xml:space="preserve">
+    <value>Groep / sectie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIsReadOnly" xml:space="preserve">
+    <value>Alleen-lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIsReadOnlyHelp" xml:space="preserve">
+    <value>Als dit ingeschakeld is, wordt het veld getoond maar kunnen gebruikers het niet bewerken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationSection" xml:space="preserve">
+    <value>Validatieregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationMinLength" xml:space="preserve">
+    <value>Min. lengte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationMaxLength" xml:space="preserve">
+    <value>Max. lengte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationMinValue" xml:space="preserve">
+    <value>Min. waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationMaxValue" xml:space="preserve">
+    <value>Max. waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationRegex" xml:space="preserve">
+    <value>Regex-patroon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationRegexError" xml:space="preserve">
+    <value>Foutmelding voor regex</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DropdownOptions" xml:space="preserve">
+    <value>Opties (Sleutel=Label, één per regel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DropdownOptionsHelp" xml:space="preserve">
+    <value>Voer één optie per regel in, in de vorm Sleutel=Label, bv. "yes=Ja" of "no=Nee".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldVisibility" xml:space="preserve">
+    <value>Wie kan dit veld zien?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VisibilityEveryone" xml:space="preserve">
+    <value>Iedereen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VisibilityGroupAdmins" xml:space="preserve">
+    <value>Organisatie- en groepsbeheerders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VisibilityDeptAdmins" xml:space="preserve">
+    <value>Alleen organisatiebeheerders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldVisibilityHelp" xml:space="preserve">
+    <value>Bepaalt wie dit veld kan zien en invullen. Gebruikers die niet aan de vereiste voldoen, zien het veld niet bij het toevoegen of bekijken van dossiers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModalSave" xml:space="preserve">
+    <value>Veld toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModalClose" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UdfModule" xml:space="preserve">
+    <value>Zelf gedefinieerde velden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntityCall" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntityPersonnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntityUnit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntityContact" xml:space="preserve">
+    <value>Contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewModalTitle" xml:space="preserve">
+    <value>Voorbeeld van velden — {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewWarningTitle" xml:space="preserve">
+    <value>Alleen voorbeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewWarningBody" xml:space="preserve">
+    <value>Dit is een voorbeeld van hoe de velden op de pagina worden weergegeven. Er worden geen gegevens opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewNoFields" xml:space="preserve">
+    <value>Geen ingeschakelde velden om te tonen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefinitionSaved" xml:space="preserve">
+    <value>Velddefinitie opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefinitionDeleted" xml:space="preserve">
+    <value>Velddefinitie verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationErrors" xml:space="preserve">
+    <value>Corrigeer de onderstaande fouten voor u opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationMachineNameRequired" xml:space="preserve">
+    <value>De systeemnaam is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationMachineNamePattern" xml:space="preserve">
+    <value>Gebruik alleen letters, cijfers en underscores, te beginnen met een letter of underscore.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationDuplicateMachineNames" xml:space="preserve">
+    <value>Dubbele systeemnaam of -namen: {0}. Elke systeemnaam moet uniek zijn binnen dit entiteitstype.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordCustomFieldsTitle" xml:space="preserve">
+    <value>Aangepaste velden voor dossiers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordCustomFieldsIntro" xml:space="preserve">
+    <value>Kies het dossiertype waarvan u het formulier wilt uitbreiden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordTypeRun" xml:space="preserve">
+    <value>Uitruk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordTypeTraining" xml:space="preserve">
+    <value>Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordTypeWork" xml:space="preserve">
+    <value>Werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordTypeMeeting" xml:space="preserve">
+    <value>Vergadering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordTypeCoroner" xml:space="preserve">
+    <value>Lijkschouwer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordTypeCallback" xml:space="preserve">
+    <value>Terugroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordTypeUnitActivity" xml:space="preserve">
+    <value>Eenheidsactiviteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordTypeNerisIncident" xml:space="preserve">
+    <value>NERIS-incidentrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseSensitivity" xml:space="preserve">
+    <value>Gevoeligheid voor vrijgave via beschermde workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReleaseSensitivityHelp" xml:space="preserve">
+    <value>Voor beperkt toegankelijke velden en 42 CFR Part 2-velden is een extra verklaring nodig voor een beschermde workflow ze kan vrijgeven. Als u dit wijzigt, moet elke vrijgave die het veld gebruikt opnieuw worden goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SensitivityNone" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SensitivityRestricted" xml:space="preserve">
+    <value>Beperkt toegankelijk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SensitivityPart2" xml:space="preserve">
+    <value>42 CFR Part 2</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

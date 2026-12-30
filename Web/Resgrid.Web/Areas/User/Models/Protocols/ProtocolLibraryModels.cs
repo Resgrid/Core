@@ -46,6 +46,17 @@ namespace Resgrid.WebCore.Areas.User.Models.Protocols
 		public bool IsAdmin { get; set; }
 		public bool CanDelete { get; set; }
 		public string Message { get; set; }
+
+		/// <summary>§18.2: the acknowledgment column (members who manage acknowledgments): each protocol in force that needs acknowledgment.</summary>
+		public bool ShowAcknowledgments { get; set; }
+		public Dictionary<int, ProtocolComplianceSummary> Acknowledgments { get; set; } = new Dictionary<int, ProtocolComplianceSummary>();
+
+		/// <summary>§18.2 saved views: the member's own and the department's shared ones; a manager may share.</summary>
+		public List<SavedListView> SavedViews { get; set; } = new List<SavedListView>();
+		public bool CanShareViews { get; set; }
+		/// <summary>The filters on screen as a saved view would keep them (null when there are none).</summary>
+		public string CurrentViewQuery { get; set; }
+		public string UserId { get; set; }
 	}
 
 	public class ProtocolLibraryRow
@@ -94,6 +105,9 @@ namespace Resgrid.WebCore.Areas.User.Models.Protocols
 		public bool CanDelete { get; set; }
 		public bool CanRecordReview { get; set; }
 		public SignaturePanelModel ReviewPanel { get; set; }
+		/// <summary>§18.2: the Acknowledgments tab (members who manage acknowledgments): who acknowledged the version shown or in force.</summary>
+		public bool ManagesAcknowledgments { get; set; }
+		public ProtocolComplianceGrid Compliance { get; set; }
 		/// <summary>Shown as a member would see it ("preview as member").</summary>
 		public bool Preview { get; set; }
 		public string Message { get; set; }

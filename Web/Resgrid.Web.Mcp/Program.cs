@@ -39,6 +39,8 @@ namespace Resgrid.Web.Mcp
 
 					bool configResult = ConfigProcessor.LoadAndProcessConfig(config["AppOptions:ConfigPath"]);
 					bool envConfigResult = ConfigProcessor.LoadAndProcessEnvVariables(config.AsEnumerable());
+					// G2: a self-hosted entitlement switch on a server with the Billing API must never start (REQ-G2-01).
+					Resgrid.Config.SelfHostedMode.EnsureConsistentAtStartup();
 
 					if (!string.IsNullOrWhiteSpace(ExternalErrorConfig.ExternalErrorServiceUrlForMcp))
 					{

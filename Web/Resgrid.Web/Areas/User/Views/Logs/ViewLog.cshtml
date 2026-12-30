@@ -3,6 +3,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Logs.ViewLogsView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Logs.Logs> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["ViewLogHeader"];
     var logType = Model.WorkLog.LogType.HasValue ? (LogTypes)Model.WorkLog.LogType.Value : LogTypes.Run;
@@ -159,7 +160,7 @@
                                     }
 
                                     <dt>@localizer["CallPriority"]:</dt>
-                                    <dd>@(((CallPriority)Model.WorkLog.Call.Priority).ToString())</dd>
+                                    <dd>@BuiltInNames.ForEnum((CallPriority)Model.WorkLog.Call.Priority)</dd>
                                 </dl>
                             </div>
                             <div class="col-md-6">
@@ -392,7 +393,7 @@
                                         <tr>
                                             <th>@commonLocalizer["Units"]</th>
                                             <th>@commonLocalizer["Dispatched"]</th>
-                                            <th>@commonLocalizer["Enrotue"]</th>
+                                            <th>@screenText["BuiltIn.Enroute"]</th>
                                             <th>@commonLocalizer["OnScene"]</th>
                                             <th>@commonLocalizer["Released"]</th>
                                             <th>@commonLocalizer["InQuarters"]</th>
@@ -407,7 +408,7 @@
                                                 ? Model.WorkLog.Users.Where(p => p.UnitId == logUnit.UnitId).ToList()
                                                 : new List<LogUser>();
                                             <tr>
-                                                <td><strong>@(unit != null ? unit.Name : $"Unit #{logUnit.UnitId}")</strong></td>
+                                                <td><strong>@(unit != null ? unit.Name : screenText["Logs.UnitNumber", logUnit.UnitId].Value)</strong></td>
                                                 <td>
                                                     @if (logUnit.Dispatched.HasValue)
                                                     {

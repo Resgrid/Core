@@ -2,6 +2,7 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Subscription.ViewInvoiceView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Subscription.Subscription> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     Layout = null;
 }
@@ -10,7 +11,7 @@
 
 <html lang="en">
 <head>
-    <title>Resgrid Invoice</title>
+    <title>@screenText["Subscription.ResgridInvoice"]</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Resgrid Invoice">
     <meta name="author" content="Resgrid">
@@ -155,7 +156,7 @@
                     <tbody>
                         <tr>
                             <td>@Model.Payment.Description</td>
-                            <td>@Model.Payment.EffectiveOn.ToString("d") to @Model.Payment.EndingOn.ToString("d")</td>
+                            <td>@screenText["Subscription.DateRange", Model.Payment.EffectiveOn.ToString("d"), Model.Payment.EndingOn.ToString("d")]</td>
                             <td>@Model.Payment.Amount.ToString("C", Cultures.UnitedStates)</td>
                         </tr>
                         <tr>
@@ -180,13 +181,13 @@
                 &nbsp;
             </div>
             <div class="col-xs-3">
-                <strong>Phone:</strong> <a href="tel:1-888-570-4953">1.888.570.4953</a>
+                <strong>@screenText["Subscription.InvoicePhone"]</strong> <a href="tel:1-888-570-4953">1.888.570.4953</a>
             </div>
             <div class="col-xs-3">
-                <strong>Email:</strong> <a href="mailto:team@resgrid.com">team@resgrid.com</a>
+                <strong>@screenText["Subscription.InvoiceEmail"]</strong> <a href="mailto:team@resgrid.com">team@resgrid.com</a>
             </div>
             <div class="col-xs-3">
-                <strong>Website:</strong> <a href="https://resgrid.com">https://resgrid.com</a>
+                <strong>@screenText["Subscription.InvoiceWebsite"]</strong> <a href="https://resgrid.com">https://resgrid.com</a>
             </div>
         </div>
     </div>

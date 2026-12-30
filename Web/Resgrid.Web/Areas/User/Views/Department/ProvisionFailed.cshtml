@@ -1,14 +1,15 @@
 ﻿@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["ProvisionFailureHeader"];
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
 }
 
 <div id="content-header">
-    <h1>Provision Failure</h1>
+    <h1>@localizer["ProvisionFailureHeader"]</h1>
 </div>
 <div id="breadcrumb">
-    <a href="@Url.Action("Dashboard", "Home", new { Area = "User" })" title="Go to Home" class="tip-bottom">@commonLocalizer["HomeModule"]</a>
+    <a href="@Url.Action("Dashboard", "Home", new { Area = "User" })" title="@screenText["Department.GoToHome"]" class="tip-bottom">@commonLocalizer["HomeModule"]</a>
     <a href="#" class="current">@localizer["ProvisionFailureHeader"]</a>
 </div>
 

@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Framework
 @model Resgrid.WebCore.Areas.User.Models.Units.UnitStaffingView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Units.Units> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["UnitStaffingHeader"];
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
@@ -18,16 +19,24 @@
         }
     }
 
-    static string StaffingLabelText(Resgrid.Model.UnitStaffingLevel level)
+    string StaffingLabelText(Resgrid.Model.UnitStaffingLevel level)
     {
         switch (level)
         {
-            case Resgrid.Model.UnitStaffingLevel.FullyStaffed: return "Fully Staffed";
-            case Resgrid.Model.UnitStaffingLevel.Degraded: return "Degraded";
-            case Resgrid.Model.UnitStaffingLevel.PartiallyStaffed: return "Partially Staffed";
-            case Resgrid.Model.UnitStaffingLevel.NotStaffed: return "Not Staffed";
-            default: return "No Roles";
+            case Resgrid.Model.UnitStaffingLevel.FullyStaffed: return screenText["Units.FullyStaffed"].Value;
+            case Resgrid.Model.UnitStaffingLevel.Degraded: return screenText["Units.Degraded"].Value;
+            case Resgrid.Model.UnitStaffingLevel.PartiallyStaffed: return screenText["Units.PartiallyStaffed"].Value;
+            case Resgrid.Model.UnitStaffingLevel.NotStaffed: return screenText["Units.NotStaffed"].Value;
+            default: return screenText["Units.NoRoles"].Value;
         }
+    }
+
+    // UnitRoleStaffingResult.Summary in the reader's language. Only used for units with defined roles.
+    string StaffingSummary(Resgrid.Model.UnitRoleStaffingResult staffing)
+    {
+        return staffing.QualificationIssues.Any()
+            ? screenText["Units.StaffingSummaryUnqualified", staffing.FilledRoleCount, staffing.DefinedRoleCount, staffing.QualificationIssues.Count].Value
+            : screenText["Units.StaffingSummary", staffing.FilledRoleCount, staffing.DefinedRoleCount].Value;
     }
 }
 @section Styles
@@ -146,7 +155,7 @@
                                             @if (staffing != null && staffing.HasDefinedRoles)
                                             {
                                                 <br />
-                                                <span class="label @StaffingLabelClass(staffing.Level)" title="@staffing.Summary">@StaffingLabelText(staffing.Level)</span>
+                                                <span class="label @StaffingLabelClass(staffing.Level)" title="@StaffingSummary(staffing)">@StaffingLabelText(staffing.Level)</span>
                                             }
                                         </label>
                                         <div class="col-sm-10" id="unitAssignments">
@@ -162,7 +171,7 @@
                                                         @if (!string.IsNullOrWhiteSpace(requiredRoleName))
                                                         {
                                                             <br />
-                                                            <small class="text-muted">Requires: @requiredRoleName @(role.PersonnelRoleRequired ? "(Required)" : "(Preferred)")</small>
+                                                            <small class="text-muted">@(role.PersonnelRoleRequired ? screenText["Units.RequiresRoleRequired", requiredRoleName] : screenText["Units.RequiresRolePreferred", requiredRoleName])</small>
                                                         }
                                                     </div>
                                                     <div class="col-md-7">
@@ -190,7 +199,7 @@
                                                         <span class="help-block role-warning" style="@(currentUserQualified ? "display:none;" : "")color: @(role.PersonnelRoleRequired ? "#a94442" : "#8a6d3b");">
                                                             @if (!currentUserQualified)
                                                             {
-                                                                <text>Assigned member does not hold the @requiredRoleName role.</text>
+                                                                @screenText["Units.RoleNotHeld", requiredRoleName]
                                                             }
                                                         </span>
                                                     </div>
@@ -281,7 +290,7 @@
                     $warning.hide();
                 } else {
                     $warning.css('color', isHard ? '#a94442' : '#8a6d3b')
-                        .text('Assigned member does not hold the ' + required + (isHard ? ' role (required).' : ' role (preferred).'))
+                        .text((isHard ? '@JsEncoder.Encode(screenText["Units.RoleNotHeldRequired"].Value)' : '@JsEncoder.Encode(screenText["Units.RoleNotHeldPreferred"].Value)').replace('{0}', function () { return required; }))
                         .show();
                 }
             }

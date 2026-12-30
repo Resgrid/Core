@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="EnhancedAi" xml:space="preserve">
+    <value>Enhanced AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiAddon" xml:space="preserve">
+    <value>Add-on Enhanced AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAiAddonIntro" xml:space="preserve">
+    <value>Een maandelijkse add-on die AI-antwoorden en AI-concepten naar Resgrid brengt. De add-on draait op servers die Resgrid beheert, met open-weightmodellen. Alleen de hoofdbeheerder van de organisatie kan de add-on kopen of opzeggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureAdminAssist" xml:space="preserve">
+    <value>Admin Assist AI zonder maandelijkse vragenlimiet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureAssistant" xml:space="preserve">
+    <value>Antwoorden van de assistent en vragen over het incident op basis van het live commandobord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureDrafts" xml:space="preserve">
+    <value>Concepten voor incidentrapporten, evaluaties achteraf en ICS-201-briefings die een persoon nakijkt en ondertekent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureCallBrief" xml:space="preserve">
+    <value>Interventiebriefings op basis van interventieplannen, gevaren, hydranten, weerwaarschuwingen en eerdere interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureKnowledge" xml:space="preserve">
+    <value>Antwoorden over de eigen documenten en protocollen van uw organisatie, met bronvermelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComingLater" xml:space="preserve">
+    <value>Later beschikbaar: AI-ondersteuning bij het alarmeren, transcriptie van dispatchaudio en semantisch zoeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetNote" xml:space="preserve">
+    <value>Omvat een maandelijks budget voor AI-gebruik. Als uw organisatie dat bereikt, vallen de AI-functies tot de volgende maand terug op de standaardwerking. Er zijn geen kosten voor meerverbruik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DataNote" xml:space="preserve">
+    <value>De gegevens van uw organisatie worden niet naar externe AI-providers gestuurd en worden niet gebruikt om AI-modellen te trainen. AI wijzigt nooit op eigen initiatief uw configuratie of gegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FreeAllowance" xml:space="preserve">
+    <value>Gratis vragen aan Admin Assist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FreeAllowanceText" xml:space="preserve">
+    <value>Elke organisatie kan Admin Assist {0} vragen stellen in de {1} dagen na de eerste beantwoorde vraag, en daarna {2} vragen per kalendermaand. Ongebruikte vragen worden niet overgedragen en alleen beantwoorde vragen tellen mee.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddonActive" xml:space="preserve">
+    <value>Enhanced AI is actief voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BeingEnabled" xml:space="preserve">
+    <value>Enhanced AI wordt ingeschakeld voor uw organisatie. Functies verschijnen zodra ze worden aangezet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckoutPending" xml:space="preserve">
+    <value>Uw organisatie heeft Enhanced AI nog niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckoutNotOpen" xml:space="preserve">
+    <value>Enhanced AI is voor uw organisatie nog niet te koop.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaidThrough" xml:space="preserve">
+    <value>Betaald tot en met</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubscriptionCancelled" xml:space="preserve">
+    <value>Verlenging opgezegd; de toegang loopt door tot het einde van de betaalde periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Buy" xml:space="preserve">
+    <value>Kopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelSubscription" xml:space="preserve">
+    <value>Verlenging annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelSubscriptionConfirm" xml:space="preserve">
+    <value>De verlenging van Enhanced AI opzeggen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BillingUnavailable" xml:space="preserve">
+    <value>Facturatie is momenteel niet beschikbaar. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageSubscription" xml:space="preserve">
+    <value>Abonnement beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Monthly" xml:space="preserve">
+    <value>maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Links" xml:space="preserve">
+    <value>Links</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageEnhancedAi" xml:space="preserve">
+    <value>Enhanced AI beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerDepartment" xml:space="preserve">
+    <value>per organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubscriptionCardHeader" xml:space="preserve">
+    <value>Add-on Enhanced AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubscriptionCardText" xml:space="preserve">
+    <value>Brengt AI-antwoorden en AI-concepten naar Resgrid: Admin Assist AI zonder vragenlimiet, vragen over incidenten, concepten voor rapporten en briefings, en interventiebriefings. Maandelijks gefactureerd, los van uw Resgrid-abonnement. Alleen de hoofdbeheerder van uw organisatie kan de add-on kopen of opzeggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CardBulletAdminAssist" xml:space="preserve">
+    <value>Admin Assist AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CardBulletIncident" xml:space="preserve">
+    <value>Vragen over incidenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CardBulletDrafts" xml:space="preserve">
+    <value>Concepten voor rapporten en briefings</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CardBulletCallBrief" xml:space="preserve">
+    <value>Interventiebriefings</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CardBulletPrivate" xml:space="preserve">
+    <value>Draait op servers van Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureOwnProvider" xml:space="preserve">
+    <value>De chatbot op uw eigen abonnement bij een AI-provider (met uw eigen sleutel), als u die verkiest boven de AI van Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CardBulletOwnProvider" xml:space="preserve">
+    <value>Uw eigen AI-provider gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModelsNote" xml:space="preserve">
+    <value>Enhanced AI van Resgrid gebruikt open-weightmodellen, momenteel Qwen3, op hardware die Resgrid bezit en beheert, en stuurt geen gegevens van Enhanced AI naar externe cloud-AI-providers. Voor de optionele gehoste spraak en vertaling bij private inkomende dispatchnummers geldt een afzonderlijke goedkeuring door de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnProviderHeader" xml:space="preserve">
+    <value>Uw eigen AI-provider (met uw eigen sleutel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnProviderIntro" xml:space="preserve">
+    <value>Met Enhanced AI kan uw organisatie haar eigen abonnement bij een AI-provider koppelen, zoals OpenAI, Anthropic, Google Gemini, Azure OpenAI of Mistral, of een modelserver die u zelf beheert. De chatbot stuurt de berichten van deze organisatie dan naar die provider, volgens uw overeenkomst met die provider. Laat deze velden leeg om de eigen Enhanced AI-hardware van Resgrid te gebruiken (los van de optionele spraak en vertaling voor private inkomende dispatchnummers).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnProviderRequiresAddon" xml:space="preserve">
+    <value>Om uw eigen abonnement bij een AI-provider te gebruiken, hebt u de add-on Enhanced AI nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnProviderSavedInactive" xml:space="preserve">
+    <value>Uw opgeslagen provider is niet in gebruik. De chatbot gebruikt de eigen AI van Resgrid tot Enhanced AI actief is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnProviderNotApplied" xml:space="preserve">
+    <value>Uw andere instellingen zijn opgeslagen, maar de wijziging van de AI-provider niet, omdat daarvoor de add-on Enhanced AI nodig is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Provider" xml:space="preserve">
+    <value>Provider</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProviderChoose" xml:space="preserve">
+    <value>Kies een provider</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProviderCustom" xml:space="preserve">
+    <value>Ander OpenAI-compatibel eindpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProviderHelp" xml:space="preserve">
+    <value>Als u een provider kiest, wordt het eindpunt ingevuld. Vervang bij Azure OpenAI {resource} en {deployment} door uw eigen waarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndpointHelp" xml:space="preserve">
+    <value>De volledige aanvraag-URL. Die moet https en een openbaar adres gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModelHelp" xml:space="preserve">
+    <value>Voer de modelnaam exact in zoals uw provider hem vermeldt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveProvider" xml:space="preserve">
+    <value>De opgeslagen provider en API-sleutel verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnProviderBlockedByAdp" xml:space="preserve">
+    <value>U kunt uw eigen AI-provider niet gebruiken zolang Advanced Data Protection voor uw organisatie is ingeschakeld, zodat beschermde gegevens Resgrid nooit verlaten. De chatbot gebruikt de eigen AI van Resgrid en een opgeslagen provider blijft ongebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnProviderStatusUnknown" xml:space="preserve">
+    <value>Uw add-on Enhanced AI kon nu niet worden bevestigd, dus de chatbot gebruikt de eigen AI van Resgrid. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwnProviderChangeNotSaved" xml:space="preserve">
+    <value>Uw andere instellingen zijn opgeslagen, maar de wijziging van de AI-provider niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

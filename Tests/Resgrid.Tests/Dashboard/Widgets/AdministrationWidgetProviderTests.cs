@@ -132,7 +132,8 @@ namespace Resgrid.Tests.Dashboard.Widgets
 			var flags = new Mock<IFeatureToggleService>();
 			flags.Setup(f => f.IsEnabledAsync(It.IsAny<string>(), Dept, It.IsAny<bool>(), It.IsAny<IDictionary<string, string>>()))
 				.ReturnsAsync((string flag, int d, bool fallback, IDictionary<string, string> c) => enabledFlags.Contains(flag));
-			return new AdminPlanWidgetProvider(subscriptions.Object, limitsService.Object, authorization.Object, flags.Object);
+			return new AdminPlanWidgetProvider(subscriptions.Object, limitsService.Object, authorization.Object, flags.Object,
+				new Resgrid.Services.AddonEntitlementService(subscriptions.Object));
 		}
 
 		[Test]

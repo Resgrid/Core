@@ -1,0 +1,986 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionNote" xml:space="preserve">
+    <value>Notitie bij actie (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreYouSureResetAll" xml:space="preserve">
+    <value>Weet u zeker dat u de status van al het personeel wilt terugzetten naar Beschikbaar?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CollapseGroups" xml:space="preserve">
+    <value>Groepen inklappen (eenmalig)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmSetStandByGroup" xml:space="preserve">
+    <value>BEVESTIGEN: weet u zeker dat u alle gebruikers van de groep wilt terugzetten naar de status Stand-by? Groep:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmStatusReset" xml:space="preserve">
+    <value>Statusreset bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentCode" xml:space="preserve">
+    <value>Organisatiecode:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentId" xml:space="preserve">
+    <value>Organisatie-id:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentInfo" xml:space="preserve">
+    <value>Organisatie-info</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResetAll" xml:space="preserve">
+    <value>Alles terugzetten naar Beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResetGroupStandingBy" xml:space="preserve">
+    <value>Groep terugzetten naar Stand-by</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResetStatusButton" xml:space="preserve">
+    <value>Status resetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetCurrentAction" xml:space="preserve">
+    <value>Huidige actie instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStaffingLevel" xml:space="preserve">
+    <value>Beschikbaarheidsniveau instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevel" xml:space="preserve">
+    <value>Beschikbaarheidsniveau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelSubmit" xml:space="preserve">
+    <value>Beschikbaarheidsniveau instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextNumber" xml:space="preserve">
+    <value>Sms-nummer:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToggleCollapseGroupsOnce" xml:space="preserve">
+    <value>Groepen in-/uitklappen (bewaard)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DashboardPageTitle" xml:space="preserve">
+    <value>Dashboard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Operations" xml:space="preserve">
+    <value>Operaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Personnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Awareness" xml:space="preserve">
+    <value>Kaart &amp; weer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Communications" xml:space="preserve">
+    <value>Communicatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Planning" xml:space="preserve">
+    <value>Planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Readiness" xml:space="preserve">
+    <value>Paraatheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Records" xml:space="preserve">
+    <value>Dossiers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Business" xml:space="preserve">
+    <value>Business Ops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.IncidentBackOffice" xml:space="preserve">
+    <value>Incident Back Office</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Intelligence" xml:space="preserve">
+    <value>Inlichtingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Administration" xml:space="preserve">
+    <value>Beheer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WidgetErrorFailed" xml:space="preserve">
+    <value>Deze widget kon niet worden geladen. Probeer het straks opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WidgetErrorForbidden" xml:space="preserve">
+    <value>U hebt geen toegang meer tot deze widget.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WidgetErrorNotFound" xml:space="preserve">
+    <value>Deze widget is niet meer beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WidgetErrorProtected" xml:space="preserve">
+    <value>Beschermde gegevens. Verifieer om te bekijken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorConflict" xml:space="preserve">
+    <value>Uw dashboard is in een ander venster gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorInvalid" xml:space="preserve">
+    <value>Die indeling kon niet worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorTooLarge" xml:space="preserve">
+    <value>Die indeling is te groot om op te slaan. Verwijder enkele widgets en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorLimitReached" xml:space="preserve">
+    <value>U hebt de limiet bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorNotFound" xml:space="preserve">
+    <value>Dat bord bestaat niet meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pulse.OpenCalls" xml:space="preserve">
+    <value>actieve interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pulse.Unread" xml:space="preserve">
+    <value>ongelezen berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pulse.Pending" xml:space="preserve">
+    <value>wachtende interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pulse.Awaiting" xml:space="preserve">
+    <value>wachtend op middelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardHome" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplatesTitle" xml:space="preserve">
+    <value>Dashboardsjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplatesIntro" xml:space="preserve">
+    <value>Sjablonen bepalen welk dashboard leden zien tot ze hun eigen dashboard aanpassen. Richt een sjabloon op een personeelsrol of groep, of maak er een de standaard van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateAudienceEveryone" xml:space="preserve">
+    <value>Iedereen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateAudienceRole" xml:space="preserve">
+    <value>Personeelsrol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateAudienceGroup" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseClassicDashboard" xml:space="preserve">
+    <value>Het klassieke dashboard gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TryNewDashboard" xml:space="preserve">
+    <value>Het nieuwe dashboard proberen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClassicDashboardBanner" xml:space="preserve">
+    <value>Er is een nieuw, aanpasbaar dashboard beschikbaar voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoScriptClassic" xml:space="preserve">
+    <value>Dit dashboard vereist JavaScript. Open in plaats daarvan het klassieke dashboard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateNew" xml:space="preserve">
+    <value>Nieuw sjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplatesEmpty" xml:space="preserve">
+    <value>Nog geen sjablonen. Leden zien de ingebouwde standaard voor hun rol tot u er een toevoegt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateName" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateAudience" xml:space="preserve">
+    <value>Voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplatePriority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateWidgets" xml:space="preserve">
+    <value>Widgets</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateDefault" xml:space="preserve">
+    <value>Standaard van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateEdit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateDelete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateDeleteConfirm" xml:space="preserve">
+    <value>Dit sjabloon verwijderen? Leden die hun dashboard niet hebben aangepast, zien dan het volgende passende sjabloon of de ingebouwde standaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveErrorNotAllowed" xml:space="preserve">
+    <value>U mag die wijziging niet uitvoeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Add" xml:space="preserve">
+    <value>Toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AddBoard" xml:space="preserve">
+    <value>Bord toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AddNamed" xml:space="preserve">
+    <value>{0} toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AddWidget" xml:space="preserve">
+    <value>Widget toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Added" xml:space="preserve">
+    <value>Toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpConceal" xml:space="preserve">
+    <value>Verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpConcealedToast" xml:space="preserve">
+    <value>Beschermde gegevens verborgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpHidden" xml:space="preserve">
+    <value>Beschermde gegevens verborgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpProtectedAria" xml:space="preserve">
+    <value>{0}, verifieer om te tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpRevealed" xml:space="preserve">
+    <value>Beschermde gegevens getoond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpRevealedToast" xml:space="preserve">
+    <value>Beschermde gegevens getoond. Elke weergave wordt vastgelegd in het auditlogboek van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpRoleCannotView" xml:space="preserve">
+    <value>Uw rol mag dit niet bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpVerifyToReveal" xml:space="preserve">
+    <value>Verifiëren om te tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpWallHidden" xml:space="preserve">
+    <value>Beschermde gegevens blijven verborgen op een wandscherm.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AdpVerifyTooltip" xml:space="preserve">
+    <value>Verifiëren om te tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AgeHours" xml:space="preserve">
+    <value>{0} u geleden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AgeJustNow" xml:space="preserve">
+    <value>zojuist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AgeLoading" xml:space="preserve">
+    <value>laden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AgeMinutes" xml:space="preserve">
+    <value>{0} min geleden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AgeReconnecting" xml:space="preserve">
+    <value>opnieuw verbinden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AgeSeconds" xml:space="preserve">
+    <value>{0} s geleden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AgeUpdateFailed" xml:space="preserve">
+    <value>bijwerken mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AllCategories" xml:space="preserve">
+    <value>Alle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Apply" xml:space="preserve">
+    <value>Toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.AvailableWith" xml:space="preserve">
+    <value>Beschikbaar met {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.BackToTemplates" xml:space="preserve">
+    <value>Terug naar sjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.BadgeAria" xml:space="preserve">
+    <value>{0} items</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.BoardAdded" xml:space="preserve">
+    <value>Bord "{0}" toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.BoardDeleted" xml:space="preserve">
+    <value>Bord "{0}" verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.BoardLoadFailed" xml:space="preserve">
+    <value>Dat bord kon niet worden geladen. Probeer het straks opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.BoardName" xml:space="preserve">
+    <value>Naam van het bord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.BoardRenamed" xml:space="preserve">
+    <value>Bord hernoemd naar "{0}"</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Boards" xml:space="preserve">
+    <value>Dashboards</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.BootstrapFailed" xml:space="preserve">
+    <value>Uw dashboard kon niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Categories" xml:space="preserve">
+    <value>Widgetcategorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.ChangesDiscarded" xml:space="preserve">
+    <value>Wijzigingen genegeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.CoachDismiss" xml:space="preserve">
+    <value>Begrepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.CoachText" xml:space="preserve">
+    <value>Gebruik Aanpassen om widgets toe te voegen, te verwijderen, van grootte te veranderen en te herschikken. Uw indeling wordt bij uw account opgeslagen en volgt u dus in elke browser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.CoachTitle" xml:space="preserve">
+    <value>Welkom op uw nieuwe dashboard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.ConflictText" xml:space="preserve">
+    <value>De indeling op dit scherm behouden of de laatst opgeslagen indeling laden?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.CouldNotLoad" xml:space="preserve">
+    <value>Kon {0} niet laden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Customize" xml:space="preserve">
+    <value>Aanpassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.CustomizeRegion" xml:space="preserve">
+    <value>Dashboard aanpassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DeleteBoard" xml:space="preserve">
+    <value>Bord verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DeleteBoardConfirm" xml:space="preserve">
+    <value>Het bord "{0}" verwijderen? De widgets en instellingen ervan worden verwijderd. Uw andere borden blijven ongewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Density" xml:space="preserve">
+    <value>Dichtheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DensityComfortable" xml:space="preserve">
+    <value>Ruim</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DensityCompact" xml:space="preserve">
+    <value>Compact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DepartmentCodeMeta" xml:space="preserve">
+    <value>Code {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DepartmentIdMeta" xml:space="preserve">
+    <value>ID {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DepartmentTime" xml:space="preserve">
+    <value>Tijd van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Dismiss" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Done" xml:space="preserve">
+    <value>Klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DragCancelled" xml:space="preserve">
+    <value>Verplaatsing geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DragEnded" xml:space="preserve">
+    <value>Widget neergezet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DragStarted" xml:space="preserve">
+    <value>Widget opgepakt. Sleep hem over een andere widget en laat los om hem ervoor of erna te plaatsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.DurationDays" xml:space="preserve">
+    <value>{0}d</value>
+  </data>
+  <data name="Dash.DurationHours" xml:space="preserve">
+    <value>{0}h {1}m</value>
+  </data>
+  <data name="Dash.DurationMinutes" xml:space="preserve">
+    <value>{0}m</value>
+  </data>
+  <data name="Dash.EditBarText" xml:space="preserve">
+    <value>Versleep widgets (of selecteer er een en gebruik de pijltjestoetsen) om te herschikken, kies een grootte, verwijder of voeg er meer toe. Wordt bij uw account opgeslagen en volgt u dus in elke browser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.EditBarTitle" xml:space="preserve">
+    <value>U past uw dashboard aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.EditModeAnnounce" xml:space="preserve">
+    <value>Aanpasmodus. Gebruik de pijltjestoetsen op een geselecteerde widget om hem te verplaatsen, plus en min om de grootte te wijzigen en Delete om te verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.EmptyBoard" xml:space="preserve">
+    <value>Dit bord heeft nog geen widgets.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.EmptyBoardEditing" xml:space="preserve">
+    <value>Voeg widgets toe om dit bord op te bouwen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.EmptyDefault" xml:space="preserve">
+    <value>Momenteel niets te tonen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.ExitWall" xml:space="preserve">
+    <value>Wandweergave verlaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.GreetAfternoon" xml:space="preserve">
+    <value>Goedemiddag, {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.GreetAfternoonNoName" xml:space="preserve">
+    <value>Goedemiddag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.GreetEvening" xml:space="preserve">
+    <value>Goedenavond, {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.GreetEveningNoName" xml:space="preserve">
+    <value>Goedenavond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.GreetMorning" xml:space="preserve">
+    <value>Goedemorgen, {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.GreetMorningNoName" xml:space="preserve">
+    <value>Goedemorgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.KeepMine" xml:space="preserve">
+    <value>De mijne behouden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.KeyboardHelp" xml:space="preserve">
+    <value>Gebruik de pijltjestoetsen om deze widget te verplaatsen, plus en min om de grootte te wijzigen en Delete om hem te verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.LatestLoaded" xml:space="preserve">
+    <value>Laatst opgeslagen indeling geladen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Live" xml:space="preserve">
+    <value>live</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.LiveTooltip" xml:space="preserve">
+    <value>Live bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.LoadLatest" xml:space="preserve">
+    <value>Nieuwste laden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Loading" xml:space="preserve">
+    <value>Laden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Locked" xml:space="preserve">
+    <value>Vergrendeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.MaxWidgets" xml:space="preserve">
+    <value>Een bord kan maximaal {0} widgets bevatten. Verwijder er een om een andere toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Message" xml:space="preserve">
+    <value>Bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.MoreOptions" xml:space="preserve">
+    <value>Meer dashboardopties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.MovableWidget" xml:space="preserve">
+    <value>verplaatsbare widget</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.MultiSelectHint" xml:space="preserve">
+    <value>Selecteer niets om alles op te nemen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.MultipleInstances" xml:space="preserve">
+    <value>u kunt er meer dan één toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.NewCall" xml:space="preserve">
+    <value>Nieuwe interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.NoOptions" xml:space="preserve">
+    <value>Nog niets om uit te kiezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.NoWidgetsMatch" xml:space="preserve">
+    <value>Geen passende widgets.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.OpenModule" xml:space="preserve">
+    <value>Module openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Protected" xml:space="preserve">
+    <value>Beschermd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.PulseLabel" xml:space="preserve">
+    <value>Organisatie in één oogopslag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Refresh" xml:space="preserve">
+    <value>Vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.RemoveFromDashboard" xml:space="preserve">
+    <value>Van dashboard verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.RemoveWidget" xml:space="preserve">
+    <value>{0} verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Rename" xml:space="preserve">
+    <value>Naam wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.RenameBoard" xml:space="preserve">
+    <value>Naam van bord wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.ResetDone" xml:space="preserve">
+    <value>Teruggezet naar de standaard van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.ResetToDefault" xml:space="preserve">
+    <value>Terugzetten naar standaard van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.RevealedBadge" xml:space="preserve">
+    <value>Getoond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.RevealedBadgeTooltip" xml:space="preserve">
+    <value>Deze widget toont beschermde gegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.RevealedRefreshDeferred" xml:space="preserve">
+    <value>Widgets met beschermde gegevens worden hoogstens om de 2 minuten vernieuwd. Deze wordt straks vernieuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SaveFailed" xml:space="preserve">
+    <value>Uw dashboard kon niet worden opgeslagen. Controleer uw verbinding en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SaveTemplate" xml:space="preserve">
+    <value>Sjabloon opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SavedToast" xml:space="preserve">
+    <value>Dashboard opgeslagen. Het volgt u in elke browser waarin u aanmeldt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SearchWidgets" xml:space="preserve">
+    <value>Widgets zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SelectNone" xml:space="preserve">
+    <value>(geen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SettingRange" xml:space="preserve">
+    <value>Tussen {0} en {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Settings" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SettingsFor" xml:space="preserve">
+    <value>Instellingen van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SettingsLive" xml:space="preserve">
+    <value>Deze widget wordt live bijgewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SettingsRefreshHours" xml:space="preserve">
+    <value>Deze widget wordt om de {0} u vernieuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SettingsRefreshMinutes" xml:space="preserve">
+    <value>Deze widget wordt om de {0} min vernieuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SettingsSaved" xml:space="preserve">
+    <value>Instellingen opgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SettingsTitle" xml:space="preserve">
+    <value>Instellingen van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Size" xml:space="preserve">
+    <value>Grootte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Size.full" xml:space="preserve">
+    <value>Volledig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Size.l" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="Dash.Size.m" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="Dash.Size.s" xml:space="preserve">
+    <value>S</value>
+  </data>
+  <data name="Dash.Size.xl" xml:space="preserve">
+    <value>XL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Size.xs" xml:space="preserve">
+    <value>XS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SizeAria" xml:space="preserve">
+    <value>Grootte {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.SizeChanged" xml:space="preserve">
+    <value>{0} grootte {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.StaleTooltip" xml:space="preserve">
+    <value>Realtime-updates worden opnieuw verbonden. Tot ze terug zijn, wordt deze widget op een timer vernieuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateDefaultHint" xml:space="preserve">
+    <value>Leden die niet onder een rol- of groepssjabloon vallen, zien dit sjabloon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateDescription" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateEditBarText" xml:space="preserve">
+    <value>Leden die hun dashboard niet hebben aangepast, zien deze indeling. Voeg widgets toe, bepaal hun grootte en volgorde en sla daarna op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateEditBarTitle" xml:space="preserve">
+    <value>U bewerkt een dashboardsjabloon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateEditTitle" xml:space="preserve">
+    <value>Dashboardsjabloon bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateGroupRequired" xml:space="preserve">
+    <value>Kies de groep waarvoor dit sjabloon is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateIntro" xml:space="preserve">
+    <value>Widgetvoorbeelden tonen uw eigen weergave van de gegevens. Elk lid ziet alleen wat de eigen machtigingen toelaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateNameRequired" xml:space="preserve">
+    <value>Geef het sjabloon een naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateNewTitle" xml:space="preserve">
+    <value>Nieuw dashboardsjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplatePriorityHint" xml:space="preserve">
+    <value>Lagere nummers krijgen voorrang wanneer een lid onder meerdere sjablonen valt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateRoleRequired" xml:space="preserve">
+    <value>Kies de personeelsrol waarvoor dit sjabloon is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateSaved" xml:space="preserve">
+    <value>Sjabloon opgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.TemplateTargetsFailed" xml:space="preserve">
+    <value>Rollen en groepen konden niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.Undo" xml:space="preserve">
+    <value>Ongedaan maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.UntitledBoard" xml:space="preserve">
+    <value>Naamloos bord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.UpdateFailedTooltip" xml:space="preserve">
+    <value>De laatste vernieuwing is mislukt. Eerdere gegevens worden getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.VerifyToView" xml:space="preserve">
+    <value>Verifiëren om te bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.ViewAddon" xml:space="preserve">
+    <value>Add-on bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.WallDisplay" xml:space="preserve">
+    <value>Wandweergave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.WidgetAdded" xml:space="preserve">
+    <value>{0} toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.WidgetMoved" xml:space="preserve">
+    <value>{0} verplaatst naar positie {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.WidgetNotAvailable" xml:space="preserve">
+    <value>Deze widget is nog niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.WidgetOptions" xml:space="preserve">
+    <value>Opties van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dash.WidgetRemoved" xml:space="preserve">
+    <value>{0} verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

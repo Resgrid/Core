@@ -295,6 +295,27 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task auto_dispatch_never_sends_an_external_unit_only_alerts()
+		{
+			await _service.CreateFromRecommendationAsync(_call, ResultWithOutstandingMug(), "user-1");
+			_config.WaitingCallAutoDispatch = true;
+			_units.Setup(x => x.GetUnitByIdAsync(1)).ReturnsAsync(new Unit { UnitId = 1, DepartmentId = DepartmentId, Name = "M-1", Type = "MUG", StationGroupId = 50 });
+			_units.Setup(x => x.GetLastUnitStateByUnitIdAsync(1)).ReturnsAsync(new UnitState { UnitId = 1, State = (int)UnitStateTypes.Available, SetByUserId = "crew" });
+			_groups.Setup(x => x.GetExternalGroupIdsAsync(DepartmentId)).ReturnsAsync(new HashSet<int> { 50 });
+			_events.Invocations.Clear();
+
+			await _service.OnUnitStateSavedAsync(DepartmentId,
+				new UnitState { UnitId = 1, State = (int)UnitStateTypes.Available, Timestamp = DateTime.UtcNow },
+				new UnitState { UnitId = 1, State = (int)UnitStateTypes.Committed, Timestamp = DateTime.UtcNow.AddMinutes(-30) });
+
+			_repository.Verify(x => x.TryClaimAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
+			_call.UnitDispatches.Should().BeEmpty();
+			_events.Verify(x => x.SendMessageAsync(It.Is<OutstandingRequirementsUpdatedEvent>(e =>
+				JsonConvert.DeserializeObject<OutstandingRequirementsAlert>(e.Payload).Kind == OutstandingRequirementsAlertKinds.UnitAvailable)), Times.Once);
+			_stored.Single().IsOpen.Should().BeTrue();
+		}
+
+		[Test]
 		public async Task auto_dispatch_only_alerts_when_the_unit_is_too_far()
 		{
 			await _service.CreateFromRecommendationAsync(_call, ResultWithOutstandingMug(), "user-1");
@@ -332,6 +353,37 @@ namespace Resgrid.Tests.Services
 			_call.UnitDispatches.Should().ContainSingle(d => d.UnitId == 1);
 			_stored.Single().Resolution.Should().Be((int)OutstandingRequirementResolutions.Dispatched);
 			_stored.Single().ResolvedByUserId.Should().Be("dispatcher");
+		}
+
+		[Test]
+		public async Task the_response_time_of_a_waiting_calls_unit_uses_the_station_and_turnout_of_its_status()
+		{
+			_config.InQuartersTurnoutSeconds = 60;
+			_call.GeoLocationData = "39.75,-104.95";
+			_units.Setup(x => x.GetUnitsForDepartmentUnlimitedAsync(DepartmentId)).ReturnsAsync(new List<Unit>
+			{
+				new Unit { UnitId = 1, DepartmentId = DepartmentId, Name = "M-1", Type = "MUG", StationGroupId = 10 }
+			});
+			_customStates.Setup(x => x.GetAllActiveUnitStatesForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<CustomState>
+			{
+				new CustomState { CustomStateId = 90, DepartmentId = DepartmentId, Type = (int)CustomStateTypes.Unit, Details = new List<CustomStateDetail>
+				{
+					new CustomStateDetail { CustomStateDetailId = 900, CustomStateId = 90, ButtonText = "Crew at home", BaseType = (int)ActionBaseTypes.InQuarters, TurnoutSeconds = 420 }
+				} }
+			});
+			var state = new UnitState { UnitId = 1, State = 900, Timestamp = DateTime.UtcNow, DestinationId = 20, DestinationType = (int)DestinationEntityTypes.Station };
+			_units.Setup(x => x.GetAllLatestStatusForUnitsByDepartmentIdAsync(DepartmentId)).ReturnsAsync(new List<UnitState> { state });
+			foreach (var station in new[] { (Id: 10, Department: DepartmentId), (Id: 20, Department: DepartmentId), (Id: 30, Department: DepartmentId + 1) })
+				_groups.Setup(x => x.GetGroupByIdAsync(station.Id, It.IsAny<bool>())).ReturnsAsync(new DepartmentGroup { DepartmentGroupId = station.Id, DepartmentId = station.Department });
+			_geo.Setup(x => x.GetStationCoordinatesAsync(It.Is<DepartmentGroup>(g => g.DepartmentGroupId == 10))).ReturnsAsync(new GeoMath.GeoPoint(39.80, -104.95));
+			_geo.Setup(x => x.GetStationCoordinatesAsync(It.Is<DepartmentGroup>(g => g.DepartmentGroupId != 10))).ReturnsAsync(new GeoMath.GeoPoint(39.75, -104.95));
+			await _service.CreateFromRecommendationAsync(_call, ResultWithOutstandingMug(), "user-1");
+
+			(await _service.GetAwaitingCallsAsync(DepartmentId)).Single().Requirements.Single().AvailableUnits.Single().ResponseSeconds.Should().Be(420, "it stands on the call, at station 20");
+
+			// A station of another department never places a unit: it falls back to its own, ~5.5 km away.
+			state.DestinationId = 30;
+			(await _service.GetAwaitingCallsAsync(DepartmentId)).Single().Requirements.Single().AvailableUnits.Single().ResponseSeconds.Should().BeGreaterThan(420);
 		}
 
 		[Test]

@@ -25,7 +25,7 @@ var resgrid;
                         { data: 'Name', title: getText('name', 'Name'), render: resgrid.textCell },
                         { data: 'Timestamp', title: getText('timestamp', 'Timestamp') },
                         {
-                            data: 'DispatchOn', title: getText('scheduledDispatch', 'Scheduled Dispatch'),
+                            data: 'DispatchOn', title: resgrid.text('Dispatch.ScheduledDispatch', 'Scheduled Dispatch'),
                             render: function (data, type, row) {
                                 if (data) {
                                     var d = new Date(data * 1000);
@@ -41,7 +41,7 @@ var resgrid;
                             }
                         },
                         {
-                            data: null, title: getText('state', 'State'), orderable: false,
+                            data: null, title: resgrid.text('State', 'State'), orderable: false,
                             render: function (data, type, row) {
                                 return '<span style="background-color:' + resgrid.escapeHtml(row.StateColor) + ';color:#fff;padding:2px 6px;border-radius:3px;">' + resgrid.escapeHtml(row.State) + '</span>';
                             }

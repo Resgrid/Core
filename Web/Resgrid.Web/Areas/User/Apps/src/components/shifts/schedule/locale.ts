@@ -1,4 +1,4 @@
-// date-fns locales for the calendar (react-big-calendar's date-fns localizer): the ten languages Resgrid ships. The week start comes from
+// date-fns locales for the calendar (react-big-calendar's date-fns localizer): the languages Resgrid ships. The week start comes from
 // the locale (Sunday in en-US, Monday in most of Europe, Saturday in Arabic), so the month grid, the week view and the feed range agree.
 
 import type { Locale } from 'date-fns';
@@ -10,6 +10,7 @@ import enUS from 'date-fns/locale/en-US';
 import es from 'date-fns/locale/es';
 import fr from 'date-fns/locale/fr';
 import it from 'date-fns/locale/it';
+import nl from 'date-fns/locale/nl-BE';
 import pl from 'date-fns/locale/pl';
 import sv from 'date-fns/locale/sv';
 import uk from 'date-fns/locale/uk';
@@ -22,6 +23,7 @@ export const DATE_FNS_LOCALES: Record<string, Locale> = {
   de,
   fr,
   it,
+  nl,
   pl,
   uk,
   ar,

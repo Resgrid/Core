@@ -72,6 +72,12 @@ namespace Resgrid.Web.Services.Models.v4.Units
 		public string GroupName { get; set; }
 
 		/// <summary>
+		/// The unit is in an external group (another organization's resources, listed so run cards can call on them), or in a
+		/// group beneath one. Dispatch and big board overviews leave these out by default.
+		/// </summary>
+		public bool IsExternal { get; set; }
+
+		/// <summary>
 		/// Vehicle Identification Number for the unit
 		/// </summary>
 		public string Vin { get; set; }

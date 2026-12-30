@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using Resgrid.Framework;
 
 namespace Resgrid.Model.RunCards
 {
@@ -37,6 +39,42 @@ namespace Resgrid.Model.RunCards
 		}
 
 		public static IReadOnlyList<string> Categories => All.Select(t => t.Category).Distinct().ToList();
+
+		/// <summary>The text fields of a template. Suggested unit and role names are matched, so <see cref="Localized"/> adds their translation instead.</summary>
+		public static readonly ISet<string> TextProperties = SeedContentLocalization.Properties("Name", "Category", "Description", "Label", "AdviceText");
+
+		private static readonly ConcurrentDictionary<string, RunCardTemplate> LocalizedTemplates = new ConcurrentDictionary<string, RunCardTemplate>(StringComparer.Ordinal);
+
+		/// <summary>
+		/// A template in a language: a translated copy that finds the department's units and roles by their translated or English name, or the
+		/// template itself when the language ships no variant.
+		/// </summary>
+		public static RunCardTemplate Localized(RunCardTemplate template, string culture)
+		{
+			if (template == null || !SeedContentLocalization.Ships(SeedContentLocalization.RunCardTemplates, culture))
+				return template;
+
+			return LocalizedTemplates.GetOrAdd(SeedContentLocalization.LanguageFor(culture) + "|" + template.Id, _ =>
+			{
+				var localized = SeedContentLocalization.Localize(template, SeedContentLocalization.RunCardTemplates, culture, TextProperties, template.Id);
+
+				foreach (var target in localized.AllTargets())
+					target.SuggestedNames = SeedContentLocalization.WithTranslated(target.SuggestedNames, SeedContentLocalization.RunCardTemplates, culture);
+
+				localized.SearchText = string.Join(" ", localized.Name, localized.Description, localized.Category, template.SearchText).ToLowerInvariant();
+				return localized;
+			});
+		}
+
+		/// <summary>Every English text of the catalog with its response codes and messages (what the translations cover).</summary>
+		public static IReadOnlyList<string> AllText() => All.SelectMany(t => SeedContentLocalization.CollectObject(t, TextProperties)
+				.Concat(t.AllTargets().SelectMany(target => target.SuggestedNames)))
+			.Concat(ResponseCodeTemplateCatalog.All.SelectMany(s => s.Codes.Select(c => c.Name)))
+			.Concat(Enum.GetValues<UnitTypeClasses>().Select(c => c.GetDisplayString()))
+			.Concat(Enum.GetValues<CallTypeClasses>().Select(c => c.GetDisplayString()))
+			.Concat(Enum.GetNames<CallPriority>())
+			.Concat(RunCardTemplateMessages.All)
+			.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
 
 		#region Builders
 
@@ -583,6 +621,41 @@ namespace Resgrid.Model.RunCards
 			};
 
 			return list;
+		}
+	}
+
+	/// <summary>What the service that applies a template tells the user. English; <see cref="Format"/> words it in the reader's language.</summary>
+	public static class RunCardTemplateMessages
+	{
+		public const string UnknownTemplate = "Unknown template.";
+		public const string Unmatched = "Some resources have no match in this department: {0}";
+		public const string CreatedDisabled = "Created disabled: test it on the Test tab, then enable it.";
+		public const string PackageDescription = "From the '{0}' run card template.";
+		public const string NotCovered = "No run card covers '{0}'.";
+		public const string PackageReused = "The existing package '{0}' will be used as it is; compare its rows with the template.";
+		public const string SameUnits = "'{0}': both sides map to the same units";
+		public const string ToTellApart = "{0} (needed to tell it apart from {1})";
+		public const string Role = "Role {0}";
+		public const string UnitClass = "{0} (unit class)";
+		public const string UnitType = "Unit type {0}";
+		public const string OrClass = "{0} or class {1}";
+		public const string Or = "{0} or {1}";
+		public const string NoPriority = "No call priority means '{0}'; set your priorities' meanings or add a trigger by hand.";
+		public const string NoPriorities = "The department has no call priorities; add a trigger by hand.";
+		public const string NoCallType = "No call type means '{0}'; the card triggers on priority alone until you add call types.";
+		public const string AnyUnit = "Any unit";
+		public const string AnyPerson = "Any person";
+
+		public static IReadOnlyList<string> All { get; } = new[]
+		{
+			UnknownTemplate, Unmatched, CreatedDisabled, PackageDescription, NotCovered, PackageReused, SameUnits, ToTellApart, Role, UnitClass, UnitType, OrClass, Or, NoPriority, NoPriorities, NoCallType, AnyUnit, AnyPerson
+		};
+
+		/// <summary>A message, or a name the catalog translates, in a language with its values filled in.</summary>
+		public static string Format(string culture, string message, params object[] values)
+		{
+			var text = SeedContentLocalization.Translate(SeedContentLocalization.RunCardTemplates, message, culture);
+			return values == null || values.Length == 0 ? text : string.Format(text, values);
 		}
 	}
 

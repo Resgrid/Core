@@ -225,9 +225,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(model);
 		}
 
+		/// <summary>e-Sign §20: each approval is an L2 signature, so bulk approval asks for a fresh step-up once (the form is held and replayed).</summary>
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Training_View)]
+		[Resgrid.Web.Attributes.RequiresRecentTwoFactor(RequireForOperation = true, StepUpArea = Resgrid.Model.Security.StepUpArea.Signatures)]
 		public async Task<IActionResult> BulkApprove(int[] ids, string note, CancellationToken cancellationToken)
 		{
 			var selected = (ids ?? Array.Empty<int>()).Where(i => i > 0).Distinct().ToList();
@@ -237,7 +239,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("Index");
 			}
 
-			var result = await _submissions.BulkApproveAsync(DepartmentId, selected.Take(TrainingSubmissionRules.MaxBulk), UserId, note, cancellationToken) ?? new TrainingBulkReviewResult();
+			var result = await _submissions.BulkApproveAsync(DepartmentId, selected.Take(TrainingSubmissionRules.MaxBulk), UserId, note, cancellationToken, ApprovalProof()) ?? new TrainingBulkReviewResult();
 			Flash(result.Approved.Count > 0 ? string.Format(CultureInfo.CurrentCulture, L("Inbox.BulkApproved"), result.Approved.Count) : null,
 				result.Refused.Count > 0 ? string.Format(CultureInfo.CurrentCulture, L("Inbox.BulkRefused"), result.Refused.Count) : null);
 			return RedirectToAction("Index");
@@ -275,9 +277,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View("Submission", model);
 		}
 
+		/// <summary>
+		/// e-Sign §20: approving a submission verifies it with the reviewer's L2 signature, bound to the submission as approved (the hours they
+		/// approve, the evidence hashes) — this action requires a fresh step-up (the department's Signatures rule; the form is held and replayed).
+		/// </summary>
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Training_View)]
+		[Resgrid.Web.Attributes.RequiresRecentTwoFactor(RequireForOperation = true, StepUpArea = Resgrid.Model.Security.StepUpArea.Signatures)]
 		public async Task<IActionResult> Approve(int id, string note, decimal? hours, CancellationToken cancellationToken)
 		{
 			if (hours.HasValue && (hours.Value <= 0 || hours.Value > LearningRecordService.MaxHours))
@@ -286,8 +293,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("Review", new { id });
 			}
 
-			var outcome = await _submissions.ApproveAsync(DepartmentId, id, UserId, note, hours.HasValue ? Math.Round(hours.Value, 2) : (decimal?)null, cancellationToken);
+			var outcome = await _submissions.ApproveAsync(DepartmentId, id, UserId, note, hours.HasValue ? Math.Round(hours.Value, 2) : (decimal?)null, cancellationToken,
+				ApprovalProof());
 			return AfterDecision(outcome, id, "Message.Approved");
+		}
+
+		/// <summary>What this request proves for the approval signature: the session, and the step-up the guarding attribute read (never the form).</summary>
+		private SignatureProof ApprovalProof()
+		{
+			var proof = SignatureProof.SessionOnly(UserId, Request == null ? null : IpAddressHelper.GetRequestIP(Request, true), Request?.Headers["User-Agent"].ToString());
+			return WebStepUpProof.Apply(proof, HttpContext);
 		}
 
 		[HttpPost]

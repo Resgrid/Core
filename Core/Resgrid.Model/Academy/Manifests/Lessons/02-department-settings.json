@@ -49,6 +49,7 @@
     "es": "Configurar el comportamiento de todo el departamento",
     "fr": "Configurer le comportement de tout le service",
     "it": "Configurare il comportamento di tutto il dipartimento",
+    "nl": "Gedrag voor de hele organisatie configureren",
     "pl": "Skonfiguruj działanie całej jednostki",
     "sv": "Konfigurera beteendet för hela organisationen",
     "uk": "Налаштуйте поведінку всього підрозділу"
@@ -66,6 +67,7 @@
         "es": "¿Qué controlan los ajustes del departamento?",
         "fr": "Que contrôlent les paramètres du service ?",
         "it": "Che cosa controllano le impostazioni del dipartimento?",
+        "nl": "Wat regelen de organisatie-instellingen?",
         "pl": "Co kontrolują ustawienia jednostki?",
         "sv": "Vad styr organisationens inställningar?",
         "uk": "Що керують налаштування підрозділу?"
@@ -81,6 +83,7 @@
             "es": "La foto de perfil de un miembro",
             "fr": "La photo de profil d’un membre",
             "it": "La foto profilo di un membro",
+            "nl": "De profielfoto van één lid",
             "pl": "Zdjęcie profilowe jednego członka",
             "sv": "En medlems profilbild",
             "uk": "Фото профілю одного учасника"
@@ -96,6 +99,7 @@
             "es": "El comportamiento de todo el departamento",
             "fr": "Le comportement de tout le service",
             "it": "Il comportamento di tutto il dipartimento",
+            "nl": "Gedrag voor de hele organisatie",
             "pl": "Działanie całej jednostki",
             "sv": "Beteendet för hela organisationen",
             "uk": "Поведінку всього підрозділу"
@@ -111,6 +115,7 @@
             "es": "Las notas de una sola llamada",
             "fr": "Les notes d’une seule intervention",
             "it": "Le note di una sola chiamata",
+            "nl": "De notities van één interventie",
             "pl": "Notatki jednego zgłoszenia",
             "sv": "Anteckningarna för ett enda larm",
             "uk": "Нотатки одного виклику"
@@ -130,6 +135,7 @@
         "es": "¿Quién debería cambiar los ajustes del departamento?",
         "fr": "Qui devrait modifier les paramètres du service ?",
         "it": "Chi dovrebbe cambiare le impostazioni del dipartimento?",
+        "nl": "Wie moet de organisatie-instellingen wijzigen?",
         "pl": "Kto powinien zmieniać ustawienia jednostki?",
         "sv": "Vem bör ändra organisationens inställningar?",
         "uk": "Хто має змінювати налаштування підрозділу?"
@@ -145,6 +151,7 @@
             "es": "Los administradores del departamento",
             "fr": "Les administrateurs du service",
             "it": "Gli amministratori del dipartimento",
+            "nl": "Organisatiebeheerders",
             "pl": "Administratorzy jednostki",
             "sv": "Organisationens administratörer",
             "uk": "Адміністратори підрозділу"
@@ -160,6 +167,7 @@
             "es": "Cualquier miembro",
             "fr": "N’importe quel membre",
             "it": "Qualsiasi membro",
+            "nl": "Elk lid",
             "pl": "Dowolny członek",
             "sv": "Vilken medlem som helst",
             "uk": "Будь-який учасник"
@@ -175,6 +183,7 @@
             "es": "Los visitantes",
             "fr": "Les visiteurs",
             "it": "I visitatori",
+            "nl": "Bezoekers",
             "pl": "Goście",
             "sv": "Besökare",
             "uk": "Відвідувачі"
@@ -194,6 +203,7 @@
         "es": "Los ajustes del departamento solo afectan a quien los cambió.",
         "fr": "Les paramètres du service ne concernent que la personne qui les a modifiés.",
         "it": "Le impostazioni del dipartimento riguardano solo chi le ha cambiate.",
+        "nl": "Organisatie-instellingen hebben alleen invloed op de persoon die ze heeft gewijzigd.",
         "pl": "Ustawienia jednostki dotyczą tylko osoby, która je zmieniła.",
         "sv": "Organisationens inställningar påverkar bara den som ändrade dem.",
         "uk": "Налаштування підрозділу впливають лише на того, хто їх змінив."

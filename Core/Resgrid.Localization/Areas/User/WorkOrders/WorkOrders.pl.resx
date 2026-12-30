@@ -538,4 +538,12 @@
     <value>Starsza usterka z listy kontrolnej rozpatrzona</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>Zatwierdzenie wydatków odbywa się podpisem elektronicznym na stronie operacji zlecenia pracy. Ten formularz rejestruje tylko odrzucenie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>Ukończone zlecenie pracy zamyka się podpisem elektronicznym weryfikującego na stronie zlecenia, a nie zmianą statusu.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

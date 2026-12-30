@@ -1,3 +1,4 @@
+@using Resgrid.Web.Areas.User.Models.Records
 @model Resgrid.Web.Areas.User.Models.Records.RecordTemplatesView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
 @{
@@ -22,7 +23,7 @@
 	@foreach (var pack in Model.Packs)
 	{
 		<div class="ibox">
-			<div class="ibox-title"><h5>@pack.Name @if (pack.IsPreview) { <span class="label label-warning">@localizer["PreviewPack"]</span> } <small class="text-muted m-l-sm">@pack.Category · @localizer["TemplateReviewedOn"] @(pack.ReviewedOn?.ToString("yyyy-MM-dd") ?? "-") · @pack.ArtifactStatus</small></h5></div>
+			<div class="ibox-title"><h5>@pack.Name @if (pack.IsPreview) { <span class="label label-warning">@localizer["PreviewPack"]</span> } <small class="text-muted m-l-sm">@pack.Category · @localizer["TemplateReviewedOn"] @(pack.ReviewedOn?.ToString("yyyy-MM-dd") ?? "-") · @(RmsEnumDisplay.Named<Resgrid.Model.RmsArtifactStatus>(pack.ArtifactStatus))</small></h5></div>
 			<div class="ibox-content">
 				<p>@pack.Description</p>
 				@if (pack.Sources.Count > 0)
@@ -37,7 +38,7 @@
 							<tr>
 								<td>@t.Name<br /><small class="text-muted">@t.Description</small></td>
 								<td>@t.Category</td>
-								<td>@t.LifecyclePreset</td>
+								<td>@(RmsEnumDisplay.Named<Resgrid.Model.RmsLifecyclePreset>(t.LifecyclePreset))</td>
 								<td>@t.SectionCount</td>
 								<td>@t.FieldCount</td>
 								<td><code>@t.MinimumClientCapability</code></td>

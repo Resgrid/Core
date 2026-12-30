@@ -8,13 +8,14 @@
 		HostedVoiceOutcomes.Skipped, HostedVoiceOutcomes.TimedOut, HostedVoiceOutcomes.Invalid,
 		HostedVoiceOutcomes.RecognitionFailed, HostedVoiceOutcomes.Unconfirmed };
 }
-<details class="m-t-sm" open="@(settings != null)">
+<details class="rgw-disclosure" open="@(settings != null)">
 	<summary>@localizer["VoiceProfile.QuestionRules"]</summary>
-	<div class="row m-t-sm">
-		<div class="col-sm-3"><label>@localizer["VoiceProfile.OutputField"]
+	<div class="rgw-disclosure-body">
+	<div class="row">
+		<div class="col-sm-3 form-group"><label class="rgw-field">@localizer["VoiceProfile.OutputField"]
 			<input class="form-control" maxlength="32" name="@(field).Field" value="@settings?.Field" />
 		</label></div>
-		<div class="col-sm-3"><label>@localizer["VoiceProfile.AnswerFormat"]
+		<div class="col-sm-3 form-group"><label class="rgw-field">@localizer["VoiceProfile.AnswerFormat"]
 			<select class="form-control" name="@(field).AnswerKind">
 				@foreach (var kind in Enum.GetValues<HostedVoiceAnswerKind>())
 				{
@@ -22,23 +23,23 @@
 				}
 			</select>
 		</label></div>
-		<div class="col-sm-3"><label>@localizer["VoiceProfile.Timeout"]
+		<div class="col-sm-3 form-group"><label class="rgw-field">@localizer["VoiceProfile.Timeout"]
 			<input class="form-control" type="number" min="3" max="16" name="@(field).TimeoutSeconds" value="@settings?.TimeoutSeconds" />
 		</label></div>
-		<div class="col-sm-3"><label>@localizer["VoiceProfile.QuestionRetries"]
+		<div class="col-sm-3 form-group"><label class="rgw-field">@localizer["VoiceProfile.QuestionRetries"]
 			<input class="form-control" type="number" min="0" max="@HostedVoiceBranches.MaximumKeypadRetries" name="@(field).Retries" value="@settings?.Retries" />
 		</label></div>
 	</div>
 	<div class="checkbox"><label><input type="checkbox" name="@(field).AllowUnknown" value="true" checked="@(settings?.AllowUnknown == true)" /> @localizer["VoiceProfile.AllowUnknown"]</label></div>
 	<div class="checkbox"><label><input type="checkbox" name="@(field).AllowSkip" value="true" checked="@(settings?.AllowSkip == true)" /> @localizer["VoiceProfile.AllowSkip"]</label></div>
 	<div class="checkbox"><label><input type="checkbox" name="@(field).ConfirmAnswer" value="true" checked="@(settings?.ConfirmAnswer == true)" /> @localizer["VoiceProfile.ConfirmAnswer"]</label></div>
-	<p>@localizer["VoiceProfile.RuleHelp"]</p>
+	<p class="help-block">@localizer["VoiceProfile.RuleHelp"]</p>
 	@for (var index = 0; index < HostedVoiceBranches.MaximumRules; index++)
 	{
 		var branch = settings?.Branches?.ElementAtOrDefault(index);
 		var rule = $"{field}.Branches[{index}]";
-		<div class="row m-b-sm">
-			<div class="col-sm-4"><label>@localizer["VoiceProfile.Outcome"]
+		<div class="row">
+			<div class="col-sm-4 form-group"><label class="rgw-field">@localizer["VoiceProfile.Outcome"]
 				<select class="form-control" name="@(rule).Outcome">
 					<option value=""></option>
 					@foreach (var outcome in outcomes)
@@ -47,12 +48,13 @@
 					}
 				</select>
 			</label></div>
-			<div class="col-sm-4"><label>@localizer["VoiceProfile.StructuredValue"]
+			<div class="col-sm-4 form-group"><label class="rgw-field">@localizer["VoiceProfile.StructuredValue"]
 				<input class="form-control" maxlength="120" name="@(rule).Value" value="@branch?.Value" />
 			</label></div>
-			<div class="col-sm-4"><label>@localizer["VoiceProfile.Destination"]
+			<div class="col-sm-4 form-group"><label class="rgw-field">@localizer["VoiceProfile.Destination"]
 				<input class="form-control" maxlength="32" name="@(rule).Destination" value="@branch?.Destination" />
 			</label></div>
 		</div>
 	}
+	</div>
 </details>

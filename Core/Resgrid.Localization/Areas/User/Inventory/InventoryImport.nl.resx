@@ -1,0 +1,757 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Voorraad importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportIntro" xml:space="preserve">
+    <value>Vul de catalogus en uw begintellingen vanuit een spreadsheet: artikelen, categorieën, locaties, loten, materieel met serienummer, kosten en aanwezige hoeveelheden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportLocked" xml:space="preserve">
+    <value>Bij het toepassen van een import worden beschermde voorraadnotities vastgelegd. Ontgrendel de beschermde gegevens en dien daarna opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNotMigrated" xml:space="preserve">
+    <value>De voorraad is nog niet ingesteld voor deze organisatie. Stel die eerst in en kom daarna terug om te importeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportBackToInventory" xml:space="preserve">
+    <value>Terug naar Voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNoPermission" xml:space="preserve">
+    <value>Importeren vereist de machtiging om de voorraad te corrigeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportApplied" xml:space="preserve">
+    <value>Import voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportAlreadyApplied" xml:space="preserve">
+    <value>Dit bestand is al geïmporteerd. Dit zijn de resultaten van die import; er is niets dubbel geschreven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportViewOnHand" xml:space="preserve">
+    <value>Aanwezige voorraad bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportViewHistory" xml:space="preserve">
+    <value>Geschiedenis bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportAnother" xml:space="preserve">
+    <value>Nog een bestand importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportReviewIntro" xml:space="preserve">
+    <value>Kijk na wat de import zal doen. Er is nog niets geschreven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportIgnoredColumns" xml:space="preserve">
+    <value>Deze kolommen zijn niet herkend en zijn genegeerd: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportErrorsFound" xml:space="preserve">
+    <value>{0} rijen moeten worden verbeterd. Corrigeer het bestand en bekijk het voorbeeld opnieuw; er is niets geschreven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportReadyToApply" xml:space="preserve">
+    <value>Elke rij is in orde. Pas de import toe om deze wijzigingen te schrijven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalItemsCreated" xml:space="preserve">
+    <value>Nieuwe artikelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalItemsUpdated" xml:space="preserve">
+    <value>Bijgewerkte artikelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalLocations" xml:space="preserve">
+    <value>Nieuwe locaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalCategories" xml:space="preserve">
+    <value>Nieuwe categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalLots" xml:space="preserve">
+    <value>Nieuwe loten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalAssets" xml:space="preserve">
+    <value>Nieuwe middelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalReceipts" xml:space="preserve">
+    <value>Rijen die voorraad toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalDecreases" xml:space="preserve">
+    <value>Rijen die voorraad verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalUnchanged" xml:space="preserve">
+    <value>Rijen die al kloppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalPar" xml:space="preserve">
+    <value>Ingestelde locatieminima</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTotalMovements" xml:space="preserve">
+    <value>Geboekte voorraadbewegingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportAddedValue" xml:space="preserve">
+    <value>Toegevoegde waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportUncosted" xml:space="preserve">
+    <value>{0} rijen zonder kosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportOnlyProblems" xml:space="preserve">
+    <value>Alleen rijen die aandacht vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStartOver" xml:space="preserve">
+    <value>Opnieuw beginnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportApplyButton" xml:space="preserve">
+    <value>Import toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRow" xml:space="preserve">
+    <value>Rij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportItem" xml:space="preserve">
+    <value>Artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportLocation" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportCurrent" xml:space="preserve">
+    <value>Nu aanwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNew" xml:space="preserve">
+    <value>Na import</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportChange" xml:space="preserve">
+    <value>Wijziging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportUnitCost" xml:space="preserve">
+    <value>Kosten per stuk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportOutcome" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportItemNone" xml:space="preserve">
+    <value>Artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportItemCreate" xml:space="preserve">
+    <value>Nieuw artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportItemUpdate" xml:space="preserve">
+    <value>Werkt het artikel bij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportItemExisting" xml:space="preserve">
+    <value>Bestaand artikel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNewCategory" xml:space="preserve">
+    <value>nieuwe categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportChangedFields" xml:space="preserve">
+    <value>Wijzigingen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNewLocation" xml:space="preserve">
+    <value>Nieuwe locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNewLot" xml:space="preserve">
+    <value>nieuw lot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportParLevel" xml:space="preserve">
+    <value>Locatieminimum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNeedsFixing" xml:space="preserve">
+    <value>Te verbeteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStockNone" xml:space="preserve">
+    <value>Alleen catalogus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStockReceive" xml:space="preserve">
+    <value>Voegt voorraad toe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStockDecrease" xml:space="preserve">
+    <value>Verwijdert voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStockUnchanged" xml:space="preserve">
+    <value>Klopt al</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStockCreateAsset" xml:space="preserve">
+    <value>Nieuw middel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStockAssetExists" xml:space="preserve">
+    <value>Al geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStepFile" xml:space="preserve">
+    <value>1. Een bestand ophalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStepFileHelp" xml:space="preserve">
+    <value>Begin met het lege sjabloon, of download wat al is geregistreerd, vul de aantallen en kosten in en importeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportDownloadTemplate" xml:space="preserve">
+    <value>Leeg sjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportDownloadCurrent" xml:space="preserve">
+    <value>Huidige voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportDownloadCurrentHelp" xml:space="preserve">
+    <value>Uw artikelen, en de voorraad en het materieel op de locaties die u kunt zien, klaar om te importeren. Gereguleerde geneesmiddelen zijn weggelaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportStepUpload" xml:space="preserve">
+    <value>2. Uploaden en voorbeeld bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportFile" xml:space="preserve">
+    <value>Spreadsheet opgeslagen als CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportFileHelp" xml:space="preserve">
+    <value>Gescheiden door komma's, puntkomma's of tabs, maximaal {0} rijen en 1 MB. Splits een grotere voorraad op in meerdere bestanden; u kunt ze veilig na elkaar importeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPreviewButton" xml:space="preserve">
+    <value>Voorbeeld van import</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportHowItWorks" xml:space="preserve">
+    <value>Hoe de import werkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRuleCount" xml:space="preserve">
+    <value>{0} is wat er na de import aanwezig is. Elke locatie wordt ingesteld op het aantal in het bestand: er wordt voorraad toegevoegd of verwijderd tot het klopt, zodat een gecorrigeerd bestand opnieuw kan worden geïmporteerd zonder iets te verdubbelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRuleItems" xml:space="preserve">
+    <value>Artikelen worden gekoppeld op {0}. Nieuwe artikelen, categorieën, locaties en loten worden aangemaakt, en waarden in het bestand werken bestaande artikelen bij. Een bestand wijzigt nooit hoe een bestaand artikel wordt opgevolgd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRuleCatalogRows" xml:space="preserve">
+    <value>Een rij zonder {0} en zonder {1} maakt alleen het artikel aan of werkt het bij; de voorraad ervan blijft ongewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRuleLocations" xml:space="preserve">
+    <value>{0} geeft een opslaglocatie aan, of een pad zoals Magazijn &gt; Plank A. Vul {1} of {2} in om de voorraad in de opslag van die post of eenheid te plaatsen; {0} geeft dan een vak daarbinnen aan. Bij een lege {0} wordt de standaardlocatie gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRuleSerialized" xml:space="preserve">
+    <value>Materieel met serienummer krijgt één rij per middel, met het bijbehorende {0}. Een serienummer dat al is geregistreerd, blijft waar het is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRuleLots" xml:space="preserve">
+    <value>Artikelen die vervallen, worden per lot bijgehouden: geef het {0} en de bijbehorende {1}. Een lot wordt aangemaakt wanneer het voor het eerst voorkomt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRuleCost" xml:space="preserve">
+    <value>{0} is de prijs van één stuk, in de maateenheid van het artikel, voor die rij. Hiermee wordt de voorraad gewaardeerd die de rij toevoegt, en het worden de standaardkosten van het artikel als het er nog geen heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRuleControlled" xml:space="preserve">
+    <value>Gereguleerde geneesmiddelen worden niet geïmporteerd: voor hun voorraad is een ontvangst met getuige nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportRuleAllOrNothing" xml:space="preserve">
+    <value>Er wordt niets geschreven totdat u de import toepast, en het bestand wordt volledig of helemaal niet toegepast. Als er tussen het voorbeeld en het toepassen iets wijzigt, ziet u eerst het nieuwe voorbeeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumns" xml:space="preserve">
+    <value>Kolommen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnsHelp" xml:space="preserve">
+    <value>Kolommen mogen in elke volgorde staan en alleen {0} is verplicht. Bij kolomkoppen tellen hoofdletters en spaties niet mee, en gangbare namen zoals Qty, SKU of Serial worden herkend. Ja/nee-kolommen aanvaarden Yes of No, {1} aanvaardt Bulk of Serialized, en datums schrijft u als 2027-03-31.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnName" xml:space="preserve">
+    <value>Kolom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnMeaning" xml:space="preserve">
+    <value>Wat ze bevat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnItem" xml:space="preserve">
+    <value>De naam van het artikel. Artikelen worden op naam gekoppeld; een nieuwe naam maakt het artikel aan. Verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnCode" xml:space="preserve">
+    <value>Uw eigen artikelcode of onderdeelnummer, bv. MED-0042.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnBarcode" xml:space="preserve">
+    <value>De barcode op het artikel. Ze mag niet bij een ander artikel horen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnCategory" xml:space="preserve">
+    <value>De categorie, bv. Medisch, of een pad zoals Medisch &gt; Luchtweg. Ontbrekende categorieën worden aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnDescription" xml:space="preserve">
+    <value>Een langere beschrijving van het artikel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnUnitOfMeasure" xml:space="preserve">
+    <value>Hoe het artikel wordt geteld: stuk, doos, paar, ml. Een nieuw artikel zonder waarde wordt geteld in "unit".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnTracking" xml:space="preserve">
+    <value>Bulk (geteld per hoeveelheid) of Serialized (één middel per serienummer). Een nieuw artikel met serienummers is Serialized.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnRequiresLot" xml:space="preserve">
+    <value>Yes wanneer de voorraad van het artikel per lot of partij wordt bijgehouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnRequiresExpiration" xml:space="preserve">
+    <value>Yes wanneer het artikel vervalt. Bulkartikelen die vervallen, worden per lot bijgehouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnUnitCost" xml:space="preserve">
+    <value>De prijs van één stuk, in de maateenheid van het artikel, voor de voorraad van die rij, bv. 12.50.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnCurrency" xml:space="preserve">
+    <value>Muntcode van drie letters voor de kosten van het artikel, bv. USD of EUR.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnMinLevel" xml:space="preserve">
+    <value>Het minimum voor de hele organisatie waaronder de voorraad van het artikel als laag geldt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnMaxLevel" xml:space="preserve">
+    <value>Het maximum dat de organisatie aanwezig wil hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnReorderPoint" xml:space="preserve">
+    <value>De hoeveelheid voor de hele organisatie waarbij wordt bijbesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnReorderQuantity" xml:space="preserve">
+    <value>Hoeveel u bestelt bij het bijbestellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnLocation" xml:space="preserve">
+    <value>Waar de voorraad ligt: een locatienaam, of een pad zoals Magazijn &gt; Plank A. Ontbrekende locaties worden aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnStation" xml:space="preserve">
+    <value>De naam van een post: de voorraad ligt in de opslag van die post.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnUnit" xml:space="preserve">
+    <value>De naam van een eenheid: de voorraad ligt in de opslag van die eenheid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnQuantity" xml:space="preserve">
+    <value>Hoeveel er na de import op de locatie aanwezig zijn. Leeg laat de voorraad ongewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnParLevel" xml:space="preserve">
+    <value>Het minimum dat op de locatie van deze rij moet worden aangehouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnLot" xml:space="preserve">
+    <value>Het lot- of partijnummer. Ontbrekende loten worden aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnExpires" xml:space="preserve">
+    <value>De vervaldatum van het lot of middel, bv. 2027-03-31.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnSerialNumber" xml:space="preserve">
+    <value>Eén middel met serienummer per rij. Al geregistreerde serienummers blijven ongewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnAssetTag" xml:space="preserve">
+    <value>Het tagnummer van het middel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportColumnNote" xml:space="preserve">
+    <value>Een notitie die wordt geregistreerd bij de voorraadbeweging die deze rij boekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorUnknown" xml:space="preserve">
+    <value>Dit kon niet worden voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportFileRequired" xml:space="preserve">
+    <value>Kies een bestand om te uploaden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportFileTooLarge" xml:space="preserve">
+    <value>Het bestand is groter dan 1 MB. Splits het op in meerdere bestanden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportFileInvalid" xml:space="preserve">
+    <value>Het bestand kon niet als CSV worden gelezen. Sla de spreadsheet op als CSV en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportFileEmpty" xml:space="preserve">
+    <value>Het bestand heeft een kop maar geen rijen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve">
+    <value>Het bestand heeft meer rijen dan één import aankan. Splits het op in meerdere bestanden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportDuplicateColumn" xml:space="preserve">
+    <value>Twee kolommen in het bestand betekenen hetzelfde. Verwijder er een.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportItemColumnRequired" xml:space="preserve">
+    <value>Het bestand heeft een kolom Item nodig die elk artikel benoemt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportHasErrors" xml:space="preserve">
+    <value>Sommige rijen moeten worden verbeterd voordat het bestand kan worden geïmporteerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportPreviewChanged" xml:space="preserve">
+    <value>De voorraad is gewijzigd na het voorbeeld. Kijk het bijgewerkte voorbeeld hieronder na en pas opnieuw toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMigrationRequired" xml:space="preserve">
+    <value>De voorraad is nog niet ingesteld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInventoryDisabled" xml:space="preserve">
+    <value>Voorraad is uitgeschakeld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>U hebt geen machtiging om de voorraad hier te corrigeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>U bent geen actief lid van deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOperationUnavailable" xml:space="preserve">
+    <value>Dit is momenteel niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRequestConflict" xml:space="preserve">
+    <value>Deze import is door iemand anders gestart. Begin opnieuw met een nieuwe upload.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRequestInProgress" xml:space="preserve">
+    <value>Deze import wordt nog toegepast.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInsufficientStock" xml:space="preserve">
+    <value>Een deel van deze voorraad is gereserveerd voor werkorders en kan niet zo ver worden verminderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRevisionConflict" xml:space="preserve">
+    <value>Iemand heeft dit item tegelijk gewijzigd. Bekijk het voorbeeld van het bestand opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidIdentifier" xml:space="preserve">
+    <value>De importaanvraag is niet geldig. Begin opnieuw met een nieuwe upload.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCostReconciliationRequired" xml:space="preserve">
+    <value>De kostengeschiedenis van het artikel moet worden afgestemd voordat de voorraad kan worden verminderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportRowUnreadable" xml:space="preserve">
+    <value>Deze rij kon niet worden gelezen; controleer de aanhalingstekens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportRowColumns" xml:space="preserve">
+    <value>Deze rij heeft meer waarden dan de kop kolommen heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportValueTooLong" xml:space="preserve">
+    <value>Deze waarde is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportInvalidNumber" xml:space="preserve">
+    <value>Geen getal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportInvalidYesNo" xml:space="preserve">
+    <value>Schrijf Yes of No.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportInvalidTracking" xml:space="preserve">
+    <value>Schrijf Bulk of Serialized.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportInvalidDate" xml:space="preserve">
+    <value>Geen datum; schrijf ze als 2027-03-31.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportItemRequired" xml:space="preserve">
+    <value>De naam van het artikel ontbreekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportItemConflict" xml:space="preserve">
+    <value>Een andere rij geeft dit artikel een andere waarde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportControlledSubstance" xml:space="preserve">
+    <value>Gereguleerde geneesmiddelen kunnen niet worden geïmporteerd; registreer ze met een ontvangst met getuige.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportItemTrackingMismatch" xml:space="preserve">
+    <value>Dit komt niet overeen met hoe het bestaande artikel wordt opgevolgd; bewerk in plaats daarvan het artikel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportUnitNotFound" xml:space="preserve">
+    <value>Geen enkele eenheid heeft deze naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportUnitAmbiguous" xml:space="preserve">
+    <value>Meer dan één eenheid heeft deze naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportStationNotFound" xml:space="preserve">
+    <value>Geen enkele post heeft deze naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportStationAmbiguous" xml:space="preserve">
+    <value>Meer dan één post heeft deze naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportStationOrUnit" xml:space="preserve">
+    <value>Geef een post of een eenheid op, niet beide.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportLocationAmbiguous" xml:space="preserve">
+    <value>Meer dan één locatie heeft deze naam; geef het pad, de post of de eenheid op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportLocationRequired" xml:space="preserve">
+    <value>Geef een locatie op; de organisatie heeft geen standaardlocatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportSerialRequired" xml:space="preserve">
+    <value>Dit artikel heeft serienummers; geef één serienummer per rij op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportSerialOnBulkItem" xml:space="preserve">
+    <value>Dit artikel wordt in bulk geteld en heeft geen serienummers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportDuplicateLine" xml:space="preserve">
+    <value>Een andere rij telt dit artikel al op deze locatie en in dit lot.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportLotExpiryMismatch" xml:space="preserve">
+    <value>Dit lot is met een andere vervaldatum geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidText" xml:space="preserve">
+    <value>Deze waarde ontbreekt, is te lang of is niet toegestaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidItem" xml:space="preserve">
+    <value>Deze artikelwaarde is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidCost" xml:space="preserve">
+    <value>Kosten moeten nul of meer zijn, met maximaal zes decimalen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidCurrency" xml:space="preserve">
+    <value>Schrijf een muntcode van drie letters, zoals USD.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidQuantity" xml:space="preserve">
+    <value>Hoeveelheden moeten nul of meer zijn, met maximaal zes decimalen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidParLevel" xml:space="preserve">
+    <value>Locatieminima moeten nul of meer zijn, met maximaal zes decimalen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDuplicateItem" xml:space="preserve">
+    <value>Een ander artikel heeft deze barcode al.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDuplicateSerial" xml:space="preserve">
+    <value>Dit serienummer komt meer dan eens voor bij het artikel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLotRequired" xml:space="preserve">
+    <value>Dit artikel wordt per lot bijgehouden; geef een lotnummer op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorExpiryRequired" xml:space="preserve">
+    <value>Dit artikel vervalt; geef een vervaldatum op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorExpiryRequiresLotTracking" xml:space="preserve">
+    <value>Een bulkartikel dat vervalt, moet per lot worden bijgehouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLotMismatch" xml:space="preserve">
+    <value>Dit lot kan geen voorraad voor dit artikel opnemen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLotCostMismatch" xml:space="preserve">
+    <value>Dit lot heeft al andere kosten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorItemUnavailable" xml:space="preserve">
+    <value>Dit artikel is inactief; activeer het voordat u de voorraad ervan wijzigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorItemCurrencyLocked" xml:space="preserve">
+    <value>De munt van het artikel kan niet meer worden gewijzigd zodra er voorraadbewegingen zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSerializedQuantity" xml:space="preserve">
+    <value>Een middel met serienummer staat alleen op een rij; laat de hoeveelheid leeg of vul 1 in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidAsset" xml:space="preserve">
+    <value>Deze waarde van het middel is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLocationUnavailable" xml:space="preserve">
+    <value>U kunt geen voorraad op deze locatie plaatsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidLocationHierarchy" xml:space="preserve">
+    <value>Dit locatiepad is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidCategoryHierarchy" xml:space="preserve">
+    <value>Dit categoriepad is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorHolderRequired" xml:space="preserve">
+    <value>De post of eenheid van deze locatie is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorKitMustBeSerialized" xml:space="preserve">
+    <value>Een kit moet een serienummer hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve">
+    <value>Ontgrendel de beschermde gegevens om door te gaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportUnitOfMeasureDefaulted" xml:space="preserve">
+    <value>Er is geen maateenheid opgegeven, dus krijgt het nieuwe artikel de standaardeenheid. Wijzig die zo nodig bij het artikel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportLocationIgnored" xml:space="preserve">
+    <value>De locatie wordt genegeerd: deze rij heeft geen hoeveelheid, serienummer of locatieminimum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportAssetElsewhere" xml:space="preserve">
+    <value>Dit serienummer is op een andere locatie geregistreerd; het wordt niet verplaatst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImportAssetRetired" xml:space="preserve">
+    <value>Dit serienummer is geregistreerd als verloren, opgebruikt of uit gebruik genomen; het wordt niet gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

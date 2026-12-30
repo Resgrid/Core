@@ -28,9 +28,13 @@ namespace Resgrid.Model.Services
 		Task<TrainingSubmissionOutcome> ResubmitAsync(int departmentId, int learningRecordId, string userId, string note, TrainingSubmissionCorrection correction,
 			IReadOnlyList<TrainingEvidenceUpload> evidence, CancellationToken cancellationToken = default);
 
-		/// <summary>A reviewer of the member approves (the hours may be corrected); credits follow through the T1 writer.</summary>
+		/// <summary>
+		/// A reviewer of the member approves (the hours may be corrected); credits follow through the T1 writer. With a
+		/// <paramref name="proof"/>, the approval is first signed (e-Sign §20, <see cref="SignatureUse.TrainingSubmissionVerification"/>, L2)
+		/// bound to the submission as approved; a refused signature verifies nothing ("training_submission_step_up_required").
+		/// </summary>
 		Task<TrainingSubmissionOutcome> ApproveAsync(int departmentId, int learningRecordId, string reviewerUserId, string note, decimal? hours,
-			CancellationToken cancellationToken = default);
+			CancellationToken cancellationToken = default, SignatureProof proof = null);
 
 		/// <summary>A reviewer of the member denies with a reason (required).</summary>
 		Task<TrainingSubmissionOutcome> DenyAsync(int departmentId, int learningRecordId, string reviewerUserId, string reason, CancellationToken cancellationToken = default);
@@ -40,7 +44,7 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Approves several submissions at once (at most TrainingSubmissionRules.MaxBulk); each is checked on its own.</summary>
 		Task<TrainingBulkReviewResult> BulkApproveAsync(int departmentId, IEnumerable<int> learningRecordIds, string reviewerUserId, string note,
-			CancellationToken cancellationToken = default);
+			CancellationToken cancellationToken = default, SignatureProof proof = null);
 
 		/// <summary>Whose submissions the member reviews.</summary>
 		Task<TrainingSubmissionReviewerScope> GetReviewerScopeAsync(int departmentId, string userId);

@@ -412,7 +412,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				.Where(x => x != null)
 				.OrderBy(x => x.Sort)
 				.ThenBy(x => x.DepartmentCallPriorityId)
-				.Select(x => new DestinationRuleOption { Id = x.DepartmentCallPriorityId.ToString(), Name = x.Name })
+				.Select(x => new DestinationRuleOption { Id = x.DepartmentCallPriorityId.ToString(), Name = x.DisplayText() })
 				.ToList();
 
 			lookups.UnitTypes = (await _unitsService.GetUnitTypesForDepartmentAsync(DepartmentId) ?? new List<UnitType>())

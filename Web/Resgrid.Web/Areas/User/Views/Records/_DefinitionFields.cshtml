@@ -200,7 +200,7 @@
 			case RmsFieldType.ChecklistWorkOrderReference:
 				{
 					var kind = template ? (field.ReferenceType ?? "checklist") : (InputReferenceType(section.Key, rowKey, field.Key) ?? field.ReferenceType ?? "checklist");
-					sb.Append("<div class=\"input-group\"><span class=\"input-group-btn\"><select class=\"form-control\" name=\"").Append(prefix).Append(".ReferenceType\"").Append(disabled).Append("><option value=\"checklist\"").Append(kind == "checklist" ? " selected" : "").Append(">Checklist</option><option value=\"workorder\"").Append(kind == "workorder" ? " selected" : "").Append(">Work order</option></select></span>");
+					sb.Append("<div class=\"input-group\"><span class=\"input-group-btn\"><select class=\"form-control\" name=\"").Append(prefix).Append(".ReferenceType\"").Append(disabled).Append("><option value=\"checklist\"").Append(kind == "checklist" ? " selected" : "").Append(">").Append(E(localizer["Checklist"].Value)).Append("</option><option value=\"workorder\"").Append(kind == "workorder" ? " selected" : "").Append(">").Append(E(taskLocalizer["WorkOrder"].Value)).Append("</option></select></span>");
 					sb.Append("<input type=\"text\" class=\"form-control\" name=\"").Append(prefix).Append(".ReferenceId\" value=\"").Append(E(Reference)).Append("\" maxlength=\"64\"").Append(disabled).Append(placeholder).Append(" /></div>");
 					break;
 				}

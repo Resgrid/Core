@@ -1,19 +1,13 @@
 @model Resgrid.Model.Services.ReporterSiteDirectory
 @using Resgrid.Model.Services
 @using System.Globalization
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["SiteDirectory.Title"];
 }
-<div class="row wrapper border-bottom white-bg page-heading"><div class="col-sm-8">
-	<h2>@localizer["SiteDirectory.Title"]</h2>
-	<a asp-action="Index">@localizer["LanguageApproval.Back"]</a>
-</div></div>
-<div class="wrapper wrapper-content"><div class="ibox"><div class="ibox-content">
-	@if (ViewBag.Feedback is string feedback)
-	{
-		<p role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
-	}
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["SiteDirectory.Title"].Value, Section = "SiteDirectory", Feedback = ViewBag.Feedback as string })" />
+<div class="wrapper wrapper-content rgw-page"><div class="ibox"><div class="ibox-content">
 	<form method="post" asp-action="SaveSiteDirectory">
 		<input type="hidden" name="revision" value="@Model.Revision" />
 		@for (var i = 0; i < Math.Min(200, Model.Sites.Length + 1); i++)
@@ -21,69 +15,80 @@
 			var site = Model.Sites.ElementAtOrDefault(i);
 			var name = $"input[{i}]";
 			<input type="hidden" name="@(name).LocationId" value="@site?.LocationId" />
-			<fieldset class="m-b-lg"><legend>@(site?.Code ?? localizer["SiteDirectory.New"].Value)</legend>
-				<div class="row">
-					<div class="col-sm-3"><label>@localizer["ReporterLocation.SiteCode"]
-						<input class="form-control" name="@(name).Code" maxlength="24" value="@site?.Code" />
-					</label></div>
-					<div class="col-sm-5"><label>@localizer["VoiceProfile.Label"]
-						<input class="form-control" name="@(name).Label" maxlength="160" value="@site?.Label" />
-					</label></div>
-					<div class="col-sm-2"><label>@localizer["SiteDirectory.Starts"]
-						<input class="form-control" name="@(name).StartsOnUtc" type="date" value="@site?.StartsOnUtc?.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
-					</label></div>
-					<div class="col-sm-2"><label>@localizer["SiteDirectory.Ends"]
-						<input class="form-control" name="@(name).EndsOnUtc" type="date" value="@site?.EndsOnUtc?.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
-					</label></div>
-				</div>
-				@if (site != null)
-				{
-					<label><input type="checkbox" name="@(name).Remove" value="true" /> @localizer["SiteDirectory.Remove"]</label>
-				}
-				@foreach (var (type, point) in new (string, ReporterSitePoint)[] { ("Incident", site?.Incident), ("Entrance", site?.Entrance), ("MeetingPoint", site?.MeetingPoint) })
-				{
-					<div class="row">
-						<div class="col-sm-5"><label>@localizer["SiteDirectory." + type]
-							<input class="form-control" name="@(name).@(type).Label" maxlength="160" value="@point?.Label" />
+			<div class="panel panel-default rgw-builder-section" role="group" aria-labelledby="site-@i">
+				<div class="panel-heading"><strong id="site-@i">@(site?.Code ?? localizer["SiteDirectory.New"].Value)</strong></div>
+				<div class="panel-body">
+					<div class="rgw-grid">
+						<div class="form-group"><label class="rgw-field">@localizer["ReporterLocation.SiteCode"]
+							<input class="form-control" name="@(name).Code" maxlength="24" value="@site?.Code" />
 						</label></div>
-						<div class="col-sm-3"><label>@localizer["ReporterLocation.Latitude"]
-							<input class="form-control" name="@(name).@(type).Latitude" value="@point?.Latitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+						<div class="form-group"><label class="rgw-field">@localizer["VoiceProfile.Label"]
+							<input class="form-control" name="@(name).Label" maxlength="160" value="@site?.Label" />
 						</label></div>
-						<div class="col-sm-3"><label>@localizer["ReporterLocation.Longitude"]
-							<input class="form-control" name="@(name).@(type).Longitude" value="@point?.Longitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+						<div class="form-group"><label class="rgw-field">@localizer["SiteDirectory.Starts"]
+							<input class="form-control" name="@(name).StartsOnUtc" type="date" value="@site?.StartsOnUtc?.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+						</label></div>
+						<div class="form-group"><label class="rgw-field">@localizer["SiteDirectory.Ends"]
+							<input class="form-control" name="@(name).EndsOnUtc" type="date" value="@site?.EndsOnUtc?.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+						</label></div>
+						<div class="form-group rgw-wide"><label class="rgw-field">@localizer["SiteDirectory.Aliases"]
+							<input class="form-control" name="@(name).Aliases" value="@(site?.Aliases == null ? "" : string.Join(", ", site.Aliases))" />
 						</label></div>
 					</div>
-				}
-				<label>@localizer["SiteDirectory.Aliases"]
-					<input class="form-control" name="@(name).Aliases" value="@(site?.Aliases == null ? "" : string.Join(", ", site.Aliases))" />
-				</label>
-				<details class="m-t-sm">
-					<summary>@localizer["SiteDirectory.AccessChange"]</summary>
-					<label>@localizer["SiteDirectory.Starts"]
-						<input class="form-control" name="@(name).AccessStartsOnUtc" type="date" value="@site?.AccessChange?.StartsOnUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
-					</label>
-					<label>@localizer["SiteDirectory.Ends"]
-						<input class="form-control" name="@(name).AccessEndsOnUtc" type="date" value="@site?.AccessChange?.EndsOnUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
-					</label>
-					<label><input name="@(name).EntranceClosed" type="checkbox" value="true" checked="@(site?.AccessChange?.EntranceClosed == true)" /> @localizer["SiteDirectory.EntranceClosed"]</label>
-					<label>@localizer["SiteDirectory.AlternateEntrance"]
-						<input class="form-control" name="@(name).AlternateEntrance.Label" value="@site?.AccessChange?.AlternateEntrance?.Label" maxlength="160" />
-					</label>
-					<label>@localizer["ReporterLocation.Latitude"]
-						<input class="form-control" name="@(name).AlternateEntrance.Latitude" value="@site?.AccessChange?.AlternateEntrance?.Latitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
-					</label>
-					<label>@localizer["ReporterLocation.Longitude"]
-						<input class="form-control" name="@(name).AlternateEntrance.Longitude" value="@site?.AccessChange?.AlternateEntrance?.Longitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
-					</label>
-					<label>@localizer["SiteDirectory.Escort"]
-						<input class="form-control" name="@(name).EscortContact" value="@site?.AccessChange?.EscortContact" maxlength="160" />
-					</label>
-					<label>@localizer["SiteDirectory.Instructions"]
-						<input class="form-control" name="@(name).Instructions" value="@site?.AccessChange?.Instructions" maxlength="160" />
-					</label>
-				</details>
-			</fieldset>
+					@foreach (var (type, point) in new (string, ReporterSitePoint)[] { ("Incident", site?.Incident), ("Entrance", site?.Entrance), ("MeetingPoint", site?.MeetingPoint) })
+					{
+						<div class="row">
+							<div class="col-sm-6 form-group"><label class="rgw-field">@localizer["SiteDirectory." + type]
+								<input class="form-control" name="@(name).@(type).Label" maxlength="160" value="@point?.Label" />
+							</label></div>
+							<div class="col-sm-3 form-group"><label class="rgw-field">@localizer["ReporterLocation.Latitude"]
+								<input class="form-control" name="@(name).@(type).Latitude" value="@point?.Latitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+							</label></div>
+							<div class="col-sm-3 form-group"><label class="rgw-field">@localizer["ReporterLocation.Longitude"]
+								<input class="form-control" name="@(name).@(type).Longitude" value="@point?.Longitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+							</label></div>
+						</div>
+					}
+					<details class="rgw-disclosure" open="@(site?.AccessChange != null)">
+						<summary>@localizer["SiteDirectory.AccessChange"]</summary>
+						<div class="rgw-disclosure-body">
+							<div class="rgw-grid">
+								<div class="form-group"><label class="rgw-field">@localizer["SiteDirectory.Starts"]
+									<input class="form-control" name="@(name).AccessStartsOnUtc" type="date" value="@site?.AccessChange?.StartsOnUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+								</label></div>
+								<div class="form-group"><label class="rgw-field">@localizer["SiteDirectory.Ends"]
+									<input class="form-control" name="@(name).AccessEndsOnUtc" type="date" value="@site?.AccessChange?.EndsOnUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+								</label></div>
+								<div class="form-group rgw-field-end"><div class="checkbox"><label><input name="@(name).EntranceClosed" type="checkbox" value="true" checked="@(site?.AccessChange?.EntranceClosed == true)" /> @localizer["SiteDirectory.EntranceClosed"]</label></div></div>
+							</div>
+							<div class="row">
+								<div class="col-sm-6 form-group"><label class="rgw-field">@localizer["SiteDirectory.AlternateEntrance"]
+									<input class="form-control" name="@(name).AlternateEntrance.Label" value="@site?.AccessChange?.AlternateEntrance?.Label" maxlength="160" />
+								</label></div>
+								<div class="col-sm-3 form-group"><label class="rgw-field">@localizer["ReporterLocation.Latitude"]
+									<input class="form-control" name="@(name).AlternateEntrance.Latitude" value="@site?.AccessChange?.AlternateEntrance?.Latitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+								</label></div>
+								<div class="col-sm-3 form-group"><label class="rgw-field">@localizer["ReporterLocation.Longitude"]
+									<input class="form-control" name="@(name).AlternateEntrance.Longitude" value="@site?.AccessChange?.AlternateEntrance?.Longitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+								</label></div>
+							</div>
+							<div class="rgw-grid">
+								<div class="form-group"><label class="rgw-field">@localizer["SiteDirectory.Escort"]
+									<input class="form-control" name="@(name).EscortContact" value="@site?.AccessChange?.EscortContact" maxlength="160" />
+								</label></div>
+								<div class="form-group"><label class="rgw-field">@localizer["SiteDirectory.Instructions"]
+									<input class="form-control" name="@(name).Instructions" value="@site?.AccessChange?.Instructions" maxlength="160" />
+								</label></div>
+							</div>
+						</div>
+					</details>
+					@if (site != null)
+					{
+						<div class="checkbox m-b-none"><label class="text-danger"><input type="checkbox" name="@(name).Remove" value="true" /> @localizer["SiteDirectory.Remove"]</label></div>
+					}
+				</div>
+			</div>
 		}
-		<button class="btn btn-primary" type="submit">@localizer["VoiceProfile.Save"]</button>
+		<button class="btn btn-primary" type="submit">@commonLocalizer["Save"]</button>
 	</form>
 </div></div></div>

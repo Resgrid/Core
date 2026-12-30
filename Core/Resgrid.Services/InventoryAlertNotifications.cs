@@ -129,7 +129,8 @@ namespace Resgrid.Services
 			try
 			{
 				var culture = CultureInfo.GetCultureInfo(language ?? "en");
-				if (SupportedLocales.GetSupportedCultures().Contains(culture.TwoLetterISOLanguageName)) return culture;
+				// A language still in progress keeps its messages in English, and this text mixes message keys with screen keys: read them all in one language.
+				if (SupportedLocales.IsComplete(culture.TwoLetterISOLanguageName)) return culture;
 			}
 			catch (CultureNotFoundException) { }
 			return CultureInfo.GetCultureInfo("en");

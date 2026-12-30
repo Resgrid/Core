@@ -1,0 +1,1108 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Beschermde workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListHeader" xml:space="preserve">
+    <value>Vrijgaven voor beschermde workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisclosuresTitle" xml:space="preserve">
+    <value>Verstrekkingslogboek beschermde workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkflowsBreadcrumb" xml:space="preserve">
+    <value>Workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DataProtectionBreadcrumb" xml:space="preserve">
+    <value>Gegevensbescherming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsHeader" xml:space="preserve">
+    <value>Beschermde workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Workflows krijgen standaard de waarde REDACTED. Met beschermde workflows kan een beheerder één specifieke workflow goedkeuren om geselecteerde beschermde velden naar één vastgelegde HTTPS-bestemming te sturen. Elke andere workflow blijft de waarde REDACTED krijgen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableLabel" xml:space="preserve">
+    <value>Beschermde workflows inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecondApproverLabel" xml:space="preserve">
+    <value>Een tweede beheerder vereisen om beschermde workflows goed te keuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WarningTextHeader" xml:space="preserve">
+    <value>Waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WarningText" xml:space="preserve">
+    <value>Beschermde workflows sturen ontsleutelde beschermde gegevens, die beschermde gezondheidsinformatie kunnen bevatten, naar externe systemen die u configureert. Resgrid heeft geen controle over hoe het ontvangende systeem deze gegevens opslaat of gebruikt. Schakel een workflow alleen in als de ontvanger uw eigen organisatie is of een partij die onder een business associate agreement met uw organisatie valt, en geef alleen de velden vrij die de ontvanger nodig heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WarningAckLabel" xml:space="preserve">
+    <value>Ik heb deze waarschuwing (versie {0}) gelezen en neem er kennis van.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WarningAcknowledgedOn" xml:space="preserve">
+    <value>Kennis genomen van de waarschuwing op {0} (versie {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Instellingen voor beschermde workflows opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Instellingen voor beschermde workflows opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpRequired" xml:space="preserve">
+    <value>Beschermde workflows zijn alleen beschikbaar zolang Advanced Data Protection voor uw organisatie is ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotAdmin" xml:space="preserve">
+    <value>Alleen beheerders met de machtiging Aflevering van beschermde gegevens instellen kunnen deze instellingen wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageLink" xml:space="preserve">
+    <value>Beschermde workflows beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpNotice" xml:space="preserve">
+    <value>Om deze instelling in of uit te schakelen en om een vrijgave goed te keuren of te verlengen, is een nieuwe meerstapsverificatie vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepUpRequiredPrompt" xml:space="preserve">
+    <value>Voor deze actie is een nieuwe meerstapsverificatie nodig. U wordt naar de verificatie geleid en daarna teruggebracht naar deze pagina; voer de actie vervolgens opnieuw uit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelHeader" xml:space="preserve">
+    <value>Beschermde vrijgave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PanelIntro" xml:space="preserve">
+    <value>Stuur geselecteerde beschermde velden van deze workflow naar de vastgelegde HTTPS-bestemming. Alleen de velden die u aanvinkt, worden ontsleuteld; elke andere beschermde waarde blijft REDACTED.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State_None" xml:space="preserve">
+    <value>Niet beschermd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State_Draft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State_PendingApproval" xml:space="preserve">
+    <value>Wacht op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State_Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State_Suspended" xml:space="preserve">
+    <value>Geschorst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State_Expired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State_Revoked" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateExpiring" xml:space="preserve">
+    <value>Vervalt binnenkort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RenewalPending" xml:space="preserve">
+    <value>Verlenging wacht op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedBadge" xml:space="preserve">
+    <value>Beschermd: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason_config_changed" xml:space="preserve">
+    <value>configuratie gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason_department_disabled" xml:space="preserve">
+    <value>Beschermde workflows uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason_adp_not_enabled" xml:space="preserve">
+    <value>Advanced Data Protection niet ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason_credential_changed" xml:space="preserve">
+    <value>inloggegevens gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason_admin_suspended" xml:space="preserve">
+    <value>opgeschort door een beheerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason_admin_revoked" xml:space="preserve">
+    <value>ingetrokken door een beheerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason_adp_offboarding" xml:space="preserve">
+    <value>uitschrijving uit Advanced Data Protection</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason_workflow_deleted" xml:space="preserve">
+    <value>workflow verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldsHeader" xml:space="preserve">
+    <value>Vrij te geven velden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldsHelp" xml:space="preserve">
+    <value>Standaard is niets geselecteerd. Verwijs in het uitvoersjabloon naar vrijgegeven velden als protected.call.&lt;name&gt;; de waarden call.* blijven REDACTED.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormParsedHelp" xml:space="preserve">
+    <value>Formuliergegevens zijn ook verwerkt beschikbaar als protected.call.form.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_name" xml:space="preserve">
+    <value>Interventienaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_type" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_natureofcall" xml:space="preserve">
+    <value>Aard van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_notes" xml:space="preserve">
+    <value>Interventienotities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_completednotes" xml:space="preserve">
+    <value>Afsluitende opmerkingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_address" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_geolocationdata" xml:space="preserve">
+    <value>Geolocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_w3w" xml:space="preserve">
+    <value>what3words-adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_contactname" xml:space="preserve">
+    <value>Naam contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_contactnumber" xml:space="preserve">
+    <value>Nummer contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_sourceidentifier" xml:space="preserve">
+    <value>Bron-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_incidentnumber" xml:space="preserve">
+    <value>Incidentnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_externalidentifier" xml:space="preserve">
+    <value>Externe ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_referencenumber" xml:space="preserve">
+    <value>Referentienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_callformdata" xml:space="preserve">
+    <value>Gegevens van het interventieformulier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_deletedreason" xml:space="preserve">
+    <value>Reden van verwijdering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationHeader" xml:space="preserve">
+    <value>Bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationHostLabel" xml:space="preserve">
+    <value>Vastgelegde host</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialLabel" xml:space="preserve">
+    <value>Vastgelegde inloggegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TokenHostLabel" xml:space="preserve">
+    <value>Vastgelegde tokenhost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDestination" xml:space="preserve">
+    <value>Nog geen geldige bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationHeader" xml:space="preserve">
+    <value>Deze workflow kan nog niet worden beschermd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_no_steps" xml:space="preserve">
+    <value>Voeg minstens één ingeschakelde stap toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_action_not_allowed" xml:space="preserve">
+    <value>Beschermde workflows mogen alleen stappen met API POST of PUT bevatten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_credential_required" xml:space="preserve">
+    <value>Elke stap heeft inloggegevens nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_credential_mismatch" xml:space="preserve">
+    <value>Elke stap moet dezelfde inloggegevens gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_credential_not_allowed" xml:space="preserve">
+    <value>Gebruik inloggegevens van het type Bearer-token, API-sleutel of OAuth2-clientgegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_credential_missing" xml:space="preserve">
+    <value>Een stap gebruikt inloggegevens die niet meer bestaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_url_required" xml:space="preserve">
+    <value>Elke stap heeft een URL nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_scheme_not_https" xml:space="preserve">
+    <value>Elke URL van een stap moet HTTPS gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_host_not_literal" xml:space="preserve">
+    <value>De host in de URL moet voluit worden geschreven en mag niet uit een sjabloon komen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_host_mismatch" xml:space="preserve">
+    <value>Elke stap moet naar dezelfde host sturen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_protected_in_action_config" xml:space="preserve">
+    <value>De waarden protected.* mogen niet in een URL of header worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_protected_in_condition" xml:space="preserve">
+    <value>De waarden protected.* mogen niet in een stapvoorwaarde worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_trigger_not_supported" xml:space="preserve">
+    <value>In deze versie kunnen alleen interventietriggers worden beschermd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_token_url_invalid" xml:space="preserve">
+    <value>De OAuth2-inloggegevens vereisen een HTTPS-token-URL.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_protected_reference_without_release" xml:space="preserve">
+    <value>Deze workflow heeft geen beschermde vrijgave, dus de waarden protected.* zouden leeg worden weergegeven. Stel eerst een beschermde vrijgave in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecipientHeader" xml:space="preserve">
+    <value>Ontvanger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecipientTypeLabel" xml:space="preserve">
+    <value>Type ontvanger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecipientType_CoveredEntity" xml:space="preserve">
+    <value>Zorgentiteit (covered entity)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecipientType_BusinessAssociate" xml:space="preserve">
+    <value>Verwerker (business associate)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecipientNameLabel" xml:space="preserve">
+    <value>Naam ontvanger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecipientNamePlaceholder" xml:space="preserve">
+    <value>Bijvoorbeeld: provinciale dienst geestelijke gezondheid, dossierbeheer in Dynamics 365</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PurposeLabel" xml:space="preserve">
+    <value>Doel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PurposePlaceholder" xml:space="preserve">
+    <value>Waarom de ontvanger deze velden nodig heeft</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttestationLabel" xml:space="preserve">
+    <value>Ik verklaar dat de ontvanger onze organisatie is of een partij die onder een business associate agreement met onze organisatie valt, en dat de ontvanger alleen de hierboven geselecteerde velden nodig heeft (versie van de waarschuwing: {0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveDraft" xml:space="preserve">
+    <value>Concept opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveAndActivate" xml:space="preserve">
+    <value>Goedkeuren en activeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestApproval" xml:space="preserve">
+    <value>Goedkeuring vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveButton" xml:space="preserve">
+    <value>Goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RenewButton" xml:space="preserve">
+    <value>Verlengen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuspendButton" xml:space="preserve">
+    <value>Opschorten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevokeButton" xml:space="preserve">
+    <value>Intrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscardDraft" xml:space="preserve">
+    <value>Concept weggooien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>Test met voorbeeldgegevens verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestSucceeded" xml:space="preserve">
+    <value>Test verzonden met fictieve gegevens. Elke stap gaf een geslaagde status terug.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestFailed" xml:space="preserve">
+    <value>De test is niet volledig geslaagd. Controleer de resultaten per stap hieronder en het verstrekkingslogboek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestStepResult" xml:space="preserve">
+    <value>Stap {0}: {1} (HTTP {2})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmRevoke" xml:space="preserve">
+    <value>Deze vrijgave intrekken? Dit kan niet ongedaan worden gemaakt. De workflow wordt niet uitgevoerd tot een nieuwe vrijgave is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmSuspend" xml:space="preserve">
+    <value>Deze vrijgave opschorten? De workflow wordt niet uitgevoerd tot een beheerder ze opnieuw goedkeurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDiscard" xml:space="preserve">
+    <value>Dit concept weggooien? De workflow wordt dan weer uitgevoerd met de waarde REDACTED.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FingerprintChanged" xml:space="preserve">
+    <value>Deze workflow is gewijzigd sinds de goedkeuring. Hij verzendt niets tot een beheerder de huidige configuratie goedkeurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestedOn" xml:space="preserve">
+    <value>Aangevraagd {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedOn" xml:space="preserve">
+    <value>Goedgekeurd {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresOn" xml:space="preserve">
+    <value>Verloopt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwaitingSecondApprover" xml:space="preserve">
+    <value>Wacht op een tweede beheerder. Wie de vrijgave heeft aangevraagd, kan ze niet goedkeuren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyNotice" xml:space="preserve">
+    <value>Alleen beheerders met de machtiging Aflevering van beschermde gegevens instellen kunnen de beschermde vrijgave wijzigen. Als u deze workflow bewerkt, wordt een goedgekeurde vrijgave opgeschort tot ze opnieuw is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkippedNotice" xml:space="preserve">
+    <value>Zolang deze workflow een beschermde vrijgave heeft die niet actief is, worden de uitvoeringen overgeslagen. De workflow wordt nooit uitgevoerd met REDACTED in plaats van de beschermde waarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentOffNotice" xml:space="preserve">
+    <value>Beschermde workflows zijn uitgeschakeld voor uw organisatie. Schakel ze in onder Gegevensbescherming om een beschermde vrijgave te configureren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_protected_access_denied" xml:space="preserve">
+    <value>U hebt geen machtiging om dit te doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_step_up_required" xml:space="preserve">
+    <value>Een nieuwe meerstapsverificatie is vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_interactive_session_required" xml:space="preserve">
+    <value>Deze actie moet worden uitgevoerd door een aangemelde beheerder, niet met een API-sleutel of een serviceaccount.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_attestation_required" xml:space="preserve">
+    <value>Vink de verklaring aan om door te gaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_ack_version_mismatch" xml:space="preserve">
+    <value>De tekst van de waarschuwing is gewijzigd. Laad de pagina opnieuw, lees de tekst en bevestig opnieuw dat u er kennis van neemt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_self_approval_not_allowed" xml:space="preserve">
+    <value>U hebt deze vrijgave aangevraagd, dus een andere beheerder moet ze goedkeuren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_invalid_state" xml:space="preserve">
+    <value>Dit is niet mogelijk in de huidige staat van deze vrijgave.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_validation_failed" xml:space="preserve">
+    <value>De workflow is niet geldig voor bescherming. Los de vermelde problemen op en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_not_found" xml:space="preserve">
+    <value>De workflow of vrijgave is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_trigger_not_supported" xml:space="preserve">
+    <value>In deze versie kunnen alleen interventietriggers worden beschermd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_too_many_fields" xml:space="preserve">
+    <value>Er zijn te veel velden geselecteerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_no_fields" xml:space="preserve">
+    <value>Selecteer minstens één veld om vrij te geven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_unknown_field" xml:space="preserve">
+    <value>Er is een onbekend veld geselecteerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_recipient_required" xml:space="preserve">
+    <value>Voer het type en de naam van de ontvanger in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_purpose_required" xml:space="preserve">
+    <value>Voer het doel van de verstrekking in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_adp_not_enabled" xml:space="preserve">
+    <value>Advanced Data Protection moet eerst worden ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_protected_workflows_disabled" xml:space="preserve">
+    <value>Beschermde workflows zijn uitgeschakeld voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_config_changed" xml:space="preserve">
+    <value>De workflow is na de aanvraag gewijzigd. Vraag opnieuw goedkeuring voor de huidige configuratie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_http_failed" xml:space="preserve">
+    <value>De bestemming heeft de aanvraag niet aanvaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_command_failed" xml:space="preserve">
+    <value>De actie kon niet worden voltooid. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWorkflow" xml:space="preserve">
+    <value>Workflow</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColStatus" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColFields" xml:space="preserve">
+    <value>Velden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColHost" xml:space="preserve">
+    <value>Host</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColRecipient" xml:space="preserve">
+    <value>Ontvanger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColApprovedBy" xml:space="preserve">
+    <value>Goedgekeurd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColExpires" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColSends30" xml:space="preserve">
+    <value>Verzendingen (30 dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoReleases" xml:space="preserve">
+    <value>Geen enkele workflow heeft een beschermde vrijgave.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenWorkflow" xml:space="preserve">
+    <value>Workflow openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewDisclosures" xml:space="preserve">
+    <value>Verstrekkingslogboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainValid" xml:space="preserve">
+    <value>Auditketen geverifieerd ({0} registraties).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainInvalid" xml:space="preserve">
+    <value>Verificatie van de auditketen is mislukt bij registratie {0}. Neem contact op met Resgrid-support.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RenewFromEditor" xml:space="preserve">
+    <value>Verleng vanuit de workfloweditor, waar de verklaring wordt getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterWorkflow" xml:space="preserve">
+    <value>Workflow</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterAllWorkflows" xml:space="preserve">
+    <value>Alle workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterCall" xml:space="preserve">
+    <value>Interventie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterFrom" xml:space="preserve">
+    <value>Van (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterTo" xml:space="preserve">
+    <value>Tot (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyFilter" xml:space="preserve">
+    <value>Filteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>CSV exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetadataOnly" xml:space="preserve">
+    <value>Alleen metagegevens. Dit logboek bevat nooit veldwaarden, payloads of de inhoud van antwoorden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColSequence" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="ColOccurred" xml:space="preserve">
+    <value>Tijdstip (UTC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColType" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColEvent" xml:space="preserve">
+    <value>Gebeurtenis of resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColCall" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColHttp" xml:space="preserve">
+    <value>HTTP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColBytes" xml:space="preserve">
+    <value>Bytes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActor" xml:space="preserve">
+    <value>Uitvoerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColDetail" xml:space="preserve">
+    <value>Detail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDisclosures" xml:space="preserve">
+    <value>Geen registraties gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestBadge" xml:space="preserve">
+    <value>test</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordType_disclosure" xml:space="preserve">
+    <value>Verstrekking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordType_admin_event" xml:space="preserve">
+    <value>Administratief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_sent" xml:space="preserve">
+    <value>Verzonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_failed_http" xml:space="preserve">
+    <value>HTTP mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_failed_broker" xml:space="preserve">
+    <value>Ontsleutelen mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_blocked_host" xml:space="preserve">
+    <value>Geblokkeerd: host</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_blocked_release" xml:space="preserve">
+    <value>Geblokkeerd: vrijgave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_blocked_department" xml:space="preserve">
+    <value>Geblokkeerd: organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_blocked_guard" xml:space="preserve">
+    <value>Geblokkeerd: versleutelde tekst in payload</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_failed_render" xml:space="preserve">
+    <value>Weergave mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_department_enabled" xml:space="preserve">
+    <value>Beschermde workflows ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_department_disabled" xml:space="preserve">
+    <value>Beschermde workflows uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_release_requested" xml:space="preserve">
+    <value>Vrijgave aangevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_release_approved" xml:space="preserve">
+    <value>Vrijgave goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_release_suspended" xml:space="preserve">
+    <value>Vrijgave opgeschort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_release_revoked" xml:space="preserve">
+    <value>Vrijgave ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_release_expired" xml:space="preserve">
+    <value>Vrijgave vervallen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_credential_rotated" xml:space="preserve">
+    <value>Inloggegevens vernieuwd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_attempted" xml:space="preserve">
+    <value>Geprobeerd (geregistreerd vóór verzending)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_second_approver_relax_requested" xml:space="preserve">
+    <value>Opheffing tweede goedkeurder aangevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event_second_approver_relaxed" xml:space="preserve">
+    <value>Tweede goedkeurder niet meer vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecondApproverRelaxPending" xml:space="preserve">
+    <value>Op {0} heeft een beheerder gevraagd om geen tweede goedkeurder meer te vereisen. Een andere beheerder moet dit binnen 7 dagen bevestigen door het vakje uit te vinken en op te slaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecondApproverRelaxRequested" xml:space="preserve">
+    <value>Uw verzoek om geen tweede goedkeurder meer te vereisen, is geregistreerd. Een andere beheerder moet het bevestigen voordat het ingaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_concurrent_change" xml:space="preserve">
+    <value>Iemand anders heeft deze vrijgave tegelijk gewijzigd. Laad de pagina opnieuw en probeer het nog eens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_disclosure_unavailable" xml:space="preserve">
+    <value>Er kon niet naar het verstrekkingslogboek worden geschreven, dus er is niets verzonden. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_release_not_active" xml:space="preserve">
+    <value>Deze workflow heeft geen actieve vrijgave.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_release_expired" xml:space="preserve">
+    <value>De vrijgave is vervallen. Verleng ze om het verzenden te hervatten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_action_not_allowed" xml:space="preserve">
+    <value>Alleen stappen die een API aanroepen (POST of PUT) kunnen beschermde gegevens verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_credential_not_allowed" xml:space="preserve">
+    <value>De inloggegevens van de stap zijn niet die welke voor deze vrijgave zijn goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_host_mismatch" xml:space="preserve">
+    <value>De bestemmingshost is niet de host die voor deze vrijgave is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_scheme_not_https" xml:space="preserve">
+    <value>De bestemming moet HTTPS gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_redirect_refused" xml:space="preserve">
+    <value>De bestemming antwoordde met een omleiding. Omleidingen worden nooit gevolgd voor beschermde gegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_token_host_mismatch" xml:space="preserve">
+    <value>De OAuth2-tokenhost is niet de host die voor deze vrijgave is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_broker_failed" xml:space="preserve">
+    <value>De beschermde waarden konden niet worden ontsleuteld. Er is niets verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_entity_unavailable" xml:space="preserve">
+    <value>De interventie kon niet worden geladen om te ontsleutelen. Er is niets verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_render_failed" xml:space="preserve">
+    <value>Het sjabloon kon niet worden verwerkt. Er is niets verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_payload_too_large" xml:space="preserve">
+    <value>De samengestelde payload is te groot. Er is niets verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_envelope_in_payload" xml:space="preserve">
+    <value>De samengestelde payload bevatte versleutelde gegevens en is geblokkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_http_timeout" xml:space="preserve">
+    <value>De bestemming heeft niet op tijd geantwoord.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_protected_step_error" xml:space="preserve">
+    <value>De stap is mislukt. De oorzaak wordt niet geregistreerd, zodat er geen beschermde waarden in de logboeken komen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_calls_subjectidentifiers" xml:space="preserve">
+    <value>Persoons-ID's (elke sleutel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_failed_validation" xml:space="preserve">
+    <value>Ongeldige payload</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_failed_projection" xml:space="preserve">
+    <value>Projectie mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_failed_ack" xml:space="preserve">
+    <value>Geweigerd door bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_failed_response_too_large" xml:space="preserve">
+    <value>Antwoord te groot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_blocked_consent" xml:space="preserve">
+    <value>Geblokkeerd: geen Part 2-toestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_payload_invalid" xml:space="preserve">
+    <value>De samengestelde payload is niet geldig voor het inhoudstype. Er is niets verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_projection_failed" xml:space="preserve">
+    <value>De persoons-ID's van de interventie konden niet worden gelezen. Er is niets verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_ack_rejected" xml:space="preserve">
+    <value>De bestemming heeft de aanvraag ontvangen, maar geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_response_too_large" xml:space="preserve">
+    <value>Het antwoord van de bestemming was groter dan toegestaan en kon dus niet worden gecontroleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_part2_consent_missing" xml:space="preserve">
+    <value>Voor de interventie is geen toestemming volgens 42 CFR Part 2 geregistreerd, dus de Part 2-velden zijn niet verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_capture_failed" xml:space="preserve">
+    <value>De aanvraag is afgeleverd, maar de waarden die de bestemming terugstuurde, konden niet bij de interventie worden opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_oauth_token_failed" xml:space="preserve">
+    <value>Het OAuth2-tokeneindpunt heeft geen token uitgegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_auth_method_mismatch" xml:space="preserve">
+    <value>De inloggegevens gebruiken niet langer de authenticatiemethode die voor deze vrijgave is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_signing_key_unavailable" xml:space="preserve">
+    <value>De inloggegevens hebben geen actuele ondertekeningssleutel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_field_conflict" xml:space="preserve">
+    <value>Geef ofwel het volledige veld met persoons-ID's vrij, ofwel afzonderlijke sleutels, niet allebei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_restricted_attestation_required" xml:space="preserve">
+    <value>Een geselecteerd veld is beperkt toegankelijk. Vink de verklaring voor beperkte velden aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_part2_attestation_required" xml:space="preserve">
+    <value>Een geselecteerd veld bevat informatie die onder 42 CFR Part 2 valt. Vink de Part 2-verklaring aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err_capture_requires_subject_identifiers" xml:space="preserve">
+    <value>Een stap slaat antwoordwaarden op in de persoons-ID's, dus de vrijgave moet de persoons-ID's bevatten (het volledige veld of minstens één sleutel).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_content_type_not_allowed" xml:space="preserve">
+    <value>Een stap vermeldt een inhoudstype dat beschermde stappen niet mogen gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_success_rule_invalid" xml:space="preserve">
+    <value>De succesregel van een stap is onvolledig of onbekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_capture_invalid" xml:space="preserve">
+    <value>Een regel voor het overnemen van antwoordwaarden in een stap is ongeldig (bron, expressie of sleutel).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_capture_too_many" xml:space="preserve">
+    <value>Een stap neemt meer antwoordwaarden over dan toegestaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_idempotency_header_invalid" xml:space="preserve">
+    <value>De naam van de idempotentieheader van een stap is ongeldig of gereserveerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_if_none_exist_invalid" xml:space="preserve">
+    <value>De If-None-Exist-waarde van een stap is te lang of bevat een regeleinde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationError_signing_key_missing" xml:space="preserve">
+    <value>De OAuth2-inloggegevens gebruiken private_key_jwt maar hebben nog geen ondertekeningssleutel. Sla de inloggegevens op om er een te genereren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_unescaped_protected_value" xml:space="preserve">
+    <value>Een sjabloon plaatst een beschermde waarde zonder json_escape, xml_escape of hl7_escape. Een aanhalingsteken of regeleinde in de waarde kan de payload ongeldig maken; die wordt dan bij de validatie afgekeurd in plaats van verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuthMethodLabel" xml:space="preserve">
+    <value>Clientauthenticatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectKeysHeader" xml:space="preserve">
+    <value>Sleutels van persoons-ID's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectKeysHelp" xml:space="preserve">
+    <value>Geef afzonderlijke ID's vrij in plaats van de volledige set: alleen de aangevinkte sleutels komen in protected.call.subject_ids.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectKeysOtherLabel" xml:space="preserve">
+    <value>Andere sleutels (gescheiden door komma's)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomFieldsHeader" xml:space="preserve">
+    <value>Aangepaste velden van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomFieldsHelp" xml:space="preserve">
+    <value>Elk aangevinkt aangepast veld wordt afzonderlijk ontsleuteld en weergegeven als protected.call.udf.&lt;name&gt;.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SensitivityRestricted" xml:space="preserve">
+    <value>Beperkt toegankelijk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SensitivityPart2" xml:space="preserve">
+    <value>42 CFR Part 2</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestrictedAttestationLabel" xml:space="preserve">
+    <value>Ik bevestig dat deze ontvanger bevoegd is om beperkt toegankelijke velden te ontvangen ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Part2AttestationText" xml:space="preserve">
+    <value>42 CFR Part 2: de geselecteerde velden bevatten informatie over stoornissen door middelengebruik. Om die informatie verder te verstrekken is de schriftelijke toestemming van de patiënt vereist of een andere grondslag die 42 CFR Part 2 toestaat, en de ontvanger moet worden meegedeeld dat verdere verstrekking verboden is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Part2AttestationLabel" xml:space="preserve">
+    <value>Ik verklaar dat de organisatie beschikt over de toestemming of een andere grondslag volgens 42 CFR Part 2 die voor deze verdere verstrekking vereist is ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Part2ConsentNotice" xml:space="preserve">
+    <value>Een interventie wordt alleen verzonden als "Part 2-toestemming geregistreerd" ervoor is ingesteld; anders wordt de stap geblokkeerd en geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepOptionsHeader" xml:space="preserve">
+    <value>Opties voor beschermde levering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepOptionsHelp" xml:space="preserve">
+    <value>Hoe de bestemming de ontvangst bevestigt, welke teruggestuurde waarden bij de interventie worden opgeslagen en hoe nieuwe pogingen worden herkend. Elke optie hier maakt deel uit van de goedkeuring van de vrijgave.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepSuccessRule" xml:space="preserve">
+    <value>Succesregel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepRulePath" xml:space="preserve">
+    <value>Pad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepRuleExpected" xml:space="preserve">
+    <value>Verwachte waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepCapture" xml:space="preserve">
+    <value>Antwoordwaarden opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepCaptureHelp" xml:space="preserve">
+    <value>Eén per regel: bron | expressie | sleutel. Bronnen: json_path, xpath, hl7_field, header, fhir_location_id. Waarden worden versleuteld opgeslagen in de persoons-ID's van de interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepIdempotencyHeader" xml:space="preserve">
+    <value>Idempotentieheader</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepIfNoneExist" xml:space="preserve">
+    <value>FHIR If-None-Exist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule_http_2xx" xml:space="preserve">
+    <value>Elke 2xx-status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule_json_path" xml:space="preserve">
+    <value>JSON-pad is gelijk aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule_xpath" xml:space="preserve">
+    <value>XPath is gelijk aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule_hl7_ack" xml:space="preserve">
+    <value>HL7-bevestiging (AA / CA)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule_fhir_operation_outcome" xml:space="preserve">
+    <value>Geen fout in FHIR OperationOutcome</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColContentType" xml:space="preserve">
+    <value>Inhoudstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CapturedKeysLabel" xml:space="preserve">
+    <value>Opgeslagen sleutels</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

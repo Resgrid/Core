@@ -21,7 +21,7 @@ var resgrid;
                         { data: 'Priority', title: getText('priority', 'Priority'), render: resgrid.textCell },
                         { data: 'DispatchTime', title: getText('dispatchTime', 'Dispatch Time') },
                         { data: 'Name', title: getText('name', 'Name'), render: resgrid.textCell },
-                        { data: 'State', title: getText('state', 'State') },
+                        { data: 'State', title: resgrid.text('State', 'State') },
                         {
                             data: 'CallId',
                             title: getText('actions', 'Actions'),

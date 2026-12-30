@@ -59,6 +59,21 @@ namespace Resgrid.Services
 			// A failed renewal inside its dunning grace keeps the packs last paid for (seats can still be switched on).
 			var running = WorkforceProSubscription.IsEntitled(access.State);
 			var packs = running ? access.Packs : 0;
+			if (access.SelfHosted)
+				// Self-hosted (G2): every active member is seated (the gate's seat holders); nothing to buy or switch.
+				return new WorkforceProSeatSummary
+				{
+					Offered = access.Offered,
+					State = access.State,
+					SelfHosted = true,
+					PurchasedPacks = packs,
+					PackSize = PackSize,
+					EnabledSeats = access.SeatHolderUserIds?.Count ?? 0,
+					EnabledUserIds = new HashSet<string>(access.SeatHolderUserIds ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase),
+					LicensedUserIds = new HashSet<string>(access.SeatHolderUserIds ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase),
+					MinimumPacks = 0
+				};
+
 			return new WorkforceProSeatSummary
 			{
 				Offered = access.Offered,

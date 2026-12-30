@@ -188,6 +188,13 @@ namespace Resgrid.Web.Services.Models.v4.Configs
 		public bool TransportDestinationChecks { get; set; }
 
 		/// <summary>
+		/// Page external resources (Dispatch Settings): when false, a unit or person whose IsExternal is true can be put on a call but
+		/// is sent nothing about it, so the dispatcher has to contact their organization. Null when it could not be read and for
+		/// callers who are not signed in; the apps then say nothing about paging.
+		/// </summary>
+		public bool? PageExternalResources { get; set; }
+
+		/// <summary>
 		/// Destination suggestions (Mapping → Destination Rules): 0 off, 1 suggest (show Mapping/GetSuggestedDestinations next
 		/// to destination pickers), 2 suggest and fill an empty destination. Only signed-in callers get it; 0 otherwise.
 		/// </summary>

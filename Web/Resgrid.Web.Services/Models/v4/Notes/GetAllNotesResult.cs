@@ -58,5 +58,10 @@ namespace Resgrid.Web.Services.Models.v4.Notes
 		/// When the note was added on
 		/// </summary>
 		public DateTime AddedOn { get; set; }
+
+		/// <summary>
+		/// Whether the caller may delete this note (DeleteNote)
+		/// </summary>
+		public bool CanDelete { get; set; }
 	}
 }

@@ -47,6 +47,7 @@
     "es": "Controlar la selección de destinatarios y el despacho",
     "fr": "Maîtriser le choix des destinataires et le comportement de l’engagement",
     "it": "Controllare la scelta dei destinatari e il comportamento dell’invio",
+    "nl": "De selectie van ontvangers en het alarmeringsgedrag regelen",
     "pl": "Steruj doborem odbiorców i działaniem dysponowania",
     "sv": "Styr mottagarval och larmbeteende",
     "uk": "Керуйте вибором адресатів і поведінкою диспетчеризації"
@@ -64,6 +65,7 @@
         "es": "¿Qué controlan los ajustes de despacho?",
         "fr": "Que contrôlent les paramètres d’engagement ?",
         "it": "Che cosa controllano le impostazioni di invio?",
+        "nl": "Wat regelen de alarmeringsinstellingen?",
         "pl": "Co kontrolują ustawienia dysponowania?",
         "sv": "Vad styr larminställningarna?",
         "uk": "Чим керують налаштування диспетчеризації?"
@@ -79,6 +81,7 @@
             "es": "Quién recibe un despacho y cómo se comportan las llamadas",
             "fr": "Qui reçoit un engagement et comment se comportent les interventions",
             "it": "Chi riceve un invio e come si comportano le chiamate",
+            "nl": "Wie een alarmering ontvangt en hoe interventies zich gedragen",
             "pl": "Kto otrzymuje dysponowanie i jak zachowują się zgłoszenia",
             "sv": "Vem som får ett larm och hur larm beter sig",
             "uk": "Хто отримує диспетчеризацію та як поводяться виклики"
@@ -94,6 +97,7 @@
             "es": "El color del sitio web",
             "fr": "La couleur du site web",
             "it": "Il colore del sito web",
+            "nl": "De kleur van de website",
             "pl": "Kolor strony",
             "sv": "Webbplatsens färg",
             "uk": "Колір сайту"
@@ -109,6 +113,7 @@
             "es": "Las contraseñas de los miembros",
             "fr": "Les mots de passe des membres",
             "it": "Le password dei membri",
+            "nl": "Wachtwoorden van leden",
             "pl": "Hasła członków",
             "sv": "Medlemmarnas lösenord",
             "uk": "Паролі учасників"
@@ -128,6 +133,7 @@
         "es": "¿Por qué revisar los ajustes de despacho tras cambiar grupos o funciones?",
         "fr": "Pourquoi revoir les paramètres d’engagement après un changement de groupes ou de rôles ?",
         "it": "Perché rivedere le impostazioni di invio dopo modifiche a gruppi o ruoli?",
+        "nl": "Waarom de alarmeringsinstellingen nakijken na wijzigingen aan groepen of rollen?",
         "pl": "Po co przeglądać ustawienia dysponowania po zmianach grup lub ról?",
         "sv": "Varför se över larminställningarna efter ändringar i grupper eller roller?",
         "uk": "Навіщо переглядати налаштування диспетчеризації після змін у групах чи ролях?"
@@ -143,6 +149,7 @@
             "es": "Para que las personas adecuadas sigan recibiendo despachos",
             "fr": "Pour que les bonnes personnes continuent de recevoir les engagements",
             "it": "Perché le persone giuste continuino a ricevere gli invii",
+            "nl": "Zodat de juiste mensen alarmeringen blijven ontvangen",
             "pl": "Aby właściwe osoby nadal otrzymywały dysponowania",
             "sv": "Så att rätt personer fortsätter att få larm",
             "uk": "Щоб потрібні люди й далі отримували диспетчеризацію"
@@ -158,6 +165,7 @@
             "es": "Nunca hace falta",
             "fr": "Ce n’est jamais nécessaire",
             "it": "Non serve mai",
+            "nl": "Dat is nooit nodig",
             "pl": "Nigdy nie jest to potrzebne",
             "sv": "Det behövs aldrig",
             "uk": "Це ніколи не потрібно"
@@ -173,6 +181,7 @@
             "es": "Para reducir el volumen de llamadas",
             "fr": "Pour réduire le volume d’interventions",
             "it": "Per ridurre il volume di chiamate",
+            "nl": "Om het aantal interventies te verlagen",
             "pl": "Aby zmniejszyć liczbę zgłoszeń",
             "sv": "För att minska antalet larm",
             "uk": "Щоб зменшити кількість викликів"
@@ -192,6 +201,7 @@
         "es": "Los ajustes de despacho no se pueden cambiar tras crear el departamento.",
         "fr": "Les paramètres d’engagement ne peuvent plus être modifiés après la création du service.",
         "it": "Le impostazioni di invio non si possono cambiare dopo la creazione del dipartimento.",
+        "nl": "Alarmeringsinstellingen kunnen niet worden gewijzigd nadat de organisatie is aangemaakt.",
         "pl": "Ustawień dysponowania nie można zmienić po utworzeniu jednostki.",
         "sv": "Larminställningarna kan inte ändras när organisationen har skapats.",
         "uk": "Налаштування диспетчеризації не можна змінити після створення підрозділу."

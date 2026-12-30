@@ -181,6 +181,8 @@ namespace Resgrid.Web.Areas.User.Models.ContractorBilling
 		public List<DepartmentComplianceDocument> Documents { get; set; } = new List<DepartmentComplianceDocument>();
 		public DepartmentComplianceDocument Editing { get; set; }
 		public int? EditingId { get; set; }
+		/// <summary>The document whose attestation signature panel is shown.</summary>
+		public DepartmentComplianceDocument Attesting { get; set; }
 	}
 
 	public class ComplianceDocumentInput

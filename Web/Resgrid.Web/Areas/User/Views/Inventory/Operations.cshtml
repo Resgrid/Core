@@ -275,12 +275,13 @@
 
                     @if (count.Status == 1)
                     {
-                        <div class="alert alert-info"><i class="fa fa-info-circle"></i> @localizer["M5WitnessHelp"]</div>
-                        <form asp-action="Reopen" method="post" class="inventory-navigation">
-                            @Html.AntiForgeryToken()
-                            @Hide("tab", "History")
-                            <button class="btn btn-default" type="submit">@localizer["Witness"]</button>
-                        </form>
+                        @* e-Signature §20: an independent witness signs the count as counted; the signature completes it. *@
+                        <div class="alert alert-info"><i class="fa fa-info-circle"></i> @localizer["CountWitnessSignatureHelp"]</div>
+                        @if (!string.IsNullOrWhiteSpace(Model.CountWitnessRequestId))
+                        {
+                            @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.InventoryCountWitness, subjectId = Model.CountWitnessRequestId,
+                                returnUrl = Url.Action("Operations", new { tab = "Counts", id = count.Id }) })
+                        }
                     }
 
                     @if (count.Status == 2)

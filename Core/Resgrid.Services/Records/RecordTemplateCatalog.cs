@@ -157,6 +157,24 @@ namespace Resgrid.Services.Records
 
 		public static RmsJurisdictionProfileVersion FindProfile(string key) => Profiles.FirstOrDefault(p => string.Equals(p.ProfileKey, key, StringComparison.OrdinalIgnoreCase));
 
+		// ---- languages --------------------------------------------------------------------------------
+
+		public const string ExactStatement = "Exact form output per {0}.";
+		public const string CompatibleStatement = "Compatible with {0} ({1}, reviewed {2}); not an exact named form.";
+		public const string PreviewStatement = "Preview: no claim of agency acceptance.";
+		public const string GenericTemplate = "the generic template";
+		public const string LocalStatement = "Department-local template; carries no jurisdiction or agency provenance.";
+
+		/// <summary>The catalog's text in a culture's language; the text itself when the language ships no translation (keys and codes never change).</summary>
+		public static Func<string, string> TextFor(string culture) => SeedContentLocalization.For(SeedContentLocalization.RecordTemplates, culture);
+
+		/// <summary>Every English text of the packs (published, awaiting review and add-on), the profile names and the provenance statements: what the translations cover.</summary>
+		public static IReadOnlyList<string> AllText() => Published.Concat(PendingReview).Concat(AddOnPacks)
+			.SelectMany(p => new[] { p.Name, p.Category, p.Description }.Concat(p.Definitions.SelectMany(d => new[] { d.Name, d.Category, d.Description }
+				.Concat(d.Schema.Sections.SelectMany(s => new[] { s.Label, s.Help }.Concat(s.Fields.SelectMany(f => new[] { f.Label, f.Help }.Concat(f.Options.Select(o => o.Label)))))))))
+			.Concat(Profiles.Select(p => p.Name)).Concat(new[] { ExactStatement, CompatibleStatement, PreviewStatement, GenericTemplate, LocalStatement })
+			.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
+
 		// ---- builders ---------------------------------------------------------------------------------
 
 		private static RmsJurisdictionProfileVersion Profile(string key, string name, string country, string subdivision, string locale, string locales, string measurement, string currency, RmsArtifactStatus status, Dictionary<string, Dictionary<string, string>> terminology, params RmsSourceProvenance[] sources)

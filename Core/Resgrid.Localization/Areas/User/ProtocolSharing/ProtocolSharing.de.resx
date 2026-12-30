@@ -1154,4 +1154,44 @@
     <value>Für Ihre Organisation empfohlen</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CsvOpens" xml:space="preserve">
+    <value>Geöffnet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvReaders" xml:space="preserve">
+    <value>Lesertage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvCallViews" xml:space="preserve">
+    <value>Auf Einsätzen gesehen (Mitgliedertage)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReads" xml:space="preserve">
+    <value>Protokollaufrufe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReadsDetail" xml:space="preserve">
+    <value>{0} Lesertage · {1} auf Einsätzen gesehen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensDetail" xml:space="preserve">
+    <value>{0} Lesertage · {1} auf Einsätzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHeader" xml:space="preserve">
+    <value>Aufrufe pro Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHelp" xml:space="preserve">
+    <value>Aufrufe zählen jedes Mal, wenn ein Mitglied ein Protokoll zum Lesen geöffnet hat. Lesertage und auf Einsätzen gesehene Protokolle zählen jedes Mitglied einmal pro Tag. Offline in den Apps gelesene Protokolle werden nicht gezählt. Die Zählung begann mit dieser Version.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsEmpty" xml:space="preserve">
+    <value>In diesem Zeitraum wurde kein Protokoll gelesen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayColumn" xml:space="preserve">
+    <value>Tag</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

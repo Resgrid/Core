@@ -13,6 +13,7 @@ import ThreadPanel from './ThreadPanel';
 import NewConversationDialog from './NewConversationDialog';
 import FlagDialog from './FlagDialog';
 import { NoticeToast, AuthErrorNotice } from './atoms/StatusBanners';
+import { screenText } from '../../runtime/screenText';
 
 export interface ChatPanelElementProps {
   hostElement?: HTMLElement;
@@ -82,7 +83,11 @@ export default function ChatPanelElement({ hostElement, label = 'Chat' }: ChatPa
         <span>{label}</span>
         {unread > 0 && (
           <span className="rgchat-footerbtn__badge" aria-live="polite">
-            <span className="rgchat-sr-only">{unread} unread messages</span>
+            <span className="rgchat-sr-only">
+              {unread === 1
+                ? screenText('Chat.UnreadOne', '{0} unread message', unread)
+                : screenText('Chat.UnreadOther', '{0} unread messages', unread)}
+            </span>
             <span aria-hidden="true">{unread > 99 ? '99+' : unread}</span>
           </span>
         )}
@@ -98,8 +103,8 @@ export default function ChatPanelElement({ hostElement, label = 'Chat' }: ChatPa
             <button
               type="button"
               className="rgchat-iconbtn"
-              title="Back to conversations"
-              aria-label="Back to conversations"
+              title={screenText('Chat.BackToConversations', 'Back to conversations')}
+              aria-label={screenText('Chat.BackToConversations', 'Back to conversations')}
               onClick={() => {
                 setActiveChannelId(null);
                 setActiveChannel(null);
@@ -114,11 +119,11 @@ export default function ChatPanelElement({ hostElement, label = 'Chat' }: ChatPa
             <span>{activeChannel ? channelDisplayName(activeChannel) : label}</span>
           </div>
           {!activeChannel && (
-            <button type="button" className="rgchat-iconbtn" title="New conversation" aria-label="New conversation" onClick={() => setShowNew(true)}>
+            <button type="button" className="rgchat-iconbtn" title={screenText('Chat.NewConversation', 'New conversation')} aria-label={screenText('Chat.NewConversation', 'New conversation')} onClick={() => setShowNew(true)}>
               ＋
             </button>
           )}
-          <button type="button" className="rgchat-iconbtn" title="Minimize" aria-label="Minimize chat" onClick={() => setOpen(false)}>
+          <button type="button" className="rgchat-iconbtn" title={screenText('Chat.Minimize', 'Minimize')} aria-label={screenText('Chat.MinimizeChat', 'Minimize chat')} onClick={() => setOpen(false)}>
             —
           </button>
         </div>
@@ -144,7 +149,7 @@ export default function ChatPanelElement({ hostElement, label = 'Chat' }: ChatPa
               <div className="rgchat-list__search">
                 <input
                   className="rgchat-input"
-                  placeholder="Search conversations"
+                  placeholder={screenText('Chat.SearchConversations', 'Search conversations')}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />

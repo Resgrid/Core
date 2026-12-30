@@ -58,7 +58,7 @@
                                 <span class="pull-right">
                                     <button class="btn btn-xs btn-danger delete-region" data-region-id="@region.IndoorMapZoneId"><i class="fa fa-trash"></i></button>
                                 </span>
-                                <br /><small class="text-muted">@((IndoorMapZoneType)region.ZoneType)</small>
+                                <br /><small class="text-muted">@localizer["RegionType" + (IndoorMapZoneType)region.ZoneType]</small>
                                 @if (region.IsDispatchable)
                                 {
                                     <span class="label label-success label-sm">@localizer["Dispatchable"]</span>

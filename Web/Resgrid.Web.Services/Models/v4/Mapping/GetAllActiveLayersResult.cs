@@ -21,5 +21,8 @@ namespace Resgrid.Web.Services.Models.v4.Mapping
 		public string Color { get; set; }
 		public bool IsSearchable { get; set; }
 		public bool IsOnByDefault { get; set; }
+
+		/// <summary>Whether the maps for entering a call start with the layer switched on (the department's choice for call maps).</summary>
+		public bool IsOnForCallMaps { get; set; }
 	}
 }

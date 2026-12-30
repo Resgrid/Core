@@ -76,23 +76,23 @@ var resgrid;
 
                 var bulkForm = canManagePois ? document.getElementById('poiBulkDeleteForm') : null;
                 var columns = [
-                        { data: 'Name', title: 'Name', defaultContent: '', render: renderTextValue },
-                        { data: 'Address', title: 'Address', defaultContent: '', render: renderTextValue },
-                        { data: 'Note', title: 'Note', defaultContent: '', render: renderTextValue },
+                        { data: 'Name', title: resgrid.text('Name', 'Name'), defaultContent: '', render: renderTextValue },
+                        { data: 'Address', title: resgrid.text('Address', 'Address'), defaultContent: '', render: renderTextValue },
+                        { data: 'Note', title: resgrid.text('Note', 'Note'), defaultContent: '', render: renderTextValue },
                         { data: 'Capabilities', title: resgrid.escapeHtml(listStrings().capabilities || 'Capabilities'), defaultContent: '', render: renderCapabilities },
-                        { data: 'Latitude', title: 'Latitude' },
-                        { data: 'Longitude', title: 'Longitude' },
+                        { data: 'Latitude', title: resgrid.text('Latitude', 'Latitude') },
+                        { data: 'Longitude', title: resgrid.text('Longitude', 'Longitude') },
                         {
                             data: 'PoiId',
-                            title: 'Actions',
+                            title: resgrid.text('Actions', 'Actions'),
                             orderable: false,
                             searchable: false,
                             render: function (data, type, row) {
                                 var id = Number(data);
                                 var html = '';
                                 if (canManagePois) {
-                                    html += '<a class="btn btn-xs btn-info" href="' + resgrid.absoluteBaseUrl + '/User/Mapping/EditPOI?poiId=' + id + '">Edit</a> ' +
-                                        '<button type="button" class="btn btn-xs btn-danger" onclick="resgrid.mapping.viewType.deletePoi(' + id + ')">Delete</button>';
+                                    html += '<a class="btn btn-xs btn-info" href="' + resgrid.absoluteBaseUrl + '/User/Mapping/EditPOI?poiId=' + id + '">' + resgrid.escapeHtml(resgrid.text('Edit', 'Edit')) + '</a> ' +
+                                        '<button type="button" class="btn btn-xs btn-danger" onclick="resgrid.mapping.viewType.deletePoi(' + id + ')">' + resgrid.escapeHtml(resgrid.text('Delete', 'Delete')) + '</button>';
                                 }
                                 if (row && row.IsDestination) {
                                     html += ' <a class="btn btn-xs btn-warning" href="' + resgrid.absoluteBaseUrl + '/User/Mapping/SetPoiAvailability?poiId=' + id + '&amp;returnTo=Type">' +
@@ -272,7 +272,7 @@ var resgrid;
             }
 
             function deletePoi(poiId) {
-                if (!confirm('Delete this POI?')) return;
+                if (!confirm(resgrid.text('Mapping.DeletePoiConfirm', 'Delete this POI?'))) return;
                 document.getElementById('deletePoiId').value = poiId;
                 document.getElementById('deletePoiForm').submit();
             }

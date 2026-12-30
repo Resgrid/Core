@@ -3,6 +3,7 @@
 @model Resgrid.Web.Areas.User.Models.Contacts.ContactsIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Contacts.Contacts> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Dispatch.LocationHistory> historyLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var moduleTitle = await departmentTerms.NameAsync(DepartmentTerms.Contacts, commonLocalizer["ContactsModule"]);
     ViewBag.Title = "Resgrid | " + moduleTitle;
@@ -30,7 +31,7 @@
             }
             @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
             {
-                <a id="contactCategories" class="btn btn-info top-button" title="@localizer["UnitStaffing"]" asp-controller="Contacts" asp-action="Categories" asp-route-area="User">@localizer["Categories"]</a>
+                <a id="contactCategories" class="btn btn-info top-button" title="@localizer["Categories"]" asp-controller="Contacts" asp-action="Categories" asp-route-area="User">@localizer["Categories"]</a>
             }
         </div>
     </div>
@@ -58,7 +59,7 @@
                         if (Model.Contacts != null && Model.Contacts.Any())
                         {
                             @Html.Raw("<div id='contactsTab-1' class='contactsTabPannel'>")
-                            @Html.Raw($"<div class='table-responsive'><table class='table table-striped' data-page-length='100' width='100%'><thead><tr><th class='span1'></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Type"].Value)}</th><th>{Html.Encode(commonLocalizer["Category"].Value)}</th>{callsHeader}<th>{Html.Encode(localizer["LastUpdated"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead><tbody id='contactsCategory_0'>")
+                            @Html.Raw($"<div class='table-responsive'><table class='table table-striped' data-page-length='100' width='100%'><thead><tr><th class='span1'></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Type"].Value)}</th><th>{Html.Encode(screenText["Contacts.Category"].Value)}</th>{callsHeader}<th>{Html.Encode(localizer["LastUpdated"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead><tbody id='contactsCategory_0'>")
 
                             foreach (var c in Model.Contacts)
                             {
@@ -88,7 +89,7 @@
                                 {
                                     @Html.Raw("<div id='contactsTab" + Model.ContactCategories[i].ContactCategoryId + "' class='contactsTabPannel' style='display: none;'>")
 
-                                    @Html.Raw($"<div class='table-responsive'><table class='table table-striped' data-page-length='100' width='100%'><thead><tr><th class='span1'></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Type"].Value)}</th><th>{Html.Encode(commonLocalizer["Category"].Value)}</th>{callsHeader}<th>{Html.Encode(localizer["LastUpdated"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead><tbody id='contactsCategory_{Model.ContactCategories[i].ContactCategoryId}'>")
+                                    @Html.Raw($"<div class='table-responsive'><table class='table table-striped' data-page-length='100' width='100%'><thead><tr><th class='span1'></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Type"].Value)}</th><th>{Html.Encode(screenText["Contacts.Category"].Value)}</th>{callsHeader}<th>{Html.Encode(localizer["LastUpdated"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead><tbody id='contactsCategory_{Model.ContactCategories[i].ContactCategoryId}'>")
 
 
                                     foreach (var c in categoryContacts)
@@ -118,7 +119,7 @@
                         if (uncategorizedContacts.Any())
                         {
                             @Html.Raw("<div id='contactsTab0' class='contactsTabPannel' style='display: none;'>")
-                            @Html.Raw($"<div class='table-responsive'><table class='table table-striped' data-page-length='100' width='100%'><thead><tr><th class='span1'></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Type"].Value)}</th><th>{Html.Encode(commonLocalizer["Category"].Value)}</th>{callsHeader}<th>{Html.Encode(localizer["LastUpdated"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead><tbody id='contactsCategory_none'>")
+                            @Html.Raw($"<div class='table-responsive'><table class='table table-striped' data-page-length='100' width='100%'><thead><tr><th class='span1'></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Type"].Value)}</th><th>{Html.Encode(screenText["Contacts.Category"].Value)}</th>{callsHeader}<th>{Html.Encode(localizer["LastUpdated"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead><tbody id='contactsCategory_none'>")
 
                             foreach (var c in uncategorizedContacts)
                             {
@@ -174,7 +175,7 @@
             var callCount = Model.CallCounts.TryGetValue(c.ContactId, out var linkedCalls) ? linkedCalls : 0;
             callsCell = "<td data-order='" + callCount + "'>" + (callCount > 0 ? "<span class='badge badge-info'>" + callCount + "</span>" : "<span class='text-muted'>0</span>") + "</td>";
         }
-        @Html.Raw("<tr><td></td><td>" + Html.Encode(c.GetName()) + reviewBadge + "</td><td>" + Html.Encode(c.GetTypeName()) + "</td><td>" + Html.Encode(c.GetCategoryName()) + "</td>" + callsCell + "<td>" + Html.Encode(timestamp) + "</td>")
+        @Html.Raw("<tr><td></td><td>" + Html.Encode(c.GetName()) + reviewBadge + "</td><td>" + Html.Encode(c.ContactType == 0 ? commonLocalizer["TermPerson"].Value : screenText["Contacts.LocationCompany"].Value) + "</td><td>" + Html.Encode(c.Category != null ? c.Category.Name : commonLocalizer["None"].Value) + "</td>" + callsCell + "<td>" + Html.Encode(timestamp) + "</td>")
 
         @Html.Raw("<td>")
 

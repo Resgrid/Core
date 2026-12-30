@@ -101,8 +101,8 @@ namespace Resgrid.Tests.Services
 		[Test]
 		public void A_signature_of_the_from_domain_is_enough()
 		{
-			InboundSenderAuthentication.IsAuthenticated(From, Headers("Received-SPF", "None envelope-from=x@forwarder.example",
-				"X-Spam-Tests", "DKIM_SIGNED,DKIM_VALID,DKIM_VALID_AU,SPF_PASS")).Should().BeTrue();
+			InboundSenderAuthentication.IsAuthenticated(From, Headers("X-Spam-Tests", "DKIM_SIGNED,DKIM_VALID,DKIM_VALID_AU,SPF_PASS",
+				"Received-SPF", "None envelope-from=x@forwarder.example")).Should().BeTrue();
 			InboundSenderAuthentication.IsAuthenticated(From, Headers("X-Spam-Tests", "DKIM_SIGNED,DKIM_VALID")).Should().BeFalse("another domain signed it");
 		}
 
@@ -111,6 +111,14 @@ namespace Resgrid.Tests.Services
 		{
 			InboundSenderAuthentication.IsAuthenticated(From, Headers("Received-SPF", "Fail envelope-from=dispatch@county.example",
 				"Received-SPF", "Pass envelope-from=dispatch@county.example")).Should().BeFalse();
+		}
+
+		[TestCase("Fail envelope-from=dispatch@county.example")]
+		[TestCase("Pass envelope-from=me@attacker.example")]
+		public void Tests_the_sender_wrote_do_not_count_when_the_mail_service_skipped_its_scan(string spf)
+		{
+			InboundSenderAuthentication.IsAuthenticated(From, Headers("Received-SPF", spf, "X-Spam-Tests", "DKIM_VALID_AU")).Should().BeFalse();
+			InboundSenderAuthentication.IsAuthenticated(From, Headers("X-Spam-Tests", "DKIM_VALID_AU")).Should().BeFalse("nothing shows who wrote it");
 		}
 
 		[Test]

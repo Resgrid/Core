@@ -33,11 +33,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDepartmentsService _departments;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Inventory.Inventory> _strings;
 		private readonly IInventoryImportService _imports;
+		private readonly ISignaturePointService _points;
 		public InventoryController(IInventoryCatalogService catalog, IInventoryStockService stock, IInventoryTransferService transfers, IInventoryIssuanceService issuance,
 			IInventoryMigrationService migration, IInventoryAuthorizationService auth, IProtectedGrantContext grant, IDepartmentDataProtectionService protection,
 			IUnitsService units, IDepartmentGroupsService groups, IDepartmentsService departments, IWorkOrderMaintenanceRepository workOrderSettings, IStringLocalizer<Resgrid.Localization.Areas.User.Inventory.Inventory> strings, IInventoryPurchasingService purchasing = null,
-			IInventoryImportService imports = null)
-		{ _catalog = catalog; _stock = stock; _transfers = transfers; _issuance = issuance; _migration = migration; _auth = auth; _grant = grant; _protection = protection; _units = units; _groups = groups; _departments = departments; _workOrderSettings = workOrderSettings; _strings = strings; _purchasing = purchasing; _imports = imports; }
+			IInventoryImportService imports = null, ISignaturePointService points = null)
+		{ _points = points; _catalog = catalog; _stock = stock; _transfers = transfers; _issuance = issuance; _migration = migration; _auth = auth; _grant = grant; _protection = protection; _units = units; _groups = groups; _departments = departments; _workOrderSettings = workOrderSettings; _strings = strings; _purchasing = purchasing; _imports = imports; }
 		private InventoryActor Actor => new() { DepartmentId = DepartmentId, UserId = UserId, GrantToken = _grant.GrantToken };
 		public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
 		{
@@ -151,7 +152,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> SaveKit(InventoryKitInput input) => Json(await _issuance.SaveKitAsync(Actor, input));
 		[HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> IssueKit(InventoryKitIssueInput input, string userId, int? unitId)
 		{ if (input?.Lines == null) throw new InventoryException(400, "InvalidKit"); foreach (var line in input.Lines) { line.UserId = userId; line.UnitId = unitId; } return Json(await _issuance.IssueKitAsync(Actor, input)); }
-		[HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Witness(string requestId, string attestation) => Json(await _stock.WitnessAsync(Actor, requestId, attestation));
+		[HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Witness(string requestId, string attestation)
+		{
+			// A completed count is witnessed by the witness's e-signature (InventoryCountWitness point); other controlled operations keep this form.
+			if (_points != null && await _points.GetAsync(DepartmentId, null, SignatureSubjectKinds.InventoryCountWitness, requestId) != null)
+				throw new InventoryException(409, "CountWitnessSignatureRequired");
+			return Json(await _stock.WitnessAsync(Actor, requestId, attestation));
+		}
 		[HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Rebuild() { await _stock.RebuildStocksAsync(Actor); return Json(new { success = true }); }
 		[HttpPost, ValidateAntiForgeryToken, Authorize(Policy = Resgrid.Providers.Claims.ResgridResources.Inventory_Delete)]
 		public async Task<IActionResult> Archive(string kind, string id, int revision)

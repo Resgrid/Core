@@ -37,12 +37,19 @@
         btn.type = 'button';
         btn.className = 'btn btn-xs btn-default';
         btn.style.marginLeft = '6px';
-        btn.textContent = 'Use this';
+        btn.textContent = resgrid.text('Phone.UseThis', 'Use this');
         btn.addEventListener('click', function () {
             input.value = value;
-            feedback.innerHTML = '<span class="text-success">Updated to ' + value + '</span>';
+            feedback.innerHTML = '<span class="text-success">' + resgrid.escapeHtml(resgrid.text('Phone.UpdatedTo', 'Updated to {0}', value)) + '</span>';
         });
         return btn;
+    }
+
+    // The text as markup, with the number in bold where the text has {0}.
+    function withNumber(text, number) {
+        return resgrid.escapeHtml(text).replace('{0}', function () {
+            return '<strong>' + resgrid.escapeHtml(number) + '</strong>';
+        });
     }
 
     function render(feedback, input, data) {
@@ -52,7 +59,7 @@
             if (data.formatted && data.formatted !== (input.value || '').trim()) {
                 var ok = document.createElement('div');
                 ok.className = 'text-success';
-                ok.innerHTML = 'Looks good — standard format: <strong>' + data.formatted + '</strong>';
+                ok.innerHTML = withNumber(resgrid.text('Phone.LooksGood', 'Looks good — standard format: {0}'), data.formatted);
                 ok.appendChild(makeUseButton(input, data.formatted, feedback));
                 feedback.appendChild(ok);
             }
@@ -60,12 +67,12 @@
         }
         var warn = document.createElement('div');
         warn.className = 'text-danger';
-        warn.textContent = data.message || 'This number does not look valid.';
+        warn.textContent = data.message || resgrid.text('Phone.NotValid', 'This number does not look valid.');
         feedback.appendChild(warn);
         if (data.formatted) {
             var sug = document.createElement('div');
             sug.className = 'text-warning';
-            sug.innerHTML = 'Did you mean <strong>' + data.formatted + '</strong>?';
+            sug.innerHTML = withNumber(resgrid.text('Phone.DidYouMean', 'Did you mean {0}?'), data.formatted);
             sug.appendChild(makeUseButton(input, data.formatted, feedback));
             feedback.appendChild(sug);
         }

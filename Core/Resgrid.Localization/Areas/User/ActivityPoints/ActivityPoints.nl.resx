@@ -1,0 +1,813 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Activiteitspunten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Pakketten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Rapport dienstcredits</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Credits" xml:space="preserve">
+    <value>Credits</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Corrections" xml:space="preserve">
+    <value>Correcties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Mine" xml:space="preserve">
+    <value>Mijn punten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Setup" xml:space="preserve">
+    <value>Programma</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Geen juridisch advies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Deze punten, maxima en drempelwaarden zijn eigen instellingen van uw organisatie. Ze zijn geen juridisch advies en geven niet aan wat een wet, regeling of sponsor vereist. Toets elke waarde aan de huidige wetgeving en aan uw reglement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Bron van de voorinstelling: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Source" xml:space="preserve">
+    <value>Gebaseerd op het puntenschema van New York General Municipal Law §217(c) (programma's voor dienstbeloning, herziening van 2023-01-20); toets dit aan de huidige wettekst en aan uw reglement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Title" xml:space="preserve">
+    <value>Puntensysteem naar het model van LOSAP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Aangepast (klein beginnen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.DefaultName" xml:space="preserve">
+    <value>Dienstcreditpunten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.training" xml:space="preserve">
+    <value>Opleidingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.drills" xml:space="preserve">
+    <value>Oefeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.standby" xml:space="preserve">
+    <value>Slaapwacht of wachtdienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.office" xml:space="preserve">
+    <value>Verkozen of benoemde functie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.meetings" xml:space="preserve">
+    <value>Vergaderingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.calls" xml:space="preserve">
+    <value>Interventies van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.misc" xml:space="preserve">
+    <value>Diverse activiteiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.fire-prevention" xml:space="preserve">
+    <value>Lessen brandpreventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.disability" xml:space="preserve">
+    <value>Arbeidsongeschiktheid door de dienst (maanden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.calls" xml:space="preserve">
+    <value>Deelnames aan interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingForMember" xml:space="preserve">
+    <value>Er is nog niets te tonen: uw organisatie heeft geen puntenprogramma, of de punten van leden worden niet aan leden getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.CallResponse" xml:space="preserve">
+    <value>Deelnames aan interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OnScene" xml:space="preserve">
+    <value>Ter plaatse bij interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Training" xml:space="preserve">
+    <value>Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Drill" xml:space="preserve">
+    <value>Oefeningen (kalender)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.DutyShift" xml:space="preserve">
+    <value>Gewerkte shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>Wachtdienst (kalender)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Meeting" xml:space="preserve">
+    <value>Vergaderingen (kalender)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Office" xml:space="preserve">
+    <value>Vervulde bestuursfunctie (handmatig)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Event" xml:space="preserve">
+    <value>Evenementen (kalender)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Other" xml:space="preserve">
+    <value>Andere (handmatig)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Occurrence" xml:space="preserve">
+    <value>Per keer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Hour" xml:space="preserve">
+    <value>Per uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Flat" xml:space="preserve">
+    <value>Vast (één keer per jaar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Manual" xml:space="preserve">
+    <value>Handmatig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Call" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Training" xml:space="preserve">
+    <value>Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Calendar" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.ShiftDay" xml:space="preserve">
+    <value>Shiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Correction" xml:space="preserve">
+    <value>Correctie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PerUnit" xml:space="preserve">
+    <value>Per stuk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PercentOfCalls" xml:space="preserve">
+    <value>Percentage van interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>De punten van elk lid voor het programmajaar, na het jaarmaximum van elke categorie, afgezet tegen de drempelwaarde van het jaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramYear" xml:space="preserve">
+    <value>Programmajaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>CSV downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Toekenningen synchroniseren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncHelp" xml:space="preserve">
+    <value>Werk de toekenningen bij die Resgrid voor dit jaar afleidt (interventies, opleiding, aanwezigheid via de kalender, shiftdagen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Jaarlijks rapport dienstcredits</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>Programmajaar {0} tot {1}: {2} van {3} leden hebben {4} punten bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentCallsFormat" xml:space="preserve">
+    <value>De organisatie had tot nu toe {0} interventies in het programmajaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearInProgress" xml:space="preserve">
+    <value>Het programmajaar loopt nog: de punten zullen wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncDoneFormat" xml:space="preserve">
+    <value>{0} nieuwe toekenningen gesynchroniseerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLimitReached" xml:space="preserve">
+    <value>De limiet van de uitvoering is bereikt; synchroniseer opnieuw om door te gaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncSourcesNotRead" xml:space="preserve">
+    <value>Sommige bronnen konden niet worden gelezen; de toekenningen daaruit worden bij een latere synchronisatie toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncIncomplete" xml:space="preserve">
+    <value>Niet elke toekenning kon worden bijgewerkt: sommige bronnen konden niet worden gelezen of de limiet van de uitvoering is bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerTruncated" xml:space="preserve">
+    <value>Het register is groter dan één rapport kan lezen; totalen kunnen onvolledig zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Geen leden om te rapporteren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentOfCalls" xml:space="preserve">
+    <value>Percentage van interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RawPoints" xml:space="preserve">
+    <value>Punten vóór maximum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>Punten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Capped" xml:space="preserve">
+    <value>Begrensd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalPoints" xml:space="preserve">
+    <value>Totaal punten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Drempel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Met" xml:space="preserve">
+    <value>Vervuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShort" xml:space="preserve">
+    <value>Punten tekort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CappedNote" xml:space="preserve">
+    <value>* Het jaarmaximum van de categorie is bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCellTitleFormat" xml:space="preserve">
+    <value>Aantal {0}, punten vóór maximum {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid berekent; uw organisatie bevestigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Jaarlijkse dienstwaardering (activiteitspunten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Het jaarlijkse rapport dienstcredits kan niet worden gepland: Activiteitspunten is uitgeschakeld of u mag geen activiteitspunten beheren. Kies een ander rapport, of ga terug en deactiveer deze planning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>Het puntenprogramma: categorieën, punten, maxima en de drempelwaarde van het jaar. Begin met een voorinstelling en wijzig elke waarde die u wilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Voorinstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Voorinstelling laden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>Als u een voorinstelling laadt, wordt het formulier hieronder ingevuld; er wordt niets opgeslagen tot u het programma opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>De voorinstelling is hieronder geladen. Kijk elke waarde na en sla daarna op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramName" xml:space="preserve">
+    <value>Programmanaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearStartMonth" xml:space="preserve">
+    <value>Programmajaar begint in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualThreshold" xml:space="preserve">
+    <value>Punten voor een jaar dienstcredit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersSeeOwnPoints" xml:space="preserve">
+    <value>Leden zien hun eigen punten en kunnen correcties vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesHelp" xml:space="preserve">
+    <value>Sleutels zijn kort en vast (letters, cijfers, koppeltekens): toekenningen verwijzen ernaar. Laat een lege rij leeg om ze te negeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKey" xml:space="preserve">
+    <value>Sleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKind" xml:space="preserve">
+    <value>Activiteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryUnit" xml:space="preserve">
+    <value>Eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsPerUnit" xml:space="preserve">
+    <value>Punten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualCap" xml:space="preserve">
+    <value>Jaarmaximum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryMode" xml:space="preserve">
+    <value>Punten volgens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentTiers" xml:space="preserve">
+    <value>Schijven percentage van interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TiersPlaceholder" xml:space="preserve">
+    <value>interventies vanaf; percentage; punten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarTypes" xml:space="preserve">
+    <value>Kalendertypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpSyncedKinds" xml:space="preserve">
+    <value>Deelnames aan interventies, aanwezigheid ter plaatse, opleiding, gewerkte shifts, en oefeningen, wachtdienst, vergaderingen en evenementen met kalendertypes worden door de synchronisatie toegekend. Uren komen uit opleidingsuren, inchecken tot uitchecken in de kalender, en shifturen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpManualKinds" xml:space="preserve">
+    <value>Vervulde bestuursfunctie, Andere, vaste categorieën en kalendercategorieën zonder types krijgen alleen handmatige toekenningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpTiers" xml:space="preserve">
+    <value>Schijven percentage van interventies, één per regel: aantal interventies van de organisatie vanaf; percentage van interventies; punten (bijvoorbeeld 500; 7.5; 25). Alleen de schijven van de groep waarin het aantal interventies van het jaar valt, gelden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpRemove" xml:space="preserve">
+    <value>Als u een categorie verwijdert, blijven de toekenningen ervan in het register staan; ze tellen niet mee tot er weer een categorie met dezelfde sleutel bestaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveProgram" xml:space="preserve">
+    <value>Programma opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramSaved" xml:space="preserve">
+    <value>Het programma is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsIntro" xml:space="preserve">
+    <value>Elke toekenning voor het programmajaar. Toekenningen worden nooit bewerkt: boek een toekenning terug om ze in te trekken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Alle leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Alle categorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsCountFormat" xml:space="preserve">
+    <value>{0} toekenningen van {1} tot {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCredits" xml:space="preserve">
+    <value>Geen toekenningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Bron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label" xml:space="preserve">
+    <value>Label</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversalBadge" xml:space="preserve">
+    <value>Terugboeking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversedBadge" xml:space="preserve">
+    <value>Teruggedraaid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionPendingBadge" xml:space="preserve">
+    <value>Correctie gevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reverse" xml:space="preserve">
+    <value>Terugdraaien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCredit" xml:space="preserve">
+    <value>Toekenning toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCreditHelp" xml:space="preserve">
+    <value>Voor activiteiten die Resgrid niet registreert (een vervulde bestuursfunctie, een les die elders is gegeven). Het label is een korte operationele notitie, nooit een notitie over de persoon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelPlaceholder" xml:space="preserve">
+    <value>bv. Secretaris</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCredit" xml:space="preserve">
+    <value>Toekenning toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditAdded" xml:space="preserve">
+    <value>De toekenning is toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryReversed" xml:space="preserve">
+    <value>De toekenning is teruggeboekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionsIntro" xml:space="preserve">
+    <value>Aanvragen van leden om hun toekenningen te corrigeren. Bij goedkeuring worden de terugboeking en de gecorrigeerde toekenning aangemaakt; er wordt niets bewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAllCorrections" xml:space="preserve">
+    <value>Alle aanvragen tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowPendingCorrections" xml:space="preserve">
+    <value>Wachtende aanvragen tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCorrections" xml:space="preserve">
+    <value>Geen correctieaanvragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requested" xml:space="preserve">
+    <value>Aangevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputedCredit" xml:space="preserve">
+    <value>Betwiste toekenning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingCredit" xml:space="preserve">
+    <value>Ontbrekende toekenning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deny" xml:space="preserve">
+    <value>Weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionApproved" xml:space="preserve">
+    <value>De correctie is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionDenied" xml:space="preserve">
+    <value>De correctie is afgewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineIntro" xml:space="preserve">
+    <value>Uw punten voor het programmajaar en de toekenningen waarop ze gebaseerd zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTotalFormat" xml:space="preserve">
+    <value>{0} van {1} punten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdMet" xml:space="preserve">
+    <value>Jaar dienstcredit bereikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShortFormat" xml:space="preserve">
+    <value>{0} punten tekort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyCredits" xml:space="preserve">
+    <value>Mijn toekenningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dispute" xml:space="preserve">
+    <value>Correctie vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingCredit" xml:space="preserve">
+    <value>Een ontbrekende toekenning aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestCorrection" xml:space="preserve">
+    <value>Correctie vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputingFormat" xml:space="preserve">
+    <value>Correctie van de toekenning {0} van {1} (hoeveelheid {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingHelp" xml:space="preserve">
+    <value>Laat de puntenbeheerders weten wat er ontbreekt: de categorie, de datum, de hoeveelheid en de reden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestDisputeHelp" xml:space="preserve">
+    <value>Voer de juiste hoeveelheid in (0 om de toekenning te verwijderen) en de reden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectQuantity" xml:space="preserve">
+    <value>Juiste hoeveelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendRequest" xml:space="preserve">
+    <value>Aanvraag versturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyRequests" xml:space="preserve">
+    <value>Mijn aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Terugtrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionRequested" xml:space="preserve">
+    <value>Uw aanvraag is verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionWithdrawn" xml:space="preserve">
+    <value>Uw aanvraag is ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>De aanvraag kon niet worden voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Activiteitspunten zijn niet ingeschakeld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MembershipRequired" xml:space="preserve">
+    <value>Alleen leden van de organisatie kunnen activiteitspunten gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>U hebt niet het recht om dit te doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoProgram" xml:space="preserve">
+    <value>De organisatie heeft nog geen puntenprogramma.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidYear" xml:space="preserve">
+    <value>Dat programmajaar is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Sommige waarden zijn niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Iemand anders heeft dit intussen gewijzigd. Laad opnieuw en probeer het nogmaals.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidInput" xml:space="preserve">
+    <value>De aanvraag is onvolledig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CategoryNotFound" xml:space="preserve">
+    <value>Die categorie zit niet in het programma.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidQuantity" xml:space="preserve">
+    <value>Voer een hoeveelheid van maximaal 10.000 in (meer dan 0 voor een nieuwe toekenning).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Voer een geldige datum in die niet in de toekomst ligt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MemberNotFound" xml:space="preserve">
+    <value>Dat lid is geen actueel lid van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EntryNotFound" xml:space="preserve">
+    <value>Die toekenning is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotReverseReversal" xml:space="preserve">
+    <value>Een terugboeking kan niet worden teruggeboekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyReversed" xml:space="preserve">
+    <value>Die toekenning is al teruggeboekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonRequired" xml:space="preserve">
+    <value>Voer een reden in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonTooLong" xml:space="preserve">
+    <value>De reden mag maximaal 500 tekens bevatten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TooManyPending" xml:space="preserve">
+    <value>U hebt te veel openstaande aanvragen. Wacht eerst op een beslissing.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotCorrectReversal" xml:space="preserve">
+    <value>Een terugboeking kan niet worden gecorrigeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionPending" xml:space="preserve">
+    <value>Er is al een correctie van die toekenning in behandeling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionNotFound" xml:space="preserve">
+    <value>Die aanvraag is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotPending" xml:space="preserve">
+    <value>Over die aanvraag is al beslist of ze is al ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Volledig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Opmerking over volledigheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLocked" xml:space="preserve">
+    <value>De organisatie is vergrendeld voor onderhoud, dus de toekenningen zijn niet bijgewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

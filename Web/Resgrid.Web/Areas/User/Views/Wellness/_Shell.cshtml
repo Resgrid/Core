@@ -78,7 +78,7 @@ else if (access.WorkforceProGraceEndsUtc.HasValue)
 {
     <div class="alert alert-warning m-t-sm" role="status" id="workforce-pro-grace">
         <i class="fa fa-credit-card" aria-hidden="true"></i>
-        @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["WorkforcePro.Grace"].Value, access.WorkforceProGraceEndsUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentCulture))
+        @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["WorkforcePro.Grace"].Value, access.WorkforceProGraceEndsUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))
         <a asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@localizer["WorkforcePro.ViewAddon"]</a>
     </div>
 }

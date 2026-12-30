@@ -4,13 +4,15 @@
 @model Resgrid.Web.Areas.User.Models.Logs.LogExportView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Logs.Logs> localizer
 @inject IStringLocalizer<Resgrid.Localization.Common> commonLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     Layout = null;
     var logType = Model.WorkLog.LogType.HasValue ? (LogTypes)Model.WorkLog.LogType.Value : LogTypes.Run;
+    var logTypeName = await departmentTerms.RecordTypeAsync((int)logType);
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
 <head>
     <title>Resgrid | @localizer["LogReport"]</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -109,7 +111,7 @@
         <div class="col-xs-12">
             <div class="section-header">
                 @localizer["GeneralInformation"]
-                <span class="pull-right log-type-badge badge-@logType.ToString().ToLower()">@logType.ToString()</span>
+                <span class="pull-right log-type-badge badge-@logType.ToString().ToLower()">@logTypeName</span>
             </div>
             <table class="table table-condensed">
                 <tbody>
@@ -120,7 +122,7 @@
                         </td>
                         <td style="width: 25%;">
                             <strong><small>@localizer["LogType"]</small></strong>
-                            <span style="display: block;">@logType.ToString()</span>
+                            <span style="display: block;">@logTypeName</span>
                         </td>
                         <td style="width: 25%;">
                             <strong><small>@localizer["LoggedOn"]</small></strong>
@@ -238,7 +240,7 @@
                             </td>
                             <td style="width: 25%;">
                                 <strong><small>@localizer["CallPriority"]</small></strong>
-                                <span style="display: block;">@(((CallPriority)Model.WorkLog.Call.Priority).ToString())</span>
+                                <span style="display: block;">@BuiltInNames.ForEnum((CallPriority)Model.WorkLog.Call.Priority)</span>
                             </td>
                         </tr>
                         <tr>
@@ -492,7 +494,7 @@
                         <tr>
                             <th>@commonLocalizer["Units"]</th>
                             <th>@commonLocalizer["Dispatched"]</th>
-                            <th>@commonLocalizer["Enrotue"]</th>
+                            <th>@screenText["BuiltIn.Enroute"]</th>
                             <th>@commonLocalizer["OnScene"]</th>
                             <th>@commonLocalizer["Released"]</th>
                             <th>@commonLocalizer["InQuarters"]</th>
@@ -507,7 +509,7 @@
                                 ? Model.WorkLog.Users.Where(p => p.UnitId == logUnit.UnitId).ToList()
                                 : new List<LogUser>();
                             <tr>
-                                <td><strong>@(unit != null ? unit.Name : $"Unit #{logUnit.UnitId}")</strong></td>
+                                <td><strong>@(unit != null ? unit.Name : screenText["Logs.UnitNumber", logUnit.UnitId].Value)</strong></td>
                                 <td>@(logUnit.Dispatched.HasValue ? logUnit.Dispatched.Value.TimeConverterToString(Model.Department) : "—")</td>
                                 <td>@(logUnit.Enroute.HasValue ? logUnit.Enroute.Value.TimeConverterToString(Model.Department) : "—")</td>
                                 <td>@(logUnit.OnScene.HasValue ? logUnit.OnScene.Value.TimeConverterToString(Model.Department) : "—")</td>

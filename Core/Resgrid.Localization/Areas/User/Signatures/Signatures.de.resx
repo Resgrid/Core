@@ -1344,4 +1344,300 @@
   <data name="RefusalSendLimitReached" xml:space="preserve">
     <value>Ihre Abteilung hat ihr Sendelimit vorerst erreicht, daher wurde der Signaturlink nicht gesendet. Versuchen Sie es später erneut oder wenden Sie sich an den Resgrid-Support, wenn Sie mehr senden müssen.</value>
   </data>
+  <data name="SealReaderTrustHint" xml:space="preserve">
+    <value>Adobe Reader und andere PDF-Reader zeigen den Unterzeichner des Siegels als nicht verifiziert an („Gültigkeit unbekannt“), solange sie dem Siegelzertifikat dieser Website nicht vertrauen; das Siegel erkennt eine geänderte Datei trotzdem. Das Zertifikat und die Schritte, um ihm zu vertrauen, finden Sie auf der Resgrid-Vertrauensseite.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignButton" xml:space="preserve">
+    <value>Unterschreiben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedByOn" xml:space="preserve">
+    <value>Unterschrieben von {0} am {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointNotYours" xml:space="preserve">
+    <value>Sie können dies derzeit nicht unterschreiben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointSigned" xml:space="preserve">
+    <value>Unterschrieben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointStepUpRequired" xml:space="preserve">
+    <value>Für diese Unterschrift müssen Sie Ihre Identität erneut bestätigen (Step-up oder Passkey). Unterschreiben Sie erneut, um fortzufahren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNone" xml:space="preserve">
+    <value>Die Unterschrift wurde nicht gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedUnknownPoint" xml:space="preserve">
+    <value>Dieses Element kann nicht unterschrieben werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotFound" xml:space="preserve">
+    <value>Das zu unterschreibende Element wurde nicht gefunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotAllowed" xml:space="preserve">
+    <value>Sie dürfen dies derzeit nicht unterschreiben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedAlreadySigned" xml:space="preserve">
+    <value>Sie haben diese Version bereits unterschrieben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedRefused" xml:space="preserve">
+    <value>Die Unterschrift wurde abgelehnt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedModuleRefused" xml:space="preserve">
+    <value>Die Entscheidung konnte nicht erfasst werden, daher wurde die Unterschrift ungültig gemacht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentReportApprovalStatement" xml:space="preserve">
+    <value>Ich genehmige den Einsatzbericht {0} (Revision {1}, Inhaltscode {2}) als korrekt und vollständig zur Freigabe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalTitle" xml:space="preserve">
+    <value>Datensatz {0} genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalStatement" xml:space="preserve">
+    <value>Ich genehmige den Datensatz {0} als geprüft (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalAuthorCannotApprove" xml:space="preserve">
+    <value>Der Verfasser eines Datensatzes kann ihn nicht genehmigen; eine andere Person muss unterschreiben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureTitle" xml:space="preserve">
+    <value>{0} unterschreiben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureStatement" xml:space="preserve">
+    <value>Ich unterschreibe {0} und bestätige den Inhalt des Datensatzes wie angezeigt (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceTitle" xml:space="preserve">
+    <value>Genehmigung {0} ausstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceStatement" xml:space="preserve">
+    <value>Ich genehmige die Genehmigung {0} wie geprüft und stelle sie aus (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalTitle" xml:space="preserve">
+    <value>Feststellungen zu Fall {0} genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalStatement" xml:space="preserve">
+    <value>Ich genehmige die für den Ermittlungsfall {0} erfassten Feststellungen (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalTitle" xml:space="preserve">
+    <value>Freigabe {0} genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalStatement" xml:space="preserve">
+    <value>Ich genehmige die Herausgabe der Offenlegung {0} wie vorbereitet (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceTitle" xml:space="preserve">
+    <value>Bedingungen für {0} akzeptieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceStatement" xml:space="preserve">
+    <value>Ich akzeptiere die Bedingungen von {0} im Namen der Abteilung (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalTitle" xml:space="preserve">
+    <value>Ausgaben für Arbeitsauftrag {0} genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalStatement" xml:space="preserve">
+    <value>Ich genehmige die beantragten Ausgaben für Arbeitsauftrag {0} (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationTitle" xml:space="preserve">
+    <value>Arbeitsauftrag {0} prüfen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationStatement" xml:space="preserve">
+    <value>Ich bestätige, dass die Arbeit an Arbeitsauftrag {0} wie erfasst abgeschlossen ist (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessTitle" xml:space="preserve">
+    <value>Zählung {0} bezeugen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessStatement" xml:space="preserve">
+    <value>Ich habe die Inventurzählung {0} bezeugt und bestätige die gezählten Mengen wie erfasst (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureTitle" xml:space="preserve">
+    <value>Zeitbericht {0} unterschreiben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureStatement" xml:space="preserve">
+    <value>Ich unterschreibe den Zeitbericht {0} und bestätige Stunden, Geräte und Kosten wie erfasst (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationTitle" xml:space="preserve">
+    <value>{0} bestätigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationStatement" xml:space="preserve">
+    <value>Ich bestätige, dass das Nachweisdokument {0} wie hochgeladen aktuell und korrekt ist (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureTitle" xml:space="preserve">
+    <value>Tarifprofil {0} unterschreiben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureStatement" xml:space="preserve">
+    <value>Ich unterschreibe das Tarifprofil {0} wie für die Cal-OES-Erstattung geprüft (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureTitle" xml:space="preserve">
+    <value>F-42 für {0} unterschreiben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureStatement" xml:space="preserve">
+    <value>Ich unterschreibe den F-42-Datensatz für {0} als Unterzeichner der einsatzleistenden Behörde (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalTitle" xml:space="preserve">
+    <value>Zeitnachweis {0} genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalStatement" xml:space="preserve">
+    <value>Ich genehmige den Einsatz-Zeitnachweis {0} wie bescheinigt (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalTitle" xml:space="preserve">
+    <value>Entlassung für {0} genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalStatement" xml:space="preserve">
+    <value>Ich genehmige die Demobilisierung von {0} wie geplant (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationTitle" xml:space="preserve">
+    <value>Erklärung zu Interessenkonflikten für {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationStatement" xml:space="preserve">
+    <value>Ich erkläre, dass ich bei der Bestellanforderung {0} keinen Interessenkonflikt habe (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceTitle" xml:space="preserve">
+    <value>Wareneingang {0} annehmen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceStatement" xml:space="preserve">
+    <value>Ich nehme den Wareneingang {0} an und bestätige den Erhalt der Waren oder Leistungen wie erfasst (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalTitle" xml:space="preserve">
+    <value>Zweite Genehmigung für Importlauf {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalStatement" xml:space="preserve">
+    <value>Ich erteile die zweite Genehmigung für den Importlauf {0} wie in der Vorschau gezeigt (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationTitle" xml:space="preserve">
+    <value>Schulung {0} bestätigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationStatement" xml:space="preserve">
+    <value>Ich bestätige die Schulungseinreichung {0} wie geprüft (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalTitle" xml:space="preserve">
+    <value>Tausch {0} genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalStatement" xml:space="preserve">
+    <value>Ich genehmige den Schichttausch {0} (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffTitle" xml:space="preserve">
+    <value>Disponentenplatz {0} abmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffStatement" xml:space="preserve">
+    <value>Ich melde mich vom Disponentenplatz für {0} ab (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotReady" xml:space="preserve">
+    <value>Dies kann im aktuellen Zustand nicht unterschrieben werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotAllowed" xml:space="preserve">
+    <value>Sie sind nicht berechtigt, dies zu unterschreiben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonSeparation" xml:space="preserve">
+    <value>Das Mitglied, das dies erstellt oder beantragt hat, kann es nicht unterschreiben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonDecided" xml:space="preserve">
+    <value>Darüber wurde bereits entschieden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointLmsClassRosterSignOffStatement" xml:space="preserve">
+    <value>Ich zeichne die Teilnehmerliste von {0} am {1} ab: {2} anwesend, wie erfasst (Inhaltscode {3}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationStatement" xml:space="preserve">
+    <value>Ich bestätige, dass {0} eine Papierfassung von {1} unterschrieben hat (Inhaltscode {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationProtectedStatement" xml:space="preserve">
+    <value>Ich bestätige, dass die Person, deren Namen ich erfasst habe, eine Papierfassung von {0} unterschrieben hat (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureTitle" xml:space="preserve">
+    <value>Auf Papier unterschrieben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureHelp" xml:space="preserve">
+    <value>Verwenden Sie dies, wenn die Person eine Papierfassung statt in Resgrid unterschrieben hat. Erfassen Sie ihren Namen; Ihre eigene Bestätigung wird damit gespeichert und an diese Version gebunden. Bewahren Sie die Papierfassung gemäß Ihren Aufbewahrungsregeln auf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameLabel" xml:space="preserve">
+    <value>Name der unterzeichnenden Person</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureSubmit" xml:space="preserve">
+    <value>Papierunterschrift erfassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecorded" xml:space="preserve">
+    <value>Papierunterschrift erfasst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureListTitle" xml:space="preserve">
+    <value>Papierunterschriften</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecordedBy" xml:space="preserve">
+    <value>Erfasst von {0} am {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameRequired" xml:space="preserve">
+    <value>Geben Sie den Namen der unterzeichnenden Person ein (bis zu 200 Zeichen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureUnavailable" xml:space="preserve">
+    <value>Dieses Element nimmt keine Papierunterschrift an oder wurde nicht gefunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNotRecorded" xml:space="preserve">
+    <value>Der Name konnte bei diesem Element nicht gespeichert werden, daher wurde nichts erfasst.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

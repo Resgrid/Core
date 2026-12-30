@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="IndexPageTitle" xml:space="preserve">
+    <value>Groepen van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupsHeading" xml:space="preserve">
+    <value>Groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddNewGroup" xml:space="preserve">
+    <value>Nieuwe groep toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddNewGroupTitle" xml:space="preserve">
+    <value>Een nieuwe groep toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>Groepsnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Parent" xml:space="preserve">
+    <value>Bovenliggende groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchEmail" xml:space="preserve">
+    <value>E-mail voor alarmering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageEmail" xml:space="preserve">
+    <value>E-mail voor berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Organizational" xml:space="preserve">
+    <value>Organisatorisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Geofence" xml:space="preserve">
+    <value>Geofence</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupPageTitle" xml:space="preserve">
+    <value>Groep verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupHeading" xml:space="preserve">
+    <value>Groep verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupConfirmQuestion" xml:space="preserve">
+    <value>Weet u zeker dat u deze groep wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupWarning" xml:space="preserve">
+    <value>Als u ervoor kiest deze groep te verwijderen, wordt de informatie van de groep, bijvoorbeeld de adressen voor alarmering en berichten, samen met de groep verwijderd en kan ze niet meer worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupActiveUsersWarning" xml:space="preserve">
+    <value>Deze groep heeft actieve gebruikers; u moet de gebruikers verplaatsen of verwijderen om de groep te kunnen verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupChildGroupsWarning" xml:space="preserve">
+    <value>Deze groep heeft onderliggende groepen. U moet de onderliggende groep verplaatsen of verwijderen vóór u de groep verwijdert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupUnitsWarning" xml:space="preserve">
+    <value>Aan deze groep zijn eenheden toegewezen. U moet de eenheid naar een andere postgroep verplaatsen of de eenheid verwijderen om de groep te kunnen verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupShiftsWarning" xml:space="preserve">
+    <value>Aan deze groep zijn shiftgroepen toegewezen. U moet die shiftgroepen (shifts toegewezen aan een post\groep) verwijderen om de groep te kunnen verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupCheckboxHint" xml:space="preserve">
+    <value>Klik op het selectievakje hieronder om deze groep te verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupPermanentWarning" xml:space="preserve">
+    <value>Als u ervoor kiest deze groep te verwijderen, wordt onderstaande informatie definitief verwijderd. Deze bewerking kan niet ongedaan worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupDataDeleted" xml:space="preserve">
+    <value>Gegevens die worden verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupDataGroupData" xml:space="preserve">
+    <value>Groepsgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupDataPersonnelMemberships" xml:space="preserve">
+    <value>Groepslidmaatschappen van personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupDataUnitMemberships" xml:space="preserve">
+    <value>Groepslidmaatschappen van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupDataInventory" xml:space="preserve">
+    <value>Voorraad van de groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupDataShiftData" xml:space="preserve">
+    <value>Shiftgegevens van de groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeleteLabel" xml:space="preserve">
+    <value>Verwijderen bevestigen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteGroupButton" xml:space="preserve">
+    <value>Groep verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewGroupPageTitle" xml:space="preserve">
+    <value>Nieuwe groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewGroupHeading" xml:space="preserve">
+    <value>Nieuwe groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupType" xml:space="preserve">
+    <value>Type groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrganizationalGroup" xml:space="preserve">
+    <value>Organisatorische groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationGroup" xml:space="preserve">
+    <value>Postgroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParentGroup" xml:space="preserve">
+    <value>Bovenliggende groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationAddress" xml:space="preserve">
+    <value>Adres van de post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationAddressDescription" xml:space="preserve">
+    <value>Postgroepen vereisen een fysieke locatie (omdat personeel en eenheden erop kunnen reageren). Voer een adres, GPS-coördinaten of een what3words-adres in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Street" xml:space="preserve">
+    <value>Straat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>Gemeente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateProvince" xml:space="preserve">
+    <value>Staat/provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZipPostalCode" xml:space="preserve">
+    <value>Postcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Land</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Or" xml:space="preserve">
+    <value>Of</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GpsCoordinates" xml:space="preserve">
+    <value>GPS-coördinaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LatitudeHint" xml:space="preserve">
+    <value>Breedtegraad (decimale notatie: bv. 39.1517)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LongitudeHint" xml:space="preserve">
+    <value>Lengtegraad (decimale notatie: bv. -119.4571)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="What3WordsAddress" xml:space="preserve">
+    <value>what3words-adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="What3WordsHint" xml:space="preserve">
+    <value>w3w-adres (bv. humble.echo.sticky)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintNodePrinter" xml:space="preserve">
+    <value>PrintNode-printer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintNodeDescription" xml:space="preserve">
+    <value>PrintNode is een dienst waarmee we afdruktaken via een lokale computer of server in uw netwerk naar een specifieke printer kunnen sturen. U moet een actief PrintNode-account hebben en de software ervan geïnstalleerd met een actieve printer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectPrinter" xml:space="preserve">
+    <value>Printer selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsersOneGroupNote" xml:space="preserve">
+    <value>Gebruikers kunnen maar in één groep tegelijk zitten. Als u uw gebruiker niet in de lijst ziet, zit die al in een groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupAdmins" xml:space="preserve">
+    <value>Groepsbeheerders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupUsers" xml:space="preserve">
+    <value>Groepsgebruikers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveGroup" xml:space="preserve">
+    <value>Groep opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApiKey" xml:space="preserve">
+    <value>API-sleutel:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GetPrinters" xml:space="preserve">
+    <value>Printers ophalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Printer" xml:space="preserve">
+    <value>Printer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditGroupPageTitle" xml:space="preserve">
+    <value>Groep bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditGroupHeading" xml:space="preserve">
+    <value>Groep bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintCallsToPrinter" xml:space="preserve">
+    <value>Interventies afdrukken op printer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintCallsToPrinterHint" xml:space="preserve">
+    <value>Als u deze optie inschakelt, wordt een interventie op de geselecteerde printer afgedrukt wanneer een eenheid of persoon van deze groep aan een interventie wordt gekoppeld (gealarmeerd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsExternal" xml:space="preserve">
+    <value>Externe middelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsExternalHint" xml:space="preserve">
+    <value>De eenheden en personen in deze groep, en in elke groep eronder, behoren tot een andere organisatie (bijstand, een noodcentrale). Dispatch en BigBoard laten ze uit hun lijsten, kaarten en tellingen tot iemand ervoor kiest ze te tonen. Inzetvoorstellen kunnen ze nog steeds kiezen, en ze verschijnen bij elke interventie waarnaar ze worden gestuurd. Ze worden nooit automatisch naar een wachtende interventie gestuurd. Ze worden niet gealarmeerd voor interventies, tenzij Externe middelen alarmeren aanstaat in de alarmeringsinstellingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalBadge" xml:space="preserve">
+    <value>Extern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeofencePageTitle" xml:space="preserve">
+    <value>Grens van de groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeofenceHeading" xml:space="preserve">
+    <value>Grens van de groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeofenceStationBreadcrumb" xml:space="preserve">
+    <value>Grens van de groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeofenceDescription" xml:space="preserve">
+    <value>Hieronder kunt u de grens van deze groep tekenen: het uitrukgebied van een post of het werkingsgebied van een organisatorische groep. Interventies binnen die grens horen bij deze groep voor alarmering per groep en aanbevelingen op basis van posten. Klik op de kaart om het eerste punt te plaatsen, blijf klikken om lijnen toe te voegen tot het gebied gesloten is, en sla dan op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DistrictColor" xml:space="preserve">
+    <value>Kleur van het district</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveGeofence" xml:space="preserve">
+    <value>Geofence opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearGeofence" xml:space="preserve">
+    <value>Geofence wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

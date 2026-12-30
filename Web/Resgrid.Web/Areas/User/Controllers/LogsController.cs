@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
@@ -125,7 +126,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (model.LogType == LogTypes.Work && String.IsNullOrWhiteSpace(form["nonUnitPersonnel"]))
 			{
-				model.ErrorMessage = "You need to specify at least 1 person to be part of the work log.";
+				model.ErrorMessage = ScreenTexts.Get("Logs.WorkLogPersonRequired");
 				return View(model);
 			}
 
@@ -147,10 +148,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 								if (extension != ".jpg" && extension != ".jpeg" && extension != ".png" && extension != ".gif" && extension != ".pdf" &&
 										extension != ".doc" && extension != ".docx" && extension != ".ppt" && extension != ".pptx" && extension != ".pps" &&
 										extension != ".ppsx" && extension != ".odt" && extension != ".xls" && extension != ".xlsx" && extension != ".txt" && extension != ".rtf")
-									model.ErrorMessage = string.Format("File type ({0}) is not importable.", extension);
+									model.ErrorMessage = ScreenTexts.Get("Msg.Profile.FileTypeInvalid", extension);
 
 								if (file.Length > 10000000)
-									model.ErrorMessage = "Document is too large, must be smaller then 10MB.";
+									model.ErrorMessage = ScreenTexts.Get("Msg.Profile.FileTooLarge");
 							}
 						}
 					}
@@ -410,7 +411,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				Logging.LogException(ex);
 
-				model.ErrorMessage = "We encountered an error trying to save your log. Please check your form to ensure it's properly filled out and try again.";
+				model.ErrorMessage = ScreenTexts.Get("Logs.SaveError");
 				return View(model);
 			}
 
@@ -691,9 +692,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					var logMonth = new TrainingMonthJson();
 					logMonth.MonthNumber = i;
-					logMonth.Month = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i);
+					logMonth.Month = CultureInfo.CurrentUICulture.DateTimeFormat.GetMonthName(i);
 
-					string type = "No Course";
+					string type = ScreenTexts.Get("Logs.NoCourse");
 					if (!String.IsNullOrWhiteSpace(monthLog.Key))
 						type = monthLog.Key;
 
@@ -775,12 +776,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				logTypes.Add(new SelectListItem { Value = type.ToString(), Text = await _terms.RecordTypeAsync((int)type) });
 			model.Types = new SelectList(logTypes, "Value", "Text", model.LogType.ToString());
 			model.CallPriorities = model.CallPriority.ToSelectList();
-			model.Users.Add(String.Empty, "Not Applicable");
+			model.Users.Add(String.Empty, ScreenTexts.Get("Logs.NotApplicable"));
 			await model.SetUsers(await _departmentsService.GetAllUsersForDepartment(DepartmentId));
 			var groups = new List<DepartmentGroup>();
 			groups.Add(new DepartmentGroup
 			{
-				Name = "Not Applicable"
+				Name = ScreenTexts.Get("Logs.NotApplicable")
 			});
 			groups.AddRange(await _departmentGroupsService.GetAllStationGroupsForDepartmentAsync(DepartmentId));
 			model.Stations = groups;
@@ -788,7 +789,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			List<CallType> types = new List<CallType>();
 			types.Add(new CallType { CallTypeId = 0, Type = "No Type" });
 			types.AddRange(await _callsService.GetCallTypesForDepartmentAsync(DepartmentId));
-			model.CallTypes = new SelectList(types, "Type", "Type");
+			// The posted value stays "No Type" (compared when the log is saved); only the shown text is translated.
+			model.CallTypes = new SelectList(types.Select(t => new SelectListItem { Value = t.Type, Text = t.CallTypeId == 0 ? ScreenTexts.Get("Lists.NoType") : t.Type }), "Value", "Text");
 
 			return model;
 		}

@@ -9,6 +9,7 @@ using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Web.Areas.User.Models.Routes;
 using Resgrid.Web.Areas.User.Models.Units;
 
@@ -86,7 +87,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 				catch (System.Text.Json.JsonException)
 				{
-					ModelState.AddModelError(nameof(model.PendingStopsJson), "Stop data is invalid and could not be parsed.");
+					ModelState.AddModelError(nameof(model.PendingStopsJson), ScreenTexts.Get("Routes.StopDataInvalid"));
 				}
 			}
 
@@ -419,11 +420,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var plan = await _routeService.GetRoutePlanByIdAsync(routePlanId);
 			if (plan == null || plan.DepartmentId != DepartmentId)
-				return Json(new { success = false, message = "Not found" });
+				return Json(new { success = false, message = ScreenTexts.Get("Routes.PlanNotFound") });
 
 			// Coordinates come from script as invariant numbers; model binding would read "39.5" as 395 under a German UI.
 			if (!TryParseCoordinates(latitude, longitude, out var stopLatitude, out var stopLongitude))
-				return Json(new { success = false, message = "Invalid location" });
+				return Json(new { success = false, message = ScreenTexts.Get("Routes.InvalidLocation") });
 
 			var existingStops = await _routeService.GetRouteStopsForPlanAsync(routePlanId);
 
@@ -569,7 +570,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			catch (InvalidOperationException ex)
 			{
 				// Unit already has an active route — let the user pick a different unit.
-				ModelState.AddModelError(nameof(model.SelectedUnitId), ex.Message);
+				ModelState.AddModelError(nameof(model.SelectedUnitId),
+					ex is RouteInProgressException running ? ScreenTexts.Get(running.Paused ? "Routes.UnitRoutePaused" : "Routes.UnitRouteActive") : ex.Message);
 				model.Plan = plan;
 				model.Units = (await _unitsService.GetUnitsForDepartmentAsync(DepartmentId)).ToList();
 				return View(model);

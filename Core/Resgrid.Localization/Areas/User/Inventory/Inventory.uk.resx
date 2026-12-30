@@ -813,4 +813,13 @@
   <data name="InvalidParLevel" xml:space="preserve">
     <value>Кожне місце може мати один мінімум, 0 або більше.</value>
   </data>
+  <data name="CountWitnessSignatureRequired" xml:space="preserve">
+    <value>Підрахунок засвідчується електронним підписом на сторінці підрахунку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountWitnessSignatureHelp" xml:space="preserve">
+    <value>Незалежний свідок підписує цей підрахунок електронним підписом. Підпис завершує підрахунок. Знімок має бути актуальним.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationHolderExists" xml:space="preserve"><value>Ця станція, підрозділ, особа або контейнер уже має місце зберігання. Скористайтеся наявним або додайте місце зберігання типу «Об’єкт», указавши наявне як батьківський елемент.</value><comment>machine-translated</comment></data>
 </root>

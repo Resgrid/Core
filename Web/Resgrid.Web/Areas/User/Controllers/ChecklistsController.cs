@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model.Checklists;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
@@ -174,7 +175,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(11 * 1024 * 1024)]
 		public async Task<IActionResult> Upload(string id, string itemId, IFormFile file)
 		{
-			if (file == null || file.Length > 10 * 1024 * 1024) return BadRequest(new { message = "Choose an evidence image up to 10 MB." });
+			if (file == null || file.Length > 10 * 1024 * 1024) return BadRequest(new { message = ScreenTexts.Get("Checklists.EvidenceImageLimit") });
 			using var stream = new MemoryStream(); await file.CopyToAsync(stream);
 			await _checklists.AddFileAsync(Actor, id, itemId, file.FileName, file.ContentType, stream.ToArray());
 			var run = await _checklists.GetRunAsync(Actor, id); return Json(new { revision = run.Completion.Revision, files = run.Files });

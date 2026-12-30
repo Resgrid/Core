@@ -62,6 +62,7 @@
     "es": "Conectar la actividad del servicio con costes y facturación",
     "fr": "Relier l’activité de service aux coûts et à la facturation",
     "it": "Collegare l’attività di servizio a costi e fatturazione",
+    "nl": "Dienstactiviteiten koppelen aan kosten en facturatie",
     "pl": "Łącz działania usługowe z kosztami i fakturowaniem",
     "sv": "Koppla verksamheten till kostnader och fakturering",
     "uk": "Пов’яжіть діяльність служби з витратами й рахунками"
@@ -79,6 +80,7 @@
         "es": "¿Qué conecta el módulo de negocio?",
         "fr": "Que relie le module de gestion ?",
         "it": "Che cosa collega il modulo gestionale?",
+        "nl": "Wat verbindt de bedrijfsmodule?",
         "pl": "Co łączy moduł biznesowy?",
         "sv": "Vad kopplar affärsmodulen ihop?",
         "uk": "Що поєднує бізнес-модуль?"
@@ -94,6 +96,7 @@
             "es": "Radios con repetidores",
             "fr": "Les radios aux relais",
             "it": "Radio e ripetitori",
+            "nl": "Radio's met relaiszenders",
             "pl": "Radiotelefony z przemiennikami",
             "sv": "Radio med repeatrar",
             "uk": "Рації з ретрансляторами"
@@ -109,6 +112,7 @@
             "es": "El servicio que presta con sus costes y facturación",
             "fr": "Le service rendu à ses coûts et à sa facturation",
             "it": "Il servizio fornito ai suoi costi e alla fatturazione",
+            "nl": "De dienst die u levert met de kosten en facturatie ervan",
             "pl": "Świadczone usługi z ich kosztami i fakturowaniem",
             "sv": "Tjänsten ni utför med dess kostnader och fakturering",
             "uk": "Надані послуги з їхніми витратами та рахунками"
@@ -124,6 +128,7 @@
             "es": "Unidades con dispositivos GPS",
             "fr": "Les unités aux balises GPS",
             "it": "Mezzi e dispositivi GPS",
+            "nl": "Eenheden met GPS-toestellen",
             "pl": "Jednostki z urządzeniami GPS",
             "sv": "Enheter med GPS-enheter",
             "uk": "Підрозділи з GPS-пристроями"
@@ -143,6 +148,7 @@
         "es": "¿Qué registra una factura?",
         "fr": "Que consigne une facture ?",
         "it": "Che cosa registra una fattura?",
+        "nl": "Wat registreert een factuur?",
         "pl": "Co rejestruje faktura?",
         "sv": "Vad registrerar en faktura?",
         "uk": "Що фіксує рахунок?"
@@ -158,6 +164,7 @@
             "es": "La formación de un miembro",
             "fr": "La formation d’un membre",
             "it": "La formazione di un membro",
+            "nl": "De opleiding van een lid",
             "pl": "Szkolenia członka",
             "sv": "En medlems utbildning",
             "uk": "Навчання учасника"
@@ -173,6 +180,7 @@
             "es": "La ubicación de una unidad",
             "fr": "La position d’une unité",
             "it": "La posizione di un mezzo",
+            "nl": "De locatie van een eenheid",
             "pl": "Lokalizację jednostki",
             "sv": "En enhets position",
             "uk": "Місцезнаходження підрозділу"
@@ -188,6 +196,7 @@
             "es": "Lo que se prestó y lo que se debe",
             "fr": "Ce qui a été fourni et ce qui est dû",
             "it": "Che cosa è stato fornito e quanto è dovuto",
+            "nl": "Wat er is geleverd en wat er verschuldigd is",
             "pl": "Co wykonano i ile się należy",
             "sv": "Vad som tillhandahållits och vad som är skuldigt",
             "uk": "Що надано і скільки належить сплатити"
@@ -207,6 +216,7 @@
         "es": "La facturación de Resgrid no tiene relación con el trabajo registrado en las llamadas.",
         "fr": "La facturation dans Resgrid n’a aucun lien avec le travail consigné sur les interventions.",
         "it": "La fatturazione in Resgrid non ha nulla a che fare con il lavoro registrato sulle chiamate.",
+        "nl": "Facturatie in Resgrid heeft niets te maken met het werk dat bij interventies wordt geregistreerd.",
         "pl": "Fakturowanie w Resgrid nie ma związku z pracą zapisaną przy zgłoszeniach.",
         "sv": "Fakturering i Resgrid har inget med arbetet som registreras på larm att göra.",
         "uk": "Рахунки в Resgrid ніяк не пов’язані з роботою, зафіксованою у викликах."

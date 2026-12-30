@@ -57,12 +57,25 @@
 					<div class="form-group"><div class="col-sm-offset-3 col-sm-9"><label class="checkbox-inline"><input type="checkbox" name="recommendsAmendment" value="true" checked="@c.RecommendsIncidentAmendment" disabled="@(!Model.CanWrite || pendingReview)" /> @L["RecommendsAmendment"]</label><span class="help-block">@L["RecommendsAmendmentHelp"]</span></div></div>
 					@if (Model.CanWrite && !pendingReview) { <div class="form-group"><div class="col-sm-offset-3 col-sm-9"><button class="btn btn-primary btn-sm"><i class="fa fa-flag"></i> @L["RecordFindings"]</button></div></div> }
 				</form>
+				@* e-Sign §20: approving the findings is an L2 signature; signing records the approval (a Lead or Reviewer who did not author them signs
+				   while they await approval; once approved the panel shows who signed). *@
 				@if (pendingReview && Model.CanReview && !c.IsClosed)
 				{
 					<hr />
 					<p>@L["ApproveFindingsHint"]</p>
-					<form method="post" style="display:inline" asp-controller="RecordInvestigations" asp-action="ApproveFindings" asp-route-area="User">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.RmsInvestigationCaseId" /><button class="btn btn-success btn-sm"><i class="fa fa-check"></i> @L["ApproveFindings"]</button></form>
+					@if (Model.ApproveBySignature)
+					{
+						@await Component.InvokeAsync("SignaturePoint", new { kind = SignatureSubjectKinds.InvestigationFindingsApproval, subjectId = c.RmsInvestigationCaseId, returnUrl })
+					}
+					else
+					{
+						<form method="post" style="display:inline" asp-controller="RecordInvestigations" asp-action="ApproveFindings" asp-route-area="User">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.RmsInvestigationCaseId" /><button class="btn btn-success btn-sm"><i class="fa fa-check"></i> @L["ApproveFindings"]</button></form>
+					}
 					<form method="post" class="form-inline m-t-xs" asp-controller="RecordInvestigations" asp-action="ReturnFindings" asp-route-area="User">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.RmsInvestigationCaseId" /><input class="form-control input-sm" name="reason" maxlength="1000" placeholder="@L["ReasonText"]" required /> <button class="btn btn-warning btn-sm">@L["ReturnFindings"]</button></form>
+				}
+				else if (Model.ApproveBySignature && c.FindingsApprovedOn.HasValue)
+				{
+					@await Component.InvokeAsync("SignaturePoint", new { kind = SignatureSubjectKinds.InvestigationFindingsApproval, subjectId = c.RmsInvestigationCaseId, returnUrl })
 				}
 			</div></div>
 			<div class="ibox"><div class="ibox-title"><h5>@L["CaseMembers"]</h5></div><div class="ibox-content">

@@ -202,6 +202,22 @@ namespace Resgrid.Model.Services
 		Task<List<DepartmentGroupMember>> GetAllMembersForGroupAsync(int groupId);
 
 		/// <summary>
+		/// The department's external groups: those flagged <see cref="DepartmentGroup.IsExternal"/> and every group beneath
+		/// them. Read fresh, so ticking the box shows at once. Empty when the department has none.
+		/// </summary>
+		/// <param name="departmentId">The department identifier.</param>
+		/// <returns>Task&lt;HashSet&lt;System.Int32&gt;&gt;.</returns>
+		Task<HashSet<int>> GetExternalGroupIdsAsync(int departmentId);
+
+		/// <summary>
+		/// The members of a group and of every group above it (the organizational group over a station, and so on up).
+		/// Someone in a parent group covers the groups beneath it when unit visibility is locked to group.
+		/// </summary>
+		/// <param name="groupId">The group identifier.</param>
+		/// <returns>Task&lt;List&lt;DepartmentGroupMember&gt;&gt;.</returns>
+		Task<List<DepartmentGroupMember>> GetAllMembersForGroupAndAncestorsAsync(int groupId);
+
+		/// <summary>
 		/// Gets all members for group and child groups.
 		/// </summary>
 		/// <param name="group">The group.</param>

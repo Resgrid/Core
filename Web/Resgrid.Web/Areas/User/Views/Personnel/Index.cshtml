@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.PersonnelModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Personnel.Person> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> profileLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Wellness.Wellness> wellnessLocalizer
 @inject Resgrid.Model.Services.IWorkforceProAccessService workforceProAccess
@@ -80,7 +81,7 @@
                         {
                             @Html.Raw("<div id='personnelTab-1' class='personnelTabPannel'>")
                             @Html.Raw("<div class='table-responsive'><table class='table table-striped' id='personnelTable1' data-page-length='100' width='100%'>")
-                            @Html.Raw($"<thead><tr><th class='span1' data-searchable='false' data-orderable='false' data-width='20px'><input type='checkbox' class='checkAllPersonnel' value='-1'/></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Roles"].Value)}</th><th>{Html.Encode(commonLocalizer["Staffing"].Value)}</th><th>{Html.Encode(commonLocalizer["Status"].Value)}</th><th>{Html.Encode(localizer["State"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStaffing"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStatus"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead>")
+                            @Html.Raw($"<thead><tr><th class='span1' data-searchable='false' data-orderable='false' data-width='20px'><input type='checkbox' class='checkAllPersonnel' value='-1'/></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Roles"].Value)}</th><th>{Html.Encode(commonLocalizer["StaffingColumn"].Value)}</th><th>{Html.Encode(commonLocalizer["Status"].Value)}</th><th>{Html.Encode(localizer["State"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStaffing"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStatus"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead>")
                             @Html.Raw("<tbody id='personnelGroups_-1'>")
 
                             foreach (var person in Model.Persons)
@@ -98,14 +99,14 @@
 
                                 if (personStatus != null)
                                 {
-                                    stateText = personStatus.ButtonText;
+                                    stateText = personStatus.DisplayText();
                                     stateColor = personStatus.ButtonColor;
                                     stateTextColor = personStatus.TextColor;
                                 }
 
                                 if (personStaffing != null)
                                 {
-                                    staffingText = personStaffing.ButtonText;
+                                    staffingText = personStaffing.DisplayText();
                                     staffingColor = personStaffing.ButtonColor;
                                     staffingTextColor = personStaffing.TextColor;
                                 }
@@ -133,7 +134,7 @@
                             @Html.Raw("<div id='personnelTab0' class='personnelTabPannel' style='display: none;'>")
 
                             @Html.Raw("<div class='table-responsive'><table class='table table-striped' id='personnelTable0' data-page-length='100' width='100%'>")
-                            @Html.Raw($"<thead><tr><th class='span1' data-searchable='false' data-orderable='false' data-width='20px'><input type='checkbox' class='checkAllPersonnel' value='0'/></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Roles"].Value)}</th><th>{Html.Encode(commonLocalizer["Staffing"].Value)}</th><th>{Html.Encode(commonLocalizer["Status"].Value)}</th><th>{Html.Encode(localizer["State"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStaffing"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStatus"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead>")
+                            @Html.Raw($"<thead><tr><th class='span1' data-searchable='false' data-orderable='false' data-width='20px'><input type='checkbox' class='checkAllPersonnel' value='0'/></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Roles"].Value)}</th><th>{Html.Encode(commonLocalizer["StaffingColumn"].Value)}</th><th>{Html.Encode(commonLocalizer["Status"].Value)}</th><th>{Html.Encode(localizer["State"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStaffing"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStatus"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead>")
                             @Html.Raw("<tbody id='personnelGroups_0'>")
 
                             if (ungroupedPersonnel2 != null && ungroupedPersonnel2.Any())
@@ -153,14 +154,14 @@
 
                                     if (personStatus != null)
                                     {
-                                        stateText = personStatus.ButtonText;
+                                        stateText = personStatus.DisplayText();
                                         stateColor = personStatus.ButtonColor;
                                         stateTextColor = personStatus.TextColor;
                                     }
 
                                     if (personStaffing != null)
                                     {
-                                        staffingText = personStaffing.ButtonText;
+                                        staffingText = personStaffing.DisplayText();
                                         staffingColor = personStaffing.ButtonColor;
                                         staffingTextColor = personStaffing.TextColor;
                                     }
@@ -200,7 +201,7 @@
                                 @Html.Raw($"<div id='personnelTab{Model.Groups[i].DepartmentGroupId}' class='personnelTabPannel' style='display: none;width: 100%;'>")
 
                                 @Html.Raw("<div class='table-responsive'><table class='table table-striped' data-page-length='100' width='100%'>")
-                                @Html.Raw($"<thead><tr><th class='span1' data-searchable='false' data-orderable='false' data-width='20px'><input type='checkbox' class='checkAllPersonnel' value='{Model.Groups[i].DepartmentGroupId}'/></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Roles"].Value)}</th><th>{Html.Encode(commonLocalizer["Staffing"].Value)}</th><th>{Html.Encode(commonLocalizer["Status"].Value)}</th><th>{Html.Encode(localizer["State"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStaffing"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStatus"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead>")
+                                @Html.Raw($"<thead><tr><th class='span1' data-searchable='false' data-orderable='false' data-width='20px'><input type='checkbox' class='checkAllPersonnel' value='{Model.Groups[i].DepartmentGroupId}'/></th><th>{Html.Encode(commonLocalizer["Name"].Value)}</th><th>{Html.Encode(commonLocalizer["Roles"].Value)}</th><th>{Html.Encode(commonLocalizer["StaffingColumn"].Value)}</th><th>{Html.Encode(commonLocalizer["Status"].Value)}</th><th>{Html.Encode(localizer["State"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStaffing"].Value)}</th><th data-searchable='false' data-orderable='false'>{Html.Encode(localizer["SetStatus"].Value)}</th><th data-searchable='false' data-orderable='false'></th></tr></thead>")
                                 @Html.Raw($"<tbody id='personnelGroups_{Model.Groups[i].DepartmentGroupId}'>")
 
                                 if (groupPersons != null && groupPersons.Any())
@@ -220,14 +221,14 @@
 
                                         if (personStatus != null)
                                         {
-                                            stateText = personStatus.ButtonText;
+                                            stateText = personStatus.DisplayText();
                                             stateColor = personStatus.ButtonColor;
                                             stateTextColor = personStatus.TextColor;
                                         }
 
                                         if (personStaffing != null)
                                         {
-                                            staffingText = personStaffing.ButtonText;
+                                            staffingText = personStaffing.DisplayText();
                                             staffingColor = personStaffing.ButtonColor;
                                             staffingTextColor = personStaffing.TextColor;
                                         }
@@ -291,7 +292,7 @@
                 </div>
                 <div class="form-group">
                     <label class="control-label">
-                        @commonLocalizer["Destination"]
+                        @screenText["Shared.Destination"]
                     </label>
                     <div class="controls">
                         <select name="PersonnelStatusDestinationDropdown"
@@ -341,7 +342,7 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label class=" control-label">
-                        @commonLocalizer["Staffing"]
+                        @commonLocalizer["StaffingColumn"]
                     </label>
                     <div class="controls">
                         <select name="PersonnelStaffingDropdown" id="PersonnelStaffingDropdown"></select>
@@ -396,7 +397,7 @@
                 </div>
                 <div class="form-group">
                     <label class="control-label">
-                        @commonLocalizer["Destination"]
+                        @screenText["Shared.Destination"]
                     </label>
                     <div class="controls">
                         <select name="SelectedPersonnelStatusDestinationDropdown"
@@ -445,7 +446,7 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label class=" control-label">
-                        @commonLocalizer["Staffing"]
+                        @commonLocalizer["StaffingColumn"]
                     </label>
                     <div class="controls">
                         <select name="SelectedPersonnelStaffingDropdown"

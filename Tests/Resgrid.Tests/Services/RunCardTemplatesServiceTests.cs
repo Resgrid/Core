@@ -129,6 +129,31 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task a_template_applied_in_dutch_is_dutch_and_reuses_the_packages_made_in_english()
+		{
+			await _service.ApplyAsync(DepartmentId, "fire-structure-first-alarm", "admin");
+			var english = _savedPackages.ToList();
+			_packages.Setup(x => x.GetPackagesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(() => english.Take(1).ToList());
+
+			var culture = System.Globalization.CultureInfo.CurrentUICulture;
+			try
+			{
+				System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("nl");
+				var preview = await _service.PreviewAsync(DepartmentId, "fire-structure-first-alarm");
+				preview.CanApply.Should().BeTrue("the department's English unit types still match");
+				preview.PackagesReused.Should().Equal(english[0].Name);
+				preview.PackagesCreated.Should().HaveCount(english.Count - 1);
+				preview.PackagesCreated.Should().NotContain(english.Select(p => p.Name));
+
+				_savedPackages.Clear();
+				(await _service.ApplyAsync(DepartmentId, "fire-structure-first-alarm", "admin")).Success.Should().BeTrue();
+				_savedPackages.Should().HaveCount(english.Count - 1);
+				_savedCard.Name.Should().Be(SeedContentLocalization.Translate(SeedContentLocalization.RunCardTemplates, Resgrid.Model.RunCards.RunCardTemplateCatalog.GetById("fire-structure-first-alarm").Name, "nl"));
+			}
+			finally { System.Globalization.CultureInfo.CurrentUICulture = culture; }
+		}
+
+		[Test]
 		public async Task apply_builds_the_decision_graph_with_package_ids()
 		{
 			var result = await _service.ApplyAsync(DepartmentId, "fire-alarm-single-engine-upgrade", "admin");

@@ -215,10 +215,10 @@
     <value>Telefonata (voce)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>Il numero privato della centrale del dipartimento in formato internazionale, ad esempio +17755550100. Quel numero crea il proprio canale quando viene configurato.</value>
+    <value>Uno dei numeri privati della centrale del tuo dipartimento. Ogni numero può avere un canale SMS; viene creato quando il numero è configurato.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>Il numero privato della centrale del dipartimento in formato internazionale. Chi chiama senza essere membro risponde alle domande vocali della ricezione vocale Enhanced AI.</value>
+    <value>Uno dei numeri privati della centrale del tuo dipartimento. Ogni numero può avere un canale telefonico. Chi chiama senza essere membro risponde alle domande vocali della ricezione vocale Enhanced AI.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>La parte prima della @. Le email inviate a quel nome su {0} diventano chiamate in attesa. Deve essere diversa dall'indirizzo email di invio del tuo dipartimento.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>Apri le impostazioni</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>La ricezione via email funziona solo sul dominio di Resgrid. Inserisci la parte prima della @ o un indirizzo su {0}.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Scegli un numero di telefono configurato da Resgrid per il tuo dipartimento. I messaggi e le chiamate ad altri numeri non arrivano mai alla ricezione.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Il tuo dipartimento non ha un numero privato della centrale attivo per questo tipo di canale.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Configura un numero</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>Un altro canale di ricezione ha già questo nome. Scegli un nome diverso.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Descrizione</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Facoltativa. A cosa serve questo canale, ad esempio la sede o il partner che serve. La vedono solo i tuoi amministratori.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (usato da {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Tutti i numeri del tuo dipartimento hanno già un canale di questo tipo. Ogni numero accetta un canale SMS e un canale telefonico.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>Vedi i tuoi numeri e i loro canali</value>
   </data>
 </root>

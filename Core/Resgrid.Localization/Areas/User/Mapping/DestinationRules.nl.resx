@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Bestemmingsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Geef aan wat de bestemming van een interventie moet bieden, zodat het interventieformulier en de apps de dichtstbijzijnde geschikte kunnen voorstellen: "Interventies met brandwonden hebben een brandwondencentrum nodig", "een helikopter heeft een helihaven nodig", "een tankwagen gaat naar een waterwinplaats die aanzuigen toelaat". Elke regel die overeenkomt met een interventie (en de eenheid die zich verplaatst) geldt samen. Bestemmingen zijn uw POI-types die als bestemming zijn gemarkeerd; voorzieningen worden beheerd onder POI-voorzieningen, en open, omleiding of gesloten komt uit Beschikbaarheid van bestemmingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsHeader" xml:space="preserve">
+    <value>Bestemmingsvoorstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode" xml:space="preserve">
+    <value>Voorstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeOff" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeSuggest" xml:space="preserve">
+    <value>Bestemmingen voorstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeSuggestAndFill" xml:space="preserve">
+    <value>Bestemming voorstellen en invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>Voorstellen toont de beste bestemmingen onder het veld Bestemming van de formulieren Nieuwe interventie en Interventie bijwerken en in de bestemmingslijsten van de apps, met rijtijd en afstand. Voorstellen en invullen vult ook de lege bestemming van een nieuwe interventie in met de beste; dispatchers en ploegen kunnen nog een andere kiezen. Elk voorstel zoekt rijtijden op, dus laat dit uitgeschakeld als u geen bestemmingen gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreferredWithinMinutes" xml:space="preserve">
+    <value>Venster voor voorkeursvoorzieningen (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreferredWithinMinutesHelp" xml:space="preserve">
+    <value>Een bestemming die meer van de voorkeursvoorzieningen biedt, komt alleen eerst zolang de rijtijd binnen dit aantal minuten van de dichtstbijzijnde ligt. 0 = alleen bij gelijke tijden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Instellingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Instellingen voor bestemmingsvoorstellen opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsInvalid" xml:space="preserve">
+    <value>Kies een voorstelmodus en een venster van 0 tot {0} minuten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesHeader" xml:space="preserve">
+    <value>Regels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRule" xml:space="preserve">
+    <value>Regel toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Destination" xml:space="preserve">
+    <value>Bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requires" xml:space="preserve">
+    <value>Vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Prefers" xml:space="preserve">
+    <value>Verkiest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryCall" xml:space="preserve">
+    <value>Elke interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyDestinationType" xml:space="preserve">
+    <value>Elk bestemmingstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeCondition" xml:space="preserve">
+    <value>Interventietype: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityCondition" xml:space="preserve">
+    <value>Prioriteit: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeCondition" xml:space="preserve">
+    <value>Eenheidstype: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedChoice" xml:space="preserve">
+    <value>(verwijderd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeedsAttention" xml:space="preserve">
+    <value>Vraagt aandacht: {0} van de types of voorzieningen zijn verwijderd en worden genegeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllTypesRemoved" xml:space="preserve">
+    <value>Wordt nooit toegepast: elk bestemmingstype dat de regel noemde is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteRuleConfirm" xml:space="preserve">
+    <value>De regel "{0}" verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRules" xml:space="preserve">
+    <value>Nog geen bestemmingsregels. Zonder regels wordt elke bestemming voorgesteld, de dichtstbijzijnde open eerst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDestinationTypes" xml:space="preserve">
+    <value>Nog geen enkel POI-type is als bestemming gemarkeerd. Markeer er een als bestemming onder Kaarten, POI's voordat u regels toevoegt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleSaved" xml:space="preserve">
+    <value>Regel "{0}" opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleDeleted" xml:space="preserve">
+    <value>Regel "{0}" verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNameRequired" xml:space="preserve">
+    <value>Voer een naam in van maximaal {0} tekens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNothingRequired" xml:space="preserve">
+    <value>Kies minstens één bestemmingstype of voorziening.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleChoicesChanged" xml:space="preserve">
+    <value>Een interventietype, prioriteit, eenheidstype, bestemmingstype of voorziening die u koos, bestaat niet meer. Controleer de keuzes en sla opnieuw op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRule" xml:space="preserve">
+    <value>Nieuwe regel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRule" xml:space="preserve">
+    <value>Regel bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNameHelp" xml:space="preserve">
+    <value>Wordt aan dispatchers getoond als reden voor de vereiste, bijvoorbeeld "Brandwonden" of "Landing helikopter".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesWhen" xml:space="preserve">
+    <value>Van toepassing wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesWhenHelp" xml:space="preserve">
+    <value>Laat alle drie op Alle staan om de regel op elke interventie toe te passen. Regels voor eenheidstypes gelden wanneer dat soort eenheid zich verplaatst (de bestemmingslijst bij de status in de apps), niet voor de eigen bestemming van de interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallType" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitType" xml:space="preserve">
+    <value>Eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>Elke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationTypes" xml:space="preserve">
+    <value>Bestemmingstypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationTypesHelp" xml:space="preserve">
+    <value>De bestemming moet een van deze zijn; niets aangevinkt betekent elk bestemmingstype. Wanneer twee regels types noemen die niet overlappen, wint de meest specifieke regel (regels voor eenheidstypes eerst) en wordt de andere terzijde gelegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredCapabilities" xml:space="preserve">
+    <value>Vereiste voorzieningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredCapabilitiesHelp" xml:space="preserve">
+    <value>De voorgestelde bestemming moet al deze voorzieningen bieden. Wanneer geen enkele bestemming binnen bereik dat doet, wordt niets ingevuld en worden de dichtstbijzijnde getoond met wat ze missen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreferredCapabilities" xml:space="preserve">
+    <value>Voorkeursvoorzieningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreferredCapabilitiesHelp" xml:space="preserve">
+    <value>Bij bijna gelijke tijden: binnen het venster voor voorkeursvoorzieningen komt een bestemming die er meer van biedt eerst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCapabilities" xml:space="preserve">
+    <value>Nog geen POI-voorzieningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageCapabilities" xml:space="preserve">
+    <value>POI-voorzieningen beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TryIt" xml:space="preserve">
+    <value>Uitproberen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TryItHelp" xml:space="preserve">
+    <value>Kies een interventietype, prioriteit en eenheidstype om te zien welke regels gelden en wat de bestemming moet zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TryItButton" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliedRules" xml:space="preserve">
+    <value>Regels die gelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetAsideRules" xml:space="preserve">
+    <value>Terzijde gelegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRulesApply" xml:space="preserve">
+    <value>Geen enkele regel geldt: elk bestemmingstype, niets vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetAsideTypesRemoved" xml:space="preserve">
+    <value>de bestemmingstypes ervan zijn verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetAsideTypeConflict" xml:space="preserve">
+    <value>een meer specifieke regel verwijst naar andere bestemmingstypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingRequired" xml:space="preserve">
+    <value>niets</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationRulesLink" xml:space="preserve">
+    <value>Bestemmingsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestedDestinations" xml:space="preserve">
+    <value>Voorgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionLoading" xml:space="preserve">
+    <value>Bestemmingen zoeken...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionNone" xml:space="preserve">
+    <value>Er is geen bestemming van het vereiste soort gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionNoneMeet" xml:space="preserve">
+    <value>Geen bestemming in de buurt biedt alles wat vereist is; de dichtstbijzijnde worden getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionNeeds" xml:space="preserve">
+    <value>Nodig: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionPrefers" xml:space="preserve">
+    <value>Verkiest: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionRules" xml:space="preserve">
+    <value>Regels: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseDestination" xml:space="preserve">
+    <value>Gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InUse" xml:space="preserve">
+    <value>Geselecteerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestedBadge" xml:space="preserve">
+    <value>Voorgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilledAutomatically" xml:space="preserve">
+    <value>Ingevuld met de voorgestelde bestemming. Kies indien nodig een andere.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingCapabilities" xml:space="preserve">
+    <value>Ontbreekt: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownCapabilities" xml:space="preserve">
+    <value>Nu niet beschikbaar: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesShort" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KilometersShort" xml:space="preserve">
+    <value>{0} km</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StraightLineKilometers" xml:space="preserve">
+    <value>{0} km in vogelvlucht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLimited" xml:space="preserve">
+    <value>Beperkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDiversion" xml:space="preserve">
+    <value>Omleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusClosed" xml:space="preserve">
+    <value>Gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionFailed" xml:space="preserve">
+    <value>Bestemmingsvoorstellen zijn momenteel niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionRetry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewLoading" xml:space="preserve">
+    <value>De regels controleren...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewFailed" xml:space="preserve">
+    <value>De regels konden momenteel niet worden gecontroleerd. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BestForUnit" xml:space="preserve">
+    <value>Beste voor deze eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

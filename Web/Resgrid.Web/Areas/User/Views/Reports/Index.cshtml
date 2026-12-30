@@ -9,6 +9,7 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Reports.Reports> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Certifications.Certifications> certificationLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Reports.OnShiftHours> onShiftHoursLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CommunicationTest.CommunicationTest> communicationTestLocalizer
 @{
     var moduleTitle = await departmentTerms.NameAsync(DepartmentTerms.Reports, localizer["ReportingTitle"]);
     ViewBag.Title = "Resgrid | " + moduleTitle;
@@ -19,7 +20,7 @@
         <h2>@moduleTitle</h2>
         <ol class="breadcrumb">
             <li>
-                <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["Home"]</a>
+                <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
             </li>
             <li class="active">
                 <strong>@moduleTitle</strong>
@@ -30,7 +31,7 @@
     {
         <div class="col-sm-8">
             <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-                <a class="btn btn-success" asp-controller="CommunicationTest" asp-action="Index" asp-route-area="User">Communication Tests</a>
+                <a class="btn btn-success" asp-controller="CommunicationTest" asp-action="Index" asp-route-area="User">@communicationTestLocalizer["CommunicationTestsHeader"]</a>
             </div>
         </div>
     }

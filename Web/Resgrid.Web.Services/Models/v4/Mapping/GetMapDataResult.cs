@@ -86,6 +86,12 @@ namespace Resgrid.Web.Services.Models.v4.Mapping
 		/// unknown (no meaning, or no status). Null for every other marker type.
 		/// </summary>
 		public string IconStyle { get; set; }
+
+		/// <summary>
+		/// A station (Type=2), unit (Type=1) or person (Type=3) in an external group (another organization's resources) or in
+		/// a group beneath one. Dispatch and big board maps leave these out by default. Always false for other marker types.
+		/// </summary>
+		public bool IsExternal { get; set; }
 	}
 
 	public class PoiLayerData

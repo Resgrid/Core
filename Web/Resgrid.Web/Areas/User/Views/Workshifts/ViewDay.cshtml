@@ -3,6 +3,7 @@
 @using RestSharp.Extensions
 @model Resgrid.Web.Areas.User.Models.Workshifts.ViewWorkshiftDayView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["ViewStaticShiftDayHeader"];
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
@@ -36,10 +37,10 @@
                         <i class="fa fa-calendar fa-5x"></i>
                     </div>
                     <div class="col-xs-10 text-right">
-                        <span> Shift Day </span>
+                        <span> @localizer["ShiftDayLabel"] </span>
                             <time datetime="@Model.Day.Day.ToShortDateString()">
                                 <span class="day">@Model.Day.Day.Day</span>
-                                <span class="month">@DateTimeHelpers.MonthToShortString(Model.Day.Day.Month)</span>
+                                <span class="month">@Model.Day.Day.ToString("MMM", System.Globalization.CultureInfo.CurrentUICulture)</span>
                                 <span class="year">@Model.Day.Day.Year</span>
                                 <span class="time">@String.Format("{0:00}:{1:00}", Model.Shift.Start.Hour, Model.Shift.Start.Minute, 0)</span>
                             </time>
@@ -48,7 +49,7 @@
                 </div>
             <div class="ibox float-e-margins">
                 <div class="ibox-title">
-                    <h5>Shift Day Detail</h5>
+                    <h5>@localizer["ShiftDayDetail"]</h5>
                 </div>
                 <div>
                     <div class="ibox-content profile-content">
@@ -86,7 +87,7 @@
                                                 <thead>
                                                     <tr>
                                                         <th>
-                                                            Unit Role
+                                                            @screenText["Workshifts.UnitRole"]
                                                         </th>
                                                         <th>
 

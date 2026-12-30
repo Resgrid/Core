@@ -50,7 +50,7 @@ namespace Resgrid.Tests.Framework
 		// DispatchRenotifyConfig is intentionally excluded because its non-zero defaults are documented as zero-clamped on read.
 		private static readonly Type[] SerializedSettingRootTypes =
 		{
-			typeof(CallNumberingConfig), typeof(DepartmentModuleSettings), typeof(Resgrid.Model.AdminAssist.DepartmentOperatingProfile),
+			typeof(CallMapLayersConfig), typeof(CallNumberingConfig), typeof(DepartmentModuleSettings), typeof(Resgrid.Model.AdminAssist.DepartmentOperatingProfile),
 			typeof(DepartmentSecurityPolicy), typeof(DepartmentSuppressStaffingInfo), typeof(DepartmentTerminologyConfig),
 			typeof(DestinationSuggestionConfig), typeof(DispatcherDeskConfig), typeof(DispatchRecommendationConfig),
 			typeof(DispatchResponseCodesConfig), typeof(DocumentNumberingConfig), typeof(EmailCallUnitDispatchConfig),
@@ -923,8 +923,10 @@ namespace Resgrid.Tests.Framework
 				DispatchToPrinter = true,
 				PrinterData = "{\"printer\":\"1\"}",
 				DispatchToFax = true,
-				FaxNumber = "555-0199"
+				FaxNumber = "555-0199",
+				IsExternal = true
 			});
+			group.IsExternal.Should().BeTrue();
 			group.What3Words.Should().Be("filled.count.soap");
 			group.DispatchToPrinter.Should().BeTrue();
 			group.PrinterData.Should().Be("{\"printer\":\"1\"}");

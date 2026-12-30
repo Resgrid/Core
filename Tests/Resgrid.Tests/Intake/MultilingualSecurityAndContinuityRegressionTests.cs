@@ -273,10 +273,14 @@ public class MultilingualSecurityAndContinuityRegressionTests
 		approvals.Setup(x => x.GetAsync(actor, "en", It.IsAny<CancellationToken>()))
 			.ReturnsAsync(HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>.Ok(null));
 		var numbers = new Mock<IDepartmentPhoneNumbersService>();
-		numbers.Setup(x => x.GetActiveForDepartmentAsync(dept)).ReturnsAsync(new DepartmentPhoneNumber
+		numbers.Setup(x => x.GetForDepartmentAsync(dept, It.IsAny<string>())).ReturnsAsync(new DepartmentPhoneNumber
 		{
 			DepartmentId = dept, DepartmentPhoneNumberId = "number-46", VoiceCapable = true, Status = (int)DepartmentPhoneNumberStatuses.Active
 		});
+		numbers.Setup(x => x.GetAllForDepartmentAsync(dept)).ReturnsAsync([new DepartmentPhoneNumber
+		{
+			DepartmentId = dept, DepartmentPhoneNumberId = "number-46", VoiceCapable = true, Status = (int)DepartmentPhoneNumberStatuses.Active
+		}]);
 		var config = new Mock<IDispatcherDeskConfigService>();
 		config.Setup(x => x.GetConfigAsync(dept, true)).ReturnsAsync(new DispatcherDeskConfig());
 		HostedDispatchLanguageEvidenceRow glossary = null;
@@ -349,10 +353,14 @@ public class MultilingualSecurityAndContinuityRegressionTests
 			.ReturnsAsync(() => dbOutage ? throw new TimeoutException("Primary DB unreachable") : grant);
 
 		var numbers = new Mock<IDepartmentPhoneNumbersService>();
-		numbers.Setup(x => x.GetActiveForDepartmentAsync(dept)).ReturnsAsync(new DepartmentPhoneNumber
+		numbers.Setup(x => x.GetForDepartmentAsync(dept, It.IsAny<string>())).ReturnsAsync(new DepartmentPhoneNumber
 		{
 			DepartmentId = dept, DepartmentPhoneNumberId = numberId, VoiceCapable = true, Status = (int)DepartmentPhoneNumberStatuses.Active
 		});
+		numbers.Setup(x => x.GetAllForDepartmentAsync(dept)).ReturnsAsync([new DepartmentPhoneNumber
+		{
+			DepartmentId = dept, DepartmentPhoneNumberId = numberId, VoiceCapable = true, Status = (int)DepartmentPhoneNumberStatuses.Active
+		}]);
 		var config = new Mock<IDispatcherDeskConfigService>();
 		config.Setup(x => x.GetConfigAsync(dept, true)).ReturnsAsync(new DispatcherDeskConfig());
 

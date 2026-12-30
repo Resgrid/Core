@@ -6,7 +6,7 @@
 		(function (settings) {
 			$(document).ready(function () {
 				$("#departmentTypes").select2({
-					placeholder: "Select allowed department types...",
+					placeholder: resgrid.text('Lists.SelectDepartmentTypes', 'Select allowed department types...'),
 					allowClear: true,
 					multiple: true,
 					ajax: {
@@ -19,7 +19,7 @@
 				});
 
 				$("#notifyRoles").select2({
-					placeholder: "Select roles to notify...",
+					placeholder: resgrid.text('Lists.SelectRolesToNotify', 'Select roles to notify...'),
 					allowClear: true,
 					multiple: true,
 					ajax: {

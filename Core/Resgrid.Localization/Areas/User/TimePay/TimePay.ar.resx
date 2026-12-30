@@ -2369,4 +2369,12 @@
     <value>قانون معايير التوظيف في أونتاريو</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorPayrollApprovalRequired" xml:space="preserve">
+    <value>تحتاج دفعة الرواتب هذه إلى الموافقة قبل تنزيل الملف. أرسلها من قائمة التصدير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayrollApprovalChanged" xml:space="preserve">
+    <value>لم تعد الموافقة على دفعة الرواتب هذه مطابقة لملفها. أرسلها للموافقة مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

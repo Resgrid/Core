@@ -307,9 +307,10 @@ namespace Resgrid.Tests.TrainingT6
 			var world = await IssuedByCourseAsync();
 			var record = world.Records.Single();
 			var expiry = record.ExpiresOn;
-			// The member also completed the course on another enrolment, the same day.
+			// The member also completed the course on another enrolment, at the same time: a few minutes later can be the department's next day.
+			var completedOn = world.CourseFacts.Single().CompletedOn;
 			world.CourseFacts.Clear();
-			world.CourseFacts.Add(CertificationWorld.Fact(Member, 31, DateTime.UtcNow.AddMinutes(-2), 1009));
+			world.CourseFacts.Add(CertificationWorld.Fact(Member, 31, completedOn, 1009));
 
 			var result = await world.Issuance.OnRecordsVoidedAsync(Dept, Member, new[] { 1001 }, CertificationWorld.Officer);
 

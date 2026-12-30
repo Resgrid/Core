@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>Les membres appellent le même numéro pour accéder au menu vocal</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>La réception vocale avec Enhanced AI transforme les réponses en appels en attente</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>Réception uniquement : les réponses viennent du numéro principal de Resgrid</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>Facturé chaque mois par service, même avec un forfait annuel. Nécessite un forfait par entités actif. Aux États-Unis, numéros des États-Unis et du Canada ; dans l'UE, un numéro de votre pays lorsqu'il est disponible.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>Facturé chaque mois par numéro, même avec un forfait annuel. Nécessite un forfait par entités actif. Aux États-Unis, numéros des États-Unis et du Canada ; dans l'UE, un numéro de votre pays lorsqu'il est disponible.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>Chiffrement et accès renforcé pour les données sensibles</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>Chiffrement au niveau des champs pour les données de santé et personnelles</value></data>
@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Montant payé pour cette période de facturation : {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Inclus sur ce serveur</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Hébergé uniquement</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Ce serveur est auto-hébergé : le module complémentaire est inclus gratuitement pour chaque service. Un administrateur du service peut toujours désactiver son module.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Nécessite un service hébergé par Resgrid ; il n'est donc pas disponible sur un serveur auto-hébergé.</value></data>
 </root>

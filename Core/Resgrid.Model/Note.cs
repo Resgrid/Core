@@ -41,6 +41,17 @@ namespace Resgrid.Model
 
 		public DateTime AddedOn { get; set; }
 
+		/// <summary>
+		/// Whether a member of the note's department may delete it: administrators any note, everyone else the notes they wrote.
+		/// An admin-only note is left out of a member's lists, so whoever wrote it cannot delete it either once they are no
+		/// longer an administrator.
+		/// </summary>
+		public bool CanBeDeletedBy(string userId, bool isDepartmentAdmin)
+		{
+			return isDepartmentAdmin
+				|| (!IsAdminOnly && !string.IsNullOrWhiteSpace(userId) && string.Equals(UserId, userId, StringComparison.OrdinalIgnoreCase));
+		}
+
 		[NotMapped]
 		[JsonIgnore]
 		public object IdValue

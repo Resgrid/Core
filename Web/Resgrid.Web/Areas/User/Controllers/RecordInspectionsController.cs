@@ -92,7 +92,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// <summary>Checklist results arrive as item_{key} = pass|fail|skip plus note_{key}.</summary>
 		[HttpPost, ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Record_PreventionAdmin)]
-		public async Task<IActionResult> Complete(string id, string notes, string signatureName, CancellationToken cancellationToken)
+		public async Task<IActionResult> Complete(string id, string notes, CancellationToken cancellationToken)
 		{
 			if (!await ModuleOnAsync(Flag)) return NotFound();
 			try
@@ -105,7 +105,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					bool? passed = value == "pass" ? true : value == "fail" ? false : (bool?)null;
 					items.Add(new RmsInspectionItemResult { Key = itemKey, Passed = passed, Note = Request.Form["note_" + itemKey].ToString() });
 				}
-				await _inspections.CompleteAsync(DepartmentId, UserId, id, items, notes, signatureName, cancellationToken);
+				// Owner decision 2026-12-07: the occupant's typed name is no longer taken ("Signed on paper" in the signature panel).
+				await _inspections.CompleteAsync(DepartmentId, UserId, id, items, notes, null, cancellationToken);
 				Notify("InspectionCompleted");
 			}
 			catch (Exception ex) { var f = Fail(ex); if (f != null) return f; }

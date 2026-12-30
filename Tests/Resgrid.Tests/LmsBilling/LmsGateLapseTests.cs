@@ -78,7 +78,7 @@ namespace Resgrid.Tests.LmsBilling
 			_events.Setup(e => e.SendMessage(It.IsAny<Resgrid.Model.Events.TrainingAdminWorkflowEvent>()))
 				.Callback((Resgrid.Model.Events.TrainingAdminWorkflowEvent e) => _workflow.Add(e));
 
-			_gate = new LmsAccessService(_flags.Object, _settings.Object, _billing.Object, _states.Object, _lapses.Object, _seats.Object, _departments.Object, _events.Object, new System.Lazy<Resgrid.Model.Services.ILmsSponsorshipService>(() => null));
+			_gate = new LmsAccessService(_flags.Object, _settings.Object, new Resgrid.Services.AddonEntitlementService(_billing.Object), _states.Object, _lapses.Object, _seats.Object, _departments.Object, _events.Object, new System.Lazy<Resgrid.Model.Services.ILmsSponsorshipService>(() => null));
 		}
 
 		private Mock<Resgrid.Model.Providers.IEventAggregator> _events;

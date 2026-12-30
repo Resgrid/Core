@@ -235,6 +235,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			view.Children = ChildKinds(ledger.Descriptor);
 			if (!view.IsNew && CanWrite)
 				view.RowActions.AddRange(RowActions(ledger.Descriptor, view));
+			// e-Sign §20: a status the row's signature point decides (time approval, demob release approval, receipt acceptance) is reached by
+			// signing on the panel, never by the plain status button.
+			view.SignatureKind = global::Resgrid.Services.Signatures.IncidentSignaturePoints.KindFor(ledger.Descriptor.EntityType);
+			if (view.SignatureKind != null && view.NextStatuses != null)
+				view.NextStatuses = view.NextStatuses.Where(s => !global::Resgrid.Services.Signatures.IncidentSignaturePoints.IsSignedTransition(ledger.Descriptor.EntityType, s)).ToList();
 			return View("~/Areas/User/Views/IncidentBackOffice/Ledger/Edit.cshtml", view);
 		}
 
@@ -310,6 +315,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (ledger == null) return NotFound();
 			var allowed = ledger.Descriptor.CanTransitionTo == null ? ledger.Descriptor.CanWrite() : ledger.Descriptor.CanTransitionTo(status);
 			if (!allowed || ledger.Descriptor.IsReadOnly) return Forbid();
+			// e-Sign §20: the signed decision (time approval, demob release approval, receipt acceptance) is made only by its signature point.
+			if (global::Resgrid.Services.Signatures.IncidentSignaturePoints.IsSignedTransition(ledger.Descriptor.EntityType, status)) return Forbid();
 			try
 			{
 				await TransitionHookAsync(ledger, id, status, reason, cancellationToken);

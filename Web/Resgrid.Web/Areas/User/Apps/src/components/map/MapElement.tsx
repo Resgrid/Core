@@ -4,6 +4,7 @@ import LoadingIndicator from '../shared/LoadingIndicator';
 import type { FeatureCollection } from 'geojson';
 import { apiFetchJson } from '../../runtime/api';
 import { getBrowserConfig } from '../../runtime/browserConfig';
+import { screenText } from '../../runtime/screenText';
 import {
   connectEventingHub,
   connectGeolocationHub,
@@ -343,7 +344,7 @@ export default function MapElement(props: MapElementProps) {
         }
       } catch (rendererLoadError) {
         if (!cancelled) {
-          setRendererError(getErrorMessage(rendererLoadError, 'Unable to load the map renderer.'));
+          setRendererError(getErrorMessage(rendererLoadError, screenText('Map.RendererError', 'Unable to load the map renderer.')));
         }
       } finally {
         if (!cancelled) {
@@ -405,7 +406,7 @@ export default function MapElement(props: MapElementProps) {
         setLastUpdated(new Date().toString());
       } catch (loadError) {
         if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : 'Unable to load map data.');
+          setError(loadError instanceof Error ? loadError.message : screenText('Map.DataError', 'Unable to load map data.'));
         }
       } finally {
         if (!cancelled) {
@@ -835,14 +836,14 @@ export default function MapElement(props: MapElementProps) {
 
   const missingSourceMessage = useMemo(() => {
     if (wantsGlRenderer && !glAvailable) {
-      return WEBGL2_UNAVAILABLE_MESSAGE;
+      return screenText('Map.NoWebGl2', WEBGL2_UNAVAILABLE_MESSAGE);
     }
 
     if (resolvedMapConfig.mapProvider === 'mapbox') {
-      return 'Mapbox mode requires a style URL and access token.';
+      return screenText('Map.MapboxNeedsStyle', 'Mapbox mode requires a style URL and access token.');
     }
 
-    return 'Map configuration is missing a tile source. Pass `leafletosmurl` or `mapconfig`.';
+    return screenText('Map.NoTileSource', 'Map configuration is missing a tile source. Pass `leafletosmurl` or `mapconfig`.');
   }, [glAvailable, resolvedMapConfig.mapProvider, wantsGlRenderer]);
 
   const combinedError = error ?? rendererError;
@@ -883,7 +884,7 @@ export default function MapElement(props: MapElementProps) {
             <input
               className="rg-map__search"
               type="text"
-              placeholder="Filter marker text"
+              placeholder={screenText('Map.FilterPlaceholder', 'Filter marker text')}
               value={filterText}
               onChange={(event) => setFilterText(event.target.value)}
             />
@@ -894,7 +895,7 @@ export default function MapElement(props: MapElementProps) {
                 checked={hideLabels}
                 onChange={(event) => setHideLabels(event.target.checked)}
               />
-              <span>Hide labels</span>
+              <span>{screenText('Map.HideLabels', 'Hide labels')}</span>
             </label>
           </div>
 
@@ -905,7 +906,7 @@ export default function MapElement(props: MapElementProps) {
                 checked={showCalls}
                 onChange={(event) => setShowCalls(event.target.checked)}
               />
-              <span>Show calls</span>
+              <span>{screenText('Map.ShowCalls', 'Show calls')}</span>
             </label>
 
             <label className="rg-map__checkbox">
@@ -914,7 +915,7 @@ export default function MapElement(props: MapElementProps) {
                 checked={showStations}
                 onChange={(event) => setShowStations(event.target.checked)}
               />
-              <span>Show stations</span>
+              <span>{screenText('Map.ShowStations', 'Show stations')}</span>
             </label>
 
             <label className="rg-map__checkbox">
@@ -923,7 +924,7 @@ export default function MapElement(props: MapElementProps) {
                 checked={showUnits}
                 onChange={(event) => setShowUnits(event.target.checked)}
               />
-              <span>Show units</span>
+              <span>{screenText('Map.ShowUnits', 'Show units')}</span>
             </label>
 
             <label className="rg-map__checkbox">
@@ -932,7 +933,7 @@ export default function MapElement(props: MapElementProps) {
                 checked={showPersonnel}
                 onChange={(event) => setShowPersonnel(event.target.checked)}
               />
-              <span>Show personnel</span>
+              <span>{screenText('Map.ShowPersonnel', 'Show personnel')}</span>
             </label>
 
             <label className="rg-map__checkbox">
@@ -941,7 +942,7 @@ export default function MapElement(props: MapElementProps) {
                 checked={showPois}
                 onChange={(event) => handleShowPoisChanged(event.target.checked)}
               />
-              <span>Show POIs</span>
+              <span>{screenText('Map.ShowPois', 'Show POIs')}</span>
             </label>
           </div>
         </div>
@@ -975,27 +976,27 @@ export default function MapElement(props: MapElementProps) {
             ref={layersButtonRef}
             type="button"
             className="rg-map__layers-button rg-card"
-            title="Show map layers"
+            title={screenText('Map.ShowLayers', 'Show map layers')}
             aria-expanded={false}
             onClick={() => toggleLayers(true)}
           >
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
               <path fill="currentColor" d="M12 3 2 8l10 5 10-5-10-5Zm-7.76 8.62L2 12.74l10 5 10-5-2.24-1.12L12 15.5l-7.76-3.88Zm0 4L2 16.74l10 5 10-5-2.24-1.12L12 19.5l-7.76-3.88Z" />
             </svg>
-            <span>Layers</span>
+            <span>{screenText('Map.Layers', 'Layers')}</span>
           </button>
         )}
 
         {(layers.length > 0 || poiLayers.length > 0 || customMaps.length > 0 || mapData?.HydrantsAvailable) && layersOpen && (
           <div className="rg-map__layers rg-card">
             <div className="rg-map__layers-header">
-              <span>Layers</span>
+              <span>{screenText('Map.Layers', 'Layers')}</span>
               <button
                 ref={layersCloseRef}
                 type="button"
                 className="rg-map__layers-close"
-                title="Hide map layers"
-                aria-label="Hide map layers"
+                title={screenText('Map.HideLayers', 'Hide map layers')}
+                aria-label={screenText('Map.HideLayers', 'Hide map layers')}
                 aria-expanded={true}
                 onClick={() => toggleLayers(false)}
               >
@@ -1005,12 +1006,12 @@ export default function MapElement(props: MapElementProps) {
             {mapData?.HydrantsAvailable && (
               <label className="rg-map__layer-toggle">
                 <input type="checkbox" checked={showHydrants} onChange={(event) => setShowHydrants(event.target.checked)} />
-                <span>{(window as any).rgHydrantMap?.label || 'Hydrants'}</span>
+                <span>{(window as any).rgHydrantMap?.label || screenText('Map.Hydrants', 'Hydrants')}</span>
               </label>
             )}
             {layers.length > 0 && (
               <div className="rg-map__layer-section">
-                <div className="rg-map__layers-title">Map layers</div>
+                <div className="rg-map__layers-title">{screenText('Map.MapLayers', 'Map layers')}</div>
                 <div className="rg-map__layer-list">
                   {layers.map((layer) => (
                     <label key={layer.id} className="rg-map__layer-toggle">
@@ -1033,7 +1034,7 @@ export default function MapElement(props: MapElementProps) {
 
             {customMaps.length > 0 && (
               <div className="rg-map__layer-section">
-                <div className="rg-map__layers-title">Facility &amp; custom maps</div>
+                <div className="rg-map__layers-title">{screenText('Map.FacilityMaps', 'Facility & custom maps')}</div>
                 <div className="rg-map__layer-list">
                   {customMaps.map((map) => {
                     const on = customMapSelection[map.IndoorMapId] !== undefined;
@@ -1045,7 +1046,7 @@ export default function MapElement(props: MapElementProps) {
                         <label className="rg-map__layer-toggle">
                           <input type="checkbox" checked={on} onChange={(event) => setCustomMapOn(map, event.target.checked)} />
                           <span>{map.Name}</span>
-                          <span className="rg-map__custom-map-type">{customMapTypeLabels[map.MapType] ?? ''}</span>
+                          <span className="rg-map__custom-map-type">{customMapTypeLabels[map.MapType] ? screenText(`Map.Type.${customMapTypeLabels[map.MapType]}`, customMapTypeLabels[map.MapType]) : ''}</span>
                         </label>
                         {on && (
                           <div className="rg-map__custom-map-controls">
@@ -1062,7 +1063,7 @@ export default function MapElement(props: MapElementProps) {
                               </select>
                             )}
                             <button type="button" className="rg-map__custom-map-zoom" onClick={() => focusCustomMap(map.IndoorMapId)}>
-                              Zoom to
+                              {screenText('Map.ZoomTo', 'Zoom to')}
                             </button>
                           </div>
                         )}
@@ -1075,7 +1076,7 @@ export default function MapElement(props: MapElementProps) {
 
             {poiLayers.length > 0 && (
               <div className="rg-map__layer-section">
-                <div className="rg-map__layers-title">POI layers</div>
+                <div className="rg-map__layers-title">{screenText('Map.PoiLayers', 'POI layers')}</div>
                 <div className="rg-map__layer-list">
                   {poiLayers.map((poiLayer) => {
                     const layerId = getPoiLayerId(poiLayer);
@@ -1111,13 +1112,15 @@ export default function MapElement(props: MapElementProps) {
 
         {(loading || rendererLoading) && (
           <div className="rg-map__overlay">
-            <LoadingIndicator label="Loading map..." />
+            <LoadingIndicator label={screenText('Map.Loading', 'Loading map...')} />
           </div>
         )}
       </div>
 
       <div className="rg-map__footer">
-        <span>Last update: {lastUpdated}</span>
+        <span>
+          {screenText('Map.LastUpdate', 'Last update:')} {lastUpdated}
+        </span>
       </div>
     </div>
   );

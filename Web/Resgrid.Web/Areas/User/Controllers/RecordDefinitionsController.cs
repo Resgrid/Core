@@ -269,15 +269,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private async Task PopulateCreateAsync(RecordDefinitionCreateView model)
 		{
 			var profiles = await _templates.GetProfilesAsync();
-			model.Profiles = profiles.Select(p => new SelectListItem { Value = p.ProfileKey, Text = p.Name }).ToList();
-			model.Locales = new[] { "en-US", "en-CA", "fr-CA" }.Select(l => new SelectListItem { Value = l, Text = l }).ToList();
-			model.Templates = (await _templates.GetCatalogAsync()).SelectMany(p => p.Definitions.Select(d => new SelectListItem { Value = d.Key, Text = p.Name + " — " + d.Name + (d.IsPreview ? " (Preview)" : string.Empty) })).ToList();
+			model.Profiles = profiles.Select(p => new SelectListItem { Value = p.ProfileKey, Text = RecordTemplateCatalog.TextFor(System.Globalization.CultureInfo.CurrentUICulture.Name)(p.Name) }).ToList();
+			model.Locales = new[] { "en-US", "en-CA", "fr-CA" }.Concat(SeedContentLocalization.TemplateLanguages).Select(l => new SelectListItem { Value = l, Text = l }).ToList();
+			model.Templates = (await _templates.GetCatalogAsync()).SelectMany(p => p.Definitions.Select(d => new SelectListItem { Value = d.Key, Text = p.Name + " — " + d.Name + (d.IsPreview ? " (" + _localizer["PreviewPack"].Value + ")" : string.Empty) })).ToList();
 			model.DepartmentDefinitions = (await _definitions.ListAsync(DepartmentId)).Where(d => !d.Locked).Select(d => new SelectListItem { Value = d.Key, Text = d.Name }).ToList();
+			// The labels start in the reader's language when the templates are translated to it; the reader can still pick another one.
+			if (string.IsNullOrWhiteSpace(model.Locale) && SeedContentLocalization.Ships(SeedContentLocalization.RecordTemplates, System.Globalization.CultureInfo.CurrentUICulture.Name))
+				model.Locale = SeedContentLocalization.LanguageFor(System.Globalization.CultureInfo.CurrentUICulture.Name);
 			if (!string.IsNullOrWhiteSpace(model.TemplateKey))
 			{
 				try { model.Rendering = await _templates.RenderAsync(model.TemplateKey, model.JurisdictionProfileKey, model.Locale); }
 				catch (ArgumentException ex) { model.ErrorMessage = ex.Message; }
-				if (model.Rendering != null && string.IsNullOrWhiteSpace(model.Name)) model.Name = model.Rendering.Template.Name;
+				if (model.Rendering != null && string.IsNullOrWhiteSpace(model.Name)) model.Name = model.Rendering.Name;
 				if (model.Rendering != null && string.IsNullOrWhiteSpace(model.DefinitionKey)) model.DefinitionKey = model.Rendering.Template.Key.Replace("template.", string.Empty).Replace("pack.", string.Empty);
 			}
 		}

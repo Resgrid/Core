@@ -123,7 +123,7 @@ namespace Resgrid.Tests.Services
 		public void Every_registered_inventory_trigger_has_a_label_in_each_supported_locale()
 		{
 			var strings = new System.Resources.ResourceManager("Resgrid.Localization.Areas.User.Inventory.Inventory", typeof(Resgrid.Localization.SupportedLocales).Assembly);
-			foreach (var language in Resgrid.Localization.SupportedLocales.GetSupportedCultures())
+			foreach (var language in Resgrid.Tests.Localization.LanguagesInProgress.CulturesFor("Areas/User/Inventory/Inventory"))
 			{
 				var resources = strings.GetResourceSet(System.Globalization.CultureInfo.GetCultureInfo(language), true, false);
 				resources.Should().NotBeNull(language);

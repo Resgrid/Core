@@ -538,4 +538,12 @@
     <value>Ancienne défaillance de liste de contrôle traitée</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>L'approbation des dépenses se fait par signature électronique sur la page des opérations de l'ordre de travail. Ce formulaire n'enregistre qu'un refus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>Un ordre de travail terminé se clôture par la signature électronique du vérificateur sur la page de l'ordre, et non par un changement de statut.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

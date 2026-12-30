@@ -1,36 +1,41 @@
 @model IReadOnlyList<Resgrid.Model.HostedDispatchLanguageDelegateOption>
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{ ViewBag.Title = "Resgrid | " + localizer["LanguageDelegation.Title"]; }
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8">
-		<h2>@localizer["LanguageDelegation.Title"]</h2>
-		<a asp-action="Index">@localizer["LanguagesAndIntake"]</a>
-	</div>
-</div>
-<div class="wrapper wrapper-content">
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["LanguageDelegation.Title"].Value, Intro = localizer["LanguageDelegation.Help"].Value,
+	Section = "Delegates", Feedback = ViewBag.Feedback as string, FeedbackPrefix = "LanguageApproval.Feedback." })" />
+<div class="wrapper wrapper-content rgw-page">
 	<div class="ibox"><div class="ibox-content">
-		<p>@localizer["LanguageDelegation.Help"]</p>
-		@if (ViewBag.Feedback is string feedback)
-		{
-			<p role="status">@localizer["LanguageApproval.Feedback." + feedback]</p>
-		}
 		@if (Model.Count == 0)
 		{
-			<p>@localizer["LanguageDelegation.Empty"]</p>
+			<div class="text-center m-t-lg m-b-lg" role="status">
+				<i class="fa fa-users fa-3x text-muted" aria-hidden="true"></i>
+				<h4 class="m-t-sm">@localizer["LanguageDelegation.Empty"]</h4>
+			</div>
 		}
-		<ul class="list-group">
-		@foreach (var candidate in Model)
+		else
 		{
-			<li class="list-group-item">
-				<form asp-action="ChangeDelegate" method="post" class="form-inline">
-					<span>@candidate.Name</span>
-					<input type="hidden" name="userId" value="@candidate.UserId" />
-					<input type="hidden" name="revision" value="@candidate.Revision" />
-					<input type="hidden" name="active" value="@((!candidate.Active).ToString())" />
-					<button type="submit" class="btn btn-white">@localizer[candidate.Active ? "LanguageDelegation.Revoke" : "LanguageDelegation.Grant"]</button>
-				</form>
-			</li>
+			<div class="table-responsive">
+				<table class="table table-striped rgw-table">
+					<thead><tr><th scope="col">@commonLocalizer["Name"]</th><th scope="col" class="rgw-row-actions">@commonLocalizer["Action"]</th></tr></thead>
+					<tbody>
+						@foreach (var candidate in Model)
+						{
+							<tr>
+								<td>@candidate.Name</td>
+								<td class="rgw-row-actions">
+									<form asp-action="ChangeDelegate" method="post">
+										<input type="hidden" name="userId" value="@candidate.UserId" />
+										<input type="hidden" name="revision" value="@candidate.Revision" />
+										<input type="hidden" name="active" value="@((!candidate.Active).ToString())" />
+										<button type="submit" class="btn btn-xs @(candidate.Active ? "btn-danger" : "btn-primary")">@localizer[candidate.Active ? "LanguageDelegation.Revoke" : "LanguageDelegation.Grant"]<span class="sr-only"> @candidate.Name</span></button>
+									</form>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
 		}
-		</ul>
 	</div></div>
 </div>

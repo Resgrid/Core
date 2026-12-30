@@ -9,10 +9,12 @@ namespace Resgrid.Model
 	/// <summary>
 	/// The Resgrid template library (Protocols P5, decision 5): curated starter sets shipped as embedded open-format documents (version 2,
 	/// Protocols/Templates/*.json), written by Resgrid. Fire SOGs, search and rescue, industrial hazard procedures and business continuity
-	/// carry Resgrid-authored text (CC BY 4.0). The EMS set is structure only: openly licensed model guidelines join only after their
-	/// redistribution licence is checked, so it ships headings and placeholders and no clinical text. A clone lands as drafts with the
-	/// set's attribution kept on each version. Round 9C adds law enforcement policies, security post orders and workplace policies
-	/// (structure and placeholders; no agency's or regulator's text) and machine-translated variants of every set
+	/// carry Resgrid-authored text (CC BY 4.0). The EMS structure set is headings and placeholders with no clinical text. The NASEMSO set
+	/// carries the National Model EMS Clinical Guidelines v3.0 as published (the publisher invites leaders to harvest and adopt them in
+	/// whole or in part; <see cref="ContentLicenses.NasemsoGuidelines"/>), with static doses, the source and federal disclaimer on every
+	/// guideline and no dose calculation; it is English only (<see cref="EnglishOnlySets"/>). A clone lands as drafts with the set's
+	/// attribution kept on each version. Round 9C adds law enforcement policies, security post orders and workplace policies (structure
+	/// and placeholders; no agency's or regulator's text) and machine-translated variants of every other set
 	/// (<see cref="SeedContentLocalization"/>), cloned in the author's language.
 	/// </summary>
 	public static class ProtocolTemplateLibrary
@@ -52,6 +54,18 @@ namespace Resgrid.Model
 			string.IsNullOrWhiteSpace(key) ? null : Sets.FirstOrDefault(s => string.Equals(s.Set?.Key, key.Trim(), StringComparison.Ordinal));
 
 		/// <summary>
+		/// Sets that are never machine-translated: clinical text whose publisher's wording, doses and units must reach the reader as
+		/// published. A clone is in English whatever the author's language, and the seed translations do not cover them.
+		/// </summary>
+		public static readonly ISet<string> EnglishOnlySets = new HashSet<string>(StringComparer.Ordinal) { "nasemso-ems-clinical-guidelines" };
+
+		/// <summary>True when the set is never translated.</summary>
+		public static bool IsEnglishOnly(ProtocolExchangeDocument set) => set?.Set?.Key != null && EnglishOnlySets.Contains(set.Set.Key);
+
+		/// <summary>The sets the seed translations cover (every set but the English-only ones).</summary>
+		public static IReadOnlyList<ProtocolExchangeDocument> TranslatedSets => Sets.Where(s => !IsEnglishOnly(s)).ToList();
+
+		/// <summary>
 		/// The text fields of a set (round 9C): the set's title and description, each protocol's name and description and the blocks' text
 		/// (headings, titles, html, labels, table cells, captions). Codes, kinds, tags, keys, licences and the publisher stay as written.
 		/// </summary>
@@ -67,7 +81,7 @@ namespace Resgrid.Model
 		/// <summary>A set in a language: a translated copy (the embedded instance is never changed), or the set itself in English.</summary>
 		public static ProtocolExchangeDocument Localized(ProtocolExchangeDocument set, string culture)
 		{
-			if (set?.Set == null)
+			if (set?.Set == null || IsEnglishOnly(set))
 				return set;
 			var language = SeedContentLocalization.LanguageFor(culture);
 			var map = SeedContentLocalization.MapFor(SeedContentLocalization.ProtocolTemplates, language);

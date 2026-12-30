@@ -127,7 +127,7 @@
                                     <tbody>
                                         @foreach (var day in Model.PlacesLeft.OrderBy(x => x.Key))
                                         {
-                                            <tr class="@(day.Value == 0 ? "danger" : "")"><td>@day.Key.ToString("ddd d MMM yyyy", culture)</td><td>@(day.Value == 0 ? L["Full"].Value : day.Value.ToString(culture))</td></tr>
+                                            <tr class="@(day.Value == 0 ? "danger" : "")"><td>@day.Key.ToString("ddd d MMM yyyy", System.Globalization.CultureInfo.CurrentUICulture)</td><td>@(day.Value == 0 ? L["Full"].Value : day.Value.ToString(culture))</td></tr>
                                         }
                                     </tbody>
                                 </table>

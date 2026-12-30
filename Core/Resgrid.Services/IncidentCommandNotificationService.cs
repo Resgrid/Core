@@ -24,6 +24,7 @@ namespace Resgrid.Services
 		private readonly IDepartmentSettingsService _departmentSettingsService;
 		private readonly IUserProfileService _userProfileService;
 		private readonly IResourceAssignmentRepository _resourceAssignmentRepository;
+		private readonly IExternalResourcePagingService _externalPaging;
 
 		public IncidentCommandNotificationService(
 			ICommunicationService communicationService,
@@ -31,8 +32,10 @@ namespace Resgrid.Services
 			IDepartmentsService departmentsService,
 			IDepartmentSettingsService departmentSettingsService,
 			IUserProfileService userProfileService,
-			IResourceAssignmentRepository resourceAssignmentRepository)
+			IResourceAssignmentRepository resourceAssignmentRepository,
+			IExternalResourcePagingService externalPaging)
 		{
+			_externalPaging = externalPaging;
 			_communicationService = communicationService;
 			_pushService = pushService;
 			_departmentsService = departmentsService;
@@ -218,6 +221,10 @@ namespace Resgrid.Services
 
 		private async Task SendToUserAsync(string userId, int departmentId, string title, string body)
 		{
+			// Another organization's people and units hear about a call only when the department pages external resources.
+			if (await _externalPaging.IsMemberHeldBackAsync(departmentId, userId))
+				return;
+
 			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
 			var departmentNumber = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(departmentId);
 			var profile = await _userProfileService.GetProfileByUserIdAsync(userId);
@@ -228,16 +235,26 @@ namespace Resgrid.Services
 
 		private async Task SendToUnitAsync(int unitId, int departmentId, int callId, string title, string body)
 		{
+			if (await _externalPaging.IsUnitHeldBackAsync(departmentId, unitId))
+				return;
+
 			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
 
-			await _pushService.PushCallUnit(new StandardPushCall
+			try
 			{
-				CallId = callId,
-				Title = title,
-				SubTitle = body,
-				DepartmentId = departmentId,
-				DepartmentCode = department?.Code
-			}, unitId);
+				await _pushService.PushCallUnit(new StandardPushCall
+				{
+					CallId = callId,
+					Title = title,
+					SubTitle = body,
+					DepartmentId = departmentId,
+					DepartmentCode = department?.Code
+				}, unitId);
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex);
+			}
 		}
 
 		/// <summary>A lead's display name: profile name for Resgrid users, the entered name for external leads.</summary>

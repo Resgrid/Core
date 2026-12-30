@@ -78,3 +78,33 @@
 .rgp-qr-poster { text-align: center; }
 .rgp-qr-poster img { width: 260px; height: 260px; image-rendering: pixelated; }
 .rgp-qr-link { word-break: break-all; }
+
+/* §18.2 reading themes (the protocol view): large text and night, toggled by the member and kept in their browser. Night keeps every
+   callout's 4.5:1 contrast on its dark background and never prints dark. */
+.rgp-reading.rgp-large .rgp-reader { font-size: 19px; line-height: 1.7; }
+.rgp-reading.rgp-large .rgp-reader h1 { font-size: 30px; }
+.rgp-reading.rgp-large .rgp-reader h2 { font-size: 26px; }
+.rgp-reading.rgp-large .rgp-reader h3 { font-size: 22px; }
+.rgp-reading.rgp-large .rgp-scope, .rgp-reading.rgp-large .rgp-caption, .rgp-reading.rgp-large .rgp-med-notice { font-size: 16px; }
+.rgp-reading.rgp-large .rgp-step-list > li { margin: 8px 0; }
+
+@media screen {
+    .rgp-reading.rgp-night .ibox-title, .rgp-reading.rgp-night .ibox-content { background: #121417; color: #e6e6e6; border-color: #3a3f45; }
+    .rgp-reading.rgp-night .ibox-title h5 { color: #e6e6e6; }
+    .rgp-reading.rgp-night .text-muted { color: #b8bcc2; }
+    .rgp-reading.rgp-night a { color: #8cc4ff; }
+    .rgp-reading.rgp-night .form-control { background: #1d2024; color: #e6e6e6; border-color: #50565d; }
+    .rgp-reading.rgp-night .btn-default { background: #1d2024; color: #e6e6e6; border-color: #50565d; }
+    .rgp-reading.rgp-night .btn-default.active { background: #2f353b; }
+    .rgp-reading.rgp-night .rgp-scope, .rgp-reading.rgp-night .rgp-caption, .rgp-reading.rgp-night .rgp-med-notice { color: #c4c8cd; }
+    .rgp-reading.rgp-night .rgp-chip { background: #2a2d31; border-color: #8a8f95; color: #eeeeee; }
+    .rgp-reading.rgp-night .rgp-caution { background: #33260a; border-left-color: #e0a030; color: #f2f2f2; }
+    .rgp-reading.rgp-night .rgp-warning { background: #3a0d15; border-left-color: #ff6b81; color: #f2f2f2; }
+    .rgp-reading.rgp-night .rgp-gate { background: #0b2740; border-left-color: #5aa9f0; color: #f2f2f2; }
+    .rgp-reading.rgp-night .rgp-grid caption { color: #dddddd; }
+    .rgp-reading.rgp-night .rgp-grid th, .rgp-reading.rgp-night .rgp-grid td, .rgp-reading.rgp-night .rgp-med-table th, .rgp-reading.rgp-night .rgp-med-table td { border-color: #555b62; }
+    .rgp-reading.rgp-night .rgp-grid th, .rgp-reading.rgp-night .rgp-med-table th { background: #24272b; }
+    .rgp-reading.rgp-night .rgp-medication { background: #1b1e21; border-color: #6a7077; }
+    .rgp-reading.rgp-night .rgp-reader .rgp-block:target, .rgp-reading.rgp-night .rgp-reader .rgp-heading:target, .rgp-reading.rgp-night .rgp-reader .rgp-step:target { outline-color: #8cc4ff; }
+    .rgp-reading.rgp-night .alert-warning { background: #33260a; color: #f2f2f2; border-color: #6b5320; }
+}

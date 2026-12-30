@@ -1,0 +1,1545 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Skl.ActionFailed" xml:space="preserve">
+    <value>De actie kon niet worden voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AddEvidence" xml:space="preserve">
+    <value>Bewijs toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AddStep" xml:space="preserve">
+    <value>Stap toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AddTask" xml:space="preserve">
+    <value>Taak toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AddTimedNote" xml:space="preserve">
+    <value>Notitie toevoegen (tijd wordt geregistreerd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AddonNotice" xml:space="preserve">
+    <value>Voor vaardigheidsbeoordelingen en takenboeken is de add-on LMS nodig. Alles wat is geregistreerd, blijft leesbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AllSheets" xml:space="preserve">
+    <value>Alle vaardigheidsfiches</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AllStates" xml:space="preserve">
+    <value>Alle statussen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AllTaskBooks" xml:space="preserve">
+    <value>Alle takenboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Annotation" xml:space="preserve">
+    <value>Aantekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Answer" xml:space="preserve">
+    <value>Beantwoorden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AnyEligible" xml:space="preserve">
+    <value>Elk lid dat in aanmerking komt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Attempt" xml:space="preserve">
+    <value>Poging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.AwaitingCertification" xml:space="preserve">
+    <value>Wacht op de eindbeoordelaar en de certificerende verantwoordelijke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.BooksToEvaluate" xml:space="preserve">
+    <value>Takenboeken waarin u taken kunt aftekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.CancelReason" xml:space="preserve">
+    <value>Reden van annulering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.CancelTaskBook" xml:space="preserve">
+    <value>Takenboek annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.CancelTaskBookConfirm" xml:space="preserve">
+    <value>Dit takenboek annuleren? Afgetekende taken blijven geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.CertificationRequested" xml:space="preserve">
+    <value>De certificering is aangevraagd. De eindbeoordelaar ondertekent eerst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.CertifiedOn" xml:space="preserve">
+    <value>Gecertificeerd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.CertifyingOfficial" xml:space="preserve">
+    <value>Certificerende functionaris</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.ChangeSummary" xml:space="preserve">
+    <value>Samenvatting van wijzigingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Choose" xml:space="preserve">
+    <value>Kiezen...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Evaluation" xml:space="preserve">
+    <value>Beoordeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Evaluator" xml:space="preserve">
+    <value>Beoordelaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Expires" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Score" xml:space="preserve">
+    <value>Score</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Signer" xml:space="preserve">
+    <value>Ondertekenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Started" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Step" xml:space="preserve">
+    <value>Stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Col.Version" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Complete" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Compute.Average" xml:space="preserve">
+    <value>Gemiddelde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Compute.Max" xml:space="preserve">
+    <value>Hoogste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Compute.Min" xml:space="preserve">
+    <value>Laagste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Compute.Sum" xml:space="preserve">
+    <value>Som</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.ComputedHelp" xml:space="preserve">
+    <value>Berekend uit de vermelde stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Continue" xml:space="preserve">
+    <value>Doorgaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.CrewHelp" xml:space="preserve">
+    <value>Eén formulier voor het hele team: iedereen krijgt hetzelfde resultaat en dezelfde registratie. Splits een lid af dat anders moet worden beoordeeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.CriticalFailedNotice" xml:space="preserve">
+    <value>Aan een kritieke stap is niet voldaan: de beoordeling is niet geslaagd, ongeacht de score.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Declined" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Definition" xml:space="preserve">
+    <value>Takenboekdefinitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DefinitionCreated" xml:space="preserve">
+    <value>De takenboekdefinitie is aangemaakt. Stel in wie ondertekent en certificeert, en sla dan op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DefinitionDeleted" xml:space="preserve">
+    <value>De takenboekdefinitie is verwijderd. Open takenboeken behouden hun taken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DefinitionIntro" xml:space="preserve">
+    <value>De positiecode, de taken en wie ondertekent, aanbeveelt en certificeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DefinitionsIntro" xml:space="preserve">
+    <value>Uw takenboeken per positie en de startsjablonen van Resgrid om ze mee op te bouwen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DefinitionsTitle" xml:space="preserve">
+    <value>Takenboekdefinities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DeleteDefinition" xml:space="preserve">
+    <value>Definitie verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DeleteDefinitionConfirm" xml:space="preserve">
+    <value>Deze definitie verwijderen? Open takenboeken behouden hun taken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DeleteSheet" xml:space="preserve">
+    <value>Vaardigheidsfiche buiten gebruik stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DeleteSheetConfirm" xml:space="preserve">
+    <value>Deze vaardigheidsfiche buiten gebruik stellen? De beoordelingen ervan blijven geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Digest.Daily" xml:space="preserve">
+    <value>Dagelijks overzicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Digest.Immediate" xml:space="preserve">
+    <value>Onmiddellijk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Digest.Off" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Digest.Weekly" xml:space="preserve">
+    <value>Wekelijks overzicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DigestHour" xml:space="preserve">
+    <value>Tijdstip van overzicht (tijd van de organisatie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DigestMode" xml:space="preserve">
+    <value>Meldingen bezorgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DigestWeekday" xml:space="preserve">
+    <value>Dag van wekelijks overzicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Draft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DraftNotReady" xml:space="preserve">
+    <value>Het concept kan nog niet worden gepubliceerd:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DraftSaved" xml:space="preserve">
+    <value>Het concept is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.DraftSteps" xml:space="preserve">
+    <value>Stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EditorNeedsScript" xml:space="preserve">
+    <value>Voor de stappeneditor is JavaScript nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Elapsed" xml:space="preserve">
+    <value>Verstreken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Evaluate" xml:space="preserve">
+    <value>Evalueren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvaluationIntro" xml:space="preserve">
+    <value>Het resultaat, elke stap, het bewijs en de handtekeningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvaluationStarted" xml:space="preserve">
+    <value>De beoordeling is gestart. De timer loopt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Evaluations" xml:space="preserve">
+    <value>Beoordelingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvaluationsIntro" xml:space="preserve">
+    <value>Elke beoordeling in de organisatie, per fiche en status.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvaluationsTitle" xml:space="preserve">
+    <value>Vaardigheidsbeoordelingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvaluatorComments" xml:space="preserve">
+    <value>Opmerkingen van beoordelaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Evidence" xml:space="preserve">
+    <value>Bewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvidenceAdded" xml:space="preserve">
+    <value>Het bewijs is toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvidenceFile" xml:space="preserve">
+    <value>Foto, video of bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvidenceHelp" xml:space="preserve">
+    <value>Tot 30 MB per bestand. De SHA-256 van elk bestand wordt in de verzegelde registratie opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvidenceStep" xml:space="preserve">
+    <value>Voor stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.EvidenceStepHelp" xml:space="preserve">
+    <value>Voeg de foto, de video of het bestand hieronder toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Fail" xml:space="preserve">
+    <value>Niet in orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Family" xml:space="preserve">
+    <value>Familie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Family.Custom" xml:space="preserve">
+    <value>Aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Family.DriverOperator" xml:space="preserve">
+    <value>Chauffeur/bediener</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Family.FieldTraining" xml:space="preserve">
+    <value>Praktijkopleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Family.NccpSkills" xml:space="preserve">
+    <value>NCCP-vaardigheidsverificatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Family.Officer" xml:space="preserve">
+    <value>Officier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Family.OshaOperator" xml:space="preserve">
+    <value>OSHA-beoordeling van bedieners</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Family.Wildland" xml:space="preserve">
+    <value>Natuurbrand (NWCG)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.AllowCrew" xml:space="preserve">
+    <value>Teambeoordelingen toestaan (één formulier voor meerdere leden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.AllowSelf" xml:space="preserve">
+    <value>Leden zichzelf laten beoordelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.AttemptWindow" xml:space="preserve">
+    <value>Periode voor pogingen (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.CallId" xml:space="preserve">
+    <value>Interventienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.Category" xml:space="preserve">
+    <value>Opleidingscategorie waarvoor het telt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.CertificationType" xml:space="preserve">
+    <value>Geactiveerd attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.CertificationTypeHelp" xml:space="preserve">
+    <value>Bij het openen van een takenboek wordt een registratie van dit type aangemaakt met de status Stagiair; de certificering maakt ze Actief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.CertificationTypes" xml:space="preserve">
+    <value>Attesttypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.Code" xml:space="preserve">
+    <value>Vaardigheidscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.CodeHelp" xml:space="preserve">
+    <value>Wordt gebruikt als cursuscode op het opleidingsoverzicht en door vereisten van het type "N geslaagde beoordelingen".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.DefaultMinutes" xml:space="preserve">
+    <value>Toegekende minuten zonder tijdmeting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.DeploymentId" xml:space="preserve">
+    <value>Inzetnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.Evaluators" xml:space="preserve">
+    <value>Wie mag beoordelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.EvaluatorsHelp" xml:space="preserve">
+    <value>Leden met een geldig attest van een gekozen type of met een gekozen rol. Geen gekozen: alleen LMS-beheerders.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.Kind" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.Location" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.MaxAttempts" xml:space="preserve">
+    <value>Toegestane mislukte pogingen (0 = geen limiet)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.NextSigner" xml:space="preserve">
+    <value>Wie de beoordelaar kan kiezen als volgende ondertekenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.NextSignerHelp" xml:space="preserve">
+    <value>Als dit is ingesteld, moet de beoordelaar een lid kiezen dat volgens deze regel is toegestaan; dat lid ondertekent na de beoordelaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.PassThreshold" xml:space="preserve">
+    <value>Slaaggrens (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.RecertifyMonths" xml:space="preserve">
+    <value>Opnieuw beoordelen na (maanden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.RecertifyMonthsHelp" xml:space="preserve">
+    <value>De vervaltermijn van de gecertificeerde registratie (OSHA-bedieners: 36). Bij 0 geldt de geldigheidsduur van het attesttype zelf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.Roles" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.TimeLimit" xml:space="preserve">
+    <value>Tijdslimiet (seconden, 0 = geen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.Title" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Field.ValidityMonths" xml:space="preserve">
+    <value>Geldig gedurende (maanden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Filter" xml:space="preserve">
+    <value>Filteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.FinalEvaluator" xml:space="preserve">
+    <value>Eindbeoordelaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Grading" xml:space="preserve">
+    <value>Beoordeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.HomeIntro" xml:space="preserve">
+    <value>Beoordelingen die u uitvoert, handtekeningen die op u wachten, uw resultaten en takenboeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.HomeTitle" xml:space="preserve">
+    <value>Vaardigheden en takenboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.IncidentRequired" xml:space="preserve">
+    <value>Voor deze taak tellen alleen beoordelingen tijdens een interventie of inzet: voer het nummer ervan in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.IncidentTask" xml:space="preserve">
+    <value>Interventietaak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Initiate" xml:space="preserve">
+    <value>Takenboek openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.InitiatedOn" xml:space="preserve">
+    <value>Geopend op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Kind.ObservationReport" xml:space="preserve">
+    <value>Dagelijks observatierapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Kind.SkillSheet" xml:space="preserve">
+    <value>Vaardigheidsfiche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.LapsedNotice" xml:space="preserve">
+    <value>De add-on LMS is niet actief: geregistreerde vaardigheden blijven leesbaar en open beoordelingen en takenboeken kunnen worden afgerond, maar er kan niets nieuws worden gestart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MajorVersion" xml:space="preserve">
+    <value>Hoofdversie (mogelijk is een nieuwe beoordeling nodig)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MemberSplit" xml:space="preserve">
+    <value>Het lid is afgesplitst naar een eigen beoordeling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MembersHelp" xml:space="preserve">
+    <value>Kies één lid, of meerdere voor een teambeoordeling als de fiche dat toestaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MembersToEvaluate" xml:space="preserve">
+    <value>Beoordeelde leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MoveDown" xml:space="preserve">
+    <value>Naar beneden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MoveUp" xml:space="preserve">
+    <value>Naar boven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MyOpenEvaluations" xml:space="preserve">
+    <value>Beoordelingen die ik uitvoer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MyResults" xml:space="preserve">
+    <value>Mijn resultaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MySignatures" xml:space="preserve">
+    <value>Beoordelingen die op mijn handtekening wachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.MyTaskBooks" xml:space="preserve">
+    <value>Mijn takenboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NeedsAnswer" xml:space="preserve">
+    <value>Antwoord nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NewDefinition" xml:space="preserve">
+    <value>Nieuwe takenboekdefinitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NewSheet" xml:space="preserve">
+    <value>Nieuwe vaardigheidsfiche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NextSigner" xml:space="preserve">
+    <value>Volgende ondertekenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NextSignerHelp" xml:space="preserve">
+    <value>De fiche vraagt een tweede handtekening van een lid dat volgens de regel is toegestaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NoDefinitions" xml:space="preserve">
+    <value>Nog geen takenboekdefinities. Begin met een startsjabloon van Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NoEvaluations" xml:space="preserve">
+    <value>Geen overeenkomende beoordelingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NoOpenEvaluations" xml:space="preserve">
+    <value>U voert geen beoordelingen uit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NoResults" xml:space="preserve">
+    <value>U bent nog niet beoordeeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NoSheet" xml:space="preserve">
+    <value>Geen fiche (geslaagd/niet geslaagd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NoSheets" xml:space="preserve">
+    <value>Nog geen vaardigheidsfiches.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NoSheetsToEvaluate" xml:space="preserve">
+    <value>Er is geen gepubliceerde fiche waarmee u mag beoordelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NoSignatures" xml:space="preserve">
+    <value>Er wachten geen beoordelingen op uw handtekening.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NoTaskBooks" xml:space="preserve">
+    <value>Geen takenboeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NotApplicable" xml:space="preserve">
+    <value>Niet van toepassing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NotApplicableReason" xml:space="preserve">
+    <value>Waarom het niet van toepassing is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NotifyMembers" xml:space="preserve">
+    <value>De beoordeelde leden en stagiairs verwittigen over hun eigen beoordelingen en takenboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.NotifyOfficers" xml:space="preserve">
+    <value>De organisatiebeheerders verwittigen over elke beoordeling en elk takenboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Open" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.OpenSignature" xml:space="preserve">
+    <value>Handtekening openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.OpenTaskBooks" xml:space="preserve">
+    <value>Open takenboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.OutsideEvaluator" xml:space="preserve">
+    <value>Een externe beoordelaar ondertekent in de plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.OutsideEvaluatorEmail" xml:space="preserve">
+    <value>E-mailadres van die persoon (voor een ondertekeningslink)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.OutsideEvaluatorHelp" xml:space="preserve">
+    <value>Externe beoordelaars ondertekenen op niveau L4, ter plekke op dit toestel of via een link zolang de add-on LMS actief is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.OutsideEvaluatorName" xml:space="preserve">
+    <value>Naam van die persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.OutsideEvaluatorRemote" xml:space="preserve">
+    <value>Een ondertekeningslink verzenden in plaats van op dit toestel te ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Pass" xml:space="preserve">
+    <value>In orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.PassAll" xml:space="preserve">
+    <value>Alle resterende stappen geslaagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.PassAt" xml:space="preserve">
+    <value>geslaagd vanaf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.PassFailReport" xml:space="preserve">
+    <value>Rapport geslaagd/niet geslaagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.PassRange" xml:space="preserve">
+    <value>Geslaagd van-tot:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.PassingRatingIs" xml:space="preserve">
+    <value>Beoordelingscijfer om te slagen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Position" xml:space="preserve">
+    <value>Positiecode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Publish" xml:space="preserve">
+    <value>Publiceren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.PublishTitle" xml:space="preserve">
+    <value>Concept publiceren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Published" xml:space="preserve">
+    <value>De versie is gepubliceerd. Nieuwe beoordelingen gebruiken deze versie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.RatingsReport" xml:space="preserve">
+    <value>Beoordelingscijfers per vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.RequestCertification" xml:space="preserve">
+    <value>Certificering aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.RequestCertificationHelp" xml:space="preserve">
+    <value>Alle taken zijn voltooid. De eindbeoordelaar beveelt aan, daarna certificeert de certificerende verantwoordelijke; beiden ondertekenen op niveau L2.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Required" xml:space="preserve">
+    <value>Vereiste beoordelingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Result.Failed" xml:space="preserve">
+    <value>Niet geslaagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Result.Passed" xml:space="preserve">
+    <value>Geslaagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Role.Evaluator" xml:space="preserve">
+    <value>Beoordelaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Role.NextSigner" xml:space="preserve">
+    <value>Volgende ondertekenaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.RunIntro" xml:space="preserve">
+    <value>Beoordeel elke stap; uw aantekeningen en bewijs worden in de verzegelde registratie opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SaveDraft" xml:space="preserve">
+    <value>Concept opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SealFailed" xml:space="preserve">
+    <value>De beoordeling is ondertekend, maar de registratie kon niet worden verzegeld. Een beheerder kan de verzegeling opnieuw proberen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SealPending" xml:space="preserve">
+    <value>Ondertekend, verzegeling in behandeling: de verzegelde registratie is nog niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SealedPdf" xml:space="preserve">
+    <value>Verzegelde registratie (PDF)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Seconds" xml:space="preserve">
+    <value>seconden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SettingsHelp" xml:space="preserve">
+    <value>Dagelijkse en wekelijkse overzichten bundelen alle openstaande meldingen in één bericht per persoon. Inactieve leden ontvangen nooit meldingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SettingsIntro" xml:space="preserve">
+    <value>Hoe meldingen over beoordelingen en takenboeken worden bezorgd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SettingsTitle" xml:space="preserve">
+    <value>Meldingen over vaardigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Sheet" xml:space="preserve">
+    <value>Vaardigheidsfiche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SheetCreated" xml:space="preserve">
+    <value>De vaardigheidsfiche is aangemaakt. Pas de stappen aan en publiceer daarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SheetDeleted" xml:space="preserve">
+    <value>De vaardigheidsfiche is buiten gebruik gesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SheetDetails" xml:space="preserve">
+    <value>Gegevens en ondertekenaars van de fiche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SheetIntro" xml:space="preserve">
+    <value>Geordende stappen, kritieke criteria en beoordeling, met versiebeheer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SheetsIntro" xml:space="preserve">
+    <value>Vaardigheidsfiches voor de uitvoering van taken en de sjabloonbibliotheek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SheetsTitle" xml:space="preserve">
+    <value>Vaardigheidsfiches</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Sign" xml:space="preserve">
+    <value>Ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Signatures" xml:space="preserve">
+    <value>Handtekeningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Signed" xml:space="preserve">
+    <value>Ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SignerRulesHelp" xml:space="preserve">
+    <value>Een lid komt in aanmerking met een geldig attest van een gekozen type of met een gekozen rol. Zonder regel zijn LMS-beheerders de beoordelaars van taken, en zijn organisatiebeheerders degenen die aanbevelen en certificeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SplitConfirm" xml:space="preserve">
+    <value>Dit lid afsplitsen naar een eigen beoordeling? De antwoorden tot nu toe worden gekopieerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SplitOut" xml:space="preserve">
+    <value>Afsplitsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SplitTo" xml:space="preserve">
+    <value>Afzonderlijk beoordeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StartEvaluation" xml:space="preserve">
+    <value>Beoordeling starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StartIntro" xml:space="preserve">
+    <value>Kies de fiche en wie u beoordeelt. De timer start nu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Status.AwaitingSignature" xml:space="preserve">
+    <value>Wacht op handtekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Status.Completed" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Status.InProgress" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Status.Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Status.Voided" xml:space="preserve">
+    <value>Ongeldig gemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.AllowNa" xml:space="preserve">
+    <value>"Niet van toepassing" toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Compute" xml:space="preserve">
+    <value>Berekening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.ComputeKeys" xml:space="preserve">
+    <value>Uit stappen (sleutels, gescheiden door komma's)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Critical" xml:space="preserve">
+    <value>Kritiek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.EvidenceOnFail" xml:space="preserve">
+    <value>Bewijs bij niet geslaagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Help" xml:space="preserve">
+    <value>Instructies voor de beoordelaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Key" xml:space="preserve">
+    <value>Sleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Label" xml:space="preserve">
+    <value>Stap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Max" xml:space="preserve">
+    <value>Hoogste waarde om te slagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Min" xml:space="preserve">
+    <value>Laagste waarde om te slagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.NoteOnFail" xml:space="preserve">
+    <value>Notitie bij niet geslaagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Options" xml:space="preserve">
+    <value>Opties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.OptionsHelp" xml:space="preserve">
+    <value>Eén per regel: Label | punten | fail (het laatste deel alleen voor een optie waarbij de stap niet geslaagd is).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.PassingRating" xml:space="preserve">
+    <value>Laagste beoordelingscijfer om te slagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Rating" xml:space="preserve">
+    <value>Beoordeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Required" xml:space="preserve">
+    <value>Antwoord verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Type" xml:space="preserve">
+    <value>Vraagtype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Step.Weight" xml:space="preserve">
+    <value>Gewicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.ChooseAny" xml:space="preserve">
+    <value>Meerdere kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.ChooseOne" xml:space="preserve">
+    <value>Eén kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.Computed" xml:space="preserve">
+    <value>Berekende waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.DateTime" xml:space="preserve">
+    <value>Datum en tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.Duration" xml:space="preserve">
+    <value>Duur (met tijdmeting)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.Evidence" xml:space="preserve">
+    <value>Foto, video of bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.Heading" xml:space="preserve">
+    <value>Kop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.Instructions" xml:space="preserve">
+    <value>Instructies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.Number" xml:space="preserve">
+    <value>Getal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.PassFail" xml:space="preserve">
+    <value>Geslaagd / niet geslaagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.RatingScale" xml:space="preserve">
+    <value>Beoordelingsschaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.Text" xml:space="preserve">
+    <value>Tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.Time" xml:space="preserve">
+    <value>Tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StepType.TimestampedNotes" xml:space="preserve">
+    <value>Notities met tijdstempel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Steps" xml:space="preserve">
+    <value>Stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.StripLabel" xml:space="preserve">
+    <value>Onderdelen van Vaardigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SubmitAndSign" xml:space="preserve">
+    <value>Indienen en ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SubmitConfirm" xml:space="preserve">
+    <value>De beoordeling indienen? Het resultaat staat dan vast en de ondertekening wordt geopend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.SubmitTitle" xml:space="preserve">
+    <value>Afronden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Submitted" xml:space="preserve">
+    <value>De beoordeling is ingediend. Onderteken ze om ze te voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Tab.Definitions" xml:space="preserve">
+    <value>Sjablonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Tab.Evaluations" xml:space="preserve">
+    <value>Beoordelingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Tab.Home" xml:space="preserve">
+    <value>Overzicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Tab.Settings" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Tab.Sheets" xml:space="preserve">
+    <value>Vaardigheidsfiches</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Tab.TaskBooks" xml:space="preserve">
+    <value>Takenboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Task" xml:space="preserve">
+    <value>Taak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookCancelled" xml:space="preserve">
+    <value>Het takenboek is geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookInitiated" xml:space="preserve">
+    <value>Het takenboek is geopend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookIntro" xml:space="preserve">
+    <value>Taken met hun beoordelingen, gevolgd door de aanbeveling van de eindbeoordelaar en de certificering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookStatus.AwaitingCertification" xml:space="preserve">
+    <value>Wacht op certificering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookStatus.Cancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookStatus.Certified" xml:space="preserve">
+    <value>Gecertificeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookStatus.Expired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookStatus.Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookTemplates" xml:space="preserve">
+    <value>Startsjablonen voor takenboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBookTemplatesIntro" xml:space="preserve">
+    <value>Geschreven door Resgrid: alleen positiecodes, taaknummers en korte taaknamen. Voer de tekst van elke taak in op basis van uw eigen exemplaar en zorg dat die overeenkomt met de huidige editie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBooksIntro" xml:space="preserve">
+    <value>Takenboeken per positie: geopend met een datum, taak per taak afgetekend en daarna gecertificeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskBooksTitle" xml:space="preserve">
+    <value>Takenboeken per positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskEvaluators" xml:space="preserve">
+    <value>Wie taken aftekent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TaskNumber" xml:space="preserve">
+    <value>Nr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Tasks" xml:space="preserve">
+    <value>Taken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TasksComplete" xml:space="preserve">
+    <value>Voltooide taken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TemplateLibrary" xml:space="preserve">
+    <value>Sjabloonbibliotheek voor vaardigheidsfiches</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TemplateLibraryIntro" xml:space="preserve">
+    <value>Vertrekpunten geschreven door Resgrid: alleen de structuur. Pas ze vóór gebruik aan uw materieel en procedures aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.TimeExceededNotice" xml:space="preserve">
+    <value>De tijdslimiet is overschreden: de beoordeling is niet geslaagd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Trainee" xml:space="preserve">
+    <value>Stagiair</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Upload" xml:space="preserve">
+    <value>Uploaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.UseTemplate" xml:space="preserve">
+    <value>Sjabloon gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.ValidUntil" xml:space="preserve">
+    <value>Geldig tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.VersionStatus.Approved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.VersionStatus.Draft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.VersionStatus.InReview" xml:space="preserve">
+    <value>In nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.VersionStatus.Published" xml:space="preserve">
+    <value>Van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.VersionStatus.Retired" xml:space="preserve">
+    <value>Niet meer geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.VersionStatus.Superseded" xml:space="preserve">
+    <value>Vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Versions" xml:space="preserve">
+    <value>Versies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Void" xml:space="preserve">
+    <value>Beoordeling ongeldig maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.VoidConfirm" xml:space="preserve">
+    <value>Deze beoordeling ongeldig maken? De bijbehorende leerregistraties worden ook ongeldig gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.VoidReason" xml:space="preserve">
+    <value>Reden van ongeldigmaking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Voided" xml:space="preserve">
+    <value>De beoordeling is ongeldig gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.Waiting" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skl.WholeEvaluation" xml:space="preserve">
+    <value>De volledige beoordeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_addon_required" xml:space="preserve">
+    <value>Hiervoor is de LMS-add-on nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_answer_unknown_step" xml:space="preserve">
+    <value>Een antwoord hoort niet bij deze versie van de fiche.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_attempts_exhausted" xml:space="preserve">
+    <value>Dat lid heeft binnen de periode voor pogingen geen pogingen meer over voor deze fiche.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_crew_not_allowed" xml:space="preserve">
+    <value>Met deze fiche wordt één lid tegelijk beoordeeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_evaluation_closed" xml:space="preserve">
+    <value>De beoordeling is niet meer bezig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_evaluation_not_found" xml:space="preserve">
+    <value>De beoordeling is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_evidence_count" xml:space="preserve">
+    <value>Deze beoordeling heeft al het maximum aantal bewijsbestanden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_evidence_size" xml:space="preserve">
+    <value>Kies een bestand van maximaal 30 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_evidence_step" xml:space="preserve">
+    <value>Die stap staat niet op deze fiche.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_evidence_type" xml:space="preserve">
+    <value>Voeg een foto, video, pdf of tekstbestand toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_idempotency_key_required" xml:space="preserve">
+    <value>Voor een offline indiening is de sleutel uit de verzendwachtrij nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_member_invalid" xml:space="preserve">
+    <value>Kies actieve leden van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_members_required" xml:space="preserve">
+    <value>Kies wie wordt beoordeeld (maximaal 50 leden).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_next_signer_not_allowed" xml:space="preserve">
+    <value>Deze fiche vraagt geen volgende ondertekenaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_next_signer_not_eligible" xml:space="preserve">
+    <value>De volgende ondertekenaar moet een ander actief lid zijn dat volgens de regel van de fiche is toegestaan, niet de beoordelaar of een beoordeeld lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_next_signer_required" xml:space="preserve">
+    <value>Kies de volgende ondertekenaar die de fiche vraagt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_not_allowed" xml:space="preserve">
+    <value>U kunt dit niet doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_not_eligible" xml:space="preserve">
+    <value>U komt niet in aanmerking als beoordelaar voor deze fiche of dit takenboek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_not_evaluator" xml:space="preserve">
+    <value>Alleen de beoordelaar kan deze beoordeling wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_not_found" xml:space="preserve">
+    <value>Niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_self_evaluation" xml:space="preserve">
+    <value>U kunt uzelf niet beoordelen met deze fiche of dit takenboek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_category_invalid" xml:space="preserve">
+    <value>Kies een opleidingscategorie van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_change_summary_required" xml:space="preserve">
+    <value>Beschrijf wat er gewijzigd is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_kind_invalid" xml:space="preserve">
+    <value>Kies een vaardigheidsfiche of een dagelijks observatierapport.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_no_draft" xml:space="preserve">
+    <value>Er is geen concept om te publiceren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_no_gradable_step" xml:space="preserve">
+    <value>Voeg minstens één stap toe die de beoordelaar beantwoordt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_not_found" xml:space="preserve">
+    <value>De vaardigheidsfiche is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_not_published" xml:space="preserve">
+    <value>De vaardigheidsfiche heeft geen gepubliceerde versie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_bounds" xml:space="preserve">
+    <value>Een laagste waarde ligt boven de hoogste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_compute" xml:space="preserve">
+    <value>Een berekende stap moet eerdere stappen van het type getal, duur of beoordelingscijfer vermelden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_count" xml:space="preserve">
+    <value>Een fiche heeft 1 tot 200 stappen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_critical" xml:space="preserve">
+    <value>Alleen stappen met een score kunnen kritiek zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_key" xml:space="preserve">
+    <value>Elke stap heeft een unieke sleutel nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_label" xml:space="preserve">
+    <value>Elke stap heeft een label van maximaal 300 tekens nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_options" xml:space="preserve">
+    <value>Keuzestappen hebben 2 tot 30 verschillende opties nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_rating" xml:space="preserve">
+    <value>Een beoordelingsschaal heeft een laagste en hoogste cijfer nodig, en het cijfer om te slagen moet daartussen liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_type" xml:space="preserve">
+    <value>Kies een vraagtype.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_step_weight" xml:space="preserve">
+    <value>Gewichten gaan van 0 tot 1000; een kritieke stap heeft een gewicht boven 0 nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_sheet_title_required" xml:space="preserve">
+    <value>Voer een titel in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_signature_refused" xml:space="preserve">
+    <value>De ondertekeningsaanvraag kon niet worden aangemaakt; de beoordeling blijft bezig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_split_last_member" xml:space="preserve">
+    <value>Het laatste lid van een teambeoordeling kan niet worden afgesplitst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_split_not_crew" xml:space="preserve">
+    <value>Alleen bij een teambeoordeling kan een lid worden afgesplitst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_stale" xml:space="preserve">
+    <value>Iemand anders heeft dit ondertussen gewijzigd. Laad opnieuw en probeer het nog eens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_step_evidence_required" xml:space="preserve">
+    <value>Bij een niet-geslaagde stap is bewijs nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_step_invalid" xml:space="preserve">
+    <value>Een antwoord is niet geldig voor de stap.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_step_not_applicable" xml:space="preserve">
+    <value>Voor "Niet van toepassing" is een reden nodig, en het is niet toegestaan bij kritieke stappen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_step_note_required" xml:space="preserve">
+    <value>Bij een niet-geslaagde stap is een aantekening nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_step_required" xml:space="preserve">
+    <value>Beantwoord elke verplichte stap voordat u indient.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_step_too_long" xml:space="preserve">
+    <value>Een antwoord of aantekening is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_template_not_found" xml:space="preserve">
+    <value>Het sjabloon is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_skill_void_reason_required" xml:space="preserve">
+    <value>Voer een reden in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_already_open" xml:space="preserve">
+    <value>Dat lid heeft al een open takenboek van deze definitie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_certification_type_invalid" xml:space="preserve">
+    <value>Kies een attesttype voor personen van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_certifying_official_not_eligible" xml:space="preserve">
+    <value>De certificerende verantwoordelijke voldoet niet aan de regel van de definitie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_certifying_official_required" xml:space="preserve">
+    <value>Kies de certificerende verantwoordelijke.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_code_required" xml:space="preserve">
+    <value>Voer de positiecode in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_date_invalid" xml:space="preserve">
+    <value>De openingsdatum moet binnen de geldigheid van het takenboek liggen en mag niet in de toekomst liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_expired" xml:space="preserve">
+    <value>De geldigheid van het takenboek is afgelopen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_family_invalid" xml:space="preserve">
+    <value>Kies een familie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_final_evaluator_not_eligible" xml:space="preserve">
+    <value>De eindbeoordelaar voldoet niet aan de regel van de definitie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_final_evaluator_required" xml:space="preserve">
+    <value>Kies de eindbeoordelaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_member_mismatch" xml:space="preserve">
+    <value>Met een taak uit een takenboek wordt alleen de stagiair van dat takenboek beoordeeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_name_required" xml:space="preserve">
+    <value>Voer de naam van de positie in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_not_found" xml:space="preserve">
+    <value>Het takenboek is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_not_open" xml:space="preserve">
+    <value>Het takenboek is niet open.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_sheet_invalid" xml:space="preserve">
+    <value>Een taak verwijst naar een vaardigheidsfiche die niet bestaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_signers_invalid" xml:space="preserve">
+    <value>De stagiair, de eindbeoordelaar en de certificerende verantwoordelijke moeten drie verschillende leden zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_task_count" xml:space="preserve">
+    <value>Een takenboek heeft 1 tot 200 taken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_task_invalid" xml:space="preserve">
+    <value>Elke taak heeft een titel en 1 tot 50 beoordelingen nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_task_key" xml:space="preserve">
+    <value>Elke taak heeft een unieke sleutel nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_task_not_found" xml:space="preserve">
+    <value>Die taak zit niet in dit takenboek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_task_book_tasks_incomplete" xml:space="preserve">
+    <value>Alle taken moeten voltooid zijn vóór de certificering.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

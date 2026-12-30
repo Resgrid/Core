@@ -4129,4 +4129,116 @@
   <data name="DuplicateNamedApprover" xml:space="preserve">
     <value>Selecciona a cada persona por nombre una sola vez para aprobar.</value>
   </data>
+  <data name="SavedViewsLabel" xml:space="preserve">
+    <value>Vistas guardadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSavedViews" xml:space="preserve">
+    <value>Ninguna todavía. Filtre la lista y guarde la vista.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedViewLabel" xml:space="preserve">
+    <value>Compartida con el departamento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteViewButton" xml:space="preserve">
+    <value>Eliminar vista</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteViewConfirm" xml:space="preserve">
+    <value>¿Eliminar la vista guardada "{0}"?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewNameLabel" xml:space="preserve">
+    <value>Nombre de la vista</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewNamePlaceholder" xml:space="preserve">
+    <value>Ponga nombre a esta vista</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareViewLabel" xml:space="preserve">
+    <value>Compartir con el departamento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveViewButton" xml:space="preserve">
+    <value>Guardar vista</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewSaved" xml:space="preserve">
+    <value>Se guardó la vista "{0}".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewDeleted" xml:space="preserve">
+    <value>Se eliminó la vista guardada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewNotFound" xml:space="preserve">
+    <value>No se encontró esa vista guardada o no le corresponde eliminarla.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorUnknownList" xml:space="preserve">
+    <value>No se pueden guardar vistas para esta lista.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorNameRequired" xml:space="preserve">
+    <value>Ponga un nombre a la vista.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorNothingToSave" xml:space="preserve">
+    <value>Elija al menos un filtro antes de guardar una vista.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorTooMany" xml:space="preserve">
+    <value>Esta lista alcanzó su límite de vistas guardadas (25 propias, 50 compartidas). Elimine una primero.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedViewErrorNotAllowedToShare" xml:space="preserve">
+    <value>Solo los administradores de protocolos pueden compartir una vista con el departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgedColumn" xml:space="preserve">
+    <value>Confirmado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgedOfAssigned" xml:space="preserve">
+    <value>{0} de {1} confirmados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckOverdueCount" xml:space="preserve">
+    <value>{0} vencidos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckNotRequired" xml:space="preserve">
+    <value>No requerido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgmentsTab" xml:space="preserve">
+    <value>Confirmaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AckFilterByGroupButton" xml:space="preserve">
+    <value>Filtrar por grupo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingThemeLabel" xml:space="preserve">
+    <value>Tema de lectura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingLargeText" xml:space="preserve">
+    <value>Texto grande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingLargeTextHelp" xml:space="preserve">
+    <value>Texto más grande para leer a distancia o en pantallas pequeñas (se guarda en este navegador)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingNight" xml:space="preserve">
+    <value>Noche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadingNightHelp" xml:space="preserve">
+    <value>Texto claro sobre fondo oscuro para leer a oscuras (se guarda en este navegador)</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

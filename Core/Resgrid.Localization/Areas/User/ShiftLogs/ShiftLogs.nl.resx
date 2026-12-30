@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve">
+    <value>Shiftlogboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLog" xml:space="preserve">
+    <value>Shiftlogboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Logs" xml:space="preserve">
+    <value>Logboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Anchors" xml:space="preserve">
+    <value>Logplanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogsSubtitle" xml:space="preserve">
+    <value>De huidige en recente shiftlogboeken van uw ploegen: activiteit, vermeldingen en de overdracht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorsSubtitle" xml:space="preserve">
+    <value>Wanneer shiftlogboeken openen: één logboek per shiftdag per shiftgroep, of een dagelijks tijdstip per groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Workforce Pro vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Workforce Pro is verlopen: shiftlogboeken zijn alleen-lezen. Elk logboek kan nog worden geopend en gelezen; niets kan worden toegevoegd of gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>De add-on Workforce Pro bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grace" xml:space="preserve">
+    <value>Een betaling voor Workforce Pro is mislukt. Shiftlogboeken blijven werken tot {0} terwijl de betaling opnieuw wordt geprobeerd; daarna worden ze alleen-lezen tot de add-on is betaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmptyLogs" xml:space="preserve">
+    <value>Nog geen shiftlogboeken. Een logboek opent vanzelf wanneer de shift begint.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAnchors" xml:space="preserve">
+    <value>Er is nog geen logboekplanning ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpAnchors" xml:space="preserve">
+    <value>De logboekplanning instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Huidig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Window" xml:space="preserve">
+    <value>Tijdvenster van de shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crew" xml:space="preserve">
+    <value>Bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State1" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State2" xml:space="preserve">
+    <value>Overdracht ondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State3" xml:space="preserve">
+    <value>Overdracht bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State4" xml:space="preserve">
+    <value>Afgerond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenCurrent" xml:space="preserve">
+    <value>Het huidige logboek openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>Activiteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivityFrozen" xml:space="preserve">
+    <value>Vastgelegd toen het logboek werd afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivityLive" xml:space="preserve">
+    <value>Berekend op basis van modulegegevens voor het tijdvenster van de shift; wordt vastgelegd wanneer het logboek wordt afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unavailable" xml:space="preserve">
+    <value>niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceCalls" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve">
+    <value>Statuswijzigingen van eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve">
+    <value>Eenheden buiten dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceChecklistsDone" xml:space="preserve">
+    <value>Uitgevoerde controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceChecklistsMissed" xml:space="preserve">
+    <value>Gemiste controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTasksDone" xml:space="preserve">
+    <value>Uitgevoerde taken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTasksOverdue" xml:space="preserve">
+    <value>Achterstallige taken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTrainingSessions" xml:space="preserve">
+    <value>Opleidingssessies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceInventoryUsage" xml:space="preserve">
+    <value>Gebruikte voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve">
+    <value>Geopende werkorders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve">
+    <value>Afgesloten werkorders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTasksOpen" xml:space="preserve">
+    <value>Openstaande taken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Vermeldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmptyEntries" xml:space="preserve">
+    <value>Nog geen vermeldingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddEntry" xml:space="preserve">
+    <value>Vermelding toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryTime" xml:space="preserve">
+    <value>Tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryCategory" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryText" xml:space="preserve">
+    <value>Regel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryAuthor" xml:space="preserve">
+    <value>Auteur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withheld" xml:space="preserve">
+    <value>Beschermd: open het dossier in Dossiers om het te ontgrendelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Handover" xml:space="preserve">
+    <value>Overdracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandoverSummary" xml:space="preserve">
+    <value>Samenvatting van de overdracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSummary" xml:space="preserve">
+    <value>Samenvatting opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenTasks" xml:space="preserve">
+    <value>Overgedragen openstaande taken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenTasksHelp" xml:space="preserve">
+    <value>De openstaande taken van de ploeg blijven open; de volgende ploeg ziet ze hier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutgoingSignoff" xml:space="preserve">
+    <value>Aftekening door vertrekkende ploeg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncomingAck" xml:space="preserve">
+    <value>Bevestiging door aankomende ploeg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSigned" xml:space="preserve">
+    <value>Nog niet ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotAcknowledged" xml:space="preserve">
+    <value>Nog niet bevestigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedBy" xml:space="preserve">
+    <value>Ondertekend door {0} op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcknowledgedBy" xml:space="preserve">
+    <value>Bevestigd door {0} op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignHandover" xml:space="preserve">
+    <value>De overdracht ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignStatement" xml:space="preserve">
+    <value>Ik draag deze shift over: de vermeldingen en de activiteit in het logboek zijn naar mijn beste weten volledig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Acknowledge" xml:space="preserve">
+    <value>De overdracht bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finalize" xml:space="preserve">
+    <value>Logboek afronden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinalizeConfirm" xml:space="preserve">
+    <value>Dit logboek afronden? De activiteit wordt vastgelegd en er kunnen geen vermeldingen meer worden toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reopen" xml:space="preserve">
+    <value>Logboek heropenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenInRecords" xml:space="preserve">
+    <value>Openen in Dossiers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Opent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind1" xml:space="preserve">
+    <value>Elke shiftdag van een shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind2" xml:space="preserve">
+    <value>Dagelijks op een vast tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DailyStart" xml:space="preserve">
+    <value>Dagelijkse begintijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeZone" xml:space="preserve">
+    <value>Tijdzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAnchor" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewAnchor" xml:space="preserve">
+    <value>Toevoegen aan de logboekplanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryAdded" xml:space="preserve">
+    <value>Vermelding toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandoverSigned" xml:space="preserve">
+    <value>Overdracht ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandoverAcknowledged" xml:space="preserve">
+    <value>Overdracht bevestigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogFinalizedMessage" xml:space="preserve">
+    <value>Logboek afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogReopenedMessage" xml:space="preserve">
+    <value>Logboek heropend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Dat kon niet worden uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve">
+    <value>Shiftlogboeken zijn niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>Alleen actieve leden van de organisatie kunnen dit doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>Hiervoor is Workforce Pro vereist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>Hiervoor hebt u een licentieplaats voor Workforce Pro nodig. Vraag een beheerder om Workforce Pro voor u in te schakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>U hebt hiervoor geen machtiging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCrewRequired" xml:space="preserve">
+    <value>Alleen de ploeg van het logboek of een leidinggevende kan dit doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve">
+    <value>Alleen de ploegleider of een leidinggevende kan dit doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve">
+    <value>Alleen de volgende ploeg kan deze overdracht bevestigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLogNotFound" xml:space="preserve">
+    <value>Shiftlogboek niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve">
+    <value>Die logboekplanning is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLogFinalized" xml:space="preserve">
+    <value>Dit logboek is afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve">
+    <value>Dit logboek is niet afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadySigned" xml:space="preserve">
+    <value>De overdracht is al ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve">
+    <value>De overdracht is al bevestigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve">
+    <value>De overdracht is nog niet ondertekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Controleer de ingevoerde waarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTextTooLong" xml:space="preserve">
+    <value>De tekst is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidTime" xml:space="preserve">
+    <value>Het tijdstip moet binnen de shift vallen en mag niet in de toekomst liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooManyEntries" xml:space="preserve">
+    <value>Dit logboek bevat het maximumaantal vermeldingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Iemand anders heeft dit logboek tegelijk gewijzigd. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotFound" xml:space="preserve">
+    <value>Kies een groep van deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorShiftNotFound" xml:space="preserve">
+    <value>Kies een shift van deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve">
+    <value>De groep behoort niet tot de groepen van de shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve">
+    <value>Voer een dagelijkse begintijd in (uu:mm).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAnchorExists" xml:space="preserve">
+    <value>Deze groep heeft die logboekplanning al.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve">
+    <value>Logboekplanningen op basis van ploegen zijn nog niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve">
+    <value>Het dossiertype Shiftlogboek kon niet worden ingesteld in Dossiers. Controleer of Dossiers actief is en of u dossierdefinities mag beheren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve">
+    <value>Dossiers heeft de wijziging geweigerd. Controleer of de hoofdbeheerder van de organisatie is ingesteld en actief is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve">
+    <value>Het logboek kan nog niet worden afgerond: elke vermelding heeft een tijdstip, een categorie en tekst nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve">
+    <value>Er loopt nu geen shift van deze planning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAnchorInactive" xml:space="preserve">
+    <value>Deze logboekplanning is uitgeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSignature" xml:space="preserve">
+    <value>De handtekening kon niet worden geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwaitingReview" xml:space="preserve">
+    <value>Wacht op nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve">
+    <value>Afgeronde logboeken van de laatste 14 dagen die op uw nazicht wachten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneAwaitingReview" xml:space="preserve">
+    <value>Er wachten geen afgeronde logboeken op uw nazicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinalizedOn" xml:space="preserve">
+    <value>Afgerond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>Beoordelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewedBy" xml:space="preserve">
+    <value>Nagekeken door {0} op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReviewed" xml:space="preserve">
+    <value>Nog niet nagekeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkReviewed" xml:space="preserve">
+    <value>Als nagekeken markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarkReviewedHelp" xml:space="preserve">
+    <value>Bevestigt dat u dit afgeronde logboek hebt gelezen. Het logboek zelf verandert niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogReviewedMessage" xml:space="preserve">
+    <value>Logboek als nagekeken gemarkeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve">
+    <value>Dit logboek is al nagekeken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve">
+    <value>Een andere leidinggevende moet dit logboek nakijken: u hebt de overdracht ondertekend of het logboek afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherLogs" xml:space="preserve">
+    <value>Andere logboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherLogsHelp" xml:space="preserve">
+    <value>Logboeken van uw groep waarvan de logboekplanning is gewijzigd sinds ze werden geopend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve">
+    <value>De samenvatting van de overdracht is voor u afgeschermd en kan hier dus niet worden vervangen. Ontgrendel ze eerst op de pagina van het dossier in Dossiers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve">
+    <value>Deze organisatie heeft het maximumaantal logboekplanningen. Bewerk een inactieve planning en schakel die opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind3" xml:space="preserve">
+    <value>Elke dienstbeurt van een ploeg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewAnchorHelp" xml:space="preserve">
+    <value>Voor elke ploeg: één logboek per dienstbeurt, bij alle shifts waaraan de rotatie van de ploeg gekoppeld is. De overdracht gaat naar de ploeg van de groep die daarna aan de beurt is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCrewNotFound" xml:space="preserve">
+    <value>Die ploeg is aan geen enkele shift gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceFireWatches" xml:space="preserve">
+    <value>Brandwachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceImpairments" xml:space="preserve">
+    <value>Buitendienststellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -1,7 +1,8 @@
 ﻿@model Resgrid.Web.Areas.User.Models.Calendar.TypesView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Calendar.Calendar> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-    ViewBag.Title = "Resgrid | Calendar Item Types" + @localizer["CalendarTypesHeader"];
+    ViewBag.Title = "Resgrid | " + @localizer["CalendarTypesHeader"];
 }
 
 @section Styles
@@ -28,7 +29,7 @@
     {
         <div class="col-sm-8">
             <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-                <a title="Add a new type" class="btn btn-success" href="@Url.Action("NewType", "Calendar", new { area = "User" })">@localizer["NewCalendarTypeHeader"]</a>
+                <a title="@screenText["Calendar.AddTypeHelp"]" class="btn btn-success" href="@Url.Action("NewType", "Calendar", new { area = "User" })">@localizer["NewCalendarTypeHeader"]</a>
             </div>
         </div>
     }

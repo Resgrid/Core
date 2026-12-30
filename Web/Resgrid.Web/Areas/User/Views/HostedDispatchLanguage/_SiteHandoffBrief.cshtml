@@ -5,32 +5,35 @@
 	var callId = (int)ViewBag.CallId;
 }
 <section class="ibox">
+	<div class="ibox-title"><h5>@localizer["IntakeHistory.Handoff"]</h5></div>
 	<div class="ibox-content">
-		<h3>@localizer["IntakeHistory.Handoff"]</h3>
 		@if (brief.Revision > 0)
 		{
-			<p>@brief.Summary</p><p>@brief.Recipient</p><p>@brief.OutstandingQuestions</p>
+			<dl class="rgw-review m-b-md">
+				<div class="rgw-review-row"><dt>@localizer["IntakeHistory.Summary"]</dt><dd>@brief.Summary</dd></div>
+				<div class="rgw-review-row"><dt>@localizer["IntakeHistory.Recipient"]</dt><dd>@brief.Recipient</dd></div>
+				<div class="rgw-review-row"><dt>@localizer["IntakeHistory.Outstanding"]</dt><dd>@brief.OutstandingQuestions</dd></div>
+			</dl>
 			@if (brief.AcknowledgedOnUtc.HasValue)
 			{
 				<p>@localizer["IntakeHistory.Acknowledged"] @brief.AcknowledgedBy · @brief.AcknowledgedOnUtc.Value.ToString("g")</p>
 			}
 			else
 			{
-				<form method="post" asp-controller="PrivateDispatchSiteHandoff" asp-action="Save" asp-route-callId="@callId">
+				<form method="post" asp-controller="PrivateDispatchSiteHandoff" asp-action="Save" asp-route-callId="@callId" class="form-inline m-b-md">
 					<input type="hidden" name="revision" value="@brief.Revision" />
-					<label>@localizer["IntakeHistory.Acknowledged"]
-						<input class="form-control" name="acknowledgedBy" maxlength="160" required />
-					</label>
-					<button type="submit" class="btn btn-white">@localizer["VoiceProfile.Save"]</button>
+					<label for="handoff-acknowledged">@localizer["IntakeHistory.Acknowledged"]</label>
+					<input class="form-control" id="handoff-acknowledged" name="acknowledgedBy" maxlength="160" required />
+					<button type="submit" class="btn btn-white">@commonLocalizer["Save"]</button>
 				</form>
 			}
 		}
 		<form method="post" asp-controller="PrivateDispatchSiteHandoff" asp-action="Save" asp-route-callId="@callId">
 			<input type="hidden" name="revision" value="@brief.Revision" />
-			<label>@localizer["IntakeHistory.Summary"]<textarea class="form-control" name="summary" maxlength="1800" required></textarea></label>
-			<label>@localizer["IntakeHistory.Recipient"]<input class="form-control" name="recipient" maxlength="160" required /></label>
-			<label>@localizer["IntakeHistory.Outstanding"]<textarea class="form-control" name="outstanding" maxlength="600"></textarea></label>
-			<button type="submit" class="btn btn-white">@localizer["VoiceProfile.Save"]</button>
+			<div class="form-group"><label class="rgw-field">@localizer["IntakeHistory.Summary"]<textarea class="form-control" name="summary" rows="4" maxlength="1800" required></textarea></label></div>
+			<div class="form-group"><label class="rgw-field">@localizer["IntakeHistory.Recipient"]<input class="form-control" name="recipient" maxlength="160" required /></label></div>
+			<div class="form-group"><label class="rgw-field">@localizer["IntakeHistory.Outstanding"]<textarea class="form-control" name="outstanding" rows="3" maxlength="600"></textarea></label></div>
+			<button type="submit" class="btn btn-primary">@commonLocalizer["Save"]</button>
 		</form>
 	</div>
 </section>

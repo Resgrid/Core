@@ -1154,4 +1154,44 @@
     <value>Föreslås för er organisation</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CsvOpens" xml:space="preserve">
+    <value>Öppningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvReaders" xml:space="preserve">
+    <value>Läsardagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvCallViews" xml:space="preserve">
+    <value>Sett på larm (medlemsdagar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReads" xml:space="preserve">
+    <value>Öppnade protokoll</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReadsDetail" xml:space="preserve">
+    <value>{0} läsardagar · {1} sett på larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensDetail" xml:space="preserve">
+    <value>{0} läsardagar · {1} på larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHeader" xml:space="preserve">
+    <value>Läsningar per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHelp" xml:space="preserve">
+    <value>Öppningar räknar varje gång en medlem öppnade ett protokoll för att läsa det. Läsardagar och larm räknar varje medlem en gång per dag. Protokoll som lästs offline i apparna räknas inte. Räkningen började med den här versionen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsEmpty" xml:space="preserve">
+    <value>Inget protokoll lästes under den här perioden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayColumn" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

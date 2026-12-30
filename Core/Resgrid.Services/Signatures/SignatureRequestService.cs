@@ -396,6 +396,8 @@ namespace Resgrid.Services.Signatures
 			summary.LatestSealed = await _sealing.GetLatestAsync(departmentId, kind, subjectId, null, SealedDocumentRoles.Sealed);
 			summary.RemoteRefusal = await CheckRemoteAsync(departmentId, kind);
 			summary.RemoteAvailable = summary.RemoteRefusal == SignatureRequestRefusals.None;
+			summary.PaperAvailable = SupportsPaperSignature(kind);
+			summary.PaperAttestations = await PaperAttestationsAsync(departmentId, kind, subjectId, info?.RevisionSha256);
 			return summary;
 		}
 

@@ -35,6 +35,17 @@ namespace Resgrid.Model.Services
 			UserProfile profile = null, string address = null);
 
 		/// <summary>
+		/// <see cref="SendCallAsync"/> on <paramref name="channels"/> only, telling what came of it, so that a broadcast can send
+		/// each channel on its own and try a failed one again. Failed when any of the channels failed. An exception means
+		/// nothing was sent.
+		/// </summary>
+		Task<DispatchSendOutcome> SendCallChannelsAsync(Call call, CallDispatch dispatch, string departmentNumber, int departmentId,
+			DispatchRenotifyChannels channels, UserProfile profile = null, string address = null);
+
+		/// <summary><see cref="SendUnitCallAsync"/>, telling whether the push was accepted.</summary>
+		Task<DispatchSendOutcome> SendUnitCallPushAsync(Call call, CallDispatchUnit dispatch, string address = null);
+
+		/// <summary>
 		/// Sends the unit call asynchronous.
 		/// </summary>
 		/// <param name="call">The call.</param>

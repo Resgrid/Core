@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.MessagesInboxModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Messages.Messages> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["MessageInboxHeader"];
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
@@ -12,10 +13,10 @@
             <div class="ibox float-e-margins">
                 <div class="ibox-content mailbox-content">
                     <div class="file-manager">
-                        <a title="Add a new message" class="btn btn-block btn-primary compose-mail" href="@Url.Action("Compose", "Messages", new {area = "User"})">@localizer["ComposeMessageHeader"]</a>
+                        <a title="@screenText["Messages.AddNew"]" class="btn btn-block btn-primary compose-mail" href="@Url.Action("Compose", "Messages", new {area = "User"})">@localizer["ComposeMessageHeader"]</a>
 
                         <div class="space-25"></div>
-                        <h5>Folders</h5>
+                        <h5>@localizer["FoldersHeader"]</h5>
                         <ul class="folder-list m-b-md" style="padding: 0">
                             <li><a asp-controller="Messages" asp-action="Inbox" asp-route-area="User"> <i class="fa fa-inbox "></i> @localizer["Inbox"] <span class="label label-warning pull-right">@Model.UnreadMessages</span> </a></li>
                             <li><a asp-controller="Messages" asp-action="Outbox" asp-route-area="User"> <i class="fa fa-envelope-o"></i> @localizer["SentMessagesHeader"]</a></li>
@@ -28,8 +29,8 @@
         <div id="inboxPageList" class="col-lg-9 animated fadeInRight">
             <div class="mail-box-header">
                 <div class="pull-right tooltip-demo">
-                    <a title="Mark selected messages as read" class="btn btn-info btn-sm" onclick="resgrid.message.inbox.markMessagesAsRead()">@localizer["MarkSelectedAsRead"]</a>
-                    <a title="Delete selected messages" class="btn btn-danger btn-sm" onclick="resgrid.message.inbox.deleteMessages()">@localizer["DeleteSelected"]</a>
+                    <a title="@screenText["Messages.MarkSelectedRead"]" class="btn btn-info btn-sm" onclick="resgrid.message.inbox.markMessagesAsRead()">@localizer["MarkSelectedAsRead"]</a>
+                    <a title="@screenText["Messages.DeleteSelected"]" class="btn btn-danger btn-sm" onclick="resgrid.message.inbox.deleteMessages()">@localizer["DeleteSelected"]</a>
                 </div>
                 <h2>
                     @localizer["Inbox"] (@Model.UnreadMessages)
@@ -61,7 +62,7 @@
 
                             if (message.SystemGenerated)
                             {
-                                @Html.Raw($"<td>System</td>")
+                                @Html.Raw($"<td>{Html.Encode(commonLocalizer["System"].Value)}</td>")
                             }
                             else
                             {
@@ -70,8 +71,8 @@
 
                             @Html.Raw($"<td>{Html.Encode(message.SentOn.TimeConverterToString(Model.Department))}</td>")
                             <td>
-                                <a href="@Url.Action("ViewMessage", "Messages", new { area = "User", messageId = message.MessageId })" class="btn btn-primary btn-xs" title="View Message">@commonLocalizer["View"]</a>
-                                <form asp-controller="Messages" asp-action="DeleteMessage" asp-route-area="User" asp-route-messageId="@message.MessageId" method="post" style="display: inline;"><button type="submit" class="btn btn-danger btn-xs" title="Delete Message" data-confirm="@localizer["DeleteMessageWarning"] @(message.Subject)?">@commonLocalizer["Delete"]</button></form>
+                                <a href="@Url.Action("ViewMessage", "Messages", new { area = "User", messageId = message.MessageId })" class="btn btn-primary btn-xs" title="@localizer["ViewMessageHeader"]">@commonLocalizer["View"]</a>
+                                <form asp-controller="Messages" asp-action="DeleteMessage" asp-route-area="User" asp-route-messageId="@message.MessageId" method="post" style="display: inline;"><button type="submit" class="btn btn-danger btn-xs" title="@screenText["Messages.DeleteMessage"]" data-confirm="@localizer["DeleteMessageWarning"] @(message.Subject)?">@commonLocalizer["Delete"]</button></form>
                             </td>
 
                             @Html.Raw("</tr>")

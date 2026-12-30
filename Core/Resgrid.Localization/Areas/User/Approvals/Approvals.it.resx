@@ -386,10 +386,6 @@
     <value>La catena del tuo dipartimento approva e sigilla questo accordo. La controfirma del dipartimento partner tramite il collegamento tra dipartimenti non è ancora disponibile.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Le elaborazioni delle paghe avranno una catena di approvazione quando esisteranno in Resgrid.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>In attesa della tua approvazione</value>
     <comment>machine-translated</comment>

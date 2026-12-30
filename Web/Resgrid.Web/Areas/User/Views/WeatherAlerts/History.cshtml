@@ -1,4 +1,5 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.WeatherAlerts.WeatherAlerts> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["AlertHistory"];
 }
@@ -8,7 +9,7 @@
 		<h2>@localizer["AlertHistory"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
 				<a asp-controller="WeatherAlerts" asp-action="Index" asp-route-area="User">@localizer["WeatherAlerts"]</a>
@@ -93,7 +94,8 @@
 			statusActive: '@JsEncoder.Encode(localizer["StatusActive"])',
 			statusUpdated: '@JsEncoder.Encode(localizer["StatusUpdated"])',
 			statusExpired: '@JsEncoder.Encode(localizer["StatusExpired"])',
-			statusCancelled: '@JsEncoder.Encode(localizer["StatusCancelled"])'
+			statusCancelled: '@JsEncoder.Encode(localizer["StatusCancelled"])',
+			notAvailable: '@JsEncoder.Encode(screenText["Msg.NotAvailable"])'
 		};
 
 		function formatLocalDate(d) {
@@ -162,7 +164,7 @@
 							$row.append($('<td>').text(catName));
 							$row.append($('<td>').text(alert.AreaDescription || ''));
 							$row.append($('<td>').text(alert.EffectiveUtc || ''));
-							$row.append($('<td>').text(alert.ExpiresUtc || 'N/A'));
+							$row.append($('<td>').text(alert.ExpiresUtc || loc.notAvailable));
 							$row.append($('<td>').text(statName));
 							$row.append($('<td>').append(
 								$('<a>').addClass('btn btn-xs btn-primary')

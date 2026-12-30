@@ -4,7 +4,8 @@
 @*
     Protocol analytics (P5; free, managers): usage by protocol and version, determinant distribution and override rate (P4 case flow), time on
     protocol (step-through log), acknowledgment compliance on the version in force (P2), and protocol gaps (searches that found nothing, open
-    knowledge gaps). CSV of the same lines. Numbers are counts over calls logged in the period.
+    knowledge gaps). CSV of the same lines. Numbers are counts over calls logged in the period. Protocol reads (opens, reader-days, call
+    views) come from the ProtocolUsageDaily rollup.
 *@
 @{
     ViewBag.Title = "Resgrid | " + text["AnalyticsHeader"];
@@ -66,6 +67,11 @@
                 <div class="rgw-sub">@string.Format(text["TileAckDetail"].Value, report.AckSigned, report.AckAssigned)</div>
             </div>
             <div class="rgw-stat-tile" role="listitem">
+                <div class="rgw-stat-label">@text["TileReads"]</div>
+                <div class="rgw-stat-value">@report.TotalOpens</div>
+                <div class="rgw-sub">@string.Format(text["TileReadsDetail"].Value, report.TotalReaders, report.TotalCallViews)</div>
+            </div>
+            <div class="rgw-stat-tile" role="listitem">
                 <div class="rgw-stat-label">@text["TileGaps"]</div>
                 <div class="rgw-stat-value">@(report.SearchMisses.Sum(m => m.Count))</div>
                 <div class="rgw-sub">@string.Format(text["TileGapsDetail"].Value, report.OpenKnowledgeGaps)</div>
@@ -92,6 +98,7 @@
                                     <th scope="col">@text["CsvDeterminants"]</th>
                                     <th scope="col">@text["CsvMedianMinutes"]</th>
                                     <th scope="col">@text["CsvAckCompliance"]</th>
+                                    <th scope="col">@text["CsvOpens"]</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -108,6 +115,48 @@
                                         <td>@string.Join(", ", row.Determinants.Take(5).Select(d => d.Determinant + " (" + d.Calls + ")"))</td>
                                         <td>@Minutes(row.MedianMinutes) <div class="rgw-sub">@string.Format(text["TimedDetail"].Value, row.TimedCalls)</div></td>
                                         <td>@Percent(row.AckCompliance) <div class="rgw-sub">@string.Format(text["AckDetail"].Value, row.AckSigned, row.AckAssigned, row.AckOverdue)</div></td>
+                                        <td>@row.Opens <div class="rgw-sub">@string.Format(text["OpensDetail"].Value, row.Readers, row.CallViews)</div></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* P5 (ProtocolUsageDaily): the department's reads per day, newest first; days without a read are left out. *@
+        <div class="ibox">
+            <div class="ibox-title"><h5><i class="fa fa-eye" aria-hidden="true"></i> @text["ReadsHeader"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted small">@text["ReadsHelp"]</p>
+                @{
+                    var readDays = report.Daily.Where(d => d.Opens > 0 || d.Views > 0).OrderByDescending(d => d.Day).Take(31).ToList();
+                }
+                @if (readDays.Count == 0)
+                {
+                    <p class="text-muted">@text["ReadsEmpty"]</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table rgw-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">@text["DayColumn"]</th>
+                                    <th scope="col">@text["CsvOpens"]</th>
+                                    <th scope="col">@text["CsvReaders"]</th>
+                                    <th scope="col">@text["CsvCallViews"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var day in readDays)
+                                {
+                                    <tr>
+                                        <td class="rgw-mono">@day.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                        <td>@day.Opens</td>
+                                        <td>@day.Readers</td>
+                                        <td>@day.Views</td>
                                     </tr>
                                 }
                             </tbody>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Mail;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,6 +14,7 @@ using Resgrid.Model.AiDispatch;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Services;
 using Resgrid.Web.Services.Controllers;
+using Resgrid.Web.Services.Helpers;
 
 namespace Resgrid.Tests.Intake
 {
@@ -139,6 +141,130 @@ namespace Resgrid.Tests.Intake
 
 			_settings.Verify(s => s.GetDepartmentIdForDispatchEmailAsync("springfieldfire"), Times.Once);
 			Status(result).Should().NotBe(200, "no department dispatches from that address in this fixture");
+		}
+
+		private static string Dispatch(string localPart) => localPart + "@" + Resgrid.Config.InboundEmailConfig.DispatchDomain;
+
+		private static PostmarkInboundMessage To(params string[] addresses)
+		{
+			var email = Email("unused");
+			email.ToFull = addresses.Select(a => new ToFull { Email = a, Name = "" }).ToList();
+			return email;
+		}
+
+		private void VerifyIntakeCalls(string localPart, Times times) =>
+			_intake.Verify(i => i.ReceiveAsync(It.Is<IntakeEnvelope>(e => e.ChannelAddress == localPart), It.IsAny<CancellationToken>()), times);
+
+		[Test]
+		public async Task the_domain_is_matched_whatever_its_case()
+		{
+			var result = await _controller.Receive(To("hospital@" + Resgrid.Config.InboundEmailConfig.DispatchDomain.ToUpperInvariant()), CancellationToken.None);
+
+			Status(result).Should().Be(200);
+			VerifyIntakeCalls("hospital", Times.Once());
+		}
+
+		[Test]
+		public async Task the_test_domain_reaches_the_same_channel()
+		{
+			await _controller.Receive(To("hospital@" + Resgrid.Config.InboundEmailConfig.DispatchTestDomain), CancellationToken.None);
+
+			VerifyIntakeCalls("hospital", Times.Once());
+		}
+
+		[Test]
+		public async Task a_longer_domain_that_starts_with_ours_is_not_ours()
+		{
+			var result = await _controller.Receive(To(Dispatch("hospital") + ".evil.example"), CancellationToken.None);
+
+			Status(result).Should().NotBe(200);
+			_intake.Verify(i => i.ReceiveAsync(It.IsAny<IntakeEnvelope>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task a_forwarded_email_reaches_the_channel_through_the_address_postmark_received_it_for()
+		{
+			var email = To("transfers@mercy.example");
+			email.OriginalRecipient = Dispatch("hospital");
+
+			Status(await _controller.Receive(email, CancellationToken.None)).Should().Be(200);
+			VerifyIntakeCalls("hospital", Times.Once());
+		}
+
+		[Test]
+		public async Task the_same_address_in_several_places_is_received_once()
+		{
+			var email = To(Dispatch("hospital"));
+			email.CcFull = new List<CcFull> { new CcFull { Email = Dispatch("Hospital") } };
+			email.OriginalRecipient = Dispatch("hospital");
+
+			await _controller.Receive(email, CancellationToken.None);
+
+			_intake.Verify(i => i.ReceiveAsync(It.IsAny<IntakeEnvelope>(), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task an_intake_address_after_a_dispatch_address_gets_the_email_too()
+		{
+			var email = To(Dispatch("springfieldfire"));
+			email.CcFull = new List<CcFull> { new CcFull { Email = Dispatch("hospital") } };
+
+			var result = await _controller.Receive(email, CancellationToken.None);
+
+			_settings.Verify(s => s.GetDepartmentIdForDispatchEmailAsync("springfieldfire"), Times.Once);
+			VerifyIntakeCalls("hospital", Times.Once());
+			Status(result).Should().Be(200, "the channel took it, though no department dispatches from the other address");
+		}
+
+		[Test]
+		public async Task a_dispatch_address_after_an_intake_address_is_still_dispatched()
+		{
+			await _controller.Receive(To(Dispatch("hospital"), Dispatch("springfieldfire")), CancellationToken.None);
+
+			VerifyIntakeCalls("hospital", Times.Once());
+			_settings.Verify(s => s.GetDepartmentIdForDispatchEmailAsync("springfieldfire"), Times.Once);
+		}
+
+		[Test]
+		public async Task only_one_dispatch_address_is_dispatched()
+		{
+			await _controller.Receive(To(Dispatch("springfieldfire"), Dispatch("shelbyvillefire")), CancellationToken.None);
+
+			_settings.Verify(s => s.GetDepartmentIdForDispatchEmailAsync("springfieldfire"), Times.Once);
+			_settings.Verify(s => s.GetDepartmentIdForDispatchEmailAsync("shelbyvillefire"), Times.Never);
+		}
+
+		[Test]
+		public async Task a_channel_that_fails_asks_for_a_redelivery_and_the_others_still_get_the_email()
+		{
+			_intake.Setup(i => i.ReceiveAsync(It.Is<IntakeEnvelope>(e => e.ChannelAddress == "broken"), It.IsAny<CancellationToken>()))
+				.ThrowsAsync(new System.InvalidOperationException("database down"));
+
+			Status(await _controller.Receive(To(Dispatch("broken"), Dispatch("hospital")), CancellationToken.None)).Should().Be(400);
+			VerifyIntakeCalls("hospital", Times.Once());
+		}
+
+		[Test]
+		public void the_group_message_and_test_domains_are_recognised_wherever_they_appear()
+		{
+			var email = To("someone@elsewhere.example");
+			email.CcFull = new List<CcFull> { new CcFull { Email = "crew@" + Resgrid.Config.InboundEmailConfig.GroupMessageDomain } };
+			email.BccFull = new List<BccFull> { new BccFull { Email = "list+dana=mercy.example@" + Resgrid.Config.InboundEmailConfig.ListsTestDomain } };
+
+			var found = InboundEmailRecipients.Find(email);
+
+			found.Select(r => (r.Type, r.LocalPart, r.BounceEmail)).Should().Equal(
+				(InboundEmailRecipientTypes.GroupMessage, "crew", ""),
+				(InboundEmailRecipientTypes.DistributionList, "list", "dana@mercy.example"));
+		}
+
+		[Test]
+		public void the_last_cc_address_keeps_being_the_one_dispatched()
+		{
+			var email = To("someone@elsewhere.example");
+			email.CcFull = new List<CcFull> { new CcFull { Email = Dispatch("first") }, new CcFull { Email = Dispatch("last") } };
+
+			InboundEmailRecipients.Find(email).Select(r => r.LocalPart).Should().Equal("last", "first");
 		}
 
 		[Test]

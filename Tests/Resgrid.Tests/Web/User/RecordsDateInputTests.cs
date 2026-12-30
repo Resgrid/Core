@@ -55,7 +55,7 @@ namespace Resgrid.Tests.Web.User
 			_localizer.Setup(l => l[It.IsAny<string>()]).Returns((string key) => new LocalizedString(key, key));
 			_investigations = new Mock<IRecordsInvestigationsService>();
 			_controller = new RecordInvestigationsController(_investigations.Object, Mock.Of<IRecordsOccupancyService>(), Mock.Of<IUserProfileService>(),
-				_cutover.Object, _toggles.Object, _localizer.Object, Mock.Of<ICallsService>(), Mock.Of<IRecordsAuthorizationService>(), Mock.Of<IDepartmentsService>())
+				_cutover.Object, _toggles.Object, _localizer.Object, Mock.Of<ICallsService>(), Mock.Of<IRecordsAuthorizationService>(), Mock.Of<IDepartmentsService>(), Mock.Of<ISignaturePointService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http },
 				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>())
@@ -138,7 +138,7 @@ namespace Resgrid.Tests.Web.User
 		private RecordPermitsController PermitsController(Mock<IRecordsPermitsService> permits)
 		{
 			var controller = new RecordPermitsController(permits.Object, Mock.Of<IRecordsOccupancyService>(), _cutover.Object, _toggles.Object, _localizer.Object,
-				Mock.Of<IFireProtectionService>(), Mock.Of<IDepartmentsService>(), Mock.Of<IUserProfileService>())
+				Mock.Of<IFireProtectionService>(), Mock.Of<IDepartmentsService>(), Mock.Of<IUserProfileService>(), Mock.Of<ISignaturePointService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http },
 				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>())

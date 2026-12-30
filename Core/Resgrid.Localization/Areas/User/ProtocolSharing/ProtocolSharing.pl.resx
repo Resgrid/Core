@@ -1154,4 +1154,44 @@
     <value>Sugerowane dla twojej organizacji</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CsvOpens" xml:space="preserve">
+    <value>Otwarcia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvReaders" xml:space="preserve">
+    <value>Dni czytelników</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvCallViews" xml:space="preserve">
+    <value>Widziane w zgłoszeniach (dni członków)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReads" xml:space="preserve">
+    <value>Otwarcia protokołów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReadsDetail" xml:space="preserve">
+    <value>{0} dni czytelników · {1} w zgłoszeniach</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensDetail" xml:space="preserve">
+    <value>{0} dni czytelników · {1} w zgłoszeniach</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHeader" xml:space="preserve">
+    <value>Odczyty dziennie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHelp" xml:space="preserve">
+    <value>Otwarcia liczą każde otwarcie protokołu przez członka w celu przeczytania. Dni czytelników i zgłoszenia liczą każdego członka raz dziennie. Protokoły czytane offline w aplikacjach nie są liczone. Liczenie rozpoczęło się od tej wersji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsEmpty" xml:space="preserve">
+    <value>W tym okresie nie przeczytano żadnego protokołu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayColumn" xml:space="preserve">
+    <value>Dzień</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

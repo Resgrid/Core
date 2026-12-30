@@ -260,7 +260,7 @@
 												}
 											</td>
 											<td>@typeLabel</td>
-											<td><span class="label label-@StateClass(r.State)">@(((RmsRecordState)r.State).ToString())</span></td>
+											<td><span class="label label-@StateClass(r.State)">@BuiltInNames.ForEnum((RmsRecordState)r.State)</span></td>
 											<td>@(bareSummary ? typeLabel : r.DisplaySummary)</td>
 											<td>@((r.OccurredOn ?? r.RecordCreatedOn).TimeConverterToString(Model.Department))</td>
 											<td>@(Model.PersonnelNames.TryGetValue(r.AuthorUserId ?? string.Empty, out var name) ? name : r.AuthorUserId)</td>

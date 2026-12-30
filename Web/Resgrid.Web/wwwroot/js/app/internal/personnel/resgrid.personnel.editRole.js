@@ -6,7 +6,7 @@ var resgrid;
         (function (editRole) {
             $(document).ready(function () {
                 $("#users").select2({
-                    placeholder: "Select Members...",
+                    placeholder: resgrid.text('SelectMembers', 'Select Members...'),
                     allowClear: true,
                     multiple: true,
                     ajax: {

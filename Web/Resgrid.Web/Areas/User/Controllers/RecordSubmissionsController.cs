@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
@@ -52,18 +53,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				if (input.ConfirmedNotCreated)
 				{
-					if (!string.IsNullOrWhiteSpace(input.ExternalId)) return BadRequest("A recorded filing cannot also be declared absent.");
+					if (!string.IsNullOrWhiteSpace(input.ExternalId)) return BadRequest(ScreenTexts.Get("Records.FilingNotAbsent"));
 					await _worker.ConfirmNotCreatedAsync(DepartmentId, UserId, submissionId, input.RowVersion, input.VerificationReference, input.Reason, cancellationToken);
-					TempData["SubmissionMessage"] = "External verification recorded. Nothing was sent. Return to the report and deliberately queue the corrected filing when ready.";
+					TempData["SubmissionMessage"] = ScreenTexts.Get("Records.ExternalVerificationRecorded");
 				}
 				else
 				{
 					await _worker.ReconcileAsync(DepartmentId, UserId, submissionId, input.RowVersion, input.ExternalId, input.Reason, cancellationToken);
-					TempData["SubmissionMessage"] = string.IsNullOrWhiteSpace(input.ExternalId) ? "The unsent filing was bound to the reviewed destination and queued." : "Destination receipt verified. Status polling will resume.";
+					TempData["SubmissionMessage"] = string.IsNullOrWhiteSpace(input.ExternalId) ? ScreenTexts.Get("Records.UnsentFilingBound") : ScreenTexts.Get("IncidentReports.DestinationReceiptVerified");
 				}
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
-			catch (RecordConcurrencyException) { TempData["SubmissionError"] = "The submission changed. Review its current history before making another recovery decision."; }
+			catch (RecordConcurrencyException) { TempData["SubmissionError"] = ScreenTexts.Get("Records.SubmissionChanged"); }
 			catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException) { TempData["SubmissionError"] = ex.Message; }
 			return RedirectToAction(nameof(Details), new { submissionId });
 		}

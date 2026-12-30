@@ -1,0 +1,548 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccountInformationHeader" xml:space="preserve">
+    <value>Accountgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddAPerson" xml:space="preserve">
+    <value>Een persoon toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddAPersonHelp" xml:space="preserve">
+    <value>Eén persoon toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddExistingUserHeader" xml:space="preserve">
+    <value>Bestaande gebruiker toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPersonHeader" xml:space="preserve">
+    <value>Persoon toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRank" xml:space="preserve">
+    <value>Graad toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRoleHeader" xml:space="preserve">
+    <value>Functie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallOptionsLabel" xml:space="preserve">
+    <value>Opties voor interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Wachtwoord wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckToDelete" xml:space="preserve">
+    <value>Klik op het selectievakje hieronder om deze gebruiker te verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Verwijderen bevestigen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmPasswordHelp" xml:space="preserve">
+    <value>Bevestig het wachtwoord van de gebruiker (moet overeenkomen met het bovenstaande)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmPasswordLabel" xml:space="preserve">
+    <value>Wachtwoord bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactDetailsHeader" xml:space="preserve">
+    <value>Contactgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAreYouSure" xml:space="preserve">
+    <value>Weet u zeker dat u deze gebruiker wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAreYouSure2" xml:space="preserve">
+    <value>Als u ervoor kiest deze gebruiker te verwijderen, wordt onderstaande informatie definitief verwijderd. De aanbevolen werkwijze is de gebruiker uit te schakelen wanneer die de organisatie verlaat. Verwijder de gebruiker pas na voldoende tijd, of als het account een vergissing was of nooit gebruikt is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletePersonHeader" xml:space="preserve">
+    <value>Persoon verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRoleHeader" xml:space="preserve">
+    <value>Rol bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddressHelp" xml:space="preserve">
+    <value>E-mailadressen moeten uniek zijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddressLabel" xml:space="preserve">
+    <value>E-mailadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddressPlaceholder" xml:space="preserve">
+    <value>E-mailadres (moet uniek zijn)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExistingUserHelp1" xml:space="preserve">
+    <value>Deze gebruiker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExistingUserHelp2" xml:space="preserve">
+    <value>, op basis van het e-mailadres, had al een Resgrid-account in een andere organisatie. Het gebruikersaccount is nu &lt;b&gt;met de eerdere profielinstellingen (naam, telefoonnummers, voorkeuren enz.)&lt;/b&gt; aan de organisatie toegevoegd. Omdat de gebruiker in meerdere organisaties zit, moet die deze organisatie activeren via de optie "Uw organisaties bekijken" in het profielmenu (onder de profielfoto linksboven) om de informatie ervan te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddExistingUserConfirmHeader" xml:space="preserve">
+    <value>Bestaande gebruiker toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExistingUserConfirmText" xml:space="preserve">
+    <value>, op basis van het e-mailadres, heeft al een Resgrid-account in een andere organisatie. Door deze persoon toe te voegen komt dat account met zijn bestaande profielinstellingen (naam, telefoonnummers, voorkeuren) in deze organisatie. De persoon wordt gewoon lid en ziet deze organisatie na het overschakelen via "Uw organisaties" in het profielmenu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddExistingUserButton" xml:space="preserve">
+    <value>Toevoegen aan organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelLimitReached" xml:space="preserve">
+    <value>Deze organisatie heeft de personeelslimiet van haar abonnement bereikt, of het abonnement kon nu niet worden gecontroleerd. Verwijder iemand die geen toegang meer nodig heeft of upgrade het abonnement, en probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>Voornaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>Voornaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IDNumberLabel" xml:space="preserve">
+    <value>ID-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IDNumberPlaceholder" xml:space="preserve">
+    <value>Aangepast identificatienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsGroupAdminLabel" xml:space="preserve">
+    <value>Is groepsbeheerder?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>Achternaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>Achternaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageInvites" xml:space="preserve">
+    <value>Uitnodigingen beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageInvitesHelp" xml:space="preserve">
+    <value>Meerdere personen uitnodigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageRoles" xml:space="preserve">
+    <value>Rollen beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageOptionsLabel" xml:space="preserve">
+    <value>Opties voor berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>Gsm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MobileCarrierLabel" xml:space="preserve">
+    <value>Mobiele operator</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MobileNumberLabel" xml:space="preserve">
+    <value>Gsm-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MobileNumberPlaceholder" xml:space="preserve">
+    <value>Gsm-nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPasswordHelp" xml:space="preserve">
+    <value>Wachtwoorden moeten minstens 8 tekens lang zijn en een cijfer, een hoofdletter en een kleine letter bevatten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPasswordLabel" xml:space="preserve">
+    <value>Nieuw wachtwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPersonnelInDepartment" xml:space="preserve">
+    <value>Geen personeel in de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPersonnelInThisGroup" xml:space="preserve">
+    <value>Geen personeel in deze groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationOptionsLabel" xml:space="preserve">
+    <value>Opties voor meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyUser" xml:space="preserve">
+    <value>Gebruiker verwittigen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyWarning" xml:space="preserve">
+    <value>Vink uit als u niet wilt dat Resgrid de gebruiker over het aanmaken van dit account verwittigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequirePasswordChange" xml:space="preserve">
+    <value>Wachtwoordwijziging verplichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequirePasswordChangeHelp" xml:space="preserve">
+    <value>De gebruiker moet bij de eerste aanmelding het wachtwoord wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnGroupedPersonnel" xml:space="preserve">
+    <value>Geen personeel zonder groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelHeader" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhoneNumbers" xml:space="preserve">
+    <value>Telefoonnummer(s)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Push" xml:space="preserve">
+    <value>Push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankDeleteWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt deze graad definitief verwijderd. Weet u zeker dat u de graad wilt verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RanksHeader" xml:space="preserve">
+    <value>Graden van het personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReactivatePersonHeader" xml:space="preserve">
+    <value>Persoon opnieuw activeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReactivatePersonText1" xml:space="preserve">
+    <value>Deze gebruiker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReactivatePersonText2" xml:space="preserve">
+    <value>op basis van het e-mailadres, had al een account in de</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReactivatePersonText3" xml:space="preserve">
+    <value>organisatie, maar was eerder verwijderd. Het gebruikersaccount is nu hersteld en opnieuw geactiveerd in deze organisatie en verschijnt &lt;b&gt;met de eerdere profielinstellingen (naam, telefoonnummers, voorkeuren enz.)&lt;/b&gt; in de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReactivatePersonConfirmText" xml:space="preserve">
+    <value>organisatie, maar was verwijderd. Opnieuw activeren brengt het account terug in deze organisatie met de eerdere profielinstellingen (naam, telefoonnummers, voorkeuren). De persoon keert terug als gewoon lid; ken indien nodig de beheerdersrechten opnieuw apart toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReactivatePersonButton" xml:space="preserve">
+    <value>Opnieuw activeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleDeleteWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt deze rol definitief verwijderd. Weet u zeker dat u de rol wilt verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleDescriptionPlaceholder" xml:space="preserve">
+    <value>Een beschrijving van de rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleNamePlaceholder" xml:space="preserve">
+    <value>Naam van de rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesHeader" xml:space="preserve">
+    <value>Personeelsrollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesLabel" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetPersonStaffingHeader" xml:space="preserve">
+    <value>Beschikbaarheid van persoon instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetPersonStatusHeader" xml:space="preserve">
+    <value>Status van persoon instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStaffing" xml:space="preserve">
+    <value>Beschikbaarheid instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStaffingForSelectedPersonnel" xml:space="preserve">
+    <value>Beschikbaarheid instellen voor geselecteerd personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStatus" xml:space="preserve">
+    <value>Status instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetStatusForSelectedPersonnel" xml:space="preserve">
+    <value>Status instellen voor geselecteerd personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpecialNote" xml:space="preserve">
+    <value>Bijzondere opmerking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpecialNoteText" xml:space="preserve">
+    <value>De onderliggende gebruikersgegevens blijven in het systeem bewaard, zodat logboeken, rapporten en geschiedenis voor de organisatie correct behouden blijven. Het is aanbevolen alle PII/PHI in het gebruikersaccount aan te passen zodat ze verwijderd zijn, d.w.z. telefoonnummers, adressen enz., vóór u de gebruiker verwijdert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Provincie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextWarning" xml:space="preserve">
+    <value>Afhankelijk van uw gsm-abonnement kunnen er extra kosten voor sms'en zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Gebruiker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UserDetailHeader" xml:space="preserve">
+    <value>Gebruikersgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsernameHelp" xml:space="preserve">
+    <value>De gebruikersnaam moet uniek zijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsernameLabel" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsersInRank" xml:space="preserve">
+    <value>Gebruikers met deze graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsersInRole" xml:space="preserve">
+    <value>Gebruikers met deze rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewPersonHeader" xml:space="preserve">
+    <value>Persoon bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GenerateReport" xml:space="preserve">
+    <value>Rapport genereren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewPersonEventsHeader" xml:space="preserve">
+    <value>Gebeurtenissen van persoon bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewEvents" xml:space="preserve">
+    <value>Gebeurtenissen bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventsFor" xml:space="preserve">
+    <value>Gebeurtenissen voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreYouSurePersonnel" xml:space="preserve">
+    <value>Weet u zeker dat u alle statussen van deze persoon definitief wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearAllStatuses" xml:space="preserve">
+    <value>Alle statussen van persoon wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>Alles verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YesImSure" xml:space="preserve">
+    <value>Ja, ik weet het zeker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewRoleHeader" xml:space="preserve">
+    <value>Rol bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutstandingRecordsHeader" xml:space="preserve">
+    <value>Onafgewerkte registraties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutstandingRecordsNote" xml:space="preserve">
+    <value>Dit lid is nog eigenaar van {0} onafgewerkte registratie(s). Open ze allemaal en wijs ze aan een ander lid toe vóór het verwijderen, anders blijven ze van een verwijderd lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinInviteHeader" xml:space="preserve">
+    <value>Een bestaand account uitnodigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinInviteText" xml:space="preserve">
+    <value>Dit e-mailadres heeft al een Resgrid-account. Dat account is van de persoon zelf, dus u kunt de persoon uitnodigen maar niet zelf toevoegen. Wij sturen per e-mail een uitnodiging om lid te worden van {0}. De persoon wordt lid na aanmelding op dat account en aanvaarding. Tot dan blijven naam, telefoonnummers en andere profielgegevens privé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinInviteButton" xml:space="preserve">
+    <value>Uitnodiging verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinInviteSent" xml:space="preserve">
+    <value>De uitnodiging is verzonden. Deze persoon verschijnt in uw personeelslijst na aanmelding en aanvaarding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinInvitePending" xml:space="preserve">
+    <value>Deze persoon heeft al een uitnodiging voor uw organisatie en heeft die nog niet beantwoord, dus is er geen nieuwe verzonden. Een beheerder van de organisatie kan ze op de pagina Uitnodigingen opnieuw verzenden of verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinInviteLimit" xml:space="preserve">
+    <value>De uitnodiging is niet verzonden: uw organisatie heeft voorlopig haar verzendlimiet bereikt. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

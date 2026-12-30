@@ -1,5 +1,6 @@
 @model Resgrid.Web.Areas.User.Models.Routes.RouteInstanceDetailView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Routes.Routes> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["RouteInstanceDetailPageTitle"];
     var mapConfig = SettingsHelper.GetDepartmentMapConfig(Resgrid.Config.InfoConfig.WebsiteKey);
@@ -32,7 +33,7 @@
                 <div class="ibox-content">
                     <dl class="dl-horizontal">
                         <dt>@localizer["StatusLabel"]</dt>
-                        <dd><span class="label label-primary">@((Resgrid.Model.RouteInstanceStatus)Model.Instance.Status)</span></dd>
+                        <dd><span class="label label-primary">@screenText["Routes.InstanceStatus." + (Resgrid.Model.RouteInstanceStatus)Model.Instance.Status]</span></dd>
                         <dt>@localizer["Unit"]</dt>
                         <dd>@(Model.UnitName ?? Model.Instance.UnitId.ToString())</dd>
                         <dt>@localizer["StartedDt"]</dt>
@@ -102,10 +103,11 @@
 @section Scripts {
     <partial name="_MapKitConfig" />
     <script>
-        var instanceStops = @Html.ScriptJson(Model.Stops.OrderBy(s => s.StopOrder).Select(s => new { s.StopOrder, s.Status, lat = s.CheckInLatitude, lng = s.CheckInLongitude }));
+        var instanceStops = @Html.ScriptJson(Model.Stops.OrderBy(s => s.StopOrder).Select(s => new { s.StopOrder, s.Status, statusText = localizer[s.Status switch { 0 => "StopStatusPending", 1 => "StopStatusCheckedIn", 2 => "StopStatusCompleted", 3 => "StopStatusSkipped", _ => "StopStatusUnknown" }].Value, lat = s.CheckInLatitude, lng = s.CheckInLongitude }));
+        var instanceStopLabel = @Html.ScriptJson(localizer["StopLabel"].Value);
         var plannedGeometry = @Html.ScriptJson(Model.Plan?.MapboxRouteGeometry ?? "");
         var actualGeometry = @Html.ScriptJson(Model.CanSeeTrack ? Model.Instance.ActualRouteGeometry ?? "" : "");
-        var instanceDeviations = @Html.ScriptJson(Model.CanSeeTrack ? Model.Deviations.Select(d => new { type = ((Resgrid.Model.RouteDeviationTypes)d.DeviationType).ToString(), notes = d.Notes, lat = d.Latitude, lng = d.Longitude }) : null);
+        var instanceDeviations = @Html.ScriptJson(Model.CanSeeTrack ? Model.Deviations.Select(d => new { type = screenText["Routes.Deviation." + (Resgrid.Model.RouteDeviationTypes)d.DeviationType].Value, notes = d.Notes, lat = d.Latitude, lng = d.Longitude }) : null);
     </script>
     <script src="~/js/app/internal/routes/resgrid.routes.instancedetail.js"></script>
 }

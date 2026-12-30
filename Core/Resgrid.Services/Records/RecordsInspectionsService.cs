@@ -302,6 +302,9 @@ namespace Resgrid.Services.Records
 			await RequireAdminAsync(departmentId, userId);
 			var inspection = await LiveAsync(departmentId, inspectionId) ?? throw new ArgumentException("The inspection does not exist.");
 			if (inspection.State != (int)RmsInspectionState.Scheduled && inspection.State != (int)RmsInspectionState.InProgress) throw new InvalidOperationException("The inspection is not open.");
+			// Owner decision 2026-12-07: no new typed occupant names. The occupant signs in person (L4) or the member records a paper signature
+			// with their attestation (RecordPaperSignerAsync); names stored before stay readable.
+			if (!string.IsNullOrWhiteSpace(signatureName)) throw new ArgumentException(TypedSignerNameRetired);
 			var occupancy = await _occupancies.GetByIdForDepartmentAsync(departmentId, inspection.RmsOccupancyId) ?? throw new InvalidOperationException("The occupancy no longer exists.");
 			var program = string.IsNullOrWhiteSpace(inspection.RmsInspectionProgramId) ? null : await _programs.GetByIdForDepartmentAsync(departmentId, inspection.RmsInspectionProgramId);
 			var checklist = ParseChecklist(program?.ChecklistJson);
@@ -317,8 +320,6 @@ namespace Resgrid.Services.Records
 
 			inspection.ItemsJson = JsonConvert.SerializeObject(items);
 			inspection.Notes = RecordsPreventionGate.Trim(notes, 8000);
-			inspection.SignatureName = RecordsPreventionGate.Trim(signatureName, 200);
-			inspection.SignedOn = inspection.SignatureName == null ? null : now;
 			inspection.CompletedOn = now; inspection.StartedOn ??= now; inspection.InspectorUserId ??= userId;
 			inspection.Result = failed.Count == 0 ? (int)RmsInspectionResult.Pass : failedRequired ? (int)RmsInspectionResult.Fail : (int)RmsInspectionResult.Conditional;
 			inspection.State = failed.Count == 0 ? (int)RmsInspectionState.Completed : (int)RmsInspectionState.ReinspectionRequired;
@@ -364,6 +365,27 @@ namespace Resgrid.Services.Records
 			await _outbox.DispatchAfterCommitAsync(new[] { outboxId }, cancellationToken);
 
 			return new InspectionAggregate { Inspection = inspection, Program = program, Occupancy = occupancy, Checklist = checklist, Items = items, Violations = violations };
+		}
+
+		/// <summary>The refusal when a caller still sends a typed occupant name (owner decision 2026-12-07).</summary>
+		public const string TypedSignerNameRetired = "inspection_typed_signer_name_retired";
+
+		public async Task<RmsInspection> RecordPaperSignerAsync(int departmentId, string userId, string inspectionId, string signerName, CancellationToken cancellationToken = default)
+		{
+			await RequireAdminAsync(departmentId, userId);
+			var inspection = await LiveAsync(departmentId, inspectionId) ?? throw new ArgumentException("The inspection does not exist.");
+			var name = RecordsPreventionGate.Require(signerName, 200, "A paper signature needs the name of the person who signed.");
+			var now = DateTime.UtcNow;
+			inspection.SignatureName = name;
+			inspection.SignedOn = now;
+			inspection.ModifiedOn = now;
+			inspection.RowVersion++;
+			var plaintext = PlaintextSnapshot<RmsInspection>.Take(inspection, RmsProtectedFields.Inspections);
+			await _protection.ProtectInspectionAsync(departmentId, inspection, null, userId, cancellationToken);
+			await _inspections.UpdateAsync(inspection, cancellationToken, true);
+			plaintext.Restore();
+			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Inspection signed on paper", inspection.RmsInspectionId, new { inspection.InspectionNumber }, cancellationToken: cancellationToken);
+			return inspection;
 		}
 
 		public async Task<RmsInspection> ScheduleReinspectionAsync(int departmentId, string userId, string inspectionId, DateTime scheduledOn, CancellationToken cancellationToken = default)

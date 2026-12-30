@@ -79,7 +79,7 @@
                                 @foreach (var finding in pairing.Findings)
                                 {
                                     <tr>
-                                        <td>@finding.Day.ToString("D")</td>
+                                        <td>@finding.Day.ToString("D", System.Globalization.CultureInfo.CurrentUICulture)</td>
                                         <td>@finding.ShiftName</td>
                                         <td>@(finding.TraineeName ?? text["UnknownMember"].Value)</td>
                                         <td class="packs-num">@finding.CtosOnDay</td>

@@ -61,6 +61,7 @@
     "es": "Resgrid: de la primera alerta al siguiente turno",
     "fr": "Resgrid : de la première alerte à la relève suivante",
     "it": "Resgrid: dal primo allarme al turno successivo",
+    "nl": "Resgrid: van de eerste alarmering tot de volgende shift",
     "pl": "Resgrid: od pierwszego alarmu do następnej zmiany",
     "sv": "Resgrid: från första larmet till nästa pass",
     "uk": "Resgrid: від першої тривоги до наступної зміни"
@@ -78,6 +79,7 @@
         "es": "¿En qué ayuda Resgrid a un servicio de emergencias?",
         "fr": "À quoi Resgrid aide-t-il un service d’urgence ?",
         "it": "In che cosa Resgrid aiuta un servizio di emergenza?",
+        "nl": "Waarbij helpt Resgrid een hulpverleningsorganisatie?",
         "pl": "W czym Resgrid pomaga służbie ratowniczej?",
         "sv": "Vad hjälper Resgrid en räddningsorganisation med?",
         "uk": "У чому Resgrid допомагає аварійно-рятувальній службі?"
@@ -93,6 +95,7 @@
             "es": "Sustituir las radios por publicaciones en redes sociales",
             "fr": "Remplacer les radios par des publications sur les réseaux sociaux",
             "it": "Sostituire le radio con post sui social",
+            "nl": "Radio's vervangen door berichten op sociale media",
             "pl": "Zastąpić radiotelefony wpisami w mediach społecznościowych",
             "sv": "Ersätta radio med inlägg i sociala medier",
             "uk": "Замінити рації дописами в соцмережах"
@@ -108,6 +111,7 @@
             "es": "Coordinar personas, unidades y llamadas desde la alerta hasta el siguiente turno",
             "fr": "Coordonner personnes, unités et interventions de l’alerte à la relève",
             "it": "Coordinare persone, mezzi e chiamate dall’allarme al turno successivo",
+            "nl": "Personen, eenheden en interventies coördineren, van de alarmering tot de volgende shift",
             "pl": "Koordynować ludzi, jednostki i zgłoszenia od alarmu do następnej zmiany",
             "sv": "Samordna personal, enheter och larm från larmet till nästa pass",
             "uk": "Координувати людей, підрозділи та виклики від тривоги до наступної зміни"
@@ -123,6 +127,7 @@
             "es": "Guardar solo nóminas",
             "fr": "Stocker uniquement la paie",
             "it": "Archiviare solo le buste paga",
+            "nl": "Alleen loongegevens opslaan",
             "pl": "Przechowywać wyłącznie listy płac",
             "sv": "Lagra enbart lönelistor",
             "uk": "Зберігати лише відомості про зарплату"
@@ -142,6 +147,7 @@
         "es": "¿Dónde encuentra vídeos cortos que explican cada parte de Resgrid?",
         "fr": "Où trouver de courtes vidéos expliquant chaque partie de Resgrid ?",
         "it": "Dove trovi brevi video che spiegano ogni parte di Resgrid?",
+        "nl": "Waar vindt u korte video's die elk onderdeel van Resgrid uitleggen?",
         "pl": "Gdzie znajdziesz krótkie filmy o każdej części Resgrid?",
         "sv": "Var hittar du korta videor om varje del av Resgrid?",
         "uk": "Де знайти короткі відео про кожну частину Resgrid?"
@@ -157,6 +163,7 @@
             "es": "En la Academia Resgrid",
             "fr": "Dans l’Académie Resgrid",
             "it": "Nell’Accademia Resgrid",
+            "nl": "In de Resgrid Academy",
             "pl": "W Akademii Resgrid",
             "sv": "I Resgrid Akademi",
             "uk": "В Академії Resgrid"
@@ -172,6 +179,7 @@
             "es": "En la página de facturación",
             "fr": "Sur la page de facturation",
             "it": "Nella pagina di fatturazione",
+            "nl": "Op de facturatiepagina",
             "pl": "Na stronie rozliczeń",
             "sv": "På faktureringssidan",
             "uk": "На сторінці оплати"
@@ -187,6 +195,7 @@
             "es": "En el registro de llamadas",
             "fr": "Dans le journal des interventions",
             "it": "Nel registro delle chiamate",
+            "nl": "In het interventielogboek",
             "pl": "W rejestrze zgłoszeń",
             "sv": "I larmloggen",
             "uk": "У журналі викликів"
@@ -206,6 +215,7 @@
         "es": "Los miembros pueden ver las llamadas y responder desde las aplicaciones de Resgrid y desde el sitio web.",
         "fr": "Les membres voient les interventions et répondent depuis les applications Resgrid comme depuis le site web.",
         "it": "I membri vedono le chiamate e rispondono sia dalle app Resgrid sia dal sito web.",
+        "nl": "Leden kunnen interventies bekijken en erop reageren vanuit de Resgrid-apps en vanaf de website.",
         "pl": "Członkowie widzą zgłoszenia i odpowiadają zarówno w aplikacjach Resgrid, jak i na stronie.",
         "sv": "Medlemmar ser larm och svarar både i Resgrid-apparna och på webbplatsen.",
         "uk": "Учасники бачать виклики й відповідають як у застосунках Resgrid, так і на сайті."

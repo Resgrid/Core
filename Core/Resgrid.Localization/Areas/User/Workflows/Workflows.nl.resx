@@ -1,0 +1,2369 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="WorkflowsHeader" xml:space="preserve">
+    <value>Workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentWorkflows" xml:space="preserve">
+    <value>Workflows van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewWorkflow" xml:space="preserve">
+    <value>Nieuwe workflow</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Credentials" xml:space="preserve">
+    <value>Toegangsgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingRuns" xml:space="preserve">
+    <value>Wachtende uitvoeringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoWorkflowsCreated" xml:space="preserve">
+    <value>Er zijn nog geen workflows aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateFirstWorkflow" xml:space="preserve">
+    <value>Maak uw eerste workflow aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerEvent" xml:space="preserve">
+    <value>Triggergebeurtenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Runs" xml:space="preserve">
+    <value>Uitvoeringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Health" xml:space="preserve">
+    <value>Gezondheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteWorkflowConfirm" xml:space="preserve">
+    <value>Workflow {0} verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewWorkflowHeader" xml:space="preserve">
+    <value>Nieuwe workflow</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateWorkflow" xml:space="preserve">
+    <value>Workflow aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxRetryCount" xml:space="preserve">
+    <value>Maximaal aantal nieuwe pogingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetryBackoffBaseSeconds" xml:space="preserve">
+    <value>Basiswachttijd tussen pogingen (seconden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NamePlaceholder" xml:space="preserve">
+    <value>bv. Slack verwittigen bij nieuwe interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DescriptionPlaceholder" xml:space="preserve">
+    <value>Optionele beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditWorkflowHeader" xml:space="preserve">
+    <value>Workflow bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkflowSettings" xml:space="preserve">
+    <value>Workflowinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxRetries" xml:space="preserve">
+    <value>Max. nieuwe pogingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackoffSeconds" xml:space="preserve">
+    <value>Wachttijd (s)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>Wijzigingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Steps" xml:space="preserve">
+    <value>Stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddStep" xml:space="preserve">
+    <value>Stap toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType" xml:space="preserve">
+    <value>Actietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplatePeek" xml:space="preserve">
+    <value>Sjabloon (eerste 120 tekens)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteStepConfirm" xml:space="preserve">
+    <value>Weet u zeker dat u deze stap wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteStep" xml:space="preserve">
+    <value>Stap verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateVariables" xml:space="preserve">
+    <value>Sjabloonvariabelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CommonVariables" xml:space="preserve">
+    <value>Algemene variabelen (altijd beschikbaar):</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallEventVariables" xml:space="preserve">
+    <value>Variabelen van interventiegebeurtenissen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkflowCredentialsHeader" xml:space="preserve">
+    <value>Inloggegevens voor workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StoredCredentials" xml:space="preserve">
+    <value>Opgeslagen inloggegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCredential" xml:space="preserve">
+    <value>Inloggegevens toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCredentialsConfigured" xml:space="preserve">
+    <value>Geen inloggegevens ingesteld. Voeg inloggegevens toe om te gebruiken in de actiestappen van workflows.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecretData" xml:space="preserve">
+    <value>Geheime gegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteCredentialConfirm" xml:space="preserve">
+    <value>Inloggegevens {0} verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidationErrorHeader" xml:space="preserve">
+    <value>Verbeter de volgende fouten voor u opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCredentialHeader" xml:space="preserve">
+    <value>Inloggegevens toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCredentialHeader" xml:space="preserve">
+    <value>Inloggegevens bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialDetails" xml:space="preserve">
+    <value>Details van de inloggegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialType" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveCredential" xml:space="preserve">
+    <value>Inloggegevens opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExistingSecretsInfo" xml:space="preserve">
+    <value>Bestaande geheimen zijn versleuteld opgeslagen en kunnen niet worden getoond. Vul de velden hieronder in om ze te vervangen, of laat alle velden leeg om de huidige geheimen te behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmtpSettings" xml:space="preserve">
+    <value>SMTP-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmtpHost" xml:space="preserve">
+    <value>Host</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmtpPort" xml:space="preserve">
+    <value>Poort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmtpUsername" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmtpPassword" xml:space="preserve">
+    <value>Wachtwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmtpUseSsl" xml:space="preserve">
+    <value>SSL/TLS gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmtpFromAddress" xml:space="preserve">
+    <value>Afzenderadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmtpFromAddressHelp" xml:space="preserve">
+    <value>Het e-mailadres dat in het veld "Van" van verzonden berichten verschijnt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwilioSettings" xml:space="preserve">
+    <value>Twilio-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwilioAccountSid" xml:space="preserve">
+    <value>Account-SID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwilioAuthToken" xml:space="preserve">
+    <value>Authenticatietoken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwilioFromNumber" xml:space="preserve">
+    <value>Afzendernummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TwilioFromNumberHelp" xml:space="preserve">
+    <value>E.164-formaat, bv. +15551234567</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FtpSettings" xml:space="preserve">
+    <value>FTP-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FtpHost" xml:space="preserve">
+    <value>Host</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FtpPort" xml:space="preserve">
+    <value>Poort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FtpUsername" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FtpPassword" xml:space="preserve">
+    <value>Wachtwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FtpPassiveMode" xml:space="preserve">
+    <value>Passieve modus gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SftpSettings" xml:space="preserve">
+    <value>SFTP-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SftpHost" xml:space="preserve">
+    <value>Host</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SftpPort" xml:space="preserve">
+    <value>Poort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SftpUsername" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SftpPassword" xml:space="preserve">
+    <value>Wachtwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SftpPrivateKey" xml:space="preserve">
+    <value>Privésleutel (PEM)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SftpPrivateKeyHelp" xml:space="preserve">
+    <value>Geef een wachtwoord of een privésleutel op (of allebei als de sleutel met een wachtwoordzin is beveiligd).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwsS3Settings" xml:space="preserve">
+    <value>AWS S3-instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwsAccessKeyId" xml:space="preserve">
+    <value>ID van toegangssleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwsSecretAccessKey" xml:space="preserve">
+    <value>Geheime toegangssleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwsRegion" xml:space="preserve">
+    <value>Regio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwsBucketName" xml:space="preserve">
+    <value>Naam van de bucket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HttpBearerSettings" xml:space="preserve">
+    <value>HTTP-bearertoken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HttpBearerToken" xml:space="preserve">
+    <value>Bearertoken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HttpBearerHelp" xml:space="preserve">
+    <value>Wordt verzonden als Authorization: Bearer &lt;token&gt;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HttpBasicSettings" xml:space="preserve">
+    <value>HTTP-basisauthenticatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HttpBasicUsername" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HttpBasicPassword" xml:space="preserve">
+    <value>Wachtwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HttpApiKeySettings" xml:space="preserve">
+    <value>HTTP-API-sleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApiKeyHeaderName" xml:space="preserve">
+    <value>Naam van de header</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApiKeyHeaderNameHelp" xml:space="preserve">
+    <value>De naam van de HTTP-header die de API-sleutel bevat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApiKeyValue" xml:space="preserve">
+    <value>API-sleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamsSettings" xml:space="preserve">
+    <value>Microsoft Teams-webhook</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamsWebhookUrl" xml:space="preserve">
+    <value>URL van inkomende webhook</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamsWebhookHelp" xml:space="preserve">
+    <value>Maak in het gewenste Teams-kanaal een connector voor een inkomende webhook aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlackSettings" xml:space="preserve">
+    <value>Slack</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlackWebhookUrl" xml:space="preserve">
+    <value>URL van inkomende webhook</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlackBotToken" xml:space="preserve">
+    <value>Bottoken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlackHelp" xml:space="preserve">
+    <value>Geef een webhook-URL, een bottoken of allebei op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscordSettings" xml:space="preserve">
+    <value>Discord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscordWebhookUrl" xml:space="preserve">
+    <value>Webhook-URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscordBotToken" xml:space="preserve">
+    <value>Bottoken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscordHelp" xml:space="preserve">
+    <value>Geef een webhook-URL, een bottoken of allebei op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AzureBlobSettings" xml:space="preserve">
+    <value>Azure Blob Storage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AzureConnectionString" xml:space="preserve">
+    <value>Verbindingsreeks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AzureContainerName" xml:space="preserve">
+    <value>Containernaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoxSettings" xml:space="preserve">
+    <value>Box</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoxClientId" xml:space="preserve">
+    <value>Client-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoxClientSecret" xml:space="preserve">
+    <value>Clientgeheim</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoxEnterpriseId" xml:space="preserve">
+    <value>Enterprise-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoxPublicKeyId" xml:space="preserve">
+    <value>ID van openbare sleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoxPrivateKey" xml:space="preserve">
+    <value>Privésleutel (PEM)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoxPrivateKeyHelp" xml:space="preserve">
+    <value>De private RSA-sleutel uit de JWT-configuratie van uw Box-toepassing (PEM-formaat).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoxPrivateKeyPassword" xml:space="preserve">
+    <value>Wachtwoordzin van privésleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoxPrivateKeyPasswordHelp" xml:space="preserve">
+    <value>Optionele wachtwoordzin om de privésleutel te ontsleutelen, als die met een wachtwoordzin is beveiligd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DropboxSettings" xml:space="preserve">
+    <value>Dropbox</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DropboxRefreshToken" xml:space="preserve">
+    <value>Vernieuwingstoken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DropboxRefreshTokenHelp" xml:space="preserve">
+    <value>OAuth2-vernieuwingstoken met lange geldigheidsduur, verkregen via de OAuth2-autorisatie van Dropbox.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DropboxAppKey" xml:space="preserve">
+    <value>App-sleutel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DropboxAppSecret" xml:space="preserve">
+    <value>App-geheim</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingRunningWorkflows" xml:space="preserve">
+    <value>Wachtende / lopende workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveRuns" xml:space="preserve">
+    <value>Actieve uitvoeringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearAllPending" xml:space="preserve">
+    <value>Alle wachtende wissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClearAllPendingConfirm" xml:space="preserve">
+    <value>ALLE wachtende uitvoeringen voor deze organisatie annuleren?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPendingRuns" xml:space="preserve">
+    <value>Geen wachtende of lopende workflowuitvoeringen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunId" xml:space="preserve">
+    <value>Uitvoerings-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Workflow" xml:space="preserve">
+    <value>Workflow</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Queued" xml:space="preserve">
+    <value>In wachtrij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attempt" xml:space="preserve">
+    <value>Poging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelRun" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelRunConfirm" xml:space="preserve">
+    <value>Deze uitvoering annuleren?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkflowRunsHeader" xml:space="preserve">
+    <value>Workflowuitvoeringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunHistory" xml:space="preserve">
+    <value>Uitvoeringsgeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRunsFound" xml:space="preserve">
+    <value>Geen uitvoeringen gevonden voor deze workflow.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Started" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Fout</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkflowHealthHeader" xml:space="preserve">
+    <value>Gezondheid workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHealthData" xml:space="preserve">
+    <value>Voor deze workflow zijn nog geen gezondheidsgegevens beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last24Hours" xml:space="preserve">
+    <value>Laatste 24 uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last7Days" xml:space="preserve">
+    <value>Laatste 7 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>Laatste 30 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Successful" xml:space="preserve">
+    <value>Geslaagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuccessRate" xml:space="preserve">
+    <value>Slaagpercentage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Performance" xml:space="preserve">
+    <value>Prestaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvgDuration" xml:space="preserve">
+    <value>Gem. duur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastRun" xml:space="preserve">
+    <value>Laatste uitvoering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastError" xml:space="preserve">
+    <value>Laatste fout</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewRuns" xml:space="preserve">
+    <value>Uitvoeringen bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Nooit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Nieuw</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunDetailPageTitle" xml:space="preserve">
+    <value>Uitvoeringsdetails</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunSummary" xml:space="preserve">
+    <value>Samenvatting van uitvoering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLogs" xml:space="preserve">
+    <value>Logboek van stappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStepLogs" xml:space="preserve">
+    <value>Voor deze uitvoering zijn geen stappen gelogd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepPrefix" xml:space="preserve">
+    <value>Stap:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepSkippedByCondition" xml:space="preserve">
+    <value>Stap overgeslagen door voorwaarde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionEvaluatedTo" xml:space="preserve">
+    <value>Resultaat van de voorwaarde:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RenderedOutput" xml:space="preserve">
+    <value>Gegenereerde uitvoer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerEventHelp" xml:space="preserve">
+    <value>De gebeurtenis die deze workflow start. Meerdere workflows kunnen dezelfde gebeurtenis gebruiken; elke workflow wordt afzonderlijk uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Detail" xml:space="preserve">
+    <value>Detail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogAddedCompatibilityWarning" xml:space="preserve">
+    <value>"Log toegevoegd" is een compatibiliteitstrigger. Zodra Dossiers actief is, wordt deze trigger geactiveerd wanneer een dossier van het type interventie, opleiding, werk, vergadering, lijkschouwing of terugroeping definitief wordt gemaakt. Hij bevat dan de vroegere logvelden, inclusief het verslag, en blijft behouden gedurende twee kleinere releases of twaalf maanden na activering. Gebruik voor nieuwe workflows de dossiertriggers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventId" xml:space="preserve">
+    <value>Gebeurtenis-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrelationId" xml:space="preserve">
+    <value>Correlatie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CausationId" xml:space="preserve">
+    <value>Oorzaak-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventSequence" xml:space="preserve">
+    <value>Volgnummer van gebeurtenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OriginClient" xml:space="preserve">
+    <value>Herkomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkipReason" xml:space="preserve">
+    <value>Overgeslagen omdat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkippedRuns" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportTemplate" xml:space="preserve">
+    <value>Rapportexport van Dossiers</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportTemplateNone" xml:space="preserve">
+    <value>Geen (alleen het ingevulde sjabloon verzenden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportTemplateHelp" xml:space="preserve">
+    <value>E-mailstappen voegen de export toe als bijlage; bestandsuploadstappen uploaden de export onder de eigen bestandsnaam in plaats van de gegenereerde tekst. Exports ontwerpt u onder Dossiers &gt; Rapportexports.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayrollExportAttachment" xml:space="preserve">
+    <value>Exportbestand voor loonverwerking toevoegen als bijlage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayrollExportAttachmentHelp" xml:space="preserve">
+    <value>E-mailstappen voegen het bestand toe van de export die deze uitvoering heeft gestart; bestandsuploadstappen uploaden het onder de eigen bestandsnaam. Het bestand wordt alleen verzonden als het exportprofiel een bevestiging bevat dat gegevens het systeem mogen verlaten. Om dit op te slaan is de machtiging Loongegevens exporteren nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayrollAttachmentRequiresExportPayroll" xml:space="preserve">
+    <value>Om het exportbestand voor loonverwerking vanuit een workflowstap te verzenden, is de machtiging Loongegevens exporteren nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialDeliversPayrollExport" xml:space="preserve">
+    <value>Een workflowstap verzendt het exportbestand voor loonverwerking met deze inloggegevens. Om ze te wijzigen is daarom de machtiging Loongegevens exporteren nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2Settings" xml:space="preserve">
+    <value>OAuth2-clientgegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2TokenUrl" xml:space="preserve">
+    <value>Token-URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2TokenUrlHelp" xml:space="preserve">
+    <value>Het HTTPS-tokeneindpunt, bijvoorbeeld https://login.microsoftonline.com/&lt;tenant&gt;/oauth2/v2.0/token.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2ClientId" xml:space="preserve">
+    <value>Client-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2ClientSecret" xml:space="preserve">
+    <value>Clientgeheim</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2Scope" xml:space="preserve">
+    <value>Bereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2ScopeHelp" xml:space="preserve">
+    <value>Gebruik voor Microsoft Dataverse https://&lt;org&gt;.crm.dynamics.com/.default.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2Audience" xml:space="preserve">
+    <value>Audience (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2AuthMethod" xml:space="preserve">
+    <value>Clientauthenticatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2AuthMethodClientSecret" xml:space="preserve">
+    <value>Clientgeheim</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2AuthMethodPrivateKeyJwt" xml:space="preserve">
+    <value>JWT met privésleutel (SMART Backend Services)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2SigningAlg" xml:space="preserve">
+    <value>Ondertekeningsalgoritme</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2JwtHelp" xml:space="preserve">
+    <value>Resgrid genereert en bewaart het sleutelpaar; de privésleutel is versleuteld en wordt nooit getoond. Registreer de JWKS-URL bij de tokenserver (of upload daar de openbare sleutel).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2JwksUrl" xml:space="preserve">
+    <value>JWKS-URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2CopyUrl" xml:space="preserve">
+    <value>Kopiëren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2CurrentKey" xml:space="preserve">
+    <value>Huidige sleutel {0}, aangemaakt op {1}. Gepubliceerde sleutels: {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2DownloadJwk" xml:space="preserve">
+    <value>Openbare JWK downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2RotateKey" xml:space="preserve">
+    <value>Sleutel vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2RotateKeyConfirm" xml:space="preserve">
+    <value>Een nieuwe ondertekeningssleutel genereren? De huidige sleutel blijft gepubliceerd tijdens de overlapperiode, zodat de tokenserver kan overschakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2KeyRotated" xml:space="preserve">
+    <value>Er is een nieuwe ondertekeningssleutel gegenereerd. De vorige sleutel blijft gepubliceerd tijdens de overlapperiode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OAuth2JwtAfterSave" xml:space="preserve">
+    <value>Het sleutelpaar wordt gegenereerd wanneer u opslaat. De JWKS-URL en de download van de openbare sleutel verschijnen daarna hier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GalleryHeader" xml:space="preserve">
+    <value>Beginnen met een sjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GalleryHelp" xml:space="preserve">
+    <value>Sjablonen maken een uitgeschakelde workflow aan met voorlopige bestemmingen. Stel bij elke stap de URL en de inloggegevens in en schakel de workflow daarna in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GalleryUseTemplate" xml:space="preserve">
+    <value>Sjabloon gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GalleryProtected" xml:space="preserve">
+    <value>Beschermde workflows</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GalleryCreated" xml:space="preserve">
+    <value>Workflow aangemaakt op basis van het sjabloon. De workflow is uitgeschakeld: stel bij elke stap de bestemming en de inloggegevens in en schakel hem daarna in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GalleryCreatedProtected" xml:space="preserve">
+    <value>Workflow aangemaakt op basis van het sjabloon, met een concept voor beschermde vrijgave. Stel bij de stap de bestemmings-URL en de inloggegevens in, kies de vrijgegeven velden en vraag daarna goedkeuring. De workflow verzendt nooit iets voor de vrijgave is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GalleryCreatedWithoutProtectedDraft" xml:space="preserve">
+    <value>Workflow aangemaakt op basis van het sjabloon, maar zonder concept voor beschermde vrijgave (daarvoor is een beheerder van beschermde workflows nodig). De workflow is uitgeschakeld: laat een beheerder de vrijgave aanmaken en goedkeuring vragen voor u hem inschakelt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkflowLimitReached" xml:space="preserve">
+    <value>U hebt het maximale aantal workflows voor uw abonnement bereikt. Neem een hoger abonnement om meer workflows toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Gallery_webhook_call_added_Name" xml:space="preserve">
+    <value>Webhook: nieuwe interventie (JSON)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Gallery_webhook_call_added_Description" xml:space="preserve">
+    <value>Verstuurt het interventienummer, de naam, de prioriteit en het adres als JSON wanneer een interventie wordt toegevoegd, met een idempotentiesleutel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Gallery_email_call_closed_Name" xml:space="preserve">
+    <value>E-mail: interventie afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Gallery_email_call_closed_Description" xml:space="preserve">
+    <value>Verstuurt een korte samenvatting per e-mail wanneer een interventie wordt afgesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Gallery_fhir_encounter_bundle_Name" xml:space="preserve">
+    <value>FHIR R4 Encounter en Observations</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Gallery_fhir_encounter_bundle_Description" xml:space="preserve">
+    <value>Verstuurt bij het afsluiten van een interventie een FHIR R4-transactiebundel naar het EPD: een Encounter (klasse FLD, finished, van alarmering tot afsluiting) voor de patiënt in subject_ids.ehr_client_id en één Observation per vrijgegeven aangepast veld. Gebruikt voorwaardelijk aanmaken en bewaart de nieuwe Encounter-id als ehr_encounter_id.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Gallery_hl7_mdm_t02_Name" xml:space="preserve">
+    <value>HL7 v2.5.1 MDM^T02-contactverslag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Gallery_hl7_mdm_t02_Description" xml:space="preserve">
+    <value>Verstuurt bij het afsluiten van een interventie via HTTPS een MDM^T02-document "Crisis Field Response" naar een interface-engine: PID-3 is de cliënt-id van het EPD, MSH-10 de idempotentiesleutel, met één OBX per vrijgegeven aangepast veld. Slaagt alleen bij een AA-bevestiging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutputTemplate" xml:space="preserve">
+    <value>Uitvoersjabloon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>{0} is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialRequired" xml:space="preserve">
+    <value>Voor dit actietype zijn inloggegevens verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_SendEmail" xml:space="preserve">
+    <value>E-mail verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_SendSms" xml:space="preserve">
+    <value>Sms verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_CallApiGet" xml:space="preserve">
+    <value>HTTP GET</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_CallApiPost" xml:space="preserve">
+    <value>HTTP POST</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_CallApiPut" xml:space="preserve">
+    <value>HTTP PUT</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_CallApiDelete" xml:space="preserve">
+    <value>HTTP DELETE</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_UploadFileFtp" xml:space="preserve">
+    <value>Uploaden via FTP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_UploadFileSftp" xml:space="preserve">
+    <value>Uploaden via SFTP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_UploadFileS3" xml:space="preserve">
+    <value>Uploaden naar S3</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_SendTeamsMessage" xml:space="preserve">
+    <value>Teams-bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_SendSlackMessage" xml:space="preserve">
+    <value>Slack-bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_SendDiscordMessage" xml:space="preserve">
+    <value>Discord-bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_UploadFileAzureBlob" xml:space="preserve">
+    <value>Azure Blob</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_UploadFileBox" xml:space="preserve">
+    <value>Uploaden naar Box</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionType_UploadFileDropbox" xml:space="preserve">
+    <value>Uploaden naar Dropbox</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepConditional" xml:space="preserve">
+    <value>Voorwaardelijk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TriggerEventLocked" xml:space="preserve">
+    <value>Het type triggergebeurtenis kan na het aanmaken niet meer worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldTo" xml:space="preserve">
+    <value>Aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldToHelp" xml:space="preserve">
+    <value>E-mailadressen, gescheiden door komma's.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldCc" xml:space="preserve">
+    <value>Cc</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionalPlaceholder" xml:space="preserve">
+    <value>optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldSubject" xml:space="preserve">
+    <value>Onderwerp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldToPhone" xml:space="preserve">
+    <value>Aan (telefoon)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldToPhoneHelp" xml:space="preserve">
+    <value>E.164-formaat. Vereist Twilio-inloggegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldUrl" xml:space="preserve">
+    <value>URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldTimeoutSeconds" xml:space="preserve">
+    <value>Time-out (seconden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldRemotePath" xml:space="preserve">
+    <value>Extern pad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldFilename" xml:space="preserve">
+    <value>Bestandsnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldFilenameHelp" xml:space="preserve">
+    <value>Laat leeg om automatisch een naam te laten genereren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldS3Key" xml:space="preserve">
+    <value>S3-sleutel (pad)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldS3KeyHelp" xml:space="preserve">
+    <value>Volledige sleutel / volledig pad binnen de bucket.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldCardTitle" xml:space="preserve">
+    <value>Titel van de kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldThemeColor" xml:space="preserve">
+    <value>Themakleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldThemeColorHelp" xml:space="preserve">
+    <value>Hexadecimaal zonder #</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldChannel" xml:space="preserve">
+    <value>Kanaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldChannelHelp" xml:space="preserve">
+    <value>Laat leeg om de standaardwaarde van de webhook te gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldBotUsername" xml:space="preserve">
+    <value>Gebruikersnaam van de bot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIconEmoji" xml:space="preserve">
+    <value>Emoji als pictogram</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldAvatarUrl" xml:space="preserve">
+    <value>Avatar-URL</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldBlobPath" xml:space="preserve">
+    <value>Blobnaam / pad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldBlobPathHelp" xml:space="preserve">
+    <value>Laat leeg om automatisch een pad te laten genereren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldFolderId" xml:space="preserve">
+    <value>Map-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldFolderIdHelp" xml:space="preserve">
+    <value>"0" = hoofdmap.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldTargetPath" xml:space="preserve">
+    <value>Doelpad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldWriteMode" xml:space="preserve">
+    <value>Schrijfmodus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WriteModeOverwrite" xml:space="preserve">
+    <value>Overschrijven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WriteModeAdd" xml:space="preserve">
+    <value>Toevoegen (hernoemen bij conflict)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WriteModeUpdate" xml:space="preserve">
+    <value>Bijwerken (mislukt als het niet bestaat)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepCredential" xml:space="preserve">
+    <value>Inloggegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialNoneOption" xml:space="preserve">
+    <value>(geen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMatchingCredentials" xml:space="preserve">
+    <value>Geen passende inloggegevens gevonden voor dit actietype.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCredentialNow" xml:space="preserve">
+    <value>Nu toevoegen →</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpSmtp" xml:space="preserve">
+    <value>SMTP-inloggegevens om e-mail mee te verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpTwilio" xml:space="preserve">
+    <value>Twilio-inloggegevens om sms'en te verzenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpHttp" xml:space="preserve">
+    <value>Optionele inloggegevens voor HTTP-authenticatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpFtp" xml:space="preserve">
+    <value>Inloggegevens voor de FTP-server.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpSftp" xml:space="preserve">
+    <value>Inloggegevens voor de SFTP-server.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpS3" xml:space="preserve">
+    <value>AWS S3-inloggegevens (toegangssleutel + bucket).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpTeams" xml:space="preserve">
+    <value>Inloggegevens voor een inkomende webhook van Microsoft Teams.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpSlack" xml:space="preserve">
+    <value>Inloggegevens met Slack-webhook of -bottoken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpDiscord" xml:space="preserve">
+    <value>Inloggegevens met Discord-webhook of -bottoken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpAzure" xml:space="preserve">
+    <value>Inloggegevens met verbindingsreeks voor Azure Blob Storage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpBox" xml:space="preserve">
+    <value>Inloggegevens van de Box-toepassing (JWT).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialHelpDropbox" xml:space="preserve">
+    <value>Inloggegevens met Dropbox-toegangstoken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectCredentialOption" xml:space="preserve">
+    <value>— inloggegevens selecteren —</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialNoneUnauthenticated" xml:space="preserve">
+    <value>(geen / niet geauthenticeerd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionExpression" xml:space="preserve">
+    <value>Voorwaarde-expressie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionalSuffix" xml:space="preserve">
+    <value>(optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionHelp" xml:space="preserve">
+    <value>Laat leeg om deze stap altijd uit te voeren. Als u een voorwaarde invult, wordt de stap alleen uitgevoerd als het resultaat {0} is. Gebruikt dezelfde variabelen als het uitvoersjabloon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VisualBuilder" xml:space="preserve">
+    <value>Visuele editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RawExpression" xml:space="preserve">
+    <value>Onbewerkte expressie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRule" xml:space="preserve">
+    <value>Regel toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesJoinedWithAnd" xml:space="preserve">
+    <value>Meerdere regels worden gecombineerd met EN — ze moeten allemaal waar zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TestCondition" xml:space="preserve">
+    <value>Voorwaarde testen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpContains" xml:space="preserve">
+    <value>bevat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpNotContains" xml:space="preserve">
+    <value>bevat niet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpEquals" xml:space="preserve">
+    <value>is gelijk aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpNotEquals" xml:space="preserve">
+    <value>is niet gelijk aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpStartsWith" xml:space="preserve">
+    <value>begint met</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpEndsWith" xml:space="preserve">
+    <value>eindigt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpIsEmpty" xml:space="preserve">
+    <value>is leeg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpIsNotEmpty" xml:space="preserve">
+    <value>is niet leeg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionValuePlaceholder" xml:space="preserve">
+    <value>waarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionTooComplex" xml:space="preserve">
+    <value>De huidige expressie is te complex voor de visuele editor. Bewerk ze op het tabblad Onbewerkte expressie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionNone" xml:space="preserve">
+    <value>Geen voorwaarde — stap wordt altijd uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionTesting" xml:space="preserve">
+    <value>Testen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionWillRun" xml:space="preserve">
+    <value>Resultaat: "{0}" — stap wordt uitgevoerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionWillSkip" xml:space="preserve">
+    <value>Resultaat: "{0}" — stap wordt overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionSyntaxValid" xml:space="preserve">
+    <value>Syntaxis geldig (geen voorbeeldgegevens om mee te testen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionTestFailed" xml:space="preserve">
+    <value>Testaanvraag mislukt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TemplateSyntaxHelp" xml:space="preserve">
+    <value>Gebruik de sjabloonsyntaxis van Scriban. Klik op variabelen in het paneel rechts om ze in te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VariablesHelpScalar" xml:space="preserve">
+    <value>Klik op een {0}-variabele om ze in te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VariablesHelpArray" xml:space="preserve">
+    <value>Klik op een {0}-variabele om een {1}-lusfragment in te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VariableKindScalar" xml:space="preserve">
+    <value>scalair</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VariableKindArray" xml:space="preserve">
+    <value>array</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallCollectionsHeader" xml:space="preserve">
+    <value>Interventieverzamelingen (arrays)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallCollectionsHelp" xml:space="preserve">
+    <value>Klik om een {0}-lus in te voegen. Beschikbaar voor de triggers CallAdded, CallUpdated en CallClosed.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArrayFieldsTooltip" xml:space="preserve">
+    <value>Velden: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitPersonnelVariables" xml:space="preserve">
+    <value>Eenheid / personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveStepFailed" xml:space="preserve">
+    <value>Stap opslaan mislukt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteStepFailed" xml:space="preserve">
+    <value>Verwijderen mislukt: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectPlaceholder" xml:space="preserve">
+    <value>bv. Nieuwe interventie: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamsTitlePlaceholder" xml:space="preserve">
+    <value>Resgrid-melding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BotUsernamePlaceholder" xml:space="preserve">
+    <value>Resgrid-bot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepCredentialNotFound" xml:space="preserve">
+    <value>De inloggegevens die voor deze stap zijn gekozen, zijn niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportAttachmentTemplateNotFound" xml:space="preserve">
+    <value>De rapportexport van Dossiers die voor deze stap is gekozen, is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportAttachmentRequiresRecordsRights" xml:space="preserve">
+    <value>Om een rapportexport van Dossiers aan een stap te koppelen, zijn de machtigingen "Dossiers afdrukken en exporteren" en "Dossierrapporten beheren" nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportAttachmentRequiresRestrictedRights" xml:space="preserve">
+    <value>Deze rapportexport van Dossiers bevat afgeschermde secties; om hem aan een stap te koppelen, is ook de machtiging "Afgeschermde secties bekijken" nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CredentialDeliversRecordsExport" xml:space="preserve">
+    <value>Een workflowstap verzendt een rapportexport van Dossiers met deze inloggegevens. Om ze te wijzigen zijn daarom de machtigingen "Dossiers afdrukken en exporteren" en "Dossierrapporten beheren" nodig (en "Afgeschermde secties bekijken" als de export afgeschermde secties bevat).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.DocumentSealed" xml:space="preserve">
+    <value>Document verzegeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.DocumentSealingFailed" xml:space="preserve">
+    <value>Verzegeling van document mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolVersionPublished" xml:space="preserve">
+    <value>Protocolversie gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolRetired" xml:space="preserve">
+    <value>Protocol buiten gebruik gesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolVersionExpired" xml:space="preserve">
+    <value>Protocolversie verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolReviewDue" xml:space="preserve">
+    <value>Protocol na te kijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolReviewOverdue" xml:space="preserve">
+    <value>Nazicht van protocol te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolBulletinIssued" xml:space="preserve">
+    <value>Dringend bulletin uitgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolBulletinWithdrawn" xml:space="preserve">
+    <value>Dringend bulletin ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolTranslationApproved" xml:space="preserve">
+    <value>Protocolvertaling goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolPublicLinkChanged" xml:space="preserve">
+    <value>Openbare protocollink aangemaakt of ingetrokken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolAcknowledgmentAssigned" xml:space="preserve">
+    <value>Leesbevestiging van protocol toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolAcknowledgmentCompleted" xml:space="preserve">
+    <value>Leesbevestiging van protocol voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ProtocolAcknowledgmentOverdue" xml:space="preserve">
+    <value>Leesbevestiging van protocol te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallDeterminantChanged" xml:space="preserve">
+    <value>Determinant van interventie gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.DispatchCaseReviewSent" xml:space="preserve">
+    <value>Beoordeling dispatchcasus verzonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.DispatchCaseReviewAcknowledged" xml:space="preserve">
+    <value>Beoordeling dispatchcasus bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ExchangeListingReviewed" xml:space="preserve">
+    <value>Inzending voor uitwisselplatform nagekeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.KnowledgeGapRecorded" xml:space="preserve">
+    <value>Kennishiaat geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CourseVersionPublished" xml:space="preserve">
+    <value>Cursusversie gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CourseCompleted" xml:space="preserve">
+    <value>Cursus voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AssessmentGraded" xml:space="preserve">
+    <value>Toets beoordeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.SkillEvaluationCompleted" xml:space="preserve">
+    <value>Vaardigheidsbeoordeling voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TaskBookClosed" xml:space="preserve">
+    <value>Takenboek afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RequirementEnforcementUndone" xml:space="preserve">
+    <value>Handhaving van vereiste ongedaan gemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingRequestSubmitted" xml:space="preserve">
+    <value>Opleidingsaanvraag ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingRequestDecided" xml:space="preserve">
+    <value>Beslissing over opleidingsaanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LmsAddonLapsed" xml:space="preserve">
+    <value>LMS-add-on verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LmsAddonReactivated" xml:space="preserve">
+    <value>LMS-add-on opnieuw geactiveerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LmsDataExportReady" xml:space="preserve">
+    <value>Export van opleidingsgegevens klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.SignatureStepAssigned" xml:space="preserve">
+    <value>Uw beurt om te ondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CourseAssigned" xml:space="preserve">
+    <value>Cursus toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AssessmentAwaitingGrading" xml:space="preserve">
+    <value>Toets wacht op beoordeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CourseRetired" xml:space="preserve">
+    <value>Cursus buiten gebruik gesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LmsSeatsChanged" xml:space="preserve">
+    <value>LMS-licentieplaatsen of -pakketten gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CertificationIssuedByTraining" xml:space="preserve">
+    <value>Attest uitgereikt na opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CertificationRenewedByTraining" xml:space="preserve">
+    <value>Attest verlengd na opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CertificationRevokedByVoid" xml:space="preserve">
+    <value>Attest ingetrokken door ongeldigverklaring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CertificationRequirementsDue" xml:space="preserve">
+    <value>Vereisten voor attest te vervullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingSubmissionReceived" xml:space="preserve">
+    <value>Ingediende opleidingsuren ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingSubmissionApproved" xml:space="preserve">
+    <value>Ingediende opleidingsuren goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingSubmissionDenied" xml:space="preserve">
+    <value>Ingediende opleidingsuren niet aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingSubmissionInfoRequested" xml:space="preserve">
+    <value>Meer informatie gevraagd over ingediende opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingSubmissionResubmitted" xml:space="preserve">
+    <value>Opleidingsuren opnieuw ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingCompletionRecordingVoided" xml:space="preserve">
+    <value>Geregistreerde voltooiing van opleiding ongeldig verklaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.SignatureRequested" xml:space="preserve">
+    <value>Handtekening gevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.SignatureCompleted" xml:space="preserve">
+    <value>Handtekeningaanvraag voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.SignatureDeclined" xml:space="preserve">
+    <value>Handtekeningaanvraag geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.SignatureExpired" xml:space="preserve">
+    <value>Handtekeningaanvraag verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingAssigned" xml:space="preserve">
+    <value>Opleiding toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingCompleted" xml:space="preserve">
+    <value>Opleiding voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingFailed" xml:space="preserve">
+    <value>Niet geslaagd voor toets</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingOverdue" xml:space="preserve">
+    <value>Opleiding te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RequirementAtRisk" xml:space="preserve">
+    <value>Vereiste in gevaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RequirementEnforced" xml:space="preserve">
+    <value>Vereiste gehandhaafd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ApprovalRequested" xml:space="preserve">
+    <value>Goedkeuring gevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ApprovalGranted" xml:space="preserve">
+    <value>Goedkeuring verleend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ApprovalRejected" xml:space="preserve">
+    <value>Goedkeuring afgewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ApprovalEscalated" xml:space="preserve">
+    <value>Goedkeuring geëscaleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ClassSessionScheduled" xml:space="preserve">
+    <value>Les gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ClassSessionCancelled" xml:space="preserve">
+    <value>Lessessie geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ClassSessionSignedOff" xml:space="preserve">
+    <value>Les afgetekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ClassWaitlistPromoted" xml:space="preserve">
+    <value>Doorgeschoven van de wachtlijst van een les</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingCompletionRecorded" xml:space="preserve">
+    <value>Voltooiing van opleiding geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ExternalLearnerRegistered" xml:space="preserve">
+    <value>Externe cursist geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ExternalLearnerEnrolled" xml:space="preserve">
+    <value>Externe cursist ingeschreven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ExternalLearnerCompletedCourse" xml:space="preserve">
+    <value>Externe cursist heeft een cursus voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallAdded" xml:space="preserve">
+    <value>Interventie toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallUpdated" xml:space="preserve">
+    <value>Interventie bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallClosed" xml:space="preserve">
+    <value>Interventie afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.UnitStatusChanged" xml:space="preserve">
+    <value>Eenheidsstatus gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PersonnelStaffingChanged" xml:space="preserve">
+    <value>Beschikbaarheid van personeel gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PersonnelStatusChanged" xml:space="preserve">
+    <value>Personeelsstatus gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.UserCreated" xml:space="preserve">
+    <value>Gebruiker aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.UserAssignedToGroup" xml:space="preserve">
+    <value>Gebruiker aan groep toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.DocumentAdded" xml:space="preserve">
+    <value>Document toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.NoteAdded" xml:space="preserve">
+    <value>Notitie toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.UnitAdded" xml:space="preserve">
+    <value>Eenheid toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LogAdded" xml:space="preserve">
+    <value>Log toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CalendarEventAdded" xml:space="preserve">
+    <value>Agenda-item toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CalendarEventUpdated" xml:space="preserve">
+    <value>Agenda-item bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftCreated" xml:space="preserve">
+    <value>Shift aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftUpdated" xml:space="preserve">
+    <value>Shift bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ResourceOrderAdded" xml:space="preserve">
+    <value>Middelenaanvraag toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftTradeRequested" xml:space="preserve">
+    <value>Shiftruil aangevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftTradeFilled" xml:space="preserve">
+    <value>Shiftruil ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.MessageSent" xml:space="preserve">
+    <value>Bericht verzonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingAdded" xml:space="preserve">
+    <value>Opleiding toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TrainingUpdated" xml:space="preserve">
+    <value>Opleiding bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FormSubmitted" xml:space="preserve">
+    <value>Formulier ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PersonnelRoleChanged" xml:space="preserve">
+    <value>Personeelsrol gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.GroupAdded" xml:space="preserve">
+    <value>Groep toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.GroupUpdated" xml:space="preserve">
+    <value>Groep bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CommandEstablished" xml:space="preserve">
+    <value>Interventieleiding ingesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ResourceAssigned" xml:space="preserve">
+    <value>Middel aan incident toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ResourceReleased" xml:space="preserve">
+    <value>Middel van incident vrijgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ObjectiveCompleted" xml:space="preserve">
+    <value>Incidentdoelstelling voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CriticalParDetected" xml:space="preserve">
+    <value>Kritieke PAR vastgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CommandTransferred" xml:space="preserve">
+    <value>Interventieleiding overgedragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.IncidentRoleAssigned" xml:space="preserve">
+    <value>Incidentfunctie toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AdHocResourceCreated" xml:space="preserve">
+    <value>Ad-hocmiddel aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.IncidentChannelOpened" xml:space="preserve">
+    <value>Incidentkanaal geopend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.IncidentClosed" xml:space="preserve">
+    <value>Incident afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PublicIncidentNoteAdded" xml:space="preserve">
+    <value>Openbare incidentnotitie toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.InternalIncidentNoteAdded" xml:space="preserve">
+    <value>Interne incidentnotitie toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PublicIncidentDocumentAdded" xml:space="preserve">
+    <value>Openbaar incidentdocument toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.InternalIncidentDocumentAdded" xml:space="preserve">
+    <value>Intern incidentdocument toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.IncidentNoteRemoved" xml:space="preserve">
+    <value>Incidentnotitie verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.IncidentDocumentRemoved" xml:space="preserve">
+    <value>Incidentdocument verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.IncidentActionPlanUpdated" xml:space="preserve">
+    <value>Incidentactieplan bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.IncidentCommandPostUpdated" xml:space="preserve">
+    <value>Commandopost van incident bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.IncidentPublicSharingEnabled" xml:space="preserve">
+    <value>Openbaar delen van incident ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.IncidentPublicSharingDisabled" xml:space="preserve">
+    <value>Openbaar delen van incident uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RunCardActivated" xml:space="preserve">
+    <value>Inzetvoorstel geactiveerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallAlarmEscalated" xml:space="preserve">
+    <value>Alarmniveau van interventie opgeschaald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.DispatchShortfallDetected" xml:space="preserve">
+    <value>Tekort bij alarmering vastgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.StationCoverageGapDetected" xml:space="preserve">
+    <value>Tekort in postbezetting vastgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordCreated" xml:space="preserve">
+    <value>Dossier aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordSubmittedForReview" xml:space="preserve">
+    <value>Dossier verzonden voor nazicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordReturnedForCorrection" xml:space="preserve">
+    <value>Dossier teruggestuurd voor correctie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordApproved" xml:space="preserve">
+    <value>Dossier goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordFinalized" xml:space="preserve">
+    <value>Dossier definitief gemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordAmended" xml:space="preserve">
+    <value>Dossier aangevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordVoided" xml:space="preserve">
+    <value>Dossier ongeldig verklaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordCancelled" xml:space="preserve">
+    <value>Dossier geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordSubmissionQueued" xml:space="preserve">
+    <value>Indiening van dossier in wachtrij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordSubmissionAccepted" xml:space="preserve">
+    <value>Indiening van dossier aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordSubmissionRejected" xml:space="preserve">
+    <value>Indiening van dossier geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordSubmissionFailed" xml:space="preserve">
+    <value>Indiening van dossier mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordOverdue" xml:space="preserve">
+    <value>Dossier te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordDefinitionPublished" xml:space="preserve">
+    <value>Dossierdefinitie gepubliceerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordDefinitionRetired" xml:space="preserve">
+    <value>Dossierdefinitie buiten gebruik gesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordAttachmentAdded" xml:space="preserve">
+    <value>Bijlage aan dossier toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordDisclosureRequested" xml:space="preserve">
+    <value>Verzoek tot openbaarmaking geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordDisclosureProduced" xml:space="preserve">
+    <value>Pakket voor openbaarmaking samengesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordDisclosureReleased" xml:space="preserve">
+    <value>Pakket voor openbaarmaking vrijgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordDisclosureClosed" xml:space="preserve">
+    <value>Verzoek tot openbaarmaking afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordLegalHoldPlaced" xml:space="preserve">
+    <value>Juridische bewaarplicht ingesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordLegalHoldReleased" xml:space="preserve">
+    <value>Juridische bewaarplicht opgeheven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordEvidenceCaptured" xml:space="preserve">
+    <value>Bewijs voor dossier vastgelegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordPurged" xml:space="preserve">
+    <value>Dossier definitief gewist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordExportScheduled" xml:space="preserve">
+    <value>Geplande dossierexport klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordInspectionCompleted" xml:space="preserve">
+    <value>Inspectie voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordViolationOverdue" xml:space="preserve">
+    <value>Herstel van overtreding te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordPermitExpiring" xml:space="preserve">
+    <value>Vergunning vervalt binnenkort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AdminAssistFindingOpened" xml:space="preserve">
+    <value>Admin Assist-bevinding geopend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AdminAssistFindingResolved" xml:space="preserve">
+    <value>Admin Assist-bevinding opgelost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AdminAssistFindingReopened" xml:space="preserve">
+    <value>Admin Assist-bevinding heropend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallScheduleCreated" xml:space="preserve">
+    <value>Planning van terugkerende interventie aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallScheduleUpdated" xml:space="preserve">
+    <value>Planning van terugkerende interventie bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallSchedulePaused" xml:space="preserve">
+    <value>Planning van terugkerende interventie gepauzeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallScheduleResumed" xml:space="preserve">
+    <value>Planning van terugkerende interventie hervat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallScheduleDeleted" xml:space="preserve">
+    <value>Planning van terugkerende interventie verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallOccurrenceCreated" xml:space="preserve">
+    <value>Voorval terugkerende interventie aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallOccurrenceSkipped" xml:space="preserve">
+    <value>Voorval terugkerende interventie overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallOccurrenceDispatched" xml:space="preserve">
+    <value>Voorval van terugkerende interventie gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallAlertRaised" xml:space="preserve">
+    <value>Waarschuwing voor terugkerende interventie gegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecurringCallAlertResolved" xml:space="preserve">
+    <value>Waarschuwing voor terugkerende interventie opgelost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ContentSetUpdateArrived" xml:space="preserve">
+    <value>Update van set ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ContentSetUpdateApplied" xml:space="preserve">
+    <value>Update van set van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ContentSetSubscribed" xml:space="preserve">
+    <value>Organisatie geabonneerd op een set</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ContentSetProposalReceived" xml:space="preserve">
+    <value>Wijziging van set voorgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ContentSetProposalAnswered" xml:space="preserve">
+    <value>Voorstel voor set beantwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LmsSponsorshipStarted" xml:space="preserve">
+    <value>LMS-sponsoring gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LmsSponsorshipEnded" xml:space="preserve">
+    <value>LMS-sponsoring beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.MutualAidCountersignRequested" xml:space="preserve">
+    <value>Medeondertekening voor bijstand gevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.MutualAidAgreementCountersigned" xml:space="preserve">
+    <value>Bijstandsovereenkomst medeondertekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.MutualAidCountersignDeclined" xml:space="preserve">
+    <value>Medeondertekening voor bijstand geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordDeploymentPartnerSignRequested" xml:space="preserve">
+    <value>Aanvaarding van inzet door partner gevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecordDeploymentPartnerSignDecided" xml:space="preserve">
+    <value>Beslissing van partner over aanvaarding van inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Ouder checklistgebrek opgelost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireImpairmentOpened" xml:space="preserve">
+    <value>Brandbeveiliging buiten dienst gesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireImpairmentThresholdExceeded" xml:space="preserve">
+    <value>Buitendienststelling over de toegestane duur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireImpairmentRestored" xml:space="preserve">
+    <value>Brandbeveiliging weer in dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireWatchStarted" xml:space="preserve">
+    <value>Brandwacht gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireWatchRoundMissed" xml:space="preserve">
+    <value>Brandwachtronde gemist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireWatchClosed" xml:space="preserve">
+    <value>Brandwacht afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AssetServiceDue" xml:space="preserve">
+    <value>Onderhoud van materieel nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AssetServiceFailed" xml:space="preserve">
+    <value>Onderhoud van materieel afgekeurd of ontbreekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TaskAssigned" xml:space="preserve">
+    <value>Taak toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TaskOverdue" xml:space="preserve">
+    <value>Taak te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TaskCompleted" xml:space="preserve">
+    <value>Taak voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TaskVerified" xml:space="preserve">
+    <value>Taak geverifieerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TaskCancelled" xml:space="preserve">
+    <value>Taak geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.WorkforceProGraceStarted" xml:space="preserve">
+    <value>Respijtperiode van Workforce Pro gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.WorkforceProAddonLapsed" xml:space="preserve">
+    <value>Workforce Pro verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.WorkforceProAddonReactivated" xml:space="preserve">
+    <value>Workforce Pro opnieuw geactiveerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.WorkforceProSeatsChanged" xml:space="preserve">
+    <value>Licentieplaatsen van Workforce Pro gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ChecklistReviewRequested" xml:space="preserve">
+    <value>Nazicht van checklist gevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ChecklistReviewOverdue" xml:space="preserve">
+    <value>Nazicht van checklist te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ChecklistReviewAcknowledged" xml:space="preserve">
+    <value>Uitgevoerde checklist bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ChecklistReturned" xml:space="preserve">
+    <value>Uitgevoerde checklist teruggestuurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ChecklistApproved" xml:space="preserve">
+    <value>Uitgevoerde checklist goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftLogOpened" xml:space="preserve">
+    <value>Shiftlogboek geopend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftLogHandoverSigned" xml:space="preserve">
+    <value>Shiftoverdracht afgetekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
+    <value>Shiftoverdracht bevestigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PeopleCountNearlyFull" xml:space="preserve">
+    <value>Zone voor personentelling bijna vol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PeopleCountFull" xml:space="preserve">
+    <value>Zone voor personentelling vol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
+    <value>Zone voor personentelling weer normaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>Verlof aangevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>Verlof goedgekeurd of geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>Verlof ingetrokken of geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>Urenstaat ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>Urenstaat goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>Urenstaat teruggestuurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>Urenstaat vergrendeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>Urenstaat heropend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>Bevinding bij urenstaat gemeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>Loongegevens geëxporteerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AccrualPosted" xml:space="preserve">
+    <value>Verlofsaldo geboekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Terugbetaling van shiftruil te laat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RotationDaysGenerated" xml:space="preserve">
+    <value>Rotatiedagen gegenereerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RotationPatternChanged" xml:space="preserve">
+    <value>Rotatiepatroon gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftUnderstaffed" xml:space="preserve">
+    <value>Shift onderbezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftCoverageRestored" xml:space="preserve">
+    <value>Shiftbezetting hersteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AvailabilityChanged" xml:space="preserve">
+    <value>Beschikbaarheid gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleOverridden" xml:space="preserve">
+    <value>Arbeidsregel overschreven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleSetActivated" xml:space="preserve">
+    <value>Set arbeidsregels geactiveerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyCreated" xml:space="preserve">
+    <value>Openstaande plaats aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyOfferAccepted" xml:space="preserve">
+    <value>Aanbod voor openstaande plaats aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyFilled" xml:space="preserve">
+    <value>Openstaande plaats ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyUnfilled" xml:space="preserve">
+    <value>Openstaande plaats niet ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallStarted" xml:space="preserve">
+    <value>Wederoproeping gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallClosed" xml:space="preserve">
+    <value>Wederoproeping afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDeleted" xml:space="preserve">
+    <value>Shift verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDaysChanged" xml:space="preserve">
+    <value>Shiftdagen gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftRosterChanged" xml:space="preserve">
+    <value>Shiftrooster gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupAdded" xml:space="preserve">
+    <value>Lid aan shiftdag toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupRemoved" xml:space="preserve">
+    <value>Lid van shiftdag verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDayStarting" xml:space="preserve">
+    <value>Shiftdag begint</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidRoundOpened" xml:space="preserve">
+    <value>Biedronde geopend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidTurnStarted" xml:space="preserve">
+    <value>Biedbeurt gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidPicked" xml:space="preserve">
+    <value>Keuze gemaakt in biedronde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidRoundClosed" xml:space="preserve">
+    <value>Biedronde afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallbackListChanged" xml:space="preserve">
+    <value>Ranglijst gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallbackListReset" xml:space="preserve">
+    <value>Ranglijst opnieuw ingesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ForcedHireAssigned" xml:space="preserve">
+    <value>Verplichte aanwijzing uitgevoerd</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

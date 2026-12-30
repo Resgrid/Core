@@ -35,11 +35,9 @@
     {
         <div class="alert alert-warning" role="status">
             <i class="fa fa-user-plus" aria-hidden="true"></i> @localizer[preview.PendingRunIsStaff ? "AwaitingYourSignOff" : "AwaitingChecker"]
-            <form method="post" asp-action="ApproveAsChecker" asp-route-id="@id" asp-route-runId="@preview.PendingRun.Id" style="display:inline">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-xs btn-primary">@localizer[preview.PendingRunIsStaff ? "ApproveManagedRun" : "ApproveAsSecond"]</button>
-            </form>
         </div>
+        @* e-Sign §20: the second approval is the checker's L2 signature bound to the run's frozen approval digest; the point approves the run once signed. *@
+        @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.ImportSecondApproval, subjectId = preview.PendingRun.Id })
     }
 
     <div class="rgw-stat-tiles">
@@ -181,4 +179,8 @@
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
 }
-@section Scripts { @await Html.PartialAsync("_Scripts", "review") }
+@section Scripts {
+    @await Html.PartialAsync("_Scripts", "review")
+    <script src="~/js/app/common/passkeys/resgrid.passkeys.js" asp-append-version="true"></script>
+    <script src="~/js/app/internal/signatures/resgrid.signatures.js" asp-append-version="true"></script>
+}

@@ -41,6 +41,7 @@
     "es": "Autoalojamiento: configuración y responsabilidades de operación",
     "fr": "Auto-hébergement : configuration et responsabilités d’exploitation",
     "it": "Self-hosting: configurazione e responsabilità operative",
+    "nl": "Zelf hosten: configuratie en verantwoordelijkheden bij het beheer",
     "pl": "Hosting własny: konfiguracja i obowiązki operatora",
     "sv": "Egen drift: konfiguration och driftansvar",
     "uk": "Самостійне розміщення: налаштування та обов’язки з експлуатації"
@@ -58,6 +59,7 @@
         "es": "¿Quién se encarga de actualizaciones y copias de seguridad en una instalación propia?",
         "fr": "Qui est responsable des mises à jour et sauvegardes d’une installation auto-hébergée ?",
         "it": "Chi è responsabile di aggiornamenti e backup in un’installazione self-hosted?",
+        "nl": "Wie is verantwoordelijk voor updates en back-ups bij een zelf gehoste installatie?",
         "pl": "Kto odpowiada za aktualizacje i kopie zapasowe w instalacji własnej?",
         "sv": "Vem ansvarar för uppdateringar och säkerhetskopior i en egen installation?",
         "uk": "Хто відповідає за оновлення й резервні копії самостійно розміщеної інсталяції?"
@@ -73,6 +75,7 @@
             "es": "El servicio alojado de Resgrid",
             "fr": "Le service hébergé de Resgrid",
             "it": "Il servizio ospitato di Resgrid",
+            "nl": "De gehoste dienst van Resgrid",
             "pl": "Usługa hostowana Resgrid",
             "sv": "Resgrids hostade tjänst",
             "uk": "Хмарний сервіс Resgrid"
@@ -88,6 +91,7 @@
             "es": "Nadie",
             "fr": "Personne",
             "it": "Nessuno",
+            "nl": "Niemand",
             "pl": "Nikt",
             "sv": "Ingen",
             "uk": "Ніхто"
@@ -103,6 +107,7 @@
             "es": "El operador que gestiona la instalación",
             "fr": "L’exploitant de l’installation",
             "it": "L’operatore che gestisce l’installazione",
+            "nl": "De beheerder die de installatie uitbaat",
             "pl": "Operator obsługujący instalację",
             "sv": "Operatören som driver installationen",
             "uk": "Оператор, який обслуговує інсталяцію"
@@ -122,6 +127,7 @@
         "es": "¿Dónde se configura una instalación propia?",
         "fr": "Où configure-t-on une installation auto-hébergée ?",
         "it": "Dove si configura un’installazione self-hosted?",
+        "nl": "Waar wordt een zelf gehoste installatie geconfigureerd?",
         "pl": "Gdzie konfiguruje się instalację własną?",
         "sv": "Var konfigureras en egen installation?",
         "uk": "Де налаштовують самостійно розміщену інсталяцію?"
@@ -137,6 +143,7 @@
             "es": "En su archivo de configuración o variables de entorno",
             "fr": "Dans son fichier de configuration ou ses variables d’environnement",
             "it": "Nel file di configurazione o nelle variabili d’ambiente",
+            "nl": "In het configuratiebestand of de omgevingsvariabelen",
             "pl": "W pliku konfiguracyjnym lub zmiennych środowiskowych",
             "sv": "I konfigurationsfilen eller miljövariabler",
             "uk": "У файлі конфігурації або змінних середовища"
@@ -152,6 +159,7 @@
             "es": "En el perfil de un miembro",
             "fr": "Dans le profil d’un membre",
             "it": "Nel profilo di un membro",
+            "nl": "In het profiel van een lid",
             "pl": "W profilu członka",
             "sv": "I en medlems profil",
             "uk": "У профілі учасника"
@@ -167,6 +175,7 @@
             "es": "En una nota de llamada",
             "fr": "Dans une note d’intervention",
             "it": "In una nota di chiamata",
+            "nl": "In een interventienotitie",
             "pl": "W notatce do zgłoszenia",
             "sv": "I en larmanteckning",
             "uk": "У нотатці до виклику"
@@ -186,6 +195,7 @@
         "es": "Una instalación propia necesita actualizaciones de seguridad periódicas.",
         "fr": "Une installation auto-hébergée a besoin de mises à jour de sécurité régulières.",
         "it": "Un’installazione self-hosted ha bisogno di aggiornamenti di sicurezza regolari.",
+        "nl": "Een zelf gehoste installatie heeft regelmatig beveiligingsupdates nodig.",
         "pl": "Instalacja własna wymaga regularnych aktualizacji zabezpieczeń.",
         "sv": "En egen installation behöver regelbundna säkerhetsuppdateringar.",
         "uk": "Самостійно розміщена інсталяція потребує регулярних оновлень безпеки."

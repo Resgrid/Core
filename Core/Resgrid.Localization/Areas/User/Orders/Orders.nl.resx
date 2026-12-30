@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ResourceOrdersHeader" xml:space="preserve">
+    <value>Middelenaanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpdateSettingsButton" xml:space="preserve">
+    <value>Instellingen bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateOrderButton" xml:space="preserve">
+    <value>Aanvraag aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourOrdersTab" xml:space="preserve">
+    <value>Uw aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableOrdersTab" xml:space="preserve">
+    <value>Beschikbare aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedLabel" xml:space="preserve">
+    <value>Aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillPercentageLabel" xml:space="preserve">
+    <value>Invullingspercentage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedLabel" xml:space="preserve">
+    <value>Gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilledLabel" xml:space="preserve">
+    <value>Ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenLabel" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewButton" xml:space="preserve">
+    <value>Bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationLabel" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DistanceLabel" xml:space="preserve">
+    <value>Afstand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewOrderHeader" xml:space="preserve">
+    <value>Nieuwe aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TitleLabel" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TitlePlaceholder" xml:space="preserve">
+    <value>Korte titel voor de aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryLabel" xml:space="preserve">
+    <value>Samenvatting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryPlaceholder" xml:space="preserve">
+    <value>Een samenvatting van de aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseOrderOnLabel" xml:space="preserve">
+    <value>Aanvraag sluiten op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseOrderOnHelp" xml:space="preserve">
+    <value>Het tijdstip waarop de aanvraag ingevuld moet zijn; afhankelijk van het aanvraagtype kan ze op dat moment automatisch worden gesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentNumberLabel" xml:space="preserve">
+    <value>Incidentnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentNumberPlaceholder" xml:space="preserve">
+    <value>Incident-ID of incidentnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentNameLabel" xml:space="preserve">
+    <value>Naam incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentNamePlaceholder" xml:space="preserve">
+    <value>Naam van het incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentAddressLabel" xml:space="preserve">
+    <value>Adres van het incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentAddressPlaceholder" xml:space="preserve">
+    <value>Adres van het incident, de interventieleider of de commandopost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinanceCodeLabel" xml:space="preserve">
+    <value>Financiële code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinanceCodePlaceholder" xml:space="preserve">
+    <value>Financiële code voor het incident of de aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNameLabel" xml:space="preserve">
+    <value>Naam contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNamePlaceholder" xml:space="preserve">
+    <value>Naam van de contactpersoon voor het verzamelpunt of het incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNumberLabel" xml:space="preserve">
+    <value>Contactnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNumberPlaceholder" xml:space="preserve">
+    <value>Nummer van de contactpersoon voor het verzamelpunt of het incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetupLocationLabel" xml:space="preserve">
+    <value>Verzamelpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetupLocationPlaceholder" xml:space="preserve">
+    <value>Plaats waar de eenheden van de ingevulde aanvragen samenkomen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetupTimeLabel" xml:space="preserve">
+    <value>Verzameltijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpecialInstructionsLabel" xml:space="preserve">
+    <value>Bijzondere instructies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpecialInstructionsPlaceholder" xml:space="preserve">
+    <value>Eventuele bijzondere instructies of vereisten voor de aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowPartialFillsLabel" xml:space="preserve">
+    <value>Gedeeltelijke invulling toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowPartialFillsHelp" xml:space="preserve">
+    <value>Een organisatie mag een item van een middelenaanvraag gedeeltelijk invullen (zo kunnen meerdere eenheden van meerdere organisaties samen een item invullen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoAcceptFillsLabel" xml:space="preserve">
+    <value>Invullingen automatisch aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoAcceptFillsHelp" xml:space="preserve">
+    <value>Het systeem aanvaardt invullingen automatisch (gedeeltelijk volgens de instelling Gedeeltelijke invulling toestaan) in volgorde van binnenkomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderItemsLabel" xml:space="preserve">
+    <value>Items van de aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderItemsHelp" xml:space="preserve">
+    <value>Klik op de groene knop "Toevoegen" om items aan deze aanvraag toe te voegen. Items zijn groepen gelijkaardige eenheden die u in de aanvraag wilt opnemen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResourceColumn" xml:space="preserve">
+    <value>Middel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinColumn" xml:space="preserve">
+    <value>Min.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxColumn" xml:space="preserve">
+    <value>Max.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinancialCodeColumn" xml:space="preserve">
+    <value>Financiële code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpecialNeedsColumn" xml:space="preserve">
+    <value>Bijzondere behoeften</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequirementsColumn" xml:space="preserve">
+    <value>Vereisten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddButton" xml:space="preserve">
+    <value>Toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateOrderButton2" xml:space="preserve">
+    <value>Aanvraag aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderSettingsHeader" xml:space="preserve">
+    <value>Instellingen voor middelenaanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoNotReceiveOrdersLabel" xml:space="preserve">
+    <value>Geen aanvragen ontvangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultOrderVisibilityLabel" xml:space="preserve">
+    <value>Standaardzichtbaarheid van aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeForVisibilityLabel" xml:space="preserve">
+    <value>Zichtbaarheidsbereik (in mijl)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultOrderManagerLabel" xml:space="preserve">
+    <value>Standaardbeheerder van aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitOrderNotificationsLabel" xml:space="preserve">
+    <value>Meldingen over aanvragen beperken op beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowedNotificationStaffingLabel" xml:space="preserve">
+    <value>Toegestaan beschikbaarheidsniveau voor meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowedDepartmentTypesLabel" xml:space="preserve">
+    <value>Toegestane organisatietypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutomaticallyAcceptFillsLabel" xml:space="preserve">
+    <value>Invullingen automatisch aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyRolesLabel" xml:space="preserve">
+    <value>Rollen verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesToNotifyLabel" xml:space="preserve">
+    <value>Te verwittigen rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettingsButton" xml:space="preserve">
+    <value>Instellingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillOrderHeader" xml:space="preserve">
+    <value>Aanvraag invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Status:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedByLabel" xml:space="preserve">
+    <value>Aangemaakt door:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentLabel" xml:space="preserve">
+    <value>Incident:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NumberIdLabel" xml:space="preserve">
+    <value>Nummer\ID:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinanceCodeDtLabel" xml:space="preserve">
+    <value>Financiële code:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdatedLabel" xml:space="preserve">
+    <value>Laatst bijgewerkt:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedDtLabel" xml:space="preserve">
+    <value>Aangemaakt:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNameDtLabel" xml:space="preserve">
+    <value>Naam contactpersoon:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNumberDtLabel" xml:space="preserve">
+    <value>Contactnummer:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillDtLabel" xml:space="preserve">
+    <value>Invulling:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillPercentageText" xml:space="preserve">
+    <value>Deze middelenaanvraag is voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillPercentageText2" xml:space="preserve">
+    <value>ingevuld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillsTab" xml:space="preserve">
+    <value>Invullingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResourceDtLabel" xml:space="preserve">
+    <value>Middel:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequirementsDtLabel" xml:space="preserve">
+    <value>Vereisten:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinDtLabel" xml:space="preserve">
+    <value>Min.:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDtLabel" xml:space="preserve">
+    <value>Max.:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededDtLabel" xml:space="preserve">
+    <value>Nodig:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillOrderResultHeader" xml:space="preserve">
+    <value>Resultaat van de invulling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillFailedHeader" xml:space="preserve">
+    <value>Invulling mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillFailedMessage" xml:space="preserve">
+    <value>Er is een fout opgetreden bij het verwerken van uw verzoek. Bekijk de fout hieronder voor meer details.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillAcceptedHeader" xml:space="preserve">
+    <value>Invulling toegevoegd en aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillAcceptedMessage" xml:space="preserve">
+    <value>Uw invulling is aan het systeem toegevoegd en automatisch aanvaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillAcceptedWarning" xml:space="preserve">
+    <value>Neem eventueel contact op met de contactpersoon van de aanvraag om na te gaan of er nog andere details moeten worden geregeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillProposedHeader" xml:space="preserve">
+    <value>Invulling voorgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillProposedMessage" xml:space="preserve">
+    <value>Uw invulling is in het systeem geregistreerd en gemarkeerd als wachtend. De aanvrager van het middel moet uw invulling handmatig nakijken en goedkeuren. U krijgt een melding zodra dat gebeurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewOrderHeader" xml:space="preserve">
+    <value>Aanvraag bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestToFillButton" xml:space="preserve">
+    <value>Verzoeken om aanvraag in te vullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrdersLabel" xml:space="preserve">
+    <value>Middelenaanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentColumn" xml:space="preserve">
+    <value>Organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimestampColumn" xml:space="preserve">
+    <value>Tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactColumn" xml:space="preserve">
+    <value>Contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteColumn" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitsColumn" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcceptedLabel" xml:space="preserve">
+    <value>Aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotAcceptedLabel" xml:space="preserve">
+    <value>Niet aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingLabel" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcceptButton" xml:space="preserve">
+    <value>Aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderSummaryHeader" xml:space="preserve">
+    <value>Samenvatting van de aanvraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpecialInstructionsHeader" xml:space="preserve">
+    <value>Bijzondere instructies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentAddressHeader" xml:space="preserve">
+    <value>Adres van het incident</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetupHeader" xml:space="preserve">
+    <value>Verzamelpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetupLocationDtLabel" xml:space="preserve">
+    <value>Locatie:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetupDateDtLabel" xml:space="preserve">
+    <value>Datum:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSuppliedLabel" xml:space="preserve">
+    <value>Niet opgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderNeedsItems" xml:space="preserve">
+    <value>Voeg minstens één middel aan de aanvraag toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

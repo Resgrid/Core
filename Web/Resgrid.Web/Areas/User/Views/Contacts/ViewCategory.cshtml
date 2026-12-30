@@ -43,26 +43,26 @@
                         else
                         {
                             <span>@commonLocalizer["Color"]:</span>
-                            <span>None</span>
+                            <span>@commonLocalizer["None"]</span>
                         }
                     </p>
                     <p>
                         @if (Model.Category.DisplayOnMap)
                         {
-                            <span>@commonLocalizer["DisplayOnMap"]:</span>
-                            <span>Yes</span>
+                            <span>@localizer["DisplayOnMap"]:</span>
+                            <span>@commonLocalizer["Yes"]</span>
                         }
                         else
                         {
-                            <span>@commonLocalizer["DisplayOnMap"]:</span>
-                            <span>No</span>
+                            <span>@localizer["DisplayOnMap"]:</span>
+                            <span>@commonLocalizer["No"]</span>
                         }
                     </p>
                     <p>
                         @if (Model.Category.MapIcon <= 0)
                         {
-                            <span>@commonLocalizer["MapIcon"]:</span>
-                            <span>None</span>
+                            <span>@localizer["MapIcon"]:</span>
+                            <span>@commonLocalizer["None"]</span>
                         }
                         else
                         {

@@ -1001,7 +1001,10 @@
   <data name="DefaultRedactionProfile" xml:space="preserve"><value>Standardmaskeringsprofil</value></data>
   <data name="DefaultRedactionProfileHelp" xml:space="preserve"><value>Tillämpas på en ny begäran om inte handläggaren väljer en annan.</value></data>
   <data name="DisclosureReleaseApprover" xml:space="preserve"><value>Godkännare av frisläppning</value></data>
-  <data name="DisclosureReleaseApproverHelp" xml:space="preserve"><value>Den medlem som frisläpper framställda paket. Lämna tomt för valfri avdelningsadministratör.</value></data>
+  <data name="DisclosureReleaseApproverHelp" xml:space="preserve">
+    <value>Den medlem som måste godkänna varje framställt paket med en signatur innan det frisläpps. Lämna tomt för att låta valfri avdelningsadministratör frisläppa utan det godkännandet.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DisclosureApproverAnyAdmin" xml:space="preserve"><value>Valfri avdelningsadministratör</value></data>
   <data name="RedactionProfileStandard" xml:space="preserve"><value>Standard - undanhåll begränsat innehåll</value></data>
   <data name="RedactionProfileNoPersonalIdentifiers" xml:space="preserve"><value>Inga personuppgifter - undanhåll även deltagarnas identiteter</value></data>
@@ -2785,5 +2788,41 @@
   </data>
   <data name="BulkDeliveryLimitReached" xml:space="preserve">
     <value>Det skickades inte via e-post: din avdelning har nått sin sändningsgräns för tillfället. Ladda ned det i stället.</value>
+  </data>
+  <data name="ApprovalSignsHelp" xml:space="preserve">
+    <value>Att godkänna en annan medlems rapport är en signatur: du verifierar din identitet igen och signaturen binds till den här revisionen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveAndFinalize" xml:space="preserve">
+    <value>Godkänn och slutför</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepUpRequired" xml:space="preserve">
+    <value>Att godkänna rapporten kräver en ny identitetskontroll (step-up eller nyckel). Använd Godkänn och slutför igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisclosureReleaseApprovalRequired" xml:space="preserve">
+    <value>Det här paketet kan inte frisläppas förrän godkännaren av frisläppning har signerat det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueBySignature" xml:space="preserve">
+    <value>Utfärda tillståndet genom att signera det i utfärdandepanelen på tillståndets sida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueSignatureHelp" xml:space="preserve">
+    <value>Signeringen utfärdar tillståndet. Det gäller från det sparade giltighetsdatumet (eller dagen det signeras) till det sparade slutdatumet (eller under tillståndstypens giltighetstid). Ange datumen via Redigera innan du signerar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>Lämna tomt för att tillståndet ska gälla från den dag det utfärdas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsApproveBySignature" xml:space="preserve">
+    <value>Godkänn slutsatserna genom att signera dem i godkännandepanelen på ärendets sida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConnectorTermsReferenceRequired" xml:space="preserve">
+    <value>Ange var källans villkor finns innan du godkänner dem.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

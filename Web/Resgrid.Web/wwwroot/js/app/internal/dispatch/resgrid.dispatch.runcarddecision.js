@@ -6,10 +6,9 @@ var resgrid;
         // rows, pin) and per-unit response codes. Shared by the run card editor's Test tab, New Call and Update Call.
         var runcarddecision;
         (function (runcarddecision) {
+            // "rcOutcome" is the screen text Js.RunCard.Outcome: the three pages that load this script share one set of texts.
             function getText(key, fallback) {
-                return (resgrid.dispatch && typeof resgrid.dispatch.getText === 'function')
-                    ? resgrid.dispatch.getText(key, fallback)
-                    : fallback;
+                return resgrid.text('RunCard.' + key.slice(2), fallback);
             }
 
             // Also used inside attribute values (title, style), so quotes are escaped too.

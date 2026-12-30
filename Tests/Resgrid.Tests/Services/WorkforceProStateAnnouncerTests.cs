@@ -84,7 +84,7 @@ namespace Resgrid.Tests.Services
 				.ReturnsAsync((AuditLog log, CancellationToken _, bool _) => log);
 		}
 
-		private WorkforceProStateAnnouncer Announcer() => new WorkforceProStateAnnouncer(_gate.Object, _states.Object, _audit.Object, _events.Object, _uow.Object);
+		private WorkforceProStateAnnouncer Announcer() => new WorkforceProStateAnnouncer(_gate.Object, _states.Object, _audit.Object, _events.Object, _uow.Object, Mock.Of<IDepartmentsService>());
 
 		// ---------------------------------------------------------------- PR #596 CR44: the marker and its audit evidence commit together
 

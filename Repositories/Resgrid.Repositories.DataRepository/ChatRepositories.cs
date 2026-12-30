@@ -691,11 +691,13 @@ namespace Resgrid.Repositories.DataRepository
 				channelParameters.Add("CreatedOn", channel.CreatedOn, DbType.DateTime2);
 				channelParameters.Add("DmKey", channel.DmKey);
 
-				// Insert-if-absent: a concurrent creator for the same DmKey inserts nothing here and
-				// the follow-up SELECT adopts their row; the unique index backstops a true race.
+				// Insert-if-absent: a concurrent creator for the same DmKey inserts nothing here and the follow-up SELECT adopts
+				// their row. Two creators at the same instant (the Unit app opens with several requests that each provision the
+				// unit's dispatch line) are settled without an error: SQL Server serializes the existence check (UPDLOCK, HOLDLOCK)
+				// and PostgreSQL skips the losing insert on the unique (DepartmentId, DmKey) index.
 				var insertChannelSql = isPostgres
-					? $"INSERT INTO {channelTable} (chatchannelid, departmentid, channeltype, name, createdbyuserid, createdon, dmkey) SELECT {notation}ChatChannelId, {notation}DepartmentId, {notation}ChannelType, {notation}Name, {notation}CreatedByUserId, {notation}CreatedOn, {notation}DmKey WHERE NOT EXISTS (SELECT 1 FROM {channelTable} WHERE departmentid = {notation}DepartmentId AND dmkey = {notation}DmKey)"
-					: $"INSERT INTO {channelTable} ([ChatChannelId], [DepartmentId], [ChannelType], [Name], [CreatedByUserId], [CreatedOn], [DmKey]) SELECT {notation}ChatChannelId, {notation}DepartmentId, {notation}ChannelType, {notation}Name, {notation}CreatedByUserId, {notation}CreatedOn, {notation}DmKey WHERE NOT EXISTS (SELECT 1 FROM {channelTable} WHERE [DepartmentId] = {notation}DepartmentId AND [DmKey] = {notation}DmKey)";
+					? $"INSERT INTO {channelTable} (chatchannelid, departmentid, channeltype, name, createdbyuserid, createdon, dmkey) SELECT {notation}ChatChannelId, {notation}DepartmentId, {notation}ChannelType, {notation}Name, {notation}CreatedByUserId, {notation}CreatedOn, {notation}DmKey WHERE NOT EXISTS (SELECT 1 FROM {channelTable} WHERE departmentid = {notation}DepartmentId AND dmkey = {notation}DmKey) ON CONFLICT (departmentid, dmkey) WHERE dmkey IS NOT NULL DO NOTHING"
+					: $"INSERT INTO {channelTable} ([ChatChannelId], [DepartmentId], [ChannelType], [Name], [CreatedByUserId], [CreatedOn], [DmKey]) SELECT {notation}ChatChannelId, {notation}DepartmentId, {notation}ChannelType, {notation}Name, {notation}CreatedByUserId, {notation}CreatedOn, {notation}DmKey WHERE NOT EXISTS (SELECT 1 FROM {channelTable} WITH (UPDLOCK, HOLDLOCK) WHERE [DepartmentId] = {notation}DepartmentId AND [DmKey] = {notation}DmKey)";
 
 				var selectChannelSql = isPostgres
 					? $"SELECT * FROM {channelTable} WHERE departmentid = {notation}DepartmentId AND dmkey = {notation}DmKey"

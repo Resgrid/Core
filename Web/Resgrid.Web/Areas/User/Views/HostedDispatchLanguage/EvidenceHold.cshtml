@@ -1,17 +1,14 @@
 @model Resgrid.Model.Services.HostedDispatchEvidenceCaseStatus
 @using Resgrid.Model.Services
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["EvidenceHold.Title"];
 	var callId = (int)ViewBag.CallId;
 }
-<div class="row wrapper border-bottom white-bg page-heading"><div class="col-sm-8"><h2>@localizer["EvidenceHold.Title"]</h2></div></div>
-<div class="wrapper wrapper-content"><div class="ibox"><div class="ibox-content">
-	@if (ViewBag.Feedback is string feedback)
-	{
-		<p role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
-	}
-	<p>@localizer["EvidenceHold." + Model.State]</p>
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["EvidenceHold.Title"].Value, CallId = callId, Feedback = ViewBag.Feedback as string })" />
+<div class="wrapper wrapper-content rgw-page"><div class="ibox"><div class="ibox-content">
+	<div class="alert @(Model.State == HostedDispatchEvidenceCaseState.Held ? "alert-warning" : "alert-info")">@localizer["EvidenceHold." + Model.State]</div>
 	@if (Model.Reason != null)
 	{
 		<p>@Model.Reason</p>
@@ -21,8 +18,10 @@
 		<form method="post" asp-action="SetEvidenceHold">
 			<input type="hidden" name="callId" value="@callId" />
 			<input type="hidden" name="revision" value="@Model.Revision" />
-			<label for="evidence-hold-reason">@localizer["EvidenceHold.Reason"]</label>
-			<textarea class="form-control" name="reason" id="evidence-hold-reason" maxlength="300" required></textarea>
+			<div class="form-group">
+				<label for="evidence-hold-reason">@localizer["EvidenceHold.Reason"]</label>
+				<textarea class="form-control" name="reason" id="evidence-hold-reason" rows="3" maxlength="300" required></textarea>
+			</div>
 			@if (Model.State == HostedDispatchEvidenceCaseState.Held)
 			{
 				<button class="btn btn-default" type="submit" name="hold" value="false">@localizer["EvidenceHold.Release"]</button>

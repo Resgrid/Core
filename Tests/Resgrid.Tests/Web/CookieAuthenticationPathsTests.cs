@@ -66,7 +66,7 @@ namespace Resgrid.Tests.Web
 			links.Groups["signedOut"].Value.Should().Contain(@"asp-action=""LogOn""");
 			Regex.Matches(markup, @"asp-action=""LogOn""").Count.Should().Be(1, "the sign-in link lives only in the signed-out branch");
 			Regex.Matches(markup, @"asp-action=""Dashboard""").Count.Should().Be(1, "the dashboard link lives only in the branch that holds its claim");
-			markup.Should().Contain("You are still signed in.");
+			markup.Should().Contain("Error.StillSignedIn");
 
 			// The claim the page checks is the one the dashboard's policy requires.
 			File.ReadAllText(FindRepositoryFile("Web/Resgrid.Web/Startup.cs")).Should().Contain(

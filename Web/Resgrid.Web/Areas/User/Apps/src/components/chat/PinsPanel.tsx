@@ -3,6 +3,7 @@ import { getPins } from './chatApi';
 import { setPinned } from './chatActions';
 import { formatRelativeDay } from './chatFormat';
 import type { ChatMessageDto } from './types';
+import { screenText } from '../../runtime/screenText';
 
 interface PinsPanelProps {
   channelId: string;
@@ -36,7 +37,7 @@ export default function PinsPanel({ channelId, canModerate }: PinsPanelProps) {
   }
 
   if (pins.length === 0) {
-    return <div className="rgchat-aside__section rgchat-convo__sub">No pinned messages.</div>;
+    return <div className="rgchat-aside__section rgchat-convo__sub">{screenText('Chat.NoPins', 'No pinned messages.')}</div>;
   }
 
   return (
@@ -44,7 +45,7 @@ export default function PinsPanel({ channelId, canModerate }: PinsPanelProps) {
       {pins.map((pin) => (
         <div key={pin.ChatMessageId} className="rgchat-bubble rgchat-pin">
           <div className="rgchat-msg__meta rgchat-pin__meta">
-            <span className="rgchat-msg__author">{pin.SenderDisplayName ?? 'Unknown'}</span>
+            <span className="rgchat-msg__author">{pin.SenderDisplayName ?? screenText('Chat.UnknownSender', 'Unknown')}</span>
             <span>{formatRelativeDay(pin.SentOn)}</span>
           </div>
           <div>{pin.Body}</div>
@@ -57,7 +58,7 @@ export default function PinsPanel({ channelId, canModerate }: PinsPanelProps) {
                 setPins((current) => current.filter((item) => item.ChatMessageId !== pin.ChatMessageId));
               }}
             >
-              Unpin
+              {screenText('Chat.Unpin', 'Unpin')}
             </button>
           )}
         </div>

@@ -1,27 +1,26 @@
 @model Resgrid.Model.Services.HostedDispatchVoiceEvidenceReview
 @using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["VoiceEvidence.Title"];
 	var callId = (int)ViewBag.CallId;
 }
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8"><h2>@localizer["VoiceEvidence.Title"]</h2></div>
-</div>
-<div class="wrapper wrapper-content">
-	<p>
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["VoiceEvidence.Title"].Value, CallId = callId })" />
+<div class="wrapper wrapper-content rgw-page">
+	<div class="rgw-toolbar">
 		@if (Model.History.Count > 0)
 		{
-			<a asp-action="CaptionArchive" asp-route-callId="@callId">@localizer["CaptionArchive.Title"]</a>
+			<a class="btn btn-white" asp-action="CaptionArchive" asp-route-callId="@callId">@localizer["CaptionArchive.Title"]</a>
 		}
-		<a asp-action="ExportCaseArchive" asp-route-callId="@callId">@localizer["CaseArchive.Export"]</a>
-	</p>
-	<form asp-action="MergeRecordingCases" method="post" class="form-inline m-b-sm">
+		<a class="btn btn-white" asp-action="ExportCaseArchive" asp-route-callId="@callId"><i class="fa fa-download" aria-hidden="true"></i> @localizer["CaseArchive.Export"]</a>
+	</div>
+	<div class="ibox"><div class="ibox-content"><form asp-action="MergeRecordingCases" method="post" class="form-inline">
 		<input type="hidden" name="sourceCallId" value="@callId" />
 		<label for="recording-target-call">@localizer["VoiceEvidence.MergeTarget"]</label>
 		<input class="form-control" type="number" min="1" id="recording-target-call" name="targetCallId" required />
 		<button type="submit" class="btn btn-white">@localizer["VoiceEvidence.MergeRecordings"]</button>
-	</form>
+	</form></div></div>
 
 	@if (Model.MediaCoverage?.Any(run => run.HasAudioGap) == true || Model.CarrierRecordings.Any(recording => !recording.HasPlayableAudio))
 	{
@@ -45,21 +44,23 @@
 		var first = recordedCall.First();
 		var latest = recordedCall.Last();
 		<div class="ibox">
+			<div class="ibox-title"><h5><time datetime="@first.RecordedOnUtc.ToString("O")">@first.RecordedOnUtc.ToUniversalTime().ToString("u")</time></h5></div>
 			<div class="ibox-content">
-				<time datetime="@first.RecordedOnUtc.ToString("O")">@first.RecordedOnUtc.ToUniversalTime().ToString("u")</time>
-				<details class="m-t-sm">
+				<details class="rgw-disclosure">
 					<summary>@localizer["VoiceEvidence.Notices"]</summary>
+					<div class="rgw-disclosure-body">
 					@foreach (var notice in new[] { first.Profile.ProcessingNotice, first.Profile.RecordingNotice,
 						first.Profile.CaptionsNotice, first.Profile.SpokenReplyNotice, first.CarrierRecordingNotice }.Where(notice => notice != null))
 					{
-						<p lang="@first.Profile.Language">@notice.Text</p>
+						<p class="rgw-notice" lang="@first.Profile.Language">@notice.Text</p>
 					}
+					</div>
 				</details>
 				@foreach (var captured in recordedCall.Where(row => row.Step == HostedVoiceStep.Captured))
 				{
 					var next = recordedCall.FirstOrDefault(row => row.Revision == captured.Revision + 1);
 					var answer = next?.Candidate ?? (next?.Step == HostedVoiceStep.Answered ? next.Answers?.LastOrDefault() : null);
-					<h3>@captured.Question.Label</h3>
+					<h4>@captured.Question.Label</h4>
 					<p><strong>@localizer["VoiceEvidence.Original"]</strong> <span lang="@captured.Profile.Language">@captured.Original</span></p>
 					@if (answer?.Translation is { } text)
 					{
@@ -67,7 +68,7 @@
 					}
 					@if (captured.Audio is { Length: > 0 })
 					{
-						<a asp-action="VoiceAudio" asp-route-callId="@callId" asp-route-voiceId="@captured.Leg.CallSid"
+						<a class="btn btn-xs btn-white" asp-action="VoiceAudio" asp-route-callId="@callId" asp-route-voiceId="@captured.Leg.CallSid"
 							asp-route-revision="@captured.Revision">@localizer["VoiceEvidence.Download"]</a>
 					}
 				}
@@ -83,7 +84,7 @@
 				{
 					<p>
 						@readback.Question.Label <code>@readback.Candidate?.Value</code>
-						<a asp-action="VoiceAudio" asp-route-callId="@callId" asp-route-voiceId="@readback.Leg.CallSid"
+						<a class="btn btn-xs btn-white" asp-action="VoiceAudio" asp-route-callId="@callId" asp-route-voiceId="@readback.Leg.CallSid"
 							asp-route-revision="@readback.Revision" asp-route-readback="true">@localizer["VoiceProfile.ReadbackAudio"]</a>
 					</p>
 				}

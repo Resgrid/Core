@@ -224,6 +224,12 @@ namespace Resgrid.Model
 		/// <summary>The gate's tri-state answer: true, false, or null when billing could not answer.</summary>
 		public bool? Entitlement => State == LmsSubscriptionStates.Unknown ? null : IsEntitled;
 
+		/// <summary>
+		/// Included on this self-hosted server (industrial-ert-self-hosted-gap-plan.md G2): no billing, no packs to buy, no lapse, and every
+		/// active member holds a seat. <see cref="Packs"/> is then <see cref="SelfHostedAddonEligibility.UnlimitedPacks"/>, a figure that never binds.
+		/// </summary>
+		public bool SelfHosted { get; init; }
+
 		public static LmsSubscriptionSnapshot Unknown { get; } = new LmsSubscriptionSnapshot { State = LmsSubscriptionStates.Unknown };
 		public static LmsSubscriptionSnapshot None { get; } = new LmsSubscriptionSnapshot { State = LmsSubscriptionStates.None };
 	}
@@ -232,6 +238,9 @@ namespace Resgrid.Model
 	public sealed class LmsSeatSummary
 	{
 		public LmsSubscriptionStates State { get; init; }
+
+		/// <summary>Included on this self-hosted server (G2): every active member holds a seat; the seat switches and pack figures are not shown.</summary>
+		public bool SelfHosted { get; init; }
 
 		/// <summary>When the dunning grace ends (State DunningGrace), UTC.</summary>
 		public DateTime? GraceEndsUtc { get; init; }

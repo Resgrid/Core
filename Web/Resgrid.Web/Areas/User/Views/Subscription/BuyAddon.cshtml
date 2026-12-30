@@ -37,7 +37,7 @@
                                     @{
                                         var addonCost = (Model.PlanAddon.Cost / 2).ToString("C0", Cultures.UnitedStates);
                                     }
-                                    <strong>@Model.PlanAddon.GetAddonName() for @addonCost<small>/@Model.Frequency</small></strong>
+                                    <strong>@Model.PlanAddon.GetAddonName() @localizer["For"] @addonCost<small>/@Model.Frequency</small></strong>
                                 </p>
 
                                 <h4>

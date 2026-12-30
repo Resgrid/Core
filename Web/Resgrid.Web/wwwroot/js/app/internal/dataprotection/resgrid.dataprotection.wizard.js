@@ -41,6 +41,13 @@ var resgrid;
                 return messages[code] || null;
             }
 
+            // Page text as markup: the text is escaped, then {0}, {1}... take the given markup.
+            function localizedHtml(code, english, values) {
+                return resgrid.escapeHtml(localized(code) || english).replace(/\{(\d+)\}/g, function (match, index) {
+                    return values && index < values.length ? values[index] : match;
+                });
+            }
+
             function showError(container, code) {
                 var text = localized(code) || errorText[code]
                     || localized('command_failed') || errorText['command_failed'];
@@ -81,7 +88,7 @@ var resgrid;
                 $('#adpRunSizing').click(function () {
                     var btn = $(this);
                     btn.prop('disabled', true);
-                    $('#adpSizingResult').html('<em>Scanning… this reads row counts only and changes nothing.</em>');
+                    $('#adpSizingResult').html('<em>' + localizedHtml('sizing_scanning', 'Scanning… this reads row counts only and changes nothing.') + '</em>');
 
                     $.ajax({
                         url: resgrid.absoluteBaseUrl + '/User/DataProtection/SizingScan?windowMinutes=480',
@@ -94,12 +101,14 @@ var resgrid;
                             });
                         }
                         $('#adpSizingResult').html(
-                            '<table class="table table-condensed" style="max-width:480px"><thead><tr><th>Table</th><th>Rows</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-                            '<p><strong>' + Number(result.TotalRows).toLocaleString() + '</strong> rows total. Estimated migration time: ' +
-                            '<strong>' + result.EstimatedP50Minutes + '&ndash;' + result.EstimatedP90Minutes + ' minutes</strong>, projected across ' +
-                            '<strong>' + result.ProjectedNights + '</strong> overnight window(s). The estimate is a range, not a promise; the migration checkpoints every night and your department is in full service between windows.</p>');
+                            '<table class="table table-condensed" style="max-width:480px"><thead><tr><th>' + localizedHtml('sizing_table', 'Table') + '</th><th>' + localizedHtml('sizing_rows', 'Rows') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+                            '<p>' + localizedHtml('sizing_summary', '{0} rows total. Estimated migration time: {1}, projected across {2} overnight window(s). The estimate is a range, not a promise; the migration checkpoints every night and your department is in full service between windows.', [
+                                '<strong>' + Number(result.TotalRows).toLocaleString() + '</strong>',
+                                '<strong>' + localizedHtml('sizing_minutes', '{0}–{1} minutes', [result.EstimatedP50Minutes, result.EstimatedP90Minutes]) + '</strong>',
+                                '<strong>' + result.ProjectedNights + '</strong>'
+                            ]) + '</p>');
                     }).fail(function () {
-                        $('#adpSizingResult').html('<div class="alert alert-danger">The sizing scan could not run. You can retry, or continue — the migration worker re-checks sizing on execution night.</div>');
+                        $('#adpSizingResult').html('<div class="alert alert-danger">' + localizedHtml('sizing_failed', 'The sizing scan could not run. You can retry, or continue — the migration worker re-checks sizing on execution night.') + '</div>');
                     }).always(function () {
                         btn.prop('disabled', false);
                     });

@@ -86,6 +86,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Index(string result = null, int attempt = 0)
 		{
+			// Self-hosted (G2): nothing is bought here; the Subscription page lists what this server includes.
+			if (Resgrid.Config.SelfHostedMode.IsActive)
+				return RedirectToAction("Index", "Subscription", new { Area = "User" });
+
 			var owner = await OwnerAsync();
 			var canViewBilling = owner || await _authorization.CanUserManageSubscriptionAsync(UserId, DepartmentId);
 			var status = canViewBilling ? await SafeStatusAsync() : null;

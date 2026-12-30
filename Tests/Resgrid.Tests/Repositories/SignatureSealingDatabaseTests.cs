@@ -30,8 +30,8 @@ namespace Resgrid.Tests.Repositories
 	/// Real-database proof for e-Signature S1/S2 (M0356–M0359) on both engines: the migrations re-run as no-ops, roll back and
 	/// apply again; the repositories' SQL (due-work queries, conditional claims, the single-use link consumption, the webhook
 	/// hint's insert-if-absent, the IN-list on PostgreSQL); an external signature with no member (SignerUserId nullable); and the
-	/// department cleanup of the new tables. Set RESGRID_ADP_SQLSERVER_TEST_CONNECTION / RESGRID_ADP_POSTGRES_TEST_CONNECTION
-	/// (server-level connections) to run.
+	/// department cleanup of the new tables. Also the shared-team pin (M0438) and the self-guarded drop of the legacy department
+	/// accounts (M0514). Set RESGRID_ADP_SQLSERVER_TEST_CONNECTION / RESGRID_ADP_POSTGRES_TEST_CONNECTION (server-level connections) to run.
 	/// </summary>
 	[TestFixture(DatabaseTypes.SqlServer), TestFixture(DatabaseTypes.Postgres), NonParallelizable]
 	public class SignatureSealingDatabaseTests(DatabaseTypes type)
@@ -123,13 +123,27 @@ namespace Resgrid.Tests.Repositories
 			await ScalarAsync(IsPostgres ? "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = @T" : "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = @T",
 				new { T = IsPostgres ? table.ToLowerInvariant() : table }) == 1;
 
+		/// <summary>The legacy account drop's version (M0514).</summary>
+		private static long DropVersion => ((FluentMigrator.MigrationAttribute)Attribute.GetCustomAttribute(typeof(M0514_DropLegacyESignProviderAccounts), typeof(FluentMigrator.MigrationAttribute))).Version;
+
+		private Task<int> PinColumnCountAsync() => ScalarAsync(IsPostgres
+			? "SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'signaturerequests' AND column_name = 'esignprovideraccountid'"
+			: "SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.SignatureRequests') AND name = 'ESignProviderAccountId'");
+
+		private void Migrate(Action<IMigrationRunner> action)
+		{
+			using var runner = Runner();
+			using var scope = runner.CreateScope();
+			action(scope.ServiceProvider.GetRequiredService<IMigrationRunner>());
+		}
+
 		[Test, Order(1)]
 		public async Task The_migrations_rerun_as_no_ops_roll_back_and_apply_again()
 		{
 			var version = IsPostgres ? "\"VersionInfo\"" : "[VersionInfo]";
 			var versionColumn = IsPostgres ? "\"Version\"" : "[Version]";
 			await using (var database = Connect(_connection))
-				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= 356 AND {versionColumn} < 468");
+				await database.ExecuteAsync($"DELETE FROM {version} WHERE ({versionColumn} >= 356 AND {versionColumn} < 468) OR {versionColumn} = {DropVersion}");
 
 			using var runner = Runner();
 			using var scope = runner.CreateScope();
@@ -137,8 +151,9 @@ namespace Resgrid.Tests.Repositories
 
 			// Up a second time over the existing schema: every guard holds.
 			migrations.MigrateUp();
-			foreach (var table in new[] { "SealedDocuments", "SealedDocumentInputs", "SignatureRequests", "SignatureRequestSigners", "SignatureCaptures", "ESignProviderAccounts", "ESignWebhookEvents" })
+			foreach (var table in new[] { "SealedDocuments", "SealedDocumentInputs", "SignatureRequests", "SignatureRequestSigners", "SignatureCaptures", "ESignWebhookEvents" })
 				(await TableExistsAsync(table)).Should().BeTrue(table);
+			(await TableExistsAsync("ESignProviderAccounts")).Should().BeFalse("no open request carries a pin, so M0514 dropped the legacy accounts");
 
 			// An external signature (no member) exists before the rollback; Down removes it with the columns.
 			await using (var database = Connect(_connection))
@@ -158,10 +173,19 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test, Order(2)]
-		public async Task M0438_pins_existing_envelopes_to_their_departments_account_and_the_pin_round_trips()
+		public async Task M0438_pins_existing_envelopes_and_the_legacy_drop_waits_until_no_open_request_is_pinned()
 		{
 			const int withAccount = 4201, withoutAccount = 4202;
 			var now = DateTime.UtcNow;
+
+			// Every migration on an empty database: nothing was pinned, so the legacy accounts are gone. Rolling the drop back restores
+			// the empty column and table, the schema the pinned requests below were created under.
+			(await TableExistsAsync("ESignProviderAccounts")).Should().BeFalse();
+			(await PinColumnCountAsync()).Should().Be(0);
+			Migrate(m => m.MigrateDown(DropVersion - 1));
+			(await TableExistsAsync("ESignProviderAccounts")).Should().BeTrue();
+			(await PinColumnCountAsync()).Should().Be(1);
+
 			var accounts = Repository((c, s, u, q) => new ESignProviderAccountsRepository(c, s, u, q));
 			var account = await accounts.InsertAsync(new ESignProviderAccount { DepartmentId = withAccount, ProviderKind = 1, ApiTokenEncrypted = "enc2:tok", TokenHint = "1234", IsActive = true, CreatedOn = now }, default, true);
 
@@ -189,13 +213,41 @@ namespace Resgrid.Tests.Repositories
 			(await requests.GetByIdForDepartmentAsync(withoutAccount, noAccount.SignatureRequestId)).ESignProviderAccountId.Should().BeNull("no account: the shared team");
 			(await requests.GetByIdForDepartmentAsync(withAccount, inPerson.SignatureRequestId)).ESignProviderAccountId.Should().BeNull("no envelope, nothing to pin");
 
-			// New requests store whichever source they were created with.
-			var shared = Request(withAccount, "envelope_pin_3");
-			var stored = await requests.InsertAsync(shared, default, true);
-			(await requests.GetByIdForDepartmentAsync(withAccount, stored.SignatureRequestId)).ESignProviderAccountId.Should().BeNull();
+			// The re-run reached M0514 again: an open request still uses its department's account, so the drop changed nothing.
+			(await TableExistsAsync("ESignProviderAccounts")).Should().BeTrue("an open request is still pinned");
+			(await PinColumnCountAsync()).Should().Be(1);
+
+			// The application never writes a pin: a new request uses the shared team even when the property is set, and an update keeps
+			// the stored pin as it is.
+			var stored = Request(withAccount, "envelope_pin_3");
+			stored.ESignProviderAccountId = account.ESignProviderAccountId;
+			stored = await requests.InsertAsync(stored, default, true);
+			(await requests.GetByIdForDepartmentAsync(withAccount, stored.SignatureRequestId)).ESignProviderAccountId.Should().BeNull("the pin is read only");
 			stored.ESignProviderAccountId = account.ESignProviderAccountId;
 			await requests.UpdateAsync(stored, default, true);
-			(await requests.GetByIdForDepartmentAsync(withAccount, stored.SignatureRequestId)).ESignProviderAccountId.Should().Be(account.ESignProviderAccountId);
+			(await requests.GetByIdForDepartmentAsync(withAccount, stored.SignatureRequestId)).ESignProviderAccountId.Should().BeNull("the pin is read only");
+			var pinned = await requests.GetByIdForDepartmentAsync(withAccount, departmentEnvelope.SignatureRequestId);
+			pinned.ESignProviderAccountId = null;
+			pinned.Title = "Still pinned";
+			await requests.UpdateAsync(pinned, default, true);
+			(await requests.GetByIdForDepartmentAsync(withAccount, departmentEnvelope.SignatureRequestId)).ESignProviderAccountId.Should().Be(account.ESignProviderAccountId, "an update keeps the stored pin");
+
+			// Once the pinned request has closed, the drop runs.
+			pinned.Status = (int)SignatureRequestStatuses.Completed;
+			await requests.UpdateAsync(pinned, default, true);
+			await using (var database = Connect(_connection))
+				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} = @V", new { V = DropVersion });
+			Migrate(m => m.MigrateUp());
+			(await TableExistsAsync("ESignProviderAccounts")).Should().BeFalse("no open request is pinned any more");
+			(await PinColumnCountAsync()).Should().Be(0);
+
+			// Requests still read, update and insert without the column.
+			var after = await requests.GetByIdForDepartmentAsync(withAccount, departmentEnvelope.SignatureRequestId);
+			after.ESignProviderAccountId.Should().BeNull();
+			after.Title = "After the drop";
+			await requests.UpdateAsync(after, default, true);
+			(await requests.GetByIdForDepartmentAsync(withAccount, departmentEnvelope.SignatureRequestId)).Title.Should().Be("After the drop");
+			(await requests.InsertAsync(Request(withoutAccount, "envelope_pin_4"), default, true)).SignatureRequestId.Should().BeGreaterThan(0);
 		}
 
 		[Test, Order(2)]
@@ -311,12 +363,6 @@ namespace Resgrid.Tests.Repositories
 			}, default, true);
 			(await captures.GetForRequestAsync(Dept, 77)).Should().HaveCount(1);
 
-			var accounts = Repository((c, s, u, q) => new ESignProviderAccountsRepository(c, s, u, q));
-			await accounts.InsertAsync(new ESignProviderAccount { DepartmentId = Dept, ProviderKind = 1, TeamId = "team_1", ApiTokenEncrypted = "enc2:tok", TokenHint = "1234", IsActive = true, CreatedOn = now }, default, true);
-			(await accounts.GetForDepartmentAsync(Dept, 1)).TeamId.Should().Be("team_1");
-			FluentActions.Awaiting(() => accounts.InsertAsync(new ESignProviderAccount { DepartmentId = Dept, ProviderKind = 1, IsActive = true, CreatedOn = now }, default, true))
-				.Should().ThrowAsync<Exception>("one account per department and provider");
-
 			var hints = Repository((c, s, u, q) => new ESignWebhookEventsRepository(c, s, u, q));
 			var hint = new ESignWebhookEvent { ESignWebhookEventId = "1:evt-1", ProviderKind = 1, ProviderEventId = "evt-1", EventType = "DOCUMENT_SIGNED", EnvelopeId = "envelope_1", State = 0, ReceivedOn = now.AddDays(-8) };
 			(await hints.TryInsertAsync(hint)).Should().BeTrue();
@@ -344,7 +390,8 @@ namespace Resgrid.Tests.Repositories
 				await transaction.CommitAsync();
 			}
 
-			foreach (var table in new[] { "SignatureCaptures", "SignatureRequestSigners", "SignatureRequests", "SealedDocumentInputs", "SealedDocuments", "ESignProviderAccounts", "SignatureRecords" })
+			// ESignProviderAccounts is gone after M0514: the cleanup skips a table the schema lacks.
+			foreach (var table in new[] { "SignatureCaptures", "SignatureRequestSigners", "SignatureRequests", "SealedDocumentInputs", "SealedDocuments", "SignatureRecords" })
 				(await ScalarAsync($"SELECT COUNT(*) FROM {T(table)} WHERE {T("DepartmentId")} = @D", new { D = Dept })).Should().Be(0, table);
 			(await ScalarAsync($"SELECT COUNT(*) FROM {T("SealedDocuments")} WHERE {T("DepartmentId")} = @D", new { D = OtherDept })).Should().Be(1, "another department's rows are untouched");
 		}

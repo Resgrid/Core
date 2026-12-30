@@ -13,14 +13,14 @@ var resgrid;
                     },
                     pageLength: 10,
                     columns: [
-                        { data: 'Name', title: 'Name', render: resgrid.textCell },
+                        { data: 'Name', title: resgrid.text('Name', 'Name'), render: resgrid.textCell },
                         {
                             data: 'GroupId',
-                            title: 'Actions',
+                            title: resgrid.text('Actions', 'Actions'),
                             orderable: false,
                             searchable: false,
                             render: function (data) {
-                                return '<a class="btn btn-success respondToStationButton" onclick="resgrid.department.smallstationsgrid.respondToStation(' + data + ');">Respond to Station</a>';
+                                return '<a class="btn btn-success respondToStationButton" onclick="resgrid.department.smallstationsgrid.respondToStation(' + data + ');">' + resgrid.escapeHtml(resgrid.text('Department.RespondToStation', 'Respond to Station')) + '</a>';
                             }
                         }
                     ]

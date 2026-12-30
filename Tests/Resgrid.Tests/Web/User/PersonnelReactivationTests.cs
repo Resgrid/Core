@@ -78,12 +78,16 @@ namespace Resgrid.Tests.Web.User
 			roles.Setup(x => x.GetRolesForUserAsync(Returning, DepartmentId)).ReturnsAsync(new List<PersonnelRole>());
 
 			_controller = new PersonnelController(_departments.Object, _users.Object, null, null, _profiles.Object, null, _authorization.Object,
-				_limits.Object, roles.Object, groups.Object, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, Mock.Of<IDispatchScopeService>(), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance, Mock.Of<ISubscriptionsService>())
+				_limits.Object, roles.Object, groups.Object, null, null, null, null, null, null, null, null, null, null, null, null, ShippedText(), null, null, null, null, null, Mock.Of<IDispatchScopeService>(), Resgrid.Tests.Mocks.AllowingAbuseLimiter.Instance, Mock.Of<ISubscriptionsService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http },
 				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>())
 			};
 		}
+
+		private static Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Common> ShippedText() =>
+			new Microsoft.Extensions.Localization.StringLocalizer<Resgrid.Localization.Common>(new Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory(
+				Microsoft.Extensions.Options.Options.Create(new Microsoft.Extensions.Localization.LocalizationOptions()), Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance));
 
 		[TearDown]
 		public void TearDown() => ClaimsAuthorizationHelper._httpContextAccessor = _previousAccessor;

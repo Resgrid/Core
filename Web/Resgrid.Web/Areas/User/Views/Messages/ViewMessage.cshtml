@@ -3,6 +3,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Messages.ViewMessageView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Messages.Messages> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Moderation.Moderation> moderationLocalizer
 @{
   ViewBag.Title = "Resgrid | " + @localizer["ViewMessageHeader"];
@@ -268,9 +269,9 @@
                   <thead>
                     <tr>
                       <th>@commonLocalizer["Name"]</th>
-                      <th>@commonLocalizer["Group"]</th>
+                      <th>@screenText["Shared.Group"]</th>
                       <th>@commonLocalizer["Roles"]</th>
-                      <th>@commonLocalizer["Response"]</th>
+                      <th>@localizer["ResponseLabel"]</th>
                       <th>@localizer["ReadOn"]</th>
                       <th>@commonLocalizer["Note"]</th>
                     </tr>

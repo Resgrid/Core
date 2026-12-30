@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>Członkowie dzwonią na ten sam numer, aby skorzystać z menu głosowego</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>Głosowe przyjmowanie z Enhanced AI zamienia odpowiedzi dzwoniących w oczekujące zgłoszenia</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>Tylko przychodzące: odpowiedzi przychodzą z głównego numeru Resgrid</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>Rozliczane co miesiąc za oddział, nawet przy planie rocznym. Wymaga aktywnego planu na jednostki. W USA numery z USA i Kanady; w UE numer w Twoim kraju, jeśli jest dostępny.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>Rozliczane co miesiąc za numer, nawet przy planie rocznym. Wymaga aktywnego planu na jednostki. W USA numery z USA i Kanady; w UE numer w Twoim kraju, jeśli jest dostępny.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>Szyfrowanie i wzmocniony dostęp do danych wrażliwych</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>Szyfrowanie na poziomie pól dla danych medycznych i osobowych</value></data>
@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Zapłacono za ten okres rozliczeniowy: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Zawarte na tym serwerze</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Tylko w hostingu Resgrid</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>To jest serwer samodzielnie hostowany: dodatek jest bezpłatnie dostępny dla każdego działu. Administrator działu nadal może wyłączyć jego moduł.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Wymaga usługi hostowanej przez Resgrid, dlatego nie jest dostępny na serwerze samodzielnie hostowanym.</value></data>
 </root>

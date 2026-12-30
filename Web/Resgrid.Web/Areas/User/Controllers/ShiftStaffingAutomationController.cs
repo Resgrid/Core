@@ -307,8 +307,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			var levels = staffingSet != null
-				? staffingSet.GetActiveDetails().Select(x => (Value: x.CustomStateDetailId.ToString(CultureInfo.InvariantCulture), Text: x.ButtonText))
-				: (_customStateService.GetDefaultPersonStaffings() ?? new List<CustomStateDetail>()).Select(x => (Value: x.CustomStateDetailId.ToString(CultureInfo.InvariantCulture), Text: x.ButtonText));
+				? staffingSet.GetActiveDetails().Select(x => (Value: x.CustomStateDetailId.ToString(CultureInfo.InvariantCulture), Text: x.DisplayText()))
+				: (_customStateService.GetDefaultPersonStaffings() ?? new List<CustomStateDetail>()).Select(x => (Value: x.CustomStateDetailId.ToString(CultureInfo.InvariantCulture), Text: x.DisplayText()));
 
 			items.AddRange(levels.Select(x => new SelectListItem { Value = x.Value, Text = x.Text, Group = levelGroup }));
 
@@ -351,7 +351,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var details = staffingSet?.Details ?? _customStateService.GetDefaultPersonStaffings() ?? new List<CustomStateDetail>();
 
 			foreach (var detail in details.Where(x => x != null))
-				names.TryAdd(detail.CustomStateDetailId, detail.ButtonText);
+				names.TryAdd(detail.CustomStateDetailId, detail.DisplayText());
 
 			return names;
 		}
@@ -381,7 +381,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		internal static string FormatDateTime(DateTime utc, Department department)
 		{
 			var local = DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(department);
-			return local.ToString(department?.Use24HourTime == true ? "ddd MM/dd HH:mm" : "ddd MM/dd h:mm tt", CultureInfo.CurrentCulture);
+			return local.ToString(department?.Use24HourTime == true ? "ddd MM/dd HH:mm" : "ddd MM/dd h:mm tt", CultureInfo.CurrentUICulture);
 		}
 	}
 }

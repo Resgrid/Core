@@ -81,7 +81,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (id == null) id = (await _orders.CreateAsync(Actor, input)).Order.Id; else await _orders.UpdateAsync(Actor, id, input); return Json(new { id });
 		}
 		[HttpPost, ValidateAntiForgeryToken]
-		public async Task<IActionResult> Transition(string id, WorkOrderTransition input) { await _orders.TransitionAsync(Actor, id, input); return Json(new { id }); }
+		public async Task<IActionResult> Transition(string id, WorkOrderTransition input)
+		{
+			// Closing (verifying) a completed work order is the verifier's e-signature (WorkOrderVerification point), not a status change.
+			if (input?.Status == WorkOrderStatus.Closed) throw new WorkOrderException(409, "VerificationSignatureRequired");
+			await _orders.TransitionAsync(Actor, id, input); return Json(new { id });
+		}
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> Assign(string id, WorkOrderAssignment input) { await _orders.AssignAsync(Actor, id, input); return Json(new { id }); }
 		[HttpPost, ValidateAntiForgeryToken]

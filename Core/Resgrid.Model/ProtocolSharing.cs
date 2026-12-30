@@ -178,9 +178,24 @@ namespace Resgrid.Model
 			[Cc0] = "https://creativecommons.org/publicdomain/zero/1.0/"
 		};
 
+		/// <summary>
+		/// The NASEMSO National Model EMS Clinical Guidelines terms: no formal licence; the publisher invites medical directors and other
+		/// leaders to harvest the content and adopt it in whole or in part. Library-only: a department never contributes under it.
+		/// </summary>
+		public const string NasemsoGuidelines = "LicenseRef-NASEMSO-NMECG";
+
+		/// <summary>Terms that only template library sets carry (never offered to a contributor), with the address that states them.</summary>
+		public static readonly IReadOnlyDictionary<string, string> LibraryOnly = new Dictionary<string, string>(StringComparer.Ordinal)
+		{
+			[NasemsoGuidelines] = "https://www.nasemso.org/"
+		};
+
 		public static bool IsContributable(string code) => code != null && Contributable.ContainsKey(code);
 
-		public static string UrlFor(string code) => code != null && Contributable.TryGetValue(code, out var url) ? url : null;
+		public static bool IsLibraryOnly(string code) => code != null && LibraryOnly.ContainsKey(code);
+
+		public static string UrlFor(string code) =>
+			code == null ? null : Contributable.TryGetValue(code, out var url) ? url : LibraryOnly.TryGetValue(code, out var terms) ? terms : null;
 
 		/// <summary>An http(s) address, or null.</summary>
 		public static string SafeUrl(string url)
@@ -605,6 +620,9 @@ namespace Resgrid.Model
 		public int? ProtocolVersionId { get; set; }
 		public string Label { get; set; }
 		public int Calls { get; set; }
+
+		/// <summary>P5 (ProtocolUsageDaily): times the version was opened to read in the period.</summary>
+		public int Opens { get; set; }
 	}
 
 	public sealed class ProtocolDeterminantCount
@@ -647,6 +665,15 @@ namespace Resgrid.Model
 		public int AckSigned { get; set; }
 		public int AckOverdue { get; set; }
 		public decimal? AckCompliance { get; set; }
+
+		/// <summary>P5 (ProtocolUsageDaily): times members opened the protocol to read it in the period.</summary>
+		public int Opens { get; set; }
+
+		/// <summary>P5: member-days of reading (each member counted once a day).</summary>
+		public int Readers { get; set; }
+
+		/// <summary>P5: member-days the protocol was seen on a call (each member counted once a day).</summary>
+		public int CallViews { get; set; }
 	}
 
 	public sealed class ProtocolAnalyticsReport
@@ -677,6 +704,14 @@ namespace Resgrid.Model
 
 		/// <summary>True when the period held more call rows than one report reads (<see cref="ProtocolAnalytics.MaxCallRows"/>).</summary>
 		public bool Truncated { get; set; }
+
+		/// <summary>P5 (ProtocolUsageDaily): protocol opens, reader-days and call-view-days across the department in the period.</summary>
+		public int TotalOpens { get; set; }
+		public int TotalReaders { get; set; }
+		public int TotalCallViews { get; set; }
+
+		/// <summary>P5: the department's reads per UTC day of the period, oldest first (zero-filled).</summary>
+		public List<ProtocolUsageDayTotal> Daily { get; set; } = new List<ProtocolUsageDayTotal>();
 	}
 
 	/// <summary>
@@ -840,7 +875,8 @@ namespace Resgrid.Model
 					Num(row.WithDeterminant), Num(row.Overridden), Dec(row.OverrideRate),
 					Cell(string.Join(" ", row.Determinants.Select(d => d.Determinant + ":" + d.Calls.ToString(CultureInfo.InvariantCulture)))),
 					Num(row.TimedCalls), Dec(row.MedianMinutes), Dec(row.MeanMinutes),
-					Num(row.AckAssigned), Num(row.AckSigned), Num(row.AckOverdue), Dec(row.AckCompliance)
+					Num(row.AckAssigned), Num(row.AckSigned), Num(row.AckOverdue), Dec(row.AckCompliance),
+					Num(row.Opens), Num(row.Readers), Num(row.CallViews)
 				}));
 			}
 			return csv.ToString();

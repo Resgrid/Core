@@ -61,5 +61,11 @@
 		/// Display color for the boundary
 		/// </summary>
 		public string GeofenceColor { get; set; }
+
+		/// <summary>
+		/// The group's units and people belong to another organization and are listed so run cards can call on them: the
+		/// group is marked external, or a group above it is. Dispatch and big board overviews leave them out by default.
+		/// </summary>
+		public bool IsExternal { get; set; }
 	}
 }

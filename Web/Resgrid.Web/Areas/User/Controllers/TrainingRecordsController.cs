@@ -979,10 +979,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (TrainingSubmissionRules.IsSubmission(record))
 			{
-				// Round 9B: a member submission is decided through the review service (the member is told, the history is kept).
-				var approved = await _submissions.ApproveAsync(DepartmentId, record.LearningRecordId, UserId, Note(note), hours.HasValue ? Math.Round(hours.Value, 2) : (decimal?)null, cancellationToken);
-				Flash(approved?.Refusal == null ? L("Rec.VerifiedMessage") : null, approved?.Refusal != null ? ErrorText(approved.Refusal) : null);
-				return RedirectToAction("Queue");
+				// Round 9B: a member submission is decided through the review service (the member is told, the history is kept). Plan §20:
+				// approving one is a signature after a fresh step-up, taken only on the review page (TrainingReviews/Approve), so this form
+				// no longer approves submissions unsigned; it opens the review instead.
+				return RedirectToAction("Review", "TrainingReviews", new { id = record.LearningRecordId });
 			}
 
 			try

@@ -2,6 +2,7 @@
 @using Resgrid.Web.Areas.User.Models.Records
 @model RecordOccupancyEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> L
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	var title = Model.IsNew ? L["NewOccupancy"].Value : L["EditOccupancy"].Value;
 	ViewBag.Title = "Resgrid | " + title;
@@ -35,7 +36,7 @@
 					<div class="form-group"><label class="col-sm-4 control-label">@L["StateProvince"]</label><div class="col-sm-8"><input class="form-control" asp-for="Occupancy.StateProvince" maxlength="100" /></div></div>
 					<div class="form-group"><label class="col-sm-4 control-label">@L["PostalCode"]</label><div class="col-sm-8"><input class="form-control" asp-for="Occupancy.PostalCode" maxlength="20" /></div></div>
 					<div class="form-group"><label class="col-sm-4 control-label">@L["Country"]</label><div class="col-sm-8"><input class="form-control" asp-for="Occupancy.Country" maxlength="100" /></div></div>
-					<div class="form-group"><label class="col-sm-4 control-label">@L["Coordinates"]</label><div class="col-sm-4"><input class="form-control" asp-for="Occupancy.Latitude" placeholder="Lat" /></div><div class="col-sm-4"><input class="form-control" asp-for="Occupancy.Longitude" placeholder="Lon" /></div></div>
+					<div class="form-group"><label class="col-sm-4 control-label">@L["Coordinates"]</label><div class="col-sm-4"><input class="form-control" asp-for="Occupancy.Latitude" placeholder="@screenText["Records.LatPlaceholder"]" /></div><div class="col-sm-4"><input class="form-control" asp-for="Occupancy.Longitude" placeholder="@screenText["Records.LonPlaceholder"]" /></div></div>
 					<div class="form-group"><label class="col-sm-4 control-label">@L["ParcelId"]</label><div class="col-sm-8"><input class="form-control" asp-for="Occupancy.ParcelId" maxlength="100" /></div></div>
 					<div class="form-group"><label class="col-sm-4 control-label">@L["PoiId"]</label><div class="col-sm-8"><input class="form-control" asp-for="Occupancy.PoiId" /></div></div>
 				</div></div>

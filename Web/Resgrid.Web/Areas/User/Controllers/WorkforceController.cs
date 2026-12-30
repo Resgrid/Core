@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Invoicing;
 using Resgrid.Model.Services;
@@ -449,8 +450,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					var multipliers = Resgrid.Framework.JsonInput.Read<Dictionary<string, decimal>>(input.RateMultipliersJson, nameof(input.RateMultipliersJson));
 					foreach (var multiplier in multipliers)
 					{
-						if (!Enum.GetNames<PayCodes>().Contains(multiplier.Key, StringComparer.OrdinalIgnoreCase)) throw new Resgrid.Framework.JsonInputException("RateMultipliersJson: $." + multiplier.Key + ": use a pay code from " + string.Join(", ", Enum.GetNames<PayCodes>()) + ".");
-						if (multiplier.Value < 0) throw new Resgrid.Framework.JsonInputException("RateMultipliersJson: $." + multiplier.Key + ": use zero or a positive multiplier.");
+						if (!Enum.GetNames<PayCodes>().Contains(multiplier.Key, StringComparer.OrdinalIgnoreCase)) throw new Resgrid.Framework.JsonInputException(ScreenTexts.Get("Workforce.RateMultiplierPayCode", multiplier.Key, string.Join(", ", Enum.GetNames<PayCodes>())));
+						if (multiplier.Value < 0) throw new Resgrid.Framework.JsonInputException(ScreenTexts.Get("Workforce.RateMultiplierNegative", multiplier.Key));
 					}
 				}
 			}

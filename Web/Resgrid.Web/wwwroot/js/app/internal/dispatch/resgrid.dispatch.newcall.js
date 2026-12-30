@@ -147,6 +147,11 @@ var resgrid;
 
                     resgrid.dispatch.nearestboard.drawBoundaries();
 
+                        // The department's map layers, drawn or imported under Mapping (resgrid.dispatch.departmentlayers.js).
+                        if (resgrid.dispatch.departmentlayers) {
+                            resgrid.dispatch.departmentlayers.mapReady(map);
+                        }
+
                         // Location POI, destination and route (resgrid.dispatch.calllocations.js) draw on the same map.
                         if (resgrid.dispatch.calllocations && typeof resgrid.dispatch.calllocations.mapReady === 'function') {
                             resgrid.dispatch.calllocations.mapReady(map);
@@ -618,7 +623,7 @@ var resgrid;
 
                     var html = '<strong>' + $('<span>').text(prop(result, 'matchedRunCardName') || '').html() + '</strong>';
                     if (autoDispatch) {
-                        html += ' <span class="label label-warning">Auto-dispatch is ON — recommended resources will be dispatched automatically on save.</span>';
+                        html += ' <span class="label label-warning">' + resgrid.escapeHtml(resgrid.text('Dispatch.AutoDispatchOn', 'Auto-dispatch is ON — recommended resources will be dispatched automatically on save.')) + '</span>';
                     }
 
                     if (decision && decisionRenderer) {
@@ -626,7 +631,7 @@ var resgrid;
                     }
 
                     if (units.length) {
-                        html += '<div><b>' + $('<span>').text(resgrid.terms.apply('Units:')).html() + '</b> ' + units.map(function (u) {
+                        html += '<div><b>' + $('<span>').text(resgrid.terms.apply(getText('units', 'Units') + ':')).html() + '</b> ' + units.map(function (u) {
                             var text = prop(u, 'unitName') || ('#' + prop(u, 'unitId'));
                             var distance = prop(u, 'distanceMeters');
                             var response = prop(u, 'responseSeconds');
@@ -646,10 +651,10 @@ var resgrid;
                         }).join(', ') + '</div>';
                     }
                     if (personnel.length) {
-                        html += '<div><b>' + $('<span>').text(resgrid.terms.apply('Personnel:')).html() + '</b> ' + personnel.length + ' recommended</div>';
+                        html += '<div><b>' + $('<span>').text(resgrid.terms.apply(getText('personnel', 'Personnel') + ':')).html() + '</b> ' + resgrid.escapeHtml(resgrid.text('Dispatch.PersonnelRecommended', '{0} recommended', personnel.length)) + '</div>';
                     }
                     if (shortfalls.length) {
-                        html += '<div class="text-danger"><b>Shortfalls:</b> ' + shortfalls.map(function (s) {
+                        html += '<div class="text-danger"><b>' + resgrid.escapeHtml(resgrid.text('RunCard.Shortfalls', 'Shortfalls')) + ':</b> ' + shortfalls.map(function (s) {
                             return $('<span>').text((prop(s, 'typeOrRoleName') || ('#' + prop(s, 'typeOrRoleId'))) + ': ' + prop(s, 'filledCount') + '/' + prop(s, 'requiredCount')).html();
                         }).join(', ') + '</div>';
                     }

@@ -252,8 +252,8 @@ namespace Resgrid.Model.Academy
 		public const string WhatsNewKeyPrefix = "whatsnew:";
 		public const string DefaultLocale = "en";
 
-		/// <summary>The 10 product locales every title, question and option carries.</summary>
-		public static readonly IReadOnlyList<string> Locales = new[] { "en", "ar", "de", "el", "es", "fr", "it", "pl", "sv", "uk" };
+		/// <summary>The product locales every title, question and option carries.</summary>
+		public static readonly IReadOnlyList<string> Locales = new[] { "en", "ar", "de", "el", "es", "fr", "it", "nl", "pl", "sv", "uk" };
 
 		private static readonly Lazy<AcademyManifestSet> Embedded = new Lazy<AcademyManifestSet>(LoadEmbedded);
 

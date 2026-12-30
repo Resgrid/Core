@@ -73,6 +73,7 @@
     "es": "Mantener revisables los registros de incidentes y prevención",
     "fr": "Garder les rapports d’intervention et de prévention vérifiables",
     "it": "Mantenere verificabili i rapporti di intervento e prevenzione",
+    "nl": "Interventie- en preventiedossiers controleerbaar houden",
     "pl": "Utrzymuj raporty ze zdarzeń i prewencji w stanie do przeglądu",
     "sv": "Håll händelse- och förebyggandeberättelser granskningsbara",
     "uk": "Тримайте звіти про події та профілактику придатними для перевірки"
@@ -90,6 +91,7 @@
         "es": "¿Para qué sirve un informe de incidente?",
         "fr": "À quoi sert un rapport d’intervention ?",
         "it": "A che cosa serve un rapporto di intervento?",
+        "nl": "Wat is het doel van een interventierapport?",
         "pl": "Do czego służy raport ze zdarzenia?",
         "sv": "Vad är syftet med en insatsrapport?",
         "uk": "Для чого потрібен звіт про подію?"
@@ -105,6 +107,7 @@
             "es": "Enviar un mensaje de chat",
             "fr": "Envoyer un message de discussion",
             "it": "Inviare un messaggio in chat",
+            "nl": "Om een chatbericht te sturen",
             "pl": "Wysłać wiadomość na czacie",
             "sv": "Skicka ett chattmeddelande",
             "uk": "Надіслати повідомлення в чат"
@@ -120,6 +123,7 @@
             "es": "Programar un turno",
             "fr": "Planifier une garde",
             "it": "Programmare un turno",
+            "nl": "Om een shift te plannen",
             "pl": "Zaplanować zmianę",
             "sv": "Schemalägga ett pass",
             "uk": "Запланувати зміну"
@@ -135,6 +139,7 @@
             "es": "Registrar lo ocurrido en una llamada para su revisión e informes",
             "fr": "Consigner le déroulement d’une intervention pour la relecture et les rapports",
             "it": "Registrare ciò che è accaduto in una chiamata per revisione e report",
+            "nl": "Om vast te leggen wat er bij een interventie is gebeurd, voor nazicht en rapportage",
             "pl": "Zapisać przebieg zdarzenia do przeglądu i sprawozdań",
             "sv": "Registrera vad som hände vid ett larm för granskning och rapportering",
             "uk": "Зафіксувати, що сталося на виклику, для перевірки та звітності"
@@ -154,6 +159,7 @@
         "es": "¿Por qué se revisan los informes antes de ser definitivos?",
         "fr": "Pourquoi les rapports sont-ils relus avant d’être définitifs ?",
         "it": "Perché i rapporti vengono verificati prima di essere definitivi?",
+        "nl": "Waarom worden rapporten nagekeken voordat ze definitief zijn?",
         "pl": "Dlaczego raporty są przeglądane przed zatwierdzeniem?",
         "sv": "Varför granskas rapporter innan de blir slutgiltiga?",
         "uk": "Чому звіти перевіряють, перш ніж вони стануть остаточними?"
@@ -169,6 +175,7 @@
             "es": "Para detectar errores antes de enviarlos",
             "fr": "Pour repérer les erreurs avant leur transmission",
             "it": "Per trovare gli errori prima dell’invio",
+            "nl": "Om fouten te ontdekken voordat ze worden ingediend",
             "pl": "Aby wychwycić błędy przed wysłaniem",
             "sv": "För att hitta fel innan de skickas in",
             "uk": "Щоб виявити помилки до подання"
@@ -184,6 +191,7 @@
             "es": "Para retrasar las nóminas",
             "fr": "Pour retarder la paie",
             "it": "Per ritardare le buste paga",
+            "nl": "Om de loonadministratie te vertragen",
             "pl": "Aby opóźnić wypłaty",
             "sv": "För att försena lönen",
             "uk": "Щоб затримати зарплату"
@@ -199,6 +207,7 @@
             "es": "Para borrarlos",
             "fr": "Pour les supprimer",
             "it": "Per eliminarli",
+            "nl": "Om ze te verwijderen",
             "pl": "Aby je usunąć",
             "sv": "För att radera dem",
             "uk": "Щоб їх видалити"
@@ -218,6 +227,7 @@
         "es": "Un informe se puede devolver a su autor para corregirlo.",
         "fr": "Un rapport peut être renvoyé à son auteur pour correction.",
         "it": "Un rapporto può essere restituito all’autore per la correzione.",
+        "nl": "Een rapport kan voor correctie worden teruggestuurd naar de auteur.",
         "pl": "Raport można zwrócić autorowi do poprawy.",
         "sv": "En rapport kan skickas tillbaka till författaren för rättelse.",
         "uk": "Звіт можна повернути авторові для виправлення."

@@ -1,5 +1,6 @@
 ﻿@model Resgrid.WebCore.Areas.User.Models.Calendar.EditCalendarEntry
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Calendar.Calendar> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["EditEntryeHeader"];
 }
@@ -273,7 +274,7 @@
                                 <ul style="list-style-type:none">
                                     <li>
                                         <label>
-                                            <input type="radio" name="month" value="monthday" title="Day ">&nbsp;@commonLocalizer["Day"]&nbsp;
+                                            <input type="radio" name="month" value="monthday" title="@commonLocalizer["Day"]">&nbsp;@commonLocalizer["Day"]&nbsp;
                                         </label>
                                         <span>
                                             <span>
@@ -282,8 +283,8 @@
                                         </span>
                                     </li>
                                     <li>
-                                        <input type="radio" name="month" value="weekday" title="Repeat on: ">
-                                        <span title="Repeat on: ">
+                                        <input type="radio" name="month" value="weekday" title="@screenText["Calendar.RepeatOnLabel"]">
+                                        <span title="@screenText["Calendar.RepeatOnLabel"]">
                                             <span>
                                                 &nbsp;
                                                 <select asp-for="WeekdayOccurrence">
@@ -322,7 +323,7 @@
                         </div>
                         <div class="form-group">
                             <label class="col-sm-2 control-label">@commonLocalizer["Location"]</label>
-                            <div class="col-sm-6"><input type="text" class="form-control" placeholder="Location of the Event" asp-for="Item.Location" data-adp-field="calendaritems.location"></div>
+                            <div class="col-sm-6"><input type="text" class="form-control" placeholder="@screenText["Calendar.LocationPlaceholder"]" asp-for="Item.Location" data-adp-field="calendaritems.location"></div>
                         </div>
                         @*<div class="form-group">
                         <label class="col-sm-2 control-label">Restrict Editing</label>

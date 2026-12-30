@@ -15,7 +15,7 @@ var resgrid;
                             '<div class="list-group-item call-email-type-item" style="cursor:pointer">' +
                             '<label class="call-email-type-label">' +
                             '<input type="radio" name="callTypeItem" value="' + item.Id + '" ' + checked + '> ' +
-                            '<img class="call-email-type-img" src="' + imgSrc + '" alt="' + item.Name + ' email format preview" ' +
+                            '<img class="call-email-type-img" src="' + imgSrc + '" alt="' + resgrid.escapeHtml(resgrid.text('Department.EmailFormatPreview', '{0} email format preview', item.Name)) + '" ' +
                             'onerror="this.style.display=\'none\'" /> ' +
                             '<span class="call-email-type-name">' + item.Name + '</span>' +
                             '</label>' +

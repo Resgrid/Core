@@ -27,7 +27,7 @@ namespace Resgrid.Model.Checklists
 
 		public ChecklistTemplate(string id, string name, string sector, string description,
 			ChecklistCategory category, ChecklistScheduleFrequency frequency, ChecklistTargetType target,
-			bool requiresIndependentWitness, IEnumerable<string> keywords, IEnumerable<ChecklistTemplateSection> sections, string jurisdiction = null, string basis = null)
+			bool requiresIndependentWitness, IEnumerable<string> keywords, IEnumerable<ChecklistTemplateSection> sections, string jurisdiction = null, string basis = null, string alsoSearch = null)
 		{
 			Jurisdiction = string.IsNullOrWhiteSpace(jurisdiction) ? null : jurisdiction.Trim().ToUpperInvariant();
 			Basis = basis;
@@ -42,7 +42,7 @@ namespace Resgrid.Model.Checklists
 			Keywords = keywords.ToList().AsReadOnly();
 			Sections = sections.ToList().AsReadOnly();
 			SearchText = string.Join(" ", new[] { Name, Sector, Description }
-				.Concat(Keywords).Concat(Sections.SelectMany(s => s.Items).Select(i => i.Name))).ToLowerInvariant();
+				.Concat(Keywords).Concat(Sections.SelectMany(s => s.Items).Select(i => i.Name)).Append(alsoSearch)).Trim().ToLowerInvariant();
 		}
 	}
 

@@ -204,6 +204,45 @@ namespace Resgrid.Tests.Security.Audit20261005
 			(await Service().GetOperatorOverrideAsync(FlagKey, DepartmentId) != null).Should().Be(isOperators);
 		}
 
+		[TestCase(OperatorId, null)]
+		[TestCase(DepartmentAdminId, OperatorId)]
+		public async Task Opting_out_leaves_an_operators_override_the_operators(string createdBy, string updatedBy)
+		{
+			var row = new FeatureFlagOverride
+			{
+				FeatureFlagOverrideId = 1, FeatureFlagId = _flag.FeatureFlagId, DepartmentId = DepartmentId, IsEnabled = true, FlagValue = "tier-a",
+				CreatedByUserId = createdBy, UpdatedByUserId = updatedBy
+			};
+			_overrides.Setup(x => x.GetAllByDepartmentIdAsync(DepartmentId)).ReturnsAsync(() => new List<FeatureFlagOverride> { row });
+			_overrides.Setup(x => x.SaveOrUpdateAsync(It.IsAny<FeatureFlagOverride>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((FeatureFlagOverride o, CancellationToken _, bool _) => row = o);
+
+			await Service().SetDepartmentOverrideAsync(FlagKey, DepartmentId, false, "tier-z", "not for us", DateTime.UtcNow.AddSeconds(1), DepartmentAdminId);
+
+			row.IsEnabled.Should().BeFalse();
+			row.UpdatedByUserId.Should().Be(DepartmentAdminId);
+			row.FlagValue.Should().Be("tier-a");
+			row.ExpiresOn.Should().BeNull("an expiry would hand the flag to the department once it passed");
+			(await Service().GetOperatorOverrideAsync(FlagKey, DepartmentId)).Should().NotBeNull("the department may not go on to replace or remove it");
+		}
+
+		[Test]
+		public async Task An_expired_operator_override_does_not_claim_the_departments_new_one()
+		{
+			var row = new FeatureFlagOverride
+			{
+				FeatureFlagOverrideId = 1, FeatureFlagId = _flag.FeatureFlagId, DepartmentId = DepartmentId, IsEnabled = true, CreatedByUserId = OperatorId, ExpiresOn = DateTime.UtcNow.AddDays(-1)
+			};
+			_overrides.Setup(x => x.GetAllByDepartmentIdAsync(DepartmentId)).ReturnsAsync(() => new List<FeatureFlagOverride> { row });
+			_overrides.Setup(x => x.SaveOrUpdateAsync(It.IsAny<FeatureFlagOverride>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((FeatureFlagOverride o, CancellationToken _, bool _) => row = o);
+
+			await Service().SetDepartmentOverrideAsync(FlagKey, DepartmentId, false, null, null, null, DepartmentAdminId);
+
+			row.ExpiresOn.Should().BeNull();
+			(await Service().GetOperatorOverrideAsync(FlagKey, DepartmentId)).Should().BeNull();
+		}
+
 		[TestCase(false, true, false)]
 		[TestCase(false, false, false)]
 		[TestCase(true, false, true)]

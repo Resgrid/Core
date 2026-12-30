@@ -693,6 +693,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>لم تبدأ أي وحدة هذا المسار بعد.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>طبقات الخريطة</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>خرائط المنشأة</value>
   </data>

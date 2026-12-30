@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TravelModeHeader" xml:space="preserve">
+    <value>Verplaatsingswijze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeHelp" xml:space="preserve">
+    <value>Hoe deze eenheden bij een incident geraken. De dispatching (inzetvoorstellen en de lijst met dichtstbijzijnde eenheden) meet hun aanrijtijd zo: wegroutes voor rijden, fietsroutes voor fietsen, voetpaden voor te voet en een rechte lijn voor door de lucht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeUnitHelp" xml:space="preserve">
+    <value>Laat de wijze of snelheid leeg om die van het eenheidstype te gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeLabel" xml:space="preserve">
+    <value>Verplaatsingswijze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeInherit" xml:space="preserve">
+    <value>Die van het eenheidstype gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeInheritedHint" xml:space="preserve">
+    <value>Eenheidstype: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeDriving" xml:space="preserve">
+    <value>Rijden (wegen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeCycling" xml:space="preserve">
+    <value>Fietsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeWalking" xml:space="preserve">
+    <value>Te voet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeAir" xml:space="preserve">
+    <value>Door de lucht (rechte lijn)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelSpeedLabel" xml:space="preserve">
+    <value>Gemiddelde snelheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelSpeedUnits" xml:space="preserve">
+    <value>Snelheidseenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelSpeedDefaultHint" xml:space="preserve">
+    <value>Leeg gebruikt {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelSpeedHelp" xml:space="preserve">
+    <value>De snelheid wordt gebruikt voor schattingen in rechte lijn, voor verplaatsing door de lucht en voor wandel- en fietsroutes. Rijroutes behouden de wegsnelheden van de routeringsprovider.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelSpeedRangeError" xml:space="preserve">
+    <value>De gemiddelde snelheid moet tussen {0} en {1} liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeInvalid" xml:space="preserve">
+    <value>Kies een verplaatsingswijze uit de lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TravelModeColumn" xml:space="preserve">
+    <value>Verplaatsing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardClosureDelay" xml:space="preserve">
+    <value>+{0} min voor wegafsluitingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardClosures" xml:space="preserve">
+    <value>{0} wegafsluiting(en) vermeden</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.TwoFactor.EnableAuthenticatorViewModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.TwoFactor.TwoFactor> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["SetupPageTitle"];
     bool enforced = Context.Request.Query.ContainsKey("enforced");
@@ -49,7 +50,7 @@
                             <br />
                             <kbd>@Model.SharedKey</kbd>
                             <div class="m-t-sm">
-                                <img src="@Model.QrCodeDataUrl" alt="QR Code" style="max-width:200px;" />
+                                <img src="@Model.QrCodeDataUrl" alt="@screenText["Shared.QrCode"]" style="max-width:200px;" />
                             </div>
                         </li>
                         <li>@localizer["SetupStep3"]</li>

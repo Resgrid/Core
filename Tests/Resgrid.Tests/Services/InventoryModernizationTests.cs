@@ -541,6 +541,36 @@ namespace Resgrid.Tests.Services
 			_store.All<InventoryItem>().Single().TrackingMode.Should().Be((int)InventoryTrackingMode.Bulk);
 		}
 
+		[TestCase(InventoryLocationType.Station)]
+		[TestCase(InventoryLocationType.Unit)]
+		[TestCase(InventoryLocationType.Personnel)]
+		[TestCase(InventoryLocationType.Container)]
+		public async Task A_second_live_location_for_the_same_holder_is_refused_until_the_first_is_archived(InventoryLocationType type)
+		{
+			var kit = type == InventoryLocationType.Container
+				? _store.Seed(new InventoryAsset { DepartmentId = Department, ItemId = Item(InventoryTrackingMode.Serialized, kit: true).Id, CurrentLocationId = Location().Id, Content = "{}" }) : null;
+			InventoryLocationInput Input(string name) => new() { Name = name, Type = type, GroupId = type == InventoryLocationType.Station ? 10 : null,
+				UnitId = type == InventoryLocationType.Unit ? 101 : null, UserId = type == InventoryLocationType.Personnel ? "holder" : null, ContainerAssetId = kit?.Id };
+			var first = await _service.SaveLocationAsync(_actor, Input("First store"));
+			var before = _store.All<InventoryLocation>().Count();
+
+			await Fails(() => _service.SaveLocationAsync(_actor, Input("Second store")), "LocationHolderExists", 409);
+			_store.All<InventoryLocation>().Should().HaveCount(before);
+
+			var rename = Input("Renamed store"); rename.Id = first.Id; rename.Revision = first.Revision;
+			first = await _service.SaveLocationAsync(_actor, rename);
+			await _service.ArchiveAsync<InventoryLocation>(_actor, first.Id, first.Revision);
+			(await _service.SaveLocationAsync(_actor, Input("Replacement store"))).Id.Should().NotBe(first.Id);
+		}
+
+		[Test]
+		public async Task Facilities_have_no_holder_so_several_can_be_added()
+		{
+			await _service.SaveLocationAsync(_actor, new InventoryLocationInput { Name = "Shelf A", Type = InventoryLocationType.Facility });
+			await _service.SaveLocationAsync(_actor, new InventoryLocationInput { Name = "Shelf B", Type = InventoryLocationType.Facility });
+			_store.All<InventoryLocation>().Should().HaveCount(2);
+		}
+
 		[Test]
 		public async Task Lot_mismatch_expired_issue_and_precision_overflow_are_rejected_without_rewriting_stock()
 		{

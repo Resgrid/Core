@@ -538,4 +538,12 @@
     <value>Παλαιότερη αστοχία λίστας ελέγχου επιλύθηκε</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>Η έγκριση δαπανών γίνεται με ηλεκτρονική υπογραφή στη σελίδα λειτουργιών της εντολής εργασίας. Αυτή η φόρμα καταγράφει μόνο απόρριψη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>Το κλείσιμο μιας ολοκληρωμένης εντολής εργασίας γίνεται με την ηλεκτρονική υπογραφή του επαληθευτή στη σελίδα της εντολής, όχι με αλλαγή κατάστασης.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

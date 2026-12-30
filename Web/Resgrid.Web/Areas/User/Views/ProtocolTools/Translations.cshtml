@@ -16,7 +16,7 @@
     ViewData["Section"] = "Library";
     ViewData["IsManager"] = true;
     string Who(string userId) => string.IsNullOrWhiteSpace(userId) ? "" : (Model.Names.TryGetValue(userId, out var n) && !string.IsNullOrWhiteSpace(n) ? n : userId);
-    var languages = new[] { "ar", "de", "el", "en", "es", "fr", "it", "pl", "sv", "uk" }
+    var languages = new[] { "ar", "de", "el", "en", "es", "fr", "it", "nl", "pl", "sv", "uk" }
         .Where(l => !Resgrid.Model.ProtocolTranslationRules.SameLanguage(l, Model.SourceLocale) && Model.Translations.All(t => !Resgrid.Model.ProtocolTranslationRules.SameLanguage(t.Locale, l)))
         .ToList();
 }

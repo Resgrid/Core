@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Maritieme omstandigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Maritieme omstandigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Bronnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Actuele zeegegevens van NOAA voor elke post: watertemperatuur, golven en wind van een boei, getijden en de brandingszoneverwachting van de National Weather Service met het muistroomrisico. Alleen wateren van de Verenigde Staten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSources" xml:space="preserve">
+    <value>Nog geen enkele post heeft bronnen voor zeegegevens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpSources" xml:space="preserve">
+    <value>Bronnen instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RipCurrentRisk" xml:space="preserve">
+    <value>Muistroomrisico</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Risk.low" xml:space="preserve">
+    <value>Laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Risk.moderate" xml:space="preserve">
+    <value>Matig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Risk.high" xml:space="preserve">
+    <value>Hoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Nu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaterTemperature" xml:space="preserve">
+    <value>Watertemperatuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromBuoy" xml:space="preserve">
+    <value>(boei)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromTideStation" xml:space="preserve">
+    <value>(getijdenstation)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>Golven (op zee)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>periode {0:0} s</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromDirection" xml:space="preserve">
+    <value>uit {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Wind" xml:space="preserve">
+    <value>Wind</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Gusts" xml:space="preserve">
+    <value>windstoten {0:0} kn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AirTemperature" xml:space="preserve">
+    <value>Luchttemperatuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuoyObserved" xml:space="preserve">
+    <value>Boei {0}, waargenomen {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaterObserved" xml:space="preserve">
+    <value>Getijdenstation {0}, waargenomen {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBuoy" xml:space="preserve">
+    <value>Voor deze post is geen boei ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tides" xml:space="preserve">
+    <value>Getijden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Hoogwater</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Laagwater</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TidesSource" xml:space="preserve">
+    <value>Voorspellingen voor station {0} (MLLW).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTideStation" xml:space="preserve">
+    <value>Voor deze post is geen getijdenstation ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfZoneForecast" xml:space="preserve">
+    <value>Brandingszoneverwachting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>uitgegeven door NWS {0} {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSurfZone" xml:space="preserve">
+    <value>Voor deze post is geen brandingszone ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.not-found" xml:space="preserve">
+    <value>NOAA kent deze station-id niet. Controleer ze onder Bronnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.stale" xml:space="preserve">
+    <value>De gegevens zijn verouderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.unavailable" xml:space="preserve">
+    <value>De NOAA-gegevens konden nu niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.none-issued" xml:space="preserve">
+    <value>Er is nu geen verwachting uitgegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.zone-not-in-forecast" xml:space="preserve">
+    <value>De verwachting omvat deze zone niet. Controleer ze onder Bronnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.buoy.not-found" xml:space="preserve">
+    <value>NOAA kent de id van het boeistation niet. Controleer ze onder Bronnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.buoy.stale" xml:space="preserve">
+    <value>De boei heeft de laatste zes uur geen gegevens gestuurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.buoy.unavailable" xml:space="preserve">
+    <value>De boeigegevens konden nu niet van NOAA worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.tides.not-found" xml:space="preserve">
+    <value>Het getijdenstation heeft geen getijdenvoorspellingen. Controleer het onder Bronnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.tides.stale" xml:space="preserve">
+    <value>NOAA gaf geen komende getijdenvoorspellingen terug.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.tides.unavailable" xml:space="preserve">
+    <value>De getijdenvoorspellingen konden nu niet van NOAA worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.surf.none-issued" xml:space="preserve">
+    <value>Het weerkantoor heeft nu geen brandingszoneverwachting uitgegeven. Veel kantoren doen dat alleen in het seizoen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.surf.zone-not-in-forecast" xml:space="preserve">
+    <value>De huidige brandingszoneverwachting omvat deze zone niet. Controleer ze onder Bronnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Problem.surf.unavailable" xml:space="preserve">
+    <value>De brandingszoneverwachting kon nu niet van de National Weather Service worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attribution" xml:space="preserve">
+    <value>Gegevens: NOAA National Data Buoy Center, NOAA Tides and Currents (CO-OPS) en de National Weather Service. De metingen worden ongeveer om de 10 minuten vernieuwd. Controleer de omstandigheden op het strand voordat u ernaar handelt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>Bronnen voor zeegegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcesIntro" xml:space="preserve">
+    <value>Kies de NOAA-bronnen voor elke post. Laat een rij leeg voor een post zonder zeegegevens. Voorstellen toont de NOAA-stations die het dichtst bij de kaartlocatie van de post liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcesHelpBuoy" xml:space="preserve">
+    <value>Boeistation: een NDBC-boei of kuststation (vijf tekens, bijvoorbeeld 46025) voor watertemperatuur, golven, wind en luchttemperatuur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcesHelpTide" xml:space="preserve">
+    <value>Getijdenstation: een NOAA CO-OPS-station (zeven letters of cijfers, bijvoorbeeld 9410840) voor hoog- en laagwater, en voor de watertemperatuur als er geen boei is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcesHelpSurf" xml:space="preserve">
+    <value>Brandingszone: het weerkantoor van de National Weather Service (drie letters, bijvoorbeeld LOX) en de zone van de brandingszoneverwachting (bijvoorbeeld CAZ364) voor muistroomrisico en brandinghoogte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>Deze organisatie heeft nog geen posten. Voeg eerst posten toe onder Groepen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuoyStation" xml:space="preserve">
+    <value>Boeistation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TideStation" xml:space="preserve">
+    <value>Getijdenstation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForecastOffice" xml:space="preserve">
+    <value>Weerkantoor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfZone" xml:space="preserve">
+    <value>Brandingszone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Voorstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCoordinates" xml:space="preserve">
+    <value>Stel de locatie van de post in om voorstellen te krijgen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcesSaved" xml:space="preserve">
+    <value>Bronnen voor zeegegevens opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestLoading" xml:space="preserve">
+    <value>NOAA-stations in de buurt opzoeken...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestFailed" xml:space="preserve">
+    <value>De voorstellen konden niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestIncomplete" xml:space="preserve">
+    <value>Sommige NOAA-opzoekingen gaven geen antwoord. Probeer het later opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestBuoys" xml:space="preserve">
+    <value>Dichtstbijzijnde boeien:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NearestTideStations" xml:space="preserve">
+    <value>Dichtstbijzijnde getijdenstations:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SurfZonesOf" xml:space="preserve">
+    <value>Brandingszones van weerkantoor {0}:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSurfForecastOut" xml:space="preserve">
+    <value>Dit kantoor heeft nu geen brandingszoneverwachting uitgegeven, dus de zones kunnen niet worden getoond. Vul de zone zelf in of probeer het opnieuw in het seizoen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneNearby" xml:space="preserve">
+    <value>Geen binnen 150 km.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.unknown-station" xml:space="preserve">
+    <value>De post hoort niet bij deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.buoy" xml:space="preserve">
+    <value>Een boeistation-id bestaat uit vijf letters of cijfers (bijvoorbeeld 46025).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.tide" xml:space="preserve">
+    <value>Een getijdenstation-id bestaat uit zeven letters of cijfers (bijvoorbeeld 9410840).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.office" xml:space="preserve">
+    <value>Een weerkantoor bestaat uit drie letters (bijvoorbeeld LOX).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.zone" xml:space="preserve">
+    <value>Een brandingszone bestaat uit twee letters, Z en drie cijfers (bijvoorbeeld CAZ364).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.surf" xml:space="preserve">
+    <value>Een brandingszoneverwachting heeft zowel het weerkantoor als de zone nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>Dit formulier kan starten met de NOAA-metingen van de post: watertemperatuur, luchttemperatuur en wind.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Invullen met zeegegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillDone" xml:space="preserve">
+    <value>{0} lege velden ingevuld met metingen van {1} ({2}). Controleer ze voordat u opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillNothing" xml:space="preserve">
+    <value>Er zijn geen actuele metingen voor deze post, of de velden zijn al ingevuld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillNeedStation" xml:space="preserve">
+    <value>Kies eerst het strand of de post.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillFailed" xml:space="preserve">
+    <value>De zeegegevens konden niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

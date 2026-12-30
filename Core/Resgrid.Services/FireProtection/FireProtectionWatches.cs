@@ -82,7 +82,8 @@ namespace Resgrid.Services
 				var added = 0; var now = Now;
 				foreach (var preset in FireWatchPresets.All())
 				{
-					if (existing.Any(t => t.Kind == preset.Kind && string.Equals(t.Name, preset.Name, StringComparison.OrdinalIgnoreCase))) continue;
+					if (existing.Any(t => t.Kind == preset.Kind && StarterLists.Same(preset.Name, t.Name))) continue;
+					preset.Name = StarterLists.Text(preset.Name);
 					preset.Id = Guid.NewGuid().ToString("D"); preset.DepartmentId = actor.DepartmentId; preset.CreatedOn = now; preset.CreatedBy = actor.UserId; preset.UpdatedOn = now;
 					await _rows.InsertAsync(preset);
 					await AuditAsync(actor.DepartmentId, actor.UserId, AuditLogTypes.FireWatchTypeChanged, preset.Id, new { Action = "PresetAdded", preset.Id, preset.Name, preset.Kind });

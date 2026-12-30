@@ -1344,4 +1344,300 @@
   <data name="RefusalSendLimitReached" xml:space="preserve">
     <value>Το τμήμα σας έχει φτάσει προς το παρόν το όριο αποστολής, οπότε ο σύνδεσμος υπογραφής δεν στάλθηκε. Δοκιμάστε ξανά αργότερα ή επικοινωνήστε με την υποστήριξη του Resgrid αν χρειάζεται να στείλετε περισσότερα.</value>
   </data>
+  <data name="SealReaderTrustHint" xml:space="preserve">
+    <value>Το Adobe Reader και άλλα προγράμματα ανάγνωσης PDF εμφανίζουν τον υπογράφοντα της σφραγίδας ως μη επαληθευμένο («άγνωστη εγκυρότητα») μέχρι να εμπιστευτούν το πιστοποιητικό σφραγίδας αυτού του ιστότοπου· η σφραγίδα εξακολουθεί να εντοπίζει ένα αλλαγμένο αρχείο. Το πιστοποιητικό και τα βήματα για να το εμπιστευτείτε βρίσκονται στη σελίδα εμπιστοσύνης της Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignButton" xml:space="preserve">
+    <value>Υπογραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedByOn" xml:space="preserve">
+    <value>Υπογράφηκε από {0} στις {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointNotYours" xml:space="preserve">
+    <value>Δεν μπορείτε να το υπογράψετε τώρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointSigned" xml:space="preserve">
+    <value>Υπογράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointStepUpRequired" xml:space="preserve">
+    <value>Αυτή η υπογραφή απαιτεί νέα επαλήθευση ταυτότητας (step-up ή passkey). Υπογράψτε ξανά για να συνεχίσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNone" xml:space="preserve">
+    <value>Η υπογραφή δεν αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedUnknownPoint" xml:space="preserve">
+    <value>Αυτό το στοιχείο δεν μπορεί να υπογραφεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotFound" xml:space="preserve">
+    <value>Το στοιχείο προς υπογραφή δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotAllowed" xml:space="preserve">
+    <value>Δεν επιτρέπεται να το υπογράψετε τώρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedAlreadySigned" xml:space="preserve">
+    <value>Έχετε ήδη υπογράψει αυτή την έκδοση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedRefused" xml:space="preserve">
+    <value>Η υπογραφή απορρίφθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedModuleRefused" xml:space="preserve">
+    <value>Η απόφαση δεν καταγράφηκε, οπότε η υπογραφή ακυρώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentReportApprovalStatement" xml:space="preserve">
+    <value>Εγκρίνω την αναφορά συμβάντος {0} (αναθεώρηση {1}, κωδικός περιεχομένου {2}) ως ακριβή και πλήρη για έκδοση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalTitle" xml:space="preserve">
+    <value>Έγκριση εγγραφής {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalStatement" xml:space="preserve">
+    <value>Εγκρίνω την εγγραφή {0} ως ελεγμένη (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalAuthorCannotApprove" xml:space="preserve">
+    <value>Ο συντάκτης μιας εγγραφής δεν μπορεί να την εγκρίνει· πρέπει να υπογράψει άλλος εγκρίνων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureTitle" xml:space="preserve">
+    <value>Υπογραφή {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureStatement" xml:space="preserve">
+    <value>Υπογράφω το {0} και επιβεβαιώνω το περιεχόμενο της εγγραφής όπως εμφανίζεται (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceTitle" xml:space="preserve">
+    <value>Έκδοση άδειας {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceStatement" xml:space="preserve">
+    <value>Εγκρίνω και εκδίδω την άδεια {0} όπως ελέγχθηκε (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalTitle" xml:space="preserve">
+    <value>Έγκριση ευρημάτων για την υπόθεση {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalStatement" xml:space="preserve">
+    <value>Εγκρίνω τα ευρήματα που καταγράφηκαν για την υπόθεση έρευνας {0} (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalTitle" xml:space="preserve">
+    <value>Έγκριση αποδέσμευσης {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalStatement" xml:space="preserve">
+    <value>Εγκρίνω την αποδέσμευση της παραγωγής γνωστοποίησης {0} όπως προετοιμάστηκε (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceTitle" xml:space="preserve">
+    <value>Αποδοχή όρων για {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceStatement" xml:space="preserve">
+    <value>Αποδέχομαι τους όρους του {0} για λογαριασμό του τμήματος (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalTitle" xml:space="preserve">
+    <value>Έγκριση δαπάνης για την εντολή εργασίας {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalStatement" xml:space="preserve">
+    <value>Εγκρίνω τη ζητούμενη δαπάνη για την εντολή εργασίας {0} (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationTitle" xml:space="preserve">
+    <value>Επαλήθευση εντολής εργασίας {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationStatement" xml:space="preserve">
+    <value>Επαληθεύω ότι η εργασία της εντολής {0} ολοκληρώθηκε όπως καταγράφηκε (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessTitle" xml:space="preserve">
+    <value>Μαρτυρία απογραφής {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessStatement" xml:space="preserve">
+    <value>Ήμουν μάρτυρας της απογραφής {0} και επιβεβαιώνω τις καταμετρημένες ποσότητες όπως καταγράφηκαν (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureTitle" xml:space="preserve">
+    <value>Υπογραφή αναφοράς χρόνου {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureStatement" xml:space="preserve">
+    <value>Υπογράφω την αναφορά χρόνου {0} και επιβεβαιώνω τις ώρες, τον εξοπλισμό και τις χρεώσεις όπως καταγράφηκαν (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationTitle" xml:space="preserve">
+    <value>Βεβαίωση {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationStatement" xml:space="preserve">
+    <value>Βεβαιώνω ότι το έγγραφο συμμόρφωσης {0} είναι επίκαιρο και ακριβές όπως μεταφορτώθηκε (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureTitle" xml:space="preserve">
+    <value>Υπογραφή προφίλ τιμών {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureStatement" xml:space="preserve">
+    <value>Υπογράφω το προφίλ τιμών {0} όπως ελέγχθηκε για την αποζημίωση Cal OES (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureTitle" xml:space="preserve">
+    <value>Υπογραφή F-42 για {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureStatement" xml:space="preserve">
+    <value>Υπογράφω την εγγραφή F-42 για {0} ως υπογράφων του φορέα που ανταποκρίθηκε (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalTitle" xml:space="preserve">
+    <value>Έγκριση εγγραφής χρόνου {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalStatement" xml:space="preserve">
+    <value>Εγκρίνω την εγγραφή χρόνου συμβάντος {0} όπως πιστοποιήθηκε (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalTitle" xml:space="preserve">
+    <value>Έγκριση αποδέσμευσης για {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalStatement" xml:space="preserve">
+    <value>Εγκρίνω την αποδέσμευση αποκινητοποίησης του {0} όπως σχεδιάστηκε (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationTitle" xml:space="preserve">
+    <value>Δήλωση σύγκρουσης συμφερόντων για {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationStatement" xml:space="preserve">
+    <value>Δηλώνω ότι δεν έχω σύγκρουση συμφερόντων στο αίτημα αγοράς {0} (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceTitle" xml:space="preserve">
+    <value>Αποδοχή παραλαβής {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceStatement" xml:space="preserve">
+    <value>Αποδέχομαι την παραλαβή {0} και επιβεβαιώνω ότι τα αγαθά ή οι υπηρεσίες παραλήφθηκαν όπως καταγράφηκαν (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalTitle" xml:space="preserve">
+    <value>Δεύτερη έγκριση για την εισαγωγή {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalStatement" xml:space="preserve">
+    <value>Δίνω τη δεύτερη έγκριση για την εκτέλεση εισαγωγής {0} όπως προεπισκοπήθηκε (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationTitle" xml:space="preserve">
+    <value>Επαλήθευση εκπαίδευσης {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationStatement" xml:space="preserve">
+    <value>Επαληθεύω την υποβολή εκπαίδευσης {0} όπως ελέγχθηκε (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalTitle" xml:space="preserve">
+    <value>Έγκριση ανταλλαγής {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalStatement" xml:space="preserve">
+    <value>Εγκρίνω την ανταλλαγή βάρδιας {0} (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffTitle" xml:space="preserve">
+    <value>Αποσύνδεση από τη θέση αποστολής {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffStatement" xml:space="preserve">
+    <value>Αποσυνδέομαι από τη θέση αποστολής για {0} (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotReady" xml:space="preserve">
+    <value>Δεν μπορεί να υπογραφεί στην τρέχουσα κατάστασή του.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotAllowed" xml:space="preserve">
+    <value>Δεν έχετε δικαίωμα να το υπογράψετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonSeparation" xml:space="preserve">
+    <value>Το μέλος που το προετοίμασε ή το ζήτησε δεν μπορεί να το υπογράψει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonDecided" xml:space="preserve">
+    <value>Αυτό έχει ήδη αποφασιστεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointLmsClassRosterSignOffStatement" xml:space="preserve">
+    <value>Υπογράφω το παρουσιολόγιο του {0} στις {1}: παρόντες {2}, όπως καταγράφηκε (κωδικός περιεχομένου {3}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationStatement" xml:space="preserve">
+    <value>Βεβαιώνω ότι ο/η {0} υπέγραψε έντυπο αντίγραφο του {1} (κωδικός περιεχομένου {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationProtectedStatement" xml:space="preserve">
+    <value>Βεβαιώνω ότι το πρόσωπο του οποίου το όνομα κατέγραψα υπέγραψε έντυπο αντίγραφο του {0} (κωδικός περιεχομένου {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureTitle" xml:space="preserve">
+    <value>Υπογράφηκε σε χαρτί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureHelp" xml:space="preserve">
+    <value>Χρησιμοποιήστε αυτό όταν το πρόσωπο υπέγραψε έντυπο αντίγραφο αντί να υπογράψει στο Resgrid. Καταγράψτε το όνομά του· η δική σας βεβαίωση φυλάσσεται μαζί του και συνδέεται με αυτήν την έκδοση. Φυλάξτε το έντυπο αντίγραφο σύμφωνα με την πολιτική αρχείων σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameLabel" xml:space="preserve">
+    <value>Όνομα του προσώπου που υπέγραψε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureSubmit" xml:space="preserve">
+    <value>Καταγραφή υπογραφής σε χαρτί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecorded" xml:space="preserve">
+    <value>Η υπογραφή σε χαρτί καταγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureListTitle" xml:space="preserve">
+    <value>Υπογραφές σε χαρτί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecordedBy" xml:space="preserve">
+    <value>Καταγράφηκε από {0} στις {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameRequired" xml:space="preserve">
+    <value>Εισαγάγετε το όνομα του προσώπου που υπέγραψε (έως 200 χαρακτήρες).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureUnavailable" xml:space="preserve">
+    <value>Αυτό το στοιχείο δεν δέχεται υπογραφή σε χαρτί ή δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNotRecorded" xml:space="preserve">
+    <value>Το όνομα δεν μπόρεσε να αποθηκευτεί σε αυτό το στοιχείο, οπότε δεν καταγράφηκε τίποτα.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -538,4 +538,12 @@
     <value>Guasto meno recente della checklist risolto</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>L'approvazione della spesa avviene con una firma elettronica nella pagina delle operazioni dell'ordine di lavoro. Questo modulo registra solo un rifiuto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>Un ordine di lavoro completato si chiude con la firma elettronica del verificatore nella pagina dell'ordine, non con un cambio di stato.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

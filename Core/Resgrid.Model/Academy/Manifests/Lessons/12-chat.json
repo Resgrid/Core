@@ -50,6 +50,7 @@
     "es": "Usar canales de chat, mensajes y confirmaciones",
     "fr": "Utiliser les canaux de discussion, messages et accusés de lecture",
     "it": "Usare canali di chat, messaggi e conferme",
+    "nl": "Chatkanalen, berichten en leesbevestigingen gebruiken",
     "pl": "Korzystaj z kanałów czatu, wiadomości i potwierdzeń",
     "sv": "Använd chattkanaler, meddelanden och kvitteringar",
     "uk": "Користуйтеся каналами чату, повідомленнями та підтвердженнями"
@@ -67,6 +68,7 @@
         "es": "¿Para qué sirve un canal de chat?",
         "fr": "À quoi sert un canal de discussion ?",
         "it": "A che cosa serve un canale di chat?",
+        "nl": "Waarvoor dient een chatkanaal?",
         "pl": "Do czego służy kanał czatu?",
         "sv": "Vad är en chattkanal till för?",
         "uk": "Для чого канал чату?"
@@ -82,6 +84,7 @@
             "es": "Facturación",
             "fr": "La facturation",
             "it": "Fatturazione",
+            "nl": "Facturatie",
             "pl": "Rozliczenia",
             "sv": "Fakturering",
             "uk": "Оплата"
@@ -97,6 +100,7 @@
             "es": "Conversaciones dentro de un equipo o grupo",
             "fr": "Les échanges au sein d’une équipe ou d’un groupe",
             "it": "Conversazioni in una squadra o gruppo",
+            "nl": "Gesprekken binnen een team of groep",
             "pl": "Rozmowy w zespole lub grupie",
             "sv": "Samtal inom ett team eller en grupp",
             "uk": "Розмови в команді чи групі"
@@ -112,6 +116,7 @@
             "es": "Guardar protocolos",
             "fr": "Le stockage des protocoles",
             "it": "Archiviare protocolli",
+            "nl": "Protocollen opslaan",
             "pl": "Przechowywanie protokołów",
             "sv": "Lagra protokoll",
             "uk": "Зберігання протоколів"
@@ -131,6 +136,7 @@
         "es": "¿Qué muestra una confirmación en un mensaje?",
         "fr": "Que montre un accusé de lecture sur un message ?",
         "it": "Che cosa mostra una conferma su un messaggio?",
+        "nl": "Wat toont een leesbevestiging bij een bericht?",
         "pl": "Co pokazuje potwierdzenie przy wiadomości?",
         "sv": "Vad visar en kvittering på ett meddelande?",
         "uk": "Що показує підтвердження на повідомленні?"
@@ -146,6 +152,7 @@
             "es": "Que el mensaje se borró",
             "fr": "Que le message a été supprimé",
             "it": "Che il messaggio è stato eliminato",
+            "nl": "Dat het bericht is verwijderd",
             "pl": "Że wiadomość została usunięta",
             "sv": "Att meddelandet raderades",
             "uk": "Що повідомлення видалено"
@@ -161,6 +168,7 @@
             "es": "La ubicación del remitente",
             "fr": "La position de l’expéditeur",
             "it": "La posizione del mittente",
+            "nl": "De locatie van de afzender",
             "pl": "Lokalizację nadawcy",
             "sv": "Avsändarens position",
             "uk": "Місцезнаходження відправника"
@@ -176,6 +184,7 @@
             "es": "Que el destinatario lo leyó y lo confirmó",
             "fr": "Que le destinataire l’a lu et confirmé",
             "it": "Che il destinatario l’ha letto e confermato",
+            "nl": "Dat de ontvanger het heeft gelezen en bevestigd",
             "pl": "Że odbiorca ją przeczytał i potwierdził",
             "sv": "Att mottagaren läst och bekräftat det",
             "uk": "Що одержувач прочитав і підтвердив його"
@@ -195,6 +204,7 @@
         "es": "Los mensajes de chat se pueden leer en las aplicaciones y en el sitio web.",
         "fr": "Les messages de discussion se lisent dans les applications et sur le site web.",
         "it": "I messaggi di chat si leggono dalle app e dal sito web.",
+        "nl": "Chatberichten kunnen in de apps en op de website worden gelezen.",
         "pl": "Wiadomości czatu można czytać w aplikacjach i na stronie.",
         "sv": "Chattmeddelanden kan läsas i apparna och på webbplatsen.",
         "uk": "Повідомлення чату можна читати в застосунках і на сайті."

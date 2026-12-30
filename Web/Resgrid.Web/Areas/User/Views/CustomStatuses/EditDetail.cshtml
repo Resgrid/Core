@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.CustomStatuses.EditDetailView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + @localizer["EditCustomStateDetailHeader"];
 }
@@ -42,7 +43,7 @@
 
 						<div class="form-group">
 							<label class="col-sm-2 control-label">@localizer["ButtonText"]</label>
-							<div class="col-sm-6"><input type="text" class="form-control" placeholder="Text Inside the Button" asp-for="Detail.ButtonText"></div>
+							<div class="col-sm-6"><input type="text" class="form-control" placeholder="@screenText["CustomStatuses.ButtonTextPlaceholder"]" asp-for="Detail.ButtonText"></div>
 						</div>
 						<div class="form-group">
 							<label class="col-sm-2 control-label">@localizer["ButtonBackgroundColorLabel"]</label>
@@ -84,6 +85,16 @@
 							</div>
 						}
 
+						@if (Model.Detail.CustomState.Type == (int)CustomStateTypes.Unit)
+						{
+							<div class="form-group">
+								<label class="col-sm-2 control-label" for="Detail_TurnoutSeconds">@localizer["TurnoutLabel"]</label>
+								<div class="col-sm-6">
+									<input type="number" min="0" max="@DispatchRecommendationConfig.MaximumTurnoutSeconds" class="form-control" style="width: 30%" asp-for="Detail.TurnoutSeconds" />
+									<span class="help-block m-b-none">@localizer["TurnoutHelp"]</span>
+								</div>
+							</div>
+						}
 						@if (Model.Detail.CustomState.Type != (int)CustomStateTypes.Staffing)
 						{
 							<div class="form-group">

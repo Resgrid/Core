@@ -26,6 +26,7 @@ namespace Resgrid.Services
 		private static string StatusHoldToConfirmCacheKey = "DSetStatusHoldToConfirm_{0}";
 		private static string CloseCallWhenUnitsClearCacheKey = "DSetCloseCallWhenUnitsClear_{0}";
 		private static string TransportDestinationChecksCacheKey = "DSetTransportDestinationChecks_{0}";
+		private static string PageExternalResourcesCacheKey = "DSetPageExternalResources_{0}";
 		private static string DestinationSuggestionsCacheKey = "DSetDestinationSuggestions_{0}";
 		private static string EmailCallUpdatesCacheKey = "DSetEmailCallUpdates_{0}";
 		private static string EmailLabeledFieldsCacheKey = "DSetEmailLabeledFields_{0}";
@@ -53,6 +54,7 @@ namespace Resgrid.Services
 		private static string DocumentNumberingConfigCacheKey = "DSetDocumentNumbering_{0}";
 		private static string MappingNavigationConfigCacheKey = "DSetMappingNavigation_{0}";
 		private static string OfflineMapPacksConfigCacheKey = "DSetOfflineMapPacks_{0}";
+		private static string CallMapLayersCacheKey = "DSetCallMapLayers_{0}";
 		private static string DepartmentTerminologyCacheKey = "DSetTerminology_{0}";
 		private static string DispatchResponseCodesCacheKey = "DSetDispatchResponseCodes_{0}";
 		private static string DispatchRenotifyConfigCacheKey = "DSetDispatchRenotifyConfig_{0}";
@@ -79,16 +81,19 @@ namespace Resgrid.Services
 		private readonly ICacheProvider _cacheProvider;
 		private readonly Resgrid.Model.AdminAssist.IAdminAssistRepository _operatingProfileRepository;
 		private readonly Lazy<IRecordsAuthorizationService> _operatingProfileAuthorization;
+		private readonly IDepartmentPhoneNumbersRepository _departmentPhoneNumbers;
 
 		public DepartmentSettingsService(IDepartmentSettingsRepository departmentSettingsRepository, IAddressService addressService,
 			IGeoLocationProvider geoLocationProvider, ICacheProvider cacheProvider,
 			Resgrid.Model.Repositories.Queries.IUnitOfWork moduleUnit = null, IFeatureFlagMutationObserver moduleObserver = null, Lazy<IFeatureToggleService> moduleFlags = null,
-			Resgrid.Model.AdminAssist.IAdminAssistRepository operatingProfileRepository = null, Lazy<IRecordsAuthorizationService> operatingProfileAuthorization = null)
+			Resgrid.Model.AdminAssist.IAdminAssistRepository operatingProfileRepository = null, Lazy<IRecordsAuthorizationService> operatingProfileAuthorization = null,
+			IDepartmentPhoneNumbersRepository departmentPhoneNumbers = null)
 		{
 			_departmentSettingsRepository = departmentSettingsRepository;
 			_addressService = addressService;
 			_geoLocationProvider = geoLocationProvider;
 			_cacheProvider = cacheProvider;
+			_departmentPhoneNumbers = departmentPhoneNumbers;
 			_moduleUnit = moduleUnit; _moduleObserver = moduleObserver; _moduleFlags = moduleFlags;
 			_operatingProfileRepository = operatingProfileRepository; _operatingProfileAuthorization = operatingProfileAuthorization;
 		}
@@ -561,7 +566,12 @@ namespace Resgrid.Services
 			if (settingValue != null)
 				return settingValue.DepartmentId;
 
-			return null;
+			// The setting names one number; a department's other private inbound dispatch numbers (M0515) identify it just as well.
+			var number = IntakeChannelAddresses.PhoneNumber(phoneNumber);
+			if (number == null || _departmentPhoneNumbers == null)
+				return null;
+
+			return (await _departmentPhoneNumbers.GetByNumberAsync(number, new[] { (int)DepartmentPhoneNumberStatuses.Active }))?.FirstOrDefault()?.DepartmentId;
 		}
 
 		public async Task<bool> GetDepartmentIsTextCallImportEnabledAsync(int departmentId)
@@ -1347,6 +1357,46 @@ namespace Resgrid.Services
 				DepartmentSettingTypes.OfflineMapPacksConfig, cancellationToken);
 		}
 
+		public async Task<CallMapLayersConfig> GetCallMapLayersAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var setting = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.CallMapLayers);
+				return setting?.Setting ?? string.Empty;
+			}
+
+			string value;
+			if (Config.SystemBehaviorConfig.CacheEnabled && !bypassCache)
+				value = await _cacheProvider.RetrieveAsync<string>(string.Format(CallMapLayersCacheKey, departmentId), getSetting, LongCacheLength);
+			else
+				value = await getSetting();
+
+			if (!String.IsNullOrWhiteSpace(value))
+			{
+				try
+				{
+					var config = ObjectSerialization.Deserialize<CallMapLayersConfig>(value);
+
+					if (config != null)
+						return config;
+				}
+				catch (Exception)
+				{
+					// A corrupt blob shows the layers as on the other maps; calls can still be entered.
+				}
+			}
+
+			return new CallMapLayersConfig();
+		}
+
+		public async Task SaveCallMapLayersAsync(int departmentId, CallMapLayersConfig config, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			if (config == null || config.IsEmpty)
+				await DeleteSettingAsync(departmentId, DepartmentSettingTypes.CallMapLayers, cancellationToken);
+			else
+				await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(config), DepartmentSettingTypes.CallMapLayers, cancellationToken);
+		}
+
 		public async Task<MappingNavigationConfig> GetMappingNavigationConfigAsync(int departmentId, bool bypassCache = false)
 		{
 			async Task<string> getSetting()
@@ -1856,6 +1906,22 @@ namespace Resgrid.Services
 
 			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
 				? await _cacheProvider.RetrieveAsync<string>(string.Format(TransportDestinationChecksCacheKey, departmentId), getSetting, LongCacheLength)
+				: await getSetting();
+
+			// A blank cached entry or a hand-edited row reads as the default.
+			return bool.TryParse(value, out var enabled) && enabled;
+		}
+
+		public async Task<bool> GetPageExternalResourcesAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var s = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.PageExternalResources);
+				return s?.Setting ?? "false";
+			}
+
+			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(PageExternalResourcesCacheKey, departmentId), getSetting, LongCacheLength)
 				: await getSetting();
 
 			// A blank cached entry or a hand-edited row reads as the default.
@@ -2461,6 +2527,9 @@ namespace Resgrid.Services
 				case DepartmentSettingTypes.TransportDestinationChecks:
 					cacheKey = string.Format(TransportDestinationChecksCacheKey, departmentId);
 					break;
+				case DepartmentSettingTypes.PageExternalResources:
+					cacheKey = string.Format(PageExternalResourcesCacheKey, departmentId);
+					break;
 				case DepartmentSettingTypes.DestinationSuggestions:
 					cacheKey = string.Format(DestinationSuggestionsCacheKey, departmentId);
 					break;
@@ -2544,6 +2613,9 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.OfflineMapPacksConfig:
 					cacheKey = string.Format(OfflineMapPacksConfigCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.CallMapLayers:
+					cacheKey = string.Format(CallMapLayersCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.DepartmentTerminology:
 					cacheKey = string.Format(DepartmentTerminologyCacheKey, departmentId);

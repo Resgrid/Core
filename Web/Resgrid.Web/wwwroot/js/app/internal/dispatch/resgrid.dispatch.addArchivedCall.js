@@ -165,6 +165,11 @@
                         resgrid.dispatch.addArchivedCall.geocodeCoordinates(e.latlng.lat, e.latlng.lng);
                     });
 
+                        // The department's map layers, drawn or imported under Mapping (resgrid.dispatch.departmentlayers.js).
+                        if (resgrid.dispatch.departmentlayers) {
+                            resgrid.dispatch.departmentlayers.mapReady(map);
+                        }
+
                         // Location POI, destination and route (resgrid.dispatch.calllocations.js) draw on the same map.
                         if (resgrid.dispatch.calllocations && typeof resgrid.dispatch.calllocations.mapReady === 'function') {
                             resgrid.dispatch.calllocations.mapReady(map);

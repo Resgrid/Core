@@ -51,6 +51,7 @@
     "es": "Planificar el acceso y la recuperación de datos protegidos",
     "fr": "Planifier l’accès aux données protégées et leur récupération",
     "it": "Pianificare accesso e recupero dei dati protetti",
+    "nl": "De toegang tot en het herstel van beschermde gegevens plannen",
     "pl": "Zaplanuj dostęp do chronionych danych i ich odzyskiwanie",
     "sv": "Planera åtkomst till och återställning av skyddade data",
     "uk": "Сплануйте доступ до захищених даних і їх відновлення"
@@ -68,6 +69,7 @@
         "es": "¿Qué añade la protección de datos?",
         "fr": "Qu’apporte la protection des données ?",
         "it": "Che cosa aggiunge la protezione dei dati?",
+        "nl": "Wat voegt gegevensbescherming toe?",
         "pl": "Co dodaje ochrona danych?",
         "sv": "Vad tillför dataskyddet?",
         "uk": "Що додає захист даних?"
@@ -83,6 +85,7 @@
             "es": "Mapas más rápidos",
             "fr": "Des cartes plus rapides",
             "it": "Mappe più veloci",
+            "nl": "Snellere kaarten",
             "pl": "Szybsze mapy",
             "sv": "Snabbare kartor",
             "uk": "Швидші мапи"
@@ -98,6 +101,7 @@
             "es": "Cifrado de datos sensibles con acceso controlado",
             "fr": "Le chiffrement des données sensibles avec un accès contrôlé",
             "it": "Cifratura dei dati sensibili con accesso controllato",
+            "nl": "Versleuteling van gevoelige gegevens met gecontroleerde toegang",
             "pl": "Szyfrowanie danych wrażliwych z kontrolowanym dostępem",
             "sv": "Kryptering av känsliga data med styrd åtkomst",
             "uk": "Шифрування чутливих даних із контрольованим доступом"
@@ -113,6 +117,7 @@
             "es": "Más sonidos de notificación",
             "fr": "Plus de sons de notification",
             "it": "Più suoni di notifica",
+            "nl": "Meer meldingsgeluiden",
             "pl": "Więcej dźwięków powiadomień",
             "sv": "Fler aviseringsljud",
             "uk": "Більше звуків сповіщень"
@@ -132,6 +137,7 @@
         "es": "¿Por qué planificar la recuperación antes de activar la protección?",
         "fr": "Pourquoi planifier la récupération avant d’activer la protection ?",
         "it": "Perché pianificare il recupero prima di attivare la protezione?",
+        "nl": "Waarom het herstel plannen voordat u de bescherming inschakelt?",
         "pl": "Po co planować odzyskiwanie przed włączeniem ochrony?",
         "sv": "Varför planera återställning innan skyddet aktiveras?",
         "uk": "Навіщо планувати відновлення до ввімкнення захисту?"
@@ -147,6 +153,7 @@
             "es": "Para poder restaurar el acceso si un titular de clave no está disponible",
             "fr": "Pour rétablir l’accès si un détenteur de clé est indisponible",
             "it": "Per ripristinare l’accesso se un detentore di chiave non è disponibile",
+            "nl": "Zodat de toegang kan worden hersteld als een sleutelhouder niet beschikbaar is",
             "pl": "Aby przywrócić dostęp, gdy posiadacz klucza jest niedostępny",
             "sv": "Så att åtkomsten kan återställas om en nyckelinnehavare inte är tillgänglig",
             "uk": "Щоб відновити доступ, якщо власник ключа недоступний"
@@ -162,6 +169,7 @@
             "es": "No hace falta",
             "fr": "Ce n’est pas nécessaire",
             "it": "Non serve",
+            "nl": "Dat is niet nodig",
             "pl": "Nie jest to potrzebne",
             "sv": "Det behövs inte",
             "uk": "Це не потрібно"
@@ -177,6 +185,7 @@
             "es": "Para hacer públicos los datos",
             "fr": "Pour rendre les données publiques",
             "it": "Per rendere pubblici i dati",
+            "nl": "Om gegevens openbaar te maken",
             "pl": "Aby upublicznić dane",
             "sv": "För att göra data offentliga",
             "uk": "Щоб зробити дані публічними"
@@ -196,6 +205,7 @@
         "es": "El acceso a los datos protegidos queda registrado.",
         "fr": "L’accès aux données protégées est consigné.",
         "it": "L’accesso ai dati protetti viene registrato.",
+        "nl": "Toegang tot beschermde gegevens wordt geregistreerd.",
         "pl": "Dostęp do chronionych danych jest rejestrowany.",
         "sv": "Åtkomst till skyddade data loggas.",
         "uk": "Доступ до захищених даних фіксується."

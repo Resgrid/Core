@@ -142,7 +142,7 @@ namespace Resgrid.Tests.Web.Services
 			{
 				DepartmentId = DepartmentId, ManagingUserId = "owner", TimeZone = "UTC", AdminUsers = new List<string>()
 			});
-			return new NotesController(departments.Object, notes.Object) { ControllerContext = _context };
+			return new NotesController(departments.Object, notes.Object, Mock.Of<Resgrid.Model.Services.IAuthorizationService>(), Mock.Of<IEventAggregator>()) { ControllerContext = _context };
 		}
 
 		private DevicesController Devices(int unitDepartmentId, Action<CqrsEvent> queued)

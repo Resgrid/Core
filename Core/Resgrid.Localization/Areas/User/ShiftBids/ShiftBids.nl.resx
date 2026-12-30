@@ -1,0 +1,1125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Bids" xml:space="preserve">
+    <value>Biedingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyBids" xml:space="preserve">
+    <value>Mijn biedingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTurn" xml:space="preserve">
+    <value>Mijn beurt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rounds" xml:space="preserve">
+    <value>Rondes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Round" xml:space="preserve">
+    <value>Ronde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRound" xml:space="preserve">
+    <value>Nieuwe ronde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRound" xml:space="preserve">
+    <value>Ronde bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityList" xml:space="preserve">
+    <value>Anciënniteitslijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Alleen-lezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Workforce Pro is niet actief voor deze organisatie, dus biedingen en de anciënniteitslijst kunnen worden bekeken maar niet gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Workforce Pro bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grace" xml:space="preserve">
+    <value>Workforce Pro is verlopen. Biedingen blijven bruikbaar tot {0} en worden daarna alleen-lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatNeededToRun" xml:space="preserve">
+    <value>Rondes uitvoeren en de anciënniteitslijst bewerken vereist een Workforce Pro-licentieplaats. Vraag een beheerder om u er een toe te wijzen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Er is iets misgegaan. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBidsUnavailable" xml:space="preserve">
+    <value>Biedingen zijn niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>Workforce Pro is niet actief voor deze organisatie, dus biedingen kunnen niet worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>U hebt hiervoor een Workforce Pro-licentieplaats nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>U hebt geen machtiging om biedingen en anciënniteit te beheren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>Alleen actieve leden van de organisatie kunnen dit doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Die ronde is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Sommige gegevens ontbreken of zijn niet geldig. Controleer het formulier en probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Iemand anders heeft dit op hetzelfde moment gewijzigd. Laad de pagina opnieuw en probeer het nogmaals.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotDraft" xml:space="preserve">
+    <value>Dit kan alleen zolang de ronde een concept is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotRunning" xml:space="preserve">
+    <value>De ronde is niet bezig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotYourTurn" xml:space="preserve">
+    <value>U bent niet aan de beurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoPicksLeft" xml:space="preserve">
+    <value>Er zijn geen keuzes meer over voor deze beurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOutsidePeriod" xml:space="preserve">
+    <value>De gekozen dagen vallen buiten de periode van de ronde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooShort" xml:space="preserve">
+    <value>De keuze is korter dan de ronde toestaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooLong" xml:space="preserve">
+    <value>De keuze is langer dan de ronde toestaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMemberLimitReached" xml:space="preserve">
+    <value>Met deze keuze wordt het maximumaantal dagen overschreden dat een lid in deze ronde kan kiezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSlotsFull" xml:space="preserve">
+    <value>Een of meer van de gekozen dagen zijn al volzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOptionFull" xml:space="preserve">
+    <value>Voor die keuze zijn er geen plaatsen meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOptionNotFound" xml:space="preserve">
+    <value>Die keuze wordt in deze ronde niet aangeboden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyPicked" xml:space="preserve">
+    <value>U hebt dat al gekozen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOverlaps" xml:space="preserve">
+    <value>De gekozen dagen overlappen met verlof dat al is geboekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInsufficientBalance" xml:space="preserve">
+    <value>Het verlofsaldo is onvoldoende voor deze dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeOffRefused" xml:space="preserve">
+    <value>Het verlof kon niet worden geboekt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotEligible" xml:space="preserve">
+    <value>Dit lid komt niet in aanmerking voor die keuze.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLaborRuleBlocked" xml:space="preserve">
+    <value>Deze keuze is in strijd met een arbeidsregel en is dus niet geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRosterRefused" xml:space="preserve">
+    <value>De roosterwijziging kon niet worden uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReliefRefused" xml:space="preserve">
+    <value>De aflosgroep kon niet worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoBidders" xml:space="preserve">
+    <value>Niemand zou in deze ronde bieden. Controleer wie er biedt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoOptions" xml:space="preserve">
+    <value>Voeg minstens één keuze toe voordat u de ronde opent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSetupIncomplete" xml:space="preserve">
+    <value>De instellingen van de ronde zijn niet volledig. Controleer de gegevens voor dit soort ronde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApplyDateInPast" xml:space="preserve">
+    <value>De datum vanaf wanneer de keuzes gelden, ligt in het verleden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCannotVoid" xml:space="preserve">
+    <value>Dat item kan niet ongeldig worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Picked" xml:space="preserve">
+    <value>Uw keuze is geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickedWithWarnings" xml:space="preserve">
+    <value>Uw keuze is geregistreerd met {0} waarschuwing(en) over arbeidsregels.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnFinished" xml:space="preserve">
+    <value>De beurt is beëindigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundSaved" xml:space="preserve">
+    <value>De ronde is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundDeleted" xml:space="preserve">
+    <value>De conceptronde is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundScheduled" xml:space="preserve">
+    <value>De opening van de ronde is ingepland.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundOpened" xml:space="preserve">
+    <value>De ronde is geopend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundPaused" xml:space="preserve">
+    <value>De ronde is gepauzeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundResumed" xml:space="preserve">
+    <value>De ronde is hervat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundClosed" xml:space="preserve">
+    <value>De ronde is gesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundCancelled" xml:space="preserve">
+    <value>De ronde is geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidderSkipped" xml:space="preserve">
+    <value>Het lid is overgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnExtended" xml:space="preserve">
+    <value>De beurt is verlengd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickVoided" xml:space="preserve">
+    <value>De keuze is ongeldig gemaakt en de wijziging ervan is ongedaan gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SenioritySaved" xml:space="preserve">
+    <value>De anciënniteitsgegevens zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>De anciënniteitsregels zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankSaved" xml:space="preserve">
+    <value>De graad is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankDeleted" xml:space="preserve">
+    <value>De graad is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindVacation" xml:space="preserve">
+    <value>Vakantie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindShiftAssignment" xml:space="preserve">
+    <value>Shifttoewijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindReliefDay" xml:space="preserve">
+    <value>Aflosdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindPosition" xml:space="preserve">
+    <value>Positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Concept</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusScheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPaused" xml:space="preserve">
+    <value>Gepauzeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusClosed" xml:space="preserve">
+    <value>Gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateWaiting" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOnTurn" xml:space="preserve">
+    <value>Aan de beurt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateDone" xml:space="preserve">
+    <value>Klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateSkipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindPick" xml:space="preserve">
+    <value>Kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindPass" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindSkip" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindVoid" xml:space="preserve">
+    <value>Ongeldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonNone" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonMemberFinished" xml:space="preserve">
+    <value>lid is klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonPicksUsed" xml:space="preserve">
+    <value>alle keuzes gebruikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonTimedOut" xml:space="preserve">
+    <value>beurt verstreken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonSkippedByManager" xml:space="preserve">
+    <value>overgeslagen door een beheerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonRoundClosed" xml:space="preserve">
+    <value>ronde gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonNotAMember" xml:space="preserve">
+    <value>geen actief lid meer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonVoidedByManager" xml:space="preserve">
+    <value>ongeldig gemaakt door een beheerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonMovedToEnd" xml:space="preserve">
+    <value>beurt verstreken, naar het einde verplaatst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonRoundCancelled" xml:space="preserve">
+    <value>ronde geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonFinishedByManager" xml:space="preserve">
+    <value>beëindigd door een beheerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderSeniority" xml:space="preserve">
+    <value>Anciënniteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderRankThenSeniority" xml:space="preserve">
+    <value>Graad, dan anciënniteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneNone" xml:space="preserve">
+    <value>Eén volgorde voor iedereen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneByShift" xml:space="preserve">
+    <value>Binnen elke shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneByGroup" xml:space="preserve">
+    <value>Binnen elke groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeoutSkip" xml:space="preserve">
+    <value>Het lid overslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeoutMoveToEnd" xml:space="preserve">
+    <value>Het lid naar het einde verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDepartment" xml:space="preserve">
+    <value>de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroup" xml:space="preserve">
+    <value>elke groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShift" xml:space="preserve">
+    <value>elke shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceDepartment" xml:space="preserve">
+    <value>Iedereen in de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceGroups" xml:space="preserve">
+    <value>Leden van groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceShifts" xml:space="preserve">
+    <value>Leden van shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceRoles" xml:space="preserve">
+    <value>Leden met rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupN" xml:space="preserve">
+    <value>Aflosgroep {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoundsForYou" xml:space="preserve">
+    <value>U neemt momenteel aan geen enkele biedronde deel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourPlace" xml:space="preserve">
+    <value>Uw plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourState" xml:space="preserve">
+    <value>Uw status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourTurnNow" xml:space="preserve">
+    <value>U bent aan de beurt om te bieden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnEnds" xml:space="preserve">
+    <value>Beurt eindigt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidNow" xml:space="preserve">
+    <value>Nu bieden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksMade" xml:space="preserve">
+    <value>Gemaakte keuzes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksOf" xml:space="preserve">
+    <value>{0} van {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AheadOfYou" xml:space="preserve">
+    <value>Vóór u</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NowBidding" xml:space="preserve">
+    <value>Nu aan het bieden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deadline" xml:space="preserve">
+    <value>Uiterste termijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOffType" xml:space="preserve">
+    <value>Verloftype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysPerPick" xml:space="preserve">
+    <value>Dagen per keuze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysRange" xml:space="preserve">
+    <value>{0} tot {1} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysPicked" xml:space="preserve">
+    <value>Gekozen dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyFrom" xml:space="preserve">
+    <value>Geldt vanaf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourPicks" xml:space="preserve">
+    <value>Uw keuzes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Voided" xml:space="preserve">
+    <value>Ongeldig gemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickDays" xml:space="preserve">
+    <value>Uw dagen kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstDay" xml:space="preserve">
+    <value>Eerste dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastDay" xml:space="preserve">
+    <value>Laatste dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickTheseDays" xml:space="preserve">
+    <value>Deze dagen kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftHelp" xml:space="preserve">
+    <value>Resterende plaatsen per dag. Een volzette dag kan niet worden gekozen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeft" xml:space="preserve">
+    <value>Resterende plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Full" xml:space="preserve">
+    <value>Vol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitForTurn" xml:space="preserve">
+    <value>U kunt kiezen wanneer het uw beurt is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choices" xml:space="preserve">
+    <value>Keuzes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choice" xml:space="preserve">
+    <value>Keuze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>Geen limiet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickThis" xml:space="preserve">
+    <value>Dit kiezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishConfirm" xml:space="preserve">
+    <value>Uw beurt beëindigen? U kunt in deze ronde niet opnieuw kiezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishMyTurn" xml:space="preserve">
+    <value>Mijn beurt beëindigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishHelp" xml:space="preserve">
+    <value>Beëindig uw beurt vroegtijdig als u uw resterende keuzes niet wilt gebruiken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideFinished" xml:space="preserve">
+    <value>Voltooide verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowFinished" xml:space="preserve">
+    <value>Voltooide tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRounds" xml:space="preserve">
+    <value>Nog geen rondes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Opens" xml:space="preserve">
+    <value>Opent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bidders" xml:space="preserve">
+    <value>Bieders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finished" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Picks" xml:space="preserve">
+    <value>Keuzes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderBy" xml:space="preserve">
+    <value>Volgorde op basis van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Lanes" xml:space="preserve">
+    <value>Afzonderlijke volgordes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenOpened" xml:space="preserve">
+    <value>Bij opening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDeadline" xml:space="preserve">
+    <value>Geen deadline</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnLength" xml:space="preserve">
+    <value>Duur van een beurt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesN" xml:space="preserve">
+    <value>{0} minuten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnTimeout" xml:space="preserve">
+    <value>Als een beurt verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksPerMember" xml:space="preserve">
+    <value>Keuzes per lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDaysPerMember" xml:space="preserve">
+    <value>Maximumaantal dagen per lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimit" xml:space="preserve">
+    <value>Plaatsen per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimitText" xml:space="preserve">
+    <value>{0} per dag in {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRule" xml:space="preserve">
+    <value>Aflosregel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenConfirm" xml:space="preserve">
+    <value>Deze ronde openen? De biedvolgorde ligt vast zodra de ronde opent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleRound" xml:space="preserve">
+    <value>Ronde inplannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRound" xml:space="preserve">
+    <value>Ronde openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Deze conceptronde verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDraft" xml:space="preserve">
+    <value>Concept verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pauzeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Hervatten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Deze ronde nu sluiten? Leden die nog niet klaar zijn, worden overgeslagen met als reden "ronde gesloten".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseRound" xml:space="preserve">
+    <value>Ronde sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Deze ronde annuleren? Niemand krijgt nog een beurt. Keuzes die al gemaakt zijn, blijven behouden tenzij u ze ongeldig maakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelRound" xml:space="preserve">
+    <value>Ronde annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Taken" xml:space="preserve">
+    <value>Genomen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickForBidder" xml:space="preserve">
+    <value>Een keuze registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickForHelp" xml:space="preserve">
+    <value>Registreer een keuze voor het lid dat aan de beurt is, bijvoorbeeld een keuze die telefonisch werd doorgegeven. Ze wordt gemarkeerd als gemaakt in naam van het lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordPick" xml:space="preserve">
+    <value>Keuze registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderPreview" xml:space="preserve">
+    <value>Voorbeeld van de volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderPreviewHelp" xml:space="preserve">
+    <value>De volgorde waarin leden zouden bieden als de ronde nu opende. De volgorde ligt vast zodra de ronde opent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBidders" xml:space="preserve">
+    <value>Niemand zou in deze ronde bieden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityDate" xml:space="preserve">
+    <value>Anciënniteitsdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLane" xml:space="preserve">
+    <value>Niet toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankOrderN" xml:space="preserve">
+    <value>graad {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkipConfirm" xml:space="preserve">
+    <value>Dit lid overslaan? Het overslaan wordt in het register opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip" xml:space="preserve">
+    <value>Overslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtendHour" xml:space="preserve">
+    <value>+1 uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishForConfirm" xml:space="preserve">
+    <value>De beurt van dit lid beëindigen? Er wordt geregistreerd dat een leidinggevende de beurt heeft beëindigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishForBidder" xml:space="preserve">
+    <value>Beurt beëindigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ledger" xml:space="preserve">
+    <value>Register</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerHelp" xml:space="preserve">
+    <value>Elke keuze, beëindiging, overslag en ongeldigmaking, in volgorde. Vermeldingen worden nooit gewijzigd; een ongeldigmaking voegt een nieuwe vermelding toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPicksYet" xml:space="preserve">
+    <value>Nog geen vermeldingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entry" xml:space="preserve">
+    <value>Regel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnBehalf" xml:space="preserve">
+    <value>In naam van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidConfirm" xml:space="preserve">
+    <value>Deze keuze ongeldig maken? De wijziging die ze heeft veroorzaakt, wordt ongedaan gemaakt en het register krijgt een vermelding van de ongeldigmaking. Zolang de ronde loopt, krijgt het lid een nieuwe beurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Void" xml:space="preserve">
+    <value>Ongeldig maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundSetup" xml:space="preserve">
+    <value>Instellingen van de ronde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LiveEditHelp" xml:space="preserve">
+    <value>Deze ronde is geen concept meer. Alleen de naam, de deadline, de duur van beurten die nog niet begonnen zijn en de meldingen kunnen nog worden gewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>Waarop leden bieden. De soort kan niet meer worden gewijzigd nadat de ronde is opgeslagen en geopend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoBids" xml:space="preserve">
+    <value>Wie biedt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoBidsHelp" xml:space="preserve">
+    <value>Alleen actieve leden in deze doelgroep krijgen een beurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderHelp" xml:space="preserve">
+    <value>Anciënniteit gebruikt de anciënniteitslijst. Met afzonderlijke volgordes krijgt elke shift of groep een eigen volgorde; die lopen naast elkaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensHelp" xml:space="preserve">
+    <value>Laat leeg om de ronde handmatig te openen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeadlineHelp" xml:space="preserve">
+    <value>Wanneer de ronde sluit. Wie dan nog niet klaar is, wordt overgeslagen en de reden wordt geregistreerd. Laat leeg voor geen deadline.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnLengthHelp" xml:space="preserve">
+    <value>Hoelang elk lid heeft voor een beurt, in minuten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyBidders" xml:space="preserve">
+    <value>Leden verwittigen wanneer de ronde opent en wanneer het hun beurt is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Kiezen...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOffTypeHelp" xml:space="preserve">
+    <value>Het verloftype dat voor elke keuze wordt geboekt. Keuzes worden gecontroleerd aan de hand van het verlofsaldo van het lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinDays" xml:space="preserve">
+    <value>Minimumaantal dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDays" xml:space="preserve">
+    <value>Maximumaantal dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDaysPerMemberHelp" xml:space="preserve">
+    <value>Het maximumaantal dagen dat één lid in de hele ronde kan kiezen. Laat leeg voor geen limiet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotScope" xml:space="preserve">
+    <value>Plaatsen tellen over</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimitHelp" xml:space="preserve">
+    <value>Hoeveel leden op dezelfde dag afwezig mogen zijn. Laat leeg voor geen limiet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountExistingTimeOff" xml:space="preserve">
+    <value>Reeds geboekt en goedgekeurd verlof meetellen bij de plaatsen per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatIsOffered" xml:space="preserve">
+    <value>Wat wordt aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyFromHelp" xml:space="preserve">
+    <value>De eerste dag waarop keuzes ingaan. Keuzes die later worden gemaakt, gelden vanaf de dag waarop ze worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftChoicesHelp" xml:space="preserve">
+    <value>Kies de shifts (en de groepen daarin) waarop leden kunnen bieden en hoeveel plaatsen elke shift heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAssignedShifts" xml:space="preserve">
+    <value>Er zijn geen toegewezen shifts om aan te bieden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Places" xml:space="preserve">
+    <value>Plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionChoicesHelp" xml:space="preserve">
+    <value>Kies de functies waarop leden kunnen bieden. Een lid kan een plaats innemen als het in die shift zit en een rol heeft die de functie aanvaardt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>Er zijn geen shiftfuncties om aan te bieden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatCount" xml:space="preserve">
+    <value>Plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleHelp" xml:space="preserve">
+    <value>Leden bieden op een aflosgroep van deze regel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Terug</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityListHelp" xml:space="preserve">
+    <value>Leden met de meeste anciënniteit eerst, in de volgorde die een ronde met graad eerst zou gebruiken. Elke wijziging wordt in het auditlogboek opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Er zijn geen actieve leden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Geen graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>Lijstnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultDate" xml:space="preserve">
+    <value>Standaard {0} ({1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceNone" xml:space="preserve">
+    <value>geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>ingevoerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceEmployment" xml:space="preserve">
+    <value>begin tewerkstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceServiceStart" xml:space="preserve">
+    <value>begin dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityRules" xml:space="preserve">
+    <value>Anciënniteitsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmployment" xml:space="preserve">
+    <value>De begindatum van de tewerkstelling gebruiken als er geen anciënniteitsdatum is ingevoerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmploymentHelp" xml:space="preserve">
+    <value>Gebruikt de begindatum van de dienst uit de looninstellingen van Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmploymentHelpBo" xml:space="preserve">
+    <value>Gebruikt de begindatum van de tewerkstelling uit de personeelsgegevens van Business Ops, of het begin van de dienst in Workforce Pro als er geen is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreaks" xml:space="preserve">
+    <value>Regels bij gelijke stand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreaksHelp" xml:space="preserve">
+    <value>Als twee leden dezelfde graad en anciënniteitsdatum hebben, bepalen deze regels de volgorde, van eerste tot laatste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakN" xml:space="preserve">
+    <value>Regel bij gelijke stand {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakListNumber" xml:space="preserve">
+    <value>Lijstnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakEmploymentStart" xml:space="preserve">
+    <value>Begin tewerkstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakName" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ranks" xml:space="preserve">
+    <value>Graden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RanksHelp" xml:space="preserve">
+    <value>Graadvolgorde 1 is de hoogste. Rondes op basis van graad gebruiken deze volgorde vóór anciënniteit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankOrder" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteRankConfirm" xml:space="preserve">
+    <value>Deze graad verwijderen? Leden met deze graad hebben daarna geen graad meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRank" xml:space="preserve">
+    <value>Nieuwe graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRank" xml:space="preserve">
+    <value>Graad toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBidsNav" xml:space="preserve">
+    <value>Biedingen op shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Deze ronde is gewijzigd terwijl u een keuze invoerde. Registreer of wis de keuze, of laad de pagina opnieuw om het actuele bord te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Dit bord wordt niet meer bijgewerkt: de ronde, de biedingen of uw toegang ertoe is gewijzigd. Laad de pagina opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Herladen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>De aflosgroepen die dit concept aanbiedt. Als u een andere aflosregel kiest, worden in plaats daarvan alle groepen van die regel aangeboden.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

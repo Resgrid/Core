@@ -48,7 +48,7 @@
                     <option value="">@localizer["FilterAnyCategory"]</option>
                     @foreach (var category in Model.Categories)
                     {
-                        <option value="@category.Id" selected="@(filter.Category == category.Id)">@category.Name</option>
+                        <option value="@category.Id" selected="@(filter.Category == category.Id)">@BuiltInNames.Translate(category.Name)</option>
                     }
                 </select>
             </div>

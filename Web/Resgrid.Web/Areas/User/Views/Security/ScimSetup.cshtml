@@ -1,16 +1,25 @@
 ﻿@using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Security.ScimSetupView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Security.Security> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["ScimSetupPageTitle"];
+}
+@functions {
+    // The sentence is HTML-encoded before the markup parts go in. The names inside the parts are the labels the
+    // identity provider's own console shows, so they stay as the vendor writes them.
+    private Microsoft.AspNetCore.Html.IHtmlContent Guide(string key, params object[] parts) =>
+        Html.Raw(string.Format(Html.Encode(screenText[key].Value), parts));
+
+    private string Code(string value) => "<code>" + Html.Encode(value) + "</code>";
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
     <div class="col-sm-6">
         <h2><i class="fa fa-users"></i> @localizer["ScimSetupPageHeader"]</h2>
         <ol class="breadcrumb">
-            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a></li>
-            <li><a asp-controller="Security" asp-action="Index" asp-route-area="User">Security</a></li>
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Security" asp-action="Index" asp-route-area="User">@localizer["StepUpSecurityBreadcrumb"]</a></li>
             <li><a asp-controller="Security" asp-action="Sso" asp-route-area="User">@localizer["SsoBreadcrumb"]</a></li>
             <li class="active"><strong>@localizer["ScimSetupBreadcrumb"]</strong></li>
         </ol>
@@ -128,7 +137,7 @@
                         </tr>
                         <tr>
                             <td><strong>@localizer["ScimSetupAuthHeaderLabel"]</strong></td>
-                            <td><code>Bearer &lt;token from Rotate step above&gt;</code></td>
+                            <td><code>Bearer &lt;@screenText["Security.Scim.TokenPlaceholder"]&gt;</code></td>
                         </tr>
                         <tr>
                             <td><strong>@localizer["ScimSetupCustomHeaderNameLabel"]</strong></td>
@@ -160,7 +169,7 @@
                         </tr>
                         <tr>
                             <td><strong>@localizer["ScimSetupSupportedUpdateMethodLabel"]</strong></td>
-                            <td><code>PUT</code> (full) and <code>PATCH</code> (partial)</td>
+                            <td>@Guide("Security.Scim.UpdateMethods", "<code>PUT</code>", "<code>PATCH</code>")</td>
                         </tr>
                     </table>
                 </div>
@@ -192,35 +201,31 @@
                         <div class="tab-pane active" id="tab-okta">
                             <ol class="setup-steps">
                                 <li>
-                                    <strong>Open your Okta Admin Console</strong> and navigate to
-                                    <em>Applications → Applications</em>. Select the Resgrid application
-                                    (or create a new SAML/OIDC app first).
+                                    @Guide("Security.Scim.OktaOpen", "<strong>Okta Admin Console</strong>", "<em>Applications → Applications</em>")
                                 </li>
                                 <li>
-                                    Click the <strong>Provisioning</strong> tab, then click
-                                    <strong>Configure API Integration</strong>.
+                                    @Guide("Security.Scim.OktaTab", "<strong>Provisioning</strong>", "<strong>Configure API Integration</strong>")
                                 </li>
                                 <li>
-                                    Check <strong>Enable API integration</strong> and enter:
+                                    @Guide("Security.Scim.OktaEnable", "<strong>Enable API integration</strong>")
                                     <ul>
                                         <li><em>Base URL:</em> <code>@Model.ScimBaseUrl</code></li>
-                                        <li><em>API Token:</em> paste the SCIM bearer token generated above</li>
+                                        <li><em>API Token:</em> @screenText["Security.Scim.PasteToken"]</li>
                                     </ul>
                                 </li>
                                 <li>
-                                    Click <strong>Test API Credentials</strong>. Okta will make a
-                                    <code>GET /scim/v2/Users</code> call. If it shows a green checkmark, the connection is working.
+                                    @Guide("Security.Scim.OktaTest", "<strong>Test API Credentials</strong>", "<code>GET /scim/v2/Users</code>")
                                 </li>
                                 <li>
-                                    Under <em>To App</em>, enable:
+                                    @Guide("Security.Scim.UnderEnable", "<em>To App</em>")
                                     <ul>
-                                        <li><strong>Create Users</strong> — maps to Resgrid auto-provisioning</li>
+                                        <li>@Guide("Security.Scim.CreateUsers", "<strong>Create Users</strong>")</li>
                                         <li><strong>Update User Attributes</strong></li>
-                                        <li><strong>Deactivate Users</strong> — sets <code>IsDisabled=true</code> in Resgrid</li>
+                                        <li>@Guide("Security.Scim.DeactivateUsers", "<strong>Deactivate Users</strong>", "<code>IsDisabled=true</code>")</li>
                                     </ul>
                                 </li>
                                 <li>
-                                    Map Okta profile attributes to SCIM attributes:
+                                    @screenText["Security.Scim.OktaMap"]
                                     <ul>
                                         <li><code>userName</code> → Okta <code>login</code></li>
                                         <li><code>name.givenName</code> → Okta <code>firstName</code></li>
@@ -229,8 +234,7 @@
                                     </ul>
                                 </li>
                                 <li>
-                                    Assign users or groups to the application. Assigned users are automatically
-                                    provisioned into Resgrid.
+                                    @screenText["Security.Scim.OktaAssign"]
                                 </li>
                             </ol>
                         </div>
@@ -239,45 +243,34 @@
                         <div class="tab-pane" id="tab-entra">
                             <ol class="setup-steps">
                                 <li>
-                                    In the <strong>Azure Portal</strong>, go to <em>Microsoft Entra ID →
-                                    Enterprise Applications</em> and select the Resgrid app
-                                    (create it as a <em>Non-gallery application</em> if it doesn't exist).
+                                    @Guide("Security.Scim.EntraOpen", "<strong>Azure Portal</strong>", "<em>Microsoft Entra ID → Enterprise Applications</em>", "<em>Non-gallery application</em>")
                                 </li>
                                 <li>
-                                    Click <strong>Provisioning</strong> in the left sidebar, then set
-                                    <em>Provisioning Mode</em> to <strong>Automatic</strong>.
+                                    @Guide("Security.Scim.EntraMode", "<strong>Provisioning</strong>", "<em>Provisioning Mode</em>", "<strong>Automatic</strong>")
                                 </li>
                                 <li>
-                                    Under <em>Admin Credentials</em> enter:
+                                    @Guide("Security.Scim.UnderEnter", "<em>Admin Credentials</em>")
                                     <ul>
                                         <li><em>Tenant URL:</em> <code>@Model.ScimBaseUrl</code></li>
-                                        <li><em>Secret Token:</em> paste the SCIM bearer token generated above</li>
+                                        <li><em>Secret Token:</em> @screenText["Security.Scim.PasteToken"]</li>
                                     </ul>
                                 </li>
                                 <li>
-                                    Click <strong>Test Connection</strong>. Entra will call
-                                    <code>GET /scim/v2/Users?count=1</code> — a <em>200 OK</em> confirms success.
-                                    <br /><strong>Note:</strong> Also add a custom HTTP header
-                                    <code>@Resgrid.Config.SsoConfig.ScimDepartmentIdHeaderName: @Model.DepartmentId</code> via the Entra provisioning
-                                    extension headers (if available), or contact Resgrid support to enable
-                                    department resolution by bearer-token alone.
+                                    @Guide("Security.Scim.EntraTest", "<strong>Test Connection</strong>", "<code>GET /scim/v2/Users?count=1</code>", "<em>200 OK</em>")
+                                    <br /><strong>@screenText["Security.Scim.Note"]</strong>
+                                    @Guide("Security.Scim.EntraHeader", Code(Resgrid.Config.SsoConfig.ScimDepartmentIdHeaderName + ": " + Model.DepartmentId))
                                 </li>
                                 <li>
-                                    Under <strong>Mappings</strong>, confirm the default attribute mappings are present.
-                                    Add any missing Resgrid-specific mappings if required.
+                                    @Guide("Security.Scim.EntraMappings", "<strong>Mappings</strong>")
                                 </li>
                                 <li>
-                                    Set the <em>Provisioning Status</em> to <strong>On</strong> and save.
-                                    Entra will sync on the first cycle (typically within 40 minutes).
+                                    @Guide("Security.Scim.EntraStatus", "<em>Provisioning Status</em>", "<strong>On</strong>")
                                 </li>
                             </ol>
                             <div class="alert alert-warning m-t-sm">
                                 <i class="fa fa-info-circle"></i>
-                                <strong>Entra SCIM limitation:</strong> Microsoft Entra's SCIM client does not
-                                support custom headers natively in all tiers. Ensure you pass the
-                                <code>@Resgrid.Config.SsoConfig.ScimDepartmentIdHeaderName</code> header, or use the encrypted <code>departmentToken</code>
-                                approach by embedding it as a query parameter in the tenant URL:
-                                <code>@Model.ScimBaseUrl?departmentToken=@Model.EncryptedDepartmentToken</code>
+                                <strong>@screenText["Security.Scim.EntraLimitTitle"]</strong>
+                                @Guide("Security.Scim.EntraLimit", Code(Resgrid.Config.SsoConfig.ScimDepartmentIdHeaderName), "<code>departmentToken</code>", Code(Model.ScimBaseUrl + "?departmentToken=" + Model.EncryptedDepartmentToken))
                             </div>
                         </div>
 
@@ -285,30 +278,23 @@
                         <div class="tab-pane" id="tab-google">
                             <ol class="setup-steps">
                                 <li>
-                                    In the <strong>Google Admin Console</strong>, go to
-                                    <em>Apps → Web and mobile apps</em>. Click
-                                    <strong>Add app → Add custom SAML app</strong> (Google's SCIM support
-                                    is within the SAML app provisioning settings).
+                                    @Guide("Security.Scim.GoogleOpen", "<strong>Google Admin Console</strong>", "<em>Apps → Web and mobile apps</em>", "<strong>Add app → Add custom SAML app</strong>")
                                 </li>
                                 <li>
-                                    After configuring SSO, click the <strong>Auto-provisioning</strong> tab
-                                    in the app settings.
+                                    @Guide("Security.Scim.GoogleTab", "<strong>Auto-provisioning</strong>")
                                 </li>
                                 <li>
-                                    Under <em>SCIM configuration</em> enter:
+                                    @Guide("Security.Scim.UnderEnter", "<em>SCIM configuration</em>")
                                     <ul>
                                         <li><em>SCIM base URL:</em> <code>@Model.ScimBaseUrl</code></li>
-                                        <li><em>Authentication token:</em> paste the bearer token above</li>
+                                        <li><em>Authentication token:</em> @screenText["Security.Scim.PasteTokenShort"]</li>
                                     </ul>
                                 </li>
                                 <li>
-                                    Map Google Directory attributes to SCIM attributes as needed
-                                    (<code>primaryEmail</code> → <code>emails[primary].value</code>,
-                                    <code>firstName</code> → <code>name.givenName</code>, etc.).
+                                    @Guide("Security.Scim.GoogleMap", "<code>primaryEmail</code> → <code>emails[primary].value</code>", "<code>firstName</code> → <code>name.givenName</code>")
                                 </li>
                                 <li>
-                                    Enable provisioning and assign the app to the relevant organisational
-                                    units or groups.
+                                    @screenText["Security.Scim.GoogleAssign"]
                                 </li>
                             </ol>
                         </div>
@@ -318,24 +304,24 @@
                             <p>@localizer["ScimSetupGenericHeader"]</p>
                             <table class="table table-bordered">
                                 <tr><th>@localizer["ScimSetupParamColumn"]</th><th>@localizer["ScimSetupValueColumn"]</th></tr>
-                                <tr><td>SCIM Version</td><td>2.0</td></tr>
-                                <tr><td>Base URL</td><td><code>@Model.ScimBaseUrl</code></td></tr>
-                                <tr><td>Authentication</td><td>HTTP Bearer Token</td></tr>
-                                <tr><td>Token</td><td><em>Generated above (one-time plaintext)</em></td></tr>
-                                <tr><td>Required header</td><td><code>@Resgrid.Config.SsoConfig.ScimDepartmentIdHeaderName: @Model.DepartmentId</code></td></tr>
-                                <tr><td>Supported endpoints</td><td><code>GET/POST /Users</code>, <code>GET/PUT/PATCH/DELETE /Users/{id}</code>, <code>GET /Groups</code></td></tr>
-                                <tr><td>Supported schemas</td><td><code>urn:ietf:params:scim:schemas:core:2.0:User</code></td></tr>
+                                <tr><td>@screenText["Security.Scim.Version"]</td><td>2.0</td></tr>
+                                <tr><td>@localizer["SsoScimBaseUrlLabel"]</td><td><code>@Model.ScimBaseUrl</code></td></tr>
+                                <tr><td>@screenText["Security.Scim.Authentication"]</td><td>HTTP Bearer Token</td></tr>
+                                <tr><td>@screenText["Security.Scim.Token"]</td><td><em>@screenText["Security.Scim.TokenGenerated"]</em></td></tr>
+                                <tr><td>@screenText["Security.Scim.RequiredHeader"]</td><td><code>@Resgrid.Config.SsoConfig.ScimDepartmentIdHeaderName: @Model.DepartmentId</code></td></tr>
+                                <tr><td>@screenText["Security.Scim.SupportedEndpoints"]</td><td><code>GET/POST /Users</code>, <code>GET/PUT/PATCH/DELETE /Users/{id}</code>, <code>GET /Groups</code></td></tr>
+                                <tr><td>@screenText["Security.Scim.SupportedSchemas"]</td><td><code>urn:ietf:params:scim:schemas:core:2.0:User</code></td></tr>
                             </table>
 
                             <h5>@localizer["ScimSetupFieldMappingHeader"]</h5>
                             <table class="table table-bordered table-condensed small">
                                 <tr><th>@localizer["ScimSetupScimFieldColumn"]</th><th>@localizer["ScimSetupResgridEffectColumn"]</th></tr>
-                                <tr><td><code>userName</code></td><td>Sets the Resgrid login name</td></tr>
-                                <tr><td><code>emails[primary].value</code></td><td>Sets the member email address</td></tr>
-                                <tr><td><code>name.givenName</code></td><td>Sets first name on user profile</td></tr>
-                                <tr><td><code>name.familyName</code></td><td>Sets last name on user profile</td></tr>
-                                <tr><td><code>active: false</code></td><td>Disables the member (soft deactivation)</td></tr>
-                                <tr><td><code>DELETE /Users/{id}</code></td><td>Marks member as disabled &amp; deleted</td></tr>
+                                <tr><td><code>userName</code></td><td>@screenText["Security.Scim.EffectLogin"]</td></tr>
+                                <tr><td><code>emails[primary].value</code></td><td>@screenText["Security.Scim.EffectEmail"]</td></tr>
+                                <tr><td><code>name.givenName</code></td><td>@screenText["Security.Scim.EffectFirstName"]</td></tr>
+                                <tr><td><code>name.familyName</code></td><td>@screenText["Security.Scim.EffectLastName"]</td></tr>
+                                <tr><td><code>active: false</code></td><td>@screenText["Security.Scim.EffectDisable"]</td></tr>
+                                <tr><td><code>DELETE /Users/{id}</code></td><td>@screenText["Security.Scim.EffectDelete"]</td></tr>
                             </table>
                         </div>
                     </div>

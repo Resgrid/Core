@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>Члени телефонують на той самий номер, щоб потрапити в голосове меню</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>Голосовий прийом з Enhanced AI перетворює відповіді абонентів на виклики в очікуванні</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>Лише вхідні: відповіді надходять з основного номера Resgrid</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>Оплата щомісяця за підрозділ, навіть на річному тарифі. Потрібен активний тариф за сутностями. У США — номери США та Канади; у ЄС — номер у вашій країні, де це можливо.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>Оплата щомісяця за номер, навіть на річному тарифі. Потрібен активний тариф за сутностями. У США — номери США та Канади; у ЄС — номер у вашій країні, де це можливо.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>Шифрування та посилений доступ для чутливих даних</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>Шифрування на рівні полів для медичних і персональних даних</value></data>
@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Сплачено за цей розрахунковий період: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Включено на цьому сервері</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Лише в хмарі Resgrid</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Це самостійно розміщений сервер: доповнення включено безкоштовно для кожного підрозділу. Адміністратор підрозділу все одно може вимкнути його модуль.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Потребує сервісу, розміщеного Resgrid, тому недоступне на самостійно розміщеному сервері.</value></data>
 </root>

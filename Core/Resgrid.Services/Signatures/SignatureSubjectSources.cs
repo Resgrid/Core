@@ -17,7 +17,7 @@ namespace Resgrid.Services.Signatures
 	/// signer's name back, does not invalidate the signature. On completion the signer's name and time are written to the report's
 	/// existing customer-signature fields (the typed name stays the fallback when L4 is unavailable).
 	/// </summary>
-	public class TimeReportSignatureSource : ISignatureSubjectSource
+	public class TimeReportSignatureSource : ISignatureSubjectSource, ISignaturePaperTarget
 	{
 		private static readonly string[] Volatile =
 		{
@@ -58,6 +58,13 @@ namespace Resgrid.Services.Signatures
 				return;
 			await _timeTracking.SignTimeReportAsync(request.SubjectId, request.DepartmentId, false, signer.ExternalName, actingUserId, null, "e-signature request " + request.SignatureRequestId, cancellationToken);
 		}
+
+		/// <summary>The customer's name is not protected: the attestation statement names them.</summary>
+		public bool NameIsProtected => false;
+
+		/// <summary>"Signed on paper": the customer's name goes to the report's customer-signature fields, after the member's attestation.</summary>
+		public Task RecordPaperSignerAsync(int departmentId, string subjectId, string signerName, string userId, CancellationToken cancellationToken = default) =>
+			_timeTracking.SignTimeReportAsync(subjectId, departmentId, false, signerName, userId, null, "signed on paper", cancellationToken);
 	}
 
 	/// <summary>Business Operations bid: the customer's acceptance. On completion a submitted bid is accepted through BidsService.</summary>
@@ -159,7 +166,7 @@ namespace Resgrid.Services.Signatures
 	/// binds to the inspection's identity and outcome only — never to ADP-protected text — so the hash is the same for every reader.
 	/// Records code is unchanged: the typed occupant name stays where it is.
 	/// </summary>
-	public class RecordsInspectionSignatureSource : ISignatureSubjectSource
+	public class RecordsInspectionSignatureSource : ISignatureSubjectSource, ISignaturePaperTarget
 	{
 		private readonly IRecordsInspectionsService _inspections;
 
@@ -216,6 +223,13 @@ namespace Resgrid.Services.Signatures
 		}
 
 		public Task OnSignedAsync(SignatureRequestRecord request, SignatureRequestSigner signer, string actingUserId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+		/// <summary>The occupant representative's name is protected Records content (ADP): the attestation statement leaves it out.</summary>
+		public bool NameIsProtected => true;
+
+		/// <summary>"Signed on paper": the name goes to the inspection's protected SignatureName field, after the member's attestation.</summary>
+		public async Task RecordPaperSignerAsync(int departmentId, string subjectId, string signerName, string userId, CancellationToken cancellationToken = default) =>
+			await _inspections.RecordPaperSignerAsync(departmentId, userId, subjectId, signerName, cancellationToken);
 	}
 
 	/// <summary>

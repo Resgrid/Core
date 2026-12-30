@@ -132,7 +132,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var result = new List<CoverageDayView>();
 			foreach (var day in (lookAhead?.Needs ?? new List<ShiftCoverageNeed>()).GroupBy(n => n.Day.Date).OrderBy(g => g.Key))
 			{
-				var view = new CoverageDayView { DayText = day.Key.ToString("D", culture) };
+				var view = new CoverageDayView { DayText = day.Key.ToString("D", CultureInfo.CurrentUICulture) };
 				foreach (var need in day.OrderBy(n => n.StartsOnUtc).ThenBy(n => n.ShiftName, StringComparer.CurrentCultureIgnoreCase).ThenBy(n => n.Kind))
 				{
 					alerts.TryGetValue(need.Fingerprint, out var alert);
@@ -172,7 +172,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return (lookAhead?.OpenAlerts ?? new List<ShiftCoverageAlert>()).OrderBy(a => a.StartsOnUtc).ThenBy(a => a.ShiftCoverageAlertId).Select(a => new CoverageAlertRowView
 			{
 				ShiftDayId = a.ShiftDayId,
-				DayText = a.Day.ToString("D", culture),
+				DayText = a.Day.ToString("D", CultureInfo.CurrentUICulture),
 				ShiftName = Name(lookAhead.ShiftNames, a.ShiftId) ?? Format(text("UnknownShift"), culture, a.ShiftId),
 				Starts = Moment(a.StartsOnUtc, department, culture),
 				GroupName = a.DepartmentGroupId.HasValue ? Name(lookAhead.GroupNames, a.DepartmentGroupId) ?? Format(text("UnknownGroup"), culture, a.DepartmentGroupId.Value) : text("NoGroup"),
@@ -206,7 +206,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (utc == default)
 				return string.Empty;
 			var local = DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(department);
-			return local.ToString("ddd", culture) + " " + local.ToString("d", culture) + " " +
+			return local.ToString("ddd", CultureInfo.CurrentUICulture) + " " + local.ToString("d", culture) + " " +
 			       local.ToString(department?.Use24HourTime == true ? "HH:mm" : "h:mm tt", culture);
 		}
 

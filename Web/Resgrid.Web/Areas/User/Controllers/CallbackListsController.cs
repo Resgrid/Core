@@ -631,7 +631,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.MoveIf = FlagChoices<CallbackMoveOutcomes>("MoveIf", Flags(form.MoveIf));
 			model.HoursCharges = EnumChoices<CallbackHoursCharges>("HoursCharge", -1);
 			model.Resets = EnumChoices<CallbackResetSchedules>("Reset", form.ResetSchedule);
-			var months = CultureInfo.CurrentCulture.DateTimeFormat.MonthNames;
+			var months = CultureInfo.CurrentUICulture.DateTimeFormat.MonthNames;
 			for (var m = 1; m <= 12; m++)
 				model.Months.Add(new CallbackChoice(m.ToString(CultureInfo.InvariantCulture), months[m - 1], form.ResetMonth == m));
 			model.Placements = EnumChoices<CallbackNewMemberPlacements>("Placement", form.NewMemberPlacement);
@@ -764,7 +764,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			Add("Field.ForcedHireHours", EnumText<CallbackHoursCharges>("HoursCharge", policy.ForcedHireHours));
 			var reset = EnumText<CallbackResetSchedules>("Reset", policy.ResetSchedule);
 			if (policy.ResetSchedule == (int)CallbackResetSchedules.Yearly && policy.ResetMonth >= 1 && policy.ResetMonth <= 12)
-				reset += " · " + CultureInfo.CurrentCulture.DateTimeFormat.MonthNames[policy.ResetMonth - 1];
+				reset += " · " + CultureInfo.CurrentUICulture.DateTimeFormat.MonthNames[policy.ResetMonth - 1];
 			if (policy.ResetSchedule != (int)CallbackResetSchedules.Never && policy.ResetKeepsOrder)
 				reset += " · " + L("Field.ResetKeepsOrder");
 			Add("Field.ResetSchedule", reset);

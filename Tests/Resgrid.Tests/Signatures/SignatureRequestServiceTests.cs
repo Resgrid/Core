@@ -27,7 +27,7 @@ namespace Resgrid.Tests.Signatures
 	/// workflow payloads without contact details.
 	/// </summary>
 	[TestFixture, NonParallelizable]
-	public class SignatureRequestServiceTests
+	public partial class SignatureRequestServiceTests
 	{
 		private const int Dept = 11;
 		private const string Member = "8f8f8f8f-0000-4000-8000-000000000001";
@@ -54,8 +54,9 @@ namespace Resgrid.Tests.Signatures
 		private IProtectedWriteService _protectedWrite;
 		private Mock<ISignatureRequestSignersRepository> _signersRepository;
 		private Mock<IDepartmentAbuseLimiter> _limiter;
+		private Mock<ISignatureService> _memberSignatures;
 
-		private sealed class FakeSource : ISignatureSubjectSource
+		private sealed class FakeSource : ISignatureSubjectSource, ISignaturePaperTarget
 		{
 			public SignatureSubjectKinds Kind { get; set; } = SignatureSubjectKinds.TimeReport;
 			public string Revision { get; set; } = new string('a', 64);
@@ -68,6 +69,19 @@ namespace Resgrid.Tests.Signatures
 			public Task OnSignedAsync(SignatureRequestRecord request, SignatureRequestSigner signer, string actingUserId, CancellationToken cancellationToken = default)
 			{
 				SignedCalls++;
+				return Task.CompletedTask;
+			}
+
+			// "Signed on paper" (owner decision 2026-12-07): the module keeps the name; the paper tests read what it was given.
+			public bool NameIsProtected { get; set; }
+			public bool RefusePaper { get; set; }
+			public List<(string SubjectId, string Name, string UserId)> PaperNames { get; } = new List<(string, string, string)>();
+
+			public Task RecordPaperSignerAsync(int departmentId, string subjectId, string signerName, string userId, CancellationToken cancellationToken = default)
+			{
+				if (RefusePaper)
+					throw new InvalidOperationException("timereports_locked");
+				PaperNames.Add((subjectId, signerName, userId));
 				return Task.CompletedTask;
 			}
 		}
@@ -86,6 +100,7 @@ namespace Resgrid.Tests.Signatures
 			_texts = new List<(string, string)>();
 			_events = new List<SignatureRequestEvent>();
 			_source = new FakeSource();
+			_memberSignatures = new Mock<ISignatureService>();
 
 			var requests = new Mock<ISignatureRequestsRepository>();
 			requests.Setup(x => x.InsertAsync(It.IsAny<SignatureRequestRecord>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
@@ -219,7 +234,7 @@ namespace Resgrid.Tests.Signatures
 			_service = new SignatureRequestService(requests.Object, signers.Object, captures.Object, records.Object, hints.Object, _rms.Object, new[] { (ISignatureSubjectSource)_source },
 				_provider.Object, _accounts.Object, _sealing.Object, pdf.Object, encryption.Object, email.Object, sms.Object, departments.Object, Mock.Of<IDepartmentSettingsService>(),
 				_businessOps.Object, Mock.Of<IReadinessAccessService>(), Mock.Of<IIncidentBackOfficeAccessService>(), Mock.Of<ILmsAccessService>(), cache.Object, events.Object,
-				Mock.Of<ISignatureService>(), Mock.Of<ISignerEligibilityService>(), Mock.Of<ISignatureNotificationService>(), _protection.Object,
+				_memberSignatures.Object, Mock.Of<ISignerEligibilityService>(), Mock.Of<ISignatureNotificationService>(), _protection.Object,
 				new Lazy<IProtectedWriteService>(() => _protectedWrite ?? Mock.Of<IProtectedWriteService>()), (_limiter = new Mock<IDepartmentAbuseLimiter>()).Object);
 			_limiter.Setup(x => x.TryAcquireExternalEmailAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 			_limiter.Setup(x => x.TryAcquireExternalTextAsync(It.IsAny<Department>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Resgrid.Web.Helpers;
 
 namespace Resgrid.Model
 {
@@ -15,7 +16,7 @@ namespace Resgrid.Model
 			var values = from TEnum e in Enum.GetValues(typeof(TEnum))
 						 let fi = e.GetType().GetField(e.ToString())
 						 where fi.GetCustomAttributes(true).All(attr => attr.GetType().Name != typeof(NotMappedAttribute).Name)
-						 select new { Id = e, Name = e.ToString() };
+						 select new { Id = e, Name = BuiltInNames.ForEnum(e) };
 
 			return new SelectList(values, "Id", "Name", enumObj);
 		}
@@ -23,7 +24,7 @@ namespace Resgrid.Model
 		public static SelectList ToSelectListInt<TEnum>(this TEnum enumObj)
 		{
 			var values = from TEnum e in Enum.GetValues(typeof(TEnum))
-									 select new { Id = ((int)(dynamic)e), Name = e.ToString() };
+									 select new { Id = ((int)(dynamic)e), Name = BuiltInNames.ForEnum(e) };
 
 			return new SelectList(values, "Id", "Name", ((int)(dynamic)enumObj));
 		}

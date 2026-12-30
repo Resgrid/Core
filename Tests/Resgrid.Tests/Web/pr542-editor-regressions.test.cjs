@@ -59,7 +59,7 @@ const jquery = path.join(root, 'Web/Resgrid.Web/wwwroot/lib/jquery/dist/jquery.m
 
         const errorHandler = editor.match(/error: function \(xhr\) \{([\s\S]*?)\n\s*\}/);
         assert.ok(errorHandler, 'save failure handler found');
-        await page.addScriptTag({ content: `window.saveFailure = function (xhr) { ${errorHandler[1]} };` });
+        await page.addScriptTag({ content: `window.saveFailure = function (xhr) { ${errorHandler[1].replace(/@JsEncoder\.Encode\(screenText\["RunCards\.SaveFailed"\]\.Value\)/, 'Save failed.')} };` });
         await page.evaluate(() => window.saveFailure({ responseJSON: { message: 'Reload the editor <img src=x>' } }));
         assert.equal(await page.locator('#saveError').textContent(), 'Reload the editor <img src=x>');
         assert.equal(await page.locator('#saveError img').count(), 0);

@@ -1,0 +1,597 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Weerwaarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherAlerts" xml:space="preserve">
+    <value>Weerwaarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveAlerts" xml:space="preserve">
+    <value>Actieve weerwaarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertHistory" xml:space="preserve">
+    <value>Waarschuwingshistoriek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertSources" xml:space="preserve">
+    <value>Waarschuwingsbronnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonitoringZones" xml:space="preserve">
+    <value>Bewakingszones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewHistory" xml:space="preserve">
+    <value>Historiek bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToAlerts" xml:space="preserve">
+    <value>Terug naar waarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToSettings" xml:space="preserve">
+    <value>Terug naar instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageZones" xml:space="preserve">
+    <value>Zones beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoActiveAlerts" xml:space="preserve">
+    <value>Geen actieve weerwaarschuwingen voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnableToLoad" xml:space="preserve">
+    <value>Weerwaarschuwingen kunnen niet worden geladen. Controleer uw configuratie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadingAlerts" xml:space="preserve">
+    <value>Weerwaarschuwingen laden...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadingHistory" xml:space="preserve">
+    <value>Historiek laden...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Event" xml:space="preserve">
+    <value>Evenement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Ernst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>Gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Expires" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityExtreme" xml:space="preserve">
+    <value>Extreem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeveritySevere" xml:space="preserve">
+    <value>Ernstig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityModerate" xml:space="preserve">
+    <value>Matig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityMinor" xml:space="preserve">
+    <value>Gering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityUnknown" xml:space="preserve">
+    <value>Onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UrgencyImmediate" xml:space="preserve">
+    <value>Onmiddellijk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UrgencyExpected" xml:space="preserve">
+    <value>Verwacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UrgencyFuture" xml:space="preserve">
+    <value>Toekomstig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UrgencyPast" xml:space="preserve">
+    <value>Voorbij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UrgencyUnknown" xml:space="preserve">
+    <value>Onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryMet" xml:space="preserve">
+    <value>Meteorologisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryFire" xml:space="preserve">
+    <value>Brand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHealth" xml:space="preserve">
+    <value>Gezondheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryEnv" xml:space="preserve">
+    <value>Milieu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusUpdated" xml:space="preserve">
+    <value>Bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusExpired" xml:space="preserve">
+    <value>Verlopen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTypeNWS" xml:space="preserve">
+    <value>National Weather Service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTypeEC" xml:space="preserve">
+    <value>Environment Canada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTypeMeteoAlarm" xml:space="preserve">
+    <value>MeteoAlarm (Europa)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>Bron toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceName" xml:space="preserve">
+    <value>Naam van bron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceType" xml:space="preserve">
+    <value>Brontype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreaFilter" xml:space="preserve">
+    <value>Gebiedsfilter (JSON-zonecodes)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollInterval" xml:space="preserve">
+    <value>Opvraaginterval (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteSourceConfirm" xml:space="preserve">
+    <value>Weet u zeker dat u deze bron wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedToSaveSource" xml:space="preserve">
+    <value>De bron kon niet worden opgeslagen. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedToDeleteSource" xml:space="preserve">
+    <value>De bron kon niet worden verwijderd. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddZone" xml:space="preserve">
+    <value>Bewakingszone toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditZone" xml:space="preserve">
+    <value>Bewakingszone bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneName" xml:space="preserve">
+    <value>Zonenaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ZoneCode" xml:space="preserve">
+    <value>Zonecode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CenterLocation" xml:space="preserve">
+    <value>Middelpunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RadiusMiles" xml:space="preserve">
+    <value>Straal (mijl)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrimaryZone" xml:space="preserve">
+    <value>Primaire zone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Primary" xml:space="preserve">
+    <value>Primair</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Disable" xml:space="preserve">
+    <value>Uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoZonesConfigured" xml:space="preserve">
+    <value>Er zijn geen bewakingszones geconfigureerd. Voeg hieronder een zone toe om de geografische gebieden te bepalen die u op weerwaarschuwingen wilt bewaken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteZoneConfirm" xml:space="preserve">
+    <value>Weet u zeker dat u deze zone wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedToSaveZone" xml:space="preserve">
+    <value>De zone kon niet worden opgeslagen. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedToDeleteZone" xml:space="preserve">
+    <value>De zone kon niet worden verwijderd. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedToToggleZone" xml:space="preserve">
+    <value>De status van de zone kon niet worden bijgewerkt. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnterZoneName" xml:space="preserve">
+    <value>Voer een zonenaam in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveZone" xml:space="preserve">
+    <value>Zone opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Opties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Begindatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Einddatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SearchHistory" xml:space="preserve">
+    <value>Zoeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectDates" xml:space="preserve">
+    <value>Selecteer een begin- en einddatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistoryFound" xml:space="preserve">
+    <value>Geen waarschuwingshistoriek gevonden voor de geselecteerde periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedToLoadHistory" xml:space="preserve">
+    <value>De waarschuwingshistoriek kan niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertDetail" xml:space="preserve">
+    <value>Details van waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Headline" xml:space="preserve">
+    <value>Kop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Instructions" xml:space="preserve">
+    <value>Instructies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreaDescription" xml:space="preserve">
+    <value>Beschrijving van het gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Urgency" xml:space="preserve">
+    <value>Urgentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Certainty" xml:space="preserve">
+    <value>Zekerheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveDate" xml:space="preserve">
+    <value>Ingangsdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnsetDate" xml:space="preserve">
+    <value>Aanvangsdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresDate" xml:space="preserve">
+    <value>Vervaldatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SentDate" xml:space="preserve">
+    <value>Verzenddatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstSeen" xml:space="preserve">
+    <value>Voor het eerst gezien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Laatst bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sender" xml:space="preserve">
+    <value>Afzender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalId" xml:space="preserve">
+    <value>Externe ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationSent" xml:space="preserve">
+    <value>Melding verzonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfiguredSources" xml:space="preserve">
+    <value>Geconfigureerde bronnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollIntervalMinutes" xml:space="preserve">
+    <value>Opvraaginterval</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastPoll" xml:space="preserve">
+    <value>Laatste opvraging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceStatus" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Healthy" xml:space="preserve">
+    <value>In orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Fout</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverPolled" xml:space="preserve">
+    <value>Nooit opgevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSourcesConfigured" xml:space="preserve">
+    <value>Er zijn geen bronnen voor weerwaarschuwingen geconfigureerd. Voeg een bron toe om weerwaarschuwingen te ontvangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherAlertMessage" xml:space="preserve">
+    <value>Weerwaarschuwing: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertExpires" xml:space="preserve">
+    <value>Verloopt: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertArea" xml:space="preserve">
+    <value>Gebied: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertInstructions" xml:space="preserve">
+    <value>Instructies: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationSettings" xml:space="preserve">
+    <value>Meldingsinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationSettingsDesc" xml:space="preserve">
+    <value>Stel in welke weerwaarschuwingen automatisch berichten aan de leden van de organisatie genereren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableWeatherAlerts" xml:space="preserve">
+    <value>Weerwaarschuwingen inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumSeverityDisplay" xml:space="preserve">
+    <value>Minimale ernst om te tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumSeverityDisplayHelp" xml:space="preserve">
+    <value>Alleen waarschuwingen met deze ernst of hoger worden in het dashboard getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoMessageSeverity" xml:space="preserve">
+    <value>Ernstdrempel voor automatische berichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoMessageSeverityHelp" xml:space="preserve">
+    <value>Waarschuwingen met deze ernst of hoger sturen automatisch een bericht naar alle leden van de organisatie. Lagere waarde = hogere ernst (Extreem=0, Ernstig=1, Matig=2, Gering=3).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExcludedEventsLabel" xml:space="preserve">
+    <value>Uitgesloten waarschuwingsgebeurtenissen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExcludedEventsPlaceholder" xml:space="preserve">
+    <value>bv. Lake Wind Advisory, Wind Advisory</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExcludedEventsHelp" xml:space="preserve">
+    <value>Door komma's gescheiden lijst met titels van waarschuwingsgebeurtenissen die geen automatische berichten mogen genereren. De waarschuwingen verschijnen nog altijd in het dashboard, maar voor deze gebeurtenissen wordt geen Resgrid-bericht aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableCallIntegration" xml:space="preserve">
+    <value>Weercontext aan interventies koppelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableCallIntegrationHelp" xml:space="preserve">
+    <value>Als dit is ingeschakeld, worden actieve weerwaarschuwingen in de buurt van een interventie als interventienotitie toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Instellingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Instellingen opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedToSaveSettings" xml:space="preserve">
+    <value>Instellingen opslaan mislukt. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedToLoadSettings" xml:space="preserve">
+    <value>Instellingen laden mislukt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedToToggleSource" xml:space="preserve">
+    <value>Status van de bron bijwerken mislukt. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditSource" xml:space="preserve">
+    <value>Bron bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddEditSource" xml:space="preserve">
+    <value>Bron toevoegen / bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnterSourceName" xml:space="preserve">
+    <value>Voer een naam voor de bron in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreaFilterHelp" xml:space="preserve">
+    <value>Lijst van staatcodes, provinciecodes of NWS-zonecodes, gescheiden door komma's.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

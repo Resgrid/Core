@@ -162,7 +162,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			try
 			{
 				var result = await _connectors.RunAsync(DepartmentId, UserId, id, cancellationToken);
-				var summary = $"{_localizer["ConnectorRunFinished"].Value} {result.Run.Outcome}: {result.Run.OrdersCreated}/{result.Run.SnapshotsRecorded}/{result.Run.RequestsAdded}/{result.Run.Conflicts}.";
+				var summary = $"{_localizer["ConnectorRunFinished"].Value} {RmsEnumDisplay.Code("ConnectorOutcome", result.Run.Outcome)}: {result.Run.OrdersCreated}/{result.Run.SnapshotsRecorded}/{result.Run.RequestsAdded}/{result.Run.Conflicts}.";
 				if (result.Run.Outcome == RmsConnectorRunOutcomes.Ok) TempData["RecordsMessage"] = summary;
 				else TempData["RecordsError"] = summary + " " + string.Join(" ", result.Messages);
 			}

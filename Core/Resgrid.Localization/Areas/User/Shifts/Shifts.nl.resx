@@ -1,0 +1,1679 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DeleteStaticShiftHeader" xml:space="preserve">
+    <value>Statische shift verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditShiftWarning" xml:space="preserve">
+    <value>Het bewerken van een statische shift wist alle toewijzingen en inschrijvingen voor deze shift en wijst ze opnieuw toe op basis van de nieuwe instellingen. Als u toewijzingen of inschrijvingen voor deze shift hebt, worden die verwijderd en worden de nieuwe instellingen toegepast.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditStaticShiftHeader" xml:space="preserve">
+    <value>Statische shift bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDateTime" xml:space="preserve">
+    <value>Einddatum/-tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftColorNote" xml:space="preserve">
+    <value>Let op: de tekst in de agenda is zwart; houd daar rekening mee bij het kiezen van een shiftkleur, want de kleur wordt als achtergrond gebruikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftEndNote" xml:space="preserve">
+    <value>De datum en tijd waarop de shift eindigt (d.w.z. terug in de kazerne), waarna de entiteiten eronder als beschikbaar worden beschouwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStartNote" xml:space="preserve">
+    <value>De datum en tijd waarop de shift begint (d.w.z. vertrek), vanaf dan worden de entiteiten eronder als ingezet beschouwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartDateTime" xml:space="preserve">
+    <value>Startdatum/-tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewStaticShiftDayHeader" xml:space="preserve">
+    <value>Statische shiftdag bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsHeader" xml:space="preserve">
+    <value>Shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourShiftsButton" xml:space="preserve">
+    <value>Uw shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStaffingButton" xml:space="preserve">
+    <value>Shiftbezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecurringGroupShifts" xml:space="preserve">
+    <value>Terugkerende groepsshifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRecurringGroupShift" xml:space="preserve">
+    <value>Terugkerende groepsshift toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameColumn" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeColumn" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleColumn" xml:space="preserve">
+    <value>Planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupsColumn" xml:space="preserve">
+    <value>Groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelColumn" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignedType" xml:space="preserve">
+    <value>Toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupType" xml:space="preserve">
+    <value>Inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualSchedule" xml:space="preserve">
+    <value>Handmatig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomSchedule" xml:space="preserve">
+    <value>Aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule48_96" xml:space="preserve">
+    <value>48 op, 96 af</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule24_48" xml:space="preserve">
+    <value>24 op, 48 af</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule24_72" xml:space="preserve">
+    <value>24 op, 72 af</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewCalendarButton" xml:space="preserve">
+    <value>Agenda bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditDetailsButton" xml:space="preserve">
+    <value>Details bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCalendarButton" xml:space="preserve">
+    <value>Agenda bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditGroupsButton" xml:space="preserve">
+    <value>Groepen bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteButton" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteShiftWarning" xml:space="preserve">
+    <value>WAARSCHUWING: hiermee wordt deze shift definitief verwijderd. Weet u zeker dat u de volgende shift wilt verwijderen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarSectionHeader" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddStaticShift" xml:space="preserve">
+    <value>Statische shift toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewShiftHeader" xml:space="preserve">
+    <value>Nieuwe shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewShiftWizardIntro" xml:space="preserve">
+    <value>Welkom bij de nieuwe shiftwizard. Deze wizard begeleidt u bij het aanmaken van een nieuwe shift voor uw organisatie. Geef hieronder de naam, code en optionele kleur van uw shift op. Klik rechtsonder op de knop "Volgende" om verder te gaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NamePlaceholder" xml:space="preserve">
+    <value>Naam van de shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameHelp" xml:space="preserve">
+    <value>Bijvoorbeeld ("A-shift", "B-shift", "C-shift")</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Voorbeeld ("A", "B", "C")</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentTypeLabel" xml:space="preserve">
+    <value>Type toewijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentTypeHelp" xml:space="preserve">
+    <value>Bij toewijzen geeft u het personeel voor de shift op, bij inschrijven wijst het personeel zichzelf toe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorLabel" xml:space="preserve">
+    <value>Kleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleTabIntro" xml:space="preserve">
+    <value>Hieronder geeft u op welke dagen de shift van dienst is en het startuur van de shift op de eerste dag. Als uw shift aaneengesloten is, geldt het startuur voor de eerste shiftdag (d.w.z. dag 1 van een blok van 48 uur).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTimeLabel" xml:space="preserve">
+    <value>Starttijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTimeHelp" xml:space="preserve">
+    <value>Wanneer begint de shift op de eerste dag (of enige dag)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTimeLabel" xml:space="preserve">
+    <value>Eindtijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTimeHelp" xml:space="preserve">
+    <value>Wanneer eindigt de shift op de laatste dag (of enige dag)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotsTabIntro" xml:space="preserve">
+    <value>Hier configureert u de vereiste rollen voor elke groep in uw organisatie voor de shift. Klik op de knop "Groep aan shift toevoegen" om een groep aan de shift toe te voegen; uw shift kan veel groepen hebben, zowel post- als organisatorische groepen. Nadat u de groep hebt geselecteerd (met de vervolgkeuzelijst links) kunt u op de knop "Rol aan groep toevoegen" klikken om de vereiste rollen voor de groep toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftGroupColumn" xml:space="preserve">
+    <value>Shiftgroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRolesColumn" xml:space="preserve">
+    <value>Shiftrollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddGroupToShift" xml:space="preserve">
+    <value>Groep aan shift toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelTabIntro" xml:space="preserve">
+    <value>Selecteer nu het personeel van uw organisatie dat in deze shift werkt. Dit personeel vult dynamisch de rolplaatsen van de groep op basis van de groep waarin ze zitten, als er shiftgroeprollen zijn opgegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NonGroupPersonnelLabel" xml:space="preserve">
+    <value>Personeel zonder groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NonGroupPersonnelHelp" xml:space="preserve">
+    <value>Personeel dat aan de shift is toegewezen maar niet rechtstreeks aan een post of organisatorische groep (d.w.z. vliegende of stand-bymedewerkers)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishTabIntro" xml:space="preserve">
+    <value>Klik hieronder op de knop Voltooien om uw nieuwe shift aan te maken. Als u meer dagen wilt toevoegen of details wilt wijzigen, kunt u de shift later altijd bewerken via de pagina met de shiftlijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardStart" xml:space="preserve">
+    <value>Start &gt;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardSchedule" xml:space="preserve">
+    <value>Planning &gt;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardSlots" xml:space="preserve">
+    <value>Plaatsen &gt;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardPersonnel" xml:space="preserve">
+    <value>Personeel &gt;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardFinish" xml:space="preserve">
+    <value>Voltooien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardFirst" xml:space="preserve">
+    <value>Eerste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardPrevious" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WizardNext" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftNameRequired" xml:space="preserve">
+    <value>Shiftnaam is verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCodeRequired" xml:space="preserve">
+    <value>Shiftcode is verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStartTimeRequired" xml:space="preserve">
+    <value>Starttijd van de shift is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditShiftDetailsHeader" xml:space="preserve">
+    <value>Shiftdetails bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodePlaceholder" xml:space="preserve">
+    <value>Shiftcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NonGroupPersonnelHelpEdit" xml:space="preserve">
+    <value>Personeel dat deel uitmaakt van een shift maar niet aan een groep is toegewezen (d.w.z. vliegende of rondtrekkende medewerkers)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpdateShiftButton" xml:space="preserve">
+    <value>Shift bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditShiftCalendarHeader" xml:space="preserve">
+    <value>Shiftagenda bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpdateShiftDaysButton" xml:space="preserve">
+    <value>Shiftdagen bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditShiftGroupsHeader" xml:space="preserve">
+    <value>Shiftgroepen bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveShiftGroupsButton" xml:space="preserve">
+    <value>Shiftgroepen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarSuffix" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStaffingHeader" xml:space="preserve">
+    <value>Shiftbezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLabel" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftSelectHelp" xml:space="preserve">
+    <value>Selecteer de shift waarvoor u de bezetting wilt verwerken. U ziet alleen shifts waartoe u toegang hebt (waarvan u groepsbeheerder bent, of organisatiebeheerder)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDayLabel" xml:space="preserve">
+    <value>Shiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDayHelp" xml:space="preserve">
+    <value>Selecteer de dag waarvoor u de bezetting wilt verwerken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteLabel" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotePlaceholder" xml:space="preserve">
+    <value>Voer een vrije notitie in voor de shift (d.w.z. personeelsbezetting, wissels halverwege de shift, enz.)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentsLabel" xml:space="preserve">
+    <value>Toewijzingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitsLabel" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetShiftDayStaffingButton" xml:space="preserve">
+    <value>Bezetting van shiftdag instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectNonGroupPersonnel" xml:space="preserve">
+    <value>Personeel zonder groep selecteren...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectPersonnelForGroup" xml:space="preserve">
+    <value>Personeel voor groep selecteren...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectPerson" xml:space="preserve">
+    <value>Persoon selecteren...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NonGroupPersonnelStaffing" xml:space="preserve">
+    <value>Personeel zonder groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourShiftsHeader" xml:space="preserve">
+    <value>Uw shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftColumn" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupColumn" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayColumn" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedColumn" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusColumn" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimestampColumn" xml:space="preserve">
+    <value>Tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedNo" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedYes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeComplete" xml:space="preserve">
+    <value>Ruil voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeInProgress" xml:space="preserve">
+    <value>Ruil bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Normal" xml:space="preserve">
+    <value>Normaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="For" xml:space="preserve">
+    <value>voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclineShiftDayWarning" xml:space="preserve">
+    <value>WAARSCHUWING: hiermee verwijdert u uzelf uit deze shift. Weet u zeker dat u de shift wilt weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclineShiftDay" xml:space="preserve">
+    <value>Shiftdag weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestTrade" xml:space="preserve">
+    <value>Ruil aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishTrade" xml:space="preserve">
+    <value>Ruil afronden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourPendingTrades" xml:space="preserve">
+    <value>Uw openstaande ruilen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeColumn" xml:space="preserve">
+    <value>Tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProcessTradeRequest" xml:space="preserve">
+    <value>Ruilaanvraag verwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Declined" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Accepted" xml:space="preserve">
+    <value>Aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Filled" xml:space="preserve">
+    <value>Ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeOffered" xml:space="preserve">
+    <value>Ruil aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewShiftHeader" xml:space="preserve">
+    <value>Shift bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStart" xml:space="preserve">
+    <value>Start van de shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDayDetail" xml:space="preserve">
+    <value>Details van de shiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Type:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Status:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLabel" xml:space="preserve">
+    <value>Start:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLabel" xml:space="preserve">
+    <value>Einde:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Upcoming" xml:space="preserve">
+    <value>Komende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoEndTime" xml:space="preserve">
+    <value>Geen eindtijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupsSectionHeader" xml:space="preserve">
+    <value>Groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleColumn" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredColumn" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionalColumn" xml:space="preserve">
+    <value>Optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededColumn" xml:space="preserve">
+    <value>Nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupsSectionHeader" xml:space="preserve">
+    <value>Inschrijvingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesColumn" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradesSectionHeader" xml:space="preserve">
+    <value>Ruilen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeColumn" xml:space="preserve">
+    <value>Ruil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradedWithFormat" xml:space="preserve">
+    <value>{0} geruild met {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftSignupHeader" xml:space="preserve">
+    <value>Inschrijven voor shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteShiftSignup" xml:space="preserve">
+    <value>Inschrijving voor shift verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupForShiftWith" xml:space="preserve">
+    <value>Inschrijven voor shift met</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftSignupSuccessHeader" xml:space="preserve">
+    <value>Inschrijving voor shift gelukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupSuccessMessage" xml:space="preserve">
+    <value>U bent ingeschreven voor deze shiftdag. Wilt u zich voor meer dagen van de shift inschrijven, dan moet u dat voor elke dag afzonderlijk doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsAtEndsAt" xml:space="preserve">
+    <value>Begint om {0} en eindigt om {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsAt" xml:space="preserve">
+    <value>Begint om {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestTradeHeader" xml:space="preserve">
+    <value>Ruil aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsersToRequestLabel" xml:space="preserve">
+    <value>Gebruikers om aan te vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsersToRequestHelp" xml:space="preserve">
+    <value>Klik in het invoerveld om te selecteren bij wie u een ruil aanvraagt (alleen gebruikers die aan de rolvereisten van de shift voldoen worden getoond)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitTradeRequest" xml:space="preserve">
+    <value>Ruilaanvraag indienen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProcessTradeHeader" xml:space="preserve">
+    <value>Ruilaanvraag verwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DatesToTradeLabel" xml:space="preserve">
+    <value>Datums om te ruilen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DatesToTradeHelp" xml:space="preserve">
+    <value>Klik in het invoerveld om de shifts te selecteren waarop u al staat om de ruil mee te voltooien. Als u geen dag opgeeft, is het een ongebalanceerde ruil.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteTradePlaceholder" xml:space="preserve">
+    <value>Een notitie of ter info voor deze ruil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectTradeRequest" xml:space="preserve">
+    <value>Ruilaanvraag weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectTradeConfirm" xml:space="preserve">
+    <value>Weet u zeker dat u deze ruilaanvraag wilt weigeren?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProposeTradeRequest" xml:space="preserve">
+    <value>Ruil voorstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsAtLabel" xml:space="preserve">
+    <value>Begint om</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinalizeTradeHeader" xml:space="preserve">
+    <value>Ruil definitief maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateColumn" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneValue" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinalizeTradeButton" xml:space="preserve">
+    <value>Ruil definitief maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRoleColumn" xml:space="preserve">
+    <value>Shiftrol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesCountColumn" xml:space="preserve">
+    <value>Aantal rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRoleToGroup" xml:space="preserve">
+    <value>Rol aan groep toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddShiftRolesToGroup" xml:space="preserve">
+    <value>Shiftrollen aan groep toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveGroup" xml:space="preserve">
+    <value>Groep verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveRole" xml:space="preserve">
+    <value>Rol verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveRoleFromGroup" xml:space="preserve">
+    <value>Deze rol uit de groep verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoleCountRequired" xml:space="preserve">
+    <value>Aantal per rol is verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveNowBadge" xml:space="preserve">
+    <value>Nu actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPersonButton" xml:space="preserve">
+    <value>Aan dag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPersonHeader" xml:space="preserve">
+    <value>Persoon aan deze dag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPersonHelp" xml:space="preserve">
+    <value>Zet de persoon alleen op deze dag; de rest van de planning blijft ongewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalRequiredBadge" xml:space="preserve">
+    <value>Goedkeuring vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalRequiredNotice" xml:space="preserve">
+    <value>Inschrijvingen en ruilen voor deze shift moeten door een leidinggevende worden goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsButton" xml:space="preserve">
+    <value>Goedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsHeader" xml:space="preserve">
+    <value>Shiftgoedkeuringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsHelp" xml:space="preserve">
+    <value>Inschrijvingen en ruilen die wachten op goedkeuring in de groepen waarover u toezicht houdt. Niemand is van dienst voor een openstaande aanvraag tot die is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveButton" xml:space="preserve">
+    <value>Goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DenyButton" xml:space="preserve">
+    <value>Weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinalizeTradeSwapButton" xml:space="preserve">
+    <value>Ruilen voor deze dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishTradeCompleteFormat" xml:space="preserve">
+    <value>Deze ruil is voltooid: {0} werkt die dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishTradeDenied" xml:space="preserve">
+    <value>Een leidinggevende heeft de laatste keuze voor deze ruil geweigerd. U kunt een ander aanbod kiezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishTradePendingFormat" xml:space="preserve">
+    <value>U koos {0}. De ruil wacht op goedkeuring van een leidinggevende.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishTradeSelectOffer" xml:space="preserve">
+    <value>Selecteer een aanbod om te aanvaarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FullyStaffed" xml:space="preserve">
+    <value>Volledig bezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusNone" xml:space="preserve">
+    <value>U staat niet op deze shiftdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnDuty" xml:space="preserve">
+    <value>U staat op deze shiftdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusPending" xml:space="preserve">
+    <value>Uw inschrijving wacht op goedkeuring van een leidinggevende.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusRemoved" xml:space="preserve">
+    <value>Een leidinggevende heeft uw inschrijving niet goedgekeurd of u van deze dag gehaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Geen groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPendingSignups" xml:space="preserve">
+    <value>Geen inschrijvingen wachten op goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPendingTrades" xml:space="preserve">
+    <value>Geen ruilen wachten op goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPersonnelOnDay" xml:space="preserve">
+    <value>Nog niemand op deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftsOnDuty" xml:space="preserve">
+    <value>Momenteel loopt er geen shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NobodyOnDuty" xml:space="preserve">
+    <value>Niemand van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDutyAsOfFormat" xml:space="preserve">
+    <value>Van dienst per {0}. Deze pagina wordt elke minuut vernieuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDutyButton" xml:space="preserve">
+    <value>Nu van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDutyHeader" xml:space="preserve">
+    <value>Nu van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenSlotsFormat" xml:space="preserve">
+    <value>Open plaatsen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionalNotePlaceholder" xml:space="preserve">
+    <value>Notitie (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherPersonnelHeader" xml:space="preserve">
+    <value>Overig personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingApprovalBadge" xml:space="preserve">
+    <value>Wacht op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingSignupsHeader" xml:space="preserve">
+    <value>Inschrijvingen die wachten op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingTradesHeader" xml:space="preserve">
+    <value>Ruilen die wachten op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonAddedToDay" xml:space="preserve">
+    <value>De persoon is aan deze dag toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonLabel" xml:space="preserve">
+    <value>Persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonRemovedFromDay" xml:space="preserve">
+    <value>De persoon is van deze dag gehaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefreshButton" xml:space="preserve">
+    <value>Vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveFromDayButton" xml:space="preserve">
+    <value>Van deze dag verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveFromDayConfirm" xml:space="preserve">
+    <value>Deze persoon van deze shiftdag halen? De rest van de planning blijft ongewijzigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovedDaysHeader" xml:space="preserve">
+    <value>Dagen waarvan u bent gehaald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemovedDaysHelp" xml:space="preserve">
+    <value>Inschrijvingen die een leidinggevende niet heeft goedgekeurd, en dagen waarvan een leidinggevende u heeft gehaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestedByColumn" xml:space="preserve">
+    <value>Aangevraagd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequireApprovalHelp" xml:space="preserve">
+    <value>Indien aangevinkt, zet een inschrijving of ruil niemand van dienst tot een leidinggevende van de groep die goedkeurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequireApprovalLabel" xml:space="preserve">
+    <value>Voor inschrijvingen en ruilen is goedkeuring van een leidinggevende nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewNoteLabel" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHeader" xml:space="preserve">
+    <value>Rooster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectDatesPlaceholder" xml:space="preserve">
+    <value>Datums selecteren...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectPersonToAdd" xml:space="preserve">
+    <value>Selecteer een persoon om toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectUsersPlaceholder" xml:space="preserve">
+    <value>Gebruikers selecteren...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDeleted" xml:space="preserve">
+    <value>De shift is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorAlreadyOnRoster" xml:space="preserve">
+    <value>Die persoon staat al op deze dag in die groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorAlreadySignedUp" xml:space="preserve">
+    <value>U bent al ingeschreven voor deze shiftdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorDayInPast" xml:space="preserve">
+    <value>Deze shiftdag is voorbij.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorInvalidGroup" xml:space="preserve">
+    <value>Die groep maakt geen deel uit van deze shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorInvalidOffer" xml:space="preserve">
+    <value>Dat aanbod is niet meer beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorInvalidRequest" xml:space="preserve">
+    <value>Dat kan niet voor deze shiftdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorNoUsers" xml:space="preserve">
+    <value>Selecteer minstens één persoon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorNotAllowed" xml:space="preserve">
+    <value>U mag dat niet doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorNotFound" xml:space="preserve">
+    <value>De shiftdag, inschrijving of ruil is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorNotOnShift" xml:space="preserve">
+    <value>Die persoon staat niet op deze shiftdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorNotPending" xml:space="preserve">
+    <value>Deze aanvraag wacht niet meer op goedkeuring.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorTradeExists" xml:space="preserve">
+    <value>Voor deze dag is al een ruil aangevraagd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftGroupsOutsideScope" xml:space="preserve">
+    <value>U kunt alleen de groepen gebruiken die u beheert, en een shift heeft er minstens één nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftOnDateFormat" xml:space="preserve">
+    <value>{0} op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStaffingAppliesHelp" xml:space="preserve">
+    <value>Iedereen die is geselecteerd en die dag nog niet werkt, wordt eraan toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStaffingSaved" xml:space="preserve">
+    <value>Bezetting opgeslagen. Aan de dag toegevoegde personen: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStaffingSavedWithErrors" xml:space="preserve">
+    <value>Bezetting opgeslagen. Aan de dag toegevoegde personen: {0}. Niet toegevoegd: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStaffingSelectDay" xml:space="preserve">
+    <value>U moet een geldige shiftdag selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftStaffingSelectShift" xml:space="preserve">
+    <value>U moet een shift selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupApproved" xml:space="preserve">
+    <value>De inschrijving is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupDenied" xml:space="preserve">
+    <value>De inschrijving is geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupForShift" xml:space="preserve">
+    <value>Inschrijven voor deze shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupPendingApprovalMessage" xml:space="preserve">
+    <value>Uw inschrijving is ontvangen en wacht op goedkeuring van een leidinggevende. U bent deze dag niet van dienst tot ze is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupTradeLocked" xml:space="preserve">
+    <value>Deze dag is geruild, of een ruil wacht op goedkeuring, dus u kunt zich niet terugtrekken. Vraag in plaats daarvan een leidinggevende om de dag te wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupWithdrawn" xml:space="preserve">
+    <value>Uw inschrijving is ingetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceAssigned" xml:space="preserve">
+    <value>Toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceSignup" xml:space="preserve">
+    <value>Inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceSupervisorAssigned" xml:space="preserve">
+    <value>Toegevoegd door leidinggevende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTradeFormat" xml:space="preserve">
+    <value>Ruil (van {0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLabel" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SwapBackFormat" xml:space="preserve">
+    <value>Terugruilen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeAlreadyFilled" xml:space="preserve">
+    <value>Deze ruil is al ingevuld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeApproved" xml:space="preserve">
+    <value>De ruil is goedgekeurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeCompleted" xml:space="preserve">
+    <value>De ruil is voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeDeclinedMessage" xml:space="preserve">
+    <value>U hebt de ruilaanvraag geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeDenied" xml:space="preserve">
+    <value>De ruil is geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeNeedsApprovedSignup" xml:space="preserve">
+    <value>Een inschrijving moet goedgekeurd zijn voordat ze geruild kan worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeRequested" xml:space="preserve">
+    <value>Uw ruilaanvraag is verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeRequestedByFormat" xml:space="preserve">
+    <value>Aangevraagd door {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeResponseSent" xml:space="preserve">
+    <value>Uw antwoord is verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeStatusComplete" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeStatusDenied" xml:space="preserve">
+    <value>Geweigerd door leidinggevende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeStatusOpen" xml:space="preserve">
+    <value>Aangevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeStatusPendingApproval" xml:space="preserve">
+    <value>Wacht op goedkeuring van leidinggevende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeUsersRequired" xml:space="preserve">
+    <value>U moet gebruikers opgeven bij wie u een ruil aanvraagt. Alleen gekwalificeerde gebruikers verschijnen in de lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeWaitingForApproval" xml:space="preserve">
+    <value>Uw keuze is opgeslagen. De ruil wacht op goedkeuring van een leidinggevende.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradedToYouFormat" xml:space="preserve">
+    <value>Aan u geruild door {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownPerson" xml:space="preserve">
+    <value>Onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewShiftDayButton" xml:space="preserve">
+    <value>Dag bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawButton" xml:space="preserve">
+    <value>Terugtrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>U terugtrekken uit deze shiftdag?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouBadge" xml:space="preserve">
+    <value>U</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourStatusHeader" xml:space="preserve">
+    <value>Uw status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSavedFormat" xml:space="preserve">
+    <value>Bezetting goedgekeurd. Toegevoegd aan het rooster van de dag: {0}. Van het rooster van de dag gehaald: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSavedWithErrorsFormat" xml:space="preserve">
+    <value>Bezetting goedgekeurd. Toegevoegd aan het rooster van de dag: {0}. Van het rooster van de dag gehaald: {1}. Niet gewijzigd: {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingWorkshiftSavedFormat" xml:space="preserve">
+    <value>Bezetting goedgekeurd: {0} eenheidsposities ingevuld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSelectStaticShift" xml:space="preserve">
+    <value>U moet een statische shift selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingCleared" xml:space="preserve">
+    <value>De goedgekeurde bezetting is verwijderd; de dag wordt weer automatisch bezet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSourceManual" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSourceAutomatic" xml:space="preserve">
+    <value>Automatisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingTypeStaticShift" xml:space="preserve">
+    <value>Statische shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSourceTrade" xml:space="preserve">
+    <value>Ruil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOverviewHeader" xml:space="preserve">
+    <value>Bezetting per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOverviewHelp" xml:space="preserve">
+    <value>Elke shiftdag en statische shiftdag in het bereik, inclusief voorbije dagen, met hoe die bezet is. Selecteer een dag om de bezetting te bekijken of in te stellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOverviewFrom" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOverviewTo" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOverviewAllTypes" xml:space="preserve">
+    <value>Alle shifttypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOverviewShow" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingColumnDay" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingColumnShift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingColumnType" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingColumnTime" xml:space="preserve">
+    <value>Tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingColumnHours" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingColumnPeople" xml:space="preserve">
+    <value>Personen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingColumnSource" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingColumnSetBy" xml:space="preserve">
+    <value>Goedgekeurd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLoading" xml:space="preserve">
+    <value>Laden...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingEditorHeader" xml:space="preserve">
+    <value>Beschikbaarheid instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingKindLabel" xml:space="preserve">
+    <value>Shifttype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingKindShift" xml:space="preserve">
+    <value>Shift met toewijzing of inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaticShiftSelectHelp" xml:space="preserve">
+    <value>Statische shifts plannen eenheden voor een vaste periode. Stel in wie elke eenheid op de dag bemande.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingDayHelp" xml:space="preserve">
+    <value>Selecteer de dag waarvoor u de bezetting wilt bekijken of instellen. Voorbije dagen kunnen worden ingevuld om vast te leggen wie er werkte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingCurrentHeader" xml:space="preserve">
+    <value>Huidige bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSelectDayFirst" xml:space="preserve">
+    <value>Kies een shift en een dag om de bezetting te zien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingClearButton" xml:space="preserve">
+    <value>Terug naar automatisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnitCrewHelp" xml:space="preserve">
+    <value>Elke eenheid vertrekt van de geldende bezetting; zonder goedgekeurde bezetting is dat de huidige bemanning van de eenheid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingAppliesHelp" xml:space="preserve">
+    <value>Opslaan keurt de bezetting goed: ze vervangt de automatische bezetting voor deze dag, ook in rapporten. Tot de dag voorbij is, worden toegevoegde personen op de dag gezet en verwijderde personen ervan gehaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingApproveButton" xml:space="preserve">
+    <value>Bezetting goedkeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOverviewEmpty" xml:space="preserve">
+    <value>Geen shiftdagen in dit bereik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSelectButton" xml:space="preserve">
+    <value>Selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSourceAutomaticHelp" xml:space="preserve">
+    <value>Berekend uit de statische toewijzingen van de shift, goedgekeurde inschrijvingen, wijzigingen voor één dag en ruilen. Door de onderstaande bezetting goed te keuren vervangt u dit voor deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSourceManualFormat" xml:space="preserve">
+    <value>Goedgekeurd door {0} op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingAutomaticHeader" xml:space="preserve">
+    <value>Uit de shift (automatisch)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingApprovedHeader" xml:space="preserve">
+    <value>Goedgekeurde bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingAddedFormat" xml:space="preserve">
+    <value>Op de goedgekeurde bezetting maar niet op de shift: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingRemovedFormat" xml:space="preserve">
+    <value>Op de shift maar niet in de goedgekeurde bezetting: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingNobody" xml:space="preserve">
+    <value>Niemand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingDayOver" xml:space="preserve">
+    <value>Deze dag is voorbij: goedkeuren legt vast wie er werkte en wijzigt het rooster van de dag niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingInProgress" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingClearConfirm" xml:space="preserve">
+    <value>De goedgekeurde bezetting voor deze dag verwijderen en terugkeren naar de automatische bezetting?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingNoUnits" xml:space="preserve">
+    <value>Deze statische shift heeft geen eenheden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingOtherSupervisor" xml:space="preserve">
+    <value>Bezet door een andere leidinggevende; ongewijzigd gelaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnitCrewFormat" xml:space="preserve">
+    <value>Huidige bemanning: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingChangesFormat" xml:space="preserve">
+    <value>+{0} / -{1}</value>
+  </data>
+  <data name="StaffingSourceAutomaticStaticHelp" xml:space="preserve">
+    <value>Berekend uit de huidige bemanning van elke eenheid. Door de onderstaande bezetting goed te keuren vervangt u dit voor deze dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenTradeRequestsHeader" xml:space="preserve">
+    <value>Openstaande ruilaanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenTradeRequestsHelp" xml:space="preserve">
+    <value>Ruilaanvragen in groepen waarover u toezicht houdt die nog niet van kracht zijn. Bij annuleren worden de aanvrager en iedereen die zich kandidaat stelde verwittigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenTradeRequests" xml:space="preserve">
+    <value>Er zijn geen openstaande ruilaanvragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingApprovalLabel" xml:space="preserve">
+    <value>Wacht op goedkeuring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRequestLabel" xml:space="preserve">
+    <value>Open voor iedereen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplicantsFormat" xml:space="preserve">
+    <value>Kandidaten: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoApplicants" xml:space="preserve">
+    <value>nog geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelTradeConfirm" xml:space="preserve">
+    <value>Deze ruilaanvraag annuleren? De aanvrager en iedereen die zich kandidaat stelde worden verwittigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelTradeButton" xml:space="preserve">
+    <value>Aanvraag annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeCancelled" xml:space="preserve">
+    <value>De ruilaanvraag is geannuleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorNotEligible" xml:space="preserve">
+    <value>Die persoon voldoet niet aan de vereisten voor deze plaats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorGroupFull" xml:space="preserve">
+    <value>Elke plaats in deze groep voor uw rollen is bezet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorRoleRequired" xml:space="preserve">
+    <value>U hebt een van de rollen nodig die deze groep vraagt om u in te schrijven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorTradeLeadTime" xml:space="preserve">
+    <value>Deze shift begint te snel om te ruilen volgens de ruilregels van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorTradeLimitReached" xml:space="preserve">
+    <value>U hebt al zoveel openstaande ruilaanvragen als uw organisatie toestaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorTradeHoursOwedLimit" xml:space="preserve">
+    <value>U bent meer ruiluren verschuldigd dan uw organisatie toestaat; betaal er enkele terug voordat u een nieuwe ruil aanvraagt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>De dagen van de shift laden...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>De dagen van de shift konden niet worden geladen. Laad de pagina opnieuw voordat u opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>Er zijn geen dagen geselecteerd. Elke komende dag uit deze shift verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>Er zijn geen dagen geselecteerd. Om elke komende dag uit deze shift te verwijderen, bevestigt u wanneer daarom wordt gevraagd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>{0} dag(en) die al begonnen waren, zijn behouden. Begonnen dagen kunnen hier niet worden verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysChangedSinceLoaded" xml:space="preserve">
+    <value>De dagen van deze shift zijn door iemand anders gewijzigd nadat deze pagina werd geopend, dus er is niets opgeslagen. Controleer de dagen en sla opnieuw op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>Met goedgekeurd verlof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>U hebt goedgekeurd verlof voor deze shiftdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>Het rooster kon niet worden geladen. Probeer zo dadelijk opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Onbekende functie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterCertificationGapFormat" xml:space="preserve">
+    <value>Attest ontbreekt of is vervallen voor {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictShiftFormat" xml:space="preserve">
+    <value>Ook ingedeeld op {0} van {1} tot {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictDeploymentFormat" xml:space="preserve">
+    <value>Ingezet in {0} van {1} tot {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictCalendarFormat" xml:space="preserve">
+    <value>Agenda: {0} van {1} tot {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictTrainingFormat" xml:space="preserve">
+    <value>Les: {0} van {1} tot {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadge" xml:space="preserve">
+    <value>Verborgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadgeTitle" xml:space="preserve">
+    <value>Dit lid is verborgen in personeelslijsten. Het lid telt wel als van dienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthLabel" xml:space="preserve">
+    <value>Duur (uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthHelp" xml:space="preserve">
+    <value>Hoelang elke dag van deze shift duurt, maximaal 336 uur. Laat leeg om de eindtijd te gebruiken; als de eindtijd gelijk is aan de starttijd, duurt de dag 24 uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysLabel" xml:space="preserve">
+    <value>Ook al begonnen dagen verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysHelp" xml:space="preserve">
+    <value>Uit: al begonnen dagen behouden hun tijden, zodat vroegere roosters en uren ongewijzigd blijven. Aan: elke dag van deze shift verhuist naar de nieuwe tijden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeStartInvalid" xml:space="preserve">
+    <value>Voer een geldige starttijd in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeEndInvalid" xml:space="preserve">
+    <value>Voer een geldige eindtijd in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeLengthOutOfRange" xml:space="preserve">
+    <value>De duur van de shift moet meer dan 0 en maximaal 336 uur zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsTitle" xml:space="preserve">
+    <value>Roosterinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsHelp" xml:space="preserve">
+    <value>Deze instellingen bepalen wie als van dienst telt en wat de shiftdagweergaven controleren. Ze gelden voor alle shifts in de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsLabel" xml:space="preserve">
+    <value>Bemanningen van statische (eenheids)shifts als van dienst tellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsHelp" xml:space="preserve">
+    <value>Aan (standaard): leden van een statische eenheidsshift tellen als van dienst voor alarmering op basis van shifts, dichtstbijzijnde eenheid en lijsten van wie van dienst is. Uit: statische bemanningen staan alleen op hun eigen pagina's. Shiftgestuurde beschikbaarheid volgt in beide gevallen de shiftdagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationLabel" xml:space="preserve">
+    <value>Attestcontroles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationHelp" xml:space="preserve">
+    <value>Controleert bij elk lid de attesten die vereist zijn voor de functies die het op een shiftdag vervult.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationWarn" xml:space="preserve">
+    <value>Waarschuwen op de shiftdag (standaard)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationOff" xml:space="preserve">
+    <value>Uit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationBlock" xml:space="preserve">
+    <value>Blokkeren (houdt niet-gekwalificeerde leden uit functieplaatsen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsLabel" xml:space="preserve">
+    <value>Niet controleren op overlappende toewijzingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsHelp" xml:space="preserve">
+    <value>Als dit uit staat, waarschuwen shiftdagweergaven wanneer een lid tegelijk ook op een andere shift staat, ingezet is, een agenda-item heeft of in een les zit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsSaved" xml:space="preserve">
+    <value>Roosterinstellingen opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsQualificationInvalid" xml:space="preserve">
+    <value>Kies een optie voor de attestcontrole.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCreateSignupOnly" xml:space="preserve">
+    <value>U kunt alleen inschrijfshifts aanmaken. Vraag een beheerder van de organisatie om toegewezen shifts aan te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupShiftsOnlyHelp" xml:space="preserve">
+    <value>Uw organisatie laat elk lid inschrijfshifts aanmaken. Voor toegewezen shifts en het goedkeuren of bemannen van shifts is een shiftverantwoordelijke nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterChangedNotice" xml:space="preserve">
+    <value>Het rooster voor deze dag is gewijzigd sinds de pagina werd geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterChangedReload" xml:space="preserve">
+    <value>Herladen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelLoading" xml:space="preserve">
+    <value>Personeel laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelLoadFailed" xml:space="preserve">
+    <value>Het personeel kon niet worden geladen. Probeer opnieuw voordat u opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetryPersonnel" xml:space="preserve">
+    <value>Personeel opnieuw laden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelNotSaved" xml:space="preserve">
+    <value>De shiftgegevens zijn opgeslagen. Personeelswijzigingen zijn overgeslagen omdat het rooster niet volledig werd geladen. Open de shift opnieuw en probeer nogmaals.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftPersonnelRefusedAfterSave" xml:space="preserve">
+    <value>De shiftgegevens of -tijden zijn opgeslagen. De personeelswijzigingen zijn geweigerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftErrorRetryAdmission" xml:space="preserve">
+    <value>Het shiftrooster is bezet. Probeer straks opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

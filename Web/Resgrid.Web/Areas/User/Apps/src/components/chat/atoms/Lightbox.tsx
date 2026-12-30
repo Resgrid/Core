@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { screenText } from '../../../runtime/screenText';
 
 interface LightboxProps {
   url: string;
@@ -20,7 +21,7 @@ export default function Lightbox({ url, alt, onClose }: LightboxProps) {
   }, [onClose]);
 
   return (
-    <div className="rgchat-lightbox" role="dialog" aria-modal="true" aria-label={alt ?? 'Image preview'} onClick={onClose}>
+    <div className="rgchat-lightbox" role="dialog" aria-modal="true" aria-label={alt ?? screenText('Chat.ImagePreview', 'Image preview')} onClick={onClose}>
       <img src={url} alt={alt ?? ''} decoding="async" />
     </div>
   );

@@ -57,6 +57,7 @@ namespace Resgrid.Tests.AiDestination
 		private Mock<ILlmClient> _llm;
 		private Mock<IEventAggregator> _events;
 		private AiDestinationAvailabilityCache _cache;
+		private Mock<IExternalResourcePagingService> _externalPaging;
 		private AiDestinationAdvisorService _service;
 
 		private Call _call;
@@ -188,10 +189,11 @@ namespace Resgrid.Tests.AiDestination
 			_events = new Mock<IEventAggregator>();
 			_events.Setup(e => e.SendMessageAsync(It.IsAny<AiDestinationAdviceUpdatedEvent>())).Callback((AiDestinationAdviceUpdatedEvent e) => _adviceEvents.Add(e)).Returns(Task.CompletedTask);
 
+			_externalPaging = new Mock<IExternalResourcePagingService>();
 			_cache = new AiDestinationAvailabilityCache();
 			_service = new AiDestinationAdvisorService(_access.Object, Mock.Of<IFeatureToggleService>(), _protection.Object, _calls.Object, _mapping.Object, _nearest.Object,
 				_rules.Object, _settings.Object, _departments.Object, _profiles.Object, _push.Object, _advices.Object, _reviews.Object, _admission.Object, _usage.Object,
-				new Lazy<ILlmClient>(() => _llm.Object), _events.Object, _cache, _clock);
+				new Lazy<ILlmClient>(() => _llm.Object), _events.Object, _cache, _clock, _externalPaging.Object);
 		}
 
 		[TearDown]
@@ -348,6 +350,17 @@ namespace Resgrid.Tests.AiDestination
 			_llm.Verify(l => l.CompleteAsync(It.Is<LlmRequest>(r => r.Messages[1].Content.Contains("GCS 7, possible head injury") &&
 				!r.Messages[1].Content.Contains("Enhanced AI destination advice: earlier")), It.IsAny<CancellationToken>()), Times.Once);
 			_ledger.Should().Equal("Answered");
+		}
+
+		[Test]
+		public async Task Another_organizations_unit_held_back_from_paging_is_not_told()
+		{
+			_externalPaging.Setup(x => x.IsUnitHeldBackAsync(DepartmentId, 7)).ReturnsAsync(true);
+
+			(await _service.AdviseNowAsync(DepartmentId, CallId, "medic-lead")).Outcome.Should().Be(AiDestinationOutcomes.Advised);
+
+			_push.Verify(p => p.PushNotificationUnit(It.IsAny<StandardPushMessage>(), It.IsAny<int>()), Times.Never);
+			_push.Verify(p => p.PushNotification(It.IsAny<StandardPushMessage>(), "dispatcher-1", null), Times.Once);
 		}
 
 		[Test]

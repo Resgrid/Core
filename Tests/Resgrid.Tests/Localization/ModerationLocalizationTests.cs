@@ -13,7 +13,7 @@ namespace Resgrid.Tests.Localization
 	[TestFixture]
 	public class ModerationLocalizationTests
 	{
-		private static readonly string[] SupportedCultures = SupportedLocales.GetSupportedCultures();
+		private static readonly string[] SupportedCultures = LanguagesInProgress.CompleteCultures();
 
 		private static readonly string[] RepresentativeTranslatedKeys =
 		{

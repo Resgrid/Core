@@ -1,6 +1,7 @@
 @model Resgrid.Web.Areas.User.Models.CustomMaps.CustomMapImportView
 @using Resgrid.Model
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomMaps.CustomMaps> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["ImportPageTitlePrefix"] + " - " + Model.Map.Name;
 }
@@ -94,7 +95,7 @@
                                                                      status == CustomMapImportStatus.Failed ? "label-danger" :
                                                                      status == CustomMapImportStatus.Processing ? "label-warning" : "label-default";
                                                 }
-                                                <span class="label @labelClass">@status</span>
+                                                <span class="label @labelClass">@screenText["CustomMaps.ImportStatus." + status]</span>
                                             </td>
                                             <td>@imp.ImportedOn.ToString("g")</td>
                                             <td>@imp.ErrorMessage</td>

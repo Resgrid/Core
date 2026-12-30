@@ -116,6 +116,12 @@
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Also Dispatch To Entire Group</value>
   </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Alerter les ressources externes</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>Si désactivé, les unités et les personnes de groupes externes peuvent être ajoutées à un appel, qui les affiche et les enregistre, mais Resgrid ne leur envoie rien : un répartiteur les demande à leur organisation. Les cartes d'engagement les proposent toujours ; l'envoi automatique ne les ajoute pas à l'appel et y ajoute une note qui les demande. Activez cette option si ces organisations utilisent aussi Resgrid et attendent d'être alertées.</value>
+  </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Shift Settings</value>
   </data>
@@ -745,6 +751,12 @@
   </data>
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>S'applique aux recommandations d'unité la plus proche et à la liste des unités les plus proches. « Arrivée la plus rapide » ajoute le délai de départ au temps de trajet, avec les temps de conduite lorsque le tri par temps de trajet estimé est activé. « Distance la plus courte » choisit l'unité la plus proche de l'intervention à vol d'oiseau, quels que soient son délai de départ ou son temps de conduite.</value>
+  </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Utiliser d'abord nos propres ressources</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Les cartes d'engagement ne choisissent des unités et des personnes de groupes externes que pour ce que les vôtres ne peuvent pas couvrir, même si une unité externe est plus proche. Vos propres ressources en période de repos passent quand même en premier. Un groupe se marque comme externe sur sa page de modification.</value>
   </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Minimums de couverture des casernes</value>
@@ -2924,5 +2936,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Votre service a atteint sa limite d'envoi d'invitations pour le moment ; les invitations n'ont donc pas été envoyées. Réessayez plus tard ou contactez le support Resgrid si vous devez en envoyer davantage.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Tri</value>
   </data>
 </root>

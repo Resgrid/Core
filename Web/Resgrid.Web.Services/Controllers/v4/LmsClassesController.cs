@@ -35,10 +35,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly ILmsClassService _classes;
 		private readonly ILmsCompletionRecordingService _recordings;
 		private readonly ITrainingCompletionRecordingService _recorded;
+		private readonly IMfaEvidenceService _mfaEvidence;
+		private readonly IMfaPolicyService _mfaPolicy;
 
 		public LmsClassesController(ILmsGateService gate, ILmsAccessService access, ILmsClassService classes, ILmsCompletionRecordingService recordings,
-			ITrainingCompletionRecordingService recorded)
+			ITrainingCompletionRecordingService recorded, IMfaEvidenceService mfaEvidence = null, IMfaPolicyService mfaPolicy = null)
 		{
+			_mfaEvidence = mfaEvidence;
+			_mfaPolicy = mfaPolicy;
 			_gate = gate;
 			_access = access;
 			_classes = classes;
@@ -308,7 +312,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var result = new LmsClassSignOffApiResult();
 			return await ActAsync(result, async () =>
 			{
-				var outcome = await _classes.SignOffAsync(DepartmentId, input.ClassSessionId, UserId, DateTime.UtcNow, cancellationToken);
+				// e-Sign S3: the sign-off is an L2 signature on the roster; the session's recent step-up is the proof (refused without one:
+				// Error "lms_class_signoff_step_up_required").
+				var proof = await ApiSignatureProof.BuildAsync(HttpContext, UserId, DepartmentId, _mfaEvidence, _mfaPolicy, cancellationToken);
+				var outcome = await _classes.SignOffAsync(DepartmentId, input.ClassSessionId, UserId, DateTime.UtcNow, cancellationToken, proof);
 				result.Attended = outcome.Attended;
 				result.Absent = outcome.Absent;
 				result.RecordsWritten = outcome.Written;

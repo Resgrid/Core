@@ -77,6 +77,21 @@ namespace Resgrid.Model.CustomStates
 			return results.ToList();
 		}
 
+		/// <summary>The text fields of a template: its name, category, description and button labels. Colors, meanings and keywords stay.</summary>
+		public static readonly ISet<string> TextProperties = SeedContentLocalization.Properties("Name", "Category", "Description", "ButtonText");
+
+		/// <summary>A template in a language: a translated copy, or the template itself when the language ships no variant.</summary>
+		public static CustomStateTemplate Localized(CustomStateTemplate template, string culture)
+		{
+			var localized = SeedContentLocalization.Localize(template, SeedContentLocalization.StatusTemplates, culture, TextProperties, template?.Id);
+			if (localized != null && !ReferenceEquals(localized, template))
+				localized.AlsoSearch = template.SearchText;
+			return localized;
+		}
+
+		/// <summary>Every English text of the catalog (what the translations cover).</summary>
+		public static IReadOnlyList<string> AllText() => All.SelectMany(t => SeedContentLocalization.CollectObject(t, TextProperties)).Distinct().ToList();
+
 		#region Builders
 
 		private static IReadOnlyList<CustomStateTemplate> BuildAll()

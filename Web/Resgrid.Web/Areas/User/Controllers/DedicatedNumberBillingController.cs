@@ -52,8 +52,45 @@ namespace Resgrid.Web.Areas.User.Controllers
 				? DedicatedNumberCheckoutReturns.NumberPage
 				: DedicatedNumberCheckoutReturns.BillingPage;
 			var quoteRevision = Request.HasFormContentType ? Request.Form["quoteRevision"].ToString() : null;
-			var checkout = await _billing.BeginCheckoutAsync(DepartmentId, returnTo, string.IsNullOrWhiteSpace(quoteRevision) ? null : quoteRevision);
+			var checkout = await _billing.BeginCheckoutAsync(DepartmentId, returnTo, string.IsNullOrWhiteSpace(quoteRevision) ? null : quoteRevision,
+				Request.HasFormContentType && int.TryParse(Request.Form["quantity"], out var quantity) ? quantity : 1);
 			return checkout == null ? null : new AddonCheckoutStart(checkout.Provider, checkout.Url, checkout.TransactionId, checkout.QuoteChanged);
+		}
+
+		/// <summary>
+		/// The managing member changes how many numbers the add-on pays for (the form is on the Dedicated Number page, where the outcome is
+		/// shown): more are charged now, prorated; fewer apply from the next billing date.
+		/// </summary>
+		[HttpPost, ValidateAntiForgeryToken]
+		public async Task<IActionResult> ChangeQuantity(int quantity, int expectedQuantity)
+		{
+			if (!await OwnerAsync())
+				return Forbid();
+
+			DedicatedNumberQuantityChange change = null;
+			try
+			{
+				change = await _billing.ChangeQuantityAsync(DepartmentId, quantity, expectedQuantity);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Dedicated number quantity change failed for DepartmentId: {DepartmentId}");
+			}
+
+			if (change?.Succeeded == true)
+				TempData[DedicatedNumberController.MessageKey] = change.ScheduledQuantity.HasValue
+					? string.Format(_strings["QuantityReduced"].Value, change.ScheduledQuantity.Value)
+					: string.Format(_strings["QuantitySet"].Value, change.Quantity);
+			else
+				TempData[DedicatedNumberController.ErrorKey] = change?.Error switch
+				{
+					"stale_quantity" => _strings["QuantityStale"].Value,
+					"below_minimum" or "above_maximum" => string.Format(_strings["QuantityRange"].Value, Config.DedicatedNumberAddonConfig.MaximumNumbers),
+					"no_subscription" or "renewal_cancelled" => _strings["QuantityUnavailable"].Value,
+					_ => _strings["QuantityFailed"].Value
+				};
+
+			return RedirectToAction("Index", "DedicatedNumber", new { Area = "User" });
 		}
 
 		/// <summary>
@@ -86,6 +123,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!access.HasBillingRelationship && !access.HasActiveAddon)
 				view.Notices.Add(_strings["RequiresEntityPlan"]);
 
+			view.Notes.Add(_strings["BillingQuantityNote"]);
 			view.Notes.Add(_strings["BillingInboundOnlyNote"]);
 			view.Notes.Add(string.Format(_strings["BillingLapseNote"].Value, Config.DedicatedNumberAddonConfig.ReleaseGraceDays));
 			view.Notes.Add(_strings["BillingVoiceNote"]);

@@ -278,6 +278,12 @@
   <data name="NextStatusesLabel" xml:space="preserve">
     <value>Nästa statusar</value>
   </data>
+  <data name="TurnoutLabel" xml:space="preserve">
+    <value>Utryckningstid (sekunder)</value>
+  </data>
+  <data name="TurnoutHelp" xml:space="preserve">
+    <value>Hur lång tid en enhet i den här statusen behöver för att åka i väg efter larm, till exempel 180 med besättningen på stationen eller 420 med besättningen hemma. Larmplaner, översikten över närmaste enheter och beräknade ankomsttider använder den i stället för organisationens utryckningstider. Lämna tomt för att använda organisationens tider.</value>
+  </data>
   <data name="NextStatusesHelp" xml:space="preserve">
     <value>Medan den här statusen är aktuell erbjuder apparna Unit och Responder bara de markerade statusarna, plus en länk ”Visa alla statusar” för allt utanför ordningen. Lämna alla rutor omarkerade för att erbjuda alla statusar. Larmoperatörer och webbplatsen kan fortfarande sätta vilken status som helst.</value>
   </data>

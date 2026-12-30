@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,21 +12,24 @@ using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
 using Resgrid.Web.Areas.User.Models.Departments;
 using Resgrid.Web.Areas.User.Models.Subscription;
+using Resgrid.Web.Helpers;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	/// <summary>
-	/// Department → Dedicated Number (call-intake-and-ai-destinations-plan.md D1/D5): the department's own Twilio number, bought with the
-	/// Dedicated Number add-on. Department admins search and provision it, switch SMS / voice intake, release it, and bring a lapsed
-	/// number back. The managing member buys the add-on here or on its billing page and cancels it there. Replaces the hidden legacy
+	/// Department → Dedicated Number (call-intake-and-ai-destinations-plan.md D1/D5): the department's own Twilio numbers, as many as its
+	/// Dedicated Number add-on pays for, each with the text and phone intake channel it feeds. Department admins search and provision
+	/// them, switch SMS / voice intake, release them, and bring a lapsed number back. The managing member buys the add-on here or on its
+	/// billing page, changes how many numbers it pays for here, and cancels it there. Replaces the hidden legacy
 	/// provisioning on Text Messaging Settings, which no longer buys numbers.
 	/// </summary>
 	[Area("User")]
 	[Authorize]
 	public class DedicatedNumberController : SecureBaseController
 	{
-		private const string MessageKey = "DedicatedNumberMessage";
-		private const string ErrorKey = "DedicatedNumberError";
+		/// <summary>TempData keys of the page's outcome messages (DedicatedNumberBillingController.ChangeQuantity comes back here too).</summary>
+		public const string MessageKey = "DedicatedNumberMessage";
+		public const string ErrorKey = "DedicatedNumberError";
 
 		private readonly IDepartmentPhoneNumbersService _numbers;
 		private readonly IDedicatedNumberAccessService _access;
@@ -34,10 +38,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDepartmentsService _departments;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> _localizer;
 		private readonly IDedicatedNumberBillingService _billing;
+		private readonly IIntakeChannelsService _channels;
 
 		public DedicatedNumberController(IDepartmentPhoneNumbersService numbers, IDedicatedNumberAccessService access, IEnhancedAiAccessService enhancedAi,
 			Model.Services.IAuthorizationService authorization, IDepartmentsService departments,
-			IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer, IDedicatedNumberBillingService billing)
+			IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer, IDedicatedNumberBillingService billing,
+			IIntakeChannelsService channels)
 		{
 			_numbers = numbers;
 			_access = access;
@@ -46,6 +52,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			_departments = departments;
 			_localizer = localizer;
 			_billing = billing;
+			_channels = channels;
 		}
 
 		/// <summary>
@@ -62,11 +69,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var access = await _access.GetAccessAsync(DepartmentId);
 			var checkout = await GetCheckoutAsync(access);
 			var rows = await _numbers.GetAllForDepartmentAsync(DepartmentId);
-			var active = rows.FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active);
-			var lapsed = rows.FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Lapsed);
-			var provisioning = rows.FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Provisioning);
-			var failure = rows.FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Failed);
-			if (failure != null && rows.Any(n => n.IsHeld || n.CreatedOn > failure.CreatedOn))
+			var held = rows.Where(n => n.IsHeld).OrderBy(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active ? 0 : 1).ThenBy(n => n.CreatedOn).ToList();
+			// A failed purchase shows until something newer happens; next to numbers that work it stops showing after a day.
+			var failure = rows.OrderByDescending(n => n.CreatedOn).FirstOrDefault();
+			if (failure?.Status != (int)DepartmentPhoneNumberStatuses.Failed || held.Count > 0 && failure.CreatedOn < DateTime.UtcNow.AddDays(-1))
 				failure = null;
 
 			var message = TempData[MessageKey] as string;
@@ -74,7 +80,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var searched = false;
 			var results = Array.Empty<AvailablePhoneNumber>();
-			if (!string.IsNullOrWhiteSpace(country) && access.HasActiveAddon && active == null && lapsed == null && provisioning == null)
+			if (!string.IsNullOrWhiteSpace(country) && access.HasActiveAddon && held.Count < access.PaidNumbers)
 			{
 				searched = true;
 				try
@@ -91,22 +97,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 			}
 
-			var voiceIntake = active != null && await _enhancedAi.CanUseAsync(DepartmentId, FeatureFlagKeys.AiVoiceIntake);
+			var voiceIntake = held.Any(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active) && await _enhancedAi.CanUseAsync(DepartmentId, FeatureFlagKeys.AiVoiceIntake);
 
 			// Dates on the page are the department's local dates.
-			var activeSchedule = DedicatedNumberReleaseSchedule.For(active);
-			var lapsedSchedule = DedicatedNumberReleaseSchedule.For(lapsed);
 			var department = await _departments.GetDepartmentByIdAsync(DepartmentId, false);
+
+			var channels = held.Count == 0 ? new List<IntakeChannel>() : await _channels.GetChannelsForDepartmentAsync(DepartmentId) ?? new List<IntakeChannel>();
+			IntakeChannel ChannelOf(DepartmentPhoneNumber number, IntakeChannelTypes type) => channels.FirstOrDefault(c => c.ChannelType == (int)type && c.Address == number.PhoneNumber);
 
 			return View(new DedicatedNumberView
 			{
 				Access = access,
 				Department = department?.DepartmentId == DepartmentId ? department : null,
-				Active = active,
-				Lapsed = lapsed,
-				ActiveSchedule = activeSchedule,
-				LapsedSchedule = lapsedSchedule,
-				Provisioning = provisioning,
+				Numbers = held.Select(n => new DedicatedNumberRow
+				{
+					Number = n,
+					Schedule = DedicatedNumberReleaseSchedule.For(n),
+					TextChannel = ChannelOf(n, IntakeChannelTypes.Sms),
+					PhoneChannel = ChannelOf(n, IntakeChannelTypes.Voice)
+				}).ToList(),
 				LastFailure = failure,
 				VoiceIntakeAvailable = voiceIntake,
 				Searched = searched,
@@ -129,13 +138,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		/// <summary>
-		/// Whether this member may buy the add-on on the page, and the Billing API's offer (provider, price, checkout availability). Only
-		/// asked while the department may buy (an active paid entity plan, the add-on offered and not held) and only for the managing
-		/// member, who alone may check out; a billing failure leaves the page with a link to the add-on billing page instead.
+		/// Whether this member may buy the add-on (or more numbers) on the page, and the Billing API's offer and quantity. Only asked while
+		/// the add-on is held or the department may buy it (an active paid entity plan, the add-on offered) and only for the managing
+		/// member, who alone may; a billing failure leaves the page with a link to the add-on billing page instead.
 		/// </summary>
 		private async Task<(bool IsOwner, DedicatedNumberBillingStatus Billing)> GetCheckoutAsync(DedicatedNumberAccess access)
 		{
-			if (access.HasActiveAddon || !access.HasBillingRelationship || !access.IsOffered)
+			if (!access.HasActiveAddon && (!access.HasBillingRelationship || !access.IsOffered))
 				return (false, null);
 
 			var department = await _departments.GetDepartmentByIdAsync(DepartmentId, false);
@@ -163,7 +172,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			return await RunAsync(async () =>
 			{
-				var number = await _numbers.ProvisionAsync(DepartmentId, phoneNumber, UserId, cancellationToken);
+				var number = await _numbers.ProvisionAsync(DepartmentId, phoneNumber, Actor(), cancellationToken);
 				if (number.Status == (int)DepartmentPhoneNumberStatuses.Active)
 					TempData[MessageKey] = string.Format(_localizer["Provisioned"].Value, number.PhoneNumber);
 				else
@@ -174,14 +183,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Department_Update)]
-		public async Task<IActionResult> UpdateIntake(bool smsIntakeEnabled, bool voiceIntakeEnabled, bool voiceRecordingEnabled, CancellationToken cancellationToken)
+		public async Task<IActionResult> UpdateIntake(string departmentPhoneNumberId, bool smsIntakeEnabled, bool voiceIntakeEnabled, bool voiceRecordingEnabled,
+			CancellationToken cancellationToken)
 		{
 			if (!await _authorization.CanUserModifyDepartmentAsync(UserId, DepartmentId))
 				return Unauthorized();
 
 			return await RunAsync(async () =>
 			{
-				await _numbers.UpdateIntakeOptionsAsync(DepartmentId, smsIntakeEnabled, voiceIntakeEnabled, voiceRecordingEnabled, UserId, cancellationToken);
+				await _numbers.UpdateIntakeOptionsAsync(DepartmentId, departmentPhoneNumberId, smsIntakeEnabled, voiceIntakeEnabled, voiceRecordingEnabled, Actor(), cancellationToken);
 				TempData[MessageKey] = _localizer["IntakeSaved"].Value;
 			});
 		}
@@ -208,7 +218,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			return await RunAsync(async () =>
 			{
-				var released = await _numbers.ReleaseAsync(number.DepartmentPhoneNumberId, cancellationToken);
+				var released = await _numbers.ReleaseAsync(number.DepartmentPhoneNumberId, Actor(), cancellationToken);
 				if (released)
 					TempData[MessageKey] = _localizer["Released"].Value;
 				else
@@ -219,20 +229,24 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Department_Update)]
-		public async Task<IActionResult> Reactivate(CancellationToken cancellationToken)
+		public async Task<IActionResult> Reactivate(string departmentPhoneNumberId, CancellationToken cancellationToken)
 		{
 			if (!await _authorization.CanUserModifyDepartmentAsync(UserId, DepartmentId))
 				return Unauthorized();
 
 			return await RunAsync(async () =>
 			{
-				var number = await _numbers.ReactivateAsync(DepartmentId, UserId, cancellationToken);
+				var number = await _numbers.ReactivateAsync(DepartmentId, departmentPhoneNumberId, Actor(), cancellationToken);
 				if (number == null)
 					TempData[ErrorKey] = ErrorText(DedicatedNumberErrors.NoActiveNumber);
 				else
 					TempData[MessageKey] = _localizer["Reactivated"].Value;
 			});
 		}
+
+		/// <summary>This request's member, for the audit log.</summary>
+		private DedicatedNumberActor Actor() => new DedicatedNumberActor(UserId, IpAddressHelper.GetRequestIP(Request, true),
+			$"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}");
 
 		/// <summary>Runs an action and lands back on the page with its outcome; a refusal is shown to the admin, never logged as a fault.</summary>
 		private async Task<IActionResult> RunAsync(Func<Task> action)

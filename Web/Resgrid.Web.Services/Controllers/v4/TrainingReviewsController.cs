@@ -35,10 +35,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly ILearningRecordService _learningRecords;
 		private readonly IDepartmentSettingsService _departmentSettings;
 		private readonly IDepartmentsService _departments;
+		private readonly IMfaEvidenceService _mfaEvidence;
+		private readonly IMfaPolicyService _mfaPolicy;
 
 		public TrainingReviewsController(ITrainingSubmissionService submissions, ILearningRecordService learningRecords, IDepartmentSettingsService departmentSettings,
-			IDepartmentsService departments)
+			IDepartmentsService departments, IMfaEvidenceService mfaEvidence = null, IMfaPolicyService mfaPolicy = null)
 		{
+			_mfaEvidence = mfaEvidence;
+			_mfaPolicy = mfaPolicy;
 			_submissions = submissions;
 			_learningRecords = learningRecords;
 			_departmentSettings = departmentSettings;
@@ -211,7 +215,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Populate(new TrainingSubmissionResult { Data = MapSubmission(detail, await CategoryNamesAsync(), await NamesAsync()) }, 1);
 		}
 
-		/// <summary>Approves a submission (optional note, optional corrected hours); credits follow.</summary>
+		/// <summary>
+		/// Approves a submission (optional note, optional corrected hours); credits follow. The approval is the reviewer's L2 signature (e-Sign
+		/// §20): without fresh step-up evidence on this session it is refused with "training_submission_step_up_required" and nothing is verified.
+		/// </summary>
 		[HttpPost("ApproveSubmission")]
 		[Authorize(Policy = ResgridResources.Training_View)]
 		[ProducesResponseType(StatusCodes.Status200OK)]
@@ -223,7 +230,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return NotFound();
 			if (input.Hours.HasValue && (input.Hours.Value <= 0 || input.Hours.Value > LearningRecordService.MaxHours))
 				return BadRequest(Populate(new TrainingSubmissionResult { Error = "learning_record_hours_invalid" }, 0, ResponseHelper.Failure));
-			return await OutcomeAsync(await _submissions.ApproveAsync(DepartmentId, input.Id, UserId, input.Note, input.Hours, cancellationToken));
+			var proof = await ApiSignatureProof.BuildAsync(HttpContext, UserId, DepartmentId, _mfaEvidence, _mfaPolicy, cancellationToken);
+			return await OutcomeAsync(await _submissions.ApproveAsync(DepartmentId, input.Id, UserId, input.Note, input.Hours, cancellationToken, proof));
 		}
 
 		/// <summary>Denies a submission; the reason is required and the member is told it.</summary>
@@ -262,7 +270,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (await TrainingDisabledAsync() || input == null)
 				return NotFound();
 
-			var bulk = await _submissions.BulkApproveAsync(DepartmentId, (input.Ids ?? new List<int>()).Take(TrainingSubmissionRules.MaxBulk), UserId, input.Note, cancellationToken)
+			var bulk = await _submissions.BulkApproveAsync(DepartmentId, (input.Ids ?? new List<int>()).Take(TrainingSubmissionRules.MaxBulk), UserId, input.Note, cancellationToken,
+					await ApiSignatureProof.BuildAsync(HttpContext, UserId, DepartmentId, _mfaEvidence, _mfaPolicy, cancellationToken))
 				?? new Resgrid.Model.TrainingBulkReviewResult();
 			var result = new TrainingBulkReviewApiResult
 			{

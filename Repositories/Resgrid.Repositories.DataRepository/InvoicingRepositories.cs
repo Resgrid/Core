@@ -214,15 +214,22 @@ namespace Resgrid.Repositories.DataRepository
 				new { DepartmentId = departmentId, Status = status });
 		}
 
-		public Task<IEnumerable<Invoice>> GetOverdueCandidatesAsync(DateTime asOfUtc, int skip, int take)
+		public Task<IEnumerable<Invoice>> GetOverdueCandidatesAsync(DateTime asOfUtc, DateTime? afterDueOn, string afterInvoiceId, int take)
 		{
 			var parameters = new DynamicParameters();
 			parameters.Add("AsOf", asOfUtc);
 			parameters.Add("Statuses", new[] { (int)InvoiceStatus.Sent, (int)InvoiceStatus.PartiallyPaid });
-			parameters.Add("Skip", Math.Max(0, skip));
+			parameters.Add("Skip", 0);
 			parameters.Add("Take", Math.Clamp(take, 1, 5000));
+			var after = string.Empty;
+			if (afterDueOn.HasValue)
+			{
+				parameters.Add("AfterDueOn", DatabaseTimestamp(afterDueOn.Value), System.Data.DbType.DateTime2);
+				parameters.Add("AfterInvoiceId", afterInvoiceId);
+				after = $" AND ({Col("DueOn")} > {P}AfterDueOn OR ({Col("DueOn")} = {P}AfterDueOn AND {Col("InvoiceId")} > {CaseInsensitive("AfterInvoiceId")}))";
+			}
 			return QueryAsync<Invoice>(
-				$"SELECT * FROM {Tbl("Invoices")} WHERE {InList("Status", "Statuses")} AND {Col("DueOn")} IS NOT NULL AND {Col("DueOn")} < {P}AsOf AND {Col("IsDeleted")} = {False} ORDER BY {Col("DueOn")}, {Col("InvoiceId")} {Paging()}",
+				$"SELECT * FROM {Tbl("Invoices")} WHERE {InList("Status", "Statuses")} AND {Col("DueOn")} IS NOT NULL AND {Col("DueOn")} < {P}AsOf AND {Col("IsDeleted")} = {False}{after} ORDER BY {Col("DueOn")}, {Col("InvoiceId")} {Paging()}",
 				parameters);
 		}
 

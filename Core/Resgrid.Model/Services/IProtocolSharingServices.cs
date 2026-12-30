@@ -151,4 +151,18 @@ namespace Resgrid.Model.Services
 		/// <summary>Counts a protocol search that found nothing (never fails the search that called it).</summary>
 		Task RecordSearchMissAsync(int departmentId, ProtocolSearchSurfaces surface, string query);
 	}
+
+	/// <summary>
+	/// P5: counts protocol reads into the daily rollup (ProtocolUsageDaily) the analytics read. An open is counted every time; a reader and a
+	/// call view count each member once a day (deduplicated in the shared cache, or in this process when the cache is down). Never fails the
+	/// read that called it, and never stores who read.
+	/// </summary>
+	public interface IProtocolUsageService
+	{
+		/// <summary>A member opened a protocol version to read it (the reading view, the v4 read).</summary>
+		Task RecordOpenAsync(int departmentId, string userId, int dispatchProtocolId, int? protocolVersionId, ProtocolUsageSurfaces surface);
+
+		/// <summary>A member saw these protocols (protocol id, cited version) on a call.</summary>
+		Task RecordCallViewsAsync(int departmentId, string userId, IEnumerable<(int DispatchProtocolId, int? ProtocolVersionId)> protocols, ProtocolUsageSurfaces surface);
+	}
 }

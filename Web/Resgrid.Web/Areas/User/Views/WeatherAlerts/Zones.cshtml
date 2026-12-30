@@ -1,5 +1,6 @@
 ﻿@using Resgrid.Model
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.WeatherAlerts.WeatherAlerts> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["MonitoringZones"];
 	var zones = ViewBag.Zones as List<WeatherAlertZone> ?? new List<WeatherAlertZone>();
@@ -10,7 +11,7 @@
 		<h2>@localizer["MonitoringZones"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
 				<a asp-controller="WeatherAlerts" asp-action="Index" asp-route-area="User">@localizer["WeatherAlerts"]</a>
@@ -109,19 +110,19 @@
 						<div class="form-group">
 							<label class="col-sm-3 control-label">@localizer["ZoneName"]</label>
 							<div class="col-sm-9">
-								<input type="text" class="form-control" id="zoneName" required placeholder="e.g. Primary Station, Mutual Aid East" />
+								<input type="text" class="form-control" id="zoneName" required placeholder="@screenText["Admin2.Weather.ZoneNamePlaceholder"]" />
 							</div>
 						</div>
 						<div class="form-group">
 							<label class="col-sm-3 control-label">@localizer["ZoneCode"]</label>
 							<div class="col-sm-9">
-								<input type="text" class="form-control" id="zoneCode" placeholder="Optional NWS zone code, e.g. TXZ211" />
+								<input type="text" class="form-control" id="zoneCode" placeholder="@screenText["Admin2.Weather.ZoneCodePlaceholder"]" />
 							</div>
 						</div>
 						<div class="form-group">
 							<label class="col-sm-3 control-label">@localizer["CenterLocation"]</label>
 							<div class="col-sm-9">
-								<input type="text" class="form-control" id="centerLocation" placeholder="lat, lng  e.g. 32.7767, -96.7970" />
+								<input type="text" class="form-control" id="centerLocation" placeholder="@screenText["Admin2.Weather.CenterPlaceholder"]" />
 							</div>
 						</div>
 						<div class="form-group">

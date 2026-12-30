@@ -98,6 +98,16 @@ namespace Resgrid.Tests.Security
 		}
 
 		[Test]
+		public async Task Removing_the_active_attribute_does_not_enable_a_disabled_member()
+		{
+			_members[Member].IsDisabled = true;
+
+			await _controller.PatchUser(Member, Dept, new ScimPatchRequest { Operations = new List<ScimPatchOperation> { new ScimPatchOperation { Op = "Remove", Path = "active" } } });
+
+			_members[Member].IsDisabled.Should().BeTrue();
+		}
+
+		[Test]
 		public async Task The_managing_member_is_protected_from_a_deactivation_without_a_path()
 		{
 			var request = new ScimPatchRequest { Operations = new List<ScimPatchOperation> { new ScimPatchOperation { Op = "replace", Value = JObject.Parse("{\"active\":false}") } } };

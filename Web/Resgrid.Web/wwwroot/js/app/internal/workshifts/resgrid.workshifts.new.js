@@ -25,7 +25,7 @@ var resgrid;
                 });
 
                 $("#UnitsAssigned").select2({
-                    placeholder: "Select units...",
+                    placeholder: resgrid.text('Workshifts.SelectUnits', 'Select units...'),
                     allowClear: true,
                     ajax: {
                         url: resgrid.absoluteBaseUrl + '/User/Units/GetUnitsList',

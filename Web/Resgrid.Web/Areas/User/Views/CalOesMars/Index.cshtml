@@ -97,7 +97,7 @@
                             <dt>@localizer["Fein"]</dt><dd>@(string.IsNullOrWhiteSpace(r.Agency.FeinReference) ? "—" : localizer["Recorded"].Value)</dd>
                             <dt>@localizer["Uei"]</dt><dd>@(string.IsNullOrWhiteSpace(r.Agency.UeiReference) ? "—" : localizer["Recorded"].Value)</dd>
                             <dt>@localizer["FiscalSupplier"]</dt><dd>@(string.IsNullOrWhiteSpace(r.Agency.FiscalSupplierReference) ? "—" : localizer["Recorded"].Value)</dd>
-                            <dt>@localizer["PortalRole"]</dt><dd>@(r.Agency.PortalAccountRole ?? "—")</dd>
+                            <dt>@localizer["PortalRole"]</dt><dd>@(Resgrid.Localization.Areas.User.ScreenText.ScreenTexts.Find("CalOesMars.PortalRole." + r.Agency.PortalAccountRole) ?? r.Agency.PortalAccountRole ?? "—")</dd>
                             <dt>@localizer["VerifiedOn"]</dt><dd>@(departmentTime.Date(r.Agency.VerifiedOn) ?? "—")</dd>
                         </dl>
                     }

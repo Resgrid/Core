@@ -1,5 +1,6 @@
 @model Resgrid.Web.Areas.User.Models.CostRecovery.CalOesMarsInvoiceView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CalOesMars.CalOesMars> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var departmentTime = DepartmentTime.From(ViewData);
     var r = Model.Reconciliation;
@@ -66,7 +67,7 @@
                         <p class="text-muted small">@localizer["LocalDecisionHelp"]</p>
                         <form method="post" asp-action="DecideInvoice" asp-route-id="@i.CalOesMarsWorkItemId">
                             @Html.AntiForgeryToken()
-                            <div class="form-group"><label>@localizer["DecisionTitle"] *</label><input type="text" name="decisionTitle" class="form-control" required placeholder="Fire Chief" /></div>
+                            <div class="form-group"><label>@localizer["DecisionTitle"] *</label><input type="text" name="decisionTitle" class="form-control" required placeholder="@screenText["CalOesMars.FireChief"]" /></div>
                             <div class="form-group"><label>@localizer["Comment"]</label><textarea name="comment" class="form-control" rows="2"></textarea></div>
                             <button type="submit" name="approve" value="true" class="btn btn-primary"><i class="fa fa-check"></i> @localizer["ApproveInvoice"]</button>
                             <button type="submit" name="approve" value="false" class="btn btn-danger"><i class="fa fa-times"></i> @localizer["RejectInvoice"]</button>

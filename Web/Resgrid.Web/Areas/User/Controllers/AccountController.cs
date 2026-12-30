@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Web.Areas.User.Models.Account;
@@ -71,7 +72,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> DeleteAccount(DeleteAccountModel model, CancellationToken cancellationToken)
 		{
 			if (model.AreYouSure == false)
-				ModelState.AddModelError("AreYouSure", "You need to confirm the delete.");
+				ModelState.AddModelError("AreYouSure", ScreenTexts.Get("Msg.Personnel.ConfirmDelete"));
 
 			if (ModelState.IsValid)
 			{

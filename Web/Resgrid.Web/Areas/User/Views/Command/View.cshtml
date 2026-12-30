@@ -1,8 +1,9 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Command.NewCommandView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-	ViewBag.Title = "Resgrid | View Command Board";
-	var callTypeName = "Any Call Type";
+	ViewBag.Title = "Resgrid | " + screenText["Command.ViewBoard"];
+	var callTypeName = screenText["Command.AnyCallType"].Value;
 	if (Model.Command.CallTypeId.HasValue && Model.CallTypes != null)
 	{
 		var callType = Model.CallTypes.FirstOrDefault(x => x.CallTypeId == Model.Command.CallTypeId.Value);
@@ -18,13 +19,13 @@
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-4">
-		<h2>View Command Board</h2>
+		<h2>@screenText["Command.ViewBoard"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
-				<a asp-controller="Command" asp-action="Index" asp-route-area="User">Command Boards</a>
+				<a asp-controller="Command" asp-action="Index" asp-route-area="User">@screenText["Command.Boards"]</a>
 			</li>
 			<li class="active">
 				<strong>@Model.Command.Name</strong>
@@ -39,62 +40,62 @@
 			<div class="ibox float-e-margins">
 				<div class="ibox-content">
 					<dl class="dl-horizontal">
-						<dt>Name</dt>
+						<dt>@commonLocalizer["Name"]</dt>
 						<dd>@Model.Command.Name</dd>
-						<dt>Description</dt>
+						<dt>@commonLocalizer["Description"]</dt>
 						<dd>@Model.Command.Description</dd>
-						<dt>Call Type</dt>
+						<dt>@screenText["Command.CallType"]</dt>
 						<dd>@callTypeName</dd>
-						<dt>Repeating Timer</dt>
+						<dt>@screenText["Command.RepeatingTimer"]</dt>
 						<dd>
 							@if (Model.Command.Timer && Model.Command.TimerMinutes > 0)
 							{
-								@:Every @Model.Command.TimerMinutes minutes
+								@screenText["Command.EveryMinutes", Model.Command.TimerMinutes]
 							}
 							else
 							{
-								@:None
+								@commonLocalizer["None"]
 							}
 						</dd>
 					</dl>
 
-					<h3>Lanes / Assignments</h3>
+					<h3>@screenText["Command.LanesAssignments"]</h3>
 					<div class="table-responsive">
 						<table class="table table-striped">
 							<thead>
 								<tr>
-									<th>Order</th>
-									<th>Name</th>
-									<th>Lane Type</th>
-									<th>Description</th>
-									<th>Requirements</th>
-									<th>Enforced</th>
+									<th>@screenText["Command.Order"]</th>
+									<th>@commonLocalizer["Name"]</th>
+									<th>@screenText["Command.LaneType"]</th>
+									<th>@commonLocalizer["Description"]</th>
+									<th>@screenText["Command.Requirements"]</th>
+									<th>@screenText["Command.Enforced"]</th>
 								</tr>
 							</thead>
 							<tbody>
 								@if (assignments.Count == 0)
 								{
 									<tr>
-										<td colspan="6">No lanes configured; the board starts empty and lanes are added during the incident.</td>
+										<td colspan="6">@screenText["Command.NoLanes"]</td>
 									</tr>
 								}
 								@for (int i = 0; i < assignments.Count; i++)
 								{
 									var assignment = assignments[i];
-									var laneTypeName = Enum.IsDefined(typeof(CommandNodeType), assignment.LaneType)
-										? ((CommandNodeType)assignment.LaneType).ToString()
-										: CommandNodeType.Division.ToString();
+									var laneTypeName = screenText["Command.NodeType." + (Enum.IsDefined(typeof(CommandNodeType), assignment.LaneType)
+										? (CommandNodeType)assignment.LaneType
+										: CommandNodeType.Division)];
 									var requiredUnitTypeIds = assignment.RequiredUnitTypes?.Select(x => x.UnitTypeId).ToList() ?? new System.Collections.Generic.List<int>();
 									var requiredRoleIds = assignment.RequiredRoles?.Select(x => x.PersonnelRoleId).ToList() ?? new System.Collections.Generic.List<int>();
 									var requiredUnitTypeNames = Model.UnitTypes.Where(x => requiredUnitTypeIds.Contains(x.UnitTypeId)).Select(x => x.Type).ToList();
 									var requiredRoleNames = Model.PersonnelRoles.Where(x => requiredRoleIds.Contains(x.PersonnelRoleId)).Select(x => x.Name).ToList();
 									var limitParts = new System.Collections.Generic.List<string>();
-									if (assignment.MinUnits > 0) { limitParts.Add($"min {assignment.MinUnits} unit(s)"); }
-									if (assignment.MaxUnits > 0) { limitParts.Add($"max {assignment.MaxUnits} unit(s)"); }
-									if (assignment.MinUnitPersonnel > 0) { limitParts.Add($"min {assignment.MinUnitPersonnel} riding"); }
-									if (assignment.MaxUnitPersonnel > 0) { limitParts.Add($"max {assignment.MaxUnitPersonnel} riding"); }
-									if (assignment.MinTimeInRole > 0) { limitParts.Add($"min {assignment.MinTimeInRole} min in lane"); }
-									if (assignment.MaxTimeInRole > 0) { limitParts.Add($"rotate after {assignment.MaxTimeInRole} min"); }
+									if (assignment.MinUnits > 0) { limitParts.Add(screenText["Command.LimitMinUnits", assignment.MinUnits]); }
+									if (assignment.MaxUnits > 0) { limitParts.Add(screenText["Command.LimitMaxUnits", assignment.MaxUnits]); }
+									if (assignment.MinUnitPersonnel > 0) { limitParts.Add(screenText["Command.LimitMinRiding", assignment.MinUnitPersonnel]); }
+									if (assignment.MaxUnitPersonnel > 0) { limitParts.Add(screenText["Command.LimitMaxRiding", assignment.MaxUnitPersonnel]); }
+									if (assignment.MinTimeInRole > 0) { limitParts.Add(screenText["Command.LimitMinTime", assignment.MinTimeInRole]); }
+									if (assignment.MaxTimeInRole > 0) { limitParts.Add(screenText["Command.LimitRotateAfter", assignment.MaxTimeInRole]); }
 									<tr>
 										<td>@(i + 1)</td>
 										<td>
@@ -108,24 +109,24 @@
 										@assignment.Description
 										@if (limitParts.Count > 0)
 										{
-											<br /><small class="text-muted">Limits: @string.Join(", ", limitParts)</small>
+											<br /><small class="text-muted">@screenText["Command.Limits"]: @string.Join(", ", limitParts)</small>
 										}
 									</td>
 										<td>
 											@if (requiredUnitTypeNames.Count == 0 && requiredRoleNames.Count == 0)
 											{
-												@:None
+												@commonLocalizer["None"]
 											}
 											@if (requiredUnitTypeNames.Count > 0)
 											{
-												<div><strong>Units:</strong> @string.Join(", ", requiredUnitTypeNames)</div>
+												<div><strong>@commonLocalizer["Units"]:</strong> @string.Join(", ", requiredUnitTypeNames)</div>
 											}
 											@if (requiredRoleNames.Count > 0)
 											{
-												<div><strong>Roles:</strong> @string.Join(", ", requiredRoleNames)</div>
+												<div><strong>@commonLocalizer["Roles"]:</strong> @string.Join(", ", requiredRoleNames)</div>
 											}
 										</td>
-										<td>@(assignment.ForceRequirements ? "Yes" : "No")</td>
+										<td>@(assignment.ForceRequirements ? commonLocalizer["Yes"] : commonLocalizer["No"])</td>
 									</tr>
 								}
 							</tbody>
@@ -133,10 +134,10 @@
 					</div>
 
 					<div class="form-group">
-						<a class="btn btn-white" asp-controller="Command" asp-action="Index" asp-route-area="User">Back</a>
+						<a class="btn btn-white" asp-controller="Command" asp-action="Index" asp-route-area="User">@screenText["Error.Back"]</a>
 						@if (Resgrid.Web.Helpers.ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 						{
-							<a class="btn btn-primary" asp-controller="Command" asp-action="Edit" asp-route-area="User" asp-route-commandId="@Model.Command.CommandDefinitionId">Edit</a>
+							<a class="btn btn-primary" asp-controller="Command" asp-action="Edit" asp-route-area="User" asp-route-commandId="@Model.Command.CommandDefinitionId">@commonLocalizer["Edit"]</a>
 						}
 					</div>
 				</div>

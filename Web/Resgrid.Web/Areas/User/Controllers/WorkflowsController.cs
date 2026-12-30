@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
@@ -378,14 +379,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var workflow = await _workflowService.GetWorkflowByIdAsync(request.WorkflowId, ct);
 			if (workflow == null || workflow.DepartmentId != DepartmentId)
-				return NotFound(new { error = "Workflow not found." });
+				return NotFound(new { error = ScreenTexts.Get("Workflows.WorkflowNotFound") });
 
 			bool isNew = string.IsNullOrWhiteSpace(request.WorkflowStepId);
 
 			// An update names an existing step by id; the target workflow being ours says nothing about the step,
 			// and saving would rewrite (and move) another department's step.
 			if (!isNew && !await IsStepInDepartmentAsync(await _workflowService.GetStepByIdAsync(request.WorkflowStepId, ct), ct))
-				return NotFound(new { error = "Step not found." });
+				return NotFound(new { error = ScreenTexts.Get("Workflows.StepNotFound") });
 
 			// Enforce plan-based step count cap for new steps
 			if (isNew)
@@ -393,7 +394,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var plan       = await _subscriptionsService.GetCurrentPlanForDepartmentAsync(DepartmentId);
 				var isFreePlan = plan?.IsFree ?? false;
 				if (!await _workflowService.CanAddStepAsync(request.WorkflowId, isFreePlan, ct))
-					return BadRequest(new { error = "Step limit reached for your plan. Please upgrade to add more steps." });
+					return BadRequest(new { error = ScreenTexts.Get("Workflows.StepLimitReached") });
 			}
 
 			var step = new WorkflowStep
@@ -474,7 +475,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (request == null || string.IsNullOrWhiteSpace(request.ConditionExpression))
 				return BadRequest(new { isValid = false, parseErrors = new[] { "ConditionExpression is required." } });
 			if (request.ConditionExpression.Length > Resgrid.Config.WorkflowConfig.MaxConditionExpressionLength)
-				return BadRequest(new { isValid = false, parseErrors = new[] { $"ConditionExpression is longer than {Resgrid.Config.WorkflowConfig.MaxConditionExpressionLength} characters." } });
+				return BadRequest(new { isValid = false, parseErrors = new[] { ScreenTexts.Get("Workflows.ConditionTooLong", Resgrid.Config.WorkflowConfig.MaxConditionExpressionLength) } });
 
 			var parsed = Scriban.Template.Parse(request.ConditionExpression);
 			if (parsed.HasErrors)
@@ -501,7 +502,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 				catch (Exception ex)
 				{
-					return Ok(new { isValid = false, parseErrors = new[] { $"Evaluation error: {ex.Message}" } });
+					return Ok(new { isValid = false, parseErrors = new[] { ScreenTexts.Get("Workflows.EvaluationError", ex.Message) } });
 				}
 			}
 
@@ -545,7 +546,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Forbid();
 
 			if (!await IsStepInDepartmentAsync(await _workflowService.GetStepByIdAsync(id, ct), ct))
-				return NotFound(new { error = "Step not found." });
+				return NotFound(new { error = ScreenTexts.Get("Workflows.StepNotFound") });
 
 			await _workflowService.DeleteWorkflowStepAsync(id, ct);
 
@@ -679,7 +680,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var plaintextJson = BuildCredentialJson(model);
 			if (plaintextJson is null)
 			{
-				ModelState.AddModelError(string.Empty, "Please fill in the required fields for the selected credential type.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Workflows.CredentialFieldsRequired"));
 				return View(model);
 			}
 
@@ -842,7 +843,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var plaintextJson = BuildCredentialJson(model);
 			if (plaintextJson is null)
 			{
-				ModelState.AddModelError(string.Empty, "Please fill in the required fields for the selected credential type.");
+				ModelState.AddModelError(string.Empty, ScreenTexts.Get("Workflows.CredentialFieldsRequired"));
 				return View(model);
 			}
 

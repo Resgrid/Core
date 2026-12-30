@@ -425,7 +425,7 @@ namespace Resgrid.Tests.Services
 				new Invoice { InvoiceId = "b", DepartmentId = 7, Status = (int)InvoiceStatus.PartiallyPaid, DueOn = asOf.AddDays(-9), ContactId = "contact-1" },
 				new Invoice { InvoiceId = "c", DepartmentId = 7, Status = (int)InvoiceStatus.Paid, DueOn = asOf.AddDays(-9), ContactId = "contact-1" }
 			};
-			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(candidates);
+			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(candidates);
 			MarksOverdue();
 
 			var count = await Build().MarkOverdueInvoicesAsync(asOf);
@@ -446,7 +446,7 @@ namespace Resgrid.Tests.Services
 		{
 			var asOf = new DateTime(2026, 9, 18, 12, 0, 0, DateTimeKind.Utc);
 			var paid = Due("paid", asOf.AddDays(-5));
-			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(new List<Invoice> { paid, Due("open", asOf.AddDays(-5)) });
+			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(new List<Invoice> { paid, Due("open", asOf.AddDays(-5)) });
 			MarksOverdue();
 			// The payment landed after the page was read: the conditional update finds nothing to change.
 			_invoices.Setup(r => r.MarkOverdueAsync("paid", 7, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
@@ -462,7 +462,7 @@ namespace Resgrid.Tests.Services
 		public async Task Overdue_sweep_carries_on_after_an_invoice_that_fails()
 		{
 			var asOf = new DateTime(2026, 9, 18, 12, 0, 0, DateTimeKind.Utc);
-			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(new List<Invoice> { Due("bad", asOf.AddDays(-5)), Due("good", asOf.AddDays(-5)) });
+			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(new List<Invoice> { Due("bad", asOf.AddDays(-5)), Due("good", asOf.AddDays(-5)) });
 			MarksOverdue();
 			_invoices.Setup(r => r.MarkOverdueAsync("bad", 7, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("boom"));
 
@@ -473,8 +473,8 @@ namespace Resgrid.Tests.Services
 		public async Task Overdue_sweep_reaches_past_a_full_page_it_cannot_mark()
 		{
 			var asOf = new DateTime(2026, 9, 18, 12, 0, 0, DateTimeKind.Utc);
-			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, 0, 1000)).ReturnsAsync(Enumerable.Range(0, 1000).Select(i => Due("lapsed" + i, asOf.AddDays(-9), 8)).ToList());
-			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, 1000, 1000)).ReturnsAsync(new List<Invoice> { Due("open", asOf.AddDays(-5)) });
+			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, null, null, 1000)).ReturnsAsync(Enumerable.Range(0, 1000).Select(i => Due("lapsed" + i, asOf.AddDays(-9), 8)).ToList());
+			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, asOf.AddDays(-9), "lapsed999", 1000)).ReturnsAsync(new List<Invoice> { Due("open", asOf.AddDays(-5)) });
 			MarksOverdue();
 
 			(await Build().MarkOverdueInvoicesAsync(asOf, d => Task.FromResult(d == 7))).Should().Be(1);
@@ -486,7 +486,7 @@ namespace Resgrid.Tests.Services
 		{
 			var asOf = DateTime.Parse(at, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal);
 			_departments.Setup(d => d.GetDepartmentByIdAsync(7, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = 7, TimeZone = "Pacific Standard Time" });
-			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(new List<Invoice> { Due("a", new DateTime(2026, 9, 30)) });
+			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(new List<Invoice> { Due("a", new DateTime(2026, 9, 30)) });
 			_invoices.Setup(r => r.GetAgingDataAsync(7)).ReturnsAsync(new List<InvoiceAgingRow> { new InvoiceAgingRow { InvoiceId = "a", Total = 100, DueOn = new DateTime(2026, 9, 30) } });
 			MarksOverdue();
 
@@ -638,7 +638,7 @@ namespace Resgrid.Tests.Services
 		{
 			var asOf = new DateTime(2026, 9, 18, 12, 0, 0, DateTimeKind.Utc);
 			MarksOverdue();
-			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(new List<Invoice>
+			_invoices.Setup(r => r.GetOverdueCandidatesAsync(asOf, It.IsAny<DateTime?>(), It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(new List<Invoice>
 			{
 				new Invoice { InvoiceId = "a", DepartmentId = 7, Status = (int)InvoiceStatus.Sent, DueOn = asOf.AddDays(-1), ContactId = "contact-1" },
 				new Invoice { InvoiceId = "b", DepartmentId = 8, Status = (int)InvoiceStatus.Sent, DueOn = asOf.AddDays(-1), ContactId = "contact-1" }

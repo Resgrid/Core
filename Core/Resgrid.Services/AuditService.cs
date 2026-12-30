@@ -756,6 +756,24 @@ namespace Resgrid.Services
 					return "Forced Hire Assigned";
 				case AuditLogTypes.CallbackOrderOverridden:
 					return "Callback Order Overridden";
+				case AuditLogTypes.AnnouncementPublished:
+					return "Announcement Published";
+				case AuditLogTypes.AnnouncementEdited:
+					return "Announcement Edited";
+				case AuditLogTypes.AnnouncementWithdrawn:
+					return "Announcement Withdrawn";
+				case AuditLogTypes.IntakeChannelCreated:
+					return "Intake Channel Created";
+				case AuditLogTypes.IntakeChannelUpdated:
+					return "Intake Channel Updated";
+				case AuditLogTypes.IntakeChannelDeleted:
+					return "Intake Channel Deleted";
+				case AuditLogTypes.DedicatedNumberProvisioned:
+					return "Private Inbound Dispatch Number Provisioned";
+				case AuditLogTypes.DedicatedNumberUpdated:
+					return "Private Inbound Dispatch Number Updated";
+				case AuditLogTypes.DedicatedNumberReleased:
+					return "Private Inbound Dispatch Number Released";
 				case AuditLogTypes.ShiftTradeLedgerAdjusted:
 					return "Shift Trade Ledger Adjusted";
 				case AuditLogTypes.ShiftTradeRulesChanged:

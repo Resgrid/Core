@@ -147,6 +147,63 @@ namespace Resgrid.Repositories.DataRepository
 		}
 	}
 
+	/// <summary>Protocol reads counted per department, protocol, version, surface and day (Protocols P5 analytics, ProtocolUsageDaily).</summary>
+	public class ProtocolUsageDailyRepository : RmsRepositoryBase<ProtocolUsageDaily>, IProtocolUsageDailyRepository
+	{
+		public ProtocolUsageDailyRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
+			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
+
+		public async Task RecordAsync(int departmentId, int dispatchProtocolId, int protocolVersionId, ProtocolUsageSurfaces surface, DateTime utcNow, int opens, int readers, int views,
+			CancellationToken cancellationToken = default)
+		{
+			if (departmentId <= 0 || dispatchProtocolId <= 0 || (opens <= 0 && readers <= 0 && views <= 0))
+				return;
+
+			var parameters = new
+			{
+				DepartmentId = departmentId, DispatchProtocolId = dispatchProtocolId, ProtocolVersionId = Math.Max(0, protocolVersionId), Surface = (int)surface,
+				Day = DatabaseTimestamp(utcNow.Date), Now = DatabaseTimestamp(utcNow), Opens = Math.Max(0, opens), Readers = Math.Max(0, readers), Views = Math.Max(0, views)
+			};
+			var update = $"UPDATE {Tbl("ProtocolUsageDaily")} SET {Col("Opens")} = {Col("Opens")} + {P}Opens, {Col("Readers")} = {Col("Readers")} + {P}Readers, " +
+				$"{Col("Views")} = {Col("Views")} + {P}Views, {Col("LastSeenOn")} = {P}Now " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("DispatchProtocolId")} = {P}DispatchProtocolId AND {Col("ProtocolVersionId")} = {P}ProtocolVersionId " +
+				$"AND {Col("Surface")} = {P}Surface AND {Col("Day")} = {P}Day";
+			if (await ExecuteAsync(update, parameters, cancellationToken) > 0)
+				return;
+
+			try
+			{
+				await ExecuteAsync(
+					$"INSERT INTO {Tbl("ProtocolUsageDaily")} ({Cols("DepartmentId", "DispatchProtocolId", "ProtocolVersionId", "Surface", "Day", "Opens", "Readers", "Views", "LastSeenOn")}) " +
+					$"VALUES ({P}DepartmentId, {P}DispatchProtocolId, {P}ProtocolVersionId, {P}Surface, {P}Day, {P}Opens, {P}Readers, {P}Views, {P}Now)", parameters, cancellationToken);
+			}
+			catch (Exception ex) when (IsUniqueViolation(ex))
+			{
+				// Another request counted the first read of the day at the same time.
+				await ExecuteAsync(update, parameters, cancellationToken);
+			}
+		}
+
+		public async Task<List<ProtocolUsageSummaryRow>> GetSummaryAsync(int departmentId, DateTime fromUtc, DateTime toUtc)
+		{
+			return (await QueryAsync<ProtocolUsageSummaryRow>(
+				$"SELECT {Col("DispatchProtocolId")} AS DispatchProtocolId, {Col("ProtocolVersionId")} AS ProtocolVersionId, CAST(SUM({Col("Opens")}) AS int) AS Opens, " +
+				$"CAST(SUM({Col("Readers")}) AS int) AS Readers, CAST(SUM({Col("Views")}) AS int) AS Views " +
+				$"FROM {Tbl("ProtocolUsageDaily")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("Day")} >= {P}From AND {Col("Day")} < {P}To " +
+				$"GROUP BY {Col("DispatchProtocolId")}, {Col("ProtocolVersionId")}",
+				new { DepartmentId = departmentId, From = DatabaseTimestamp(fromUtc.Date), To = DatabaseTimestamp(toUtc) })).ToList();
+		}
+
+		public async Task<List<ProtocolUsageDayTotal>> GetDailyAsync(int departmentId, DateTime fromUtc, DateTime toUtc)
+		{
+			return (await QueryAsync<ProtocolUsageDayTotal>(
+				$"SELECT {Col("Day")} AS Day, CAST(SUM({Col("Opens")}) AS int) AS Opens, CAST(SUM({Col("Readers")}) AS int) AS Readers, CAST(SUM({Col("Views")}) AS int) AS Views " +
+				$"FROM {Tbl("ProtocolUsageDaily")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("Day")} >= {P}From AND {Col("Day")} < {P}To " +
+				$"GROUP BY {Col("Day")} ORDER BY {Col("Day")}",
+				new { DepartmentId = departmentId, From = DatabaseTimestamp(fromUtc.Date), To = DatabaseTimestamp(toUtc) })).ToList();
+		}
+	}
+
 	/// <summary>The call rows the protocol analytics read (Protocols P5): the department's protocols on calls logged in the period.</summary>
 	public class ProtocolAnalyticsRepository : RmsRepositoryBase<CallProtocol>, IProtocolAnalyticsRepository
 	{

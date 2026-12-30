@@ -65,7 +65,8 @@ namespace Resgrid.Tests.TrainingSubmissions
 			public readonly Mock<ILearningRecordFilesRepository> FileRepository = new();
 			public readonly Mock<ILearningRecordReviewEventsRepository> HistoryRepository = new();
 
-			public World()
+			/// <param name="signatures">The e-Sign layer an approval with a proof signs through (§20); none by default.</param>
+			public World(Lazy<ISignatureService> signatures = null)
 			{
 				FileRepository.Setup(f => f.InsertAsync(It.IsAny<LearningRecordFile>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 					.ReturnsAsync((LearningRecordFile file, CancellationToken _, bool __) => { file.LearningRecordFileId = 300 + Files.Count + 1; Files.Add(file); return file; });
@@ -167,7 +168,7 @@ namespace Resgrid.Tests.TrainingSubmissions
 				Notices.Setup(n => n.NotifyReviewerDigestAsync(Dept, It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
 				Service = new TrainingSubmissionService(Ledger, Records, HistoryRepository.Object, digests.Object, Authorization.Object, Departments.Object, groups.Object,
-					roles.Object, permissions.Object, Notices.Object, events.Object);
+					roles.Object, permissions.Object, Notices.Object, events.Object, signatures);
 			}
 
 			private static LearningRecordFile Meta(LearningRecordFile f) => new LearningRecordFile

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { channelDisplayName, formatRelativeDay, groupChannels, messagePreview } from './chatFormat';
 import { useChatStore } from './useChatStore';
+import { screenText } from '../../runtime/screenText';
 import Avatar from './atoms/Avatar';
 import type { ChatChannelDto, ChatMessageDto } from './types';
 
@@ -66,10 +67,10 @@ export default function ChannelList({ channels, activeChannelId, filter, loading
     return (
       <div className="rgchat-empty" role="alert">
         <div className="rgchat-empty__icon" aria-hidden="true">⚠️</div>
-        <div>Couldn&apos;t load conversations.</div>
+        <div>{screenText('Chat.ConversationsLoadFailed', "Couldn't load conversations.")}</div>
         {onRetry && (
           <button type="button" className="rgchat-btn rgchat-btn--ghost" onClick={onRetry}>
-            Retry
+            {screenText('Chat.Retry', 'Retry')}
           </button>
         )}
       </div>
@@ -89,7 +90,7 @@ export default function ChannelList({ channels, activeChannelId, filter, loading
   const groups = groupChannels(filtered);
 
   if (groups.length === 0) {
-    return <div className="rgchat-empty">No conversations yet.</div>;
+    return <div className="rgchat-empty">{screenText('Chat.NoConversations', 'No conversations yet.')}</div>;
   }
 
   return (

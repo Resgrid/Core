@@ -17,7 +17,7 @@ $(document).ready(function () {
     function formatDuration(seconds) {
         var h = Math.floor(seconds / 3600);
         var m = Math.round((seconds % 3600) / 60);
-        if (h > 0) return h + ' hr ' + m + ' min';
+        if (h > 0) return resgrid.text('Routes.HoursMinutes', '{0} hr {1} min', h, m);
         return m + ' min';
     }
 
@@ -39,27 +39,46 @@ $(document).ready(function () {
         }
     }
 
-    // Build human-readable instruction from OSRM step
-    function buildInstruction(step) {
-        var type     = step.maneuver.type;
-        var modifier = step.maneuver.modifier || '';
-        var name     = step.name ? ' onto <strong>' + escapeHtml(step.name) + '</strong>' : '';
+    // An OSRM direction word ("slight left") in the member's language, used inside a step phrase.
+    function wayText(modifier) {
+        if (!modifier) return '';
+        var key = modifier.replace(/ (\w)/g, function (match, letter) { return letter.toUpperCase(); });
+        return resgrid.text('Routes.Way.' + key, modifier);
+    }
 
-        if (type === 'depart')  return 'Head ' + escapeHtml(modifier) + name;
-        if (type === 'arrive')  return 'Arrive at destination' + (step.name ? ': <strong>' + escapeHtml(step.name) + '</strong>' : '');
-        if (type === 'continue' || type === 'new name') return 'Continue' + name;
-        if (type === 'merge')   return 'Merge ' + escapeHtml(modifier) + name;
-        if (type === 'fork')    return 'At fork, keep ' + escapeHtml(modifier) + name;
-        if (type === 'off ramp')return 'Take the ramp ' + escapeHtml(modifier) + name;
-        if (type === 'on ramp') return 'Take the on-ramp ' + escapeHtml(modifier) + name;
-        if (type === 'end of road') return 'At end of road turn ' + escapeHtml(modifier) + name;
-        if (type === 'roundabout' || type === 'rotary') return 'Enter roundabout' + name;
-        if (type === 'exit roundabout' || type === 'exit rotary') return 'Exit roundabout' + name;
+    // The words of an OSRM step without the street name (plain text).
+    function stepPhrase(type, modifier) {
+        if (type === 'depart')  return resgrid.text('Routes.Step.Head', 'Head {0}', wayText(modifier));
+        if (type === 'merge')   return resgrid.text('Routes.Step.Merge', 'Merge {0}', wayText(modifier));
+        if (type === 'fork')    return resgrid.text('Routes.Step.Fork', 'At fork, keep {0}', wayText(modifier));
+        if (type === 'off ramp')return resgrid.text('Routes.Step.Ramp', 'Take the ramp {0}', wayText(modifier));
+        if (type === 'on ramp') return resgrid.text('Routes.Step.OnRamp', 'Take the on-ramp {0}', wayText(modifier));
+        if (type === 'end of road') return resgrid.text('Routes.Step.EndOfRoad', 'At end of road turn {0}', wayText(modifier));
+        if (type === 'roundabout' || type === 'rotary') return resgrid.text('Routes.Step.EnterRoundabout', 'Enter roundabout');
+        if (type === 'exit roundabout' || type === 'exit rotary') return resgrid.text('Routes.Step.ExitRoundabout', 'Exit roundabout');
         if (type === 'turn') {
-            var dir = modifier ? modifier.replace('slight ', 'slightly ').replace('sharp ', 'sharply ') : '';
-            return 'Turn ' + escapeHtml(dir) + name;
+            // Many languages have no "turn" form for these two, so each is a whole phrase.
+            if (modifier === 'uturn') return resgrid.text('Routes.Step.TurnAround', 'Turn uturn');
+            if (modifier === 'straight') return resgrid.text('Routes.Step.TurnStraight', 'Turn straight');
+            return resgrid.text('Routes.Step.Turn', 'Turn {0}', wayText(modifier.replace('slight ', 'slightly ').replace('sharp ', 'sharply ')));
         }
-        return 'Continue' + name;
+        return resgrid.text('Routes.Step.Continue', 'Continue');
+    }
+
+    // Build human-readable instruction (HTML) from OSRM step
+    function buildInstruction(step) {
+        var type = step.maneuver.type;
+        var name = step.name ? '<strong>' + escapeHtml(step.name) + '</strong>' : '';
+
+        if (type === 'arrive') return escapeHtml(resgrid.text('Routes.Step.Arrive', 'Arrive at destination')) + (name ? ': ' + name : '');
+
+        // A step without a direction leaves the phrase's {0} empty.
+        var phrase = escapeHtml(stepPhrase(type, step.maneuver.modifier || '').replace(/\s+/g, ' ').trim());
+        if (!name) return phrase;
+
+        return escapeHtml(resgrid.text('Mapping.StepOnto', '{0} onto {1}')).replace(/\{([01])\}/g, function (match, index) {
+            return index === '0' ? phrase : name;
+        });
     }
 
     // ── Map setup (resgrid.maps: MapLibre or Leaflet by the department's Maps.MapLibreWeb flag) ─────────────
@@ -168,7 +187,7 @@ $(document).ready(function () {
                             '<span class="stop-num">' + (legIndex + 2) + '</span>' +
                             escapeHtml(destStop.name) +
                             (destStop.address ? ' <small style="font-weight:normal;">&mdash; ' + escapeHtml(destStop.address) + '</small>' : '') +
-                            ' <span style="float:right;font-weight:normal;">' + formatDist(leg.distance) + ' &bull; ' + formatDuration(leg.duration) + '</span>' +
+                            ' <span style="float:right;font-weight:normal;">' + formatDist(leg.distance) + ' &bull; ' + escapeHtml(formatDuration(leg.duration)) + '</span>' +
                             '</div>';
                 } else if (legIndex === 0) {
                     var startStop = validStops[0];
@@ -205,7 +224,7 @@ $(document).ready(function () {
             }
 
             if (!html) {
-                html = '<p class="text-muted">No detailed steps available for this route.</p>';
+                html = '<p class="text-muted">' + escapeHtml(resgrid.text('Routes.NoSteps', 'No detailed steps available for this route.')) + '</p>';
             }
 
             $('#directionsContainer').html(html);

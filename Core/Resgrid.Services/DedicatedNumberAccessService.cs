@@ -22,14 +22,16 @@ namespace Resgrid.Services
 		private readonly ISubscriptionsService _subscriptions;
 		private readonly IDepartmentsService _departments;
 		private readonly IAddressService _addresses;
+		private readonly IAddonEntitlementService _entitlements;
 
 		public DedicatedNumberAccessService(IFeatureToggleService flags, ISubscriptionsService subscriptions, IDepartmentsService departments,
-			IAddressService addresses)
+			IAddressService addresses, IAddonEntitlementService entitlements)
 		{
 			_flags = flags;
 			_subscriptions = subscriptions;
 			_departments = departments;
 			_addresses = addresses;
+			_entitlements = entitlements;
 		}
 
 		public async Task<DedicatedNumberAccess> GetAccessAsync(int departmentId)
@@ -38,9 +40,15 @@ namespace Resgrid.Services
 			if (departmentId <= 0 || !IsBillingConfigured())
 				return access;
 
-			access.IsOffered = await FlagOnAsync(departmentId);
-			access.HasBillingRelationship = await HasEntityPlanAsync(departmentId);
-			access.HasActiveAddon = await GetActiveAddonStateAsync(departmentId) == true;
+			var (addon, paidNumbers) = await ReadAddonAsync(departmentId);
+			access = new DedicatedNumberAccess
+			{
+				AllowedCountries = Array.Empty<string>(),
+				IsOffered = await FlagOnAsync(departmentId),
+				HasBillingRelationship = await HasEntityPlanAsync(departmentId),
+				HasActiveAddon = addon == true,
+				PaidNumbers = paidNumbers
+			};
 
 			// A department that still holds the add-on keeps managing its number even after its base plan changed.
 			if (!access.HasBillingRelationship && !access.HasActiveAddon)
@@ -53,38 +61,33 @@ namespace Resgrid.Services
 
 		public async Task<bool> HasActiveAddonAsync(int departmentId) => await GetActiveAddonStateAsync(departmentId) == true;
 
-		public async Task<bool?> GetActiveAddonStateAsync(int departmentId)
+		public async Task<bool?> GetActiveAddonStateAsync(int departmentId) => (await ReadAddonAsync(departmentId)).Active;
+
+		/// <summary>The add-on state, and how many numbers its paid interval covers (1 unless it is active with a larger quantity).</summary>
+		private async Task<(bool? Active, int PaidNumbers)> ReadAddonAsync(int departmentId)
 		{
 			if (departmentId <= 0)
-				return false;
+				return (false, 1);
 
 			// Generic billing helpers synthesize free forever payments when billing is unconfigured; a paid add-on must never be granted
 			// through that fallback, and the number lifecycle must never act on it either, so the state is unknown.
+			// Self-hosted mode keeps it unknown too: numbers live on Resgrid's Twilio account, so the add-on is hosted-only (G2).
 			if (!IsBillingConfigured())
-				return null;
+				return (null, 1);
 
 			try
 			{
-				var plans = await _subscriptions.GetAllAddonPlansByTypeAsync(PlanAddonTypes.DedicatedNumber);
-				var ids = plans?.Where(x => x != null && x.AddonType == (int)PlanAddonTypes.DedicatedNumber && !string.IsNullOrWhiteSpace(x.PlanAddonId))
-					.Select(x => x.PlanAddonId).Distinct().ToList();
-				if (ids == null || ids.Count == 0)
-					return null;
-
 				// No entitlement cache: cancellation and renewal take effect on the next request.
-				var payments = await _subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, ids);
-				if (payments == null)
-					return null;
-
-				var now = DateTime.UtcNow;
-				return payments.Any(x => x != null && x.DepartmentId == departmentId && ids.Contains(x.PlanAddonId) &&
-					x.EffectiveOn != default && x.EffectiveOn <= now && x.EndingOn > now &&
-					!string.Equals(x.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase) && x.EndingOn != DateTime.MaxValue);
+				var entitlement = await _entitlements.GetAsync(departmentId, PlanAddonTypes.DedicatedNumber);
+				// Rows from before quantities were sold carry 0 or 1: one number.
+				return entitlement?.Source == AddonEntitlementSources.Billing
+					? (entitlement.AsTriState, (int)Math.Clamp(entitlement.Payment?.Quantity ?? 1, 1, int.MaxValue))
+					: (null, 1);
 			}
 			catch (Exception ex)
 			{
 				Framework.Logging.LogException(ex, $"Dedicated Number add-on state failed for DepartmentId: {departmentId}");
-				return null;
+				return (null, 1);
 			}
 		}
 
@@ -92,11 +95,11 @@ namespace Resgrid.Services
 		{
 			// The add-on first: no paid interval is "stopped" without asking about the plan, and an unknown add-on state is unknown
 			// whatever the plan read says.
-			var addon = await GetActiveAddonStateAsync(departmentId);
+			var (addon, paidNumbers) = await ReadAddonAsync(departmentId);
 			if (addon != true)
 				return new DedicatedNumberPaymentState { AddonActive = addon };
 
-			return new DedicatedNumberPaymentState { AddonActive = true, PaidEntityPlan = await GetPaidEntityPlanStateAsync(departmentId) };
+			return new DedicatedNumberPaymentState { AddonActive = true, PaidNumbers = paidNumbers, PaidEntityPlan = await GetPaidEntityPlanStateAsync(departmentId) };
 		}
 
 		/// <summary>
@@ -237,7 +240,6 @@ namespace Resgrid.Services
 			return null;
 		}
 
-		private static bool IsBillingConfigured() =>
-			!string.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl) && !string.IsNullOrWhiteSpace(ApiConfig.BackendInternalApikey);
+		private static bool IsBillingConfigured() => SelfHostedMode.IsBillingConfigured;
 	}
 }

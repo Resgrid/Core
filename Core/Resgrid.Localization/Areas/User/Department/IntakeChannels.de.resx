@@ -215,10 +215,10 @@
     <value>Telefonanruf (Sprache)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>Die private Einsatz-Eingangsnummer der Organisation im internationalen Format, zum Beispiel +17755550100. Diese Nummer legt ihren Kanal bei der Einrichtung selbst an.</value>
+    <value>Eine der privaten Einsatz-Eingangsnummern Ihrer Organisation. Jede Nummer kann einen SMS-Kanal haben; er wird beim Einrichten der Nummer angelegt.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>Die private Einsatz-Eingangsnummer der Organisation im internationalen Format. Anrufer, die keine Mitglieder sind, beantworten gesprochene Fragen der Enhanced-AI-Sprachannahme.</value>
+    <value>Eine der privaten Einsatz-Eingangsnummern Ihrer Organisation. Jede Nummer kann einen Telefonkanal haben. Anrufer, die keine Mitglieder sind, beantworten gesprochene Fragen der Enhanced-AI-Sprachannahme.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>Der Teil vor dem @. E-Mails an diesen Namen bei {0} werden zu wartenden Einsätzen. Er muss sich von der Alarmierungs-E-Mail-Adresse Ihrer Organisation unterscheiden.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>Einstellungen öffnen</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>Der E-Mail-Eingang funktioniert nur über die Domain von Resgrid. Geben Sie den Teil vor dem @ oder eine Adresse bei {0} ein.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Wählen Sie eine Telefonnummer, die Resgrid für Ihre Organisation eingerichtet hat. Nachrichten und Anrufe an andere Nummern erreichen den Eingang nie.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Ihre Organisation hat keine aktive private Einsatz-Eingangsnummer für diesen Kanaltyp.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Nummer einrichten</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>Ein anderer Eingangskanal hat bereits diesen Namen. Wählen Sie einen anderen Namen.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Optional. Wofür dieser Kanal dient, zum Beispiel für welchen Standort oder Partner. Nur Ihre Administratoren sehen sie.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (verwendet von {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Jede Nummer Ihrer Organisation hat bereits einen Kanal dieses Typs. Jede Nummer kann einen SMS-Kanal und einen Telefonkanal haben.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>Ihre Nummern und deren Kanäle ansehen</value>
   </data>
 </root>

@@ -7,6 +7,7 @@ import { useChatStore, shallowArrayEqual } from './useChatStore';
 import { newClientMessageId } from './chatFormat';
 import ConversationView from './ConversationView';
 import type { ComposerSendPayload } from './atoms/Composer';
+import { screenText } from '../../runtime/screenText';
 
 const EMPTY_MESSAGES: ChatMessageDto[] = [];
 const BOT_TYPING_TIMEOUT_MS = 60000;
@@ -20,7 +21,7 @@ function toChannelDto(info: ChatbotChannelInfo): ChatChannelDto {
     ChatChannelId: info.ChatChannelId,
     ChannelType: ChatChannelType.Chatbot,
     Name: info.Name,
-    Topic: 'Resgrid AI assistant',
+    Topic: screenText('Chat.AssistantTopic', 'Resgrid AI assistant'),
     GroupId: null,
     CallId: null,
     CommandStructureNodeId: null,
@@ -84,7 +85,7 @@ export default function ChatbotElement(_props: ChatbotElementProps) {
         return;
       }
       const clientMessageId = newClientMessageId();
-      upsertMessage(createOptimisticMessage(channelId, 0, currentUserId, 'You', payload.body, clientMessageId));
+      upsertMessage(createOptimisticMessage(channelId, 0, currentUserId, screenText('Chat.You', 'You'), payload.body, clientMessageId));
       setBotTyping(channelId, true);
       if (botTypingRef.current) {
         clearTimeout(botTypingRef.current);
@@ -120,7 +121,7 @@ export default function ChatbotElement(_props: ChatbotElementProps) {
   if (ready && !available) {
     return (
       <div className="rgchat-root">
-        <div className="rgchat-empty">The assistant is not enabled for this department.</div>
+        <div className="rgchat-empty">{screenText('Chat.AssistantNotEnabled', 'The assistant is not enabled for this department.')}</div>
       </div>
     );
   }
@@ -154,8 +155,8 @@ export default function ChatbotElement(_props: ChatbotElementProps) {
             <button
               type="button"
               className="rgchat-iconbtn rgchat-iconbtn--inherit"
-              title="New conversation"
-              aria-label="New assistant conversation"
+              title={screenText('Chat.NewConversation', 'New conversation')}
+              aria-label={screenText('Chat.NewAssistantConversation', 'New assistant conversation')}
               onClick={() => void startNewConversation()}
             >
               ＋

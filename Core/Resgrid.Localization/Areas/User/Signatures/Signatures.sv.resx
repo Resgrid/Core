@@ -1344,4 +1344,300 @@
   <data name="RefusalSendLimitReached" xml:space="preserve">
     <value>Din avdelning har nått sin sändningsgräns för tillfället, så signeringslänken skickades inte. Försök igen senare eller kontakta Resgrids support om du behöver skicka fler.</value>
   </data>
+  <data name="SealReaderTrustHint" xml:space="preserve">
+    <value>Adobe Reader och andra PDF-läsare visar sigillets undertecknare som inte verifierad (”giltighet okänd”) tills de litar på den här webbplatsens sigillcertifikat; sigillet upptäcker ändå en ändrad fil. Certifikatet och stegen för att lita på det finns på Resgrids förtroendesida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignButton" xml:space="preserve">
+    <value>Signera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedByOn" xml:space="preserve">
+    <value>Signerad av {0} den {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointNotYours" xml:space="preserve">
+    <value>Du kan inte signera detta nu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointSigned" xml:space="preserve">
+    <value>Signerat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointStepUpRequired" xml:space="preserve">
+    <value>Den här signaturen kräver att du verifierar din identitet igen (step-up eller nyckel). Signera igen för att fortsätta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNone" xml:space="preserve">
+    <value>Signaturen sparades inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedUnknownPoint" xml:space="preserve">
+    <value>Det här objektet kan inte signeras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotFound" xml:space="preserve">
+    <value>Objektet som ska signeras hittades inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotAllowed" xml:space="preserve">
+    <value>Du får inte signera detta nu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedAlreadySigned" xml:space="preserve">
+    <value>Du har redan signerat den här versionen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedRefused" xml:space="preserve">
+    <value>Signaturen avvisades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedModuleRefused" xml:space="preserve">
+    <value>Beslutet kunde inte registreras, så signaturen ogiltigförklarades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentReportApprovalStatement" xml:space="preserve">
+    <value>Jag godkänner insatsrapport {0} (revision {1}, innehållskod {2}) som korrekt och fullständig för utgivning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalTitle" xml:space="preserve">
+    <value>Godkänn post {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalStatement" xml:space="preserve">
+    <value>Jag godkänner post {0} som granskad (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalAuthorCannotApprove" xml:space="preserve">
+    <value>Postens författare kan inte godkänna den; en annan godkännare måste signera.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureTitle" xml:space="preserve">
+    <value>Signera {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureStatement" xml:space="preserve">
+    <value>Jag signerar {0} och bekräftar postens innehåll så som det visas (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceTitle" xml:space="preserve">
+    <value>Utfärda tillstånd {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceStatement" xml:space="preserve">
+    <value>Jag godkänner och utfärdar tillstånd {0} så som det granskats (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalTitle" xml:space="preserve">
+    <value>Godkänn slutsatserna för ärende {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalStatement" xml:space="preserve">
+    <value>Jag godkänner slutsatserna som registrerats för utredningsärende {0} (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalTitle" xml:space="preserve">
+    <value>Godkänn utlämnande {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalStatement" xml:space="preserve">
+    <value>Jag godkänner utlämnandet av produktion {0} så som den förberetts (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceTitle" xml:space="preserve">
+    <value>Godkänn villkoren för {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceStatement" xml:space="preserve">
+    <value>Jag godkänner villkoren för {0} för avdelningens räkning (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalTitle" xml:space="preserve">
+    <value>Godkänn kostnaden för arbetsorder {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalStatement" xml:space="preserve">
+    <value>Jag godkänner den begärda kostnaden för arbetsorder {0} (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationTitle" xml:space="preserve">
+    <value>Verifiera arbetsorder {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationStatement" xml:space="preserve">
+    <value>Jag verifierar att arbetet på arbetsorder {0} är slutfört så som registrerats (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessTitle" xml:space="preserve">
+    <value>Bevittna inventering {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessStatement" xml:space="preserve">
+    <value>Jag bevittnade inventering {0} och bekräftar de räknade mängderna så som de registrerats (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureTitle" xml:space="preserve">
+    <value>Signera tidsrapport {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureStatement" xml:space="preserve">
+    <value>Jag signerar tidsrapport {0} och bekräftar dess timmar, utrustning och avgifter så som de registrerats (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationTitle" xml:space="preserve">
+    <value>Intyga {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationStatement" xml:space="preserve">
+    <value>Jag intygar att efterlevnadsdokument {0} är aktuellt och korrekt så som det laddats upp (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureTitle" xml:space="preserve">
+    <value>Signera taxeprofil {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureStatement" xml:space="preserve">
+    <value>Jag signerar taxeprofil {0} så som den granskats för Cal OES-ersättning (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureTitle" xml:space="preserve">
+    <value>Signera F-42 för {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureStatement" xml:space="preserve">
+    <value>Jag signerar F-42-posten för {0} som den insatta myndighetens undertecknare (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalTitle" xml:space="preserve">
+    <value>Godkänn tidspost {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalStatement" xml:space="preserve">
+    <value>Jag godkänner incidentens tidspost {0} så som den intygats (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalTitle" xml:space="preserve">
+    <value>Godkänn frisläppning för {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalStatement" xml:space="preserve">
+    <value>Jag godkänner avvecklingen av {0} så som planerats (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationTitle" xml:space="preserve">
+    <value>Jävsintyg för {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationStatement" xml:space="preserve">
+    <value>Jag intygar att jag inte är jävig i inköpsanmodan {0} (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceTitle" xml:space="preserve">
+    <value>Godkänn mottagning {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceStatement" xml:space="preserve">
+    <value>Jag godkänner mottagning {0} och bekräftar att varorna eller tjänsterna tagits emot så som registrerats (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalTitle" xml:space="preserve">
+    <value>Andra godkännandet för importkörning {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalStatement" xml:space="preserve">
+    <value>Jag ger det andra godkännandet för importkörning {0} så som den förhandsgranskats (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationTitle" xml:space="preserve">
+    <value>Verifiera utbildning {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationStatement" xml:space="preserve">
+    <value>Jag verifierar utbildningsinlämning {0} så som den granskats (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalTitle" xml:space="preserve">
+    <value>Godkänn byte {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalStatement" xml:space="preserve">
+    <value>Jag godkänner passbytet {0} (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffTitle" xml:space="preserve">
+    <value>Logga ut från larmoperatörsplatsen {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffStatement" xml:space="preserve">
+    <value>Jag loggar ut från larmoperatörsplatsen för {0} (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotReady" xml:space="preserve">
+    <value>Detta kan inte signeras i sitt nuvarande läge.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotAllowed" xml:space="preserve">
+    <value>Du har inte behörighet att signera detta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonSeparation" xml:space="preserve">
+    <value>Medlemmen som förberedde eller begärde detta kan inte signera det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonDecided" xml:space="preserve">
+    <value>Detta har redan beslutats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointLmsClassRosterSignOffStatement" xml:space="preserve">
+    <value>Jag signerar deltagarlistan för {0} den {1}: {2} närvarande, så som registrerats (innehållskod {3}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationStatement" xml:space="preserve">
+    <value>Jag intygar att {0} undertecknade en papperskopia av {1} (innehållskod {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationProtectedStatement" xml:space="preserve">
+    <value>Jag intygar att personen vars namn jag registrerade undertecknade en papperskopia av {0} (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureTitle" xml:space="preserve">
+    <value>Undertecknat på papper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureHelp" xml:space="preserve">
+    <value>Använd detta när personen undertecknade en papperskopia i stället för att signera i Resgrid. Registrera personens namn; ditt eget intygande sparas med det och är knutet till den här versionen. Spara papperskopian enligt er arkivpolicy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameLabel" xml:space="preserve">
+    <value>Namn på personen som undertecknade</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureSubmit" xml:space="preserve">
+    <value>Registrera pappersunderskrift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecorded" xml:space="preserve">
+    <value>Pappersunderskrift registrerad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureListTitle" xml:space="preserve">
+    <value>Pappersunderskrifter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecordedBy" xml:space="preserve">
+    <value>Registrerad av {0} den {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameRequired" xml:space="preserve">
+    <value>Ange namnet på personen som undertecknade (högst 200 tecken).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureUnavailable" xml:space="preserve">
+    <value>Det här objektet tar inte emot en pappersunderskrift eller hittades inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNotRecorded" xml:space="preserve">
+    <value>Namnet kunde inte sparas på det här objektet, så inget registrerades.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

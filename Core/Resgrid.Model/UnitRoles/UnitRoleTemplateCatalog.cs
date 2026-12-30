@@ -47,6 +47,26 @@ namespace Resgrid.Model.UnitRoles
 			return All.Where(t => terms.All(term => t.SearchText.Contains(term))).ToList();
 		}
 
+		/// <summary>The text fields of a template. A seat's suggested personnel role is matched by name, so <see cref="PersonnelRoleNames"/> translates it.</summary>
+		public static readonly ISet<string> TextProperties = SeedContentLocalization.Properties("Name", "Category", "Description");
+
+		/// <summary>A template in a language: a translated copy, or the template itself when the language ships no variant.</summary>
+		public static UnitRoleTemplate Localized(UnitRoleTemplate template, string culture)
+		{
+			var localized = SeedContentLocalization.Localize(template, SeedContentLocalization.UnitRoleTemplates, culture, TextProperties, template?.Id);
+			if (localized != null && !ReferenceEquals(localized, template))
+				localized.AlsoSearch = template.SearchText;
+			return localized;
+		}
+
+		/// <summary>The names a department may use for a seat's suggested personnel role: the translated name first, then the English one.</summary>
+		public static string[] PersonnelRoleNames(UnitRoleTemplateRole role, string culture) => string.IsNullOrWhiteSpace(role?.SuggestedPersonnelRole)
+			? Array.Empty<string>() : SeedContentLocalization.WithTranslated(new[] { role.SuggestedPersonnelRole }, SeedContentLocalization.UnitRoleTemplates, culture);
+
+		/// <summary>Every English text of the catalog, suggested personnel roles included (what the translations cover).</summary>
+		public static IReadOnlyList<string> AllText() => All.SelectMany(t => SeedContentLocalization.CollectObject(t, TextProperties)
+			.Concat(t.Roles.Select(r => r.SuggestedPersonnelRole).Where(r => !string.IsNullOrWhiteSpace(r)))).Distinct().ToList();
+
 		#region Builders
 
 		private static UnitRoleTemplateRole R(string name, string suggestedPersonnelRole = null, bool required = false)

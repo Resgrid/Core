@@ -38,7 +38,7 @@
                         <dt>@localizer["ColCategory"]</dt>
                         <dd>
                             @if (string.IsNullOrEmpty(task.CategoryName)) { <span class="text-muted">@localizer["NoCategory"]</span> }
-                            else { @if (color != null) { <i class="fa fa-circle" style="color: @color" aria-hidden="true"></i> } @task.CategoryName }
+                            else { @if (color != null) { <i class="fa fa-circle" style="color: @color" aria-hidden="true"></i> } @BuiltInNames.Translate(task.CategoryName) }
                         </dd>
                         <dt>@localizer["ColDue"]</dt>
                         <dd>

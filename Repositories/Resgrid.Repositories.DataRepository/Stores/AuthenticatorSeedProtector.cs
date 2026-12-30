@@ -110,21 +110,37 @@ namespace Resgrid.Repositories.DataRepository.Stores
 				if (payload.Length < NonceSize + TagSize)
 					return new AuthenticatorSeedRead { Failed = true };
 
-				var cipher = new byte[payload.Length - NonceSize - TagSize];
-				var plain = new byte[cipher.Length];
-				Buffer.BlockCopy(payload, NonceSize + TagSize, cipher, 0, cipher.Length);
-				using (var aes = new AesGcm(key, TagSize))
-					aes.Decrypt(payload.AsSpan(0, NonceSize), cipher, payload.AsSpan(NonceSize, TagSize), plain, AssociatedData(userId, use, keyId));
+				var associatedData = AssociatedData(userId, use, keyId);
+				if (TryDecrypt(key, payload, associatedData, out var seed))
+					return new AuthenticatorSeedRead { Value = seed, NeedsRewrap = !string.Equals(keyId, ActiveKeyId, StringComparison.Ordinal) };
 
-				return new AuthenticatorSeedRead
-				{
-					Value = Encoding.UTF8.GetString(plain),
-					NeedsRewrap = !string.Equals(keyId, ActiveKeyId, StringComparison.Ordinal)
-				};
+				// The derived key keeps its id when the master key changes, so a seed from before the change is tried under the old one.
+				if (keyId == MasterDerivedKeyId && SecurityConfig.HasPreviousEncryptionKey() &&
+					TryDecrypt(DerivedKey(SecurityConfig.PreviousEncryptionKey, SecurityConfig.PreviousEncryptionSalt()), payload, associatedData, out seed))
+					return new AuthenticatorSeedRead { Value = seed, NeedsRewrap = true };
+
+				return new AuthenticatorSeedRead { Failed = true };
 			}
-			catch (Exception ex) when (ex is FormatException or CryptographicException)
+			catch (FormatException)
 			{
 				return new AuthenticatorSeedRead { Failed = true };
+			}
+		}
+
+		private static bool TryDecrypt(byte[] key, byte[] payload, byte[] associatedData, out string seed)
+		{
+			var plain = new byte[payload.Length - NonceSize - TagSize];
+			try
+			{
+				using var aes = new AesGcm(key, TagSize);
+				aes.Decrypt(payload.AsSpan(0, NonceSize), payload.AsSpan(NonceSize + TagSize), payload.AsSpan(NonceSize, TagSize), plain, associatedData);
+				seed = Encoding.UTF8.GetString(plain);
+				return true;
+			}
+			catch (CryptographicException)
+			{
+				seed = null;
+				return false;
 			}
 		}
 
@@ -174,11 +190,14 @@ namespace Resgrid.Repositories.DataRepository.Stores
 			// The master-derived key stays readable while the master key is configured, so seeds written before a ring existed
 			// keep working until they are re-encrypted.
 			if (keyId == MasterDerivedKeyId && HasMasterKey)
-				return HKDF.DeriveKey(HashAlgorithmName.SHA256, Encoding.UTF8.GetBytes(SecurityConfig.EncryptionKey), 32,
-					Encoding.UTF8.GetBytes(SecurityConfig.EncryptionSaltValue ?? string.Empty), Encoding.UTF8.GetBytes("Resgrid.AuthenticatorSeed.m1"));
+				return DerivedKey(SecurityConfig.EncryptionKey, SecurityConfig.EncryptionSaltValue);
 
 			return null;
 		}
+
+		private static byte[] DerivedKey(string masterKey, string salt) =>
+			HKDF.DeriveKey(HashAlgorithmName.SHA256, Encoding.UTF8.GetBytes(masterKey), 32,
+				Encoding.UTF8.GetBytes(salt ?? string.Empty), Encoding.UTF8.GetBytes("Resgrid.AuthenticatorSeed.m1"));
 
 		private static (Dictionary<string, byte[]> Ring, List<string> Problems) ParseRing(string configured)
 		{

@@ -52,6 +52,7 @@
             {
                 <span>@approvalText["SealedNote"]</span>
                 <a asp-area="User" asp-controller="SealedDocuments" asp-action="Download" asp-route-id="@view.Sealed.SealedDocumentId">@approvalText["DownloadSealedLink"]</a>
+                @await Html.PartialAsync("~/Areas/User/Views/Shared/_SealReaderTrustHint.cshtml")
             }
             else
             {

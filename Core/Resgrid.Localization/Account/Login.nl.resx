@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CompletedInviteHeader" xml:space="preserve">
+    <value>Uitnodiging voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteInviteHeader" xml:space="preserve">
+    <value>Uitnodiging voltooien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteInviteText1" xml:space="preserve">
+    <value>Geef de gegevens op om uw eigen Resgrid-account aan te maken en lid te worden van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteInviteText2" xml:space="preserve">
+    <value>De gegevens die u opgeeft, worden gebruikt om uw account in Resgrid aan te maken. Hebt u al een account, dan wordt uw bestaande account via deze uitnodiging aan de organisatie gekoppeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteInviteText3" xml:space="preserve">
+    <value>Lukt het niet om de uitnodiging te voltooien of ondervindt u problemen, neem dan contact op met de beheerder van de organisatie van de uitnodiging. Die kan uw account indien nodig handmatig toevoegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteInviteDepartmentFull" xml:space="preserve">
+    <value>Deze organisatie kan momenteel geen nieuwe leden opnemen: de personeelslimiet van het abonnement is bereikt of het abonnement kon niet worden gecontroleerd. Neem contact op met de beheerder van de organisatie die u heeft uitgenodigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmPassword" xml:space="preserve">
+    <value>Wachtwoord bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Een account aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentName" xml:space="preserve">
+    <value>Naam van de organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DontHaveAccount" xml:space="preserve">
+    <value>Hebt u nog geen account?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>E-mailadres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>Voornaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgotPassword" xml:space="preserve">
+    <value>Gebruikersnaam of wachtwoord vergeten?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GoBack" xml:space="preserve">
+    <value>Teruggaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InviteCompletedInfo" xml:space="preserve">
+    <value>Het lijkt erop dat deze uitnodiging al is voltooid. Klopt dat niet, vraag uw organisatie dan om een nieuwe uitnodiging. Anders kunt u aanmelden met uw gebruikersnaam en wachtwoord.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InviteCompletedNotice" xml:space="preserve">
+    <value>De Resgrid-uitnodiging is al voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>Achternaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockedOutHeader" xml:space="preserve">
+    <value>Geblokkeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockedOutText" xml:space="preserve">
+    <value>Dit account is geblokkeerd. Probeer over 30 minuten opnieuw aan te melden. Let op: support kan een account niet voor u deblokkeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogIn" xml:space="preserve">
+    <value>Aanmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMessage1" xml:space="preserve">
+    <value>Voer uw gebruikersnaam en wachtwoord in om aan te melden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMessage2" xml:space="preserve">
+    <value>Is uw organisatie al geregistreerd, vraag dan de beheerder van die organisatie om een uitnodiging.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMessage3" xml:space="preserve">
+    <value>Is uw organisatie nog niet geregistreerd bij Resgrid, dan kunt u een nieuw account aanmaken, waarmee ook de organisatie voor u wordt aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoginMessage4" xml:space="preserve">
+    <value>Gepland onderhoud vindt plaats in een vast wekelijks tijdvenster, dinsdag van 22.00 uur tot middernacht (Pacific Time), en wordt vooraf aangekondigd op de SLA-statuspagina. Uitzonderlijke langere onderhoudsvensters (maximaal 4 uur, hoogstens één keer per kwartaal) worden minstens 5 werkdagen vooraf aangekondigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogOnHeader" xml:space="preserve">
+    <value>Aanmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingInviteBody" xml:space="preserve">
+    <value>We konden uw Resgrid-uitnodiging helaas niet vinden. Vraag uw organisatie om een nieuwe te sturen. Hebt u al een Resgrid-account, dan kunt u hieronder aanmelden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingInviteHeader" xml:space="preserve">
+    <value>Uitnodiging ontbreekt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingInviteTopText" xml:space="preserve">
+    <value>Uw Resgrid-uitnodiging is niet gevonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice" xml:space="preserve">
+    <value>Kennisgeving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Wachtwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasswordHelp" xml:space="preserve">
+    <value>Wachtwoorden moeten minstens 8 tekens lang zijn en een cijfer, een hoofdletter en een kleine letter bevatten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivacyPolicy" xml:space="preserve">
+    <value>privacybeleid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoverAccountSuccess" xml:space="preserve">
+    <value>Als een account dat e-mailadres gebruikt, hebben we naar dat adres een link gestuurd om een nieuw wachtwoord te kiezen, samen met de gebruikersnaam van het account. De link kan één keer worden gebruikt en in de e-mail staat hoe lang hij geldig blijft. Het kan enkele minuten duren voordat de e-mail aankomt; is hij niet aangekomen, controleer dan uw map met spam of ongewenste e-mail voordat u een nieuwe link aanvraagt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoverAccountText" xml:space="preserve">
+    <value>Voer het e-mailadres van uw Resgrid-account in. We mailen u een link om een nieuw wachtwoord te kiezen, samen met uw gebruikersnaam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecoveryAccountHeader" xml:space="preserve">
+    <value>Account herstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegisterHeader" xml:space="preserve">
+    <value>Registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegisterText1" xml:space="preserve">
+    <value>Registreren bij Resgrid is zo eenvoudig als 1, 2, 3!</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegisterText2" xml:space="preserve">
+    <value>Laat één persoon van uw organisatie dit formulier invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegisterText3" xml:space="preserve">
+    <value>Na de registratie kunt u mensen uitnodigen of toevoegen via de pagina Personeel in de app</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegisterText4" xml:space="preserve">
+    <value>Klaar! Slechts één persoon hoeft de organisatie te registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegisterText5" xml:space="preserve">
+    <value>Als iemand in uw organisatie &lt;b&gt;al een account bij Resgrid heeft&lt;/b&gt; en u Resgrid samen wilt gebruiken, laat die persoon u dan uitnodigen voor zijn of haar organisatie in plaats van een nieuwe aan te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resgister" xml:space="preserve">
+    <value>Registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignUpTerms1" xml:space="preserve">
+    <value>Door te registreren aanvaardt u</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TermsOfUse" xml:space="preserve">
+    <value>gebruiksvoorwaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DiscountCode" xml:space="preserve">
+    <value>Kortingscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AffiliateCode" xml:space="preserve">
+    <value>Partner-/accountcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Region" xml:space="preserve">
+    <value>Regio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportInviteText" xml:space="preserve">
+    <value>{0} heeft een Resgrid-account voor u aangemaakt. Kies een wachtwoord om voor het eerst aan te melden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportInviteUserName" xml:space="preserve">
+    <value>Uw gebruikersnaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportInviteSetPassword" xml:space="preserve">
+    <value>Wachtwoord instellen en aanmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportJoinText" xml:space="preserve">
+    <value>{0} heeft u uitgenodigd om lid te worden met uw bestaande Resgrid-account.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportJoinSignIn" xml:space="preserve">
+    <value>Aanmelden om te aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportJoinAccept" xml:space="preserve">
+    <value>Lid worden van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportJoinWrongAccount" xml:space="preserve">
+    <value>Deze uitnodiging is naar een ander e-mailadres verzonden. Meld u aan met het account waarnaar ze is verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportInviteFailed" xml:space="preserve">
+    <value>Deze uitnodiging kan niet meer worden aanvaard. Neem contact op met de beheerder die u heeft uitgenodigd.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

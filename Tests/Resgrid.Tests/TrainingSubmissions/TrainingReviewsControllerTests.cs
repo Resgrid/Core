@@ -61,6 +61,7 @@ namespace Resgrid.Tests.TrainingSubmissions
 					new Claim(ClaimTypes.PrimaryGroupSid, DepartmentId.ToString())
 				}, "test"))
 			};
+			httpContext.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("10.0.0.5");
 			Resgrid.Web.Helpers.ClaimsAuthorizationHelper._httpContextAccessor = new HttpContextAccessor { HttpContext = httpContext };
 			ClaimsAuthorizationHelper._httpContextAccessor = new HttpContextAccessor { HttpContext = httpContext };
 			_activity = new Activity("TrainingReviewsControllerTests").Start();
@@ -133,11 +134,11 @@ namespace Resgrid.Tests.TrainingSubmissions
 			refused.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("Review");
 			_controller.TempData["TrainingReviewsError"].Should().Be("text:learning_record_reason_required");
 
-			_submissions.Setup(x => x.ApproveAsync(DepartmentId, 9, UserId, "ok", 2.5m, It.IsAny<CancellationToken>()))
+			_submissions.Setup(x => x.ApproveAsync(DepartmentId, 9, UserId, "ok", 2.5m, It.IsAny<CancellationToken>(), It.Is<SignatureProof>(p => p != null && p.UserId == UserId)))
 				.ReturnsAsync(new TrainingSubmissionOutcome { Record = new LearningRecord { LearningRecordId = 9 }, ReviewRequired = true });
 			(await _controller.Approve(9, "ok", 2.5m, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("Index");
 			(await _controller.Approve(9, "ok", 5000m, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("Review");
-			_submissions.Verify(x => x.ApproveAsync(DepartmentId, 9, UserId, "ok", 5000m, It.IsAny<CancellationToken>()), Times.Never);
+			_submissions.Verify(x => x.ApproveAsync(DepartmentId, 9, UserId, "ok", 5000m, It.IsAny<CancellationToken>(), It.IsAny<SignatureProof>()), Times.Never);
 
 			_submissions.Setup(x => x.RequestInfoAsync(DepartmentId, 404, UserId, "x", It.IsAny<CancellationToken>())).ReturnsAsync(TrainingSubmissionOutcome.Fail("learning_record_not_found"));
 			(await _controller.RequestInfo(404, "x", CancellationToken.None)).Should().BeOfType<NotFoundResult>();

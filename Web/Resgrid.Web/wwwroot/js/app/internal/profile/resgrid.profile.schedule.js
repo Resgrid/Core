@@ -14,24 +14,24 @@ var resgrid;
                     },
                     pageLength: 50,
                     columns: [
-                        { data: 'ScheduleType', title: 'Type' },
-                        { data: 'IsActive', title: 'Active' },
-                        { data: 'SpecifcDate', title: 'Date' },
-                        { data: 'DaysOfWeek', title: 'Days Of Week' },
-                        { data: 'Data', title: 'Staffing To', render: resgrid.textCell },
+                        { data: 'ScheduleType', title: resgrid.text('Type', 'Type') },
+                        { data: 'IsActive', title: resgrid.text('Active', 'Active') },
+                        { data: 'SpecifcDate', title: resgrid.text('Date', 'Date') },
+                        { data: 'DaysOfWeek', title: resgrid.text('Schedule.DaysOfWeek', 'Days Of Week') },
+                        { data: 'Data', title: resgrid.text('Schedule.StaffingTo', 'Staffing To'), render: resgrid.textCell },
                         {
                             data: null,
-                            title: 'Actions',
+                            title: resgrid.text('Actions', 'Actions'),
                             orderable: false,
                             searchable: false,
                             render: function (data, type, row) {
-                                var html = '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Profile/EditStaffingSchedule/' + row.ScheduleId + '">Edit</a> ';
+                                var html = '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Profile/EditStaffingSchedule/' + row.ScheduleId + '">' + resgrid.escapeHtml(resgrid.text('Edit', 'Edit')) + '</a> ';
                                 if (row.IsActive) {
-                                    html += '<a class="btn btn-sm btn-warning" onclick="resgrid.profile.schedule.deactivateSchedule(' + row.ScheduleId + ');">Deactivate</a> ';
+                                    html += '<a class="btn btn-sm btn-warning" onclick="resgrid.profile.schedule.deactivateSchedule(' + row.ScheduleId + ');">' + resgrid.escapeHtml(resgrid.text('Deactivate', 'Deactivate')) + '</a> ';
                                 } else {
-                                    html += '<a class="btn btn-sm btn-success" onclick="resgrid.profile.schedule.activateSchedule(' + row.ScheduleId + ');">Activate</a> ';
+                                    html += '<a class="btn btn-sm btn-success" onclick="resgrid.profile.schedule.activateSchedule(' + row.ScheduleId + ');">' + resgrid.escapeHtml(resgrid.text('Activate', 'Activate')) + '</a> ';
                                 }
-                                html += '<a class="btn btn-sm btn-danger" onclick="resgrid.profile.schedule.deleteSchedule(' + row.ScheduleId + ');">Delete</a>';
+                                html += '<a class="btn btn-sm btn-danger" onclick="resgrid.profile.schedule.deleteSchedule(' + row.ScheduleId + ');">' + resgrid.escapeHtml(resgrid.text('Delete', 'Delete')) + '</a>';
                                 return html;
                             }
                         }
@@ -67,7 +67,7 @@ var resgrid;
             }
             schedule.deactivateSchedule = deactivateSchedule;
             function deleteSchedule(scheduleId) {
-                if (confirm("Are you sure you want to delete this schedule?")) {
+                if (confirm(resgrid.text('Schedule.DeleteConfirm', 'Are you sure you want to delete this schedule?'))) {
                     $.ajax({
                         url: resgrid.absoluteBaseUrl + '/User/Profile/DeleteSchedule',
                         contentType: 'application/x-www-form-urlencoded; charset=UTF-8',

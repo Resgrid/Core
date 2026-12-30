@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LaborReports" xml:space="preserve">
+    <value>Arbeidsrapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborReportsHelp" xml:space="preserve">
+    <value>Uren uit urenstaten van Workforce Pro voor de leden die u beheert of van wie u de urenstaten goedkeurt. Alleen uren: loonbedragen staan nooit in deze rapporten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborHours" xml:space="preserve">
+    <value>Arbeidsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborHoursHelp" xml:space="preserve">
+    <value>Uren per lid en loonperiode uit elke urenstaat waarvan de loonperiode met het bereik overlapt. Elke urenstaat wordt volledig getoond, met zijn status.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkingTime" xml:space="preserve">
+    <value>Gemiddelde arbeidstijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkingTimeHelp" xml:space="preserve">
+    <value>Gemiddelde wekelijkse arbeidstijd per lid over een referentieperiode, getoetst aan een weeklimiet (Europese arbeidstijdenrichtlijn en Britse Working Time Regulations).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenReport" xml:space="preserve">
+    <value>Rapport openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>Maximaal 400 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Elke groep binnen uw bereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Rapport maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>CSV downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToReports" xml:space="preserve">
+    <value>Terug naar arbeidsrapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeParameters" xml:space="preserve">
+    <value>Parameters wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Loonperiode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Totaal aantal uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegularHours" xml:space="preserve">
+    <value>Gewone uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Uren aan dubbel loon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveHours" xml:space="preserve">
+    <value>Verlof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherHours" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompEarnedHours" xml:space="preserve">
+    <value>Opgebouwde inhaalrust</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateSubmitted" xml:space="preserve">
+    <value>Ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateApproved" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Vergrendeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateExported" xml:space="preserve">
+    <value>Geëxporteerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimecardSummary" xml:space="preserve">
+    <value>{0} urenstaten voor {1} leden, {2} tot {3}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTimecards" xml:space="preserve">
+    <value>Geen urenstaten binnen uw bereik overlappen met deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Referentieperiode eindigt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Weeks" xml:space="preserve">
+    <value>Referentieperiode (weken)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeksHelp" xml:space="preserve">
+    <value>1 tot 52 weken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyLimit" xml:space="preserve">
+    <value>Weeklimiet (uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkedHours" xml:space="preserve">
+    <value>Gewerkte uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveNotCounted" xml:space="preserve">
+    <value>Verlof (niet meegeteld)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AverageWeekly" xml:space="preserve">
+    <value>Gemiddelde per week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HighestWeek" xml:space="preserve">
+    <value>Hoogste week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysCovered" xml:space="preserve">
+    <value>Dagen met een urenstaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptedOut" xml:space="preserve">
+    <value>Afstandsverklaring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutWhole" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutPart" xml:space="preserve">
+    <value>Deel van de periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutNone" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverLimit" xml:space="preserve">
+    <value>Boven de limiet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithinLimit" xml:space="preserve">
+    <value>Binnen de limiet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodSummary" xml:space="preserve">
+    <value>{0} tot {1} ({2} weken), weeklimiet {3} uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverLimitSummary" xml:space="preserve">
+    <value>{0} van {1} leden zitten gemiddeld boven de weeklimiet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromRuleSet" xml:space="preserve">
+    <value>De referentieperiode en de limiet zijn overgenomen uit de controle van het voortschrijdend gemiddelde in de regelset {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Geen urenstaten binnen uw bereik vallen in deze referentieperiode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Hoe dit wordt berekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodText" xml:space="preserve">
+    <value>Gewerkte uren zijn de regels op de urenstaten van elk lid met een datum binnen de referentieperiode: ingeroosterde en geprikte tijd, terugroepingen, verlengde diensten, opleidingen en andere gewerkte tijd, met inbegrip van een geruilde shift die voor iemand anders is gewerkt. Verlof, niet-gewerkte feestdagen, uitbetalingen, vergoedingen, toeslagen en weggeruilde shifts worden niet meegeteld. Het gemiddelde is het aantal gewerkte uren gedeeld door het aantal weken; dagen zonder urenstaat tellen als nul uren. Eén limiet en één referentieperiode gelden voor elk getoond lid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodLeave" xml:space="preserve">
+    <value>Sommige regels laten dagen jaarlijks verlof, ziekteverlof en familiaal verlof buiten de referentieperiode en verlengen die met hetzelfde aantal dagen. Dit rapport doet dat niet, dus controleer leden die dicht bij de limiet zitten handmatig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Geen juridisch advies. 48 uur en 17 weken zijn gebruikelijke vertrekpunten uit de Europese arbeidstijdenrichtlijn en de Britse Working Time Regulations, niet de regel voor uw organisatie. Limieten, referentieperiodes, vrijstellingen en afstandsverklaringen verschillen per rechtsgebied, sector en overeenkomst en veranderen in de loop van de tijd. Toets de limiet, de referentieperiode en elke afstandsverklaring aan de wetgeving van uw rechtsgebied, uw arbeidsovereenkomsten en uw juridisch adviseur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid berekent; uw organisatie bevestigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursOnly" xml:space="preserve">
+    <value>Alleen uren: loonbedragen worden nooit opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleHint" xml:space="preserve">
+    <value>Wilt u deze rapporten per e-mail ontvangen, plan ze dan in op de pagina Rapportering van uw profiel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleNameLaborHours" xml:space="preserve">
+    <value>Arbeidsuren (Workforce Pro)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleNameWorkingTime" xml:space="preserve">
+    <value>Gemiddelde arbeidstijd (Workforce Pro)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>De arbeidsrapporten kunnen niet worden ingepland: Workforce Pro heeft geen licentie, urenstaten zijn uitgeschakeld, of u mag noch de looninstellingen beheren, noch urenstaten goedkeuren. Kies een ander rapport, of ga terug en deactiveer deze planning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>{0} tot {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

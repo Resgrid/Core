@@ -278,6 +278,12 @@
   <data name="NextStatusesLabel" xml:space="preserve">
     <value>Następne statusy</value>
   </data>
+  <data name="TurnoutLabel" xml:space="preserve">
+    <value>Czas wyjazdu (sekundy)</value>
+  </data>
+  <data name="TurnoutHelp" xml:space="preserve">
+    <value>Ile czasu jednostka w tym statusie potrzebuje na wyjazd po zadysponowaniu, na przykład 180 z załogą w stacji lub 420 z załogą w domu. Karty dysponowania, tablica najbliższych jednostek i szacowany czas przyjazdu używają tej wartości zamiast czasów wyjazdu ustawionych dla organizacji. Pozostaw puste, aby używać czasów organizacji.</value>
+  </data>
   <data name="NextStatusesHelp" xml:space="preserve">
     <value>Gdy ten status jest bieżący, aplikacje Unit i Responder oferują tylko zaznaczone statusy oraz link „Pokaż wszystkie statusy” dla wszystkiego poza kolejnością. Pozostaw wszystkie pola niezaznaczone, aby oferować wszystkie statusy. Dyspozytorzy i strona internetowa nadal mogą ustawić dowolny status.</value>
   </data>

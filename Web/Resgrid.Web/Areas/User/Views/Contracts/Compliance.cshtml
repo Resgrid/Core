@@ -45,6 +45,7 @@
                                         <td class="text-right">
                                             @if (Model.CanManageContracts)
                                             {
+                                                <a asp-action="Compliance" asp-route-attest="@d.DepartmentComplianceDocumentId" class="btn btn-xs btn-default" title="@localizer["AttestDocument"]" aria-label="@localizer["AttestDocument"]"><i class="fa fa-check-square-o"></i></a>
                                                 <a asp-action="Compliance" asp-route-edit="@d.DepartmentComplianceDocumentId" class="btn btn-xs btn-default"><i class="fa fa-pencil"></i></a>
                                                 <form method="post" asp-action="DeleteComplianceDocument" asp-route-id="@d.DepartmentComplianceDocumentId" class="inline" onsubmit="return confirm('@JsEncoder.Encode(localizer["ConfirmDelete"])');">@Html.AntiForgeryToken()<button type="submit" class="btn btn-xs btn-danger"><i class="fa fa-trash"></i></button></form>
                                             }
@@ -58,6 +59,19 @@
             </div>
         </div>
         <div class="col-md-4">
+            @if (Model.Attesting != null)
+            {
+                @* e-Signature §20: a member who manages contracts attests the document is current and accurate (an L1 signature on its file and dates). *@
+                <div class="ibox float-e-margins">
+                    <div class="ibox-title"><h5>@localizer["AttestDocument"]: @Model.Attesting.Name</h5></div>
+                    <div class="ibox-content">
+                        @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.ComplianceDocumentAttestation,
+                            subjectId = Model.Attesting.DepartmentComplianceDocumentId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                            returnUrl = Url.Action("Compliance", new { attest = Model.Attesting.DepartmentComplianceDocumentId }) })
+                        <a asp-action="Compliance" class="btn btn-default btn-sm">@localizer["Cancel"]</a>
+                    </div>
+                </div>
+            }
             @if (Model.CanManageContracts)
             {
                 <div class="ibox float-e-margins">

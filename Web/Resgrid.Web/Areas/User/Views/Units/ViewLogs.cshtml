@@ -40,7 +40,7 @@
                     <a asp-controller="Units" asp-action="Index" asp-route-area="User">@commonLocalizer["UnitsModule"]</a>
                 </li>
                 <li class="active">
-                    <strong>@commonLocalizer["View"] @Model.Unit.Name @commonLocalizer["Logs"]</strong>
+                    <strong>@commonLocalizer["View"] @Model.Unit.Name @commonLocalizer["LogsModule"]</strong>
                 </li>
             </ol>
         </div>
@@ -70,7 +70,7 @@
                                         <th class='span3'>
                                             @commonLocalizer["Timestamp"]
                                         </th>
-                                        <th>@commonLocalizer["Narrative"]</th>
+                                        <th>@logsLocalizer["Narrative"]</th>
                                     </tr>
                                 </thead>
                                 <tbody>

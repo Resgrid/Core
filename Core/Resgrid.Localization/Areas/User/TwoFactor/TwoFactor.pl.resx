@@ -195,13 +195,13 @@
     <value>Recovery Code Login</value>
   </data>
   <data name="RecoveryCodeLoginDescription" xml:space="preserve">
-    <value>You have lost access to your authenticator app. Enter one of your recovery codes below. Each recovery code can only be used once.</value>
+    <value>Wpisz jeden z kodów odzyskiwania, które Resgrid pokazał przy włączaniu uwierzytelniania dwuskładnikowego. Mają postać XXXXX-XXXXX, nie pochodzą z aplikacji uwierzytelniającej i każdy działa tylko raz.</value>
   </data>
   <data name="RecoveryCodeInputLabel" xml:space="preserve">
     <value>Recovery Code</value>
   </data>
   <data name="RecoveryCodePlaceholder" xml:space="preserve">
-    <value>xxxx-xxxx-xxxx</value>
+    <value>XXXXX-XXXXX</value>
   </data>
   <data name="LoginWithRecoveryCodeButton" xml:space="preserve">
     <value>Log In with Recovery Code</value>
@@ -210,10 +210,10 @@
     <value>Use authenticator app instead</value>
   </data>
   <data name="InvalidCodeLogin" xml:space="preserve">
-    <value>Invalid authenticator code.</value>
+    <value>Ten kod jest nieprawidłowy lub został już użyty. Poczekaj, aż aplikacja uwierzytelniająca pokaże nowy kod, i spróbuj ponownie.</value>
   </data>
   <data name="InvalidRecoveryCode" xml:space="preserve">
-    <value>Invalid recovery code.</value>
+    <value>Ten kod odzyskiwania jest nieprawidłowy lub został już użyty. Utworzenie nowych kodów unieważnia wszystkie starsze, więc użyj najnowszego zestawu.</value>
   </data>
   <data name="ReplaceAuthenticatorButton" xml:space="preserve">
     <value>Replace Authenticator</value>

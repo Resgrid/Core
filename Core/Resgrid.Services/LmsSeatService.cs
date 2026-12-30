@@ -63,6 +63,26 @@ namespace Resgrid.Services
 			var counted = LmsSeatRules.CountedSeats(rows, active);
 			var holders = rows.Select(r => r.UserId).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
 			var packs = subscription?.Packs ?? 0;
+			if (subscription?.SelfHosted == true)
+			{
+				// Self-hosted (G2): every active member is seated; nothing to buy, switch or count against fair use.
+				var everyone = new HashSet<string>(active ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase);
+				return new LmsSeatSummary
+				{
+					State = LmsSubscriptionStates.Active,
+					SelfHosted = true,
+					PurchasedPacks = packs,
+					PackSize = PackSize,
+					EnabledSeats = everyone.Count,
+					DormantSeats = 0,
+					EnabledUserIds = everyone,
+					LicensedUserIds = new HashSet<string>(everyone, StringComparer.OrdinalIgnoreCase),
+					ExternalLearnerSeats = 0,
+					SponsoredSeats = Math.Max(0, sponsoredSeats),
+					MinimumPacks = 0
+				};
+			}
+
 			if (grant?.Sponsorship != null)
 			{
 				// T5 item 2a: no add-on of its own; the sponsor's packs seat the department's members up to what the sponsorship leaves it.

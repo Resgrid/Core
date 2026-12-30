@@ -298,7 +298,7 @@ namespace Resgrid.Services
 					return;
 
 				var matches = new List<Tuple<Call, CallOutstandingRequirement, double?>>();
-				var candidate = new AvailableUnit { Unit = unit, UnitType = unitType, InQuarters = UnitResponseOrigin.IsInQuarters(saved.State, details) };
+				var candidate = new AvailableUnit { Unit = unit, UnitType = unitType, Placement = UnitResponseOrigin.ReadStatus(saved, details) };
 
 				foreach (var group in open.GroupBy(r => r.CallId))
 				{
@@ -418,7 +418,8 @@ namespace Resgrid.Services
 		{
 			public Unit Unit { get; set; }
 			public UnitType UnitType { get; set; }
-			public bool InQuarters { get; set; }
+			/// <summary>What the unit's latest status says about where it stands and its turnout.</summary>
+			public UnitStatusPlacement Placement { get; set; }
 		}
 
 		/// <summary>
@@ -571,6 +572,15 @@ namespace Resgrid.Services
 				.ToList();
 		}
 
+		/// <summary>Whether the unit's own station is in an external group (<see cref="DepartmentGroup.IsExternal"/>).</summary>
+		private async Task<bool> IsExternalUnitAsync(int departmentId, Unit unit)
+		{
+			if (!unit.StationGroupId.HasValue)
+				return false;
+
+			return (await _departmentGroupsService.GetExternalGroupIdsAsync(departmentId))?.Contains(unit.StationGroupId.Value) == true;
+		}
+
 		private async Task<bool> TryAutoDispatchAsync(int departmentId, AvailableUnit candidate, List<Tuple<Call, CallOutstandingRequirement, double?>> matches,
 			CancellationToken cancellationToken)
 		{
@@ -578,6 +588,7 @@ namespace Resgrid.Services
 			Dictionary<int, DateTime> lastDispatched = null;
 			var unitClaimKey = string.Format(AutoDispatchClaimCacheKey, candidate.Unit.UnitId);
 			var unitClaimed = false;
+			bool? external = null;
 
 			try
 			{
@@ -591,6 +602,12 @@ namespace Resgrid.Services
 
 					if (!enabled)
 						continue;
+
+					// Another organization's unit is not the department's to send unasked: dispatchers are alerted instead.
+					external = external ?? await IsExternalUnitAsync(departmentId, candidate.Unit);
+
+					if (external.Value)
+						return false;
 
 					// The limit applies to automatic dispatch only; a unit too far away (or unmeasurable) is alerted instead.
 					if (config.WaitingCallMaxResponseSeconds > 0 && (!responseSeconds.HasValue || responseSeconds.Value > config.WaitingCallMaxResponseSeconds))
@@ -774,7 +791,7 @@ namespace Resgrid.Services
 				if (!IsDispatchable(stateId, details))
 					continue;
 
-				pool.Add(new AvailableUnit { Unit = unit, UnitType = type, InQuarters = UnitResponseOrigin.IsInQuarters(stateId, details) });
+				pool.Add(new AvailableUnit { Unit = unit, UnitType = type, Placement = UnitResponseOrigin.ReadStatus(state, details) });
 			}
 
 			return pool;
@@ -804,18 +821,35 @@ namespace Resgrid.Services
 				inputs.LatestFixes.TryGetValue(unit.Unit.UnitId, out var location);
 				var liveFix = location != null ? new GeoMath.GeoPoint((double)location.Latitude, (double)location.Longitude) : (GeoMath.GeoPoint?)null;
 
-				GeoMath.GeoPoint? stationPoint = null;
-				if ((unit.InQuarters || liveFix == null) && unit.Unit.StationGroupId.HasValue)
+				async Task<GeoMath.GeoPoint?> stationPointAsync(int? stationGroupId)
 				{
-					var stationGroupId = unit.Unit.StationGroupId.Value;
-					if (!inputs.StationPoints.TryGetValue(stationGroupId, out stationPoint))
-					{
-						stationPoint = await _geoService.GetStationCoordinatesAsync(await _departmentGroupsService.GetGroupByIdAsync(stationGroupId, false));
-						inputs.StationPoints[stationGroupId] = stationPoint;
-					}
+					if (!stationGroupId.HasValue)
+						return null;
+
+					if (!inputs.StationPoints.TryGetValue(stationGroupId.Value, out var point))
+						inputs.StationPoints[stationGroupId.Value] = point =
+							await _geoService.GetStationCoordinatesAsync(await _departmentGroupsService.GetGroupByIdAsync(stationGroupId.Value, false));
+
+					return point;
 				}
 
-				var origin = UnitResponseOrigin.Resolve(unit.InQuarters, liveFix, stationPoint, inputs.Config);
+				// The station named by the status, else the unit's own, as the run card engine places it
+				// (UnitResponseOrigin.OperatingStationId). The named id comes from a status row: only this department's counts.
+				GeoMath.GeoPoint? stationPoint = null;
+				if (unit.Placement.InQuarters || liveFix == null)
+				{
+					var named = unit.Placement.NamedStationGroupId;
+					var stationId = named.HasValue && (await _departmentGroupsService.GetGroupByIdAsync(named.Value, false))?.DepartmentId == departmentId
+						? named
+						: unit.Unit.StationGroupId;
+
+					stationPoint = await stationPointAsync(stationId);
+
+					if (stationPoint == null && liveFix == null)
+						stationPoint = await stationPointAsync(unit.Unit.StationGroupId);
+				}
+
+				var origin = UnitResponseOrigin.Resolve(unit.Placement.InQuarters, liveFix, stationPoint, inputs.Config, unit.Placement.TurnoutSeconds);
 
 				if (!origin.Point.HasValue)
 					return null;

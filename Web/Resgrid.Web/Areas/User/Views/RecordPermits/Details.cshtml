@@ -81,6 +81,12 @@
 			<partial name="_PreventionAttachments" model="new PreventionAttachmentsPartialView { ParentKind = RmsPreventionParentKind.Permit, ParentId = p.RmsPermitId, Attachments = Model.Aggregate.Attachments, CanWrite = Model.CanAdminister, ReturnUrl = returnUrl }" />
 		</div>
 		<div class="col-md-6">
+			@* e-Sign §20: issuing an approved permit is an L2 signature; signing issues it (shown to prevention administrators while it is Approved, then as signed). *@
+			@await Component.InvokeAsync("SignaturePoint", new { kind = SignatureSubjectKinds.PermitIssuance, subjectId = p.RmsPermitId, returnUrl })
+			@if (Model.IssueBySignature && Model.CanAdminister && p.State == (int)RmsPermitState.Approved)
+			{
+				<p class="text-muted small">@L["PermitIssueSignatureHelp"]</p>
+			}
 			<div class="ibox"><div class="ibox-title"><h5>@L["PlanReviews"]</h5></div><div class="ibox-content">
 				@if (Model.Aggregate.PlanReviews.Count == 0) { <p class="text-muted">@L["NoPlanReviews"]</p> }
 				else
@@ -110,7 +116,11 @@
 					<form method="post" class="form-horizontal" asp-controller="RecordPermits" asp-action="Transition" asp-route-area="User">
 						@Html.AntiForgeryToken()<input type="hidden" name="id" value="@p.RmsPermitId" />
 						<div class="form-group"><label class="col-sm-3 control-label">@L["State"]</label><div class="col-sm-9"><select class="form-control" name="target" asp-items="Model.Transitions"></select></div></div>
-						<div class="form-group"><label class="col-sm-3 control-label">@L["EffectiveOn"]</label><div class="col-sm-4"><input type="date" class="form-control" name="effectiveOn" /></div><label class="col-sm-2 control-label">@L["ExpiresOn"]</label><div class="col-sm-3"><input type="date" class="form-control" name="expiresOn" /></div></div>
+						@if (!Model.IssueBySignature)
+						{
+							@* The dates apply only to issuing, which is a signature when the PermitIssuance point is registered (the permit's saved dates are used). *@
+							<div class="form-group"><label class="col-sm-3 control-label">@L["EffectiveOn"]</label><div class="col-sm-4"><input type="date" class="form-control" name="effectiveOn" /></div><label class="col-sm-2 control-label">@L["ExpiresOn"]</label><div class="col-sm-3"><input type="date" class="form-control" name="expiresOn" /></div></div>
+						}
 						<div class="form-group"><label class="col-sm-3 control-label">@L["ReasonText"]</label><div class="col-sm-9"><input class="form-control" name="reason" maxlength="1000" /></div></div>
 						<div class="form-group"><div class="col-sm-offset-3 col-sm-9"><button class="btn btn-warning"><i class="fa fa-arrow-right"></i> @L["Transition"]</button></div></div>
 					</form>

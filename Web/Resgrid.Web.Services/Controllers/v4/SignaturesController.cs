@@ -40,13 +40,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IRecordsInvestigationsService _investigations;
 		private readonly AspNetAuthorization _authorization;
 		private readonly IReadOnlyList<ISignatureSubjectAccessRule> _accessRules;
+		private readonly ISignaturePointService _points;
 
 		public SignaturesController(ISignatureRequestService requests, IFeatureToggleService flags, ITimeTrackingService timeTracking, IDeploymentService deployments,
 			IBusinessOperationsAccessService businessOperations, IRecordsCutoverService cutover, IRecordsInvestigationsService investigations, AspNetAuthorization authorization,
 			IReadinessAccessService readiness, IWorkOrderAuthorizationService workOrderAuthorization, IInventoryAuthorizationService inventoryAuthorization,
 			IDepartmentGroupsService groups, IUserProfileService profiles, IMfaEvidenceService evidence, IMfaPolicyService mfaPolicy,
-			IEnumerable<ISignatureSubjectAccessRule> accessRules, IStepUpCapabilityService stepUp)
+			IEnumerable<ISignatureSubjectAccessRule> accessRules, IStepUpCapabilityService stepUp, ISignaturePointService points = null)
 		{
+			_points = points;
 			_stepUp = stepUp;
 			_accessRules = (accessRules ?? Enumerable.Empty<ISignatureSubjectAccessRule>()).ToList();
 			_readiness = readiness;
@@ -93,6 +95,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 					ContactMasked = summary.Signers.FirstOrDefault(s => s.SignatureRequestId == r.SignatureRequestId)?.ContactMasked
 				}).ToList(),
 				Signatures = summary.Signatures.Select(s => new SubjectSignatureData
+				{
+					SignatureRecordId = s.Record.SignatureRecordId,
+					SignerName = s.Record.SignerNameSnapshot,
+					Level = s.Record.Level,
+					Method = s.Record.Method,
+					SignedOn = s.Record.SignedOn,
+					ArtifactSha256 = s.Record.ArtifactSha256,
+					State = (int)s.State
+				}).ToList(),
+				PaperAvailable = summary.PaperAvailable,
+				PaperAttestations = summary.PaperAttestations.Select(s => new SubjectSignatureData
 				{
 					SignatureRecordId = s.Record.SignatureRecordId,
 					SignerName = s.Record.SignerNameSnapshot,
@@ -269,6 +282,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public int? SealedDocumentId { get; set; }
 		public List<SubjectSignatureRequestData> Requests { get; set; } = new List<SubjectSignatureRequestData>();
 		public List<SubjectSignatureData> Signatures { get; set; } = new List<SubjectSignatureData>();
+		/// <summary>The subject takes a "signed on paper" attestation (RecordPaperSignature): typed names are no longer taken.</summary>
+		public bool PaperAvailable { get; set; }
+		/// <summary>The members' "signed on paper" attestations, newest first (the person's name stays in the module's own field).</summary>
+		public List<SubjectSignatureData> PaperAttestations { get; set; } = new List<SubjectSignatureData>();
 	}
 
 	public class SubjectSignatureRequestData

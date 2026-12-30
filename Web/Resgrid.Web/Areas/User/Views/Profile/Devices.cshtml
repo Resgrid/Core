@@ -1,22 +1,24 @@
 ﻿@using Resgrid.Model
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.EditProfileModel
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-		ViewBag.Title = "Resgrid | Devices";
+		ViewBag.Title = "Resgrid | " + screenText["Profile.Devices"].Value;
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-4">
-		<h2>Your Devices</h2>
+		<h2>@screenText["Profile.YourDevices"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
-				<a asp-controller="Home" asp-action="EditUserProfile" asp-route-area="User" asp-route-userId="@ClaimsAuthorizationHelper.GetUserId()">Edit Profile</a>
+				<a asp-controller="Home" asp-action="EditUserProfile" asp-route-area="User" asp-route-userId="@ClaimsAuthorizationHelper.GetUserId()">@localizer["EditProfile"]</a>
 			</li>
 			<li class="active">
-				<strong>Your Devices</strong>
+				<strong>@screenText["Profile.YourDevices"]</strong>
 			</li>
 		</ol>
 	</div>
@@ -31,10 +33,10 @@
 						<table class="table table-striped">
 							<thead>
 								<tr>
-									<th>Type</th>
-									<th>Added Date</th>
-									<th>Device Id</th>
-									<th>Actions</th>
+									<th>@commonLocalizer["Type"]</th>
+									<th>@screenText["Profile.DeviceAdded"]</th>
+									<th>@screenText["Profile.DeviceId"]</th>
+									<th>@commonLocalizer["Actions"]</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -58,7 +60,7 @@
 											@p.DeviceId
 										</td>
 										<td class="center">
-											<a asp-controller="Home" asp-action="DeletePushUri" asp-route-area="User" asp-route-pushUriId="@p.PushUriId" class="btn btn-xs btn-danger" data-confirm="WARNING: This will remove the ability to push messages to your @Html.Raw(((Platforms)p.PlatformType).ToString()) device. Are you sure you want to delete your @Html.Raw(((Platforms)p.PlatformType).ToString()) device?" rel="nofollow">Delete</a>
+											<a asp-controller="Home" asp-action="DeletePushUri" asp-route-area="User" asp-route-pushUriId="@p.PushUriId" class="btn btn-xs btn-danger" data-confirm="@screenText["Profile.DeviceDeleteConfirm", ((Platforms)p.PlatformType).ToString()]" rel="nofollow">@commonLocalizer["Delete"]</a>
 										</td>
 									</tr>
 								}

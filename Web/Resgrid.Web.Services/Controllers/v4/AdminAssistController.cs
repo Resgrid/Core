@@ -19,12 +19,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 	[ApiVersion("4.0")]
 	[ApiExplorerSettings(GroupName = "v4")]
 	[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+	[UseCallerLanguage]
 	public sealed class AdminAssistController(IAdminAssistService service, IAdminAssistAccessService access,
 		IAdminAssistCatalog catalog, IStringLocalizer<Labels> labels, IAdminAssistReferenceSearch referenceSearch,
 		IAdminAssistAskService ask, IAdminAssistDiagnostics diagnostics, IAdminAssistPlans plans, IAdminAssistPlanQueries planQueries, IAdminAssistWorklistService worklist, IAdminAssistMaintenanceStore maintenance, IConfigurationImpactService impacts,
 		IDispatchImpactService dispatchImpacts, IPermissionImpactService permissionImpacts, IModuleImpactService moduleImpacts, ITextImportImpactService textImportImpacts, IRetentionImpactService retentionImpacts, INotificationImpactService notificationImpacts, ISecurityImpactService securityImpacts) : V4AuthenticatedApiControllerbase
 	{
 		private AdminAssistActor Actor => new(DepartmentId, UserId, CultureInfo.CurrentUICulture.Name);
+
+		/// <summary>
+		/// For what stays English whatever the page's language: the evidence Ask puts before the model (its prompt and checks are
+		/// English) and the weekly digest, which goes out as a message.
+		/// </summary>
+		private AdminAssistActor EnglishActor => new(DepartmentId, UserId);
 		private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
 		{
 			Converters = { new JsonStringEnumConverter() }
@@ -240,7 +247,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public Task<IActionResult> Preferences([FromBody] AdminAssistPreferencesCommand command, CancellationToken cancellationToken) => ExecuteAsync(async () =>
 		{
 			if (!await access.CanAccessAsync(Actor, false, cancellationToken)) throw new UnauthorizedAccessException();
-			await maintenance.SavePreferencesAsync(Actor, command, cancellationToken);
+			await maintenance.SavePreferencesAsync(EnglishActor, command, cancellationToken);
 			return new { saved = true };
 		});
 
@@ -256,7 +263,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[CancelOnClientDisconnect]
 		[RequestSizeLimit(16384)]
 		public Task<IActionResult> Ask([FromBody] AdminAssistAskRequest request, CancellationToken cancellationToken) =>
-			ExecuteAsync(async () => await ask.AskAsync(Actor, request, cancellationToken));
+			ExecuteAsync(async () => await ask.AskAsync(EnglishActor, request, cancellationToken));
 
 		/// <summary>List only the current administrator's private conversations.</summary>
 		[HttpGet("Conversations")]

@@ -746,8 +746,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (report == null) return NotFound();
 			var deployment = await AccessibleAsync(report.DeploymentId);
 			if (deployment == null || !(await TimeAccessAsync(deployment)).CanActOn(report)) return Unauthorized();
-			try { await _timeTracking.SignTimeReportAsync(id, DepartmentId, contractorSigned, customerSignerName, UserId, Ip, Agent, cancellationToken); return Saved("TimeReport", new { id }); }
-			catch (InvalidOperationException ex) when (IsDomainError(ex)) { return Refused(400, ex.Message, "TimeReport", new { id }); }
+			// The contractor signs with an e-signature (TimeReportContractorSignature point). Owner decision 2026-12-07: typed customer names
+			// are no longer taken; the customer signs in Resgrid, or the member records a paper signature with their attestation
+			// (Signatures/RecordPaperSignature). Names stored before stay on the report. This action now only answers stale forms.
+			if (contractorSigned) return Refused(400, "timereports_contractor_signature_required", "TimeReport", new { id });
+			return Refused(400, "timereports_typed_signer_retired", "TimeReport", new { id });
 		}
 
 		[HttpGet]

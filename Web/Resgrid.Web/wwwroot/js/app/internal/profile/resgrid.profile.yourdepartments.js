@@ -30,12 +30,12 @@ var resgrid;
                         }).fail(function (jqXHR, textStatus, errorThrown) {
                             $("#submit-button").removeAttr("disabled");
                             $('#errorMessage').show();
-                            $('#errorMessage').text("Unknown department id or department code. Please reach out to an administrator of the department you want to join and ensure the values are correct.");
+                            $('#errorMessage').text(resgrid.text('YourDepartments.NotFound', 'Unknown department id or department code. Please reach out to an administrator of the department you want to join and ensure the values are correct.'));
                         });
                     }
                     else {
                         $('#errorMessage').show();
-                        $('#errorMessage').text("Department Id and Code are both required to attempt to join the department.");
+                        $('#errorMessage').text(resgrid.text('YourDepartments.IdAndCodeRequired', 'Department Id and Code are both required to attempt to join the department.'));
                     }
                     // prevent the form from submitting with the default action
                     return false;
@@ -60,7 +60,7 @@ var resgrid;
 						// The department requires its own single sign-on: sign in through its provider.
 						window.location.href = xhr.responseJSON.redirectUrl;
 					} else if (xhr.status === 403) {
-						window.alert('This department requires its own SSO sign-in. Sign out, then sign in through that department\'s identity provider.');
+						window.alert(resgrid.text('YourDepartments.SsoRequired', 'This department requires its own SSO sign-in. Sign out, then sign in through that department\'s identity provider.'));
 					}
 				});
             }

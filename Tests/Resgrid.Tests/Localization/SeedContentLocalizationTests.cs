@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Resgrid.Model;
 using Resgrid.Model.AdminAssist;
@@ -33,7 +34,7 @@ namespace Resgrid.Tests.Localization
 			static List<string> Distinct(IEnumerable<string> values) => values.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct(StringComparer.Ordinal).ToList();
 			return new Dictionary<string, List<string>>(StringComparer.Ordinal)
 			{
-				[SeedContentLocalization.ProtocolTemplates] = Distinct(ProtocolTemplateLibrary.Sets.SelectMany(ProtocolTemplateLibrary.TextOf)),
+				[SeedContentLocalization.ProtocolTemplates] = Distinct(ProtocolTemplateLibrary.TranslatedSets.SelectMany(ProtocolTemplateLibrary.TextOf)),
 				[SeedContentLocalization.StarterCourses] = Distinct(LmsStarterCourseCatalog.All.SelectMany(LmsStarterCourseCatalog.TextOf)),
 				[SeedContentLocalization.LessonPlans] = Distinct(LmsLessonPlanStarterCatalog.All.SelectMany(LmsLessonPlanStarterCatalog.TextOf)),
 				[SeedContentLocalization.SkillTemplates] = Distinct(LmsSkillTemplateCatalog.AllText()),
@@ -43,6 +44,20 @@ namespace Resgrid.Tests.Localization
 			};
 		}
 
+		/// <summary>Every English text of the ready-made templates, which only <see cref="SeedContentLocalization.TemplateLanguages"/> translate so far.</summary>
+		public static Dictionary<string, List<string>> TemplateStrings() => new Dictionary<string, List<string>>(StringComparer.Ordinal)
+		{
+			[SeedContentLocalization.RecordTemplates] = Resgrid.Services.Records.RecordTemplateCatalog.AllText().Append("Shift log").Append("Workforce").Distinct().ToList(),
+			[SeedContentLocalization.ChecklistTemplates] = Resgrid.Model.Checklists.ChecklistTemplateCatalog.AllText().ToList(),
+			[SeedContentLocalization.StatusTemplates] = Resgrid.Model.CustomStates.CustomStateTemplateCatalog.AllText().ToList(),
+			[SeedContentLocalization.UnitRoleTemplates] = Resgrid.Model.UnitRoles.UnitRoleTemplateCatalog.AllText().ToList(),
+			[SeedContentLocalization.RunCardTemplates] = Resgrid.Model.RunCards.RunCardTemplateCatalog.AllText().ToList(),
+			[SeedContentLocalization.StarterLists] = StarterLists.AllText().ToList()
+		};
+
+		private static Dictionary<string, List<string>> StringsFor(string language) => SeedContentLocalization.TemplateLanguages.Contains(language)
+			? SourceStrings().Concat(TemplateStrings()).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal) : SourceStrings();
+
 		[Test]
 		public void Export_the_English_seed_strings_when_asked()
 		{
@@ -50,10 +65,13 @@ namespace Resgrid.Tests.Localization
 			var source = SourceStrings();
 			source.Keys.Should().BeEquivalentTo(SeedContentLocalization.Catalogs);
 			source.Values.Should().OnlyContain(list => list.Count > 0);
+			var templates = TemplateStrings();
+			templates.Keys.Should().BeEquivalentTo(SeedContentLocalization.TemplateCatalogs);
+			templates.Values.Should().OnlyContain(list => list.Count > 0);
 			if (string.IsNullOrWhiteSpace(folder))
 				return;
 			Directory.CreateDirectory(folder);
-			System.IO.File.WriteAllText(Path.Combine(folder, "seed-source.json"), JsonConvert.SerializeObject(source, Formatting.Indented));
+			System.IO.File.WriteAllText(Path.Combine(folder, "seed-source.json"), JsonConvert.SerializeObject(source.Concat(templates).ToDictionary(c => c.Key, c => c.Value), Formatting.Indented));
 		}
 
 		private static readonly Regex Placeholder = new Regex(@"\{\d+\}", RegexOptions.Compiled);
@@ -66,7 +84,7 @@ namespace Resgrid.Tests.Localization
 		{
 			var missing = new List<string>();
 			var broken = new List<string>();
-			foreach (var catalog in SourceStrings())
+			foreach (var catalog in StringsFor(language))
 			{
 				var map = SeedContentLocalization.MapFor(catalog.Key, language) ?? new Dictionary<string, string>();
 				foreach (var english in catalog.Value)
@@ -92,14 +110,62 @@ namespace Resgrid.Tests.Localization
 		[TestCaseSource(typeof(SeedContentLocalization), nameof(SeedContentLocalization.Languages))]
 		public void Translation_maps_hold_no_stale_entries(string language)
 		{
-			var source = SourceStrings();
-			foreach (var catalog in SeedContentLocalization.Catalogs)
+			var source = SourceStrings().Concat(TemplateStrings()).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+			foreach (var catalog in SeedContentLocalization.Catalogs.Concat(SeedContentLocalization.TemplateCatalogs))
 			{
 				var map = SeedContentLocalization.MapFor(catalog, language);
 				if (map == null)
 					continue;
 				var known = new HashSet<string>(source[catalog], StringComparer.Ordinal);
 				map.Keys.Where(k => !known.Contains(k)).Should().BeEmpty(language + "/" + catalog + " holds translations of text no seed carries any more");
+			}
+		}
+
+		/// <summary>
+		/// The seed files and the Academy manifests have no place for a comment, so SeedContent/Translations/review/{language}-review.csv says
+		/// which of their texts a speaker has checked ("machine" or "reviewed"). scripts/translation-review keeps it current.
+		/// </summary>
+		[TestCaseSource(typeof(SeedContentLocalization), nameof(SeedContentLocalization.TemplateLanguages))]
+		public void Every_translated_text_says_whether_a_speaker_checked_it(string language)
+		{
+			var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+			while (directory != null && !System.IO.File.Exists(Path.Combine(directory.FullName, "Resgrid.sln")))
+				directory = directory.Parent;
+			var model = Path.Combine(directory!.FullName, "Core", "Resgrid.Model");
+
+			var expected = JObject.Parse(System.IO.File.ReadAllText(Path.Combine(model, "SeedContent", "Translations", $"seed-{language}.json"))).Properties()
+				.SelectMany(catalog => ((JObject)catalog.Value).Properties().Select(text => (catalog.Name, text.Name, (string)text.Value))).ToHashSet();
+			foreach (var path in Directory.EnumerateFiles(Path.Combine(model, "Academy", "Manifests"), "*.json", SearchOption.AllDirectories))
+				foreach (var text in JToken.Parse(System.IO.File.ReadAllText(path)).SelectTokens("$..*").OfType<JObject>().Where(t => t["en"] != null && t[language] != null))
+					expected.Add(("academy/" + Path.GetFileNameWithoutExtension(path), (string)text["en"], (string)text[language]));
+
+			using var parser = new Microsoft.VisualBasic.FileIO.TextFieldParser(Path.Combine(model, "SeedContent", "Translations", "review", $"{language}-review.csv"));
+			parser.SetDelimiters(",");
+			parser.TrimWhiteSpace = false;
+			parser.ReadFields().Should().Equal("source", "english", "translation", "status");
+			var listed = new HashSet<(string, string, string)>();
+			while (!parser.EndOfData)
+			{
+				var row = parser.ReadFields();
+				row[3].Should().BeOneOf("machine", "reviewed");
+				listed.Add((row[0], row[1], row[2]));
+			}
+
+			expected.Except(listed).Should().BeEmpty("a new or changed translation is listed as \"machine\"");
+			listed.Except(expected).Should().BeEmpty("a text that is gone or reworded leaves the list");
+		}
+
+		[TestCaseSource(typeof(SeedContentLocalization), nameof(SeedContentLocalization.Languages))]
+		public void An_English_only_set_is_never_translated(string language)
+		{
+			ProtocolTemplateLibrary.EnglishOnlySets.Should().Contain("nasemso-ems-clinical-guidelines");
+			foreach (var key in ProtocolTemplateLibrary.EnglishOnlySets)
+			{
+				var english = ProtocolTemplateLibrary.Get(key);
+				english.Should().NotBeNull(key + " ships");
+				ProtocolTemplateLibrary.Get(key, language).Should().BeSameAs(english, "clinical text, doses and units reach the reader as published");
+				ProtocolTemplateLibrary.SetsFor(language).Should().Contain(english);
+				ProtocolTemplateLibrary.TranslatedSets.Should().NotContain(english);
 			}
 		}
 
@@ -127,7 +193,7 @@ namespace Resgrid.Tests.Localization
 		[TestCaseSource(typeof(SeedContentLocalization), nameof(SeedContentLocalization.Languages))]
 		public void Translated_variants_keep_every_identifier_and_the_structure(string language)
 		{
-			foreach (var set in ProtocolTemplateLibrary.Sets)
+			foreach (var set in ProtocolTemplateLibrary.TranslatedSets)
 			{
 				var localized = ProtocolTemplateLibrary.Localized(set, language);
 				localized.Set.Key.Should().Be(set.Set.Key);

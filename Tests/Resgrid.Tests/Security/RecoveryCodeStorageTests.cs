@@ -45,6 +45,25 @@ namespace Resgrid.Tests.Security
 		{
 			SecurityConfig.EncryptionKey = _key;
 			SecurityConfig.EncryptionSaltValue = _salt;
+			SecurityConfig.PreviousEncryptionKey = SecurityConfig.PreviousEncryptionSaltValue = "";
+		}
+
+		[TestCase("unit-test-salt", "")]
+		[TestCase("a-new-salt", "unit-test-salt")]
+		public async Task Codes_from_before_the_master_key_changed_still_redeem_once_when_the_previous_key_is_configured(string newSalt, string previousSalt)
+		{
+			var oldKey = SecurityConfig.EncryptionKey;
+			await _store.ReplaceCodesAsync(_user, new[] { "AAAAA-11111" }, CancellationToken.None);
+			SecurityConfig.EncryptionKey = "a-different-master-key-0123456789";
+			SecurityConfig.EncryptionSaltValue = newSalt;
+
+			(await _store.RedeemCodeAsync(_user, "AAAAA-11111", CancellationToken.None)).Should().BeFalse("nothing knows the old key");
+
+			SecurityConfig.PreviousEncryptionKey = oldKey;
+			SecurityConfig.PreviousEncryptionSaltValue = previousSalt;
+			(await _store.RedeemCodeAsync(_user, "BBBBB-22222", CancellationToken.None)).Should().BeFalse();
+			(await _store.RedeemCodeAsync(_user, "AAAAA-11111", CancellationToken.None)).Should().BeTrue();
+			(await _store.RedeemCodeAsync(_user, "AAAAA-11111", CancellationToken.None)).Should().BeFalse("a code is single-use");
 		}
 
 		[Test]
@@ -55,6 +74,7 @@ namespace Resgrid.Tests.Security
 			hash.Should().HaveCount(32);
 			RecoveryCodeHasher.Hash(UserId, " abcde-fghij ").Should().Equal(hash);
 			RecoveryCodeHasher.Hash(UserId, "ABCDEFGHIJ").Should().Equal(hash);
+			RecoveryCodeHasher.Hash(UserId, "\u200BABCDE\u2013FGHIJ\u00A0").Should().Equal(hash, "pasted text brings long dashes and invisible spaces");
 			RecoveryCodeHasher.Hash("another-user", "ABCDE-FGHIJ").Should().NotEqual(hash);
 			RecoveryCodeHasher.Hash(UserId, "ABCDE-FGHIK").Should().NotEqual(hash);
 		}

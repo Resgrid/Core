@@ -72,8 +72,8 @@ namespace Resgrid.Model.Repositories
 		Task<int> CountForDepartmentAsync(int departmentId, InvoiceListFilter filter);
 		Task<IEnumerable<Invoice>> GetByContactIdAsync(string contactId, int departmentId);
 		Task<IEnumerable<Invoice>> GetInvoicesByStatusAsync(int departmentId, int status);
-		/// <summary>One page of Sent or PartiallyPaid invoices, in any department, whose DueOn is before <paramref name="asOfUtc"/> (the worker's overdue sweep), in a stable order.</summary>
-		Task<IEnumerable<Invoice>> GetOverdueCandidatesAsync(DateTime asOfUtc, int skip, int take);
+		/// <summary>One page of Sent or PartiallyPaid invoices, in any department, whose DueOn is before <paramref name="asOfUtc"/> (the worker's overdue sweep), ordered by DueOn and InvoiceId and starting after the invoice named by <paramref name="afterDueOn"/> and <paramref name="afterInvoiceId"/> (null for the first page).</summary>
+		Task<IEnumerable<Invoice>> GetOverdueCandidatesAsync(DateTime asOfUtc, DateTime? afterDueOn, string afterInvoiceId, int take);
 		/// <summary>
 		/// Moves one invoice to Overdue when it still is Sent or PartiallyPaid and due before <paramref name="dueBefore"/>. Writes only the
 		/// status and EditedOn, so a payment recorded since the invoice was read keeps its amounts. False when the row no longer qualifies.

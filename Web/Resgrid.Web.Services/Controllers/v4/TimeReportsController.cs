@@ -223,7 +223,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			catch (InvalidOperationException ex) when (IsDomainError(ex)) { return Failed<TimeReportResult>(ex.Message); }
 		}
 
-		/// <summary>Crew boss / contractor signature (the acting user) and/or the customer signer's typed name.</summary>
+		/// <summary>
+		/// Retired (owner decision 2026-12-07): the contractor signs the TimeReportContractorSignature point (Signatures/SignPoint) and the
+		/// customer signs in Resgrid or on paper (Signatures/RecordPaperSignature, with the member's attestation). Every call is refused.
+		/// </summary>
 		[HttpPost("SignTimeReport")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<TimeReportResult>> SignTimeReport([FromBody] SignTimeReportInput input, CancellationToken cancellationToken)
@@ -234,8 +237,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (report == null) return NotFound();
 			var (_, access) = await AccessAsync(report.DeploymentId);
 			if (access == null || !access.CanActOn(report)) return Unauthorized();
-			try { return await OkAsync(await _timeTracking.SignTimeReportAsync(input.Id, DepartmentId, input.ContractorSigned, input.CustomerSignerName, UserId, Ip, Agent, cancellationToken), access); }
-			catch (InvalidOperationException ex) when (IsDomainError(ex)) { return Failed<TimeReportResult>(ex.Message); }
+			if (input.ContractorSigned) return Failed<TimeReportResult>("timereports_contractor_signature_required");
+			return Failed<TimeReportResult>("timereports_typed_signer_retired");
 		}
 
 		[HttpGet("GetTimeReportPdf")]

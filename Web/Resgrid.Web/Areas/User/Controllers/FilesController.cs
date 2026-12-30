@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.WebCore.Areas.User.Models.Files;
@@ -46,7 +47,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			byte[] Data = null;
 
 			if (fileToUpload == null || fileToUpload.Length <= 0)
-				ModelState.AddModelError("fileToUpload", "You must select a file to upload.");
+				ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Files.SelectFile"));
 			else
 			{
 				var extenion = FileHelper.GetFileExtensionWithoutDot(fileToUpload.FileName);
@@ -55,10 +56,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 					&& extenion != "docx" && extenion != "ppt" && extenion != "pptx" && extenion != "pps" && extenion != "ppsx" && extenion != "odt"
 					&& extenion != "xls" && extenion != "xlsx" && extenion != "mp3" && extenion != "m4a" && extenion != "ogg" && extenion != "wav"
 					&& extenion != "mp4" && extenion != "m4v" && extenion != "mov" && extenion != "wmv" && extenion != "avi" && extenion != "mpg" && extenion != "txt")
-					ModelState.AddModelError("fileToUpload", string.Format("Document type ({0}) is not importable.", extenion));
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Files.DocumentTypeInvalid", extenion));
 
 				if (fileToUpload.Length > 10000000)
-					ModelState.AddModelError("fileToUpload", "Document is too large, must be smaller then 10MB.");
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Msg.Profile.FileTooLarge"));
 
 				FileType = fileToUpload.ContentType;
 				FileName = fileToUpload.FileName;

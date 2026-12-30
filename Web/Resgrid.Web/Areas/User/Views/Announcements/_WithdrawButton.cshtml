@@ -1,0 +1,6 @@
+@model Resgrid.Model.Announcements.DepartmentAnnouncement
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Announcements.Announcements> localizer
+<form asp-controller="Announcements" asp-action="Withdraw" asp-route-area="User" method="post" class="announcement-withdraw" style="display:inline" data-confirm="@localizer["WithdrawConfirm"]">
+    <input type="hidden" name="id" value="@Model.DepartmentAnnouncementId" />
+    <button type="submit" class="btn btn-xs btn-danger">@localizer["Withdraw"]<span class="sr-only"> @Model.Title</span></button>
+</form>

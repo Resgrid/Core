@@ -215,10 +215,10 @@
     <value>مكالمة هاتفية (صوت)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>رقم الإرسال الوارد الخاص بالإدارة بالتنسيق الدولي، مثل +17755550100. ينشئ هذا الرقم قناته الخاصة عند إعداده.</value>
+    <value>أحد أرقام الإرسال الواردة الخاصة بإدارتك. يمكن أن يكون لكل رقم قناة نصية واحدة، وتُنشأ عند إعداد الرقم.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>رقم الإرسال الوارد الخاص بالإدارة بالتنسيق الدولي. يجيب المتصلون من غير الأعضاء عن أسئلة صوتية يطرحها الاستقبال الصوتي في Enhanced AI.</value>
+    <value>أحد أرقام الإرسال الواردة الخاصة بإدارتك. يمكن أن يكون لكل رقم قناة هاتف واحدة. يجيب المتصلون من غير الأعضاء عن أسئلة صوتية يطرحها الاستقبال الصوتي في Enhanced AI.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>الجزء الذي يسبق @. تصبح الرسائل المرسلة إلى هذا الاسم في {0} بلاغات معلّقة. يجب أن يختلف عن عنوان بريد الإرسال الخاص بإدارتك.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>فتح الإعدادات</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>يعمل استقبال البريد الإلكتروني على نطاق Resgrid فقط. أدخل الجزء الذي يسبق @ أو عنوانًا على {0}.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>اختر رقم هاتف أعدّه Resgrid لإدارتك. الرسائل والمكالمات إلى أي رقم آخر لا تصل إلى الاستقبال.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>ليس لدى إدارتك رقم إرسال وارد خاص نشط لهذا النوع من القنوات.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>إعداد رقم</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>توجد قناة استقبال أخرى بهذا الاسم. اختر اسمًا مختلفًا.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>اختياري. الغرض من هذه القناة، مثل الموقع أو الشريك الذي تخدمه. لا يراه إلا المسؤولون لديك.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (تستخدمه {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>كل أرقام إدارتك لديها بالفعل قناة من هذا النوع. يقبل كل رقم قناة نصية واحدة وقناة هاتف واحدة.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>عرض أرقامك وقنواتها</value>
   </data>
 </root>

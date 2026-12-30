@@ -1680,4 +1680,16 @@
   <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
     <value>Un exercice en plage ou en eau libre avec un mannequin comme victime, des nageurs de sécurité et une embarcation de sauvetage prête à intervenir.</value>
   </data>
+  <data name="lms_class_signoff_step_up_required" xml:space="preserve">
+    <value>La validation de la liste de présence est une signature avec vérification renforcée. Vérifiez votre identité et réessayez.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="lms_class_signoff_refused" xml:space="preserve">
+    <value>La signature de validation de la liste de présence a été refusée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignOffStepUpHelp" xml:space="preserve">
+    <value>La validation est une signature liée à la liste telle qu'elle est ; il vous sera demandé de vérifier votre identité.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

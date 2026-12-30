@@ -13,6 +13,7 @@ using Resgrid.Services;
 using Resgrid.Web.Areas.User.Models.CustomMaps;
 using Microsoft.Extensions.Localization;
 using Resgrid.Localization.Areas.User.CustomMaps;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Web.Helpers;
 
 namespace Resgrid.Web.Areas.User.Controllers
@@ -275,11 +276,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var layer = await _customMapService.GetLayerByIdAsync(region.IndoorMapFloorId);
 			if (layer == null)
-				return Json(new { success = false, message = "Layer not found" });
+				return Json(new { success = false, message = ScreenTexts.Get("CustomMaps.LayerNotFound") });
 
 			var map = await _customMapService.GetCustomMapByIdAsync(layer.IndoorMapId);
 			if (map == null || map.DepartmentId != DepartmentId)
-				return Json(new { success = false, message = "Unauthorized" });
+				return Json(new { success = false, message = ScreenTexts.Get("Error.UnauthorizedTitle") });
 
 			if (string.IsNullOrWhiteSpace(region.IndoorMapZoneId))
 			{
@@ -292,7 +293,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var stored = await _customMapService.GetRegionByIdAsync(region.IndoorMapZoneId);
 				var storedLayer = stored == null ? null : await _customMapService.GetLayerByIdAsync(stored.IndoorMapFloorId);
 				if (storedLayer == null || storedLayer.IndoorMapId != map.IndoorMapId)
-					return Json(new { success = false, message = "Region not found" });
+					return Json(new { success = false, message = ScreenTexts.Get("CustomMaps.RegionNotFound") });
 
 				region.AddedOn = stored.AddedOn;
 			}

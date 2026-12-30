@@ -86,7 +86,7 @@
   <data name="DedicatedNumberFeature3" xml:space="preserve"><value>Τα μέλη καλούν τον ίδιο αριθμό για το φωνητικό μενού</value></data>
   <data name="DedicatedNumberFeature4" xml:space="preserve"><value>Η φωνητική λήψη με Enhanced AI μετατρέπει τις απαντήσεις σε εκκρεμείς κλήσεις</value></data>
   <data name="DedicatedNumberFeature5" xml:space="preserve"><value>Μόνο εισερχόμενα: οι απαντήσεις έρχονται από τον κύριο αριθμό του Resgrid</value></data>
-  <data name="DedicatedNumberNote" xml:space="preserve"><value>Χρεώνεται μηνιαία ανά τμήμα, ακόμη και σε ετήσιο πρόγραμμα. Απαιτεί ενεργό πρόγραμμα οντοτήτων. Στις ΗΠΑ αριθμοί ΗΠΑ και Καναδά· στην ΕΕ αριθμός στη χώρα σας, όπου διατίθεται.</value></data>
+  <data name="DedicatedNumberNote" xml:space="preserve"><value>Χρεώνεται μηνιαία ανά αριθμό, ακόμη και σε ετήσιο πρόγραμμα. Απαιτεί ενεργό πρόγραμμα οντοτήτων. Στις ΗΠΑ αριθμοί ΗΠΑ και Καναδά· στην ΕΕ αριθμός στη χώρα σας, όπου διατίθεται.</value></data>
   <data name="AdpTitle" xml:space="preserve"><value>Advanced Data Protection</value></data>
   <data name="AdpTagline" xml:space="preserve"><value>Κρυπτογράφηση και ενισχυμένη πρόσβαση για ευαίσθητα δεδομένα</value></data>
   <data name="AdpFeature1" xml:space="preserve"><value>Κρυπτογράφηση σε επίπεδο πεδίου για δεδομένα υγείας και προσωπικά δεδομένα</value></data>
@@ -323,4 +323,8 @@
   <data name="BillingCurrentPeriodPaid" xml:space="preserve">
     <value>Πληρώθηκε για αυτήν την περίοδο χρέωσης: {0}</value>
   </data>
+  <data name="StatusIncluded" xml:space="preserve"><value>Περιλαμβάνεται σε αυτόν τον διακομιστή</value></data>
+  <data name="StatusHostedOnly" xml:space="preserve"><value>Μόνο στη φιλοξενία της Resgrid</value></data>
+  <data name="IncludedOnThisServerNote" xml:space="preserve"><value>Αυτός είναι αυτο-φιλοξενούμενος διακομιστής: το πρόσθετο περιλαμβάνεται δωρεάν για κάθε τμήμα. Ένας διαχειριστής τμήματος μπορεί ακόμη να απενεργοποιήσει τη λειτουργική του μονάδα.</value></data>
+  <data name="HostedOnlyNote" xml:space="preserve"><value>Απαιτεί υπηρεσία που φιλοξενεί η Resgrid, επομένως δεν είναι διαθέσιμο σε αυτο-φιλοξενούμενο διακομιστή.</value></data>
 </root>

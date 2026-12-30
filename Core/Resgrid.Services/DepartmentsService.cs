@@ -287,6 +287,14 @@ namespace Resgrid.Services
 			// back as a regular member either way, and an admin grants admin again on purpose.
 			dm.IsAdmin = false;
 
+			// The row still carries the standing it had when the member was removed. The department they are in now stays theirs.
+			var others = (await _departmentMembersRepository.GetAllDepartmentMemberByUserIdAsync(userId))?
+				.Where(x => x.DepartmentId != departmentId && !x.IsDeleted).ToList() ?? new List<DepartmentMember>();
+			if (others.Any(x => x.IsActive))
+				dm.IsActive = false;
+			if (others.Any(x => x.IsDefault))
+				dm.IsDefault = false;
+
 			var saved = await _departmentMembersRepository.SaveOrUpdateAsync(dm, cancellationToken);
 			await QueueMembershipChangeAsync(saved, cancellationToken);
 			_eventAggregator.SendMessage<AuditEvent>(new AuditEvent

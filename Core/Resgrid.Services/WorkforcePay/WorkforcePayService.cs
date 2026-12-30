@@ -58,19 +58,20 @@ namespace Resgrid.Services
 		private readonly IWorkforcePaySources _sources;
 		/// <summary>The generic approval-chain engine, lazily (it resolves approval sources, one of which is the timecard source).</summary>
 		private readonly Lazy<IApprovalChainService> _approvals;
+		private readonly Lazy<IApprovalGateService> _approvalGate;
 
 		public WorkforcePayService(IWorkforceRowRepository rows, IWorkforceProAccessService workforcePro, IFeatureToggleService flags, IPermissionsService permissions,
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, IUserProfileService profiles, IShiftStaffingService staffing,
 			ICompensationCostService compensation, IUnitOfWork uow, IAuditLogsRepository audit, IEventAggregator events, Lazy<IProtectedReadService> read,
 			Lazy<IProtectedWriteService> write, Lazy<ITimeOffService> timeOff, Lazy<IWorkforceService> workforce, Lazy<IBusinessOperationsAccessService> businessOps,
 			IEmployeeCompensationProfileRepository profileRows, IDomainEventOutboxService outbox, TimeProvider clock = null,
-			IWorkforcePaySources sources = null, Lazy<IApprovalChainService> approvals = null)
+			IWorkforcePaySources sources = null, Lazy<IApprovalChainService> approvals = null, Lazy<IApprovalGateService> approvalGate = null)
 		{
 			_rows = rows; _workforcePro = workforcePro; _flags = flags; _permissions = permissions; _departments = departments; _groups = groups; _roles = roles;
 			_profiles = profiles; _staffing = staffing; _compensation = compensation; _uow = uow; _audit = audit; _events = events; _read = read; _write = write;
 			_timeOff = timeOff; _workforce = workforce; _businessOps = businessOps; _profileRows = profileRows; _outbox = outbox;
 			_clock = clock ?? TimeProvider.System;
-			_sources = sources; _approvals = approvals;
+			_sources = sources; _approvals = approvals; _approvalGate = approvalGate;
 		}
 
 		private DateTime Now => _clock.GetUtcNow().UtcDateTime;

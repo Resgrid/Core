@@ -67,7 +67,7 @@
                     <label class="control-label" for="DefaultContentLocale">@localizer["DefaultContentLocaleLabel"]</label>
                     <select class="form-control" id="DefaultContentLocale" name="DefaultContentLocale" aria-describedby="DefaultContentLocaleHelp">
                         <option value="">@localizer["DefaultContentLocaleBlank"]</option>
-                        @foreach (var language in new[] { "ar", "de", "el", "en", "es", "fr", "it", "pl", "sv", "uk" })
+                        @foreach (var language in new[] { "ar", "de", "el", "en", "es", "fr", "it", "nl", "pl", "sv", "uk" })
                         {
                             <option value="@language" selected="@(string.Equals(language, Model.DefaultContentLocale, StringComparison.OrdinalIgnoreCase))">@Resgrid.WebCore.Areas.User.Models.Protocols.ProtocolDisplay.LanguageName(language)</option>
                         }

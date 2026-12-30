@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Bestemmingsadvies van Enhanced AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ask" xml:space="preserve">
+    <value>Enhanced AI raadplegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Asking" xml:space="preserve">
+    <value>Enhanced AI wordt geraadpleegd…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DismissReason" xml:space="preserve">
+    <value>Waarom wijst u dit advies af? (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Consider" xml:space="preserve">
+    <value>Overweeg {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Keep" xml:space="preserve">
+    <value>Enhanced AI gaat akkoord met de huidige bestemming.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSuggestion" xml:space="preserve">
+    <value>Enhanced AI heeft geen bestemming voor te stellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Huidige bestemming: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentNone" xml:space="preserve">
+    <value>Geen bestemming ingesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentFree" xml:space="preserve">
+    <value>Huidige bestemming: een locatie die geen POI is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Needs" xml:space="preserve">
+    <value>Nodig: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Confidence" xml:space="preserve">
+    <value>Betrouwbaarheid: {0}%</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LowConfidence" xml:space="preserve">
+    <value>Lage betrouwbaarheid: niet gemeld bij de interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdvisedAt" xml:space="preserve">
+    <value>Geadviseerd {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdviceOnly" xml:space="preserve">
+    <value>Alleen advies: er verandert niets tot iemand het toepast.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAdvice" xml:space="preserve">
+    <value>Nog geen advies. Enhanced AI beoordeelt de bestemming wanneer de gegevens of notities van de interventie wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Applied" xml:space="preserve">
+    <value>Bestemming ingesteld op {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dismissed" xml:space="preserve">
+    <value>Advies afgewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Dat is niet gelukt. Vernieuw de pagina en probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLimited" xml:space="preserve">
+    <value>beperkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDiversion" xml:space="preserve">
+    <value>omleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusClosed" xml:space="preserve">
+    <value>gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Unchanged" xml:space="preserve">
+    <value>Er is niets gewijzigd sinds het laatste advies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Busy" xml:space="preserve">
+    <value>Enhanced AI is bezet. Probeer het zo meteen opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Unavailable" xml:space="preserve">
+    <value>Enhanced AI heeft niet op tijd geantwoord. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.InvalidOutput" xml:space="preserve">
+    <value>Het antwoord van Enhanced AI was niet bruikbaar. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NoLocation" xml:space="preserve">
+    <value>De interventie heeft geen locatie om bestemmingen vanaf te rangschikken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NoCandidates" xml:space="preserve">
+    <value>Er zijn geen bestemmingen om uit te kiezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.BudgetExhausted" xml:space="preserve">
+    <value>Het budget voor Enhanced AI van deze maand is opgebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.ProtectionUnsupported" xml:space="preserve">
+    <value>Niet beschikbaar zolang de organisatie Advanced Data Protection gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NotEntitled" xml:space="preserve">
+    <value>Bestemmingsadvies is niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.CallNotOpen" xml:space="preserve">
+    <value>De interventie is niet meer open.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NotOpen" xml:space="preserve">
+    <value>Dit advies is al toegepast of afgewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.DestinationGone" xml:space="preserve">
+    <value>De aanbevolen bestemming bestaat niet meer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.DestinationClosed" xml:space="preserve">
+    <value>De aanbevolen bestemming is nu gesloten. Vraag opnieuw om actueel advies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.CallChanged" xml:space="preserve">
+    <value>De interventie is gewijzigd terwijl Enhanced AI antwoordde. Probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NothingToApply" xml:space="preserve">
+    <value>Er valt niets toe te passen: het advies is om de huidige bestemming te behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

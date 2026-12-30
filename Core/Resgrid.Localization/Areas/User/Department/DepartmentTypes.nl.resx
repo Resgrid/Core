@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddNewCallTypeButtonAltText" xml:space="preserve">
+    <value>Een nieuw interventietype toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPrioritiesHeader" xml:space="preserve">
+    <value>Interventieprioriteiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityAlertSound" xml:space="preserve">
+    <value>Waarschuwingsgeluid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityIsDefault" xml:space="preserve">
+    <value>Standaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityUsingCustomText" xml:space="preserve">
+    <value>U hebt aangepaste interventieprioriteiten ingeschakeld. Om terug te keren naar de standaardprioriteiten moet u alle aangepaste verwijderen. Als u een bestaande interventieprioriteit bewerkt, wordt die bijgewerkt voor alle interventies die ze gebruikten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityUsingDefaultText" xml:space="preserve">
+    <value>U gebruikt momenteel de standaardinterventieprioriteiten. Als u aangepaste interventieprioriteiten toevoegt, kunt u de standaardprioriteiten (inclusief hun geluiden) niet meer gebruiken. Als u geen aangepast geluid opgeeft voor uw nieuwe interventieprioriteiten, gebruiken ze standaard het pushgeluid en waarschuwingsgeluid van een interventie met prioriteit Hoog. Gebruikers met versie v5 of lager van de Responder-app en v2 of lager van de Unit-app ondersteunen geen aangepaste interventieprioriteiten. Als u gebruikers met die versies van de apps hebt, raden we aan geen aangepaste interventieprioriteiten aan te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeMapIconHeader" xml:space="preserve">
+    <value>Kaartpictogram interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeMapIconLabel" xml:space="preserve">
+    <value>Kaartpictogram</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeNameHeader" xml:space="preserve">
+    <value>Naam interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeNameLabel" xml:space="preserve">
+    <value>Naam interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeNamePlaceholder" xml:space="preserve">
+    <value>Naam van het type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypesHeader" xml:space="preserve">
+    <value>Interventietypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationTypeNameLabel" xml:space="preserve">
+    <value>Naam van het attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationTypeNamePlaceholder" xml:space="preserve">
+    <value>Naam van het attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationTypesDeleteWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt dit attesttype definitief verwijderd. Weet u zeker dat u het attesttype wilt verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationTypesHeader" xml:space="preserve">
+    <value>Soorten attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationTypesName" xml:space="preserve">
+    <value>Naam van het type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultUnitActionsLabel" xml:space="preserve">
+    <value>Standaardacties eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteCallTypeWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt dit interventietype definitief verwijderd. Weet u zeker dat u het interventietype wilt verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDocumentTypesWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt deze documentcategorie definitief verwijderd. Weet u zeker dat u de documentcategorie wilt verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteNoteTypesWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt dit notitietype definitief verwijderd. Weet u zeker dat u het notitietype wilt verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteUnitTypeWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt dit eenheidstype definitief verwijderd. Weet u zeker dat u het eenheidstype wilt verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentTypesHeader" xml:space="preserve">
+    <value>Organisatietypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentTypeNameLabel" xml:space="preserve">
+    <value>Naam van de categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentTypeNamePlaceholder" xml:space="preserve">
+    <value>Naam van de nieuwe documentcategorie (type)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentTypesHeader" xml:space="preserve">
+    <value>Documentcategorieën</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCallPriorityHeader" xml:space="preserve">
+    <value>Interventieprioriteit bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCallTypeHeader" xml:space="preserve">
+    <value>Interventietype bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditUnitTypeHeader" xml:space="preserve">
+    <value>Eenheidstype bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManagedListOrderingHeader" xml:space="preserve">
+    <value>Lijstvolgorde beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCallPriorityButtonAlt" xml:space="preserve">
+    <value>Een nieuwe interventieprioriteit toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCallPriorityHeader" xml:space="preserve">
+    <value>Nieuwe interventieprioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCallTypeButton" xml:space="preserve">
+    <value>Nieuw interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCertificationTypeHeader" xml:space="preserve">
+    <value>Nieuw attesttype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDocumentTypeHeader" xml:space="preserve">
+    <value>Nieuwe documentcategorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDocumentTypesHeader" xml:space="preserve">
+    <value>Nieuwe documentcategorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewNoteTypesHeader" xml:space="preserve">
+    <value>Nieuw notitietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewUnitTypeHeader" xml:space="preserve">
+    <value>Nieuw eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteTypeNamePlaceholder" xml:space="preserve">
+    <value>Naam van het notitietype (categorie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteTypesHeader" xml:space="preserve">
+    <value>Notitietypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteTypesName" xml:space="preserve">
+    <value>Type notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityColorLabel" xml:space="preserve">
+    <value>Kleur prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityIsDefaultLabel" xml:space="preserve">
+    <value>Standaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityNameLabel" xml:space="preserve">
+    <value>Naam prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PriorityNameText" xml:space="preserve">
+    <value>Naam van de prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrioritySortLabel" xml:space="preserve">
+    <value>Sorteervolgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrioritySoundLabel" xml:space="preserve">
+    <value>Waarschuwingsgeluid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeActionsLabel" xml:space="preserve">
+    <value>Acties (aangepaste eenheidsstatussen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeMapIconLabel" xml:space="preserve">
+    <value>Kaartpictogram</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeNameLabel" xml:space="preserve">
+    <value>Naam eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeNameText" xml:space="preserve">
+    <value>Naam van het eenheidstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypesHeader" xml:space="preserve">
+    <value>Eenheidstypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNoteTypesHeader" xml:space="preserve">
+    <value>Types contactnotities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewContactNoteTypesHeader" xml:space="preserve">
+    <value>Nieuw type contactnotitie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewContactNoteTypes" xml:space="preserve">
+    <value>Nieuw type contactnotitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNoteTypesName" xml:space="preserve">
+    <value>Naam type contactnotitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteContactNoteTypesWarning" xml:space="preserve">
+    <value>Weet u zeker dat u het type contactnotitie met de volgende naam wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNoteTypeNameLabel" xml:space="preserve">
+    <value>Naam type contactnotitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNoteTypeNameText" xml:space="preserve">
+    <value>De naam van het type contactnotitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNoteTypeColorLabel" xml:space="preserve">
+    <value>Kleur type contactnotitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditContactNoteTypeHeader" xml:space="preserve">
+    <value>Type contactnotitie bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewContactNoteTypeHeader" xml:space="preserve">
+    <value>Nieuw type contactnotitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClassLabel" xml:space="preserve">
+    <value>Klasse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClassHelp" xml:space="preserve">
+    <value>Wat voor soort interventie dit type is. Resgrid gebruikt de klasse, niet de naam, voor rapporten, standaardwaarden en integraties, zodat een organisatie haar interventietypes kan noemen zoals ze wil.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClassLabel" xml:space="preserve">
+    <value>Klasse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClassHelp" xml:space="preserve">
+    <value>Wat voor soort eenheid dit type is. Resgrid gebruikt de klasse, niet de naam, voor rapporten, standaardwaarden en integraties.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityBaseTypeLabel" xml:space="preserve">
+    <value>Betekenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityBaseTypeHelp" xml:space="preserve">
+    <value>Met welke standaardprioriteit deze overeenkomt. Resgrid gebruikt dit overal waar een prioriteit tussen organisaties of apps vergeleken moet worden, zoals in rapporten en bij het sorteren op dringendheid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseTypeNone" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestedFromName" xml:space="preserve">
+    <value>Voorgesteld op basis van de naam: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiSuggestedFromName" xml:space="preserve">
+    <value>Suggestie van Enhanced AI: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.Fire" xml:space="preserve">
+    <value>Brand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.Medical" xml:space="preserve">
+    <value>Medisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.Rescue" xml:space="preserve">
+    <value>Redding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.TrafficCollision" xml:space="preserve">
+    <value>Verkeersongeval</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.HazardousMaterials" xml:space="preserve">
+    <value>Gevaarlijke stoffen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.Alarm" xml:space="preserve">
+    <value>Alarm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.ServiceCall" xml:space="preserve">
+    <value>Dienstverlening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.LawEnforcement" xml:space="preserve">
+    <value>Politie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.DisasterWeather" xml:space="preserve">
+    <value>Ramp of weer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.MutualAid" xml:space="preserve">
+    <value>Bijstand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.NonEmergencyActivity" xml:space="preserve">
+    <value>Niet-dringende activiteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeClass.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Engine" xml:space="preserve">
+    <value>Autopomp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Aerial" xml:space="preserve">
+    <value>Ladderwagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Rescue" xml:space="preserve">
+    <value>Redding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Tanker" xml:space="preserve">
+    <value>Tankwagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Ambulance" xml:space="preserve">
+    <value>Ambulance</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.MedicalResponse" xml:space="preserve">
+    <value>Medische interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Wildland" xml:space="preserve">
+    <value>Natuurbrand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.HazardousMaterials" xml:space="preserve">
+    <value>Gevaarlijke stoffen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Command" xml:space="preserve">
+    <value>Leiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Support" xml:space="preserve">
+    <value>Support</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Watercraft" xml:space="preserve">
+    <value>Vaartuig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Aircraft" xml:space="preserve">
+    <value>Luchtvaartuig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Patrol" xml:space="preserve">
+    <value>Patrouille</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypeClass.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityMeaning.Low" xml:space="preserve">
+    <value>Laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityMeaning.Medium" xml:space="preserve">
+    <value>Gemiddeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityMeaning.High" xml:space="preserve">
+    <value>Hoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
+    <value>Dringend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>{0} kan niet worden verwijderd omdat deze commandodefinities het gebruiken: {1}. Wijzig eerst hun interventietype of verwijder ze, en verwijder daarna het interventietype opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

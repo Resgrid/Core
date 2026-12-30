@@ -14,8 +14,8 @@ namespace Resgrid.Services
 	/// IncidentBackOfficeAccessService: the fresh Workforce.Pro operator flag (seeded off; general availability is the operator switching it
 	/// on), billing configured, a live PaymentAddons window for PlanAddonTypes.WorkforcePro with no entitlement cache, its pack quantity, and
 	/// the seat holders licensed within packs × the pack size. Fails closed on any error: a flag that cannot be read is off, a billing answer
-	/// that cannot be read is not licensed (read-only). Self-hosted (BillingApiBaseUrl unset): no add-on, the same as every other paid add-on;
-	/// the synthesized free-forever payment never grants it.
+	/// that cannot be read is not licensed (read-only). Billing unset without self-hosted mode: no add-on; the synthesized free-forever payment
+	/// never grants it. Self-hosted mode (G2, IAddonEntitlementService): included, every active member seated, no dunning or lapse recorded.
 	/// <para>
 	/// One evaluation is remembered by the instance (one per request or worker run, InstancePerLifetimeScope) for <see cref="RememberFor"/>,
 	/// so the many service calls of one page read billing once; a purchase, cancellation or seat change takes effect on the next request.
@@ -34,17 +34,17 @@ namespace Resgrid.Services
 		public static readonly TimeSpan RememberFor = TimeSpan.FromSeconds(30);
 
 		private readonly IFeatureToggleService _flags;
-		private readonly ISubscriptionsService _subscriptions;
+		private readonly IAddonEntitlementService _entitlements;
 		private readonly IWorkforceProSeatsRepository _seats;
 		private readonly IWorkforceProAddonStatesRepository _states;
 		private readonly IDepartmentsService _departments;
 		private readonly Dictionary<int, (DateTime At, WorkforceProAccess Access)> _remembered = new Dictionary<int, (DateTime, WorkforceProAccess)>();
 
-		public WorkforceProAccessService(IFeatureToggleService flags, ISubscriptionsService subscriptions, IWorkforceProSeatsRepository seats,
+		public WorkforceProAccessService(IFeatureToggleService flags, IAddonEntitlementService entitlements, IWorkforceProSeatsRepository seats,
 			IWorkforceProAddonStatesRepository states, IDepartmentsService departments)
 		{
 			_flags = flags;
-			_subscriptions = subscriptions;
+			_entitlements = entitlements;
 			_seats = seats;
 			_states = states;
 			_departments = departments;
@@ -70,17 +70,18 @@ namespace Resgrid.Services
 			}
 		}
 
-		private static bool IsBillingConfigured() =>
-			!string.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl) &&
-			!string.IsNullOrWhiteSpace(ApiConfig.BackendInternalApikey);
-
 		public async Task<bool> HasActiveAddonAsync(int departmentId) => WorkforceProSubscription.IsEntitled((await ReadSubscriptionAsync(departmentId)).State);
 
 		/// <summary>One answer from the billing read, after the stored state decides a failed renewal's grace.</summary>
-		private readonly record struct Subscription(WorkforceProSubscriptionStates State, int Packs, DateTime? PaidThrough, bool Cancelled, DateTime? GraceEnds)
+		private readonly record struct Subscription(WorkforceProSubscriptionStates State, int Packs, DateTime? PaidThrough, bool Cancelled, DateTime? GraceEnds,
+			bool SelfHosted = false)
 		{
 			public static Subscription None => new Subscription(WorkforceProSubscriptionStates.None, 0, null, false, null);
 			public static Subscription Unknown => new Subscription(WorkforceProSubscriptionStates.Unknown, 0, null, false, null);
+
+			/// <summary>Self-hosted mode (G2): active, never lapsing, a pack figure that never binds (every active member is seated).</summary>
+			public static Subscription IncludedOnThisServer => new Subscription(WorkforceProSubscriptionStates.Active,
+				SelfHostedAddonEligibility.UnlimitedPacks(PackSize), null, false, null, true);
 		}
 
 		/// <summary>
@@ -89,28 +90,26 @@ namespace Resgrid.Services
 		/// </summary>
 		private async Task<Subscription> ReadSubscriptionAsync(int departmentId)
 		{
-			if (departmentId <= 0 || !IsBillingConfigured())
+			if (departmentId <= 0)
 				return Subscription.None;
 
 			PaymentAddon current;
 			try
 			{
-				var plans = await _subscriptions.GetAllAddonPlansByTypeAsync(PlanAddonTypes.WorkforcePro);
-				var ids = plans?.Where(x => x != null && x.AddonType == (int)PlanAddonTypes.WorkforcePro && !string.IsNullOrWhiteSpace(x.PlanAddonId))
-					.Select(x => x.PlanAddonId).Distinct().ToList();
-				if (ids == null || ids.Count == 0)
-					return Subscription.Unknown;
-
 				// No entitlement cache: cancellation and renewal take effect on the next request.
-				var payments = await _subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, ids);
-				if (payments == null)
+				var entitlement = await _entitlements.GetAsync(departmentId, PlanAddonTypes.WorkforcePro);
+				if (entitlement == null || entitlement.IsUnknown)
 					return Subscription.Unknown;
 
-				var now = DateTime.UtcNow;
-				current = payments.Where(x => x != null && x.DepartmentId == departmentId && ids.Contains(x.PlanAddonId) &&
-						x.EffectiveOn != default && x.EffectiveOn <= now && x.EndingOn > now &&
-						!string.Equals(x.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase) && x.EndingOn != DateTime.MaxValue)
-					.OrderByDescending(x => x.EndingOn).ThenByDescending(x => x.PurchaseOn).FirstOrDefault();
+				// Self-hosted mode (G2): included and never observed, so no dunning grace or end is recorded.
+				if (entitlement.IsSelfHosted)
+					return entitlement.IsEntitled ? Subscription.IncludedOnThisServer : Subscription.None;
+
+				// Billing unconfigured without self-hosted mode: no add-on; the synthesized free-forever payment never grants it.
+				if (entitlement.Source != AddonEntitlementSources.Billing)
+					return Subscription.None;
+
+				current = entitlement.Payment;
 			}
 			catch (Exception ex)
 			{
@@ -232,10 +231,24 @@ namespace Resgrid.Services
 			if (!await IsOfferedAsync(departmentId))
 				return WorkforceProAccess.NotOffered(departmentId);
 
-			var (state, packs, paidThrough, cancelled, graceEnds) = await ReadSubscriptionAsync(departmentId);
+			var (state, packs, paidThrough, cancelled, graceEnds, selfHosted) = await ReadSubscriptionAsync(departmentId);
 			var entitled = WorkforceProSubscription.IsEntitled(state);
 			var holders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			if (entitled)
+			if (entitled && selfHosted)
+			{
+				try
+				{
+					// Self-hosted (G2): every active member holds a seat; there are no seats to buy or switch.
+					holders = await _departments.GetActiveMemberUserIdsAsync(departmentId) ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				}
+				catch (Exception ex)
+				{
+					// Fail closed as the seat read below does: records stay readable, nobody's can be edited.
+					Framework.Logging.LogException(ex, $"Workforce Pro members could not be read for DepartmentId: {departmentId}");
+					holders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				}
+			}
+			else if (entitled)
 			{
 				try
 				{
@@ -261,7 +274,8 @@ namespace Resgrid.Services
 				PaidThroughUtc = paidThrough,
 				RenewalCancelled = cancelled,
 				GraceEndsUtc = graceEnds,
-				SeatHolderUserIds = holders
+				SeatHolderUserIds = holders,
+				SelfHosted = entitled && selfHosted
 			};
 		}
 	}

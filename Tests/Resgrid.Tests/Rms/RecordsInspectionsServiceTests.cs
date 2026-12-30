@@ -82,7 +82,7 @@ namespace Resgrid.Tests.Rms
 				new RmsInspectionItemResult { Key = "exits", Passed = false, Note = "Rear exit chained shut" },
 				new RmsInspectionItemResult { Key = "ext", Passed = true },
 				new RmsInspectionItemResult { Key = "signs", Passed = false }
-			}, "Occupant cooperative; manager present.", "J. Manager");
+			}, "Occupant cooperative; manager present.", null);
 
 			aggregate.Inspection.Result.Should().Be((int)RmsInspectionResult.Fail);
 			aggregate.Inspection.State.Should().Be((int)RmsInspectionState.ReinspectionRequired);
@@ -102,9 +102,37 @@ namespace Resgrid.Tests.Rms
 			payload["inspection"]["violation_count"].Value<int>().Should().Be(2);
 			payload["inspection"]["critical_violation_count"].Value<int>().Should().Be(1);
 			payload["inspection"]["result"].Value<string>().Should().Be("Fail");
-			payload.ToString().Should().NotContain("Occupant cooperative").And.NotContain("J. Manager");
+			payload.ToString().Should().NotContain("Occupant cooperative");
 			payload["record"]["kind"].Value<string>().Should().Be("Prevention");
 			_h.Outbox.Dispatched.Should().HaveCount(1);
+		}
+
+		[Test]
+		public async Task Typed_occupant_names_are_refused_and_a_paper_signer_is_kept_in_the_protected_field()
+		{
+			// Owner decision 2026-12-07: the occupant's typed name is no longer taken; the paper signer is recorded after the member's attestation.
+			var inspection = await _h.InspectionsService.ScheduleAsync(Dept, Admin, _occupancy.RmsOccupancyId, _program.RmsInspectionProgramId, DateTime.UtcNow, null);
+			var items = new List<RmsInspectionItemResult> { new RmsInspectionItemResult { Key = "exits", Passed = true }, new RmsInspectionItemResult { Key = "ext", Passed = true } };
+			Func<Task> typed = () => _h.InspectionsService.CompleteAsync(Dept, Admin, inspection.RmsInspectionId, items, null, "J. Manager");
+			(await typed.Should().ThrowAsync<ArgumentException>()).WithMessage(Resgrid.Services.Records.RecordsInspectionsService.TypedSignerNameRetired);
+			inspection.State.Should().NotBe((int)RmsInspectionState.Completed, "nothing is completed when the typed name is refused");
+
+			await _h.InspectionsService.CompleteAsync(Dept, Admin, inspection.RmsInspectionId, items, null, null);
+			inspection.SignatureName.Should().BeNull();
+			inspection.SignedOn.Should().BeNull();
+			var version = inspection.RowVersion;
+			var events = _h.Outbox.Enqueued.Count;
+
+			var signed = await _h.InspectionsService.RecordPaperSignerAsync(Dept, Admin, inspection.RmsInspectionId, "  J. Manager ");
+			signed.SignatureName.Should().Be("J. Manager", "plaintext restored after the seal");
+			signed.SignedOn.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+			signed.RowVersion.Should().Be(version + 1);
+			_h.Outbox.Enqueued.Should().HaveCount(events, "recording the paper signer raises no workflow event (the name never leaves the record)");
+
+			Func<Task> blank = () => _h.InspectionsService.RecordPaperSignerAsync(Dept, Admin, inspection.RmsInspectionId, " ");
+			await blank.Should().ThrowAsync<ArgumentException>();
+			Func<Task> member = () => _h.InspectionsService.RecordPaperSignerAsync(Dept, Member, inspection.RmsInspectionId, "J. Manager");
+			await member.Should().ThrowAsync<UnauthorizedAccessException>();
 		}
 
 		[Test]

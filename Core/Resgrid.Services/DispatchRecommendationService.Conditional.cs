@@ -35,6 +35,8 @@ namespace Resgrid.Services
 			public double? RoutedEtaSeconds { get; set; }
 			public bool RoutedLookedUp { get; set; }
 			public bool InRestPeriod { get; set; }
+			/// <summary>External while the department uses its own resources first, so it sorts behind them; 0 otherwise.</summary>
+			public int OwnFirstRank { get; set; }
 			public bool Stale { get; set; }
 			/// <summary>Station mode: how many stations out (0 = first in the cascade).</summary>
 			public int CascadeDepth { get; set; }
@@ -697,9 +699,10 @@ namespace Resgrid.Services
 						Unit = candidate,
 						TurnoutSeconds = candidate.TurnoutSeconds,
 						InRestPeriod = IsUnitInRestPeriod(context, candidate.Unit.UnitId),
+						OwnFirstRank = OwnFirstRank(context, candidate.IsExternal),
 						Stale = candidate.LocationIsStale,
-						StationGroupId = candidate.Unit.StationGroupId,
-						StationGroupName = candidate.Unit.StationGroup?.Name
+						StationGroupId = candidate.StationGroupId,
+						StationGroupName = candidate.StationGroupName
 					};
 
 					if (anchor.HasValue && candidate.Latitude.HasValue && candidate.Longitude.HasValue)
@@ -708,8 +711,8 @@ namespace Resgrid.Services
 						entry.EstimatedSeconds = candidate.TurnoutSeconds + candidate.Travel.EstimateSeconds(entry.Distance.Value);
 					}
 
-					if (!PlaceEntry(context, state, ranking, entry, closest, stationIndex, candidate.Unit.StationGroupId.HasValue
-						? new[] { candidate.Unit.StationGroupId.Value } : new int[0]))
+					if (!PlaceEntry(context, state, ranking, entry, closest, stationIndex, candidate.StationGroupId.HasValue
+						? new[] { candidate.StationGroupId.Value } : new int[0]))
 						continue;
 
 					ranking.Ranked.Add(entry);
@@ -735,6 +738,7 @@ namespace Resgrid.Services
 						Person = candidate,
 						TurnoutSeconds = personnelTurnout,
 						InRestPeriod = IsUserInRestPeriod(context, candidate.UserId),
+						OwnFirstRank = OwnFirstRank(context, candidate.IsExternal),
 						Stale = candidate.LocationIsStale,
 						StationGroupId = candidate.StationGroupId,
 						StationGroupName = candidate.StationGroupName
@@ -815,7 +819,7 @@ namespace Resgrid.Services
 
 		private static List<RankedResource> SortRanked(ConditionalState state, IEnumerable<RankedResource> entries)
 		{
-			var ordered = entries.OrderBy(e => e.InRestPeriod ? 1 : 0);
+			var ordered = entries.OrderBy(e => e.OwnFirstRank).ThenBy(e => e.InRestPeriod ? 1 : 0);
 
 			if (state.Mode == DispatchRecommendationModes.StationBased)
 				ordered = ordered.ThenBy(e => e.CascadeDepth);
@@ -902,9 +906,9 @@ namespace Resgrid.Services
 			switch (filter)
 			{
 				case RunCardStatusFilters.InQuarters:
-					return candidate.InQuarters;
+					return candidate.Placement.InQuarters;
 				case RunCardStatusFilters.AwayFromQuarters:
-					return !candidate.InQuarters;
+					return !candidate.Placement.InQuarters;
 				case RunCardStatusFilters.BaseTypes:
 					return baseTypes != null && baseTypes.Contains(candidate.BaseType);
 				default:
@@ -1098,9 +1102,11 @@ namespace Resgrid.Services
 			var ranking = await RankAsync(context, state, row.Targets, row.StatusFilter, row.StatusBaseTypes, 1);
 
 			// Station order is not arrival order: the earliest arrival is the fastest response, rested resources first, and
-			// level on the second (as the closest-unit ranking compares), the nearer one.
+			// level on the second (as the closest-unit ranking compares), the nearer one. With own resources first, the
+			// earliest of the department's own.
 			var first = ranking.Ranked
-				.OrderBy(e => e.InRestPeriod ? 1 : 0)
+				.OrderBy(e => e.OwnFirstRank)
+				.ThenBy(e => e.InRestPeriod ? 1 : 0)
 				.ThenBy(e => e.ResponseSeconds.HasValue ? 0 : 1)
 				.ThenBy(e => UnitResponseOrigin.RankingSeconds(e.ResponseSeconds))
 				.ThenBy(e => e.Distance ?? double.MaxValue)

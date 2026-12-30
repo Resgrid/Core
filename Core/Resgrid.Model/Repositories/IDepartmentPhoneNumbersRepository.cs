@@ -18,6 +18,13 @@ namespace Resgrid.Model.Repositories
 		Task<List<DepartmentPhoneNumber>> GetByStatusesAsync(IReadOnlyCollection<int> statuses, CancellationToken cancellationToken = default);
 
 		/// <summary>
+		/// Inserts the row only while the department holds (Provisioning, Active or Lapsed) fewer than <paramref name="maxHeld"/> numbers.
+		/// Claims of one department run one after another, so requests made at the same moment can never hold more than that together. False
+		/// when the department is at its limit; throws on UX_DepartmentPhoneNumbers_Number when the number itself is already held.
+		/// </summary>
+		Task<bool> TryClaimAsync(DepartmentPhoneNumber row, int maxHeld, CancellationToken cancellationToken = default);
+
+		/// <summary>
 		/// Claims the row for a carrier release: sets ReleasedOn (the release began) only while the row is still in
 		/// <paramref name="expectedStatus"/> and no release has begun. False when another writer got there first (a reactivation, or
 		/// another release). A row whose release began is never reactivated (<see cref="TryReactivateAsync"/>).

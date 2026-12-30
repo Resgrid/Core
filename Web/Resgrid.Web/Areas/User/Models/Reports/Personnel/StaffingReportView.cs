@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 
 namespace Resgrid.Web.Areas.User.Models.Reports.Personnel
@@ -71,17 +72,17 @@ namespace Resgrid.Web.Areas.User.Models.Reports.Personnel
 			switch (((UserStateTypes) staffingId))
 			{
 				case UserStateTypes.Available:
-					return "Available";
+					return ScreenTexts.Get("BuiltIn.Available");
 				case UserStateTypes.Delayed:
-					return "Delayed";
+					return ScreenTexts.Get("BuiltIn.Delayed");
 				case UserStateTypes.Unavailable:
-					return "Unavailable";
+					return ScreenTexts.Get("BuiltIn.Unavailable");
 				case UserStateTypes.Committed:
-					return "Committed";
+					return ScreenTexts.Get("BuiltIn.Committed");
 				case UserStateTypes.OnShift:
-					return "OnShift";
+					return ScreenTexts.Get("Reports.StaffingOnShift");
 				default:
-					return "Unknown";
+					return ScreenTexts.Get("Msg.Unknown");
 			}
 		}
 	}

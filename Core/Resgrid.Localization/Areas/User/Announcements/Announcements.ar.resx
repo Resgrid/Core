@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>الإعلانات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>الإعلانات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>يرى الأعضاء الإعلان بملء الشاشة في المرة التالية التي يفتحون فيها التطبيق ويغلقونه بالزر «انقر للمتابعة». يراه كل عضو مرة واحدة مهما كان عدد أجهزته. وتعرضه شاشة BigBoard لمدة 60 ثانية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>إعلان جديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTitle" xml:space="preserve">
+    <value>تعديل الإعلان</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>لا توجد إعلانات بعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>العنوان</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>الرسالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TextHelp" xml:space="preserve">
+    <value>نص عادي، حتى {0} حرف. تُحفظ فواصل الأسطر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>الحالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Scheduled" xml:space="preserve">
+    <value>مجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Active" xml:space="preserve">
+    <value>معروض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Ended" xml:space="preserve">
+    <value>منتهٍ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>مسحوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starts" xml:space="preserve">
+    <value>البداية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsHelp" xml:space="preserve">
+    <value>بتوقيت القسم. اتركه فارغًا للبدء الآن.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ends" xml:space="preserve">
+    <value>النهاية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsHelp" xml:space="preserve">
+    <value>بتوقيت القسم. اتركه فارغًا ليبقى معروضًا حتى يُسحب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UntilWithdrawn" xml:space="preserve">
+    <value>حتى يُسحب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience" xml:space="preserve">
+    <value>موجّه إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Everyone" xml:space="preserve">
+    <value>جميع أعضاء القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestrictedOption" xml:space="preserve">
+    <value>فقط أعضاء أي مجموعة أو دور أو وردية أو نوع وحدة أو شهادة تُختار أدناه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceHelp" xml:space="preserve">
+    <value>تعني المجموعة أعضاءها هي فقط، لا أعضاء المجموعات التابعة لها. ومن ينضم لاحقًا يرى الإعلان ما دام معروضًا. اضغط مع الاستمرار على Ctrl أو Cmd لاختيار أكثر من واحد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.Group" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.Role" xml:space="preserve">
+    <value>الدور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.Shift" xml:space="preserve">
+    <value>الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.UnitType" xml:space="preserve">
+    <value>نوع الوحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Audience.CertificationType" xml:space="preserve">
+    <value>الشهادة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>(محذوف)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPush" xml:space="preserve">
+    <value>إرسال إشعار فوري أيضًا عند بدايته</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPushAgain" xml:space="preserve">
+    <value>إرسال إشعار فوري آخر إلى من لم يغلقه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPushHelp" xml:space="preserve">
+    <value>إشعار عادي بالصوت العادي، وليس نغمة إرسال أبدًا. وفي كل الأحوال يرى الأعضاء الإعلان عند فتح التطبيق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushSent" xml:space="preserve">
+    <value>أُرسل إشعار فوري: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAgain" xml:space="preserve">
+    <value>عرضه مجددًا على من أغلقه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAgainHelp" xml:space="preserve">
+    <value>اتركه دون تحديد عند إجراء تصحيح بسيط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>نشر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>سحب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>هل تريد سحب هذا الإعلان؟ لن يراه الأعضاء بعد ذلك ولا يمكن تشغيله من جديد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishedMessage" xml:space="preserve">
+    <value>نُشر الإعلان.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedMessage" xml:space="preserve">
+    <value>حُفظ الإعلان.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawnMessage" xml:space="preserve">
+    <value>سُحب الإعلان.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishedBy" xml:space="preserve">
+    <value>نُشر: {0}، بواسطة {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedCount" xml:space="preserve">
+    <value>عدد من أغلقوه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedHeading" xml:space="preserve">
+    <value>أغلقوه ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitingHeading" xml:space="preserve">
+    <value>لم يغلقوه بعد ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NobodyClosed" xml:space="preserve">
+    <value>لم يغلقه أحد بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NobodyWaiting" xml:space="preserve">
+    <value>أغلقه جميع من وُجّه إليهم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevisionNote" xml:space="preserve">
+    <value>عُرض هذا الإعلان مجددًا بعد تعديله. تحسب القوائم النسخة الحالية فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedOn" xml:space="preserve">
+    <value>وقت الإغلاق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TitleRequired" xml:space="preserve">
+    <value>أدخل عنوانًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TitleTooLong" xml:space="preserve">
+    <value>العنوان طويل جدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.BodyRequired" xml:space="preserve">
+    <value>أدخل رسالة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.BodyTooLong" xml:space="preserve">
+    <value>الرسالة طويلة جدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EndBeforeStart" xml:space="preserve">
+    <value>يجب أن تكون النهاية بعد البداية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EndInPast" xml:space="preserve">
+    <value>انقضى وقت النهاية بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AudienceRequired" xml:space="preserve">
+    <value>اختر من يُوجَّه إليه الإعلان.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AudienceUnknown" xml:space="preserve">
+    <value>لم تعد إحدى المجموعات أو الأدوار أو الورديات أو أنواع الوحدات أو الشهادات المختارة موجودة. اختر من جديد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TooManyOpen" xml:space="preserve">
+    <value>هناك عدد كبير جدًا من الإعلانات المجدولة أو المعروضة. اسحب أحدها أولًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Closed" xml:space="preserve">
+    <value>انتهى هذا الإعلان أو سُحب، فلا يمكن تغييره بعد الآن.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PushLimit" xml:space="preserve">
+    <value>بلغ قسمك حد إرسال الرسائل. انشر دون الإشعار الفوري أو حاول لاحقًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Time" xml:space="preserve">
+    <value>تعذّرت قراءة وقت البداية أو النهاية. أدخله من جديد.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

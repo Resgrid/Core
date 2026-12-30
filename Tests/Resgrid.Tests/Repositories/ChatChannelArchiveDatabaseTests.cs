@@ -190,6 +190,45 @@ namespace Resgrid.Tests.Repositories
 		private static DateTime Now => new DateTime(2026, 12, 6, 12, 0, 0, DateTimeKind.Utc);
 
 		[Test]
+		public async Task Creators_racing_on_one_dm_key_all_get_the_same_channel_without_a_duplicate_key_error()
+		{
+			// The Unit app's opening requests each provision the unit's dispatch line; the losers used to hit the unique
+			// (DepartmentId, DmKey) index, which the repository logged as a fatal error before the service adopted the winner.
+			const int creators = 12;
+			for (var round = 0; round < 25; round++)
+			{
+				var dmKey = $"unitdispatch:{round}";
+				using var gate = new ManualResetEventSlim();
+				var tasks = Enumerable.Range(0, creators).Select(_ => Task.Run(async () =>
+				{
+					var channel = new ChatChannel
+					{
+						ChatChannelId = Guid.NewGuid().ToString(), DepartmentId = Dept, ChannelType = (int)ChatChannelType.UnitDispatch,
+						Name = "Engine 6 Dispatch", CreatedOn = Now, DmKey = dmKey
+					};
+					var member = new ChatChannelMember
+					{
+						ChatChannelMemberId = Guid.NewGuid().ToString(), ChatChannelId = channel.ChatChannelId, DepartmentId = Dept,
+						ParticipantType = (int)ChatParticipantType.Unit, UnitId = 7, JoinedOn = Now
+					};
+					var repository = Repository();
+					gate.Wait();
+					return await repository.CreateDirectMessageChannelAsync(channel, new[] { member }, CancellationToken.None);
+				})).ToArray();
+				gate.Set();
+
+				var results = await Task.WhenAll(tasks);
+				results.Select(c => c?.ChatChannelId).Distinct().Should().ContainSingle().Which.Should().NotBeNull();
+
+				await using var database = Connect(_connection);
+				(await database.ExecuteScalarAsync<int>(IsPostgres
+					? "SELECT COUNT(*) FROM chatchannelmembers m JOIN chatchannels c ON c.chatchannelid = m.chatchannelid WHERE c.dmkey = @DmKey::citext"
+					: "SELECT COUNT(*) FROM [ChatChannelMembers] m JOIN [ChatChannels] c ON c.[ChatChannelId] = m.[ChatChannelId] WHERE c.[DmKey] = @DmKey",
+					new { DmKey = dmKey })).Should().Be(1, "only the winner writes its member row");
+			}
+		}
+
+		[Test]
 		public async Task A_call_archive_applies_only_while_the_call_is_over_and_writes_only_live_rows()
 		{
 			var repository = Repository();

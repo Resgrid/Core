@@ -69,7 +69,7 @@ namespace Resgrid.Tests.Web.User
             flags.Setup(x => x.EvaluateFreshAsync(FeatureFlagKeys.BusinessOperations, DepartmentId)).ReturnsAsync(flag.HasValue ? new FeatureFlagEvaluation { IsEnabled = flag.Value } : null);
             settings.Setup(x => x.GetDepartmentModuleSettingsAsync(DepartmentId, true)).ReturnsAsync(disabled.HasValue ? new DepartmentModuleSettings { BusinessOperationsDisabled = disabled.Value } : null);
             var billing = new Mock<ISubscriptionsService>(MockBehavior.Strict);
-            (await new BusinessOperationsAccessService(flags.Object, settings.Object, billing.Object).IsEnabledAsync(DepartmentId)).Should().Be(expected);
+            (await new BusinessOperationsAccessService(flags.Object, settings.Object, new Resgrid.Services.AddonEntitlementService(billing.Object)).IsEnabledAsync(DepartmentId)).Should().Be(expected);
             billing.VerifyNoOtherCalls();
             flags.Verify(x => x.EvaluateFreshAsync(FeatureFlagKeys.BusinessOperations, DepartmentId), Times.Once);
         }

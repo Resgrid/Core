@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ReportName" xml:space="preserve">
+    <value>Rapport shifturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportDescription" xml:space="preserve">
+    <value>Uren die elke persoon in een periode op shift was in toegewezen shifts, inschrijfshifts en statische shifts, voor de organisatie, een groep of een shift, met aanduiding van de uren die uit een goedgekeurde bezetting komen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamsHelp" xml:space="preserve">
+    <value>Telt elke shiftdag en statische shiftdag die met de periode overlapt. De bezetting van een dag is automatisch (op basis van de toewijzingen, inschrijvingen en ruilen van de shift), tenzij een leidinggevende ze heeft goedgekeurd op de pagina Shiftbezetting.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndHelp" xml:space="preserve">
+    <value>De tijd wordt geteld tot aan dit moment; het eindmoment zelf is niet inbegrepen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeLabel" xml:space="preserve">
+    <value>Rapport voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDepartment" xml:space="preserve">
+    <value>Volledige organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroup" xml:space="preserve">
+    <value>Een groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShift" xml:space="preserve">
+    <value>Een shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupHelp" xml:space="preserve">
+    <value>Telt personen die een plaats invullen voor deze groep of haar subgroepen, en leden van de groep op plaatsen zonder groep.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLabel" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftHelp" xml:space="preserve">
+    <value>Eén toegewezen shift, inschrijfshift of statische shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftGroupAssigned" xml:space="preserve">
+    <value>Toegewezen shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftGroupSignup" xml:space="preserve">
+    <value>Inschrijfshifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftGroupStatic" xml:space="preserve">
+    <value>Statische shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDepartmentFormat" xml:space="preserve">
+    <value>Organisatie: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroupFormat" xml:space="preserve">
+    <value>Groep: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShiftFormat" xml:space="preserve">
+    <value>Shift: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunOnFormat" xml:space="preserve">
+    <value>Uitgevoerd op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>CSV downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Totaal aantal uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedHours" xml:space="preserve">
+    <value>Goedgekeurde uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutomaticHours" xml:space="preserve">
+    <value>Automatische uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeopleCount" xml:space="preserve">
+    <value>Personen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysCount" xml:space="preserve">
+    <value>Shiftdagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedShiftDaysCount" xml:space="preserve">
+    <value>Goedgekeurde shiftdagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceAutomatic" xml:space="preserve">
+    <value>Automatisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManualHelp" xml:space="preserve">
+    <value>Een leidinggevende heeft de bezetting ingesteld op de pagina Shiftbezetting.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceAutomaticHelp" xml:space="preserve">
+    <value>Berekend op basis van de vaste toewijzingen, inschrijvingen en ruilen van de shift, of de eenheidsbemanningen van een statische shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelHeader" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHours" xml:space="preserve">
+    <value>In deze periode was niemand op shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdHeader" xml:space="preserve">
+    <value>ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameHeader" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupHeader" xml:space="preserve">
+    <value>Groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsHeader" xml:space="preserve">
+    <value>Shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHoursHeader" xml:space="preserve">
+    <value>Totaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovedHoursHeader" xml:space="preserve">
+    <value>Goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutomaticHoursHeader" xml:space="preserve">
+    <value>Automatisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignedHoursHeader" xml:space="preserve">
+    <value>Toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupHoursHeader" xml:space="preserve">
+    <value>Inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaticHoursHeader" xml:space="preserve">
+    <value>Statisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingHeader" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MixedFormat" xml:space="preserve">
+    <value>{0} van {1} goedgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalsRow" xml:space="preserve">
+    <value>Totalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysHeader" xml:space="preserve">
+    <value>Shiftdagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftDays" xml:space="preserve">
+    <value>Geen shiftdagen in deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayHeader" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftHeader" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeHeader" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHeader" xml:space="preserve">
+    <value>Begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndHeader" xml:space="preserve">
+    <value>Einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursHeader" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeopleHeader" xml:space="preserve">
+    <value>Personen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetByHeader" xml:space="preserve">
+    <value>Goedgekeurd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangesFormat" xml:space="preserve">
+    <value>(+{0} toegevoegd / -{1} weggelaten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenStaffing" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailHeader" xml:space="preserve">
+    <value>Detail per persoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonTotalFormat" xml:space="preserve">
+    <value>{0} uren in {1} shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentHeader" xml:space="preserve">
+    <value>Groep / eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialHelp" xml:space="preserve">
+    <value>Alleen het deel van de shift binnen de rapportperiode wordt geteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkedForHeader" xml:space="preserve">
+    <value>Gewerkt voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkedForFormat" xml:space="preserve">
+    <value>Al {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradeHelp" xml:space="preserve">
+    <value>Gewerkt in een ruil voor dit lid: de uren tellen voor de persoon die ze heeft gewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeAssigned" xml:space="preserve">
+    <value>Toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeSignup" xml:space="preserve">
+    <value>Inschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeStatic" xml:space="preserve">
+    <value>Statische shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownPerson" xml:space="preserve">
+    <value>Onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TradedFromHidden" xml:space="preserve">
+    <value>een ander lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadXlsx" xml:space="preserve">
+    <value>Excel downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

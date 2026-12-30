@@ -1,15 +1,17 @@
 @using Newtonsoft.Json
 @using Resgrid.Config
 @model Resgrid.Web.Areas.User.Models.Subscription.SelectRegistrationPlanView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Subscription.Subscription> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-    ViewBag.Title = "Resgrid | Select Your Plan";
+    ViewBag.Title = "Resgrid | " + screenText["Subscription.SelectYourPlan"];
     Layout = "~/Areas/User/Views/Shared/_MinimalLayout.cshtml";
 
     var locationName = SystemBehaviorConfig.LocationName ?? "US-West";
     var location = InfoConfig.Locations.Find(l => l.Name == locationName) ?? InfoConfig.Locations[0];
     var isEU = locationName.StartsWith("EU", StringComparison.OrdinalIgnoreCase);
     var currencySymbol = isEU ? "\u20AC" : "$";
-    var minEntities = isEU ? 10 : 20;
+    const int minEntities = 10;
     var jsStringSettings = new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml };
     var paddleEnvironmentJson = Html.Raw(JsonConvert.SerializeObject(Model.PaddleEnvironment ?? "", jsStringSettings));
     var paddleClientTokenJson = Html.Raw(JsonConvert.SerializeObject(Model.PaddleClientToken ?? "", jsStringSettings));
@@ -52,10 +54,10 @@
 
 <div class="row wrapper border-bottom white-bg page-heading">
     <div class="col-sm-8">
-        <h2>Select Your Plan</h2>
+        <h2>@screenText["Subscription.SelectYourPlan"]</h2>
         <ol class="breadcrumb">
             <li class="active">
-                <strong>Plan Selection — @location.DisplayName</strong>
+                <strong>@screenText["Subscription.PlanSelection", location.DisplayName]</strong>
             </li>
         </ol>
     </div>
@@ -68,38 +70,37 @@
                 <div class="ibox-content">
 
                     <div class="alert alert-warning">
-                        <strong>A paid plan is required to activate your account on this server.</strong>
-                        Free tier signups are not available on this Resgrid instance. Please select a plan below to complete your registration.
+                        <strong>@screenText["Subscription.PaidPlanRequired"]</strong>
+                        @screenText["Subscription.PaidPlanRequiredText"]
                     </div>
 
                     @if (isEU)
                     {
                         <div class="alert alert-info">
-                            <strong>European Region</strong> — Pricing includes GDPR-compliant data hosting. All prices shown in EUR (@currencySymbol) with a regional adjustment. No free tier is available.
+                            <strong>@screenText["Subscription.EuropeanRegion"]</strong> — @screenText["Subscription.EuropeanPricing", currencySymbol]
                         </div>
                     }
 
-                    <p>Select the number of Entities (Users + Units) you require using the slider or text box below.
-                        @if (!isEU) { <text>Your first 10 entities are included at no charge — each additional</text> } else { <text>Each</text> }
-                        pack of 10 entities is billed at the rate shown. Select <strong>Buy Yearly</strong> or <strong>Buy Monthly</strong> to proceed to checkout.</p>
+                    <p>@screenText["Subscription.SelectEntities"]
+                        @screenText["Subscription.EntitiesPacks"] @Html.Raw(string.Format(Html.Encode(screenText["Subscription.SelectBuy"].Value), "<strong>" + Html.Encode(localizer["BuyYearly"].Value) + "</strong>", "<strong>" + Html.Encode(localizer["BuyMonthly"].Value) + "</strong>"))</p>
 
                     <div class="price-box">
                         <div class="price-slider">
-                            <h4 class="great"><label for="entity-slider">Entities</label></h4>
-                            <span id="entity-desc" style="color: #7f8c8d; font-size: 13px;">Users or Units sold in packs of 10</span>
+                            <h4 class="great"><label for="entity-slider">@screenText["Subscription.Entities"]</label></h4>
+                            <span id="entity-desc" style="color: #7f8c8d; font-size: 13px;">@screenText["Subscription.PacksOfTen"]</span>
                             <div style="padding: 10px 0;">
                                 <input type="range" id="entity-slider" class="entity-range" min="@minEntities" max="2000" step="10" value="@minEntities" aria-describedby="entity-desc">
                             </div>
                             <div class="text-center" style="padding-top: 5px;">
-                                <label for="amount-input" class="sr-only">Entity count</label>
-                                <input id="amount-input" type="number" min="@minEntities" max="2000" step="10" value="@minEntities" aria-describedby="entity-desc" /> <span>Entities</span>
+                                <label for="amount-input" class="sr-only">@screenText["Subscription.EntityCount"]</label>
+                                <input id="amount-input" type="number" min="@minEntities" max="2000" step="10" value="@minEntities" aria-describedby="entity-desc" /> <span>@screenText["Subscription.Entities"]</span>
                             </div>
                         </div>
 
                         <div class="price-form">
                             <div class="row" style="padding: 10px 0;">
                                 <div class="col-sm-6">
-                                    <span class="price-label">Monthly (@currencySymbol):</span>
+                                    <span class="price-label">@screenText["Subscription.MonthlyAmount", currencySymbol]</span>
                                 </div>
                                 <div class="col-sm-6 text-right">
                                     <span class="price-display" id="monthly-label">0.00</span>
@@ -107,7 +108,7 @@
                             </div>
                             <div class="row" style="padding: 10px 0;">
                                 <div class="col-sm-6">
-                                    <span class="price-label">Yearly (@currencySymbol):</span>
+                                    <span class="price-label">@screenText["Subscription.YearlyAmount", currencySymbol]</span>
                                 </div>
                                 <div class="col-sm-6 text-right">
                                     <span class="price-display" id="yearly-label">0.00</span>
@@ -116,10 +117,10 @@
                             <hr class="style">
                             <div class="row" style="padding-top: 15px;">
                                 <div class="col-sm-6 text-center">
-                                    <a id="buyYearlyButton" title="Buy Yearly" class="btn btn-primary" href="#" style="display:none;">Buy Yearly</a>
+                                    <a id="buyYearlyButton" title="@localizer["BuyYearly"]" class="btn btn-primary" href="#" style="display:none;">@localizer["BuyYearly"]</a>
                                 </div>
                                 <div class="col-sm-6 text-center">
-                                    <a id="buyMonthlyButton" title="Buy Monthly" class="btn btn-primary" href="#" style="display:none;">Buy Monthly</a>
+                                    <a id="buyMonthlyButton" title="@localizer["BuyMonthly"]" class="btn btn-primary" href="#" style="display:none;">@localizer["BuyMonthly"]</a>
                                 </div>
                             </div>
                         </div>
@@ -128,19 +129,19 @@
                     @if (!string.IsNullOrWhiteSpace(Model.DiscountCode))
                     {
                         <div class="alert alert-success" style="margin-top: 20px;">
-                            <strong>Discount Code Applied:</strong> @Model.DiscountCode
+                            <strong>@screenText["Subscription.DiscountCodeApplied"]</strong> @Model.DiscountCode
                         </div>
                     }
 
                     @if (Model.IsPaddleDepartment && !Model.CanInitializePaddleCheckout && !string.IsNullOrWhiteSpace(Model.PaddleConfigurationError))
                     {
                         <div class="alert alert-danger" style="margin-top: 20px;">
-                            <strong>Paddle Checkout Unavailable:</strong> @Model.PaddleConfigurationError
+                            <strong>@screenText["Subscription.PaddleUnavailable"]</strong> @Model.PaddleConfigurationError
                         </div>
                     }
 
                     <div class="alert alert-info" style="margin-top: 20px;">
-                        <strong>Need help choosing?</strong> Contact us at <a href="@SystemBehaviorConfig.ContactUsUrl">@SystemBehaviorConfig.ContactUsUrl</a> and we can help find the right plan for your organization.
+                        <strong>@screenText["Subscription.NeedHelpChoosing"]</strong> @Html.Raw(string.Format(Html.Encode(screenText["Subscription.NeedHelpChoosingText"].Value), "<a href=\"" + Html.Encode(SystemBehaviorConfig.ContactUsUrl) + "\">" + Html.Encode(SystemBehaviorConfig.ContactUsUrl) + "</a>"))
                     </div>
 
                 </div>
@@ -154,6 +155,8 @@
     @if (!Model.IsPaddleDepartment) {
         <script src="https://js.stripe.com/v3/"></script>
     }
+
+    <partial name="_CheckoutTexts" />
 
     <script>
         @if (!Model.IsPaddleDepartment) {
@@ -190,7 +193,7 @@
 
         function ensurePaddleInitialized() {
             if (!paddleReady) {
-                return Promise.reject(new Error(paddleConfigurationError || "Paddle checkout is not configured correctly. Please contact support."));
+                return Promise.reject(new Error(paddleConfigurationError || checkoutText.paddleNotConfigured));
             }
 
             if (window.resgridPaddleInitialized && window.Paddle) {
@@ -222,7 +225,7 @@
                 script.onload = completeInitialization;
                 script.onerror = function () {
                     paddleInitializationPromise = null;
-                    reject(new Error("Unable to load Paddle checkout. Please try again."));
+                    reject(new Error(checkoutText.paddleLoadFailed));
                 };
 
                 document.head.appendChild(script);
@@ -236,7 +239,7 @@
             var minAmount = @minEntities;
 
             if (amount >= minAmount) {
-                var packs = IS_EU ? (amount / 10) : (amount / 10) - 1;
+                var packs = amount / 10;
 
                 $.ajax({
                     url: resgrid.absoluteBaseUrl + '/User/Subscription/GetStripeSession?id=' + id + '&count=' + packs + (discountCode ? '&discountCode=' + encodeURIComponent(discountCode) : ''),
@@ -246,23 +249,23 @@
                     if (data && data.SessionId) {
                         stripe.redirectToCheckout({ sessionId: data.SessionId }).then(function (result) {
                             if (result.error) {
-                                swal({ title: "Purchase Error", text: "Error redirecting to Stripe: " + result.error.message, icon: "error", buttons: true, dangerMode: false });
+                                swal({ title: checkoutText.purchaseError, text: checkoutText.stripeRedirectError.split('{0}').join(result.error.message), icon: "error", buttons: true, dangerMode: false });
                             }
                         });
                     } else {
-                        swal({ title: "Checkout Error", text: "Unable to create a checkout session. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                        swal({ title: checkoutText.checkoutError, text: checkoutText.sessionFailed, icon: "error", buttons: true, dangerMode: false });
                     }
                 }).fail(function () {
-                    swal({ title: "Connection Error", text: "Unable to reach the server. Please check your connection and try again.", icon: "error", buttons: true, dangerMode: false });
+                    swal({ title: checkoutText.connectionError, text: checkoutText.serverUnreachable, icon: "error", buttons: true, dangerMode: false });
                 });
             } else {
-                swal({ title: "Cannot Purchase", text: "Please select more entities to purchase a plan.", icon: "warning", buttons: true, dangerMode: false });
+                swal({ title: checkoutText.cannotPurchase, text: checkoutText.selectMoreEntities, icon: "warning", buttons: true, dangerMode: false });
             }
         }
 
         function paddleCheckout(id) {
             if (!paddleReady) {
-                swal({ title: "Checkout Unavailable", text: paddleConfigurationError || "Paddle checkout is not configured correctly. Please contact support.", icon: "error", buttons: true, dangerMode: false });
+                swal({ title: checkoutText.checkoutUnavailable, text: paddleConfigurationError || checkoutText.paddleNotConfigured, icon: "error", buttons: true, dangerMode: false });
                 return;
             }
 
@@ -270,7 +273,7 @@
             var minAmount = @minEntities;
 
             if (amount >= minAmount) {
-                var packs = IS_EU ? (amount / 10) : (amount / 10) - 1;
+                var packs = amount / 10;
 
                 $.ajax({
                     url: resgrid.absoluteBaseUrl + '/User/Subscription/GetPaddleCheckout?id=' + id + '&count=' + packs + (discountCode ? '&discountCode=' + encodeURIComponent(discountCode) : ''),
@@ -279,7 +282,7 @@
                 }).done(function (data) {
                     if (data) {
                         if (data.HasActiveSub) {
-                            swal({ title: "Active Subscription", text: "You already have an active subscription.", icon: "warning", buttons: true, dangerMode: false });
+                            swal({ title: checkoutText.activeSubscription, text: checkoutText.alreadySubscribedShort, icon: "warning", buttons: true, dangerMode: false });
                             return;
                         }
                         if (data.TransactionId) {
@@ -289,16 +292,16 @@
                                     transactionId: data.TransactionId
                                 });
                             }).catch(function (error) {
-                                swal({ title: "Checkout Error", text: (error && error.message) || "Unable to initialize Paddle checkout. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                                swal({ title: checkoutText.checkoutError, text: (error && error.message) || checkoutText.paddleInitializeFailed, icon: "error", buttons: true, dangerMode: false });
                             });
                             return;
                         }
                         if (!data.PriceId) {
-                            swal({ title: "Checkout Error", text: "Unable to create a checkout session. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                            swal({ title: checkoutText.checkoutError, text: checkoutText.sessionFailed, icon: "error", buttons: true, dangerMode: false });
                             return;
                         }
                         if (!/^pri_/.test(data.PriceId)) {
-                            swal({ title: "Checkout Error", text: "Paddle checkout returned an unsupported checkout payload. Please contact support.", icon: "error", buttons: true, dangerMode: false });
+                            swal({ title: checkoutText.checkoutError, text: checkoutText.paddleUnsupportedPayload, icon: "error", buttons: true, dangerMode: false });
                             return;
                         }
                         var checkoutSettings = {
@@ -312,22 +315,21 @@
                         ensurePaddleInitialized().then(function () {
                             Paddle.Checkout.open(checkoutSettings);
                         }).catch(function (error) {
-                            swal({ title: "Checkout Error", text: (error && error.message) || "Unable to initialize Paddle checkout. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                            swal({ title: checkoutText.checkoutError, text: (error && error.message) || checkoutText.paddleInitializeFailed, icon: "error", buttons: true, dangerMode: false });
                         });
                     } else {
-                        swal({ title: "Checkout Error", text: "Unable to create a checkout session. Please try again.", icon: "error", buttons: true, dangerMode: false });
+                        swal({ title: checkoutText.checkoutError, text: checkoutText.sessionFailed, icon: "error", buttons: true, dangerMode: false });
                     }
                 }).fail(function (xhr) {
-                    swal({ title: "Checkout Error", text: getAjaxErrorMessage(xhr, "Unable to reach the server. Please check your connection and try again."), icon: "error", buttons: true, dangerMode: false });
+                    swal({ title: checkoutText.checkoutError, text: getAjaxErrorMessage(xhr, checkoutText.serverUnreachable), icon: "error", buttons: true, dangerMode: false });
                 });
             } else {
-                swal({ title: "Cannot Purchase", text: "Please select more entities to purchase a plan.", icon: "warning", buttons: true, dangerMode: false });
+                swal({ title: checkoutText.cannotPurchase, text: checkoutText.selectMoreEntities, icon: "warning", buttons: true, dangerMode: false });
             }
         }
 
         var calculateCostFromUsers = function (totalNumUsers, isMonthly) {
             var pricingTiersMonthly = [
-                { marginalUserSlots: 1, costPerUser: 0.0 },
                 { marginalUserSlots: 5, costPerUser: 20.0 },
                 { marginalUserSlots: 100, costPerUser: 2.0 },
                 { marginalUserSlots: 1000, costPerUser: 1.5 },
@@ -336,7 +338,6 @@
             ];
 
             var pricingTiersYearly = [
-                { marginalUserSlots: 1, costPerUser: 0.0 },
                 { marginalUserSlots: 5, costPerUser: 200.0 },
                 { marginalUserSlots: 100, costPerUser: 20.0 },
                 { marginalUserSlots: 1000, costPerUser: 15.0 },
@@ -350,10 +351,11 @@
             var tiers;
 
             if (IS_EU) {
+                // The first EU tier is one pack longer.
                 tiers = [{
-                    marginalUserSlots: baseTiers[0].marginalUserSlots + baseTiers[1].marginalUserSlots,
-                    costPerUser: baseTiers[1].costPerUser
-                }].concat(baseTiers.slice(2));
+                    marginalUserSlots: baseTiers[0].marginalUserSlots + 1,
+                    costPerUser: baseTiers[0].costPerUser
+                }].concat(baseTiers.slice(1));
             } else {
                 tiers = baseTiers;
             }
@@ -378,7 +380,7 @@
 
         function updatePricing() {
             var amount = parseInt(document.getElementById('amount-input').value) || 0;
-            var showButtons = IS_EU ? (amount >= 10) : (amount > 10);
+            var showButtons = amount >= @minEntities;
 
             if (showButtons) {
                 document.getElementById('monthly-label').textContent = calculateCostFromUsers(amount, true).toFixed(2);

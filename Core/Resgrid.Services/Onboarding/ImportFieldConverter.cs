@@ -51,7 +51,7 @@ namespace Resgrid.Services.Onboarding
 	{
 		private static readonly Regex EmailPattern = new Regex(@"^[^@\s""<>()\[\],;:]+@[^@\s""<>()\[\],;:]+\.[^@\s""<>()\[\],;:]{2,}$", RegexOptions.CultureInvariant);
 		private static readonly Regex HexColour = new Regex(@"^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$", RegexOptions.CultureInvariant);
-		private static readonly string[] Languages = { "en", "es", "sv", "de", "fr", "it", "pl", "uk", "ar", "el" };
+		private static readonly string[] Languages = { "en", "es", "sv", "de", "fr", "it", "nl", "pl", "uk", "ar", "el" };
 
 		private static readonly HashSet<string> TrueTokens = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
@@ -60,7 +60,7 @@ namespace Resgrid.Services.Onboarding
 
 		private static readonly HashSet<string> FalseTokens = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
-			"false", "no", "n", "0", "off", "f", "inactive", "disabled", "nein", "non", "nie", "nej", "ні", "όχι", "لا", "-"
+			"false", "no", "n", "0", "off", "f", "inactive", "disabled", "nein", "non", "nie", "nej", "nee", "ні", "όχι", "لا", "-"
 		};
 
 		public static readonly string[] DateFormats = { "yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy", "dd.MM.yyyy", "dd-MM-yyyy", "MM-dd-yyyy", "yyyy/MM/dd" };

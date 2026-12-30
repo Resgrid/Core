@@ -24,7 +24,7 @@ namespace Resgrid.Tests.Services
 	[TestFixture]
 	public class CalOesMarsLocalizationTests
 	{
-		public static IEnumerable<string> Cultures => SupportedLocales.GetSupportedCultures();
+		public static IEnumerable<string> Cultures => Resgrid.Tests.Localization.LanguagesInProgress.CulturesFor("Areas/User/CalOesMars/CalOesMars");
 
 		[Test]
 		public void Mars_views_controller_service_and_enum_labels_resolve_real_resource_keys()
@@ -89,6 +89,7 @@ namespace Resgrid.Tests.Services
 			["de"] = new[] { "AdminMethodDeMinimis", "AuthorityCalOesRateLetter", "Basis", "Blocker", "CalOesMars", "Detail", "DocumentKindGbr", "DocumentKindMoa", "DocumentKindMou", "Fein", "Name", "OwnershipCalFire", "OwnershipCalOes", "RecordTypeF42", "Status", "SubmissionTypeRateLetter", "Uei", "Version" },
 			["es"] = new[] { "AdminMethodDeMinimis", "CalOesMars", "DocumentKindGbr", "DocumentKindMoa", "DocumentKindMou", "Fein", "No", "OwnershipCalFire", "OwnershipCalOes", "RecordTypeF42", "Uei" },
 			["fr"] = new[] { "AdminMethodDeMinimis", "BoxIncident", "BoxPersonnel", "F42Box_incident", "F42Box_personnel", "F42Box_rotation", "F42Box_signature", "CalOesMars", "Classification", "CostClassDirect", "CostClassIndirect", "Date", "Description", "DocumentKindGbr", "DocumentKindMoa", "DocumentKindMou", "Fein", "LineKindPersonnel", "Miles", "OwnershipCalFire", "OwnershipCalOes", "Provenance", "RecordTypeF42", "Source", "StrikeTeam", "Uei", "Version" },
+			["nl"] = new[] { "Item", "AdminMethodDeMinimis", "AuthorityCalOesRateLetter", "Basis", "Box", "BoxIncident", "CalOesMars", "Checklist", "CostClassDirect", "CostClassIndirect", "Detail", "DocumentKindGbr", "DocumentKindMoa", "DocumentKindMou", "F42Box_dispatch", "F42Box_incident", "Fein", "LineKindSalarySurvey", "Open", "OwnershipCalFire", "OwnershipCalOes", "RecordTypeF42", "RecordTypeSalarySurvey", "Status", "SubmissionTypeRateLetter", "SubmissionTypeSalarySurvey", "Uei" },
 			["it"] = new[] { "AdminMethodDeMinimis", "CalOesMars", "Checklist", "Checksum", "DocumentKindGbr", "DocumentKindMoa", "DocumentKindMou", "Fein", "LineKindSalarySurvey", "No", "OwnershipCalFire", "OwnershipCalOes", "RecordTypeF42", "RecordTypeSalarySurvey", "StrikeTeam", "SubmissionTypeSalarySurvey", "Uei" },
 			["pl"] = new[] { "AdminMethodDeMinimis", "AuthorityCalOesRateLetter", "CalOesMars", "DocumentKindGbr", "DocumentKindMoa", "DocumentKindMou", "Fein", "LineKindSalarySurvey", "OwnershipCalFire", "OwnershipCalOes", "RecordTypeF42", "RecordTypeSalarySurvey", "Status", "StrikeTeam", "SubmissionTypeRateLetter", "SubmissionTypeSalarySurvey", "Uei" },
 			["sv"] = new[] { "AdminMethodDeMinimis", "AuthorityCalOesRateLetter", "BasisPerMile", "F42Box_order", "F42Box_rotation", "CalOesMars", "DocumentKindGbr", "DocumentKindMoa", "DocumentKindMou", "Fein", "LineKindSalarySurvey", "Miles", "OwnershipCalFire", "OwnershipCalOes", "RecordTypeF42", "RecordTypeSalarySurvey", "StartOn", "Status", "StrikeTeam", "SubmissionTypeRateLetter", "SubmissionTypeSalarySurvey", "Uei", "Version" },

@@ -1,13 +1,15 @@
   @{
 	Layout = null;
 }
+@inject IStringLocalizer<Resgrid.Localization.Account.Login> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 
 <!DOCTYPE html>
 <html>
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>Resgrid | Partner/Account Code Missing</title>
+	<title>Resgrid | @screenText["Account.MissingCodeTitle"]</title>
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 
 	<environment names="Development">
@@ -39,26 +41,26 @@
 
 	<div class="middle-box text-center animated fadeInDown">
 		<h1>404</h1>
-		<h2>Resgrid | Partner/Account Code Missing</h2>
-		<h3 class="font-bold">Unable to find your Partner/Account Code</h3>
+		<h2>Resgrid | @screenText["Account.MissingCodeTitle"]</h2>
+		<h3 class="font-bold">@screenText["Account.MissingCodeHeading"]</h3>
 
 		<div class="error-desc">
-			We're sorry but we were unable to locate your partner/account code in Resgrid. Check your link or Url to ensure the "partnerCode" or "accountCode" value is there.
+			@screenText["Account.MissingCodeText"]
 			<ul class="list-inline">
 				<li>
-					<a class="btn btn-primary m-t" href="javascript:history.back();">Go Back</a>
+					<a class="btn btn-primary m-t" href="javascript:history.back();">@localizer["GoBack"]</a>
 				</li>
 				<li>
 
 				</li>
 				<li>
-					<a class="btn btn-primary m-t" asp-controller="Account" asp-action="LogOn" asp-route-area="">Log in</a>
+					<a class="btn btn-primary m-t" asp-controller="Account" asp-action="LogOn" asp-route-area="">@localizer["LogIn"]</a>
 				</li>
 				<li>
 
 				</li>
 				<li>
-					<a class="btn btn-primary m-t" href="https://resgrid.com">Home</a>
+					<a class="btn btn-primary m-t" href="https://resgrid.com">@localizer["Home"]</a>
 				</li>
 			</ul>
 		</div>

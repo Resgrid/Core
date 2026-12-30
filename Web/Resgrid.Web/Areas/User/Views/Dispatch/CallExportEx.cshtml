@@ -4,6 +4,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Dispatch.CallExportView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Dispatch.Call> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     Layout = null;
     var mapConfig = SettingsHelper.GetDepartmentMapConfig(Resgrid.Config.InfoConfig.WebsiteKey);
@@ -392,7 +393,7 @@
                         @if (Model.Call.CallNotes == null || !Model.Call.CallNotes.Any() || Model.Names == null || !Model.Names.Any())
                         {
                             <tr>
-                                <td colspan="3">@localizer["NoCallNotes"]</td>
+                                <td colspan="3">@screenText["Dispatch.NoCallNotes"]</td>
                             </tr>
                         }
                         else
@@ -489,7 +490,7 @@
                 <table class="table table-condensed table-bordered">
                     <thead>
                         <tr>
-                            <th>@commonLocalizer["Unit"]</th>
+                            <th>@localizer["CheckInTimerHistoryUnit"]</th>
                             <th>@commonLocalizer["Event"]</th>
                             <th>@commonLocalizer["Timestamp"]</th>
                             <th>@commonLocalizer["Note"]</th>
@@ -505,11 +506,11 @@
 
                                 @if (!CustomStatesHelper.IsHexColor(customState.ButtonColor))
                                 {
-                                    <td><span class='label @customState.ButtonColor'>@customState.ButtonText</span>@if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource)) {<text> <small title="@localizer["StatusLinkInferredHelp"]">(@localizer["StatusLinkInferred"])</small></text>} else if (Resgrid.Model.CallStatusAttribution.IsAutoLinked(linkSource)) {<text> <small title="@localizer["StatusLinkAutoHelp"]">(@localizer["StatusLinkAuto"])</small></text>}</td>
+                                    <td><span class='label @customState.ButtonColor'>@customState.DisplayText()</span>@if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource)) {<text> <small title="@localizer["StatusLinkInferredHelp"]">(@localizer["StatusLinkInferred"])</small></text>} else if (Resgrid.Model.CallStatusAttribution.IsAutoLinked(linkSource)) {<text> <small title="@localizer["StatusLinkAutoHelp"]">(@localizer["StatusLinkAuto"])</small></text>}</td>
                                 }
                                 else
                                 {
-                                    <td><span class='label label-default' style="color: @customState.TextColor; background-color: @customState.ButtonColor;">@customState.ButtonText</span>@if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource)) {<text> <small title="@localizer["StatusLinkInferredHelp"]">(@localizer["StatusLinkInferred"])</small></text>} else if (Resgrid.Model.CallStatusAttribution.IsAutoLinked(linkSource)) {<text> <small title="@localizer["StatusLinkAutoHelp"]">(@localizer["StatusLinkAuto"])</small></text>}</td>
+                                    <td><span class='label label-default' style="color: @customState.TextColor; background-color: @customState.ButtonColor;">@customState.DisplayText()</span>@if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource)) {<text> <small title="@localizer["StatusLinkInferredHelp"]">(@localizer["StatusLinkInferred"])</small></text>} else if (Resgrid.Model.CallStatusAttribution.IsAutoLinked(linkSource)) {<text> <small title="@localizer["StatusLinkAutoHelp"]">(@localizer["StatusLinkAuto"])</small></text>}</td>
                                 }
                                 <td>@us.Timestamp.TimeConverterToString(Model.Department)</td>
                                 <td>@us.Note</td>
@@ -541,11 +542,11 @@
 
                                 @if (!CustomStatesHelper.IsHexColor(customState.ButtonColor))
                                 {
-                                    <td><span class='label @customState.ButtonColor'>@customState.ButtonText</span>@if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource)) {<text> <small title="@localizer["StatusLinkInferredHelp"]">(@localizer["StatusLinkInferred"])</small></text>} else if (Resgrid.Model.CallStatusAttribution.IsAutoLinked(linkSource)) {<text> <small title="@localizer["StatusLinkAutoHelp"]">(@localizer["StatusLinkAuto"])</small></text>}</td>
+                                    <td><span class='label @customState.ButtonColor'>@customState.DisplayText()</span>@if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource)) {<text> <small title="@localizer["StatusLinkInferredHelp"]">(@localizer["StatusLinkInferred"])</small></text>} else if (Resgrid.Model.CallStatusAttribution.IsAutoLinked(linkSource)) {<text> <small title="@localizer["StatusLinkAutoHelp"]">(@localizer["StatusLinkAuto"])</small></text>}</td>
                                 }
                                 else
                                 {
-                                    <td><span class='label label-default' style="color: @customState.TextColor; background-color: @customState.ButtonColor;">@customState.ButtonText</span>@if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource)) {<text> <small title="@localizer["StatusLinkInferredHelp"]">(@localizer["StatusLinkInferred"])</small></text>} else if (Resgrid.Model.CallStatusAttribution.IsAutoLinked(linkSource)) {<text> <small title="@localizer["StatusLinkAutoHelp"]">(@localizer["StatusLinkAuto"])</small></text>}</td>
+                                    <td><span class='label label-default' style="color: @customState.TextColor; background-color: @customState.ButtonColor;">@customState.DisplayText()</span>@if (Resgrid.Model.CallStatusAttribution.IsInferred(linkSource)) {<text> <small title="@localizer["StatusLinkInferredHelp"]">(@localizer["StatusLinkInferred"])</small></text>} else if (Resgrid.Model.CallStatusAttribution.IsAutoLinked(linkSource)) {<text> <small title="@localizer["StatusLinkAutoHelp"]">(@localizer["StatusLinkAuto"])</small></text>}</td>
                                 }
                                 <td>@al.Timestamp.TimeConverterToString(Model.Department)</td>
                                 <td>@al.Note</td>

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using Resgrid.Config;
@@ -17,32 +19,44 @@ namespace Resgrid.Repositories.DataRepository.Stores
 		private static readonly byte[] Info = Encoding.UTF8.GetBytes("Resgrid.RecoveryCodes.v1");
 
 		/// <summary>
-		/// Codes are compared case-insensitively and without spaces or hyphens, so "abcde-fghij" and "ABCDEFGHIJ" are the
-		/// same code. The user id is bound into the MAC input.
+		/// Codes are compared by their letters and digits only, without case, so "abcde-fghij", "ABCDEFGHIJ" and a code pasted
+		/// with a long dash or an invisible space are the same code. The user id is bound into the MAC input.
 		/// </summary>
-		public static byte[] Hash(string userId, string code)
+		public static byte[] Hash(string userId, string code) => Hash(userId, code, SecurityConfig.EncryptionKey, SecurityConfig.EncryptionSaltValue);
+
+		/// <summary>
+		/// Every verifier <paramref name="code"/> may be stored under: the current key's first, then the previous key's when one is
+		/// configured, so codes people saved before the master key changed still work.
+		/// </summary>
+		public static IReadOnlyList<byte[]> RedeemableHashes(string userId, string code)
+		{
+			var hashes = new List<byte[]> { Hash(userId, code) };
+			if (SecurityConfig.HasPreviousEncryptionKey())
+				hashes.Add(Hash(userId, code, SecurityConfig.PreviousEncryptionKey, SecurityConfig.PreviousEncryptionSalt()));
+			return hashes;
+		}
+
+		private static byte[] Hash(string userId, string code, string masterKey, string salt)
 		{
 			if (string.IsNullOrWhiteSpace(userId))
 				throw new ArgumentException("A user id is required.", nameof(userId));
 
-			var key = DeriveKey();
-			var input = Encoding.UTF8.GetBytes(userId + ":" + Normalize(code));
-			return HMACSHA256.HashData(key, input);
+			return HMACSHA256.HashData(DeriveKey(masterKey, salt), Encoding.UTF8.GetBytes(userId + ":" + Normalize(code)));
 		}
 
 		public static string Normalize(string code)
-			=> (code ?? string.Empty).Replace(" ", string.Empty).Replace("-", string.Empty).Trim().ToUpperInvariant();
+			=> string.Concat((code ?? string.Empty).Where(char.IsAsciiLetterOrDigit)).ToUpperInvariant();
 
 		// Fails closed: without the master key there is no verifier, so recovery codes can neither be issued nor redeemed.
-		private static byte[] DeriveKey()
+		private static byte[] DeriveKey(string masterKey, string salt)
 		{
-			if (string.IsNullOrWhiteSpace(SecurityConfig.EncryptionKey))
+			if (string.IsNullOrWhiteSpace(masterKey))
 				throw new InvalidOperationException("SecurityConfig.EncryptionKey is required to issue or redeem recovery codes.");
 
 			return HKDF.DeriveKey(HashAlgorithmName.SHA256,
-				Encoding.UTF8.GetBytes(SecurityConfig.EncryptionKey),
+				Encoding.UTF8.GetBytes(masterKey),
 				32,
-				Encoding.UTF8.GetBytes(SecurityConfig.EncryptionSaltValue ?? string.Empty),
+				Encoding.UTF8.GetBytes(salt ?? string.Empty),
 				Info);
 		}
 	}

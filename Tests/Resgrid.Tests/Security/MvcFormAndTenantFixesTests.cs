@@ -278,6 +278,24 @@ namespace Resgrid.Tests.Security
 			M<IMessageService>().Verify(x => x.MarkMessageAsDeletedAsync(501, It.IsAny<CancellationToken>()), allowed ? Times.Exactly(2) : Times.Never());
 		}
 
+		[TestCase("501,502", true)]
+		[TestCase("501,,x,502,501", true)]
+		[TestCase(null, false)]
+		[TestCase("x", false)]
+		public async Task Bulk_inbox_actions_answer_their_script_and_skip_what_is_not_an_id(string messageIds, bool acts)
+		{
+			M<Resgrid.Model.Services.IAuthorizationService>().Setup(x => x.CanUserViewMessageAsync(UserId, It.IsAny<int>())).ReturnsAsync(true);
+
+			(await Build<MessagesController>().DeleteMessages(messageIds, CancellationToken.None)).Should().BeOfType<OkResult>("a redirect is followed with the same method");
+			(await Build<MessagesController>().MarkMessagesAsRead(messageIds, CancellationToken.None)).Should().BeOfType<OkResult>();
+
+			var times = acts ? Times.Once() : Times.Never();
+			M<IMessageService>().Verify(x => x.MarkMessagesAsDeletedAsync(UserId, It.Is<List<string>>(i => string.Join(",", i) == "501,502"), It.IsAny<CancellationToken>()), times);
+			M<IMessageService>().Verify(x => x.MarkMessagesAsReadAsync(UserId, It.Is<List<string>>(i => string.Join(",", i) == "501,502"), It.IsAny<CancellationToken>()), times);
+			if (!acts)
+				M<IMessageService>().Verify(x => x.MarkMessagesAsDeletedAsync(It.IsAny<string>(), It.IsAny<List<string>>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
 		#endregion Messages
 
 		#region Antiforgery

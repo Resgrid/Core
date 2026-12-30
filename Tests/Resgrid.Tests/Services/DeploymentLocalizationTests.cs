@@ -23,7 +23,7 @@ namespace Resgrid.Tests.Services
 	[TestFixture]
 	public class DeploymentLocalizationTests
 	{
-		public static IEnumerable<string> Cultures => SupportedLocales.GetSupportedCultures();
+		public static IEnumerable<string> Cultures => Resgrid.Tests.Localization.LanguagesInProgress.CulturesFor("Areas/User/Deployments/Deployments");
 
 		[Test]
 		public void Deployment_views_controllers_and_service_errors_resolve_real_resource_keys()
@@ -81,6 +81,7 @@ namespace Resgrid.Tests.Services
 			["de"] = new[] { "Name", "Status", "Km", "AttachmentManifest" },
 			["es"] = new[] { "Total", "Km", "ExpenseFerry" },
 			["fr"] = new[] { "Contact", "Notes", "Personnel", "Certification", "ExpenseDate", "Type", "Description", "Total", "Km", "Actions", "Signatures", "AttachmentCertification" },
+			["nl"] = new[] { "Contact", "Km", "Open", "Status", "Type" },
 			["it"] = new[] { "Km" },
 			["pl"] = new[] { "Status", "Km", "AttachmentManifest" },
 			["sv"] = new[] { "Status", "Start", "Km", "AttachmentManifest" },

@@ -538,4 +538,12 @@
     <value>تمت معالجة عطل قديم في قائمة التحقق</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>تتم الموافقة على الإنفاق بتوقيع إلكتروني في صفحة العمليات الخاصة بأمر العمل. يسجّل هذا النموذج الرفض فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>يتم إغلاق أمر العمل المكتمل بالتوقيع الإلكتروني للمُتحقِّق في صفحة أمر العمل، وليس بتغيير الحالة.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

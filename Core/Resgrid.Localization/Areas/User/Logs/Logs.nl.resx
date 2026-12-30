@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddUnitsToLog" xml:space="preserve">
+    <value>Eenheid aan logboek toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Attachments" xml:space="preserve">
+    <value>Bijlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BodyLocation" xml:space="preserve">
+    <value>Locatie van het lichaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BodyLocationReq" xml:space="preserve">
+    <value>Locatie van het lichaam is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallAddress" xml:space="preserve">
+    <value>Interventieadres (locatie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallName" xml:space="preserve">
+    <value>Naam interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallPriority" xml:space="preserve">
+    <value>Prioriteit van interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTimestamp" xml:space="preserve">
+    <value>Tijdstip interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CaseNumber" xml:space="preserve">
+    <value>Dossiernr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause" xml:space="preserve">
+    <value>Oorzaak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Condition" xml:space="preserve">
+    <value>Voorwaarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coroner" xml:space="preserve">
+    <value>Lijkschouwer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Dit logboek wordt definitief verwijderd. Weet u zeker dat u het logboek wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationLocation" xml:space="preserve">
+    <value>Locatie van bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dispatched" xml:space="preserve">
+    <value>Gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Investigator" xml:space="preserve">
+    <value>Onderzoeker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogInfo" xml:space="preserve">
+    <value>Logboekinformatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogsForYear" xml:space="preserve">
+    <value>Logboeken voor jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogsHeader" xml:space="preserve">
+    <value>Logboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Meeting" xml:space="preserve">
+    <value>Vergadering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetingEndReq" xml:space="preserve">
+    <value>Eindtijd van de vergadering is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetingLocationReq" xml:space="preserve">
+    <value>Locatie van de vergadering is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetingStartReq" xml:space="preserve">
+    <value>Begintijd van de vergadering is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetingType" xml:space="preserve">
+    <value>Type vergadering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetingTypeReq" xml:space="preserve">
+    <value>Type vergadering is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Narrative" xml:space="preserve">
+    <value>Verslag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NatureOfCall" xml:space="preserve">
+    <value>Aard van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCall" xml:space="preserve">
+    <value>Nieuwe interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLog" xml:space="preserve">
+    <value>Nieuw logboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLogHeader" xml:space="preserve">
+    <value>Nieuw logboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLogInfo" xml:space="preserve">
+    <value>Hieronder kunt u een nieuw logboek aan het systeem toevoegen (bv. interventieverslag, werk in de post, opleiding, evenement, enz.). In logboeken kunt u informatie over interventies, vergaderingen en opleidingen vastleggen. Velden in blauw cursief zijn verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherAttendees" xml:space="preserve">
+    <value>Andere aanwezigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OthersHavingContact" xml:space="preserve">
+    <value>Andere personen die contact hadden met het lichaam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Personnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelRequired" xml:space="preserve">
+    <value>personeel verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresidingPeople" xml:space="preserve">
+    <value>Voorzitter(s)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PronouncedDeceasedBy" xml:space="preserve">
+    <value>Overlijden vastgesteld door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PronouncedDeceasedByReq" xml:space="preserve">
+    <value>Overlijden vastgesteld door is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PronouncedDeceasedDateReq" xml:space="preserve">
+    <value>Datum is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectCall" xml:space="preserve">
+    <value>Interventie selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorOIC" xml:space="preserve">
+    <value>Leidinggevende (OIC)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrainingEndError" xml:space="preserve">
+    <value>Eindtijd van de opleiding is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrainingStartError" xml:space="preserve">
+    <value>Begintijd van de opleiding is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitPersonnel" xml:space="preserve">
+    <value>Personeel van de eenheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitsAndPersonnel" xml:space="preserve">
+    <value>Eenheden en personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkLogEndRequired" xml:space="preserve">
+    <value>Eindtijd van het werk is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkLogStartRequired" xml:space="preserve">
+    <value>Begintijd van het werk is verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewLogHeader" xml:space="preserve">
+    <value>Logboek bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToLogs" xml:space="preserve">
+    <value>Terug naar logboeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeneralInformation" xml:space="preserve">
+    <value>Algemene informatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogSummary" xml:space="preserve">
+    <value>Samenvatting van het logboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogId" xml:space="preserve">
+    <value>Logboek-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogType" xml:space="preserve">
+    <value>Logboektype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoggedOn" xml:space="preserve">
+    <value>Geregistreerd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoggedBy" xml:space="preserve">
+    <value>Geregistreerd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Duur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallInformation" xml:space="preserve">
+    <value>Interventie-informatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNumber" xml:space="preserve">
+    <value>Interventienummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewFullCall" xml:space="preserve">
+    <value>Volledige interventie bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrainingInformation" xml:space="preserve">
+    <value>Opleidingsinformatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeetingInformation" xml:space="preserve">
+    <value>Vergaderinformatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoronerInformation" xml:space="preserve">
+    <value>Informatie lijkschouwer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogDetails" xml:space="preserve">
+    <value>Details van het logboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionInitialReport" xml:space="preserve">
+    <value>Toestand / eerste verslag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PersonnelNotAssignedUnit" xml:space="preserve">
+    <value>Niet aan een eenheid toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintExport" xml:space="preserve">
+    <value>Afdrukken / exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintExportView" xml:space="preserve">
+    <value>Afdruk-/exportweergave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteLog" xml:space="preserve">
+    <value>Logboek verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteLogConfirm" xml:space="preserve">
+    <value>Weet u zeker dat u dit logboek wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogReport" xml:space="preserve">
+    <value>Logboekrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeneratedLabel" xml:space="preserve">
+    <value>Gegenereerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalId" xml:space="preserve">
+    <value>Externe ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoType" xml:space="preserve">
+    <value>Geen type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSupplied" xml:space="preserve">
+    <value>Niet opgegeven</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Presiding" xml:space="preserve">
+    <value>Voorzitter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkLogInformation" xml:space="preserve">
+    <value>Informatie werklogboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogsReadOnly" xml:space="preserve">
+    <value>Records is actief voor deze organisatie. Bestaande logboeken zijn alleen-lezen: ze kunnen worden bekeken, afgedrukt en geëxporteerd, maar niet aangemaakt, bewerkt of verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

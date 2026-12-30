@@ -58,8 +58,8 @@ var resgrid;
 
 			function refreshDepartmentCache() {
 				swal({
-					title: "Are you sure?",
-					text: "This request can take up to 15 minutes to process. Once processed some of your operations may be slower until the cache rebuilds, which could take another 15 minutes. This could result in slow responses or even timeouts for any of your users on slower connections (i.e. Mobile 3G).",
+					title: resgrid.text('AreYouSure', 'Are you sure?'),
+					text: resgrid.text('Department.CacheClearConfirm', 'This request can take up to 15 minutes to process. Once processed some of your operations may be slower until the cache rebuilds, which could take another 15 minutes. This could result in slow responses or even timeouts for any of your users on slower connections (i.e. Mobile 3G).'),
 					icon: "warning",
 					buttons: true,
 					dangerMode: true
@@ -71,7 +71,7 @@ var resgrid;
 							type: 'POST',
 							headers: { 'RequestVerificationToken': $('meta[name="request-verification-token"]').attr('content') }
 						}).done(function (data) {
-							swal("Request Sent!", "Your request to have your departments data cache cleared has been sent. Please note it may take up to 15 minutes to clear the data.", "success");
+							swal(resgrid.text('Department.CacheRequestSentTitle', 'Request Sent!'), resgrid.text('Department.CacheRequestSent', 'Your request to have your departments data cache cleared has been sent. Please note it may take up to 15 minutes to clear the data.'), "success");
 						});
 					}
 				});

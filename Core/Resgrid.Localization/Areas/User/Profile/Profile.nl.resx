@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddCertification" xml:space="preserve">
+    <value>Attest toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCertificationHeader" xml:space="preserve">
+    <value>Attest toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCertificationHelp" xml:space="preserve">
+    <value>Voer hieronder de informatie in om een attest in uw profiel te bewerken. Voorbeelden van attesten zijn DGH-badge, reanimatie/BLS, gevaarlijke stoffen enz. Attesten opvolgen is nuttig om te zorgen dat ze vernieuwd worden voor ze vervallen en dat de organisatie weet wie waarvoor geattesteerd is. Velden in &lt;span class="required"&gt;blauwe cursieve tekst&lt;/span&gt; zijn verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddScheduledReport" xml:space="preserve">
+    <value>Gepland rapport toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddStaffingSchedule" xml:space="preserve">
+    <value>Planning beschikbaarheid toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationDeleteWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Dit verwijdert dit attest definitief. Weet u zeker dat u het attest wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationId" xml:space="preserve">
+    <value>ID-nr. \ attestnr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationIdPlaceholder" xml:space="preserve">
+    <value>ID-nr. \ attestnr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationNamePlaceholder" xml:space="preserve">
+    <value>Naam van het attest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CertificationsHeader" xml:space="preserve">
+    <value>Attesten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Wachtwoord wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangePasswordHeader" xml:space="preserve">
+    <value>Wachtwoord van gebruiker wijzigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangePasswordInfo" xml:space="preserve">
+    <value>Hier kunt u het wachtwoord van een gebruiker in het systeem handmatig wijzigen. Voer het nieuwe wachtwoord in en bevestig het om het te wijzigen. Wachtwoorden moeten minstens 6 tekens lang zijn. Let op: Resgrid brengt de gebruiker niet op de hoogte van deze wachtwoordwijziging. Velden in &lt;span class="required"&gt;blauwe cursieve tekst&lt;/span&gt; zijn verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeStaffingTo" xml:space="preserve">
+    <value>Beschikbaarheid wijzigen naar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmPassword" xml:space="preserve">
+    <value>Wachtwoord bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmPasswordPlaceholder" xml:space="preserve">
+    <value>Bevestig het wachtwoord voor deze gebruiker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysOfWeek" xml:space="preserve">
+    <value>Dagen van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentCode" xml:space="preserve">
+    <value>Organisatiecode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentId" xml:space="preserve">
+    <value>Organisatie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCertificationInfo" xml:space="preserve">
+    <value>Voer hieronder de informatie in om een attest in uw profiel te bewerken. Voorbeelden van attesten zijn DGH-badge, reanimatie/BLS, gevaarlijke stoffen enz. Attesten opvolgen is nuttig om te zorgen dat ze vernieuwd worden voor ze vervallen en dat de organisatie weet wie waarvoor geattesteerd is. Velden in &lt;span class="required"&gt;blauwe cursieve tekst&lt;/span&gt; zijn verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditCertificationsHeader" xml:space="preserve">
+    <value>Attest bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditProfile" xml:space="preserve">
+    <value>Profiel bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditScheduledReportHeader" xml:space="preserve">
+    <value>Gepland rapport bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditStaffingScheduleHeader" xml:space="preserve">
+    <value>Planning beschikbaarheid bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailUser" xml:space="preserve">
+    <value>Gebruiker e-mailen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailUserInfo" xml:space="preserve">
+    <value>Vink dit vakje aan als de gebruiker een e-mail met de gebruikersnaam en het nieuwe wachtwoord moet krijgen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequirePasswordChange" xml:space="preserve">
+    <value>Wachtwoordwijziging verplichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequirePasswordChangeHelp" xml:space="preserve">
+    <value>De gebruiker moet bij de volgende aanmelding het wachtwoord wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresOn" xml:space="preserve">
+    <value>Vervalt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpiresOnLabel" xml:space="preserve">
+    <value>Vervalt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedByLabel" xml:space="preserve">
+    <value>Uitgereikt door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedByPlaceholder" xml:space="preserve">
+    <value>Naam van de uitreikende instantie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedOnLabel" xml:space="preserve">
+    <value>Uitgereikt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinDepartment" xml:space="preserve">
+    <value>Lid worden van organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinDepartmentHeader" xml:space="preserve">
+    <value>Lid worden van organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinDepartmentInfo" xml:space="preserve">
+    <value>U moet de huidige organisatie-ID en code opgeven van de Resgrid-organisatie waarvan u lid wilt worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinDepartmentFull" xml:space="preserve">
+    <value>Deze organisatie kan nu geen nieuwe leden opnemen: ze heeft de personeelslimiet van haar abonnement bereikt, of het abonnement kon niet gecontroleerd worden. Neem contact op met een beheerder van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>Nieuw wachtwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPasswordPlaceholder" xml:space="preserve">
+    <value>Nieuw wachtwoord voor deze gebruiker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPasswordReq" xml:space="preserve">
+    <value>Wachtwoorden moeten minstens 8 tekens lang zijn en een cijfer, een hoofdletter en een kleine letter bevatten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewScheduledReportHeader" xml:space="preserve">
+    <value>Nieuw gepland rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewStaffingScheduleHeader" xml:space="preserve">
+    <value>Nieuwe planning beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveFromDepartmentWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Hiermee wordt u uit deze organisatie verwijderd. Weet u het zeker?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveYourself" xml:space="preserve">
+    <value>Uzelf uit de organisatie verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportDeliveryHeader" xml:space="preserve">
+    <value>Verzending van rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportDeliverySchedulesHeader" xml:space="preserve">
+    <value>Schema's voor verzending van rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportToRun" xml:space="preserve">
+    <value>Uit te voeren rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedules" xml:space="preserve">
+    <value>Planningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetAsActive" xml:space="preserve">
+    <value>Als actief instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetAsActiveWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Dit wijzigt uw huidige actieve organisatie; u kunt maar bij één organisatie tegelijk aangemeld zijn. Weet u het zeker?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetAsDefault" xml:space="preserve">
+    <value>Als standaard instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetAsDefaultWarning" xml:space="preserve">
+    <value>WAARSCHUWING: Dit wijzigt uw standaardorganisatie; als u deze organisatie wilt bekijken, moet u ze daarna activeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpecificDate" xml:space="preserve">
+    <value>Specifieke datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpecificDateTime" xml:space="preserve">
+    <value>Specifieke datum en tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSchedule" xml:space="preserve">
+    <value>Planning beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSchedulesHeader" xml:space="preserve">
+    <value>Planning beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeToRun" xml:space="preserve">
+    <value>Tijdstip van uitvoering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidAreaLabel" xml:space="preserve">
+    <value>Geldig gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ValidAreaPlaceholder" xml:space="preserve">
+    <value>Gebied waarin het attest geldig is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourDepartmentsHeader" xml:space="preserve">
+    <value>Uw organisaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasswordRequirementsHeader" xml:space="preserve">
+    <value>Wachtwoordvereisten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasswordRequirementsLength" xml:space="preserve">
+    <value>Minstens {0} tekens lang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasswordRequirementsDigit" xml:space="preserve">
+    <value>Minstens één cijfer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PasswordRequirementsCase" xml:space="preserve">
+    <value>Minstens één hoofdletter en één kleine letter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPasswordResetEmailHeader" xml:space="preserve">
+    <value>E-mail voor wachtwoordherstel verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPasswordResetEmail" xml:space="preserve">
+    <value>E-mail voor wachtwoordherstel verzenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendPasswordResetEmailInfo" xml:space="preserve">
+    <value>Resgrid stuurt deze gebruiker een kort geldige, eenmalig te gebruiken link op het bevestigde e-mailadres. De beheerder kiest of ziet het nieuwe wachtwoord niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleMutationFailed" xml:space="preserve">
+    <value>De planning kon niet bijgewerkt worden. Vernieuw de pagina en probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinDepartmentInvalid" xml:space="preserve">
+    <value>De organisatie-ID of code is niet juist. Vraag de huidige waarden aan een beheerder van de organisatie waarvan u lid wilt worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="JoinDepartmentLimited" xml:space="preserve">
+    <value>Te veel pogingen om lid te worden van een organisatie. Wacht even en probeer dan opnieuw met de code die een beheerder u gaf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedAccountPasswordInfo" xml:space="preserve">
+    <value>Deze persoon gebruikt dit account ook in een andere organisatie, dus een beheerder hier kan het wachtwoord niet instellen. U kunt de persoon wel een herstellink sturen; die kiest dan zelf het nieuwe wachtwoord.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowSso" xml:space="preserve">
+    <value>Single sign-on toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowSsoWarning" xml:space="preserve">
+    <value>De aanmeldprovider van deze organisatie zal zich kunnen aanmelden op uw account voor deze organisatie. Uw andere organisaties worden niet beïnvloed. Doorgaan?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowSsoRecorded" xml:space="preserve">
+    <value>Klaar. Meld u af en meld u binnen 30 minuten aan via de single sign-on van deze organisatie om de koppeling van uw account te voltooien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowSsoFailed" xml:space="preserve">
+    <value>Dit kon nu niet opgeslagen worden. Probeer over enkele minuten opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

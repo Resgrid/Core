@@ -1251,6 +1251,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>Жоден підрозділ ще не розпочав цей маршрут.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Шари карти</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>Карти об'єкта</value>
   </data>

@@ -74,10 +74,10 @@
 											@p.Amount.ToString("C", Cultures.UnitedStates)
 										</td>
 										<td>
-											@p.EffectiveOn.TimeConverter(Model.Department).ToString("D")
+											@p.EffectiveOn.TimeConverter(Model.Department).ToString("D", System.Globalization.CultureInfo.CurrentUICulture)
 										</td>
 										<td>
-											@p.EndingOn.TimeConverter(Model.Department).ToString("D")
+											@p.EndingOn.TimeConverter(Model.Department).ToString("D", System.Globalization.CultureInfo.CurrentUICulture)
 										</td>
 										<td>
 											<a class="btn btn-primary btn-xs" target="_blank" asp-controller="Subscription" asp-action="ViewInvoice" asp-route-area="User" asp-route-paymentId="@p.PaymentId">@localizer["ViewInvoice"]</a>

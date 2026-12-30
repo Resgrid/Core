@@ -30,10 +30,10 @@ var resgrid;
                                 return '<input type="checkbox" id="selectEvent_' + data + '" name="selectEvent_' + data + '" />';
                             }
                         },
-                        { data: 'State', title: 'State', render: resgrid.textCell },
-                        { data: 'DestinationName', title: 'Destination', render: resgrid.textCell },
-                        { data: 'Timestamp', title: 'Timestamp' },
-                        { data: 'Note', title: 'Note', render: resgrid.textCell }
+                        { data: 'State', title: resgrid.text('State', 'State'), render: resgrid.textCell },
+                        { data: 'DestinationName', title: resgrid.text('Destination', 'Destination'), render: resgrid.textCell },
+                        { data: 'Timestamp', title: resgrid.text('Timestamp', 'Timestamp') },
+                        { data: 'Note', title: resgrid.text('Note', 'Note'), render: resgrid.textCell }
                     ]
                 });
 

@@ -145,7 +145,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!utc.HasValue || utc.Value == default)
 				return string.Empty;
 			var local = DateTime.SpecifyKind(utc.Value, DateTimeKind.Utc).TimeConverter(department);
-			return local.ToString("ddd", CultureInfo.CurrentCulture) + " " + local.ToString("d", CultureInfo.CurrentCulture) + " " +
+			return local.ToString("ddd", CultureInfo.CurrentUICulture) + " " + local.ToString("d", CultureInfo.CurrentCulture) + " " +
 			       local.ToString(department?.Use24HourTime == true ? "HH:mm" : "h:mm tt", CultureInfo.CurrentCulture);
 		}
 

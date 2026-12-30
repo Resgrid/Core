@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using Resgrid.Localization;
 using Resgrid.Model.Academy;
 using Resgrid.Model.ReleaseNotes;
 using Resgrid.Providers.Claims;
@@ -238,7 +239,7 @@ public sealed class ReleaseNotesRequest
 		return Enum.IsDefined(product);
 	}
 
-	internal static bool ValidLocale(string locale) => locale == null || AcademyManifests.Locales.Contains(locale);
+	internal static bool ValidLocale(string locale) => locale == null || SupportedLocales.SupportedLanguagesMap.ContainsKey(locale);
 
 	internal static bool ValidTarget(ReleaseProduct product, string variant, string platform) =>
 		(string.IsNullOrEmpty(variant) || product == ReleaseProduct.Omni && variant is "responder" or "unit" or "ic" or "dispatch" or "bigboard") &&

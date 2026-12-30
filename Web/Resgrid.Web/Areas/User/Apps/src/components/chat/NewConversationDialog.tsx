@@ -3,6 +3,7 @@ import { createAdHocChannel, createDirectMessage, getPersonnelRecipients, type P
 import { initialsFor, colorFor } from './chatFormat';
 import Dialog from './atoms/Dialog';
 import type { ChatChannelDto } from './types';
+import { screenText } from '../../runtime/screenText';
 
 interface NewConversationDialogProps {
   currentUserId: string;
@@ -21,7 +22,7 @@ export default function NewConversationDialog({ currentUserId, onClose, onCreate
   useEffect(() => {
     getPersonnelRecipients()
       .then((result) => setPeople(result.filter((person) => person.userId !== currentUserId)))
-      .catch(() => setError('Unable to load personnel.'));
+      .catch(() => setError(screenText('Chat.PersonnelLoadFailed', 'Unable to load personnel.')));
   }, [currentUserId]);
 
   const filtered = useMemo(() => {
@@ -54,10 +55,10 @@ export default function NewConversationDialog({ currentUserId, onClose, onCreate
       if (channel) {
         onCreated(channel);
       } else {
-        setError('Could not create the conversation.');
+        setError(screenText('Chat.CreateFailed', 'Could not create the conversation.'));
       }
     } catch {
-      setError('Could not create the conversation.');
+      setError(screenText('Chat.CreateFailed', 'Could not create the conversation.'));
     } finally {
       setBusy(false);
     }
@@ -65,15 +66,15 @@ export default function NewConversationDialog({ currentUserId, onClose, onCreate
 
   return (
     <Dialog
-      title="New conversation"
+      title={screenText('Chat.NewConversation', 'New conversation')}
       onClose={onClose}
       footer={
         <>
           <button type="button" className="rgchat-btn rgchat-btn--ghost" onClick={onClose}>
-            Cancel
+            {screenText('Cancel', 'Cancel')}
           </button>
           <button type="button" className="rgchat-btn rgchat-btn--primary" onClick={() => void create()} disabled={busy || selected.length === 0}>
-            {selected.length > 1 ? 'Create group' : 'Start chat'}
+            {selected.length > 1 ? screenText('Chat.CreateGroup', 'Create group') : screenText('Chat.StartChat', 'Start chat')}
           </button>
         </>
       }
@@ -81,7 +82,7 @@ export default function NewConversationDialog({ currentUserId, onClose, onCreate
       {error && <div className="rgchat-error">{error}</div>}
       <input
         className="rgchat-input"
-        placeholder="Search personnel"
+        placeholder={screenText('Chat.SearchPersonnel', 'Search personnel')}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         autoFocus
@@ -89,7 +90,7 @@ export default function NewConversationDialog({ currentUserId, onClose, onCreate
       {selected.length > 1 && (
         <input
           className="rgchat-input rgchat-dialog__field"
-          placeholder="Group name (optional)"
+          placeholder={screenText('Chat.GroupNameOptional', 'Group name (optional)')}
           value={groupName}
           onChange={(event) => setGroupName(event.target.value)}
         />
@@ -111,7 +112,7 @@ export default function NewConversationDialog({ currentUserId, onClose, onCreate
             <span>{person.name}</span>
           </label>
         ))}
-        {filtered.length === 0 && <div className="rgchat-popover__note">No matches.</div>}
+        {filtered.length === 0 && <div className="rgchat-popover__note">{screenText('Chat.NoMatches', 'No matches.')}</div>}
       </div>
     </Dialog>
   );

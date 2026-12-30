@@ -43,7 +43,8 @@ namespace Resgrid.Model.Services
 		Task<IncidentReportAggregate> ReturnForCorrectionAsync(int departmentId, string userId, string reportId, string reasonCode, string reasonText, CancellationToken cancellationToken = default);
 
 		/// <summary>Validates, writes the revision and attestation signature, queues the submission when the profile allows, and emits the lifecycle events.</summary>
-		Task<IncidentReportAggregate> FinalizeAsync(int departmentId, string userId, string reportId, long expectedRowVersion, string attestationStatementVersion, string ipAddress, string reasonCode, string reasonText, CancellationToken cancellationToken = default);
+		/// <param name="approvalProof">S0: the session's proof; finalizing another member's report then signs it at L2 through the shared layer (refused without a fresh step-up).</param>
+		Task<IncidentReportAggregate> FinalizeAsync(int departmentId, string userId, string reportId, long expectedRowVersion, string attestationStatementVersion, string ipAddress, string reasonCode, string reasonText, CancellationToken cancellationToken = default, SignatureProof approvalProof = null);
 
 		/// <summary>After a rejection: a new revision (N+1 referencing N) and a new idempotency key, then back into the submission queue.</summary>
 		Task<IncidentReportAggregate> CorrectAndResubmitAsync(int departmentId, string userId, string reportId, long expectedRowVersion, string attestationStatementVersion, string ipAddress, string reasonCode, string reasonText, CancellationToken cancellationToken = default);

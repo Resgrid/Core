@@ -1,0 +1,1305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Operationele pakketten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Hub" xml:space="preserve">
+    <value>Pakketten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Ecc" xml:space="preserve">
+    <value>ECC</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.EmsDemand" xml:space="preserve">
+    <value>EMS-vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Eoc" xml:space="preserve">
+    <value>EOC</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Deployments" xml:space="preserve">
+    <value>Waarschuwingen voor inzetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDay" xml:space="preserve">
+    <value>Dag openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Onbekend lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToEcc" xml:space="preserve">
+    <value>Terug naar noodcentrale</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Intro" xml:space="preserve">
+    <value>Pakketten voegen kant-en-klare hulpmiddelen voor veelvoorkomende soorten organisaties toe aan uw shifts. Open de pakketten die uw organisatie gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.None" xml:space="preserve">
+    <value>Er zijn geen pakketten ingeschakeld voor uw organisatie, of u hebt geen machtiging om ze te openen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Open" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.ElsewhereIntro" xml:space="preserve">
+    <value>Sommige pakketten vindt u bij de functie die ze wijzigen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesLink" xml:space="preserve">
+    <value>Arbeidsregels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesNote" xml:space="preserve">
+    <value>De arbeidspakketten voor Canada en Ontario ESA staan onder Arbeidsregels.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayLink" xml:space="preserve">
+    <value>Tijd en loon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayNote" xml:space="preserve">
+    <value>Voorinstellingen voor loon vindt u onder de instellingen van Tijd en loon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Title" xml:space="preserve">
+    <value>Activiteitspunten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Description" xml:space="preserve">
+    <value>Punten voor interventies, oefeningen, vergaderingen en wachtdiensten, die meetellen voor een jaarlijks dienstkrediet voor vrijwilligers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Title" xml:space="preserve">
+    <value>Responsdoelstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Description" xml:space="preserve">
+    <value>Doelstellingen voor uitruk- en aanrijtijd per interventietype en gebied, en hoe vaak ze zijn gehaald.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Title" xml:space="preserve">
+    <value>Noodcentrale</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Description" xml:space="preserve">
+    <value>Consolefuncties, controles van koppels CTO-stagiair en een personeelscalculator op basis van netto beschikbare uren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Note" xml:space="preserve">
+    <value>Methode van de calculator: APCO Project RETAINS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Title" xml:space="preserve">
+    <value>EMS-vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Description" xml:space="preserve">
+    <value>Interventies per uur van de week, ingezette eenheidsuren en de benutting van eenheidsuren tegenover uw geplande eenheden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Title" xml:space="preserve">
+    <value>Crisiscentrum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Description" xml:space="preserve">
+    <value>Activeringsniveaus, de functies die elk niveau nodig heeft, de diepte per functie en operationele periodes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Note" xml:space="preserve">
+    <value>Beginstructuur: EOC-stijl volgens NIMS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Title" xml:space="preserve">
+    <value>Waarschuwingen voor aflossing bij inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Description" xml:space="preserve">
+    <value>Dagtelling voor leden op inzet, en waarschuwingen op de dagen die u kiest.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Note" xml:space="preserve">
+    <value>Voorgestelde dagen: duur van een opdracht volgens NWCG PMS 902.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Geen juridisch advies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeBody" xml:space="preserve">
+    <value>Deze getallen komen uit gepubliceerde methodes en normen en zijn alleen een vertrekpunt. Controleer elk getal aan de hand van de wetgeving in uw rechtsgebied, uw overeenkomsten en uw eigen gegevens voor u erop vertrouwt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Retains" xml:space="preserve">
+    <value>Bron: de methode van netto beschikbare werkuren uit het APCO Project RETAINS Staffing Workbook (2005), tabellen II-1 en II-3. Elk cijfer is van uw eigen organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nims" xml:space="preserve">
+    <value>Bron: EOC-structuren van NIMS (FEMA National Incident Management System, 3e editie, 2017). Namen, nummers en functies van activeringsniveaus verschillen per rechtsgebied.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nwcg" xml:space="preserve">
+    <value>Bron: NWCG Standards for Interagency Incident Business Management (PMS 902, mei 2025), hoofdstuk 10: opdrachten van 14 dagen, verlengingen en verplichte rustdagen. Controleer dit aan de hand van de huidige editie, de gids van uw geografische gebied en uw overeenkomsten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Dat kon niet worden uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Dit pakket is niet ingeschakeld voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Alleen organisatiebeheerders kunnen dit pakket wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Sommige instellingen moeten worden gecorrigeerd:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Iemand anders heeft deze instellingen opgeslagen terwijl u ze bewerkte. Open de pagina opnieuw en herhaal uw wijzigingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ShiftNotFound" xml:space="preserve">
+    <value>Die shift is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ScheduledHoursPerYear" xml:space="preserve">
+    <value>Het aantal geplande uren per jaar moet meer dan 0 en maximaal 8.784 zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.WeeksPerYear" xml:space="preserve">
+    <value>Het aantal weken per jaar moet meer dan 0 en maximaal 53 zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TurnoverPercent" xml:space="preserve">
+    <value>Het verloop moet tussen 0 en 100 procent liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Deductions" xml:space="preserve">
+    <value>Elke aftrek heeft een aantal uren tussen 0 en 8.784 en een naam van maximaal 100 tekens nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.DeductionsExceedSchedule" xml:space="preserve">
+    <value>De aftrekken bedragen samen evenveel als of meer dan de geplande uren, waardoor er geen beschikbare uren overblijven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Positions" xml:space="preserve">
+    <value>Elke functie heeft 0 tot 24 uur per dag, 0 tot 7 dagen per week, 1 tot 100 medewerkers en een naam van maximaal 100 tekens nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooMany" xml:space="preserve">
+    <value>Er zijn te veel rijen of selecties.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.RoleIds" xml:space="preserve">
+    <value>Een gekozen rol behoort niet tot uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SameRole" xml:space="preserve">
+    <value>Een rol kan niet tegelijk een stagiairrol en een CTO-rol zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PairingRoles" xml:space="preserve">
+    <value>Voor controles van koppels zijn minstens één stagiairrol en één CTO-rol nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftIds" xml:space="preserve">
+    <value>Een gekozen shift behoort niet tot uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftId" xml:space="preserve">
+    <value>Kies een shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKeys" xml:space="preserve">
+    <value>Kies minstens één consolefunctie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Settings" xml:space="preserve">
+    <value>De instellingen ontbreken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SettingsType" xml:space="preserve">
+    <value>De instellingen passen niet bij dit pakket.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooLarge" xml:space="preserve">
+    <value>De instellingen zijn te groot om op te slaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Calculator" xml:space="preserve">
+    <value>De cijfers voor de calculator ontbreken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Weeks" xml:space="preserve">
+    <value>Het aantal weken historiek moet tussen 1 en 52 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PlannedUnits" xml:space="preserve">
+    <value>Het aantal geplande eenheden moet 0 tot 500 zijn in elk uur, of leeg in elk uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.UhuHighWater" xml:space="preserve">
+    <value>De bovengrens moet meer dan 0 en maximaal 100 procent zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TypeName" xml:space="preserve">
+    <value>De naam van een interventie- of eenheidstype is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Levels" xml:space="preserve">
+    <value>Voeg 1 tot 10 activeringsniveaus toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelNumbers" xml:space="preserve">
+    <value>Elk activeringsniveau heeft een eigen nummer nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelName" xml:space="preserve">
+    <value>Elk activeringsniveau heeft een naam van maximaal 100 tekens nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelPositions" xml:space="preserve">
+    <value>Een activeringsniveau kan maximaal 60 functies hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Position" xml:space="preserve">
+    <value>Elke functie heeft een naam, 1 tot 50 plaatsen en een streefdiepte van 1 tot 10 nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplates" xml:space="preserve">
+    <value>Er kunnen maximaal 10 periodesjablonen zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplate" xml:space="preserve">
+    <value>Elk periodesjabloon heeft een naam, 1 tot 48 uur en een begintijd nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplateKeys" xml:space="preserve">
+    <value>Twee periodesjablonen hebben dezelfde duur en begintijd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Level" xml:space="preserve">
+    <value>Kies een activeringsniveau.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Periods" xml:space="preserve">
+    <value>Plan 1 tot 60 periodes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelNumber" xml:space="preserve">
+    <value>Nummers van activeringsniveaus moeten tussen 0 en 99 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.StartDay" xml:space="preserve">
+    <value>Kies een begindag die ruimte laat voor elke periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Unreadable" xml:space="preserve">
+    <value>Een waarde kon niet worden gelezen. Er is niets opgeslagen; voer de getallen opnieuw in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDays" xml:space="preserve">
+    <value>Waarschuwingsdagen moeten gehele getallen van 1 tot 365 zijn, met een maximum van 10 dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDaysDuplicate" xml:space="preserve">
+    <value>Een waarschuwingsdag staat twee keer in de lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKey" xml:space="preserve">
+    <value>Kies de NWCG-dagen of uw eigen dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.None" xml:space="preserve">
+    <value>Geen fout</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.Disabled" xml:space="preserve">
+    <value>rotaties zijn uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotAllowed" xml:space="preserve">
+    <value>u hebt de machtiging Rotaties beheren nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotFound" xml:space="preserve">
+    <value>niet gevonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidName" xml:space="preserve">
+    <value>de naam is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGrid" xml:space="preserve">
+    <value>het patroon is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.PatternInUse" xml:space="preserve">
+    <value>het patroon is in gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCrew" xml:space="preserve">
+    <value>de ploeg is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCode" xml:space="preserve">
+    <value>de code is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidAnchor" xml:space="preserve">
+    <value>de begindatum is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidHorizon" xml:space="preserve">
+    <value>de planningshorizon is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidException" xml:space="preserve">
+    <value>de uitzondering is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidRule" xml:space="preserve">
+    <value>een plaatsregel is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGroups" xml:space="preserve">
+    <value>een post of groep is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotARotationShift" xml:space="preserve">
+    <value>de shift is geen rotatieshift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.AlreadyCancelled" xml:space="preserve">
+    <value>al geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotBlocked" xml:space="preserve">
+    <value>het lid wordt niet uit die plaats geweerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidTimeOffType" xml:space="preserve">
+    <value>het verloftype is niet geldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Title" xml:space="preserve">
+    <value>Noodcentrale</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Intro" xml:space="preserve">
+    <value>Consolefuncties, koppeling van stagiairs en de personeelscalculator voor een communicatiecentrum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsTitle" xml:space="preserve">
+    <value>Consolefuncties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsIntro" xml:space="preserve">
+    <value>Voeg de gebruikelijke consolefuncties toe aan een shift als in te vullen functies. Een functie die de shift al heeft (zelfde naam), wordt niet opnieuw toegevoegd; hernoem of verwijder functies onder Rotaties.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Added" xml:space="preserve">
+    <value>Toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Exists" xml:space="preserve">
+    <value>Al in de shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Unknown" xml:space="preserve">
+    <value>Geen bekende voorinstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Failed" xml:space="preserve">
+    <value>Niet toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.NoShifts" xml:space="preserve">
+    <value>Uw organisatie heeft nog geen shifts. Maak eerst een shift aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Shift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Presets" xml:space="preserve">
+    <value>Toe te voegen functies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Optional" xml:space="preserve">
+    <value>optioneel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PresetsHint" xml:space="preserve">
+    <value>De namen zijn een vertrekpunt; wijzig ze na het toevoegen in uw eigen namen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.AddPositions" xml:space="preserve">
+    <value>Functies toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.OpenRotations" xml:space="preserve">
+    <value>Rotaties openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.HoldoverNote" xml:space="preserve">
+    <value>Verlengde diensten: als een plaats leeg blijft bij de shiftwissel, gebruik dan een terugroeplijst (Invulassistent) om te vinden wie kan blijven of komen. De regels voor verplicht verlengde diensten bepaalt uw organisatie zelf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsAdded" xml:space="preserve">
+    <value>{0} functies toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsFailed" xml:space="preserve">
+    <value>Sommige functies konden niet worden toegevoegd. Zie de lijst hieronder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.RosterUnavailable" xml:space="preserve">
+    <value>Het rooster kan nu niet worden gelezen. Probeer het zo meteen opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.call-taker" xml:space="preserve">
+    <value>Calltaker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.fire-ems-dispatch" xml:space="preserve">
+    <value>Dispatcher brandweer/ambulance</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.law-dispatch" xml:space="preserve">
+    <value>Dispatcher politie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.tac-radio" xml:space="preserve">
+    <value>Tactisch / radio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.supervisor" xml:space="preserve">
+    <value>Supervisor communicatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.cto" xml:space="preserve">
+    <value>Opleider communicatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Title" xml:space="preserve">
+    <value>Personeelscalculator (netto beschikbare uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Intro" xml:space="preserve">
+    <value>Hoeveel voltijdse leden er nodig zijn om uw functies te bezetten zodra verlof, opleiding en andere afwezigheid zijn afgetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Open" xml:space="preserve">
+    <value>De calculator openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NetAvailableHours" xml:space="preserve">
+    <value>Netto beschikbare uren per lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.CoverageHours" xml:space="preserve">
+    <value>Te bezetten uren per jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.BaseFte" xml:space="preserve">
+    <value>Voltijdse leden (vóór verloop)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TotalFte" xml:space="preserve">
+    <value>Voltijdse leden (met verloop)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.RoundedUp" xml:space="preserve">
+    <value>{0} naar boven afgerond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHours" xml:space="preserve">
+    <value>Geplande uren per jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHoursHint" xml:space="preserve">
+    <value>De betaalde uren van één voltijds lid (2.080 voor een week van 40 uur).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Weeks" xml:space="preserve">
+    <value>Weken per jaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.WeeksHint" xml:space="preserve">
+    <value>Gebruikt voor de te bezetten uren (52, of 52,14 voor een volledig jaar in dagen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Turnover" xml:space="preserve">
+    <value>Marge voor verloop (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TurnoverHint" xml:space="preserve">
+    <value>Komt er bovenop voor openstaande plaatsen en leden in opleiding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Deductions" xml:space="preserve">
+    <value>Afwezigheid per jaar (uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionsHint" xml:space="preserve">
+    <value>Gemiddeld aantal uren per voltijds lid, uit uw eigen gegevens over verlof, opleiding en pauzes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionName" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Hours" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddDeduction" xml:space="preserve">
+    <value>Een regel toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Positions" xml:space="preserve">
+    <value>Te bezetten functies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionsHint" xml:space="preserve">
+    <value>Een plaats die 24 uur per dag, 7 dagen per week open is, vergt 8.736 uur per jaar bij 52 weken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionName" xml:space="preserve">
+    <value>Positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.HoursPerDay" xml:space="preserve">
+    <value>Uren per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DaysPerWeek" xml:space="preserve">
+    <value>Dagen per week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Staff" xml:space="preserve">
+    <value>Personeel tegelijk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddPosition" xml:space="preserve">
+    <value>Een functie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Calculate" xml:space="preserve">
+    <value>Berekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Result" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NoResult" xml:space="preserve">
+    <value>Voer uw cijfers in en bereken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Unsaved" xml:space="preserve">
+    <value>Deze cijfers zijn nog niet opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductedHours" xml:space="preserve">
+    <value>Uren afwezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AvailabilityFactor" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ToHire" xml:space="preserve">
+    <value>Benodigde leden (naar boven afgerond)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Fte" xml:space="preserve">
+    <value>Voltijdse leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Method" xml:space="preserve">
+    <value>Netto beschikbare uren = geplande uren min afwezigheid. Voltijdse leden = te bezetten uren ÷ netto beschikbare uren; daarna wordt de marge voor verloop toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Title" xml:space="preserve">
+    <value>Koppeling CTO en stagiair</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Intro" xml:space="preserve">
+    <value>Controleer of elke stagiair op een shiftdag dezelfde dag een opleider communicatie (CTO) heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Enabled" xml:space="preserve">
+    <value>Koppeling controleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoRoles" xml:space="preserve">
+    <value>Uw organisatie heeft nog geen rollen. Voeg eerst stagiair- en CTO-rollen toe onder Personeel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.TraineeRoles" xml:space="preserve">
+    <value>Stagiairrollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.CtoRoles" xml:space="preserve">
+    <value>CTO-rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePosition" xml:space="preserve">
+    <value>CTO moet in dezelfde functie zitten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePositionHint" xml:space="preserve">
+    <value>Gebruikt de invulling van de plaatsen voor shifts met functies; shifts zonder functies worden alleen per dag gecontroleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Shifts" xml:space="preserve">
+    <value>Te controleren shifts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.ShiftsHint" xml:space="preserve">
+    <value>Geen selectie betekent elke shift.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.OpenFindings" xml:space="preserve">
+    <value>Bevindingen bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsTitle" xml:space="preserve">
+    <value>Bevindingen over koppels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsIntro" xml:space="preserve">
+    <value>Stagiairs zonder CTO op hun shiftdag in de komende dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Days" xml:space="preserve">
+    <value>Dagen vooruit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.EditSettings" xml:space="preserve">
+    <value>Instellingen voor koppeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NotConfigured" xml:space="preserve">
+    <value>De controle van koppels is uitgeschakeld. Schakel ze in en kies stagiair- en CTO-rollen in de instellingen voor koppeling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Checked" xml:space="preserve">
+    <value>{0} shiftdagen gecontroleerd van {1} tot {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.PositionsUnavailable" xml:space="preserve">
+    <value>Voor sommige dagen konden de functies niet worden gelezen; die dagen zijn dus alleen per dag gecontroleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoFindings" xml:space="preserve">
+    <value>Elke stagiair heeft een CTO op elke eigen shiftdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsCount" xml:space="preserve">
+    <value>{0} shiftdagen van stagiairs hebben geen CTO.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Trainee" xml:space="preserve">
+    <value>Stagiair</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CtosOnDay" xml:space="preserve">
+    <value>CTO's die dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Title" xml:space="preserve">
+    <value>EMS-vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Intro" xml:space="preserve">
+    <value>Interventies per uur van de week, de eenheidsuren die ze vergden en de benutting van eenheidsuren tegenover uw planning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Settings" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Summary" xml:space="preserve">
+    <value>{0} weken, {1} tot {2}: {3} interventies, {4} uitrukken van eenheden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CallTypes" xml:space="preserve">
+    <value>Interventietypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UnitTypes" xml:space="preserve">
+    <value>Eenheidstypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalCommitted" xml:space="preserve">
+    <value>Ingezette eenheidsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalPlanned" xml:space="preserve">
+    <value>Geplande eenheidsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.OverallUhu" xml:space="preserve">
+    <value>Benutting van eenheidsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HoursOver" xml:space="preserve">
+    <value>Uren boven de bovengrens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Peak" xml:space="preserve">
+    <value>Drukste uur: {0}, gemiddeld {1} interventies (maximaal {2} in één week).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoPlan" xml:space="preserve">
+    <value>Er zijn geen geplande eenheden ingesteld, dus de benutting van eenheidsuren wordt niet getoond. Voeg uw geplande eenheden toe in de instellingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CurveTitle" xml:space="preserve">
+    <value>Vraag per uur van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuTitle" xml:space="preserve">
+    <value>Benutting van eenheidsuren per uur van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TableTitle" xml:space="preserve">
+    <value>Elk uur van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SuggestedHint" xml:space="preserve">
+    <value>Eenheden die de benutting van dat uur tot aan de bovengrens zouden terugbrengen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Method" xml:space="preserve">
+    <value>Interventies worden geteld op basis van hun begin in de tijd van uw organisatie en gemiddeld per week. Een eenheid is ingezet vanaf de alarmering tot ze opnieuw in dienst is (of de interventie wordt afgesloten), maximaal 24 uur. Benutting = ingezette eenheidsuren ÷ geplande eenheidsuren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.AverageCalls" xml:space="preserve">
+    <value>Gemiddeld aantal interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CommittedUnitHours" xml:space="preserve">
+    <value>Ingezette eenheidsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlannedUnits" xml:space="preserve">
+    <value>Geplande eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuPercent" xml:space="preserve">
+    <value>Benutting (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWater" xml:space="preserve">
+    <value>Bovengrens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsTitle" xml:space="preserve">
+    <value>Instellingen EMS-vraag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsIntro" xml:space="preserve">
+    <value>Welke interventies en eenheden meetellen, hoe ver er wordt teruggekeken en hoeveel eenheden u voor elk uur van de week plant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Weeks" xml:space="preserve">
+    <value>Weken historiek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.WeeksHint" xml:space="preserve">
+    <value>Volledige weken voor vandaag, van 1 tot 52.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterPercent" xml:space="preserve">
+    <value>Bovengrens benutting (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterHint" xml:space="preserve">
+    <value>Uren hierboven worden gemarkeerd. Kies het cijfer waarover uw dienst en ploegen het eens zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoCallTypes" xml:space="preserve">
+    <value>Uw organisatie heeft geen interventietypes; elke interventie telt mee.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoUnitTypes" xml:space="preserve">
+    <value>Uw organisatie heeft geen eenheidstypes; elke eenheid telt mee.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TypesHint" xml:space="preserve">
+    <value>Niets aangevinkt betekent alles.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillTitle" xml:space="preserve">
+    <value>Snel invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillIntro" xml:space="preserve">
+    <value>Vul het raster met een vlakke planning met een dagelijkse piek. Er wordt niets opgeslagen tot u opslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillUnits" xml:space="preserve">
+    <value>Eenheden de hele dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakUnits" xml:space="preserve">
+    <value>Eenheden tijdens de piek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakStart" xml:space="preserve">
+    <value>Begin piek (uur)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakEnd" xml:space="preserve">
+    <value>Einde piek (uur)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Fill" xml:space="preserve">
+    <value>Het raster invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanTitle" xml:space="preserve">
+    <value>Geplande eenheden per uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Filled" xml:space="preserve">
+    <value>Het raster is ingevuld. Controleer het en sla het daarna op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanIntro" xml:space="preserve">
+    <value>Bemande eenheden in elk uur van een typische week, in de tijd van uw organisatie. Laat alle cellen leeg voor geen planning; een lege cel in een planning telt als 0.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Download" xml:space="preserve">
+    <value>CSV downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.HourOfWeek" xml:space="preserve">
+    <value>Uur van de week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Hour" xml:space="preserve">
+    <value>Uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.AverageCalls" xml:space="preserve">
+    <value>Gemiddeld aantal interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PeakCalls" xml:space="preserve">
+    <value>Meeste in één week</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.CommittedUnitHours" xml:space="preserve">
+    <value>Ingezette eenheidsuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PlannedUnits" xml:space="preserve">
+    <value>Geplande eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Uhu" xml:space="preserve">
+    <value>Benutting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.OverHighWater" xml:space="preserve">
+    <value>Boven de bovengrens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.SuggestedUnits" xml:space="preserve">
+    <value>Eenheden om de grens te halen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Title" xml:space="preserve">
+    <value>Crisiscentrum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Intro" xml:space="preserve">
+    <value>Plan een activering: de functies die een niveau nodig heeft, hoeveel gekwalificeerde leden u per functie achter de hand hebt, en de operationele periodes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PresetNotSaved" xml:space="preserve">
+    <value>Dit is de beginstructuur volgens NIMS. Pas ze aan en sla ze op in de instellingen om er uw eigen structuur van te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Level" xml:space="preserve">
+    <value>Activeringsniveau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Template" xml:space="preserve">
+    <value>Operationele periodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.StartDay" xml:space="preserve">
+    <value>Eerste dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Periods" xml:space="preserve">
+    <value>Periodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Plan" xml:space="preserve">
+    <value>Plannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EditSettings" xml:space="preserve">
+    <value>Niveaus en periodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ActiveMembers" xml:space="preserve">
+    <value>{0} actieve leden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PlanTitle" xml:space="preserve">
+    <value>Niveau {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PositionsShort" xml:space="preserve">
+    <value>{0} van de {1} functies halen hun streefdiepte niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AllDeep" xml:space="preserve">
+    <value>Elke functie haalt haar streefdiepte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Position" xml:space="preserve">
+    <value>Positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Role" xml:space="preserve">
+    <value>Kwalificerende rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AnyMember" xml:space="preserve">
+    <value>Elk actief lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Seats" xml:space="preserve">
+    <value>Plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.DepthTarget" xml:space="preserve">
+    <value>Streefdiepte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Wanted" xml:space="preserve">
+    <value>Gekwalificeerd gewenst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Qualified" xml:space="preserve">
+    <value>Gekwalificeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Depth" xml:space="preserve">
+    <value>Diepte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Gap" xml:space="preserve">
+    <value>Tekort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EveryPeriod" xml:space="preserve">
+    <value>Elke periode van een dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SeatsPerPeriod" xml:space="preserve">
+    <value>Plaatsen per periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodsTitle" xml:space="preserve">
+    <value>Operationele periodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodStart" xml:space="preserve">
+    <value>Begint</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodEnd" xml:space="preserve">
+    <value>Eindigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Method" xml:space="preserve">
+    <value>Gekwalificeerd gewenst = plaatsen × streefdiepte. Gekwalificeerd = actieve leden met de rol (verwijderde, uitgeschakelde en verborgen leden tellen nooit mee). Elke periode van een dag = genoeg gekwalificeerde leden om de plaatsen in elke periode van één dag in te vullen zonder dat iemand twee keer werkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsTitle" xml:space="preserve">
+    <value>EOC-niveaus en -periodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsIntro" xml:space="preserve">
+    <value>Uw activeringsniveaus, de functies die elk niveau nodig heeft en uw sjablonen voor operationele periodes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Levels" xml:space="preserve">
+    <value>Activeringsniveaus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelsHint" xml:space="preserve">
+    <value>Nummer de niveaus zoals uw rechtsgebied dat doet (bijvoorbeeld 3 opvolging, 2 gedeeltelijk, 1 volledig).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelNumber" xml:space="preserve">
+    <value>Nummer van niveau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelName" xml:space="preserve">
+    <value>Naam van niveau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.RemoveLevel" xml:space="preserve">
+    <value>Niveau verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddPosition" xml:space="preserve">
+    <value>Een functie toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddLevel" xml:space="preserve">
+    <value>Een niveau toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Templates" xml:space="preserve">
+    <value>Sjablonen voor operationele periodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplatesHint" xml:space="preserve">
+    <value>De duur van één periode en wanneer de eerste elke dag begint, in de tijd van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateName" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateHours" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateStart" xml:space="preserve">
+    <value>Eerste begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddTemplate" xml:space="preserve">
+    <value>Een sjabloon toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetHint" xml:space="preserve">
+    <value>De beginstructuur volgens NIMS terugzetten. Uw niveaus en sjablonen worden vervangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Reset" xml:space="preserve">
+    <value>Terugzetten naar de NIMS-structuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetDone" xml:space="preserve">
+    <value>De NIMS-structuur is teruggezet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Title" xml:space="preserve">
+    <value>Waarschuwingen voor aflossing bij inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Intro" xml:space="preserve">
+    <value>Hoeveel dagen elk lid op inzet is, en waarschuwingen op de dagen die u kiest.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotSaved" xml:space="preserve">
+    <value>Er wordt niets verzonden tot u deze instellingen opslaat. De NWCG-dagen zijn als suggestie ingevuld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SettingsTitle" xml:space="preserve">
+    <value>Waarschuwingsinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Days" xml:space="preserve">
+    <value>Waarschuwen op deze dagen van een opdracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetNwcg" xml:space="preserve">
+    <value>Duur van een opdracht volgens NWCG: dagen 14, 21 en 28</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetCustom" xml:space="preserve">
+    <value>Onze eigen dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.CustomDays" xml:space="preserve">
+    <value>Onze eigen waarschuwingsdagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.DaysHint" xml:space="preserve">
+    <value>Voor onze eigen dagen: hele dagen, gescheiden door komma's (dag 1 is de eerste dag). Maximaal 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyMember" xml:space="preserve">
+    <value>Het lid verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyManagers" xml:space="preserve">
+    <value>Organisatiebeheerders en houders van de machtiging Inzetten beheren verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SendRule" xml:space="preserve">
+    <value>Waarschuwingen worden eenmaal per dag verzonden, na 08:00 in de tijd van de inzet. Als meerdere waarschuwingsdagen tegelijk worden bereikt, wordt alleen de laatste verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MembersTitle" xml:space="preserve">
+    <value>Leden op inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Today" xml:space="preserve">
+    <value>Vandaag is het {0}. Openstaande inzetten: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Partial" xml:space="preserve">
+    <value>De leden van de {0} recentste van {1} openstaande inzetten worden getoond. Waarschuwingen gaan nog steeds naar de leden van elke openstaande inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NoMembers" xml:space="preserve">
+    <value>Er zijn geen actieve leden op een actieve of demobiliserende inzet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Deployment" xml:space="preserve">
+    <value>Inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Started" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MaxDays" xml:space="preserve">
+    <value>Maximumaantal dagen van de inzet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NextAlert" xml:space="preserve">
+    <value>Volgende waarschuwingsdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Reached" xml:space="preserve">
+    <value>Bereikte waarschuwingsdagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Method" xml:space="preserve">
+    <value>Dag 1 is de laatste van deze twee: het begin van de inzet of de dag waarop het lid is toegevoegd, geteld in de tijdzone van de inzet (of die van uw organisatie). Reisdagen worden niet van de telling afgetrokken.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

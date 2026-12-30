@@ -24,7 +24,7 @@ namespace Resgrid.Tests.AdminAssist
 			_flags = new(); _membership = new();
 			_membership.Setup(a => a.IsActiveMemberAsync("admin", 7)).ReturnsAsync(true);
 			_membership.Setup(a => a.IsDepartmentAdminAsync("admin", 7)).ReturnsAsync(true);
-			_access = new(_membership.Object, _flags.Object, Mock.Of<IDepartmentSettingsService>(), Mock.Of<ISubscriptionsService>(),
+			_access = new(_membership.Object, _flags.Object, Mock.Of<IDepartmentSettingsService>(), new Resgrid.Services.AddonEntitlementService(Mock.Of<ISubscriptionsService>()),
 				Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IReadinessAccessService>(), Mock.Of<IBusinessOperationsAccessService>(),
 				new ConfigurationCatalog(), TimeProvider.System, Mock.Of<IAuthorizationService>());
 		}

@@ -3169,4 +3169,88 @@
   <data name="DuplicateNamedApprover" xml:space="preserve">
     <value>Choose each named approver only once.</value>
   </data>
+  <data name="SavedViewsLabel" xml:space="preserve">
+    <value>Saved views</value>
+  </data>
+  <data name="NoSavedViews" xml:space="preserve">
+    <value>None yet. Filter the list, then save the view.</value>
+  </data>
+  <data name="SharedViewLabel" xml:space="preserve">
+    <value>Shared with the department</value>
+  </data>
+  <data name="DeleteViewButton" xml:space="preserve">
+    <value>Delete view</value>
+  </data>
+  <data name="DeleteViewConfirm" xml:space="preserve">
+    <value>Delete the saved view "{0}"?</value>
+  </data>
+  <data name="SavedViewNameLabel" xml:space="preserve">
+    <value>View name</value>
+  </data>
+  <data name="SavedViewNamePlaceholder" xml:space="preserve">
+    <value>Name this view</value>
+  </data>
+  <data name="ShareViewLabel" xml:space="preserve">
+    <value>Share with the department</value>
+  </data>
+  <data name="SaveViewButton" xml:space="preserve">
+    <value>Save view</value>
+  </data>
+  <data name="SavedViewSaved" xml:space="preserve">
+    <value>Saved the view "{0}".</value>
+  </data>
+  <data name="SavedViewDeleted" xml:space="preserve">
+    <value>The saved view was deleted.</value>
+  </data>
+  <data name="SavedViewNotFound" xml:space="preserve">
+    <value>That saved view was not found, or it is not yours to delete.</value>
+  </data>
+  <data name="SavedViewErrorUnknownList" xml:space="preserve">
+    <value>Views cannot be saved for this list.</value>
+  </data>
+  <data name="SavedViewErrorNameRequired" xml:space="preserve">
+    <value>Give the view a name.</value>
+  </data>
+  <data name="SavedViewErrorNothingToSave" xml:space="preserve">
+    <value>Choose at least one filter before saving a view.</value>
+  </data>
+  <data name="SavedViewErrorTooMany" xml:space="preserve">
+    <value>This list has reached its limit of saved views (25 of your own, 50 shared). Delete one first.</value>
+  </data>
+  <data name="SavedViewErrorNotAllowedToShare" xml:space="preserve">
+    <value>Only protocol managers can share a view with the department.</value>
+  </data>
+  <data name="AcknowledgedColumn" xml:space="preserve">
+    <value>Acknowledged</value>
+  </data>
+  <data name="AcknowledgedOfAssigned" xml:space="preserve">
+    <value>{0} of {1} acknowledged</value>
+  </data>
+  <data name="AckOverdueCount" xml:space="preserve">
+    <value>{0} overdue</value>
+  </data>
+  <data name="AckNotRequired" xml:space="preserve">
+    <value>Not required</value>
+  </data>
+  <data name="AcknowledgmentsTab" xml:space="preserve">
+    <value>Acknowledgments</value>
+  </data>
+  <data name="AckFilterByGroupButton" xml:space="preserve">
+    <value>Filter by group</value>
+  </data>
+  <data name="ReadingThemeLabel" xml:space="preserve">
+    <value>Reading theme</value>
+  </data>
+  <data name="ReadingLargeText" xml:space="preserve">
+    <value>Large text</value>
+  </data>
+  <data name="ReadingLargeTextHelp" xml:space="preserve">
+    <value>Larger text for reading at a distance or on a small screen (kept in this browser)</value>
+  </data>
+  <data name="ReadingNight" xml:space="preserve">
+    <value>Night</value>
+  </data>
+  <data name="ReadingNightHelp" xml:space="preserve">
+    <value>Light text on a dark background for reading in the dark (kept in this browser)</value>
+  </data>
 </root>

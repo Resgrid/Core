@@ -174,6 +174,12 @@
   <data name="UnitDispatchAlsoDispatchToGroupLabel" xml:space="preserve">
     <value>Despachar también a todo el grupo</value>
   </data>
+  <data name="PageExternalResourcesLabel" xml:space="preserve">
+    <value>Avisar a los recursos externos</value>
+  </data>
+  <data name="PageExternalResourcesHelp" xml:space="preserve">
+    <value>Si está desactivado, las unidades y personas de grupos externos se pueden añadir a una llamada, que las muestra y registra, pero Resgrid no les envía nada: un despachador las solicita a su organización. Las tarjetas de respuesta las siguen proponiendo; el despacho automático no las añade a la llamada y deja una nota que las pide. Actívelo si esas organizaciones también usan Resgrid y esperan recibir avisos.</value>
+  </data>
   <data name="ShiftSettingsHeader" xml:space="preserve">
     <value>Configuración de turnos</value>
   </data>
@@ -836,6 +842,12 @@
   </data>
   <data name="ClosestUnitRankingHelp" xml:space="preserve">
     <value>Se aplica a las recomendaciones de la unidad más cercana y a la lista de unidades más cercanas. «Respuesta más rápida» suma el tiempo de salida al tiempo de viaje y usa tiempos de conducción cuando está activado ordenar por tiempo estimado de conducción. «Distancia más corta» elige la unidad más cercana al incidente en línea recta, sin importar su tiempo de salida o de conducción.</value>
+  </data>
+  <data name="OwnResourcesFirstLabel" xml:space="preserve">
+    <value>Usar primero los recursos propios</value>
+  </data>
+  <data name="OwnResourcesFirstHelp" xml:space="preserve">
+    <value>Las tarjetas de respuesta eligen unidades y personas de grupos externos solo para lo que los propios no pueden cubrir, aunque una unidad externa esté más cerca. Los recursos propios en periodo de descanso siguen yendo primero. Un grupo se marca como externo en su página de edición.</value>
   </data>
   <data name="StationCoverageHeader" xml:space="preserve">
     <value>Mínimos de cobertura de estaciones</value>
@@ -2982,5 +2994,8 @@
   </data>
   <data name="InviteSendLimitReached" xml:space="preserve">
     <value>Su departamento ha alcanzado por ahora su límite de envío de invitaciones, por lo que las invitaciones no se enviaron. Inténtelo de nuevo más tarde o comuníquese con el soporte de Resgrid si necesita enviar más.</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Ordenación</value>
   </data>
 </root>

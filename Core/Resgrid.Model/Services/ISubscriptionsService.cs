@@ -274,14 +274,18 @@ namespace Resgrid.Model.Services
 
 		Task<CreatePaddleCheckoutData> CreatePaddleCheckoutForUpdate(int departmentId, string paddleCustomerId, string email, string departmentName);
 
-		Task<GetActivePaddleSubscriptionData> GetActivePaddleSubscriptionAsync(string paddleCustomerId);
+		/// <summary>
+		/// The department's open Paddle plan subscription. Departments can share one Paddle customer (Paddle keeps one per email), so the
+		/// department decides which subscription is meant here and in the Paddle calls below; the customer id may be empty.
+		/// </summary>
+		Task<GetActivePaddleSubscriptionData> GetActivePaddleSubscriptionAsync(string paddleCustomerId, int departmentId);
 
-		Task<GetActivePaddleSubscriptionData> GetActivePTTPaddleSubscriptionAsync(string paddleCustomerId);
+		Task<GetActivePaddleSubscriptionData> GetActivePTTPaddleSubscriptionAsync(string paddleCustomerId, int departmentId);
 
-		Task<bool> ChangePaddleSubscriptionAsync(string paddleCustomerId, string paddlePriceId);
+		Task<bool> ChangePaddleSubscriptionAsync(string paddleCustomerId, string paddlePriceId, int departmentId);
 
-		Task<bool> ModifyPaddlePTTAddonSubscriptionAsync(string paddleCustomerId, long quantity, PlanAddon planAddon);
+		Task<bool> ModifyPaddlePTTAddonSubscriptionAsync(string paddleCustomerId, long quantity, PlanAddon planAddon, int departmentId);
 
-		Task<bool> CancelPaddleSubscriptionAsync(string paddleCustomerId);
+		Task<bool> CancelPaddleSubscriptionAsync(string paddleCustomerId, int departmentId);
 	}
 }

@@ -1,0 +1,95 @@
+@model Resgrid.Web.Areas.User.Models.Announcements.AnnouncementDetailsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Announcements.Announcements> localizer
+@{
+    var departmentTime = DepartmentTime.From(ViewData);
+    var announcement = Model.Row.Announcement;
+    ViewBag.Title = "Resgrid | " + announcement.Title;
+    ViewData["Title"] = announcement.Title;
+    ViewData["Message"] = Model.Message;
+    ViewData["Error"] = Model.Error;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/Announcements/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <p>
+                @await Html.PartialAsync("~/Areas/User/Views/Announcements/_State.cshtml", Model.Row.State)
+                <span class="text-muted">@string.Format(localizer["PublishedBy"].Value, departmentTime.Format(announcement.CreatedOn), Model.PublishedBy ?? "—")</span>
+            </p>
+            <div style="white-space: pre-wrap; overflow-wrap: anywhere;" class="m-b">@announcement.Body</div>
+            <dl class="dl-horizontal">
+                <dt>@localizer["Starts"]</dt>
+                <dd>@departmentTime.Format(announcement.StartsOn)</dd>
+                <dt>@localizer["Ends"]</dt>
+                <dd>@(announcement.WithdrawnOn.HasValue ? departmentTime.Format(announcement.WithdrawnOn) : departmentTime.Format(announcement.EndsOn) ?? localizer["UntilWithdrawn"].Value)</dd>
+                <dt>@localizer["Audience"]</dt>
+                <dd>@Model.Row.Audience</dd>
+            </dl>
+            @if (announcement.PushedOn.HasValue)
+            {
+                <p class="text-muted">@string.Format(localizer["PushSent"].Value, departmentTime.Format(announcement.PushedOn))</p>
+            }
+            @if (Model.Row.IsOpen)
+            {
+                <a class="btn btn-xs btn-info" asp-controller="Announcements" asp-action="Edit" asp-route-area="User" asp-route-id="@announcement.DepartmentAnnouncementId">@commonLocalizer["Edit"]</a>
+                @await Html.PartialAsync("~/Areas/User/Views/Announcements/_WithdrawButton.cshtml", announcement)
+            }
+        </div>
+    </div>
+
+    @if (announcement.Revision > 1)
+    {
+        <p class="text-muted">@localizer["RevisionNote"]</p>
+    }
+    <div class="row">
+        <div class="col-md-6">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@string.Format(localizer["ClosedHeading"].Value, Model.Receipts.Acknowledged.Count)</h5></div>
+                <div class="ibox-content">
+                    @if (Model.Receipts.Acknowledged.Count == 0)
+                    {
+                        <p class="text-muted">@localizer["NobodyClosed"]</p>
+                    }
+                    else
+                    {
+                        <table class="table table-condensed rgw-table">
+                            <thead><tr><th>@localizer["Member"]</th><th>@localizer["ClosedOn"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var receipt in Model.Receipts.Acknowledged)
+                                {
+                                    <tr><td>@receipt.Name</td><td>@departmentTime.Format(receipt.AcknowledgedOn)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@string.Format(localizer["WaitingHeading"].Value, Model.Receipts.Waiting.Count)</h5></div>
+                <div class="ibox-content">
+                    @if (Model.Receipts.Waiting.Count == 0)
+                    {
+                        <p class="text-muted">@localizer["NobodyWaiting"]</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled">
+                            @foreach (var receipt in Model.Receipts.Waiting)
+                            {
+                                <li>@receipt.Name</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("~/Areas/User/Views/Announcements/_WithdrawScript.cshtml")
+}

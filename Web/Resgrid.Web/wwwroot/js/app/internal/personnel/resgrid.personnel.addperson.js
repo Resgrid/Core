@@ -10,7 +10,7 @@ var resgrid;
                 $('#Carrier').select2();
                 $('#UserGroup').select2();
                 $("#roles").select2({
-                    placeholder: "Select roles...",
+                    placeholder: resgrid.text('SelectRoles', 'Select roles...'),
                     allowClear: true,
                     multiple: true,
                     ajax: {

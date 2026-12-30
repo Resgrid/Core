@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Records.IncidentAnalysisEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["EditIncidentAnalysis"];
 	string Dt(DateTime? v) => v.HasValue ? v.Value.ToString("yyyy-MM-ddTHH:mm") : string.Empty;
@@ -44,7 +45,7 @@
                     </ul></div>
                 }
                 <div class="ibox float-e-margins">
-					<div class="ibox-title"><h5><i class="fa fa-search"></i> @localizer["IncidentAnalysis"] <small>@Model.Reference</small> <span class="label label-primary">@Model.State</span></h5></div>
+					<div class="ibox-title"><h5><i class="fa fa-search"></i> @localizer["IncidentAnalysis"] <small>@Model.Reference</small> <span class="label label-primary">@BuiltInNames.ForEnum(Model.State)</span></h5></div>
 					<div class="ibox-content">
 						<div class="form-group">
 							<label class="col-sm-3 control-label">@localizer["GeneralCause"]</label>
@@ -224,7 +225,7 @@
 			</div>
 		</div>
 	</div>
-<noscript><p role="alert">Enable JavaScript to load the report fields and save this form.</p></noscript>
+<noscript><p role="alert">@screenText["IncidentReports.EnableJavaScript"]</p></noscript>
 </form>
 
 <link rel="stylesheet" href="~/css/neris-guided-form.css" asp-append-version="true" />

@@ -1,0 +1,1946 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Alleen-lezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyBanner" xml:space="preserve">
+    <value>De Workforce Pro-add-on is niet actief. Ranglijsten kunnen worden bekeken maar niet gewijzigd, en terugroepingen op volgorde en verplichte aanwijzingen zijn uitgeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>De add-on bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatMissingBanner" xml:space="preserve">
+    <value>U hebt geen Workforce Pro-licentieplaats. U kunt ranglijsten bekijken, maar niet wijzigen, en geen terugroepingen op volgorde uitvoeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageSeats" xml:space="preserve">
+    <value>Licentieplaatsen beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Dit zijn voorbeelden, geen juridisch of contractueel advies; controleer dit in uw overeenkomst en de regels van uw rechtsgebied.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>Ranglijsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListsSubtitle" xml:space="preserve">
+    <value>Lijsten voor terugroeping en overuren die bepalen aan wie een shift het eerst wordt aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListsHelp" xml:space="preserve">
+    <value>Elke lijst zet de leden die eronder vallen in volgorde. Terugroepingen op volgorde volgen de lijst en een verplichte aanwijzing neemt het volgende lid op een verplichte lijst. Elke wijziging wordt bijgehouden in een register dat manipulatie zichtbaar maakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedListsHeader" xml:space="preserve">
+    <value>Gearchiveerde lijsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>Nieuwe lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetricsLink" xml:space="preserve">
+    <value>Statistieken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyChain" xml:space="preserve">
+    <value>Register controleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowArchived" xml:space="preserve">
+    <value>Gearchiveerde tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowActive" xml:space="preserve">
+    <value>Actieve tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLists" xml:space="preserve">
+    <value>Er zijn nog geen ranglijsten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoArchivedLists" xml:space="preserve">
+    <value>Er zijn geen gearchiveerde lijsten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Style" xml:space="preserve">
+    <value>Stijl</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.FillKinds" xml:space="preserve">
+    <value>Soorten invulling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>Type terugroeping</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>Leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.LastCharged" xml:space="preserve">
+    <value>Laatst aangerekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptCount" xml:space="preserve">
+    <value>{0} vrijgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewListTitle" xml:space="preserve">
+    <value>Nieuwe ranglijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditListTitle" xml:space="preserve">
+    <value>Ranglijst bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditSubtitle" xml:space="preserve">
+    <value>Wie op de lijst staat, hoe ze geordend is en wat elk antwoord kost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>Beginnen met een voorinstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>Deze voorinstelling gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartBlank" xml:space="preserve">
+    <value>Leeg beginnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.General" xml:space="preserve">
+    <value>Algemeen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Members" xml:space="preserve">
+    <value>Wie op de lijst staat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Order" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Charges" xml:space="preserve">
+    <value>Wat een lid verplaatst en wat wordt aangerekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Reset" xml:space="preserve">
+    <value>Resets</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Callback" xml:space="preserve">
+    <value>Terugroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Fallback" xml:space="preserve">
+    <value>Terugval en escalatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Priority" xml:space="preserve">
+    <value>Als meerdere lijsten bij een openstaande plaats passen, wordt de lijst met de hoogste prioriteit gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Shift" xml:space="preserve">
+    <value>Shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyShift" xml:space="preserve">
+    <value>Elke shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.FillKinds" xml:space="preserve">
+    <value>Soorten invulling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.FillKinds" xml:space="preserve">
+    <value>Vrijwillige lijsten worden op volgorde aangeboden; verplichte lijsten dienen voor verplichte aanwijzing.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.RoleIds" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.RoleIds" xml:space="preserve">
+    <value>Alleen leden met een van deze rollen (geen aangevinkt: elke rol).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>De organisatie heeft geen rollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.GroupIds" xml:space="preserve">
+    <value>Groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.GroupIds" xml:space="preserve">
+    <value>Alleen leden van deze groepen (geen aangevinkt: elke groep).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroups" xml:space="preserve">
+    <value>De organisatie heeft geen groepen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.LaborClassKinds" xml:space="preserve">
+    <value>Arbeidsklassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.LaborClassKinds" xml:space="preserve">
+    <value>Alleen leden in deze arbeidsklassen (geen aangevinkt: alle).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ProbationDays" xml:space="preserve">
+    <value>Dagen proeftijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.ProbationDays" xml:space="preserve">
+    <value>Leden die minder lang geleden zijn begonnen, komen niet op de lijst (0: geen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.NewMemberPlacement" xml:space="preserve">
+    <value>Nieuwe leden komen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Style" xml:space="preserve">
+    <value>Stijl</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.SeedSource" xml:space="preserve">
+    <value>Beginvolgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.RankFirst" xml:space="preserve">
+    <value>Eerst op graad ordenen, dan op anciënniteitsdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.SeedSource" xml:space="preserve">
+    <value>De volgorde waarmee een nieuwe of geresette lijst begint.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.HoursBasis" xml:space="preserve">
+    <value>Getelde uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.HoursBasis" xml:space="preserve">
+    <value>Gebruikt door lijsten op basis van uren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.UseTiers" xml:space="preserve">
+    <value>Niveaus gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.UseTiers" xml:space="preserve">
+    <value>Leden van niveau 1 krijgen eerder een aanbod dan niveau 2, enzovoort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.MoveIf" xml:space="preserve">
+    <value>Lid onderaan plaatsen bij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.MoveIf" xml:space="preserve">
+    <value>Rotatielijsten zetten het lid na deze resultaten onderaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.HoursCharges" xml:space="preserve">
+    <value>Uren die het lid per antwoord worden aangerekend (lijsten op basis van uren).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.AcceptedHours" xml:space="preserve">
+    <value>Uren bij aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.DeclinedHours" xml:space="preserve">
+    <value>Uren bij weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.NoAnswerHours" xml:space="preserve">
+    <value>Uren bij geen antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ContactErrorHours" xml:space="preserve">
+    <value>Uren wanneer niet bereikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ForcedHireHours" xml:space="preserve">
+    <value>Uren bij verplichte aanwijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ResetSchedule" xml:space="preserve">
+    <value>Resetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ResetMonth" xml:space="preserve">
+    <value>Maand van reset</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.ResetMonth" xml:space="preserve">
+    <value>Voor jaarlijkse resets.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ResetKeepsOrder" xml:space="preserve">
+    <value>Volgorde behouden bij reset</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.ResetKeepsOrder" xml:space="preserve">
+    <value>Wist de uren maar behoudt de posities.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CampaignMode" xml:space="preserve">
+    <value>Type terugroeping</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.PostingMinutes" xml:space="preserve">
+    <value>Minuten openstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.PostingMinutes" xml:space="preserve">
+    <value>Hoelang leden op een openstelling kunnen bieden ({0} tot {1} minuten).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.AutoStart" xml:space="preserve">
+    <value>Automatisch een terugroeping op volgorde starten voor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.AutoStart" xml:space="preserve">
+    <value>Openstaande plaatsen uit deze bronnen starten op deze lijst zonder tussenkomst van een manager.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Fallback" xml:space="preserve">
+    <value>Terugval</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Fallback" xml:space="preserve">
+    <value>Als de lijst uitgeput is, worden deze stappen in volgorde geprobeerd (tot {0} stappen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.FallbackKind" xml:space="preserve">
+    <value>Daarna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.FallbackList" xml:space="preserve">
+    <value>Lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStep" xml:space="preserve">
+    <value>(geen stap)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>n/a</value>
+  </data>
+  <data name="Field.MandatoryListId" xml:space="preserve">
+    <value>Verplichte lijst voor verplichte aanwijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThisList" xml:space="preserve">
+    <value>Deze lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.MandatoryListId" xml:space="preserve">
+    <value>Gebruikt door een terugvalstap met verplichte aanwijzing en door automatische escalatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.EscalationMode" xml:space="preserve">
+    <value>Escalatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.EscalationLeadHours" xml:space="preserve">
+    <value>Zoveel uur voor het begin escaleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.EscalationLeadHours" xml:space="preserve">
+    <value>Geldt als de plaats zoveel uur voor het begin nog openstaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateList" xml:space="preserve">
+    <value>Lijst aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveList" xml:space="preserve">
+    <value>Lijst opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditList" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmReset" xml:space="preserve">
+    <value>Deze lijst resetten? De uren worden gewist, en ook de posities tenzij het beleid die behoudt. Er wordt een momentopname bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResetList" xml:space="preserve">
+    <value>Resetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchiveList" xml:space="preserve">
+    <value>Archiveren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestoreList" xml:space="preserve">
+    <value>Herstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCharges" xml:space="preserve">
+    <value>Register</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Gearchiveerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionValue" xml:space="preserve">
+    <value>Versie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodStarted" xml:space="preserve">
+    <value>Periode gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextReset" xml:space="preserve">
+    <value>Volgende reset</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastResetValue" xml:space="preserve">
+    <value>Laatste reset {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainNotVerified" xml:space="preserve">
+    <value>Het register is nog niet gecontroleerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainBrokenAt" xml:space="preserve">
+    <value>De integriteitscontrole van het register is mislukt bij boeking {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainVerifiedOn" xml:space="preserve">
+    <value>Register gecontroleerd tot en met boeking {0} op {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainIntact" xml:space="preserve">
+    <value>Register gecontroleerd: {0} boekingen intact.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyHeader" xml:space="preserve">
+    <value>Beleid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankingHeader" xml:space="preserve">
+    <value>Rangschikking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRanking" xml:space="preserve">
+    <value>Er staat niemand op deze lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>Positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Tier" xml:space="preserve">
+    <value>Niveau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Charged" xml:space="preserve">
+    <value>Aangerekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Worked" xml:space="preserve">
+    <value>Gewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SeniorityDate" xml:space="preserve">
+    <value>Anciënniteitsdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SeniorityPosition" xml:space="preserve">
+    <value>Anciënniteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Rank" xml:space="preserve">
+    <value>Graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageMember" xml:space="preserve">
+    <value>Beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewMember" xml:space="preserve">
+    <value>Bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OthersHeader" xml:space="preserve">
+    <value>Vrijgesteld en niet in aanmerking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOthers" xml:space="preserve">
+    <value>Geen enkel lid is vrijgesteld of komt niet in aanmerking.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptBadge" xml:space="preserve">
+    <value>Vrijgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IneligibleBadge" xml:space="preserve">
+    <value>Komt niet in aanmerking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentChargesHeader" xml:space="preserve">
+    <value>Recente registerboekingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToLists" xml:space="preserve">
+    <value>Terug naar de lijsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCharges" xml:space="preserve">
+    <value>Geen registerboekingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Boeking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Actor" xml:space="preserve">
+    <value>Door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Vacancy" xml:space="preserve">
+    <value>Openstaande plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Hash" xml:space="preserve">
+    <value>Hash</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MovesBadge" xml:space="preserve">
+    <value>Verplaatst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidedBadge" xml:space="preserve">
+    <value>Ongeldig gemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectedBadge" xml:space="preserve">
+    <value>Gecorrigeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectsCharge" xml:space="preserve">
+    <value>Corrigeert boeking {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyNumber" xml:space="preserve">
+    <value>Openstaande plaats {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>Corrigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHours" xml:space="preserve">
+    <value>Uren toevoegen of aftrekken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursDeltaPlaceholder" xml:space="preserve">
+    <value>e.g. -2.5</value>
+  </data>
+  <data name="VoidCharge" xml:space="preserve">
+    <value>De boeking ongeldig maken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Kies een reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveCorrection" xml:space="preserve">
+    <value>Correctie opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionOf" xml:space="preserve">
+    <value>{0} van {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptNow" xml:space="preserve">
+    <value>Vrijgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotRankedNow" xml:space="preserve">
+    <value>Niet gerangschikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargedWorked" xml:space="preserve">
+    <value>(aangerekend {0}, gewerkt {1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityPositionValue" xml:space="preserve">
+    <value>anciënniteit {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberCharges" xml:space="preserve">
+    <value>Register van dit lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TierExemptHeader" xml:space="preserve">
+    <value>Niveau en vrijstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Tier" xml:space="preserve">
+    <value>Niveau 1 krijgt het eerst een aanbod; tot {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TiersOff" xml:space="preserve">
+    <value>Deze lijst gebruikt geen niveaus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Exempt" xml:space="preserve">
+    <value>Vrijgesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ExemptReason" xml:space="preserve">
+    <value>Reden van vrijstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Help.Exempt" xml:space="preserve">
+    <value>Een vrijgesteld lid krijgt geen aanbod en geen aanrekening tot de vrijstelling wordt opgeheven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveMember" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveHeader" xml:space="preserve">
+    <value>Verplaatsen op de lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveHelp" xml:space="preserve">
+    <value>Verplaatst het lid naar een andere positie. De verplaatsing en de reden worden in het register opgenomen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.NewPosition" xml:space="preserve">
+    <value>Nieuwe positie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.OverrideReason" xml:space="preserve">
+    <value>Reden van afwijking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveMember" xml:space="preserve">
+    <value>Verplaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>Terug naar de lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargesTitle" xml:space="preserve">
+    <value>Register</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Alle leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Toepassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Newer" xml:space="preserve">
+    <value>Nieuwer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Older" xml:space="preserve">
+    <value>Ouder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplayTitle" xml:space="preserve">
+    <value>Reconstructie van aanbiedingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SnapshotsHeader" xml:space="preserve">
+    <value>Momentopnamen van de lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToVacancy" xml:space="preserve">
+    <value>Terug naar de openstaande plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSnapshots" xml:space="preserve">
+    <value>Er zijn geen momentopnamen van de lijst gemaakt voor deze openstaande plaats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Taken" xml:space="preserve">
+    <value>Genomen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Purpose" xml:space="preserve">
+    <value>Doel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.List" xml:space="preserve">
+    <value>Lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplayThis" xml:space="preserve">
+    <value>Reconstrueren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplayChecksHeader" xml:space="preserve">
+    <value>Controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplayIntact" xml:space="preserve">
+    <value>De momentopname komt overeen met de hash en het register levert opnieuw dezelfde volgorde op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplayNotIntact" xml:space="preserve">
+    <value>De reconstructie komt niet overeen. Bekijk de controles hieronder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Check.Hash" xml:space="preserve">
+    <value>Hash van momentopname</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Check.Order" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Check.Ledger" xml:space="preserve">
+    <value>Register</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckPassed" xml:space="preserve">
+    <value>Komt overeen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckFailed" xml:space="preserve">
+    <value>Verschilt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckNotRun" xml:space="preserve">
+    <value>Niet gecontroleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderDiffersFor" xml:space="preserve">
+    <value>Verschilt voor: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerThrough" xml:space="preserve">
+    <value>tot en met boeking {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyUsed" xml:space="preserve">
+    <value>Gebruikt beleid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilledBy" xml:space="preserve">
+    <value>Ingevuld door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapsHeader" xml:space="preserve">
+    <value>Hiaten in billijkheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>Voor elk lid boven degene die de plaats kreeg, is een resultaat geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapsHelp" xml:space="preserve">
+    <value>Deze leden stonden boven degene die de plaats kreeg en hebben geen geregistreerd resultaat:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapLine" xml:space="preserve">
+    <value>Positie {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplayLinesHeader" xml:space="preserve">
+    <value>De lijst zoals ze toen was</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilledSeatBadge" xml:space="preserve">
+    <value>Kreeg de plaats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapBadge" xml:space="preserve">
+    <value>Geen resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderDiffersBadge" xml:space="preserve">
+    <value>Volgorde verschilt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RelatedChargesHeader" xml:space="preserve">
+    <value>Verwante registerboekingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetricsTitle" xml:space="preserve">
+    <value>Statistieken van de invulassistent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetricsSubtitle" xml:space="preserve">
+    <value>Laatste {0} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Window" xml:space="preserve">
+    <value>Periode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllLists" xml:space="preserve">
+    <value>Alle lijsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Vacancies" xml:space="preserve">
+    <value>Openstaande plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Filled" xml:space="preserve">
+    <value>Ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilledBreakdown" xml:space="preserve">
+    <value>{0} vrijwillig · {1} openstelling · {2} verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Unfilled" xml:space="preserve">
+    <value>Niet ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.FillRate" xml:space="preserve">
+    <value>Invulgraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.MedianToFill" xml:space="preserve">
+    <value>Mediane tijd tot invulling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.OffersPerFill" xml:space="preserve">
+    <value>Aanbiedingen per invulling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.MedianResponse" xml:space="preserve">
+    <value>Mediane opkomsttijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutcomesHeader" xml:space="preserve">
+    <value>Resultaten van aanbiedingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Offers" xml:space="preserve">
+    <value>Aanbiedingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Accepted" xml:space="preserve">
+    <value>Aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Declined" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NoAnswer" xml:space="preserve">
+    <value>Geen antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.ContactErrors" xml:space="preserve">
+    <value>Kon niet worden bereikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Skipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Bypassed" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByRankHeader" xml:space="preserve">
+    <value>Uren per graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Geen gegevens voor deze periode.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.HoursOffered" xml:space="preserve">
+    <value>Aangeboden uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EqualizationHeader" xml:space="preserve">
+    <value>Gelijke verdeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EqualizationHelp" xml:space="preserve">
+    <value>Hoe gelijk de uren deze periode over de leden van elke lijst zijn verdeeld. Een kleinere spreiding is gelijker.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Average" xml:space="preserve">
+    <value>Gemiddelde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Spread" xml:space="preserve">
+    <value>Spreiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.StandardDeviation" xml:space="preserve">
+    <value>Std.-afwijking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowMembers" xml:space="preserve">
+    <value>Leden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="MinutesValue" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Geen graad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyListsTitle" xml:space="preserve">
+    <value>Mijn lijsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyListsSubtitle" xml:space="preserve">
+    <value>Uw plaats op elke ranglijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyListsHelp" xml:space="preserve">
+    <value>Uw positie, uren en status op elke lijst waarop u staat, en uw eigen geschiedenis van aanbiedingen. Alleen uw eigen gegevens worden getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMyLists" xml:space="preserve">
+    <value>U staat op geen enkele ranglijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SincePeriod" xml:space="preserve">
+    <value>sinds {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyChargesHeader" xml:space="preserve">
+    <value>Mijn registerboekingen ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyHistoryHeader" xml:space="preserve">
+    <value>Mijn geschiedenis van aanbiedingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Nog geen aanbiedingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.ListRank" xml:space="preserve">
+    <value>Positie op lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OfferStatus" xml:space="preserve">
+    <value>Aanbod</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Recorded" xml:space="preserve">
+    <value>Geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyListsLink" xml:space="preserve">
+    <value>Mijn lijsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Onbekend lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemActor" xml:space="preserve">
+    <value>Systeem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MovedTo" xml:space="preserve">
+    <value>Verplaatst naar positie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListSaved" xml:space="preserve">
+    <value>De lijst is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListCreated" xml:space="preserve">
+    <value>De lijst is aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberSaved" xml:space="preserve">
+    <value>{0} is opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberMoved" xml:space="preserve">
+    <value>{0} is verplaatst naar positie {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListReset" xml:space="preserve">
+    <value>De lijst is gereset.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListRestored" xml:space="preserve">
+    <value>De lijst is hersteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListArchived" xml:space="preserve">
+    <value>De lijst is gearchiveerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursDeltaInvalid" xml:space="preserve">
+    <value>Voer in hoeveel uren u wilt toevoegen of aftrekken, bijvoorbeeld 2 of -1,5.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeVoided" xml:space="preserve">
+    <value>De boeking is ongeldig gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeAdjusted" xml:space="preserve">
+    <value>De uren zijn gecorrigeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>Lijst {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>Elke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadHoursValue" xml:space="preserve">
+    <value>{0} uur voor het begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FallbackTo" xml:space="preserve">
+    <value>Lijst: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchTitle" xml:space="preserve">
+    <value>Terugroeping op volgorde voor meerdere plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchHelp" xml:space="preserve">
+    <value>Elk lid krijgt één keer bericht over al deze plaatsen en kiest er één; wie er een aanvaardt, trekt de andere aanbiedingen in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchSeats" xml:space="preserve">
+    <value>{0} openstaande plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchNoneSelected" xml:space="preserve">
+    <value>Selecteer de openstaande plaatsen die u samen wilt aanbieden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchTooMany" xml:space="preserve">
+    <value>Selecteer maximaal {0} openstaande plaatsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchStarted" xml:space="preserve">
+    <value>{0} gekoppelde terugroepingen zijn gestart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchPickHelp" xml:space="preserve">
+    <value>Selecteer tot {0} komende openstaande plaatsen om samen in lijstvolgorde aan te bieden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchStart" xml:space="preserve">
+    <value>Terugroeping op volgorde voor de selectie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchSelect" xml:space="preserve">
+    <value>Selecteren voor een reeks op volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchBadge" xml:space="preserve">
+    <value>Reeks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.List" xml:space="preserve">
+    <value>Ranglijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstMatchingList" xml:space="preserve">
+    <value>Eerste passende lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.FillKind" xml:space="preserve">
+    <value>Soort invulling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignModeHelp" xml:space="preserve">
+    <value>Bij eerste aanvaarding krijgt iedereen in golven een aanbod; op volgorde volgt de lijst; bij een openstelling bieden leden en wijst de lijstvolgorde de plaats toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostingMinutesHelp" xml:space="preserve">
+    <value>Alleen bij openstelling: hoelang leden kunnen bieden (leeg: de instelling van de lijst).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TilePostingCloses" xml:space="preserve">
+    <value>Bieden sluit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainLabel" xml:space="preserve">
+    <value>Lijsten in volgorde: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostingHelp" xml:space="preserve">
+    <value>Iedereen die in aanmerking komt, krijgt tegelijk een aanbod; aanvaarden plaatst een bod, en de lijstvolgorde wijst de plaats toe wanneer het bieden sluit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRankedButton" xml:space="preserve">
+    <value>Terugroeping op volgorde starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartPostingButton" xml:space="preserve">
+    <value>Overuren openstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartBatchButton" xml:space="preserve">
+    <value>Reeksterugroeping starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankedStarted" xml:space="preserve">
+    <value>De terugroeping op volgorde is gestart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostingStarted" xml:space="preserve">
+    <value>De openstelling voor overuren is gestart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartRankedCampaign" xml:space="preserve">
+    <value>Terugroeping op volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForceHire" xml:space="preserve">
+    <value>Verplicht aanwijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplayLink" xml:space="preserve">
+    <value>Reconstrueren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostingClosesAt" xml:space="preserve">
+    <value>Bieden sluit {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListRankOn" xml:space="preserve">
+    <value>Positie {0} op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BypassedLabel" xml:space="preserve">
+    <value>Overgeslagen door een afwijking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.FirstValidAccept" xml:space="preserve">
+    <value>Eerste aanvaarding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Ranked" xml:space="preserve">
+    <value>Op volgorde van de lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Posting" xml:space="preserve">
+    <value>Openstelling overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchOfferHeader" xml:space="preserve">
+    <value>Kies een van {0} plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclineAll" xml:space="preserve">
+    <value>Alles weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Plaatsen zonder bod weigeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Het volgende lid op de lijst is gewijzigd sinds de bevestiging werd getoond, dus er is niemand toegewezen. Controleer wie nu wordt getoond en bevestig opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchOfferHelp" xml:space="preserve">
+    <value>Als u één plaats aanvaardt, vervallen de andere aanbiedingen. Als u weigert, weigert u ze allemaal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchPostingHelp" xml:space="preserve">
+    <value>Bied op de plaats die u wilt; de lijstvolgorde wijst de plaatsen toe wanneer het bieden sluit. Als u weigert, weigert u elke plaats waarop u niet hebt geboden; uw biedingen blijven staan tot het bieden sluit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidPlaced" xml:space="preserve">
+    <value>Bod geplaatst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bid" xml:space="preserve">
+    <value>Bod</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOtherOffers" xml:space="preserve">
+    <value>Geen andere openstaande aanbiedingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PostingMemberHelp" xml:space="preserve">
+    <value>Bij een openstelling voor overuren plaatst aanvaarden een bod; de lijstvolgorde wijst de plaats toe wanneer het bieden sluit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForceHireTitle" xml:space="preserve">
+    <value>Verplichte aanwijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForceHireWarning" xml:space="preserve">
+    <value>Een verplichte aanwijzing wijst het lid meteen aan de plaats toe en verwittigt het. Gebruik dit alleen wanneer de plaats absoluut ingevuld moet worden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextOnList" xml:space="preserve">
+    <value>Volgende op de verplichte lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionValue" xml:space="preserve">
+    <value>positie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PassedOverHeader" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForceHireOptions" xml:space="preserve">
+    <value>Opties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.MandatoryList" xml:space="preserve">
+    <value>Verplichte lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstMandatoryList" xml:space="preserve">
+    <value>Eerste passende verplichte lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ChosenMember" xml:space="preserve">
+    <value>Een ander lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextOnListOption" xml:space="preserve">
+    <value>De volgende op de lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChosenMemberHelp" xml:space="preserve">
+    <value>Als u iemand anders kiest dan het volgende lid, is een reden van afwijking nodig; leden die hoger staan, worden als overgeslagen geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.Holdover" xml:space="preserve">
+    <value>Verlengde dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>Het lid blijft doorwerken vanaf de shift die nu eindigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChosenHeader" xml:space="preserve">
+    <value>Gekozen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BypassWarning" xml:space="preserve">
+    <value>Deze leden zouden als overgeslagen worden geregistreerd:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmForceHire" xml:space="preserve">
+    <value>{0} verplicht aanwijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForceHired" xml:space="preserve">
+    <value>{0} is verplicht aangewezen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Unavailable" xml:space="preserve">
+    <value>De invulassistent is niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.WorkforceProRequired" xml:space="preserve">
+    <value>Voor terugroepingen op volgorde, verplichte aanwijzing en lijstwijzigingen moet de Workforce Pro-add-on actief zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.SeatRequired" xml:space="preserve">
+    <value>Hiervoor hebt u een Workforce Pro-licentieplaats nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>U mag dit niet doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Dit kon niet worden gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPolicy" xml:space="preserve">
+    <value>De instellingen van de lijst zijn niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Voer een naam in voor de lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Iemand anders heeft deze lijst gewijzigd. Laad ze opnieuw en probeer het nog eens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Dat lid kan hier niet worden gekozen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidReason" xml:space="preserve">
+    <value>Kies een reden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.OwnCharge" xml:space="preserve">
+    <value>U kunt uw eigen registerboeking niet corrigeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPosition" xml:space="preserve">
+    <value>Die positie bestaat niet op de lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Vacancy" xml:space="preserve">
+    <value>De openstaande plaats kan hiervoor niet worden gebruikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoCandidates" xml:space="preserve">
+    <value>Niemand op de lijst kan deze plaats krijgen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ListMismatch" xml:space="preserve">
+    <value>Die lijst geldt niet voor deze openstaande plaats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Inactive" xml:space="preserve">
+    <value>De lijst is gearchiveerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: de ingevoerde waarde is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (gearchiveerd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownStyle" xml:space="preserve">
+    <value>Kies een lijststijl.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownSeed" xml:space="preserve">
+    <value>Kies een beginvolgorde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.NoFillKind" xml:space="preserve">
+    <value>Kies minstens één soort invulling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownHoursCharge" xml:space="preserve">
+    <value>Kies hoe uren per antwoord worden aangerekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownReset" xml:space="preserve">
+    <value>Kies een resetschema.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.ResetMonthOutOfRange" xml:space="preserve">
+    <value>Kies een maand voor de jaarlijkse reset.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownPlacement" xml:space="preserve">
+    <value>Kies waar nieuwe leden komen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.AverageHoursNeedsHoursList" xml:space="preserve">
+    <value>Nieuwe leden op het gemiddelde aantal uren plaatsen kan alleen met een lijst op basis van uren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownFallback" xml:space="preserve">
+    <value>Een terugvalstap is niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.FallbackListMissing" xml:space="preserve">
+    <value>Kies de lijst voor de terugvalstap naar een andere lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.FallbackLoopsToItself" xml:space="preserve">
+    <value>Een terugvalstap mag niet naar deze lijst terugleiden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.ForcedHireNotLast" xml:space="preserve">
+    <value>Verplichte aanwijzing moet de laatste terugvalstap zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownEscalation" xml:space="preserve">
+    <value>Kies een escalatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.EscalationNeedsMandatoryList" xml:space="preserve">
+    <value>Voor escalatie is een verplichte lijst nodig: maak deze lijst verplicht of kies er een.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.EscalationLeadOutOfRange" xml:space="preserve">
+    <value>De escalatie-uren vallen buiten het bereik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownCampaignMode" xml:space="preserve">
+    <value>Kies een type terugroeping.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.PostingMinutesOutOfRange" xml:space="preserve">
+    <value>De minuten voor de openstelling vallen buiten het bereik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.ProbationOutOfRange" xml:space="preserve">
+    <value>De dagen proeftijd vallen buiten het bereik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownHoursBasis" xml:space="preserve">
+    <value>Kies welke uren worden geteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.TooManyFallbackSteps" xml:space="preserve">
+    <value>Er zijn te veel terugvalstappen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownList" xml:space="preserve">
+    <value>Een gekozen lijst bestaat niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyError.UnknownShift" xml:space="preserve">
+    <value>De gekozen shift bestaat niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Style.Rotating" xml:space="preserve">
+    <value>Roterend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Style.HoursBased" xml:space="preserve">
+    <value>Op basis van uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Style.Seniority" xml:space="preserve">
+    <value>Anciënniteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Style.Static" xml:space="preserve">
+    <value>Vaste volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StyleHelp.Rotating" xml:space="preserve">
+    <value>Aanbod in volgorde; na de hieronder gekozen resultaten gaat het lid naar onderaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StyleHelp.HoursBased" xml:space="preserve">
+    <value>Minste uren eerst; elk antwoord rekent uren aan zoals hieronder ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StyleHelp.Seniority" xml:space="preserve">
+    <value>Altijd in volgorde van anciënniteit; niemand verplaatst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StyleHelp.Static" xml:space="preserve">
+    <value>Een vaste volgorde die alleen een manager wijzigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Seed.MostSeniorFirst" xml:space="preserve">
+    <value>Meeste anciënniteit eerst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Seed.LeastSeniorFirst" xml:space="preserve">
+    <value>Minste anciënniteit eerst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillKind.Voluntary" xml:space="preserve">
+    <value>Vrijwillig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillKind.Mandatory" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursBasis.Charged" xml:space="preserve">
+    <value>Aangerekende uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursBasis.ChargedPlusWorked" xml:space="preserve">
+    <value>Aangerekende plus gewerkte uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveIf.Offered" xml:space="preserve">
+    <value>Aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveIf.Accepted" xml:space="preserve">
+    <value>Aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveIf.Declined" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveIf.NoAnswer" xml:space="preserve">
+    <value>Geen antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveIf.ContactError" xml:space="preserve">
+    <value>Kon niet worden bereikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoveIf.ForcedHire" xml:space="preserve">
+    <value>Verplichte aanwijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursCharge.None" xml:space="preserve">
+    <value>Geen uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursCharge.Actual" xml:space="preserve">
+    <value>Uren van de shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursCharge.HighestOffered" xml:space="preserve">
+    <value>Hoogste aantal aangeboden uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reset.Never" xml:space="preserve">
+    <value>Nooit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reset.Monthly" xml:space="preserve">
+    <value>Maandelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reset.Yearly" xml:space="preserve">
+    <value>Jaarlijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Placement.Bottom" xml:space="preserve">
+    <value>Onderaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Placement.Top" xml:space="preserve">
+    <value>Bovenaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Placement.BySeniority" xml:space="preserve">
+    <value>Volgens anciënniteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Placement.AverageHours" xml:space="preserve">
+    <value>Op het gemiddelde aantal uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fallback.NextList" xml:space="preserve">
+    <value>Een andere lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fallback.OncomingShiftList" xml:space="preserve">
+    <value>De lijst van de opkomende shift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fallback.ForcedHire" xml:space="preserve">
+    <value>Verplichte aanwijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Escalation.None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Escalation.Notify" xml:space="preserve">
+    <value>Managers verwittigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Escalation.Automatic" xml:space="preserve">
+    <value>Automatische verplichte aanwijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoStart.Analyzer" xml:space="preserve">
+    <value>Bezettingstekorten gevonden door de analyse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoStart.TimeOff" xml:space="preserve">
+    <value>Goedgekeurd verlof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignMode.FirstValidAccept" xml:space="preserve">
+    <value>Eerste aanvaarding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignMode.Ranked" xml:space="preserve">
+    <value>Op volgorde van de lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignMode.Posting" xml:space="preserve">
+    <value>Openstelling overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>Beroeps</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>Deeltijds</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>Per dag betaald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>Vrijwilliger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>Betaald per oproep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>Dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>Externe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>Aangepast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.Placed" xml:space="preserve">
+    <value>Geplaatst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.Offered" xml:space="preserve">
+    <value>Aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.Accepted" xml:space="preserve">
+    <value>Aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.Declined" xml:space="preserve">
+    <value>Geweigerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.NoAnswer" xml:space="preserve">
+    <value>Geen antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.ContactError" xml:space="preserve">
+    <value>Kon niet worden bereikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.ForcedHire" xml:space="preserve">
+    <value>Verplichte aanwijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.Skipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.Bypassed" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.Reset" xml:space="preserve">
+    <value>Resetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.ManualMove" xml:space="preserve">
+    <value>Verplaatst door een manager</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.Removed" xml:space="preserve">
+    <value>Verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChargeKind.Correction" xml:space="preserve">
+    <value>Correctie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Flag.KeepOrder" xml:space="preserve">
+    <value>Volgorde behouden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Flag.Void" xml:space="preserve">
+    <value>Ongeldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Flag.Reseed" xml:space="preserve">
+    <value>Opnieuw geordend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Flag.Mandatory" xml:space="preserve">
+    <value>Verplicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Flag.Posting" xml:space="preserve">
+    <value>Openstelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverrideReason.SupervisorChoice" xml:space="preserve">
+    <value>Keuze van de leidinggevende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverrideReason.QualificationNeed" xml:space="preserve">
+    <value>Kwalificatie nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverrideReason.ContinuityOfAssignment" xml:space="preserve">
+    <value>Continuïteit van de opdracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverrideReason.MemberRequest" xml:space="preserve">
+    <value>Op verzoek van het lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverrideReason.ContractRequirement" xml:space="preserve">
+    <value>Vereiste uit de overeenkomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverrideReason.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionReason.RecordedInError" xml:space="preserve">
+    <value>Foutief geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionReason.WrongHours" xml:space="preserve">
+    <value>Verkeerd aantal uren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionReason.GrievanceSettlement" xml:space="preserve">
+    <value>Schikking na een klacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionReason.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResetReason.Scheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResetReason.Manual" xml:space="preserve">
+    <value>Handmatig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResetReason.RulesChanged" xml:space="preserve">
+    <value>Regels gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptReason.Leave" xml:space="preserve">
+    <value>Verlof</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptReason.LightDuty" xml:space="preserve">
+    <value>Aangepast werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptReason.Training" xml:space="preserve">
+    <value>Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptReason.MemberRequest" xml:space="preserve">
+    <value>Op verzoek van het lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptReason.Other" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Purpose.CampaignStart" xml:space="preserve">
+    <value>Start van terugroeping</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Purpose.ForcedHire" xml:space="preserve">
+    <value>Verplichte aanwijzing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Purpose.Reset" xml:space="preserve">
+    <value>Resetten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.lowest-hours.Name" xml:space="preserve">
+    <value>Minste uren eerst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.lowest-hours.Help" xml:space="preserve">
+    <value>Vrijwillige overuren, gelijk verdeeld op basis van uren: aanvaarden rekent de uren van de shift aan, weigeren het hoogste aantal aangeboden uren. Wordt jaarlijks gereset.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.seniority-rotation.Name" xml:space="preserve">
+    <value>Rotatie op anciënniteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.seniority-rotation.Help" xml:space="preserve">
+    <value>Begint in volgorde van anciënniteit; wie aanvaardt, weigert of niet antwoordt, gaat naar onderaan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.holdover-order.Name" xml:space="preserve">
+    <value>Volgorde voor doorwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.holdover-order.Help" xml:space="preserve">
+    <value>Verplichte volgorde om na de shift door te werken, minste anciënniteit eerst; wie moet doorwerken, gaat naar onderaan. Wordt jaarlijks gereset en behoudt de volgorde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Name" xml:space="preserve">
+    <value>Verplichte aanwijzing in omgekeerde anciënniteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Help" xml:space="preserve">
+    <value>Verplichte lijst, altijd minste anciënniteit eerst; niemand verplaatst en er worden geen uren aangerekend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.overtime-posting.Name" xml:space="preserve">
+    <value>Openstelling overuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.overtime-posting.Help" xml:space="preserve">
+    <value>24 uur opengesteld; leden bieden en de bieder met de minste uren krijgt de plaats.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

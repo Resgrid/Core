@@ -1,0 +1,10 @@
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Signatures.Signatures> signatureText
+@*
+    Next to a sealed PDF (e-Signature S1): the seal certificate comes from Resgrid's own CA, so Adobe Reader and other PDF readers
+    show the seal's signer as not verified ("validity unknown") until they trust it. The public trust page (/verify/seal,
+    SealCertificateController) shows the certificate, its fingerprint and the steps to trust it.
+*@
+<p class="rg-seal-reader-hint small text-muted m-t-xs m-b-none">
+    <i class="fa fa-info-circle" aria-hidden="true"></i> @signatureText["SealReaderTrustHint"]
+    <a href="@Url.Action("Index", "SealCertificate", new { area = "" })" target="_blank" rel="noopener"><i class="fa fa-certificate" aria-hidden="true"></i> @signatureText["SealTrustLink"]</a>
+</p>

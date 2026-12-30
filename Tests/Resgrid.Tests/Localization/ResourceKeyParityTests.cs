@@ -29,6 +29,11 @@ namespace Resgrid.Tests.Localization
 	/// translated. An English value under the right key renders as English; a missing key renders
 	/// as a raw identifier.
 	/// </para>
+	/// <para>
+	/// A language that is still being added (<see cref="LanguagesInProgress"/>) needs every key only in its finished
+	/// bases. Elsewhere its files hold just the keys that have been translated: the assembly's neutral language is
+	/// English (see <see cref="NeutralResourcesFallbackTests"/>), so the rest reads as English.
+	/// </para>
 	/// </summary>
 	[TestFixture]
 	public class ResourceKeyParityTests
@@ -101,8 +106,11 @@ namespace Resgrid.Tests.Localization
 					var label = $"{baseName}.{language}";
 					var path = Path.Combine(root, (baseName + "." + language + ".resx").Replace('/', Path.DirectorySeparatorChar));
 
+					var mayHaveGaps = LanguagesInProgress.IsInProgress(language) && !LanguagesInProgress.IsFinished(language, baseName);
 					if (!File.Exists(path))
 					{
+						if (mayHaveGaps)
+							continue;
 						gaps.Add($"{label}: file missing ({english.Count} keys)");
 						continue;
 					}
@@ -114,8 +122,8 @@ namespace Resgrid.Tests.Localization
 					foreach (var entry in translatedEntries)
 						translated[entry.Key] = entry.Value;
 
-					var missing = english.Keys.Where(k => !translated.ContainsKey(k)).ToList();
-					if (missing.Count > 0)
+					var missing = english.Keys.Where(k => !translated.ContainsKey(k) && !(LanguagesInProgress.IsInProgress(language) && LanguagesInProgress.IsMessage(baseName, k))).ToList();
+					if (missing.Count > 0 && !mayHaveGaps)
 						gaps.Add($"{label}: missing {missing.Count}: {string.Join(", ", missing)}");
 
 					var extra = translated.Keys.Where(k => !english.ContainsKey(k)).ToList();

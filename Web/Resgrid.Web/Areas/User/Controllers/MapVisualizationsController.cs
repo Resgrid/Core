@@ -233,7 +233,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Number = call.Number,
 				Name = Visible(call.Name),
 				Type = call.Type,
-				Priority = priority?.Name,
+				Priority = priority?.DisplayText(),
 				State = _localizer[$"Outcome_{call.State}"],
 				Address = Visible(call.Address),
 				LoggedOn = call.LoggedOn.TimeConverter(department).ToString("g", CultureInfo.CurrentCulture),

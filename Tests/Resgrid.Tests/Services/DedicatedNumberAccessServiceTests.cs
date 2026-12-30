@@ -50,7 +50,7 @@ namespace Resgrid.Tests.Services
 			Payments();
 			_departments = new Mock<IDepartmentsService>();
 			_addresses = new Mock<IAddressService>();
-			_service = new DedicatedNumberAccessService(_flags.Object, _subscriptions.Object, _departments.Object, _addresses.Object);
+			_service = new DedicatedNumberAccessService(_flags.Object, _subscriptions.Object, _departments.Object, _addresses.Object, new Resgrid.Services.AddonEntitlementService(_subscriptions.Object));
 		}
 
 		[TearDown]
@@ -143,6 +143,32 @@ namespace Resgrid.Tests.Services
 
 			Payments(Paid(endingOn: DateTime.UtcNow.AddMinutes(-1)));
 			(await _service.GetActiveAddonStateAsync(DepartmentId)).Should().BeFalse();
+		}
+
+		[Test]
+		public async Task The_department_may_hold_as_many_numbers_as_its_newest_payment_covers()
+		{
+			PaymentAddon Row(string transactionId, long quantity, int purchasedDaysAgo, DateTime endingOn)
+			{
+				var row = Paid(transactionId, endingOn);
+				row.Quantity = quantity;
+				row.PurchaseOn = DateTime.UtcNow.AddDays(-purchasedDaysAgo);
+				return row;
+			}
+			var end = DateTime.UtcNow.AddDays(27);
+
+			// Rows from before quantities were sold carry none: one number.
+			Payments(Paid());
+			(await _service.GetAccessAsync(DepartmentId)).PaidNumbers.Should().Be(1);
+
+			// Numbers added mid-month are a second payment that ends with the month.
+			Payments(Row("in_month", 1, 3, end), Row("in_more", 3, 1, end));
+			(await _service.GetAccessAsync(DepartmentId)).PaidNumbers.Should().Be(3);
+			(await _service.GetPaymentStateAsync(DepartmentId)).PaidNumbers.Should().Be(3);
+
+			// The renewal carries the reduced quantity.
+			Payments(Row("in_month", 3, 3, end), Row("in_renewal", 1, 0, end.AddMonths(1)));
+			(await _service.GetAccessAsync(DepartmentId)).PaidNumbers.Should().Be(1);
 		}
 
 		[Test]

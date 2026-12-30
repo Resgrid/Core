@@ -19,8 +19,9 @@ namespace Resgrid.Services
 	/// Since wave 3 it also answers for the pack add-on: the packs of the running interval, a failed renewal inside the dunning
 	/// grace (lapse rule 13, <see cref="LmsAddonConfig.DunningGraceDays"/>), and when a lapse began and ended, which it records in
 	/// LmsAddonStates / LmsAddonLapses only when something changed. The Billing API reports only running intervals, so the last
-	/// one seen is what tells a failed renewal from a cancelled or revoked one. Self-hosted (BillingApiBaseUrl unset): no add-on,
-	/// the same as every other paid add-on; the synthesized free-forever payment never grants it.
+	/// one seen is what tells a failed renewal from a cancelled or revoked one. Billing unset without self-hosted mode: no add-on;
+	/// the synthesized free-forever payment never grants it. Self-hosted mode (G2, IAddonEntitlementService): included, every active
+	/// member seated, and nothing billing-driven runs (no lapse or reactivation is recorded, no packs to buy).
 	/// </para>
 	/// Never called from a sweep (R-L9): an LMS worker queries for departments with due work first, then asks once per
 	/// department per run; web navigation asks once per request (LmsRequestGate).
@@ -29,7 +30,7 @@ namespace Resgrid.Services
 	{
 		private readonly IFeatureToggleService _flags;
 		private readonly IDepartmentSettingsService _settings;
-		private readonly ISubscriptionsService _subscriptions;
+		private readonly IAddonEntitlementService _entitlements;
 		private readonly ILmsAddonStatesRepository _states;
 		private readonly ILmsAddonLapsesRepository _lapses;
 		private readonly ILmsMemberSeatsRepository _seats;
@@ -38,14 +39,14 @@ namespace Resgrid.Services
 		// The sponsorship service asks this gate whether the sponsor's add-on is entitled; Lazy keeps the construction acyclic.
 		private readonly Lazy<ILmsSponsorshipService> _sponsorships;
 
-		public LmsAccessService(IFeatureToggleService flags, IDepartmentSettingsService settings, ISubscriptionsService subscriptions,
+		public LmsAccessService(IFeatureToggleService flags, IDepartmentSettingsService settings, IAddonEntitlementService entitlements,
 			ILmsAddonStatesRepository states, ILmsAddonLapsesRepository lapses, ILmsMemberSeatsRepository seats, IDepartmentsService departments,
 			IEventAggregator events, Lazy<ILmsSponsorshipService> sponsorships)
 		{
 			_sponsorships = sponsorships;
 			_flags = flags;
 			_settings = settings;
-			_subscriptions = subscriptions;
+			_entitlements = entitlements;
 			_states = states;
 			_lapses = lapses;
 			_seats = seats;
@@ -123,6 +124,10 @@ namespace Resgrid.Services
 			try
 			{
 				var subscription = await GetSubscriptionAsync(departmentId);
+				if (subscription.SelfHosted)
+					// Self-hosted (G2): no seats to buy or switch; every active member is seated.
+					return (await _departments.GetActiveMemberUserIdsAsync(departmentId))?.Contains(userId) == true;
+
 				LmsSponsorshipGrant grant = null;
 				if (!subscription.IsEntitled)
 				{
@@ -156,11 +161,22 @@ namespace Resgrid.Services
 
 			try
 			{
+				if (Config.SelfHostedMode.IsActive)
+				{
+					// Self-hosted (G2): every active member is a learner seat holder, seat rows or not (no Billing API read).
+					if (!(await GetSubscriptionAsync(departmentId)).SelfHosted)
+						return none;
+					var members = await _departments.GetActiveMemberUserIdsAsync(departmentId);
+					return members == null ? none : new HashSet<string>(members.Where(m => !string.IsNullOrWhiteSpace(m)), StringComparer.OrdinalIgnoreCase);
+				}
+
+				// Seat rows first: without any, billing is not asked.
 				var seats = await _seats.GetForDepartmentAsync(departmentId);
 				if (seats == null || seats.Count == 0)
 					return none;
 
 				var subscription = await GetSubscriptionAsync(departmentId);
+
 				int? capacity = null;
 				if (subscription.IsEntitled)
 				{
@@ -207,10 +223,6 @@ namespace Resgrid.Services
 			}
 		}
 
-		private static bool IsBillingConfigured() =>
-			!string.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl) &&
-			!string.IsNullOrWhiteSpace(ApiConfig.BackendInternalApikey);
-
 		public async Task<bool?> GetActiveAddonStateAsync(int departmentId) => (await GetSubscriptionAsync(departmentId)).Entitlement;
 
 		public async Task<LmsSubscriptionSnapshot> GetSubscriptionAsync(int departmentId)
@@ -218,30 +230,23 @@ namespace Resgrid.Services
 			if (departmentId <= 0)
 				return LmsSubscriptionSnapshot.None;
 
-			// Generic billing helpers synthesize free forever PTT payments when billing is unconfigured; a paid add-on must not
-			// grant access through that fallback (Readiness Pro precedent). This is the self-hosted model of every paid add-on.
-			if (!IsBillingConfigured())
-				return LmsSubscriptionSnapshot.None;
-
 			PaymentAddon current;
 			try
 			{
-				var plans = await _subscriptions.GetAllAddonPlansByTypeAsync(PlanAddonTypes.Lms);
-				var ids = plans?.Where(x => x != null && x.AddonType == (int)PlanAddonTypes.Lms && !string.IsNullOrWhiteSpace(x.PlanAddonId))
-					.Select(x => x.PlanAddonId).Distinct().ToList();
-				if (ids == null || ids.Count == 0)
-					return LmsSubscriptionSnapshot.Unknown;
-
 				// No entitlement cache: cancellation and renewal take effect on the next request.
-				var payments = await _subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, ids);
-				if (payments == null)
+				var entitlement = await _entitlements.GetAsync(departmentId, PlanAddonTypes.Lms);
+				if (entitlement == null || entitlement.IsUnknown)
 					return LmsSubscriptionSnapshot.Unknown;
 
-				var now = DateTime.UtcNow;
-				current = payments.Where(x => x != null && x.DepartmentId == departmentId && ids.Contains(x.PlanAddonId) &&
-						x.EffectiveOn != default && x.EffectiveOn <= now && x.EndingOn > now &&
-						!string.Equals(x.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase) && x.EndingOn != DateTime.MaxValue)
-					.OrderByDescending(x => x.EndingOn).ThenByDescending(x => x.PurchaseOn).FirstOrDefault();
+				// Self-hosted mode (G2): included, unlimited, and never observed, so no lapse, reactivation or pack change is recorded.
+				if (entitlement.IsSelfHosted)
+					return entitlement.IsEntitled ? SelfHostedSnapshot : LmsSubscriptionSnapshot.None;
+
+				// Billing unconfigured without self-hosted mode: no add-on; the synthesized free-forever payment never grants it.
+				if (entitlement.Source != AddonEntitlementSources.Billing)
+					return LmsSubscriptionSnapshot.None;
+
+				current = entitlement.Payment;
 			}
 			catch (Exception ex)
 			{
@@ -324,6 +329,14 @@ namespace Resgrid.Services
 			await RecordLapseAsync(departmentId, state, lapseStart, reason, now);
 			return Lapsed(state, lapseStart);
 		}
+
+		/// <summary>The self-hosted answer: active, never lapsing, with a pack figure that never binds (seats are not limited).</summary>
+		private static LmsSubscriptionSnapshot SelfHostedSnapshot => new LmsSubscriptionSnapshot
+		{
+			State = LmsSubscriptionStates.Active,
+			Packs = SelfHostedAddonEligibility.UnlimitedPacks(LmsAddonConfig.PackSize),
+			SelfHosted = true
+		};
 
 		private static LmsSubscriptionSnapshot Lapsed(LmsAddonState state, DateTime since) => new LmsSubscriptionSnapshot
 		{

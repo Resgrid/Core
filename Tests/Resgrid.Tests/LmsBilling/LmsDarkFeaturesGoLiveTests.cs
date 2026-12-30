@@ -70,7 +70,7 @@ namespace Resgrid.Tests.LmsBilling
 			seats.Setup(s => s.GetForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<LmsMemberSeat>());
 			var departments = new Mock<IDepartmentsService>();
 			departments.Setup(d => d.GetActiveMemberUserIdsAsync(DepartmentId)).ReturnsAsync(new HashSet<string>(StringComparer.OrdinalIgnoreCase));
-			_gate = new LmsAccessService(flags.Object, settings.Object, billing.Object, states.Object, lapses.Object, seats.Object, departments.Object,
+			_gate = new LmsAccessService(flags.Object, settings.Object, new Resgrid.Services.AddonEntitlementService(billing.Object), states.Object, lapses.Object, seats.Object, departments.Object,
 				Mock.Of<Resgrid.Model.Providers.IEventAggregator>(), new System.Lazy<Resgrid.Model.Services.ILmsSponsorshipService>(() => null));
 
 			_lms = new Mock<ILmsTrainingService>();

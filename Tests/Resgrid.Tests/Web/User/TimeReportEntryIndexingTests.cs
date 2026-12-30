@@ -157,6 +157,8 @@ namespace Resgrid.Tests.Web.User
 			builder.Services.AddSingleton(departments.Object); builder.Services.AddSingleton(flags.Object);
 			// The page hosts the e-Signature panel (S2 view component); its services are stubs here (the panel renders nothing).
 			builder.Services.AddSingleton(Mock.Of<ISignatureRequestService>()); builder.Services.AddSingleton(Mock.Of<IDocumentSealingService>());
+			// ...and the contractor's e-signature panel (§20 SignaturePoint view component); a stub with no point renders nothing.
+			builder.Services.AddSingleton(Mock.Of<ISignaturePointService>());
 			foreach (var parameter in typeof(DeploymentsController).GetConstructors().Single().GetParameters())
 			{
 				var type = parameter.ParameterType;

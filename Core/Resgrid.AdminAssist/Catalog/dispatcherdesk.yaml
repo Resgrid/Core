@@ -31,7 +31,7 @@
       "DocumentationId": "setting.DispatcherDeskConfig",
       "DefaultValue": "missing = desk off; emailed calls are dispatched at once (email call mode 0). Once turned on: every kind of work is routed, 45-second offers, 1 item per dispatcher, Away after 2 missed offers in a row, texts wait in the queue, phone calls go to Enhanced AI voice intake (a voicemail without it), 5-minute break reminders, no automatic return, at least 1 dispatcher available, dispatchers must be on a shift",
       "AllowedValues": "DispatcherDeskConfig.Normalize bounds every value (offer timeout 15-600 seconds, 1-10 items per dispatcher, missed offers before Away 0-20, break reminder 0-120 minutes, auto return 0-480 minutes, minimum available 0-100, voice hold 0-600 seconds; email call mode 0 dispatched at once, 1 pending, 2 pending with Enhanced AI). The Enhanced AI choices need the add-on. Validated by IDispatcherDeskConfigService; Admin Assist never saves a proposed value.",
-      "EvidenceSource": "DepartmentSettings",
+      "EvidenceSource": "DepartmentSettings; a dispatcher's own sign-off (v4 DispatcherDesk/SignOff) is an L1 signature (SignatureUse.DispatcherDeskSignOff) bound to the desk session, never blocking the sign-off; SignOffAtShiftEnd sign-offs by the worker are not signed",
       "Availability": "available"
     }
   ],

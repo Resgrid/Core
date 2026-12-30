@@ -16,7 +16,7 @@ var resgrid;
                             '<div class="list-group-item call-text-type-item" style="cursor:pointer">' +
                             '<label class="call-text-type-label">' +
                             '<input type="radio" name="textCallTypeItem" value="' + item.Id + '" ' + checked + '> ' +
-                            '<img class="call-text-type-img" src="' + imgSrc + '" alt="' + item.Name + ' text format preview" ' +
+                            '<img class="call-text-type-img" src="' + imgSrc + '" alt="' + resgrid.escapeHtml(resgrid.text('Department.TextFormatPreview', '{0} text format preview', item.Name)) + '" ' +
                             'onerror="this.style.display=\'none\'" /> ' +
                             '<span class="call-text-type-name">' + item.Name + '</span>' +
                             '</label>' +

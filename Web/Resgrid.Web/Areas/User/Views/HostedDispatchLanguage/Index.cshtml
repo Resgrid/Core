@@ -1,37 +1,28 @@
 @model Resgrid.Model.HostedDispatchLanguageApprovalState
 @using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["LanguagesAndIntake"];
 	string status = Model == null ? "Unavailable" : Model.CurrentPurposes != HostedDispatchLanguagePurposes.None
 		? "Current" : Model.RecordedPurposes != HostedDispatchLanguagePurposes.None ? "Suspended" : "Off";
+	var statusLabel = status switch { "Current" => "label-primary", "Suspended" => "label-warning", "Unavailable" => "label-danger", _ => "label-default" };
 }
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8">
-		<h2>@localizer["LanguagesAndIntake"]</h2>
-		<p><a asp-controller="DedicatedNumber" asp-action="Index">@localizer["PageTitle"]</a></p>
-		<p><a asp-action="CarrierRecordingRecovery">@localizer["VoiceEvidence.CarrierRecovery"]</a></p>
-	</div>
-</div>
-<div class="wrapper wrapper-content">
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["LanguagesAndIntake"].Value, Intro = localizer["LanguageApproval.Intro"].Value,
+	Section = "Index", Feedback = ViewBag.Feedback as string, FeedbackPrefix = "LanguageApproval.Feedback." })" />
+<div class="wrapper wrapper-content rgw-page">
 	<div class="ibox">
+		<div class="ibox-title">
+			<h5>@(Model?.Number is { Length: > 0 } number ? number : localizer["PageTitle"].Value)</h5>
+			<span class="label @statusLabel pull-right">@localizer["LanguageApproval.Status." + status]</span>
+		</div>
 		<div class="ibox-content">
-			@if (ViewBag.Feedback is string feedback)
-			{
-				<p class="alert alert-info" role="status">@localizer["LanguageApproval.Feedback." + feedback]</p>
-			}
-			<p><strong>@localizer["LanguageApproval.Status." + status]</strong></p>
-			<p>@localizer["LanguageApproval.Intro"]</p>
-			@if (Model?.Number is { Length: > 0 } number)
-			{
-				<p>@number</p>
-			}
 			@if (Model?.CurrentPurposes is { } active && active != HostedDispatchLanguagePurposes.None)
 			{
-				<ul>
+				<ul class="list-unstyled">
 					@foreach (var purpose in Model.AvailablePurposes.Where(choice => active.HasFlag(choice.Purpose)))
 					{
-						<li>@purpose.Label</li>
+						<li><i class="fa fa-check text-success" aria-hidden="true"></i> @purpose.Label</li>
 					}
 				</ul>
 			}
@@ -52,7 +43,7 @@
 			}
 			else if (Model != null)
 			{
-				<p>@localizer["LanguageApproval.Prerequisites"]</p>
+				<div class="alert alert-info">@localizer["LanguageApproval.Prerequisites"]</div>
 			}
 			@if (Model?.RecordedPurposes is { } recorded && recorded != HostedDispatchLanguagePurposes.None)
 			{
@@ -60,15 +51,6 @@
 					<input type="hidden" name="expectedRevision" value="@Model.Revision" />
 					<button class="btn btn-white" type="submit">@localizer["LanguageApproval.Withdraw"]</button>
 				</form>
-			}
-			@if (Model?.CanManageDelegation == true)
-			{
-				<p class="m-t-md"><a asp-action="History">@localizer["LanguageApproval.History"]</a></p>
-				<p><a asp-action="Delegates">@localizer["LanguageDelegation.Title"]</a></p>
-				<p><a asp-action="Usage">@localizer["IntakeUsage.Title"]</a></p>
-				<p><a asp-action="SiteDirectory">@localizer["SiteDirectory.Title"]</a></p>
-				<p><a asp-action="RecognitionGlossary">@localizer["VoiceReview.Glossary"]</a></p>
-				<p><a asp-action="VoiceProfile">@localizer["VoiceProfile.Title"]</a></p>
 			}
 		</div>
 	</div>

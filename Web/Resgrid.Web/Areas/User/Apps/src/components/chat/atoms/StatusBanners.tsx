@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useChatStore } from '../useChatStore';
 import { setNotice } from '../chatStore';
+import { screenText } from '../../../runtime/screenText';
 
 // Slim realtime status banner rendered at the top of conversation surfaces.
 export function ConnectionBanner() {
@@ -10,7 +11,9 @@ export function ConnectionBanner() {
   }
   return (
     <div className={`rgchat-statusbar${status === 'offline' ? ' rgchat-statusbar--offline' : ''}`} role="status">
-      {status === 'reconnecting' ? 'Reconnecting…' : 'Offline — messages may be delayed'}
+      {status === 'reconnecting'
+        ? screenText('Chat.Reconnecting', 'Reconnecting…')
+        : screenText('Chat.Offline', 'Offline — messages may be delayed')}
     </div>
   );
 }
@@ -23,7 +26,7 @@ export function AuthErrorNotice() {
   }
   return (
     <div className="rgchat-statusbar rgchat-statusbar--offline" role="alert">
-      Session expired — please refresh the page.
+      {screenText('Chat.SessionExpired', 'Session expired — please refresh the page.')}
     </div>
   );
 }
@@ -45,7 +48,7 @@ export function NoticeToast() {
   return (
     <div className="rgchat-toast" role="status">
       <span>{notice}</span>
-      <button type="button" className="rgchat-toast__close" aria-label="Dismiss" onClick={() => setNotice(null)}>
+      <button type="button" className="rgchat-toast__close" aria-label={screenText('Chat.Dismiss', 'Dismiss')} onClick={() => setNotice(null)}>
         ✕
       </button>
     </div>

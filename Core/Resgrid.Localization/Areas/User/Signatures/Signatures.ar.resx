@@ -1344,4 +1344,300 @@
   <data name="RefusalSendLimitReached" xml:space="preserve">
     <value>وصل قسمك إلى حد الإرسال في الوقت الحالي، لذلك لم يُرسل رابط التوقيع. حاول مرة أخرى لاحقًا، أو تواصل مع دعم Resgrid إذا كنت بحاجة إلى إرسال المزيد.</value>
   </data>
+  <data name="SealReaderTrustHint" xml:space="preserve">
+    <value>يعرض Adobe Reader وبرامج قراءة PDF الأخرى موقّع الختم على أنه غير مُتحقَّق منه («الصلاحية غير معروفة») ما لم تثق بشهادة الختم الخاصة بهذا الموقع؛ ومع ذلك يكشف الختم أي تغيير في الملف. توجد الشهادة وخطوات الوثوق بها في صفحة الثقة الخاصة بـ Resgrid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignButton" xml:space="preserve">
+    <value>توقيع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignedByOn" xml:space="preserve">
+    <value>وقّع {0} في {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointNotYours" xml:space="preserve">
+    <value>لا يمكنك توقيع هذا الآن.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointSigned" xml:space="preserve">
+    <value>تم التوقيع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointStepUpRequired" xml:space="preserve">
+    <value>يتطلب هذا التوقيع التحقق من هويتك مرة أخرى (تحقق إضافي أو مفتاح مرور). وقّع مرة أخرى للمتابعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNone" xml:space="preserve">
+    <value>لم يتم حفظ التوقيع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedUnknownPoint" xml:space="preserve">
+    <value>لا يمكن توقيع هذا العنصر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotFound" xml:space="preserve">
+    <value>لم يتم العثور على العنصر المراد توقيعه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedNotAllowed" xml:space="preserve">
+    <value>غير مسموح لك بتوقيع هذا الآن.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedAlreadySigned" xml:space="preserve">
+    <value>لقد وقّعت هذه النسخة بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedRefused" xml:space="preserve">
+    <value>تم رفض التوقيع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignaturePointRefusedModuleRefused" xml:space="preserve">
+    <value>تعذر تسجيل القرار، لذلك أُلغي التوقيع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentReportApprovalStatement" xml:space="preserve">
+    <value>أوافق على تقرير الحادث {0} (المراجعة {1}، رمز المحتوى {2}) على أنه دقيق وكامل للإصدار.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalTitle" xml:space="preserve">
+    <value>الموافقة على السجل {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalStatement" xml:space="preserve">
+    <value>أوافق على السجل {0} بعد مراجعته (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordApprovalAuthorCannotApprove" xml:space="preserve">
+    <value>لا يمكن لمؤلف السجل الموافقة عليه؛ يجب أن يوقّع موافق آخر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureTitle" xml:space="preserve">
+    <value>توقيع {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointRecordFieldSignatureStatement" xml:space="preserve">
+    <value>أوقّع {0} وأؤكد محتوى السجل كما هو معروض (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceTitle" xml:space="preserve">
+    <value>إصدار التصريح {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPermitIssuanceStatement" xml:space="preserve">
+    <value>أوافق على التصريح {0} وأصدره كما تمت مراجعته (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalTitle" xml:space="preserve">
+    <value>اعتماد نتائج القضية {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInvestigationFindingsApprovalStatement" xml:space="preserve">
+    <value>أعتمد النتائج المسجلة لقضية التحقيق {0} (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalTitle" xml:space="preserve">
+    <value>اعتماد الإفصاح {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDisclosureReleaseApprovalStatement" xml:space="preserve">
+    <value>أوافق على إصدار حزمة الإفصاح {0} كما أُعدّت (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceTitle" xml:space="preserve">
+    <value>قبول شروط {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointConnectorTermsAcceptanceStatement" xml:space="preserve">
+    <value>أقبل شروط {0} نيابةً عن الإدارة (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalTitle" xml:space="preserve">
+    <value>اعتماد الإنفاق على أمر العمل {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderSpendApprovalStatement" xml:space="preserve">
+    <value>أعتمد الإنفاق المطلوب على أمر العمل {0} (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationTitle" xml:space="preserve">
+    <value>التحقق من أمر العمل {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointWorkOrderVerificationStatement" xml:space="preserve">
+    <value>أتحقق من أن العمل في أمر العمل {0} مكتمل كما هو مسجل (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessTitle" xml:space="preserve">
+    <value>الشهادة على الجرد {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointInventoryCountWitnessStatement" xml:space="preserve">
+    <value>شهدت الجرد {0} وأؤكد الكميات المعدودة كما هي مسجلة (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureTitle" xml:space="preserve">
+    <value>توقيع تقرير الوقت {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTimeReportContractorSignatureStatement" xml:space="preserve">
+    <value>أوقّع تقرير الوقت {0} وأؤكد ساعاته ومعداته ورسومه كما هي مسجلة (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationTitle" xml:space="preserve">
+    <value>الإقرار بـ {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointComplianceDocumentAttestationStatement" xml:space="preserve">
+    <value>أقرّ بأن مستند الامتثال {0} ساري المفعول ودقيق كما تم رفعه (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureTitle" xml:space="preserve">
+    <value>توقيع ملف الأسعار {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesRateProfileSignatureStatement" xml:space="preserve">
+    <value>أوقّع ملف الأسعار {0} كما تمت مراجعته لاسترداد تكاليف Cal OES (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureTitle" xml:space="preserve">
+    <value>توقيع F-42 لـ {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCalOesF42ResponderSignatureStatement" xml:space="preserve">
+    <value>أوقّع سجل F-42 لـ {0} بصفتي موقّع الجهة المستجيبة (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalTitle" xml:space="preserve">
+    <value>اعتماد سجل الوقت {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointIncidentTimeApprovalStatement" xml:space="preserve">
+    <value>أعتمد سجل وقت الحادث {0} كما تم التصديق عليه (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalTitle" xml:space="preserve">
+    <value>اعتماد تسريح {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDemobReleaseApprovalStatement" xml:space="preserve">
+    <value>أعتمد تسريح {0} كما هو مخطط (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationTitle" xml:space="preserve">
+    <value>إقرار عدم تضارب المصالح لـ {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointProcurementConflictAttestationStatement" xml:space="preserve">
+    <value>أقرّ بأنه لا يوجد لدي تضارب مصالح في طلب الشراء {0} (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceTitle" xml:space="preserve">
+    <value>قبول الاستلام {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPurchaseReceiptAcceptanceStatement" xml:space="preserve">
+    <value>أقبل الاستلام {0} وأؤكد استلام السلع أو الخدمات كما هو مسجل (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalTitle" xml:space="preserve">
+    <value>الاعتماد الثاني لعملية الاستيراد {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointImportSecondApprovalStatement" xml:space="preserve">
+    <value>أمنح الاعتماد الثاني لعملية الاستيراد {0} كما تمت معاينتها (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationTitle" xml:space="preserve">
+    <value>التحقق من التدريب {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointTrainingSubmissionVerificationStatement" xml:space="preserve">
+    <value>أتحقق من طلب التدريب {0} كما تمت مراجعته (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalTitle" xml:space="preserve">
+    <value>اعتماد التبديل {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointShiftTradeApprovalStatement" xml:space="preserve">
+    <value>أعتمد تبديل المناوبة {0} (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffTitle" xml:space="preserve">
+    <value>تسجيل الخروج من مكتب الإرسال {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointDispatcherDeskSignOffStatement" xml:space="preserve">
+    <value>أسجّل الخروج من مكتب الإرسال لـ {0} (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotReady" xml:space="preserve">
+    <value>لا يمكن توقيع هذا في حالته الحالية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonNotAllowed" xml:space="preserve">
+    <value>ليس لديك إذن بتوقيع هذا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonSeparation" xml:space="preserve">
+    <value>لا يمكن للعضو الذي أعدّ هذا أو طلبه أن يوقّعه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointReasonDecided" xml:space="preserve">
+    <value>تم البت في هذا بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointLmsClassRosterSignOffStatement" xml:space="preserve">
+    <value>أعتمد قائمة حضور {0} بتاريخ {1}: حضر {2}، كما هو مسجل (رمز المحتوى {3}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationStatement" xml:space="preserve">
+    <value>أشهد أن {0} وقّع نسخة ورقية من {1} (رمز المحتوى {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointPaperSignatureAttestationProtectedStatement" xml:space="preserve">
+    <value>أشهد أن الشخص الذي سجّلت اسمه وقّع نسخة ورقية من {0} (رمز المحتوى {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureTitle" xml:space="preserve">
+    <value>موقّع على الورق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureHelp" xml:space="preserve">
+    <value>استخدم هذا عندما يوقّع الشخص على نسخة ورقية بدلاً من التوقيع في Resgrid. سجّل اسمه؛ يُحفظ إقرارك معه ويرتبط بهذا الإصدار. احتفظ بالنسخة الورقية وفق سياسة السجلات لديك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameLabel" xml:space="preserve">
+    <value>اسم الشخص الذي وقّع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureSubmit" xml:space="preserve">
+    <value>تسجيل التوقيع الورقي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecorded" xml:space="preserve">
+    <value>تم تسجيل التوقيع الورقي.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureListTitle" xml:space="preserve">
+    <value>التوقيعات الورقية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureRecordedBy" xml:space="preserve">
+    <value>سجّله {0} في {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNameRequired" xml:space="preserve">
+    <value>أدخل اسم الشخص الذي وقّع (حتى 200 حرف).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureUnavailable" xml:space="preserve">
+    <value>هذا العنصر لا يقبل توقيعًا ورقيًا أو لم يتم العثور عليه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaperSignatureNotRecorded" xml:space="preserve">
+    <value>تعذّر حفظ الاسم في هذا العنصر، لذلك لم يُسجَّل شيء.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

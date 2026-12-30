@@ -51,6 +51,7 @@
     "es": "Relay: llevar una señal de audio de despacho a Resgrid",
     "fr": "Relay : intégrer un flux audio d’alerte dans Resgrid",
     "it": "Relay: portare in Resgrid un flusso audio di allertamento",
+    "nl": "Relay: een audiofeed van de alarmering in Resgrid binnenbrengen",
     "pl": "Relay: wprowadź do Resgrid dźwiękowy kanał dysponowania",
     "sv": "Relay: för in ett ljudflöde från larmcentralen i Resgrid",
     "uk": "Relay: передавайте аудіопотік диспетчеризації в Resgrid"
@@ -68,6 +69,7 @@
         "es": "¿Qué hace Relay?",
         "fr": "Que fait Relay ?",
         "it": "Che cosa fa Relay?",
+        "nl": "Wat doet Relay?",
         "pl": "Do czego służy Relay?",
         "sv": "Vad gör Relay?",
         "uk": "Що робить Relay?"
@@ -83,6 +85,7 @@
             "es": "Envía facturas",
             "fr": "Envoie des factures",
             "it": "Invia fatture",
+            "nl": "Verzendt facturen",
             "pl": "Wysyła faktury",
             "sv": "Skickar fakturor",
             "uk": "Надсилає рахунки"
@@ -98,6 +101,7 @@
             "es": "Lleva una señal de audio de despacho a Resgrid",
             "fr": "Intègre un flux audio d’alerte dans Resgrid",
             "it": "Porta in Resgrid un flusso audio di allertamento",
+            "nl": "Brengt een audiofeed van de alarmering in Resgrid binnen",
             "pl": "Wprowadza do Resgrid dźwiękowy kanał dysponowania",
             "sv": "För in ett ljudflöde från larmcentralen i Resgrid",
             "uk": "Передає аудіопотік диспетчеризації в Resgrid"
@@ -113,6 +117,7 @@
             "es": "Programa turnos",
             "fr": "Planifie les gardes",
             "it": "Programma i turni",
+            "nl": "Plant shifts",
             "pl": "Planuje zmiany",
             "sv": "Schemalägger pass",
             "uk": "Планує зміни"
@@ -132,6 +137,7 @@
         "es": "¿Quién suele configurar Relay?",
         "fr": "Qui configure habituellement Relay ?",
         "it": "Chi configura di solito Relay?",
+        "nl": "Wie stelt Relay gewoonlijk in?",
         "pl": "Kto zwykle konfiguruje Relay?",
         "sv": "Vem brukar sätta upp Relay?",
         "uk": "Хто зазвичай налаштовує Relay?"
@@ -147,6 +153,7 @@
             "es": "Cada miembro en su teléfono",
             "fr": "Chaque membre sur son téléphone",
             "it": "Ogni membro sul proprio telefono",
+            "nl": "Elk lid op zijn telefoon",
             "pl": "Każdy członek na telefonie",
             "sv": "Varje medlem i sin telefon",
             "uk": "Кожен учасник на телефоні"
@@ -162,6 +169,7 @@
             "es": "Los visitantes",
             "fr": "Les visiteurs",
             "it": "I visitatori",
+            "nl": "Bezoekers",
             "pl": "Goście",
             "sv": "Besökare",
             "uk": "Відвідувачі"
@@ -177,6 +185,7 @@
             "es": "Operadores del sistema y administradores de despacho",
             "fr": "Les opérateurs système et administrateurs du centre d’alerte",
             "it": "Operatori di sistema e amministratori della centrale",
+            "nl": "Systeemoperatoren en dispatchingbeheerders",
             "pl": "Operatorzy systemu i administratorzy dyspozytorni",
             "sv": "Systemoperatörer och larmcentralens administratörer",
             "uk": "Оператори системи та адміністратори диспетчерської"
@@ -196,6 +205,7 @@
         "es": "Relay sustituye la necesidad de crear llamadas en Resgrid.",
         "fr": "Relay remplace la création d’interventions dans Resgrid.",
         "it": "Relay sostituisce la creazione di chiamate in Resgrid.",
+        "nl": "Relay maakt het overbodig om interventies in Resgrid aan te maken.",
         "pl": "Relay zastępuje tworzenie zgłoszeń w Resgrid.",
         "sv": "Relay ersätter behovet av att skapa larm i Resgrid.",
         "uk": "Relay замінює створення викликів у Resgrid."

@@ -2,6 +2,7 @@
 @model Resgrid.Web.Areas.User.Models.Documents.IndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Documents.Documents> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Protocols.Protocols> protocolText
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var moduleTitle = await departmentTerms.NameAsync(DepartmentTerms.Documents, commonLocalizer["DocumentsModule"]);
     ViewBag.Title = "Resgrid | " + moduleTitle;
@@ -35,16 +36,16 @@
             <div class="ibox float-e-margins">
                 <div class="ibox-content">
                     <div class="file-manager">
-                        <h5>Show:</h5>
-                        <a asp-controller="Documents" asp-action="Index" asp-route-area="User" asp-route-type="" asp-route-category="@Model.SelectedCategory" class="file-control">@commonLocalizer["All"]</a>
+                        <h5>@screenText["Lists.Show"]</h5>
+                        <a asp-controller="Documents" asp-action="Index" asp-route-area="User" asp-route-type="" asp-route-category="@Model.SelectedCategory" class="file-control">@screenText["Lists.All"]</a>
                         <a asp-controller="Documents" asp-action="Index" asp-route-area="User" asp-route-type="Documents" asp-route-category="@Model.SelectedCategory" class="file-control">@commonLocalizer["DocumentsModule"]</a>
                         <a asp-controller="Documents" asp-action="Index" asp-route-area="User" asp-route-type="Spreadsheets" asp-route-category="@Model.SelectedCategory" class="file-control">@localizer["Spreadsheets"]</a>
                         <a asp-controller="Documents" asp-action="Index" asp-route-area="User" asp-route-type="Presentations" asp-route-category="@Model.SelectedCategory" class="file-control">@localizer["Presentations"]</a>
                         <a asp-controller="Documents" asp-action="Index" asp-route-area="User" asp-route-type="Images" asp-route-category="@Model.SelectedCategory" class="file-control">@localizer["Images"]</a>
                         <div class="hr-line-dashed"></div>
-                        <h5>Categories</h5>
+                        <h5>@screenText["Lists.Categories"]</h5>
                         <ul class="folder-list" style="padding: 0">
-                            <li><a asp-controller="Documents" asp-action="Index" asp-route-area="User"><i class="fa fa-folder"></i>@commonLocalizer["All"]</a></li>
+                            <li><a asp-controller="Documents" asp-action="Index" asp-route-area="User"><i class="fa fa-folder"></i>@screenText["Lists.All"]</a></li>
                             @foreach (var category in Model.Categories)
                             {
                                 @if (!String.IsNullOrWhiteSpace(category.Name))
@@ -128,7 +129,7 @@
                     else
                     {
                         <div class="alert alert-info" style="margin-bottom: 0;">
-                            No documents match the selected filters.
+                            @screenText["Lists.NoDocumentsMatch"]
                         </div>
                     }
                 </div>

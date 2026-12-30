@@ -3,6 +3,7 @@
 @model RecordOccupanciesIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> L
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Dispatch.LocationHistory> historyLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var departmentTime = DepartmentTime.From(ViewData);
 	ViewBag.Title = "Resgrid | " + L["Occupancies"];
@@ -58,7 +59,7 @@
 						{
 							<tr class="@(o.IsReviewOverdue(now) ? "warning" : "")">
 								<td>@o.OccupancyNumber</td>
-								<td>@Resgrid.Model.ProtectedDataEnvelope.SafeDisplay(o.Name) @(o.HazmatOnSite ? Html.Raw("<span class=\"label label-danger\">HAZMAT</span>") : null)</td>
+								<td>@Resgrid.Model.ProtectedDataEnvelope.SafeDisplay(o.Name) @if (o.HazmatOnSite) { <span class="label label-danger">@screenText["Records.Hazmat"]</span> }</td>
 								<td>@Resgrid.Model.ProtectedDataEnvelope.SafeDisplay(o.AddressText)@(string.IsNullOrWhiteSpace(o.City) ? "" : ", " + o.City)</td>
 								<td>@(RmsEnumDisplay.Label<RmsOccupancyStatus>(o.Status))</td>
 								<td>@RmsEnumDisplay.Day(o.NextReviewDue)</td>

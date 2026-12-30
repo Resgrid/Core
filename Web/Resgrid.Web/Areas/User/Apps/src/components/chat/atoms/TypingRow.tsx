@@ -1,4 +1,5 @@
 import type { TypingEntry } from '../chatStore';
+import { screenText } from '../../../runtime/screenText';
 
 interface TypingRowProps {
   entries: TypingEntry[];
@@ -8,15 +9,15 @@ interface TypingRowProps {
 function describe(entries: TypingEntry[]): string {
   const names = entries.map((entry) => entry.displayName).filter((name) => name.length > 0);
   if (names.length === 0) {
-    return 'Someone is typing';
+    return screenText('Chat.TypingSomeone', 'Someone is typing');
   }
   if (names.length === 1) {
-    return `${names[0]} is typing`;
+    return screenText('Chat.TypingOne', '{0} is typing', names[0]);
   }
   if (names.length === 2) {
-    return `${names[0]} and ${names[1]} are typing`;
+    return screenText('Chat.TypingTwo', '{0} and {1} are typing', names[0], names[1]);
   }
-  return `${names[0]} and ${names.length - 1} others are typing`;
+  return screenText('Chat.TypingOthers', '{0} and {1} others are typing', names[0], names.length - 1);
 }
 
 export default function TypingRow({ entries, botTyping }: TypingRowProps) {
@@ -30,7 +31,7 @@ export default function TypingRow({ entries, botTyping }: TypingRowProps) {
             <span />
             <span />
           </span>{' '}
-          {botTyping ? 'Assistant is typing' : describe(entries)}
+          {botTyping ? screenText('Chat.TypingAssistant', 'Assistant is typing') : describe(entries)}
         </>
       )}
     </div>

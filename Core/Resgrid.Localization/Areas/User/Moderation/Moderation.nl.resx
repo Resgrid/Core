@@ -1,0 +1,566 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="RequiredModerationContext" xml:space="preserve">
+    <value>Organisatie, melder en item zijn verplicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestReopenedAudit" xml:space="preserve">
+    <value>Verzoek heropend na een nieuwe melding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestOutsideScope" xml:space="preserve">
+    <value>Dit verzoek valt buiten uw moderatiebereik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnlyPendingRequests" xml:space="preserve">
+    <value>Alleen openstaande moderatieverzoeken kunnen worden afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentCouldNotBeRemoved" xml:space="preserve">
+    <value>De gemelde inhoud kon niet worden verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceOutsideScope" xml:space="preserve">
+    <value>Dit bewijs valt buiten uw moderatiebereik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceDownloadedAudit" xml:space="preserve">
+    <value>Oorspronkelijk bewijs gedownload.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChatMessageUnavailable" xml:space="preserve">
+    <value>Het chatbericht is niet beschikbaar of kan niet worden gemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageUnavailable" xml:space="preserve">
+    <value>Het bericht is niet beschikbaar of kan niet worden gemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidCallNoteId" xml:space="preserve">
+    <value>De ID van de interventienotitie is ongeldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNoteUnavailable" xml:space="preserve">
+    <value>De interventienotitie is niet beschikbaar of kan niet worden gemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidCallImageId" xml:space="preserve">
+    <value>De ID van de interventieafbeelding is ongeldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallImageUnavailable" xml:space="preserve">
+    <value>De interventieafbeelding is niet beschikbaar of kan niet worden gemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageRemovedByModeration" xml:space="preserve">
+    <value>Dit bericht is door moderatie verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemTypeChatMessage" xml:space="preserve">
+    <value>Chatbericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemTypeMessage" xml:space="preserve">
+    <value>Bericht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemTypeCallNote" xml:space="preserve">
+    <value>Interventienotitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemTypeCallImage" xml:space="preserve">
+    <value>Interventieafbeelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRequests" xml:space="preserve">
+    <value>Aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabReports" xml:space="preserve">
+    <value>Rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabChatControls" xml:space="preserve">
+    <value>Chatbeheer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabChatSettings" xml:space="preserve">
+    <value>Chatinstellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabChatExports" xml:space="preserve">
+    <value>Chatexports</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportsDescription" xml:space="preserve">
+    <value>Zoek nieuwe en afgeronde moderatieverzoeken op de gebruiker die de inhoud heeft toegevoegd of de gebruiker die ze heeft gemeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>Alle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentType" xml:space="preserve">
+    <value>Inhoudstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddedByUserId" xml:space="preserve">
+    <value>Toegevoegd door gebruikers-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportedByUserId" xml:space="preserve">
+    <value>Gemeld door gebruikers-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Tot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadingModerationRequests" xml:space="preserve">
+    <value>Moderatieverzoeken laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMatchingRequests" xml:space="preserve">
+    <value>Geen moderatieverzoeken voldoen aan deze filters.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>Item</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OriginalEvidence" xml:space="preserve">
+    <value>Oorspronkelijk bewijs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddedBy" xml:space="preserve">
+    <value>Toegevoegd door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>Rapporten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>Actie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentRemoved" xml:space="preserve">
+    <value>Inhoud verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAction" xml:space="preserve">
+    <value>Geen actie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownContentType" xml:space="preserve">
+    <value>Onbekend inhoudstype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IdFormat" xml:space="preserve">
+    <value>ID {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallFormat" xml:space="preserve">
+    <value>Interventie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadRetainedEvidence" xml:space="preserve">
+    <value>Bewaard bewijs downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemOrUnknown" xml:space="preserve">
+    <value>Systeem of onbekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupFormat" xml:space="preserve">
+    <value>groep {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletionNotePlaceholder" xml:space="preserve">
+    <value>Afsluitende opmerking voor de gebruikers die de melding deden (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveContent" xml:space="preserve">
+    <value>Inhoud verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompleteNoAction" xml:space="preserve">
+    <value>Afronden zonder actie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletedBy" xml:space="preserve">
+    <value>Afgerond door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCompletionNote" xml:space="preserve">
+    <value>Geen afsluitende opmerking.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideAuditTrail" xml:space="preserve">
+    <value>Audittrail verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditTrailCount" xml:space="preserve">
+    <value>Audittrail ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNote" xml:space="preserve">
+    <value>Geen opmerking.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActorReporter" xml:space="preserve">
+    <value>Melder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActorDepartmentAdmin" xml:space="preserve">
+    <value>Organisatiebeheerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActorGroupAdmin" xml:space="preserve">
+    <value>Groepsbeheerder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActorLegacyImport" xml:space="preserve">
+    <value>Import uit oud systeem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Onbekende functie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoIp" xml:space="preserve">
+    <value>Geen IP-adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TraceFormat" xml:space="preserve">
+    <value>trace {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotAvailable" xml:space="preserve">
+    <value>niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoValue" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="UnableLoadRequests" xml:space="preserve">
+    <value>Moderatieverzoeken konden niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnableCompleteRequest" xml:space="preserve">
+    <value>Het moderatieverzoek kon niet worden afgerond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonInappropriate" xml:space="preserve">
+    <value>Ongepaste inhoud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonHarassment" xml:space="preserve">
+    <value>Pesterijen of misbruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonSpam" xml:space="preserve">
+    <value>Spam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonSensitiveInformation" xml:space="preserve">
+    <value>Gevoelige informatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonPolicyViolation" xml:space="preserve">
+    <value>Overtreding van het beleid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionReportSubmitted" xml:space="preserve">
+    <value>Melding ingediend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionRequestReopened" xml:space="preserve">
+    <value>Verzoek heropend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionCompletedNoAction" xml:space="preserve">
+    <value>Afgerond zonder actie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionContentRemoved" xml:space="preserve">
+    <value>Inhoud verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionEvidenceDownloaded" xml:space="preserve">
+    <value>Bewijs gedownload</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModerationReportStatus" xml:space="preserve">
+    <value>Status van de moderatiemelding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportMessage" xml:space="preserve">
+    <value>Bericht melden voor moderatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Melden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckingReportStatus" xml:space="preserve">
+    <value>Status van de melding controleren…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContentWasRemoved" xml:space="preserve">
+    <value>Inhoud is verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoContentWasRemoved" xml:space="preserve">
+    <value>Er is geen inhoud verwijderd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeratorNoteLabel" xml:space="preserve">
+    <value>Opmerking van de moderator</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddNoteOptional" xml:space="preserve">
+    <value>Voeg een notitie toe (optioneel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourModerationReportIs" xml:space="preserve">
+    <value>Uw moderatiemelding is</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportForModeration" xml:space="preserve">
+    <value>Melden voor moderatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhyReviewMessage" xml:space="preserve">
+    <value>Leg uit waarom dit bericht moet worden nagekeken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModerationReportSubmitted" xml:space="preserve">
+    <value>Uw moderatiemelding is ingediend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegacyActionDeleteMessage" xml:space="preserve">
+    <value>Bericht verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegacyActionMuteUser" xml:space="preserve">
+    <value>Gebruiker dempen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegacyActionBanUser" xml:space="preserve">
+    <value>Gebruiker blokkeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegacyActionUnbanUser" xml:space="preserve">
+    <value>Gebruiker deblokkeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegacyActionLockChannel" xml:space="preserve">
+    <value>Kanaal vergrendelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegacyActionUnlockChannel" xml:space="preserve">
+    <value>Kanaal ontgrendelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegacyActionResolveFlag" xml:space="preserve">
+    <value>Melding afhandelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActionNumberFormat" xml:space="preserve">
+    <value>Actie nr. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Laden…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoModerationActivity" xml:space="preserve">
+    <value>Geen moderatieactiviteit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Doel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitFormat" xml:space="preserve">
+    <value>Eenheid {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageFormat" xml:space="preserve">
+    <value>Pagina {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowImageAttachments" xml:space="preserve">
+    <value>Afbeeldingen als bijlage toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowGifs" xml:space="preserve">
+    <value>Gifs toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowLocationSharing" xml:space="preserve">
+    <value>Locatie delen toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UrgentOverridesMute" xml:space="preserve">
+    <value>Dringende berichten negeren dempen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssistantEnabled" xml:space="preserve">
+    <value>Assistent ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageRetention" xml:space="preserve">
+    <value>Bewaartermijn van berichten (dagen, 0 = altijd)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxAttachmentSize" xml:space="preserve">
+    <value>Maximale bijlagegrootte (MB)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Opslaan…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Instellingen opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Opgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedSaveSettings" xml:space="preserve">
+    <value>Moderatie-instellingen opslaan mislukt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportQueued" xml:space="preserve">
+    <value>In wachtrij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportRunning" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportComplete" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FailedRequestExport" xml:space="preserve">
+    <value>Chatexport aanvragen mislukt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Formaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Begindatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Einddatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requesting" xml:space="preserve">
+    <value>Aanvragen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestExport" xml:space="preserve">
+    <value>Export aanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requested" xml:space="preserve">
+    <value>Aangevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Range" xml:space="preserve">
+    <value>Bereik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Downloaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoExportJobs" xml:space="preserve">
+    <value>Geen exporttaken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Nu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceFileNameFormat" xml:space="preserve">
+    <value>moderatie-bewijs-{0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageDeleted" xml:space="preserve">
+    <value>Dit bericht is verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

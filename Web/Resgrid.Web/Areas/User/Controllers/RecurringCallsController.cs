@@ -112,7 +112,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					Summary = Describe(series, _localizer),
 					Dates = DescribeDates(series, _localizer),
 					NextDispatch = next.HasValue ? next.Value.TimeConverterToString(department) : null,
-					PriorityName = priority?.Name,
+					PriorityName = priority?.DisplayText(),
 					PriorityColor = priority?.Color,
 					IsActive = series.IsActive,
 					HasEnded = series.EndsOn.HasValue && series.EndsOn.Value.Date < today,
@@ -1033,7 +1033,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.Times = new List<string> { "" };
 
 			var priorities = await _callsService.GetActiveCallPrioritiesForDepartmentAsync(DepartmentId) ?? new List<DepartmentCallPriority>();
-			model.Priorities = new SelectList(priorities, "DepartmentCallPriorityId", "Name", model.Priority);
+			model.Priorities = new SelectList(priorities.Select(x => new { x.DepartmentCallPriorityId, Name = x.DisplayText() }), "DepartmentCallPriorityId", "Name", model.Priority);
 
 			model.CallTypes = new List<SelectListItem> { new SelectListItem(_callLocalizer["NoType"].Value, "") };
 			foreach (var type in (await _callsService.GetCallTypesForDepartmentAsync(DepartmentId) ?? new List<CallType>()).OrderBy(x => x.Type))

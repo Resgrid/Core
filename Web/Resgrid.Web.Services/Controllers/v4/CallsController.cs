@@ -51,6 +51,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IDepartmentGroupsService _departmentGroupsService;
 		private readonly IPersonnelRolesService _personnelRolesService;
 		private readonly IProtocolsService _protocolsService;
+		private readonly IProtocolUsageService _protocolUsageService;
 		private readonly IEventAggregator _eventAggregator;
 		private readonly ICustomStateService _customStateService;
 		private readonly IDepartmentSettingsService _departmentSettingsService;
@@ -155,9 +156,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			ICallBroadcastOutboxService callBroadcastOutboxService,
 			ICallRoutesService callRoutesService,
 			IRouteService routeService,
-			IIntakeService intakeService = null
+			IIntakeService intakeService = null,
+			IProtocolUsageService protocolUsageService = null
 			)
 		{
+			_protocolUsageService = protocolUsageService;
 			_intakeService = intakeService;
 			_callRoutesService = callRoutesService;
 			_routeService = routeService;
@@ -1088,8 +1091,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 
 			var history = await _protocolsService.GetCallProtocolHistoryAsync(call.DepartmentId, CallProtocolRowsForRead(call.Protocols));
+			var seenProtocols = new List<(int DispatchProtocolId, int? ProtocolVersionId)>();
 			foreach (var citation in history.Where(x => x.Definition.DepartmentId == call.DepartmentId))
+			{
 				result.Data.Protocols.Add(CallProtocolsController.ConvertCitation(citation, true));
+				if (!citation.Row.IsRemoved)
+					seenProtocols.Add((citation.Row.DispatchProtocolId, citation.Row.ProtocolVersionId));
+			}
+
+			// P5: the member saw the call's protocols (counted once a day per protocol, so an app refreshing the call adds nothing).
+			if (_protocolUsageService != null && seenProtocols.Count > 0)
+				await _protocolUsageService.RecordCallViewsAsync(DepartmentId, UserId, seenProtocols, ProtocolUsageSurfaces.Api);
 
 			// Runs of the call's route (M0322): which unit is on it and how far it got. Linked by the call itself, so runs stay listed
 			// after the call's route is changed or cleared.

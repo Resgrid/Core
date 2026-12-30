@@ -36,6 +36,7 @@ namespace Resgrid.Tests.Services
 		private List<CustomState> _customStates;
 		private Mock<IDepartmentSettingsService> _settings;
 		private Mock<ICallsService> _calls;
+		private Mock<IExternalResourcePagingService> _externalPaging;
 		private Mock<ICallDispatchUnitRepository> _dispatchRows;
 		private List<CallDispatchUnit> _inserted;
 		private int? _failInsertForUnitId;
@@ -90,6 +91,8 @@ namespace Resgrid.Tests.Services
 					return row;
 				});
 
+			_externalPaging = new Mock<IExternalResourcePagingService>();
+			_externalPaging.Setup(x => x.GetHeldBackGroupIdsAsync(It.IsAny<int>())).ReturnsAsync(new HashSet<int>());
 			_calls = new Mock<ICallsService>();
 			_calls.Setup(c => c.PopulateCallData(It.IsAny<Call>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(),
 					It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
@@ -99,7 +102,18 @@ namespace Resgrid.Tests.Services
 					return call;
 				});
 
-			_service = new EmailCallUnitDispatchService(_settings.Object, units.Object, groups.Object, customStates.Object, _calls.Object, _dispatchRows.Object);
+			_service = new EmailCallUnitDispatchService(_settings.Object, units.Object, groups.Object, customStates.Object, _calls.Object, _dispatchRows.Object, _externalPaging.Object);
+		}
+
+		[Test]
+		public async Task Units_of_an_external_station_that_is_not_paged_are_left_off_the_call()
+		{
+			var heldBack = _units.Select(x => x.StationGroupId).First(x => x.HasValue).Value;
+			_externalPaging.Setup(x => x.GetHeldBackGroupIdsAsync(DepartmentId)).ReturnsAsync(new HashSet<int> { heldBack });
+
+			var call = await _service.FillAsync(NewCall(), null);
+
+			UnitIdsOn(call).Should().NotBeEmpty().And.NotIntersectWith(_units.Where(x => x.StationGroupId == heldBack).Select(x => x.UnitId));
 		}
 
 		private static Unit Unit(int id, int? stationGroupId, string name) =>

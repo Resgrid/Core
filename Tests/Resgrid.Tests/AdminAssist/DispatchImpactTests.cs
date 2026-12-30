@@ -71,6 +71,24 @@ namespace Resgrid.Tests.AdminAssist
 			}
 		}
 
+		[TestCase(null)]
+		[TestCase("True")]
+		public async Task Members_of_an_external_group_count_only_when_external_resources_are_paged(string setting)
+		{
+			var f = new Fixture();
+			var before = await f.Service.PreviewAsync(new(7, "admin"), f.Request);
+			f.Groups.Setup(g => g.GetAllGroupsByDepartmentIdAsync(7)).ReturnsAsync(new[] { new DepartmentGroup { DepartmentGroupId = 10, DepartmentId = 7, IsExternal = true,
+				Members = new List<DepartmentGroupMember> { new() { UserId = "a" }, new() { UserId = "b" } } } });
+			if (setting != null)
+				f.Settings.Setup(s => s.GetAllByDepartmentIdAsync(7)).ReturnsAsync(new[] { new DepartmentSetting { DepartmentId = 7, SettingType = (int)DepartmentSettingTypes.PageExternalResources, Setting = setting } });
+
+			var after = await f.Service.PreviewAsync(new(7, "admin"), f.Request);
+
+			decimal? People(ConfigurationImpactReport report) => report.Metrics.Single(m => m.LabelKey == "Impact.DispatchPeople").After;
+			// "a" and "b" are the group's members; "c", "d" and "e" are reached by the shift, the crew and the role.
+			Assert.That(People(after), Is.EqualTo(setting == null ? People(before) - 2 : People(before)));
+		}
+
 		[Test]
 		public async Task A_member_released_from_the_call_is_counted_on_no_route()
 		{

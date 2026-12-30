@@ -276,7 +276,7 @@
 			$('<i class="fa fa-shield"></i>'), ' ',
 			$('<span id="adpExpiryText"></span>'), ' ',
 			$('<button type="button" class="btn btn-primary btn-xs" id="adpRenewButton"></button>').text(messageText('renew')).on('click', renew), ' ',
-			$('<button type="button" class="btn btn-default btn-xs" id="adpExpiryDismiss" aria-label="Dismiss">&times;</button>').on('click', hideWarning));
+			$('<button type="button" class="btn btn-default btn-xs" id="adpExpiryDismiss">&times;</button>').attr('aria-label', window.resgrid && window.resgrid.text ? window.resgrid.text('Dispatch.Dismiss', 'Dismiss') : 'Dismiss').on('click', hideWarning));
 		$('body').append($el);
 		return $el;
 	}

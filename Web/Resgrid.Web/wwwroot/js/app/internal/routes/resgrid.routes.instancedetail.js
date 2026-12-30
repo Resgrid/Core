@@ -38,9 +38,8 @@ $(document).ready(function () {
         if (typeof instanceStops !== 'undefined' && instanceStops.length > 0) {
             instanceStops.forEach(function (stop, index) {
                 if (stop.lat != null && stop.lng != null && Number.isFinite(Number(stop.lat)) && Number.isFinite(Number(stop.lng))) {
-                    var statusText = ['Pending', 'Checked In', 'Completed', 'Skipped'][stop.Status] || 'Unknown';
                     var position = [Number(stop.lat), Number(stop.lng)];
-                    map.addMarker(position, { popupHtml: '<strong>Stop ' + (index + 1) + '</strong><br/>' + statusText });
+                    map.addMarker(position, { popupHtml: '<strong>' + escapeHtml(instanceStopLabel) + ' ' + (index + 1) + '</strong><br/>' + escapeHtml(stop.statusText) });
                     points.push(position);
                 }
             });

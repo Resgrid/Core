@@ -39,8 +39,17 @@ namespace Resgrid.Model.Services
 		Task<InspectionAggregate> GetAsync(int departmentId, string userId, string inspectionId);
 		Task<RmsInspection> ScheduleAsync(int departmentId, string userId, string occupancyId, string programId, DateTime scheduledOn, string inspectorUserId, CancellationToken cancellationToken = default);
 		Task<RmsInspection> StartAsync(int departmentId, string userId, string inspectionId, CancellationToken cancellationToken = default);
-		/// <summary>Records item results and notes; failed items become Open violations citing the item's code section.</summary>
+		/// <summary>
+		/// Records item results and notes; failed items become Open violations citing the item's code section. <paramref name="signatureName"/>
+		/// must be empty: typed occupant names are no longer taken (owner decision 2026-12-07); the occupant signs in person or the member records
+		/// a paper signature (<see cref="RecordPaperSignerAsync"/>).
+		/// </summary>
 		Task<InspectionAggregate> CompleteAsync(int departmentId, string userId, string inspectionId, List<RmsInspectionItemResult> items, string notes, string signatureName, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// "Signed on paper": keeps the name of the occupant representative who signed a paper copy (the protected SignatureName field), after
+		/// the member's attestation was stored by ISignatureRequestService.RecordPaperSignatureAsync. Prevention administrators only.
+		/// </summary>
+		Task<RmsInspection> RecordPaperSignerAsync(int departmentId, string userId, string inspectionId, string signerName, CancellationToken cancellationToken = default);
 		Task<RmsInspection> ScheduleReinspectionAsync(int departmentId, string userId, string inspectionId, DateTime scheduledOn, CancellationToken cancellationToken = default);
 		Task<RmsInspection> CloseAsync(int departmentId, string userId, string inspectionId, CancellationToken cancellationToken = default);
 		Task<RmsInspection> CancelAsync(int departmentId, string userId, string inspectionId, string reason, CancellationToken cancellationToken = default);

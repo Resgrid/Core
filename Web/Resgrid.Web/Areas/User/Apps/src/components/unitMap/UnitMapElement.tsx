@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType }
 import type { HubConnection } from '@microsoft/signalr';
 import LoadingIndicator from '../shared/LoadingIndicator';
 import { apiFetchJson } from '../../runtime/api';
+import { screenText } from '../../runtime/screenText';
 import { connectEventingHub, connectGeolocationHub } from '../../runtime/signalr';
 import {
   isMapboxRendererEnabled,
@@ -220,7 +221,7 @@ export default function UnitMapElement(props: UnitMapElementProps) {
         }
       } catch (rendererLoadError) {
         if (!cancelled) {
-          setRendererError(rendererLoadError instanceof Error ? rendererLoadError.message : 'Unable to load the map renderer.');
+          setRendererError(rendererLoadError instanceof Error ? rendererLoadError.message : screenText('Map.RendererError', 'Unable to load the map renderer.'));
         }
       }
     };
@@ -470,7 +471,7 @@ export default function UnitMapElement(props: UnitMapElementProps) {
 
           {(loading || (hasMapSource && !MapRenderer && !rendererError)) && (
             <div className="rg-map__overlay">
-              <LoadingIndicator label="Loading map..." />
+              <LoadingIndicator label={screenText('Map.Loading', 'Loading map...')} />
             </div>
           )}
         </div>

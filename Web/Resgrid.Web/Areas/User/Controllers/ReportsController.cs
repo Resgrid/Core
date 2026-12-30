@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Resgrid.Config;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Reporting;
@@ -425,7 +426,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var profiles = new List<UserProfile>();
 
 			if (await _authorizationService.CanUserViewAllPeopleAsync(UserId, DepartmentId))
-				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = "All", LastName = "Users" });
+				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = ScreenTexts.Get("Reports.AllUsers"), LastName = String.Empty });
 
 			var users = await _userProfileService.GetAllProfilesForDepartmentAsync(DepartmentId);
 			await ApplyMemberIdentificationNumbersAsync(DepartmentId, users?.Values);
@@ -465,7 +466,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var profiles = new List<UserProfile>();
 
 			if (await _authorizationService.CanUserViewAllPeopleAsync(UserId, DepartmentId))
-				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = "All", LastName = "Users" });
+				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = ScreenTexts.Get("Reports.AllUsers"), LastName = String.Empty });
 
 			var users = await _userProfileService.GetAllProfilesForDepartmentAsync(DepartmentId);
 			await ApplyMemberIdentificationNumbersAsync(DepartmentId, users?.Values);
@@ -516,7 +517,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			(model.Start, model.End) = CurrentYear(department);
 
 			var units = new List<Unit>();
-			units.Add(new Unit() { UnitId = 0, Name = HttpContext.WithDepartmentTerms("All Units") });
+			units.Add(new Unit() { UnitId = 0, Name = TextWithTerms("Msg.Units.AllUnits") });
 
 			// A history report can cover a unit deleted since: current units first, then deleted ones, marked so a
 			// reused name is not ambiguous.
@@ -564,7 +565,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var profiles = new List<UserProfile>();
 			if (await _authorizationService.CanUserViewAllPeopleAsync(UserId, DepartmentId))
-				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = "All", LastName = "Users" });
+				profiles.Add(new UserProfile() { UserId = String.Empty, FirstName = ScreenTexts.Get("Reports.AllUsers"), LastName = String.Empty });
 
 			var users = await _userProfileService.GetAllProfilesForDepartmentAsync(DepartmentId);
 			await ApplyMemberIdentificationNumbersAsync(DepartmentId, users?.Values);
@@ -681,9 +682,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			string Time(DateTime? value) => value.HasValue ? value.Value.TimeConverterToString(model.Department) : string.Empty;
 
 			var csv = new StringBuilder();
-			csv.AppendLine(string.Join(",", new[] { "Call Number", "Call Name", "Call Type", "Logged On", "Closed On", "Unit", "Unit Type", "Group",
-				"Dispatched", "En Route", "On Scene", "Staging", "Cleared", "Released", "End of Commitment", "Committed Minutes", "Linked By" }
-				.Select(h => CsvCell(HttpContext.WithDepartmentTerms(h, "Reports")))));
+			csv.AppendLine(string.Join(",", CallUnitTimesCsvUnitHeadings().Concat(new[]
+			{
+				_reportsLocalizer["CallUnitTimesDispatchedHeader"].Value, _reportsLocalizer["CallUnitTimesEnRouteHeader"].Value,
+				_reportsLocalizer["CallUnitTimesOnSceneHeader"].Value, _reportsLocalizer["CallUnitTimesStagingHeader"].Value,
+				_reportsLocalizer["CallUnitTimesClearedHeader"].Value, _reportsLocalizer["CallUnitTimesReleasedHeader"].Value,
+				_reportsLocalizer["CallUnitTimesInServiceHeader"].Value, ScreenTexts.Get("Reports.CommittedMinutes"),
+				_reportsLocalizer["CallUnitTimesSourceHeader"].Value
+			}).Select(CsvCell)));
 
 			foreach (var call in model.Calls)
 			{
@@ -720,9 +726,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			string Time(DateTime? value) => value.HasValue ? value.Value.TimeConverterToString(model.Department) : string.Empty;
 
 			var csv = new StringBuilder();
-			csv.AppendLine(string.Join(",", new[] { "Call Number", "Call Name", "Call Type", "Logged On", "Closed On", "Unit", "Unit Type", "Group",
-				"Status", "Meaning", "Started", "Ended", "Minutes", "Linked By", "Set By Resgrid" }
-				.Select(h => CsvCell(HttpContext.WithDepartmentTerms(h, "Reports")))));
+			csv.AppendLine(string.Join(",", CallUnitTimesCsvUnitHeadings().Concat(new[]
+			{
+				_reportsLocalizer["CallUnitTimesStatusHeader"].Value, ScreenTexts.Get("Reports.Meaning"), ScreenTexts.Get("Reports.Started"),
+				ScreenTexts.Get("Reports.Ended"), ScreenTexts.Get("Reports.Minutes"), _reportsLocalizer["CallUnitTimesSourceHeader"].Value,
+				ScreenTexts.Get("Reports.SetByResgrid")
+			}).Select(CsvCell)));
 
 			foreach (var call in model.Calls)
 			{
@@ -737,7 +746,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						{
 							call.Number, call.Name, call.Type, Time(call.LoggedOn), Time(call.ClosedOn), unit.UnitName, unit.UnitType, unit.Group,
 							status.Text, status.Meaning, Time(status.Entry.Timestamp), Time(next), Minutes(status.Entry.DurationSeconds),
-							status.Source.ToString(), status.Entry.SetByAutomation ? "Yes" : "No"
+							status.Source.ToString(), ScreenTexts.Get(status.Entry.SetByAutomation ? "Js.RunCard.Yes" : "Js.RunCard.No")
 						}.Select(CsvCell)));
 					}
 				}
@@ -893,7 +902,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				person.Staffing = staffing.State;
 
 				if (staffing.AutoGenerated)
-					person.StaffingTimestamp = "Never";
+					person.StaffingTimestamp = ScreenTexts.Get("Reports.Never");
 				else
 					person.StaffingTimestamp = staffing.Timestamp.FormatForDepartment(model.Department);
 
@@ -1013,9 +1022,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (departmentUser.IsAdmin.HasValue && departmentUser.IsAdmin.Value ||
 						model.Department.ManagingUserId == user.UserId)
-						person.DepartmentRole = "Admin";
+						person.DepartmentRole = ScreenTexts.Get("Profile.MemberAdmin");
 					else
-						person.DepartmentRole = "Available";
+						person.DepartmentRole = ScreenTexts.Get("BuiltIn.Available");
 
 					if (group != null)
 						person.Group = group.Name;
@@ -1349,9 +1358,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var groupedCalls = calls.GroupBy(x => x.Type);
 			foreach (var grouppedCall in groupedCalls)
 			{
-				string key = "No Type";
-				if (!String.IsNullOrWhiteSpace(grouppedCall.Key))
-					key = grouppedCall.Key;
+				string key = String.IsNullOrWhiteSpace(grouppedCall.Key) ? _reportsLocalizer["NoCallType"].Value : grouppedCall.Key;
 
 				model.CallTypeCount.Add(new Tuple<string, int>(key, grouppedCall.ToList().Count));
 			}
@@ -1455,9 +1462,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 							}
 						}
 
-						string key = "No Type";
-						if (!String.IsNullOrWhiteSpace(call.Key))
-							key = call.Key;
+						string key = String.IsNullOrWhiteSpace(call.Key) ? _reportsLocalizer["NoCallType"].Value : call.Key;
 
 						response.CallTypeCount.Add(new Tuple<string, int>(key, count));
 					}
@@ -1811,7 +1816,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						detail.Note = ProtectedDataEnvelope.SafeDisplay(state.Note);
 
 						var customState = await CustomStatesHelper.GetCustomPersonnelStaffing(departmentId, state);
-						detail.State = customState.ButtonText;
+						detail.State = customState.DisplayText();
 						detail.StateColor = customState.ButtonColor;
 
 						summary.Details.Add(detail);
@@ -2211,7 +2216,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return new CallUnitTimesStatus
 				{
 					Entry = entry,
-					Text = !string.IsNullOrWhiteSpace(detail?.ButtonText) ? detail.ButtonText : new UnitState { State = entry.State }.ToStateDisplayText(),
+					Text = !string.IsNullOrWhiteSpace(detail?.ButtonText) ? detail.DisplayText() : BuiltInNames.Translate(new UnitState { State = entry.State }.ToStateDisplayText()),
 					Color = detail != null ? UnitStatusColors.ToHexColor(detail.ButtonClassToColor()) : null,
 					TextColor = detail != null ? UnitStatusColors.ToHexColor(detail.TextColor) : null,
 					Meaning = Enum.IsDefined(typeof(ActionBaseTypes), baseType) && baseType != ActionBaseTypes.None ? BaseTypeName(baseType) : string.Empty,
@@ -2231,6 +2236,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		/// <summary>Quotes a CSV cell and neutralises spreadsheet formula prefixes in user-entered text (the shared Framework helper).</summary>
 		private static string CsvCell(string value) => Resgrid.Framework.CsvCell.Format(value);
+
+		/// <summary>The call and unit columns both Call Unit Times CSV files start with.</summary>
+		private IEnumerable<string> CallUnitTimesCsvUnitHeadings() => new[]
+		{
+			_reportsLocalizer["CallNumberLabel"].Value, _reportsLocalizer["CallNameHeader"].Value, _reportsLocalizer["CallTypeLabel"].Value,
+			_reportsLocalizer["LoggedOnHeader"].Value, _reportsLocalizer["ClosedOnHeader"].Value, _reportsLocalizer["CallUnitTimesUnitHeader"].Value,
+			TextWithTerms("Reports.UnitType"), _reportsLocalizer["GroupHeader"].Value
+		};
+
+		/// <summary>A <see cref="ScreenTexts"/> string in the member's language with the department's own words for renamed terms.</summary>
+		private string TextWithTerms(string key)
+		{
+			var text = ScreenTexts.Get(key);
+			var terms = DepartmentTerminology.CurrentSubstitution(HttpContext);
+			return terms == null || terms.IsEmpty ? text : terms.Apply(text, match => DepartmentTermScopes.Applies("Reports", null, match));
+		}
 
 		private async Task<PersonnelStatusHistoryView> PersonnelStatusHistoryReportModel(int departmentId,
 			bool groupSelect, int groupId, string userId, DateTime? start, DateTime? end)
@@ -2332,12 +2353,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 						if (customState != null)
 						{
-							detail.Status = customState.ButtonText;
+							detail.Status = customState.DisplayText();
 							detail.StatusColor = customState.ButtonColor;
 						}
 						else
 						{
-							detail.Status = "Unknown";
+							detail.Status = ScreenTexts.Get("Msg.Unknown");
 							detail.StatusColor = "#FFF";
 						}
 
@@ -2448,12 +2469,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 					if (customState != null)
 					{
-						detail.State = customState.ButtonText;
+						detail.State = customState.DisplayText();
 						detail.StateColor = customState.ButtonColor;
 					}
 					else
 					{
-						detail.State = "Unknown";
+						detail.State = ScreenTexts.Get("Msg.Unknown");
 						detail.StateColor = "#FFF";
 					}
 
@@ -2627,7 +2648,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					row.CallNumber = call.Number;
 					row.CallName = ProtectedDataEnvelope.SafeDisplay(call.Name);
-					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? "None" : ProtectedDataEnvelope.SafeDisplay(call.Type);
+					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? ScreenTexts.Get("Msg.None") : ProtectedDataEnvelope.SafeDisplay(call.Type);
 					row.CallAddress = ProtectedDataEnvelope.SafeDisplay(call.Address);
 					row.CallLoggedOn = call.LoggedOn.TimeConverter(model.Department);
 				}
@@ -2639,7 +2660,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(note.UserId) && profiles.TryGetValue(note.UserId, out var authorProfile))
 					row.NoteAuthorName = authorProfile.FullName.AsFirstNameLastName;
 				else
-					row.NoteAuthorName = "Unknown";
+					row.NoteAuthorName = ScreenTexts.Get("Msg.Unknown");
 
 				row.FlaggedOn = note.FlaggedOn.HasValue
 					? note.FlaggedOn.Value.TimeConverter(model.Department)
@@ -2649,7 +2670,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(note.FlaggedByUserId) && profiles.TryGetValue(note.FlaggedByUserId, out var flaggedByProfile))
 					row.FlaggedByName = flaggedByProfile.FullName.AsFirstNameLastName;
 				else
-					row.FlaggedByName = "Unknown";
+					row.FlaggedByName = ScreenTexts.Get("Msg.Unknown");
 
 				model.Notes.Add(row);
 			}
@@ -2662,7 +2683,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					row.CallNumber = call.Number;
 					row.CallName = ProtectedDataEnvelope.SafeDisplay(call.Name);
-					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? "None" : ProtectedDataEnvelope.SafeDisplay(call.Type);
+					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? ScreenTexts.Get("Msg.None") : ProtectedDataEnvelope.SafeDisplay(call.Type);
 					row.CallAddress = ProtectedDataEnvelope.SafeDisplay(call.Address);
 					row.CallLoggedOn = call.LoggedOn.TimeConverter(model.Department);
 				}
@@ -2676,7 +2697,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(image.UserId) && profiles.TryGetValue(image.UserId, out var authorProfile))
 					row.ImageAuthorName = authorProfile.FullName.AsFirstNameLastName;
 				else
-					row.ImageAuthorName = "Unknown";
+					row.ImageAuthorName = ScreenTexts.Get("Msg.Unknown");
 
 				row.FlaggedOn = image.FlaggedOn.HasValue
 					? image.FlaggedOn.Value.TimeConverter(model.Department)
@@ -2686,7 +2707,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(image.FlaggedByUserId) && profiles.TryGetValue(image.FlaggedByUserId, out var flaggedByProfile))
 					row.FlaggedByName = flaggedByProfile.FullName.AsFirstNameLastName;
 				else
-					row.FlaggedByName = "Unknown";
+					row.FlaggedByName = ScreenTexts.Get("Msg.Unknown");
 
 				model.Images.Add(row);
 			}
@@ -2699,7 +2720,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					row.CallNumber = call.Number;
 					row.CallName = ProtectedDataEnvelope.SafeDisplay(call.Name);
-					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? "None" : ProtectedDataEnvelope.SafeDisplay(call.Type);
+					row.CallType = string.IsNullOrWhiteSpace(call.Type) ? ScreenTexts.Get("Msg.None") : ProtectedDataEnvelope.SafeDisplay(call.Type);
 					row.CallAddress = ProtectedDataEnvelope.SafeDisplay(call.Address);
 					row.CallLoggedOn = call.LoggedOn.TimeConverter(model.Department);
 				}
@@ -2708,10 +2729,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				row.FileName = ProtectedDataEnvelope.SafeDisplay(file.FileName);
 				row.FileTypeName = file.CallAttachmentType switch
 				{
-					1 => "Dispatch Audio",
-					3 => "File",
-					4 => "Video",
-					_ => "Unknown"
+					1 => ScreenTexts.Get("Reports.FileType.DispatchAudio"),
+					3 => ScreenTexts.Get("Reports.FileType.File"),
+					4 => ScreenTexts.Get("Reports.FileType.Video"),
+					_ => ScreenTexts.Get("Msg.Unknown")
 				};
 				row.FileTimestamp = file.Timestamp.HasValue
 					? file.Timestamp.Value.TimeConverter(model.Department)
@@ -2720,7 +2741,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(file.UserId) && profiles.TryGetValue(file.UserId, out var fileAuthorProfile))
 					row.FileAuthorName = fileAuthorProfile.FullName.AsFirstNameLastName;
 				else
-					row.FileAuthorName = "Unknown";
+					row.FileAuthorName = ScreenTexts.Get("Msg.Unknown");
 
 				row.FlaggedOn = file.FlaggedOn.HasValue
 					? file.FlaggedOn.Value.TimeConverter(model.Department)
@@ -2730,7 +2751,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(file.FlaggedByUserId) && profiles.TryGetValue(file.FlaggedByUserId, out var flaggedByFileProfile))
 					row.FlaggedByName = flaggedByFileProfile.FullName.AsFirstNameLastName;
 				else
-					row.FlaggedByName = "Unknown";
+					row.FlaggedByName = ScreenTexts.Get("Msg.Unknown");
 
 				model.Files.Add(row);
 			}
@@ -2913,7 +2934,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				calendarItemsDict.TryGetValue(checkIn.CalendarItemId, out var calItem);
 
 				var detail = new EventAttendanceDetail();
-				detail.EventTitle = calItem?.Title ?? "Unknown Event";
+				detail.EventTitle = calItem?.Title ?? ScreenTexts.Get("Reports.UnknownEvent");
 				detail.CheckInTime = checkIn.CheckInTime;
 				detail.CheckOutTime = checkIn.CheckOutTime;
 				detail.IsManualOverride = checkIn.IsManualOverride;

@@ -1,22 +1,20 @@
 @model Resgrid.Model.Services.HostedCaptionCorrectionPage
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> Localizer
 @{
 	ViewBag.Title = "Resgrid | " + Localizer["CaptionArchive.Corrections"];
 }
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8"><h2>@Localizer["CaptionArchive.Corrections"]</h2></div>
-</div>
-<div class="wrapper wrapper-content">
-	<p><a asp-action="CaptionArchive" asp-route-callId="@Model.CallId" asp-route-session="@Model.Session">@Localizer["CaptionArchive.Title"]</a></p>
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = Localizer["CaptionArchive.Corrections"].Value, CallId = Model.CallId })" />
+<div class="wrapper wrapper-content rgw-page">
+	<div class="rgw-toolbar"><a class="btn btn-white" asp-action="CaptionArchive" asp-route-callId="@Model.CallId" asp-route-session="@Model.Session">@Localizer["CaptionArchive.Title"]</a></div>
 	@if (ViewBag.CorrectionFailed == true)
 	{
-		<p role="alert">@Localizer["CaptionArchive.CorrectionFailed"]</p>
+		<div class="alert alert-danger" role="alert">@Localizer["CaptionArchive.CorrectionFailed"]</div>
 	}
-	<dl>
-		<dt>@Localizer["VoiceEvidence.Original"]</dt>
-		<dd lang="@Model.From">@Model.Caption.Original</dd>
-		<dt>@Localizer["VoiceEvidence.MachineTranslation"]</dt>
-		<dd lang="@Model.To">@(Model.Caption.Translation ?? Localizer["CaptionArchive.Unavailable"].Value)</dd>
+	<div class="ibox"><div class="ibox-content">
+	<dl class="rgw-review m-b-md">
+		<div class="rgw-review-row"><dt>@Localizer["VoiceEvidence.Original"]</dt><dd lang="@Model.From">@Model.Caption.Original</dd></div>
+		<div class="rgw-review-row"><dt>@Localizer["VoiceEvidence.MachineTranslation"]</dt><dd lang="@Model.To">@(Model.Caption.Translation ?? Localizer["CaptionArchive.Unavailable"].Value)</dd></div>
 	</dl>
 	@if (Model.Corrections.Count > 0)
 	{
@@ -25,14 +23,14 @@
 			{
 				<li>
 					<p lang="@Model.To">@correction.Text</p>
-					<p>@correction.Reason · <time datetime="@correction.RecordedOnUtc.ToString("O")">@correction.RecordedOnUtc.UtcDateTime.ToString("u")</time></p>
+					<p class="text-muted">@correction.Reason · <time datetime="@correction.RecordedOnUtc.ToString("O")">@correction.RecordedOnUtc.UtcDateTime.ToString("u")</time></p>
 				</li>
 			}
 		</ol>
 	}
 	@if (Model.BeforeRevision.HasValue)
 	{
-		<p><a asp-action="CaptionCorrections" asp-route-callId="@Model.CallId" asp-route-session="@Model.Session"
+		<p><a class="btn btn-white" asp-action="CaptionCorrections" asp-route-callId="@Model.CallId" asp-route-session="@Model.Session"
 			asp-route-index="@Model.Caption.Index" asp-route-beforeRevision="@Model.BeforeRevision">@Localizer["CaptionArchive.EarlierCorrections"]</a></p>
 	}
 	<form asp-action="CorrectCaption" method="post">
@@ -50,4 +48,5 @@
 		</div>
 		<button type="submit" class="btn btn-primary">@Localizer["CaptionArchive.SaveCorrection"]</button>
 	</form>
+	</div></div>
 </div>

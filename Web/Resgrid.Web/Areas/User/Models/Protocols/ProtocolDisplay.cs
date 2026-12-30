@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Extensions.Localization;
 using Resgrid.Model;
+using Resgrid.Web.Helpers;
 
 namespace Resgrid.WebCore.Areas.User.Models.Protocols
 {
@@ -48,7 +49,7 @@ namespace Resgrid.WebCore.Areas.User.Models.Protocols
 			if (priority == null)
 				return L(localizer, "RemovedPriority");
 
-			return priority.IsDeleted ? string.Format(L(localizer, "RemovedNamed"), priority.Name) : priority.Name;
+			return priority.IsDeleted ? string.Format(L(localizer, "RemovedNamed"), priority.DisplayText()) : priority.DisplayText();
 		}
 
 		public static string TypeName(DispatchProtocolTrigger trigger, IEnumerable<CallType> types, IStringLocalizer localizer)

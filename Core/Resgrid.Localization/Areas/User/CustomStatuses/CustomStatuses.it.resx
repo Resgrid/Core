@@ -278,6 +278,12 @@
   <data name="NextStatusesLabel" xml:space="preserve">
     <value>Stati successivi</value>
   </data>
+  <data name="TurnoutLabel" xml:space="preserve">
+    <value>Tempo di uscita (secondi)</value>
+  </data>
+  <data name="TurnoutHelp" xml:space="preserve">
+    <value>Quanto impiega un'unità in questo stato a partire dopo l'invio, per esempio 180 con l'equipaggio in stazione o 420 con l'equipaggio a casa. I piani di risposta, il pannello delle unità più vicine e le stime di arrivo lo usano al posto dei tempi di uscita del dipartimento. Lascia vuoto per usare i tempi del dipartimento.</value>
+  </data>
   <data name="NextStatusesHelp" xml:space="preserve">
     <value>Finché questo stato è quello attuale, le app Unit e Responder offrono solo gli stati selezionati, più un link "Mostra tutti gli stati" per tutto ciò che è fuori sequenza. Lascia tutte le caselle deselezionate per offrire tutti gli stati. I dispatcher e il sito web possono comunque impostare qualsiasi stato.</value>
   </data>

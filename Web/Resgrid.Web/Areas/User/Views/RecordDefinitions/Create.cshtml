@@ -63,10 +63,10 @@
 			@if (Model.Rendering != null)
 			{
 				<div class="ibox">
-					<div class="ibox-title"><h5>@localizer["TemplatePreview"]: @Model.Rendering.Template.Name</h5></div>
+					<div class="ibox-title"><h5>@localizer["TemplatePreview"]: @Model.Rendering.Name</h5></div>
 					<div class="ibox-content">
 						<p class="text-muted">@Model.Rendering.ProvenanceStatement</p>
-						<p><small>@localizer["DefinitionPreset"]: @Model.Rendering.Template.LifecyclePreset · @localizer["DefinitionNumberPrefix"]: @Model.Rendering.Template.NumberPrefix · @localizer["TemplateProfile"]: @Model.Rendering.ProfileKey (@Model.Rendering.Locale, @Model.Rendering.MeasurementSystem@(string.IsNullOrEmpty(Model.Rendering.CurrencyCode) ? "" : ", " + Model.Rendering.CurrencyCode))</small></p>
+						<p><small>@localizer["DefinitionPreset"]: @BuiltInNames.ForEnum(Model.Rendering.Template.LifecyclePreset) · @localizer["DefinitionNumberPrefix"]: @Model.Rendering.Template.NumberPrefix · @localizer["TemplateProfile"]: @Model.Rendering.ProfileKey (@Model.Rendering.Locale, @(Resgrid.Web.Areas.User.Models.Records.RmsEnumDisplay.Code("MeasurementSystem", Model.Rendering.MeasurementSystem))@(string.IsNullOrEmpty(Model.Rendering.CurrencyCode) ? "" : ", " + Model.Rendering.CurrencyCode))</small></p>
 						@foreach (var sec in Model.Rendering.Schema.Sections)
 						{
 							<h4>@sec.Label @if (sec.Repeating) { <span class="label label-info">@localizer["DefinitionRepeating"]</span> }</h4>
@@ -75,7 +75,7 @@
 								<tbody>
 									@foreach (var field in sec.Fields)
 									{
-										<tr><td><code>@field.Key</code></td><td>@field.Label</td><td>@field.Type</td><td>@(field.Required || field.RequiredToFinalize ? localizer["Yes"] : localizer["No"])</td><td>@field.Classification</td></tr>
+										<tr><td><code>@field.Key</code></td><td>@field.Label</td><td>@BuiltInNames.ForEnum(field.Type)</td><td>@(field.Required || field.RequiredToFinalize ? localizer["Yes"] : localizer["No"])</td><td>@BuiltInNames.ForEnum(field.Classification)</td></tr>
 									}
 								</tbody>
 							</table>

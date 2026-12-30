@@ -4,6 +4,7 @@
 @using Microsoft.Extensions.Localization
 @model Resgrid.Web.Areas.User.Models.Reports.Activity.DepartmentActivityView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Reports.Reports> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	Layout = null;
 }
@@ -87,7 +88,7 @@
 						}
 
 						<tr>
-							<td style="padding-left: 10px;">@Model.CallTypeCount.Single(x => x.Item1 == "Total").Item1</td>
+							<td style="padding-left: 10px;">@localizer["TotalHeader"]</td>
 							<td>@Model.CallTypeCount.Single(x => x.Item1 == "Total").Item2</td>
 							<td></td>
 						</tr>
@@ -396,9 +397,9 @@
 					type: 'bar',
 					data: {
 						labels: labels,
-						datasets: [{ label: 'Calls Per Week', data: counts, backgroundColor: 'rgba(26,179,148,0.7)' }]
+						datasets: [{ label: @Html.ScriptJson(screenText["Reports.CallsPerWeek"].Value), data: counts, backgroundColor: 'rgba(26,179,148,0.7)' }]
 					},
-					options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: 'Calls Per Week' } } }
+					options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: @Html.ScriptJson(screenText["Reports.CallsPerWeek"].Value) } } }
 				});
 			});
 
@@ -411,9 +412,9 @@
 					type: 'bar',
 					data: {
 						labels: labels,
-						datasets: [{ label: 'Training Per Month', data: counts, backgroundColor: 'rgba(26,179,148,0.7)' }]
+						datasets: [{ label: @Html.ScriptJson(screenText["Reports.TrainingPerMonth"].Value), data: counts, backgroundColor: 'rgba(26,179,148,0.7)' }]
 					},
-					options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: 'Training Per Month' } } }
+					options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: @Html.ScriptJson(screenText["Reports.TrainingPerMonth"].Value) } } }
 				});
 			});
 		});

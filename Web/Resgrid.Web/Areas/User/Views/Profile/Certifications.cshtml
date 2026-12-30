@@ -45,11 +45,11 @@
                         <div class="buttons-actions">
                             @if (Model.Self)
                             {
-                                <a title="Add a new scheduled report" class="btn btn-success" asp-controller="Profile" asp-action="AddCertification" asp-route-area="User">@localizer["AddCertification"]</a>
+                                <a title="@localizer["AddCertification"]" class="btn btn-success" asp-controller="Profile" asp-action="AddCertification" asp-route-area="User">@localizer["AddCertification"]</a>
                             }
                             else if (canWrite)
                             {
-                                <a title="Add a new scheduled report" class="btn btn-success" asp-controller="Profile" asp-action="AddCertification" asp-route-area="User" asp-route-userId="@Model.UserId">@localizer["AddCertification"]</a>
+                                <a title="@localizer["AddCertification"]" class="btn btn-success" asp-controller="Profile" asp-action="AddCertification" asp-route-area="User" asp-route-userId="@Model.UserId">@localizer["AddCertification"]</a>
                             }
                         </div>
                     </div>
@@ -107,7 +107,7 @@
                                             }
                                             else
                                             {
-                                                <span>Never</span>
+                                                <span>@commonLocalizer["Never"]</span>
                                             }
                                         </td>
                                         <td>
@@ -130,7 +130,7 @@
                                             @if (canWrite)
                                             {
                                                 <form method="post" action="@Url.Action("DeleteCertification", "Profile", new { area = "User", certId = g.PersonnelCertificationId })" style="display: inline;">@Html.AntiForgeryToken()<button type="submit" class="btn btn-xs btn-danger" data-confirm="@localizer["CertificationDeleteWarning"]">@commonLocalizer["Delete"]</button></form>
-                                                <a class="btn btn-xs btn-primary" asp-controller="Profile" asp-action="EditCertification" asp-route-area="User" asp-route-certId="@g.PersonnelCertificationId">Edit</a>
+                                                <a class="btn btn-xs btn-primary" asp-controller="Profile" asp-action="EditCertification" asp-route-area="User" asp-route-certId="@g.PersonnelCertificationId">@commonLocalizer["Edit"]</a>
                                             }
 
                                             @* Presence is judged on Filetype, not Data: a protected row's bytes are

@@ -12,7 +12,7 @@
 				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
-				<a asp-controller="Department" asp-action="TextSettings" asp-route-area="User">@commonLocalizer["TextMessaging"]</a>
+				<a asp-controller="Department" asp-action="CallSettings" asp-route-area="User">@commonLocalizer["CallSettings"]</a>
 			</li>
 			<li class="active">
 				<strong>@localizer["PageTitle"]</strong>
@@ -43,6 +43,7 @@
 				<div class="ibox-content">
 					<p>@localizer["PageIntro"]</p>
 					<p class="text-muted">@localizer["ChatRules"]</p>
+					<p><a asp-controller="DedicatedNumber" asp-action="Index" asp-route-area="User" id="intakeNumbersLink">@localizer["NumbersLink"]</a></p>
 
 					@if (!Model.FeatureEnabled)
 					{
@@ -80,7 +81,13 @@
 									@foreach (var channel in Model.Channels)
 									{
 										<tr>
-											<td>@channel.Name</td>
+											<td>
+												@channel.Name
+												@if (!String.IsNullOrWhiteSpace(channel.Description))
+												{
+													<br /><small class="text-muted">@channel.Description</small>
+												}
+											</td>
 											<td>@localizer["Type." + channel.ChannelType]</td>
 											<td>
 												@if (channel.ChannelType == IntakeChannelTypes.Webhook)

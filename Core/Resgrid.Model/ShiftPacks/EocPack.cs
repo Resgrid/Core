@@ -83,20 +83,20 @@ namespace Resgrid.Model.ShiftPacks
 
 		public static EocPackSettings NimsStyle()
 		{
-			EocPositionRequirement P(string name, int count = 1, int depth = 3) => new EocPositionRequirement { Name = name, Count = count, DepthTarget = depth };
+			EocPositionRequirement P(string name, int count = 1, int depth = 3) => new EocPositionRequirement { Name = StarterLists.Text(name), Count = count, DepthTarget = depth };
 			return new EocPackSettings
 			{
 				Levels = new List<EocActivationLevel>
 				{
-					new EocActivationLevel { Level = 3, Name = "Monitoring", Positions = new List<EocPositionRequirement> { P("EOC director", 1, 2), P("Situation unit", 1, 2) } },
+					new EocActivationLevel { Level = 3, Name = StarterLists.Text("Monitoring"), Positions = new List<EocPositionRequirement> { P("EOC director", 1, 2), P("Situation unit", 1, 2) } },
 					new EocActivationLevel
 					{
-						Level = 2, Name = "Partial activation",
+						Level = 2, Name = StarterLists.Text("Partial activation"),
 						Positions = new List<EocPositionRequirement> { P("EOC director"), P("Public information officer"), P("Operations section chief"), P("Planning section chief"), P("Logistics section chief"), P("Situation unit") }
 					},
 					new EocActivationLevel
 					{
-						Level = 1, Name = "Full activation",
+						Level = 1, Name = StarterLists.Text("Full activation"),
 						Positions = new List<EocPositionRequirement>
 						{
 							P("EOC director"), P("Public information officer"), P("Safety officer"), P("Liaison officer"), P("Operations section chief"),
@@ -106,8 +106,8 @@ namespace Resgrid.Model.ShiftPacks
 				},
 				PeriodTemplates = new List<EocPeriodTemplate>
 				{
-					new EocPeriodTemplate { Key = "12h", Name = "12-hour periods (07:00 / 19:00)", Hours = 12, StartMinute = 7 * 60 },
-					new EocPeriodTemplate { Key = "24h", Name = "24-hour periods (07:00)", Hours = 24, StartMinute = 7 * 60 }
+					new EocPeriodTemplate { Key = "12h", Name = StarterLists.Text("12-hour periods (07:00 / 19:00)"), Hours = 12, StartMinute = 7 * 60 },
+					new EocPeriodTemplate { Key = "24h", Name = StarterLists.Text("24-hour periods (07:00)"), Hours = 24, StartMinute = 7 * 60 }
 				}
 			};
 		}

@@ -1,5 +1,6 @@
 @model Resgrid.Web.Areas.User.Models.Routes.RouteInstancesView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Routes.Routes> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["RouteHistoryPageTitle"];
 }
@@ -37,7 +38,7 @@
                             @foreach (var instance in Model.Instances)
                             {
                                 <tr>
-                                    <td>@((Resgrid.Model.RouteInstanceStatus)instance.Status)</td>
+                                    <td>@screenText["Routes.InstanceStatus." + (Resgrid.Model.RouteInstanceStatus)instance.Status]</td>
                                     <td>@(Model.UnitNames.TryGetValue(instance.UnitId, out var unitName) ? unitName : instance.UnitId.ToString())</td>
                                     <td>@(instance.ActualStartOn?.TimeConverter(Model.Department).ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
                                     <td>@(instance.ActualEndOn?.TimeConverter(Model.Department).ToString("yyyy-MM-dd HH:mm") ?? "-")</td>

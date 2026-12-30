@@ -75,7 +75,7 @@ public sealed class HostedDispatchLanguageApprovalTests
 			.ReturnsAsync(new DepartmentMember { DepartmentId = DepartmentId, UserId = OwnerId });
 
 		_numbers = new Mock<IDepartmentPhoneNumbersService>();
-		_numbers.Setup(n => n.GetActiveForDepartmentAsync(DepartmentId)).ReturnsAsync(new DepartmentPhoneNumber
+		_numbers.Setup(n => n.GetForDepartmentAsync(DepartmentId, It.IsAny<string>())).ReturnsAsync(new DepartmentPhoneNumber
 		{
 			DepartmentId = DepartmentId, DepartmentPhoneNumberId = NumberId, PhoneNumber = "+15555550100",
 			Status = (int)DepartmentPhoneNumberStatuses.Active, SmsCapable = true, SmsIntakeEnabled = true
@@ -218,7 +218,7 @@ public sealed class HostedDispatchLanguageApprovalTests
 	public async Task Every_core_locale_has_its_own_disclosure_and_its_exact_text_is_kept_on_approval()
 	{
 		var english = (await _service.PreviewAsync(Owner, Scope.WrittenTranslation, "en", Stop)).Value.Notice;
-		foreach (var locale in Resgrid.Localization.SupportedLocales.GetSupportedCultures().Where(locale => locale != "en"))
+		foreach (var locale in Resgrid.Localization.SupportedLocales.GetSupportedCultures().Where(locale => locale != "en" && Resgrid.Localization.SupportedLocales.IsComplete(locale)))
 		{
 			var preview = (await _service.PreviewAsync(Owner, Scope.WrittenTranslation, locale, Stop)).Value;
 			preview.Notice.Locale.Should().Be(locale);
@@ -226,6 +226,13 @@ public sealed class HostedDispatchLanguageApprovalTests
 			preview.Notice.Acknowledgments.Select(ack => ack.Text).Should().NotEqual(english.Acknowledgments.Select(ack => ack.Text));
 			(await ApproveAsync(preview)).Value.Notice.Should().BeEquivalentTo(preview.Notice);
 		}
+	}
+
+	[Test]
+	public async Task A_language_without_its_own_disclosure_is_recorded_as_the_English_it_shows()
+	{
+		var english = (await _service.PreviewAsync(Owner, Scope.WrittenTranslation, "en", Stop)).Value.Notice;
+		(await _service.PreviewAsync(Owner, Scope.WrittenTranslation, "nl", Stop)).Value.Notice.Should().BeEquivalentTo(english);
 	}
 
 	[Test]
@@ -305,7 +312,7 @@ public sealed class HostedDispatchLanguageApprovalTests
 	public async Task Replaced_number_approval_and_a_failed_audit_write_cannot_enable_processing()
 	{
 		var preview = await ReviewAsync();
-		_numbers.Setup(n => n.GetActiveForDepartmentAsync(DepartmentId)).ReturnsAsync(new DepartmentPhoneNumber
+		_numbers.Setup(n => n.GetForDepartmentAsync(DepartmentId, It.IsAny<string>())).ReturnsAsync(new DepartmentPhoneNumber
 		{
 			DepartmentId = DepartmentId, DepartmentPhoneNumberId = "replacement", Status = (int)DepartmentPhoneNumberStatuses.Active,
 			PhoneNumber = "+15555550101", SmsCapable = true, SmsIntakeEnabled = true

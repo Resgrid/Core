@@ -1,0 +1,69 @@
+@model Resgrid.Web.Areas.User.Models.Announcements.AnnouncementsIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Announcements.Announcements> localizer
+@{
+    var departmentTime = DepartmentTime.From(ViewData);
+    ViewBag.Title = "Resgrid | " + localizer["PageTitle"];
+    ViewData["Title"] = localizer["PageTitle"].Value;
+    ViewData["Subtitle"] = localizer["Intro"].Value;
+    ViewData["Message"] = Model.Message;
+    ViewData["Error"] = Model.Error;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/Announcements/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page">
+    <p><a class="btn btn-primary" asp-controller="Announcements" asp-action="Edit" asp-route-area="User" asp-route-id=""><i class="fa fa-bullhorn" aria-hidden="true"></i> @localizer["New"]</a></p>
+    <div class="ibox">
+        <div class="ibox-content">
+            @if (Model.Rows.Count == 0)
+            {
+                <div class="text-center m-t-lg m-b-lg" role="status">
+                    <i class="fa fa-bullhorn fa-3x text-muted" aria-hidden="true"></i>
+                    <h4 class="m-t-sm">@localizer["Empty"]</h4>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead>
+                            <tr>
+                                <th>@localizer["Title"]</th>
+                                <th>@localizer["State"]</th>
+                                <th>@localizer["Starts"]</th>
+                                <th>@localizer["Ends"]</th>
+                                <th>@localizer["Audience"]</th>
+                                <th class="text-right">@localizer["ClosedCount"]</th>
+                                <th class="rgw-row-actions">@commonLocalizer["Action"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>
+                                    <td><a asp-controller="Announcements" asp-action="Details" asp-route-area="User" asp-route-id="@row.Announcement.DepartmentAnnouncementId">@row.Announcement.Title</a></td>
+                                    <td>@await Html.PartialAsync("~/Areas/User/Views/Announcements/_State.cshtml", row.State)</td>
+                                    <td>@departmentTime.Format(row.Announcement.StartsOn)</td>
+                                    <td>@(row.Announcement.WithdrawnOn.HasValue ? departmentTime.Format(row.Announcement.WithdrawnOn) : departmentTime.Format(row.Announcement.EndsOn) ?? localizer["UntilWithdrawn"].Value)</td>
+                                    <td>@row.Audience</td>
+                                    <td class="text-right">@row.ClosedCount</td>
+                                    <td class="rgw-row-actions">
+                                        @if (row.IsOpen)
+                                        {
+                                            <a class="btn btn-xs btn-info" asp-controller="Announcements" asp-action="Edit" asp-route-area="User" asp-route-id="@row.Announcement.DepartmentAnnouncementId">@commonLocalizer["Edit"]<span class="sr-only"> @row.Announcement.Title</span></a>
+                                            @await Html.PartialAsync("~/Areas/User/Views/Announcements/_WithdrawButton.cshtml", row.Announcement)
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("~/Areas/User/Views/Announcements/_WithdrawScript.cshtml")
+}

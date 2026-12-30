@@ -386,10 +386,6 @@
     <value>Η αλυσίδα του τμήματός σας εγκρίνει και σφραγίζει αυτή τη συμφωνία. Η προσυπογραφή του συνεργαζόμενου τμήματος μέσω του συνδέσμου τμημάτων δεν είναι ακόμη διαθέσιμη.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PayrollRunsNote" xml:space="preserve">
-    <value>Οι εκκαθαρίσεις μισθοδοσίας θα αποκτήσουν αλυσίδα εγκρίσεων όταν υπάρξουν εκκαθαρίσεις μισθοδοσίας στο Resgrid.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="PendingApprovalsHeader" xml:space="preserve">
     <value>Περιμένουν την έγκρισή σας</value>
     <comment>machine-translated</comment>

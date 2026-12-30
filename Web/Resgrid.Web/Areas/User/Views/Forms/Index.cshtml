@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.WebCore.Areas.User.Models.Forms.FormIndexModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Forms.Forms> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
   ViewBag.Title = "Resgrid | " + localizer["PageTitle"];
 }
@@ -29,7 +30,7 @@
 </div>
 <div class="wrapper wrapper-content" style="padding-bottom:0;">
   <div class="alert alert-warning">
-    <strong>Deprecated:</strong> Call Forms are deprecated and will be removed in a future release. Please use <a asp-controller="UserDefinedFields" asp-action="Index" asp-route-area="User"><strong>User Defined Fields (Custom Fields)</strong></a> instead.
+    <strong>@screenText["Lists.FormsDeprecatedLabel"]</strong> @screenText["Lists.FormsDeprecated"] <a asp-controller="UserDefinedFields" asp-action="Index" asp-route-area="User"><strong>@screenText["Lists.FormsDeprecatedLink"]</strong></a> @screenText["Lists.FormsDeprecatedAfter"]
   </div>
 </div>
 

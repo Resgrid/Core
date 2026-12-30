@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AiDispatch" xml:space="preserve">
+    <value>AI-dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Instellingen AI-dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivityTitle" xml:space="preserve">
+    <value>Activiteit AI-dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnrichModeNote" xml:space="preserve">
+    <value>Aanvulmodus: interventies worden precies zoals voorheen aangemaakt en gealarmeerd, daarna vult AI de gegevens in die nog leeg zijn. AI wijzigt nooit de prioriteit of wie wordt gealarmeerd, en alarmeert nooit iemand opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>AI-dispatching is actief voor uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusHostDisabled" xml:space="preserve">
+    <value>AI-dispatching is niet ingeschakeld op deze Resgrid-installatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusNotEntitled" xml:space="preserve">
+    <value>AI-dispatching vereist de add-on Enhanced AI.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusFormatNotSelected" xml:space="preserve">
+    <value>Kies "Generic with AI enrichment (Enhanced AI)" als indeling voor uw alarmerings-e-mails om te beginnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusModelNotConfigured" xml:space="preserve">
+    <value>Het AI-model voor deze installatie is nog niet geconfigureerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatAiMayDo" xml:space="preserve">
+    <value>Wat AI mag doen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillCallType" xml:space="preserve">
+    <value>Een leeg interventietype invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillAddress" xml:space="preserve">
+    <value>Een leeg adres en lege kaartlocatie invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillContact" xml:space="preserve">
+    <value>Een lege contactnaam en leeg contactnummer invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillIncidentNumber" xml:space="preserve">
+    <value>Een leeg incidentnummer invullen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RenamePlaceholder" xml:space="preserve">
+    <value>Interventies hernoemen die binnenkomen met de titel "Dispatch Email"</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddSummaryNote" xml:space="preserve">
+    <value>Een notitie met AI-samenvatting en voorgestelde prioriteit toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagRelatedCalls" xml:space="preserve">
+    <value>Mogelijke dubbels en berichten die geen alarmering zijn, markeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Safeguards" xml:space="preserve">
+    <value>Beveiligingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumConfidence" xml:space="preserve">
+    <value>Minimale betrouwbaarheid (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumConfidenceHelp" xml:space="preserve">
+    <value>Onder deze betrouwbaarheid wijzigt AI niets. Laat leeg om de standaardwaarde van {0}% te gebruiken. Toegestaan bereik: 50–95%.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SenderAllowlist" xml:space="preserve">
+    <value>Toegestane afzenders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SenderAllowlistHelp" xml:space="preserve">
+    <value>Eén e-mailadres of domein per regel, bijvoorbeeld cad.county.gov. Alleen berichten van deze afzenders worden aangevuld; elk bericht maakt nog steeds een interventie aan. Laat leeg om alle afzenders toe te staan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyTokenCap" xml:space="preserve">
+    <value>Maandelijkse tokenlimiet AI-dispatching</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyTokenCapHelp" xml:space="preserve">
+    <value>Optionele limiet binnen het Enhanced AI-budget van uw organisatie. Laat leeg voor geen aparte limiet. Deze maand gebruikt: {0} tokens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditHistory" xml:space="preserve">
+    <value>Activiteitengeschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditRetentionDays" xml:space="preserve">
+    <value>Activiteit bewaren (dagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditRetentionDaysHelp" xml:space="preserve">
+    <value>Tussen 30 en 1.095 dagen. Oudere activiteit wordt automatisch verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Instellingen AI-dispatching opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Conflict" xml:space="preserve">
+    <value>Een andere beheerder heeft deze instellingen gewijzigd. Controleer de huidige waarden en sla opnieuw op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConfidence" xml:space="preserve">
+    <value>De minimale betrouwbaarheid moet tussen 50% en 95% liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRetention" xml:space="preserve">
+    <value>Activiteit bewaren moet tussen 30 en 1.095 dagen liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCap" xml:space="preserve">
+    <value>De maandelijkse tokenlimiet moet tussen 8.192 en 50.000.000 liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAllowlist" xml:space="preserve">
+    <value>Elke toegestane afzender moet een e-mailadres of een domein zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAllowlistTooLong" xml:space="preserve">
+    <value>Voer maximaal 50 toegestane afzenders in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewActivity" xml:space="preserve">
+    <value>Activiteit AI-dispatching bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchEmailSettings" xml:space="preserve">
+    <value>Instellingen alarmerings-e-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnhancedAi" xml:space="preserve">
+    <value>Enhanced AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Laatst bijgewerkt: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivityNote" xml:space="preserve">
+    <value>Alleen resultaten worden hier bewaard, nooit het bericht of het antwoord van de AI. Open een interventie om te zien wat is ingevuld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoActivity" xml:space="preserve">
+    <value>Nog geen activiteit van AI-dispatching.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>Laatste 30 dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TokensThisMonth" xml:space="preserve">
+    <value>Tokens AI-dispatching deze maand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Overgeslagen of niet gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnWhen" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnCall" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnOutcome" xml:space="preserve">
+    <value>Afloop</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnConfidence" xml:space="preserve">
+    <value>Betrouwbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnFilled" xml:space="preserve">
+    <value>Ingevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnRejected" xml:space="preserve">
+    <value>Afgekeurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnRelatedCall" xml:space="preserve">
+    <value>Mogelijk verwant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnTime" xml:space="preserve">
+    <value>AI-tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnTokens" xml:space="preserve">
+    <value>Tokens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RejectedHelp" xml:space="preserve">
+    <value>Afgewezen telt waarden die de AI teruggaf maar die niet toegestaan waren of niet in het bericht voorkwamen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_Applied" xml:space="preserve">
+    <value>Aangevuld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_NoChange" xml:space="preserve">
+    <value>Niets toe te voegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_LowConfidence" xml:space="preserve">
+    <value>Lage zekerheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_InvalidOutput" xml:space="preserve">
+    <value>Onbruikbaar AI-antwoord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_Unavailable" xml:space="preserve">
+    <value>AI niet beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_Busy" xml:space="preserve">
+    <value>AI bezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_BudgetExhausted" xml:space="preserve">
+    <value>Enhanced AI-budget opgebruikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_DispatchCapReached" xml:space="preserve">
+    <value>Limiet AI-dispatching bereikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_ProtectionUnsupported" xml:space="preserve">
+    <value>Overgeslagen: gegevensbescherming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_CallNotActive" xml:space="preserve">
+    <value>Interventie niet meer actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_SenderNotAllowed" xml:space="preserve">
+    <value>Afzender niet toegestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome_InProgress" xml:space="preserve">
+    <value>Bezig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_Type" xml:space="preserve">
+    <value>Interventietype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_Address" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_GeoLocationData" xml:space="preserve">
+    <value>Kaartlocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_ContactName" xml:space="preserve">
+    <value>Naam contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_ContactNumber" xml:space="preserve">
+    <value>Nummer contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_IncidentNumber" xml:space="preserve">
+    <value>Incidentnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field_Note" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

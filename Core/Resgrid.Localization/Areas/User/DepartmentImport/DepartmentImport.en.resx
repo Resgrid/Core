@@ -4729,4 +4729,7 @@
   <data name="ConfigKind.alarm-request" xml:space="preserve">
     <value>Alarm request</value>
   </data>
+  <data name="Error.import_checker_signature_required" xml:space="preserve">
+    <value>The second approval is a signature and it was not recorded. Verify your identity again, then sign on the review page.</value>
+  </data>
 </root>

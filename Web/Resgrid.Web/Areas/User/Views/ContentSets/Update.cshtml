@@ -32,7 +32,7 @@
                         <dt>@text["ColumnDeadline"]</dt><dd>@(update.DeadlineOn.HasValue ? time.Format(update.DeadlineOn) : text["NoDeadline"].Value)</dd>
                         @if (update.ApplyOn.HasValue) { <dt>@text["ApplyOnLabel"]</dt><dd>@time.Format(update.ApplyOn)</dd> }
                         @if (update.AppliedOn.HasValue) { <dt>@text["AppliedOnLabel"]</dt><dd>@time.Format(update.AppliedOn)</dd> }
-                        @if (!string.IsNullOrEmpty(update.FailureReason)) { <dt>@text["FailureLabel"]</dt><dd>@update.FailureReason</dd> }
+                        @if (!string.IsNullOrEmpty(update.FailureReason)) { <dt>@text["FailureLabel"]</dt><dd>@(text["Problem_" + update.FailureReason].ResourceNotFound ? update.FailureReason : text["Problem_" + update.FailureReason].Value)</dd> }
                     </dl>
                     @if (!string.IsNullOrWhiteSpace(update.ChangeSummary))
                     {

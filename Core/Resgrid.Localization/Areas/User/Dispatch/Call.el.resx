@@ -1163,6 +1163,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>Καμία μονάδα δεν έχει ξεκινήσει ακόμη αυτή τη διαδρομή.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Επίπεδα χάρτη</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>Χάρτες εγκατάστασης</value>
   </data>

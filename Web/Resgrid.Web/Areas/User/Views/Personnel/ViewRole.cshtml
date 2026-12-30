@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.Personnel.ViewRoleModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Personnel.Person> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["ViewRoleHeader"];
 }
@@ -42,7 +43,7 @@
                                             @foreach (var u in Model.Role.Users)
                                             {
                                                 <tr>
-                                                    <td class="client-avatar"><a href=""><img alt="image" src="@Resgrid.Config.SystemBehaviorConfig.ResgridApiBaseUrl/api/v4/Avatars/Get?id=@u.UserId" onerror="this.src='@Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl/images/defaultProfile.png'"></a> </td>
+                                                    <td class="client-avatar"><a href=""><img alt="@screenText["Shared.Image"]" src="@Resgrid.Config.SystemBehaviorConfig.ResgridApiBaseUrl/api/v4/Avatars/Get?id=@u.UserId" onerror="this.src='@Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl/images/defaultProfile.png'"></a> </td>
                                                     <td><a asp-controller="Personnel" asp-action="ViewPerson" asp-route-area="User" asp-route-userId="@u.UserId" class="client-link">@(await UserHelper.GetFullNameForUser(u.UserId))</a></td>
                                                 </tr>
                                             }

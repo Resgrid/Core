@@ -388,7 +388,8 @@ namespace Resgrid.Repositories.DataRepository.Stores
 			if (user == null)
 				throw new ArgumentNullException(nameof(user));
 
-			return Task.FromResult(user.Email);
+			// Rows saved before NormalizedEmail was maintained can hold null or an older address there; Email is the truth.
+			return Task.FromResult(user.Email?.ToUpperInvariant());
 		}
 
 		public Task<string> GetNormalizedUserNameAsync(IdentityUser user, CancellationToken cancellationToken)
@@ -565,7 +566,11 @@ namespace Resgrid.Repositories.DataRepository.Stores
 			if (string.IsNullOrWhiteSpace(code)) return false;
 
 			await MigrateLegacyRecoveryCodesAsync(user, cancellationToken);
-			return await _mfaStateRepository.TryRedeemRecoveryCodeAsync(user.Id, RecoveryCodeHasher.Hash(user.Id, code), DateTime.UtcNow, cancellationToken);
+			foreach (var hash in RecoveryCodeHasher.RedeemableHashes(user.Id, code))
+				if (await _mfaStateRepository.TryRedeemRecoveryCodeAsync(user.Id, hash, DateTime.UtcNow, cancellationToken))
+					return true;
+
+			return false;
 		}
 
 		public async Task<int> CountCodesAsync(IdentityUser user, CancellationToken cancellationToken)
@@ -859,7 +864,8 @@ namespace Resgrid.Repositories.DataRepository.Stores
 			if (user == null)
 				throw new ArgumentNullException(nameof(user));
 
-			user.Email = normalizedEmail;
+			// Never into Email: UserManager calls this on every save, so the address would be stored, shown and mailed in capitals.
+			user.NormalizedEmail = normalizedEmail;
 
 			return Task.FromResult(0);
 		}

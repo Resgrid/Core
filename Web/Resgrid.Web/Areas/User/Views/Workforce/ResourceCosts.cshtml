@@ -2,6 +2,7 @@
 @using Resgrid.Model
 @using Resgrid.Model.Workforce
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Workforce.Workforce> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["ResourceCosts"];
     ViewData["Title"] = localizer["ResourceCosts"].Value;
@@ -133,6 +134,7 @@
         var categories = @Html.ScriptJson(Enum.GetValues(typeof(ResourceCostCategories)).Cast<ResourceCostCategories>().Select(c => new { v = (int)c, t = localizer["ResourceCategory" + c].Value }));
         var bases = @Html.ScriptJson(Enum.GetValues(typeof(ResourceCostBases)).Cast<ResourceCostBases>().Select(c => new { v = (int)c, t = localizer["ResourceBasis" + c].Value }));
         var sources = @Html.ScriptJson(Enum.GetValues(typeof(ResourceCostSources)).Cast<ResourceCostSources>().Select(c => new { v = (int)c, t = localizer["ResourceSource" + c].Value }));
+        var hints = @Html.ScriptJson(new { quantity = screenText["Workforce.Hint.Quantity"].Value, unit = screenText["Workforce.Hint.Unit"].Value, meterStart = screenText["Workforce.Hint.MeterStart"].Value, meterEnd = screenText["Workforce.Hint.MeterEnd"].Value });
         function select(name, options, value) { var s = $('<select class="form-control input-sm"></select>').attr('data-f', name); options.forEach(function (o) { s.append($('<option></option>').val(o.v).text(o.t).prop('selected', o.v == value)); }); return s; }
         function input(name, value, ph) { return $('<input class="form-control input-sm" type="text" />').attr('data-f', name).attr('placeholder', ph || '').val(value == null ? '' : value); }
         function row(c) {
@@ -140,9 +142,9 @@
             tr.append($('<td></td>').append(select('Category', categories, c.Category || 0)));
             tr.append($('<td></td>').append(select('Basis', bases, c.Basis || 0)));
             tr.append($('<td></td>').append(input('Rate', c.Rate)));
-            tr.append($('<td></td>').append(input('ConsumptionQuantity', c.ConsumptionQuantity, 'qty')).append(input('ConsumptionUnit', c.ConsumptionUnit, 'unit')));
+            tr.append($('<td></td>').append(input('ConsumptionQuantity', c.ConsumptionQuantity, hints.quantity)).append(input('ConsumptionUnit', c.ConsumptionUnit, hints.unit)));
             tr.append($('<td></td>').append(input('UnitPrice', c.UnitPrice)));
-            tr.append($('<td></td>').append(select('Source', sources, c.Source || 0)).append(input('SourceMeterStart', c.SourceMeterStart, 'meter start')).append(input('SourceMeterEnd', c.SourceMeterEnd, 'meter end')));
+            tr.append($('<td></td>').append(select('Source', sources, c.Source || 0)).append(input('SourceMeterStart', c.SourceMeterStart, hints.meterStart)).append(input('SourceMeterEnd', c.SourceMeterEnd, hints.meterEnd)));
             tr.append($('<td></td>').append($('<input type="checkbox" />').attr('data-f', 'IsApproved').prop('checked', c.IsApproved !== false)));
             tr.append($('<td></td>').append(readOnly ? '' : $('<button type="button" class="btn btn-xs btn-danger"><i class="fa fa-times"></i></button>').on('click', function () { tr.remove(); })));
             return tr;

@@ -197,7 +197,7 @@ var resgrid;
 					title: getText('areYouSure', 'Are you sure?'),
 					text: getText('reopenCallConfirmText', 'Are you sure you want to re-open this call? This will delete all the associated close data, including who closed the call, when it was closed, its close state, and any close notes.'),
 					icon: "warning",
-					buttons: true,
+					buttons: [resgrid.text('Cancel', 'Cancel'), true],
 					dangerMode: true
 				}).then((willDelete) => {
 					if (willDelete) {

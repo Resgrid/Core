@@ -27,7 +27,7 @@ var resgrid;
             // (the global handler only acts on 401 and step-up 403), so every SetPermission/SetPermissionData
             // failure is surfaced.
             function permissionNotSaved() {
-                resgrid.common.notifications.showError('Permission Not Saved', 'The permission change could not be saved. Reload the page and try again.');
+                resgrid.common.notifications.showError(resgrid.text('Security.PermissionNotSaved', 'Permission Not Saved'), resgrid.text('Security.PermissionNotSavedBody', 'The permission change could not be saved. Reload the page and try again.'));
             }
             // Writes for one permission type go out one at a time, in the order the controls changed. Two quick changes
             // sent together can commit in either order, leaving the earlier choice stored while the control shows the later
@@ -49,7 +49,7 @@ var resgrid;
                 // here, so every picker drew as a 1-17px sliver. Fill the cell instead; the view gives the
                 // cell its minimum width.
                 $(selector).select2({
-                    placeholder: "Select roles...",
+                    placeholder: resgrid.text('SelectRoles', 'Select roles...'),
                     allowClear: true,
                     multiple: true,
                     width: '100%'
@@ -84,7 +84,7 @@ var resgrid;
                     $(selector).prop('disabled', true).trigger('change.select2');
                     if (!rolesLoadErrorShown) {
                         rolesLoadErrorShown = true;
-                        resgrid.common.notifications.showError('Roles Not Loaded', 'The roles for these permissions could not be loaded. Reload the page to change them.');
+                        resgrid.common.notifications.showError(resgrid.text('Security.RolesNotLoaded', 'Roles Not Loaded'), resgrid.text('Security.RolesNotLoadedBody', 'The roles for these permissions could not be loaded. Reload the page to change them.'));
                     }
                 });
             }

@@ -11,10 +11,10 @@
 			});
 
 			function addItem(element) {
-				$('#' + element).first().append("<div class='col-md-2'><dl><dt>Contact Name</dt><dd><input type='text' class='form-control' placeholder='Contact name' id='contactName_" + fill.itemCount + "' name='contactName_" + fill.itemCount + "'></dd></dl></div><div class='col-md-2'><dl><dt>Contact Info</dt><dd><input type='text' class='form-control' placeholder='Contact number' id='contactNumber_" + fill.itemCount + "' name='contactNumber_" + fill.itemCount + "'></dd></dl></div><div class='col-md-3'><dl><dt>Note</dt><dd><input type='text' class='form-control' placeholder='Note for this fill' id='note_" + fill.itemCount + "' name='note_" + fill.itemCount + "'></dd></dl></div><div class='col-md-2'><dl><dt>Lead User</dt><dd><select id='leadUser_" + fill.itemCount + "' name='leadUser_" + fill.itemCount + "' style='padding-left: 0; width: 100%;'></select></dd></dl></div><div class='col-md-2'><dl><dt>Fill Units</dt><dd><select id='units_" + fill.itemCount + "' name='units_" + fill.itemCount + "'></select></dd></dl></div><div class='col-md-1'><dl><dt>&nbsp;</dt><dd><a class='btn btn-xs btn-success' onclick='resgrid.orders.fill.saveFill(event, " + fill.itemCount + ");'>Submit Fill</a></dd></dl></div>");
+				$('#' + element).first().append("<div class='col-md-2'><dl><dt>" + resgrid.escapeHtml(resgrid.text('Lists.ContactName', 'Contact Name')) + "</dt><dd><input type='text' class='form-control' placeholder='" + resgrid.escapeHtml(resgrid.text('Lists.ContactNamePlaceholder', 'Contact name')) + "' id='contactName_" + fill.itemCount + "' name='contactName_" + fill.itemCount + "'></dd></dl></div><div class='col-md-2'><dl><dt>" + resgrid.escapeHtml(resgrid.text('Lists.ContactInfo', 'Contact Info')) + "</dt><dd><input type='text' class='form-control' placeholder='" + resgrid.escapeHtml(resgrid.text('Lists.ContactNumberPlaceholder', 'Contact number')) + "' id='contactNumber_" + fill.itemCount + "' name='contactNumber_" + fill.itemCount + "'></dd></dl></div><div class='col-md-3'><dl><dt>" + resgrid.escapeHtml(resgrid.text('Note', 'Note')) + "</dt><dd><input type='text' class='form-control' placeholder='" + resgrid.escapeHtml(resgrid.text('Lists.FillNotePlaceholder', 'Note for this fill')) + "' id='note_" + fill.itemCount + "' name='note_" + fill.itemCount + "'></dd></dl></div><div class='col-md-2'><dl><dt>" + resgrid.escapeHtml(resgrid.text('Lists.LeadUser', 'Lead User')) + "</dt><dd><select id='leadUser_" + fill.itemCount + "' name='leadUser_" + fill.itemCount + "' style='padding-left: 0; width: 100%;'></select></dd></dl></div><div class='col-md-2'><dl><dt>" + resgrid.escapeHtml(resgrid.text('Lists.FillUnits', 'Fill Units')) + "</dt><dd><select id='units_" + fill.itemCount + "' name='units_" + fill.itemCount + "'></select></dd></dl></div><div class='col-md-1'><dl><dt>&nbsp;</dt><dd><a class='btn btn-xs btn-success' onclick='resgrid.orders.fill.saveFill(event, " + fill.itemCount + ");'>" + resgrid.escapeHtml(resgrid.text('Lists.SubmitFill', 'Submit Fill')) + "</a></dd></dl></div>");
 
 				$("#" + "units_" + fill.itemCount).select2({
-					placeholder: "Select units to fill in this item...",
+					placeholder: resgrid.text('Lists.SelectFillUnits', 'Select units to fill in this item...'),
 					allowClear: true,
 					multiple: true,
 					ajax: {
@@ -27,7 +27,7 @@
 				});
 
 				$("#" + "leadUser_" + fill.itemCount).select2({
-					placeholder: "Select the lead User...",
+					placeholder: resgrid.text('Lists.SelectLeadUser', 'Select the lead User...'),
 					allowClear: true,
 					ajax: {
 						url: resgrid.absoluteBaseUrl + '/User/Personnel/GetPersonnelForGrid',
@@ -45,12 +45,12 @@
 			function saveFill(event, count) {
 				if ($('#contactName_' + count).val() === null || $('#contactName_' + count).val() == '') {
 					swal({
-						title: "Missing Value",
-						text: "You need to supply a Contact Name",
+						title: resgrid.text('Lists.MissingValue', 'Missing Value'),
+						text: resgrid.text('Lists.MissingContactName', 'You need to supply a Contact Name'),
 						type: "error",
 						showCancelButton: false,
 						confirmButtonColor: "#DD6B55",
-						confirmButtonText: "Ok",
+						confirmButtonText: resgrid.text('Ok', 'Ok'),
 						closeOnConfirm: false
 					});
 
@@ -59,12 +59,12 @@
 
 				if ($('#contactNumber_' + count).val() === null || $('#contactNumber_' + count).val() == '') {
 					swal({
-						title: "Missing Value",
-						text: "You need to supply a Contact Number (Info)",
+						title: resgrid.text('Lists.MissingValue', 'Missing Value'),
+						text: resgrid.text('Lists.MissingContactNumber', 'You need to supply a Contact Number (Info)'),
 						type: "error",
 						showCancelButton: false,
 						confirmButtonColor: "#DD6B55",
-						confirmButtonText: "Ok",
+						confirmButtonText: resgrid.text('Ok', 'Ok'),
 						closeOnConfirm: false
 					});
 
@@ -73,12 +73,12 @@
 
 				if ($('#leadUser_' + count).val() === null || $('#leadUser_' + count).val() == '') {
 					swal({
-						title: "Missing Value",
-						text: "You need to supply a Lead User from the dropdown",
+						title: resgrid.text('Lists.MissingValue', 'Missing Value'),
+						text: resgrid.text('Lists.MissingLeadUser', 'You need to supply a Lead User from the dropdown'),
 						type: "error",
 						showCancelButton: false,
 						confirmButtonColor: "#DD6B55",
-						confirmButtonText: "Ok",
+						confirmButtonText: resgrid.text('Ok', 'Ok'),
 						closeOnConfirm: false
 					});
 
@@ -87,12 +87,12 @@
 
 				if ($('#units_' + count).val() === null || $('#units_' + count).val() == '') {
 					swal({
-						title: "Missing Value",
-						text: "You need to select the units you want to use to fill this item",
+						title: resgrid.text('Lists.MissingValue', 'Missing Value'),
+						text: resgrid.text('Lists.MissingFillUnits', 'You need to select the units you want to use to fill this item'),
 						type: "error",
 						showCancelButton: false,
 						confirmButtonColor: "#DD6B55",
-						confirmButtonText: "Ok",
+						confirmButtonText: resgrid.text('Ok', 'Ok'),
 						closeOnConfirm: false
 					});
 
@@ -102,12 +102,12 @@
 				var units = $('#units_' + count).val();
 				if (units.length > window['unitFillItem_' + count]) {
 					swal({
-						title: "Too Many Units",
-						text: "You have selected too many units to fill this over what was needed. The item only needs " + window['unitFillItem_' + count] + " units and you have selected " + units.length + " to fill this item.",
+						title: resgrid.text('Lists.TooManyUnits', 'Too Many Units'),
+						text: resgrid.text('Lists.TooManyUnitsText', 'You have selected too many units to fill this over what was needed. The item only needs {0} units and you have selected {1} to fill this item.', window['unitFillItem_' + count], units.length),
 						type: "error",
 						showCancelButton: false,
 						confirmButtonColor: "#DD6B55",
-						confirmButtonText: "Ok",
+						confirmButtonText: resgrid.text('Ok', 'Ok'),
 						closeOnConfirm: false
 					});
 
@@ -116,12 +116,12 @@
 
 				if (units.length != window['unitFillItem_' + count] && allowPartialFills === 'False') {
 					swal({
-						title: "Partial Fills Not Allowed",
-						text: "This order requires the entire request to be filled by one fill. The item needs " + window['unitFillItem_' + count] + " units and you have selected " + units.length + " to fill this item.",
+						title: resgrid.text('Lists.PartialFillsNotAllowed', 'Partial Fills Not Allowed'),
+						text: resgrid.text('Lists.PartialFillsNotAllowedText', 'This order requires the entire request to be filled by one fill. The item needs {0} units and you have selected {1} to fill this item.', window['unitFillItem_' + count], units.length),
 						type: "error",
 						showCancelButton: false,
 						confirmButtonColor: "#DD6B55",
-						confirmButtonText: "Ok",
+						confirmButtonText: resgrid.text('Ok', 'Ok'),
 						closeOnConfirm: false
 					});
 

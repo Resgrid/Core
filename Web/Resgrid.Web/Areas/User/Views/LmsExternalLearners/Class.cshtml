@@ -23,7 +23,7 @@
 <div class="wrapper wrapper-content rgw-page">
     <div class="rgw-toolbar m-b-sm">
         <a class="btn btn-white btn-sm" asp-controller="LmsClasses" asp-action="Session" asp-route-area="User" asp-route-id="@session.LmsClassSessionId"><i class="fa fa-arrow-left" aria-hidden="true"></i> @session.Title</a>
-        <span class="text-muted">@(Model.Local(session.StartsOn).ToString("f", culture))</span>
+        <span class="text-muted">@(Model.Local(session.StartsOn).ToString("f", CultureInfo.CurrentUICulture))</span>
         <a class="btn btn-white btn-sm" asp-controller="LmsExternalLearners" asp-action="ExportRoster" asp-route-area="User" asp-route-id="@session.LmsClassSessionId"><i class="fa fa-file-excel-o" aria-hidden="true"></i> @localizer["Class.Export"]</a>
     </div>
 

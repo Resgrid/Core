@@ -104,8 +104,8 @@ namespace Resgrid.Providers.PdfProvider.Sealing
 	}
 
 	/// <summary>
-	/// The default remote hash signer: not configured. The HSM / CA remote-signing option is still undecided (§25.5); register an
-	/// <see cref="IRemoteHashSigner"/> for the chosen one and set SealingConfig.CertificateSource to "remote".
+	/// The default remote hash signer: not configured. Registered unless SealingConfig.CertificateSource is "remote" and the CSC
+	/// settings are complete (then <see cref="CscRemoteHashSigner"/>, see <see cref="CscRemoteHashSigner.Select"/>).
 	/// </summary>
 	public sealed class NotConfiguredRemoteHashSigner : IRemoteHashSigner
 	{

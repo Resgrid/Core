@@ -3,6 +3,7 @@
 @model Resgrid.Web.Areas.User.Models.DataProtection.DataProtectionIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.DataProtection.DataProtection> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ProtectedWorkflows.ProtectedWorkflows> pwLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["PageTitle"];
 }
@@ -46,7 +47,7 @@
                     <p>
                         @localizer["CurrentState"]
                         <span class="label @(Model.State == DepartmentDataProtectionState.Enabled || Model.State == DepartmentDataProtectionState.Rotating || Model.State == DepartmentDataProtectionState.OffboardingScheduled ? "label-primary" : Model.State == DepartmentDataProtectionState.Failed ? "label-danger" : "label-default")">
-                            @Model.StateName
+                            @BuiltInNames.ForEnum(Model.State)
                         </span>
                     </p>
 
@@ -452,7 +453,13 @@
             progress_rows: @Html.ScriptJson(localizer["MigrationProgressRows"].Value),
             progress_table: @Html.ScriptJson(localizer["MigrationProgressTable"].Value),
             progress_pending: @Html.ScriptJson(localizer["MigrationProgressPending"].Value),
-            progress_anomalies: @Html.ScriptJson(localizer["MigrationProgressAnomalies"].Value)
+            progress_anomalies: @Html.ScriptJson(localizer["MigrationProgressAnomalies"].Value),
+            sizing_scanning: @Html.ScriptJson(screenText["Admin.Sizing.Scanning"].Value),
+            sizing_table: @Html.ScriptJson(screenText["Admin.Sizing.Table"].Value),
+            sizing_rows: @Html.ScriptJson(screenText["Admin.Sizing.Rows"].Value),
+            sizing_minutes: @Html.ScriptJson(screenText["Admin.Sizing.Minutes"].Value),
+            sizing_summary: @Html.ScriptJson(screenText["Admin.Sizing.Summary"].Value),
+            sizing_failed: @Html.ScriptJson(screenText["Admin.Sizing.Failed"].Value)
         };
     </script>
     <script src="~/js/app/internal/dataprotection/resgrid.dataprotection.wizard.js" type="text/javascript"></script>

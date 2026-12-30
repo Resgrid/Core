@@ -1,0 +1,857 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MappingHeader" xml:space="preserve">
+    <value>Kaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManageLayers" xml:space="preserve">
+    <value>Lagen beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomMaps" xml:space="preserve">
+    <value>Aangepaste kaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapOptionsTitle" xml:space="preserve">
+    <value>Kaartopties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowCalls" xml:space="preserve">
+    <value>Interventies tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowPersonnel" xml:space="preserve">
+    <value>Personeel tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowUnits" xml:space="preserve">
+    <value>Eenheden tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowStations" xml:space="preserve">
+    <value>Posten tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowGeofences" xml:space="preserve">
+    <value>Geofences tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowPOIs" xml:space="preserve">
+    <value>POI's tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPOIPageTitle" xml:space="preserve">
+    <value>POI toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPOIHeader" xml:space="preserve">
+    <value>POI toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Latitude" xml:space="preserve">
+    <value>Breedtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LatitudeHelp" xml:space="preserve">
+    <value>Breedtegraad (decimale notatie: bv. 39.1517)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Longitude" xml:space="preserve">
+    <value>Lengtegraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LongitudeHelp" xml:space="preserve">
+    <value>Lengtegraad (decimale notatie: bv. -119.4571)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPOITypePageTitle" xml:space="preserve">
+    <value>POI-type toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPOITypeHeader" xml:space="preserve">
+    <value>POI-type toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsDestination" xml:space="preserve">
+    <value>Is bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsDestinationHelp" xml:space="preserve">
+    <value>Om een mogelijke bestemming voor een eenheid/persoon aan te duiden. Bijvoorbeeld een kantoor, verzamelpunt, ziekenhuis, toegangspunt enz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Kleur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Marker" xml:space="preserve">
+    <value>Marker</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Icon" xml:space="preserve">
+    <value>Pictogram</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditLayerPageTitle" xml:space="preserve">
+    <value>Laag bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditLayerHeader" xml:space="preserve">
+    <value>Laag bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLayerPageTitle" xml:space="preserve">
+    <value>Nieuwe laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLayerHeader" xml:space="preserve">
+    <value>Nieuwe laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsVisibleByDefault" xml:space="preserve">
+    <value>Standaard zichtbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsVisibleByDefaultHelp" xml:space="preserve">
+    <value>Wilt u dat deze laag telkens zichtbaar is wanneer een kaart wordt geladen? Opmerking: te veel standaard zichtbare lagen maken de kaart onoverzichtelijk. Gebruikers kunnen lagen zelf inschakelen via de kaartbediening.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsSearchable" xml:space="preserve">
+    <value>Is bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsSearchableHelp" xml:space="preserve">
+    <value>Hierdoor kan het zoeken op adres ook coördinaten uit deze laag gebruiken. Let op: als u geen doorzoekbare punten (tekstvelden) hebt, markeer de laag dan niet als doorzoekbaar, want dat kan de alarmering vertragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerElements" xml:space="preserve">
+    <value>Elementen van de laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditLayerButton" xml:space="preserve">
+    <value>Laag bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLayerButton" xml:space="preserve">
+    <value>Laag toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPOIsPageTitle" xml:space="preserve">
+    <value>POI's importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPOIsHeader" xml:space="preserve">
+    <value>POI's importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Uploaden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPOIsButton" xml:space="preserve">
+    <value>POI's importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportPOIsHelp" xml:space="preserve">
+    <value>Upload een KML- of KMZ-bestand, of een CSV-bestand waarvan de eerste rij de kolommen benoemt. Elk item heeft een breedtegraad en lengtegraad nodig, of een adres (een kolom Address of Street, plus optioneel de kolommen City, State en Postal Code) dat bij het importeren wordt gelokaliseerd. Een kolom Name geeft elke POI een naam en een kolom Notes voegt een notitie toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportQueued" xml:space="preserve">
+    <value>{0} is in de wachtrij geplaatst voor import ({1} items). Imports worden op de achtergrond uitgevoerd en starten meestal binnen een minuut; de voortgang staat hieronder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportsHeader" xml:space="preserve">
+    <value>Imports</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportsHelp" xml:space="preserve">
+    <value>Imports worden op de achtergrond uitgevoerd en starten meestal binnen een minuut. Deze lijst wordt automatisch bijgewerkt zolang een import loopt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportsRefresh" xml:space="preserve">
+    <value>Vernieuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportFileColumn" xml:space="preserve">
+    <value>Bestand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportUploadedColumn" xml:space="preserve">
+    <value>Geüpload</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportStatusColumn" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportResultColumn" xml:space="preserve">
+    <value>Resultaat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportStatusQueued" xml:space="preserve">
+    <value>In wachtrij</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportStatusLocating" xml:space="preserve">
+    <value>Adressen lokaliseren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportStatusSaving" xml:space="preserve">
+    <value>POI's opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportStatusComplete" xml:space="preserve">
+    <value>Voltooid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportStatusFailed" xml:space="preserve">
+    <value>Mislukt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportPending" xml:space="preserve">
+    <value>{0} items te importeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportPendingOne" xml:space="preserve">
+    <value>{0} item te importeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportSummary" xml:space="preserve">
+    <value>{0} van {1} items geïmporteerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportGeocoded" xml:space="preserve">
+    <value>{0} zijn gelokaliseerd op basis van hun adres; controleer hun positie op de kaart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportGeocodedOne" xml:space="preserve">
+    <value>{0} is gelokaliseerd op basis van het adres; controleer de positie op de kaart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportSkipped" xml:space="preserve">
+    <value>{0} zijn overgeslagen omdat ze geen coördinaten en geen adres hebben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportSkippedOne" xml:space="preserve">
+    <value>{0} is overgeslagen omdat het geen coördinaten en geen adres heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportUnlocated" xml:space="preserve">
+    <value>{0} zijn niet geïmporteerd omdat hun adres niet kon worden gelokaliseerd:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportUnlocatedOne" xml:space="preserve">
+    <value>{0} is niet geïmporteerd omdat het adres niet kon worden gelokaliseerd:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportUnlocatedMore" xml:space="preserve">
+    <value>en nog {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportUnlocatedHint" xml:space="preserve">
+    <value>Corrigeer die adressen, of voeg kolommen voor breedtegraad en lengtegraad toe, en importeer alleen die items.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportLimitReached" xml:space="preserve">
+    <value>Het opzoeken van adressen stopt na {0} adressen per import, dus sommige items zijn niet geprobeerd; importeer ze in een apart bestand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportRetrying" xml:space="preserve">
+    <value>De adresopzoekdienst gaf geen antwoord voor {0} items; na {1} wordt het opnieuw geprobeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportRetryingOne" xml:space="preserve">
+    <value>De adresopzoekdienst gaf geen antwoord voor {0} item; na {1} wordt het opnieuw geprobeerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportLookupFailed" xml:space="preserve">
+    <value>{0} zijn niet geïmporteerd omdat de adresopzoekdienst geen antwoord gaf, ook niet na nieuwe pogingen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportLookupFailedOne" xml:space="preserve">
+    <value>{0} is niet geïmporteerd omdat de adresopzoekdienst geen antwoord gaf, ook niet na nieuwe pogingen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportLookupFailedHint" xml:space="preserve">
+    <value>Dit is meestal tijdelijk: importeer later alleen die items opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportLookupNotConfigured" xml:space="preserve">
+    <value>{0} zijn niet geïmporteerd omdat het opzoeken van adressen niet is ingesteld op deze server:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportLookupNotConfiguredOne" xml:space="preserve">
+    <value>{0} is niet geïmporteerd omdat het opzoeken van adressen niet is ingesteld op deze server:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportLookupNotConfiguredHint" xml:space="preserve">
+    <value>Voeg kolommen voor breedtegraad en lengtegraad toe aan die items en importeer ze opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportNotTried" xml:space="preserve">
+    <value>{0} zijn niet geïmporteerd omdat het bestand meer adressen bevat dan één import opzoekt:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportNotTriedOne" xml:space="preserve">
+    <value>{0} is niet geïmporteerd omdat het bestand meer adressen bevat dan één import opzoekt:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayersPageTitle" xml:space="preserve">
+    <value>Lagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayersHeader" xml:space="preserve">
+    <value>Lagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLayer" xml:space="preserve">
+    <value>Nieuwe laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>Aantal items</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LiveRoutingPageTitle" xml:space="preserve">
+    <value>Live navigatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LiveRoutingHeader" xml:space="preserve">
+    <value>Live routebepaling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="POIsPageTitle" xml:space="preserve">
+    <value>POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="POIsHeader" xml:space="preserve">
+    <value>POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPOIType" xml:space="preserve">
+    <value>POI-type toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointCount" xml:space="preserve">
+    <value>Aantal punten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Importeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletePOITypeConfirm" xml:space="preserve">
+    <value>WAARSCHUWING: hiermee worden dit POI-type en alle bijbehorende posities definitief verwijderd. Weet u zeker dat u het volgende wilt verwijderen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletePOITypeSuffix" xml:space="preserve">
+    <value>POI-type?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationRoutingPageTitle" xml:space="preserve">
+    <value>Navigatie naar post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StationRoutingHeader" xml:space="preserve">
+    <value>Route naar post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DistanceLabel" xml:space="preserve">
+    <value>Afstand:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DurationLabel" xml:space="preserve">
+    <value>Duur:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewTypePageTitle" xml:space="preserve">
+    <value>Type bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewTypeHeader" xml:space="preserve">
+    <value>Type bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMap" xml:space="preserve">
+    <value>Kaart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabInformation" xml:space="preserve">
+    <value>Informatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabList" xml:space="preserve">
+    <value>Lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="True" xml:space="preserve">
+    <value>Waar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="False" xml:space="preserve">
+    <value>Onwaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolPolygon" xml:space="preserve">
+    <value>Veelhoek tekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolRectangle" xml:space="preserve">
+    <value>Rechthoek tekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolLine" xml:space="preserve">
+    <value>Lijn tekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolPoint" xml:space="preserve">
+    <value>Markering plaatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolCircle" xml:space="preserve">
+    <value>Cirkel tekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolText" xml:space="preserve">
+    <value>Tekst toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolCut" xml:space="preserve">
+    <value>De geselecteerde vorm uitsnijden (teken het te verwijderen deel)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolRotate" xml:space="preserve">
+    <value>De geselecteerde vorm draaien (sleep op de kaart)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolSelect" xml:space="preserve">
+    <value>Selecteren en bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolDelete" xml:space="preserve">
+    <value>De geselecteerde vorm verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawToolClear" xml:space="preserve">
+    <value>Alle vormen verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawTextPrompt" xml:space="preserve">
+    <value>Weer te geven tekst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DrawSelectShapeFirst" xml:space="preserve">
+    <value>Selecteer eerst een vorm op de kaart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LayerElementsInvalid" xml:space="preserve">
+    <value>De vormen van de laag konden niet worden gelezen. Laad de pagina opnieuw en teken ze opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TrafficLayer" xml:space="preserve">
+    <value>Live verkeer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkTitle" xml:space="preserve">
+    <value>POI's verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkHelp" xml:space="preserve">
+    <value>Verwijder veel POI's tegelijk, bijvoorbeeld na het importeren van het verkeerde bestand. Vink rijen aan (het zoekvak verfijnt de lijst en het vakje in de kop vinkt elk resultaat aan) of verwijder elke POI in deze lijst. POI's die aan hydranten gekoppeld zijn, staan niet in de lijst en blijven behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkScopeSelected" xml:space="preserve">
+    <value>In de lijst aangevinkte POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkScopeAll" xml:space="preserve">
+    <value>Elke POI in deze lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkConfirmCount" xml:space="preserve">
+    <value>Typ het aantal te verwijderen POI's</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkConfirm" xml:space="preserve">
+    <value>{0} POI's verwijderen? Dit kan niet ongedaan worden gemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkCountMismatch" xml:space="preserve">
+    <value>Typ {0} ter bevestiging, het aantal POI's dat hiermee wordt verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkNoneSelected" xml:space="preserve">
+    <value>Vink in de lijst de te verwijderen POI's aan of kies een andere optie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkConfirmRequired" xml:space="preserve">
+    <value>Typ ter bevestiging het aantal te verwijderen POI's.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkDeleted" xml:space="preserve">
+    <value>{0:N0} POI's verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkSelectAll" xml:space="preserve">
+    <value>Elke POI selecteren die overeenkomt met de zoekopdracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiBulkSelectRow" xml:space="preserve">
+    <value>POI selecteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilities" xml:space="preserve">
+    <value>POI-voorzieningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilitiesHelp" xml:space="preserve">
+    <value>Voorzieningen zijn wat uw bestemmingen en andere interessepunten aanbieden, zoals een cathlab, stroke unit of traumacentrum. Vink ze aan bij elke POI; dispatchers zien ze bij het kiezen van een bestemming en kunnen er een als niet beschikbaar melden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilitiesPoiHelp" xml:space="preserve">
+    <value>Wat dit interessepunt aanbiedt. Dispatchers zien dit bij het kiezen van een bestemming.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPoiCapability" xml:space="preserve">
+    <value>Voorziening toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilityNamePlaceholder" xml:space="preserve">
+    <value>Naam van de voorziening, bijv. Cathlab</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Sorteervolgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilitySortHelp" xml:space="preserve">
+    <value>Voorzieningen worden gesorteerd op sorteervolgorde en daarna op naam. Laat de sorteervolgorde leeg om een voorziening achteraan toe te voegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPoiCapabilities" xml:space="preserve">
+    <value>Er zijn nog geen voorzieningen gedefinieerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManagePoiCapabilities" xml:space="preserve">
+    <value>Voorzieningen beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletePoiCapabilityConfirm" xml:space="preserve">
+    <value>De voorziening "{0}" verwijderen? Ze wordt verwijderd bij elke POI die ze aanbiedt ({1}) en uit elke beschikbaarheidsmelding.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilityNameRequired" xml:space="preserve">
+    <value>Voer een naam voor de voorziening in van maximaal {0} tekens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilityNameExists" xml:space="preserve">
+    <value>Er bestaat al een voorziening met de naam "{0}".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilitySaved" xml:space="preserve">
+    <value>Voorziening "{0}" opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilityDeleted" xml:space="preserve">
+    <value>Voorziening "{0}" verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiCapabilitySaveFailed" xml:space="preserve">
+    <value>De voorziening kon niet worden opgeslagen. Laad de pagina opnieuw en probeer het nog eens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationAvailability" xml:space="preserve">
+    <value>Beschikbaarheid van bestemmingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationAvailabilityHelp" xml:space="preserve">
+    <value>Leg vast wanneer een bestemming zoals een ziekenhuis beperkte capaciteit, omleiding of sluiting meldt, of dat een van haar voorzieningen niet beschikbaar is. Dispatchers zien dit bij het kiezen van de bestemming van een interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiType" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailability" xml:space="preserve">
+    <value>Beschikbaarheid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetPoiAvailability" xml:space="preserve">
+    <value>Beschikbaarheid instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDestinationPois" xml:space="preserve">
+    <value>Er zijn nog geen bestemmings-POI's. Markeer een POI-type als bestemming om de POI's ervan hier weer te geven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityOpen" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityLimited" xml:space="preserve">
+    <value>Beperkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityDiversion" xml:space="preserve">
+    <value>Omleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityClosed" xml:space="preserve">
+    <value>Gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityUnavailable" xml:space="preserve">
+    <value>Niet beschikbaar:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityUntil" xml:space="preserve">
+    <value>Tot {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityCurrent" xml:space="preserve">
+    <value>Huidig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilitySetOn" xml:space="preserve">
+    <value>Ingesteld op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityStatusHelp" xml:space="preserve">
+    <value>Open wist de melding. Beperkt neemt nog patiënten op met verminderde capaciteit; Omleiding vraagt ploegen elders heen te gaan tenzij er geen alternatief is; Gesloten neemt niemand op.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityUnavailableHelp" xml:space="preserve">
+    <value>Vink aan wat deze bestemming momenteel niet kan bieden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityNoCapabilities" xml:space="preserve">
+    <value>Voor deze bestemming zijn geen voorzieningen aangevinkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityNoteHelp" xml:space="preserve">
+    <value>Optioneel, maximaal {0} tekens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityExpires" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityExpiresHelp" xml:space="preserve">
+    <value>Wanneer de melding vervalt en de bestemming weer als open wordt weergegeven.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityExpiryNone" xml:space="preserve">
+    <value>Geen vervaltijd (tot wijziging)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityExpiryKeep" xml:space="preserve">
+    <value>Huidige behouden ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityExpiryOneHour" xml:space="preserve">
+    <value>Over 1 uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityExpiryHours" xml:space="preserve">
+    <value>Over {0} uur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityStatusInvalid" xml:space="preserve">
+    <value>Kies een beschikbaarheidsstatus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityNoteTooLong" xml:space="preserve">
+    <value>De notitie mag maximaal {0} tekens bevatten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilityExpiryInvalid" xml:space="preserve">
+    <value>Kies wanneer de melding vervalt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilitySaved" xml:space="preserve">
+    <value>Beschikbaarheid van {0} ingesteld op {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiAvailabilitySaveFailed" xml:space="preserve">
+    <value>De beschikbaarheid kon niet worden opgeslagen: de POI is geen bestemming meer. Laad de pagina opnieuw en probeer het nog eens.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManagePois" xml:space="preserve">
+    <value>POI's beheren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportFileRequired" xml:space="preserve">
+    <value>Kies een bestand om te uploaden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportFileTypeInvalid" xml:space="preserve">
+    <value>Bestandstype ({0}) kan niet als POI's worden geïmporteerd: upload een KML-, KMZ- of CSV-bestand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportFileTooLarge" xml:space="preserve">
+    <value>Het bestand is te groot: het moet kleiner zijn dan 10 MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportTypeRequired" xml:space="preserve">
+    <value>Kies het POI-type waarin u wilt importeren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportChooseType" xml:space="preserve">
+    <value>Kies een POI-type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNoValidRows" xml:space="preserve">
+    <value>Geen van de {0} items in het bestand heeft geldige coördinaten of een adres (controleer of breedtegraad en lengtegraad niet verwisseld of leeg zijn).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportNothingFound" xml:space="preserve">
+    <value>In het geüploade bestand zijn geen placemarks of rijen met coördinaten of een adres gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportDailyLimit" xml:space="preserve">
+    <value>Uw organisatie heeft de adresopzoekingen van vandaag opgebruikt; {0} items worden na {1} opgezocht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoiImportDailyLimitOne" xml:space="preserve">
+    <value>Uw organisatie heeft de adresopzoekingen van vandaag opgebruikt; {0} item wordt na {1} opgezocht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersTitle" xml:space="preserve">
+    <value>Lagen op interventiekaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHelp" xml:space="preserve">
+    <value>Kies met welke lagen de kaart begint wanneer iemand een interventie invoert of opent: nieuwe, bijgewerkte, gearchiveerde en geplande interventies op de website, en de kaart om de locatie van een interventie te kiezen in de apps. Een verborgen laag kan nog steeds worden ingeschakeld terwijl de kaart open is; de volgende interventie begint weer met deze keuzes. Andere kaarten veranderen niet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersColumn" xml:space="preserve">
+    <value>Op interventiekaarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHydrants" xml:space="preserve">
+    <value>Hydranten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersDefaultShown" xml:space="preserve">
+    <value>Zoals op andere kaarten (nu zichtbaar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersDefaultHidden" xml:space="preserve">
+    <value>Zoals op andere kaarten (nu verborgen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersShow" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersHide" xml:space="preserve">
+    <value>Verbergen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallMapLayersSaved" xml:space="preserve">
+    <value>De lagen op interventiekaarten zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

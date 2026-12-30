@@ -68,11 +68,11 @@
                         <table class="table table-user-information">
                             <tbody>
                                 <tr>
-                                    <td>@commonLocalizer["User"]:</td>
+                                    <td>@localizer["User"]:</td>
                                     <td>@Model.Profile.FullName.AsFirstNameLastName</td>
                                 </tr>
                                 <tr>
-                                    <td>@commonLocalizer["Group"]:</td>
+                                    <td>@localizer["GroupLabel"]:</td>
 
                                     @if (Model.Group != null)
                                     {
@@ -90,7 +90,7 @@
                                 @if (ClaimsAuthorizationHelper.CanViewPII())
                                 {
                                     <tr>
-                                        <td>@commonLocalizer["Email"]</td>
+                                        <td>@localizer["Email"]</td>
                                         <td><a href="mailto:@Model.User.Email">@Model.User.Email</a></td>
                                     </tr>
                                     <tr>
@@ -98,12 +98,12 @@
                                         <td>
                                             @if (!String.IsNullOrWhiteSpace(Model.Profile.HomeNumber))
                                             {
-                                                <span>@Model.Profile.HomeNumber (Home)</span>
+                                                <span>@Model.Profile.HomeNumber (@localizer["Home"])</span>
                                                 <br />
                                             }
                                             @if (!String.IsNullOrWhiteSpace(Model.Profile.MobileNumber))
                                             {
-                                                <span>@Model.Profile.MobileNumber (Mobile)</span>
+                                                <span>@Model.Profile.MobileNumber (@localizer["Mobile"])</span>
                                             }
                                         </td>
                                     </tr>

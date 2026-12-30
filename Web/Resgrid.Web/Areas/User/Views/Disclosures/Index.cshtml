@@ -92,7 +92,7 @@
 													<span class="label label-danger">@localizer["Overdue"]</span>
 												}
 											</td>
-											<td><span class="label label-primary">@(((RmsDisclosureState)request.State).ToString())</span></td>
+											<td><span class="label label-primary">@BuiltInNames.ForEnum((RmsDisclosureState)request.State)</span></td>
 											<td>@Name(request.AssignedToUserId)</td>
 										</tr>
 									}

@@ -23,7 +23,7 @@ namespace Resgrid.Tests.Services
 	[TestFixture]
 	public class CertificationLocalizationTests
 	{
-		public static IEnumerable<string> Cultures => SupportedLocales.GetSupportedCultures();
+		public static IEnumerable<string> Cultures => Resgrid.Tests.Localization.LanguagesInProgress.CulturesFor("Areas/User/Certifications/Certifications");
 
 		[Test]
 		public void Certification_views_controllers_and_service_errors_resolve_real_resource_keys()
@@ -83,6 +83,7 @@ namespace Resgrid.Tests.Services
 			["de"] = new[] { "Status", "TypeCode", "AppliesToPerson" },
 			["es"] = new[] { "CategoryIndustrial" },
 			["fr"] = new[] { "Certifications", "Description", "Notes", "Date", "TypeCode", "TypeName", "Notifications" },
+			["nl"] = new[] { "CategoryEMS", "Dashboard", "Status", "TypeCode", "TypeName" },
 			["it"] = new[] { "File" },
 			["pl"] = new[] { "Status" },
 			["sv"] = new[] { "Status", "AppliesToPerson" },

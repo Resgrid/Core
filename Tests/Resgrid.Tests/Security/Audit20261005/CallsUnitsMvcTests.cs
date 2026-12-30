@@ -517,6 +517,27 @@ namespace Resgrid.Tests.Security.Audit20261005
 			M<IGeoLocationProvider>().Verify(x => x.GetCoordinatesFromW3W("filled.count.soap"), allowed ? Times.Once() : Times.Never());
 		}
 
+		[TestCase("https://qaapp.resgrid.dev", true, true)]
+		[TestCase("https://qaapp.resgrid.dev", false, false)]
+		[TestCase("https://resgrid.local", true, false)] // self-hosted: the free plan, its own provider account
+		public async Task Word_lookups_count_against_the_plans_own_budget(string baseUrl, bool free, bool freeBudget)
+		{
+			M<ISubscriptionsService>().Setup(x => x.GetCurrentPlanForDepartmentAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new Plan { PlanId = free ? (int)Plans.FreePlanId : 9999 });
+			var configured = Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl;
+			Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl = baseUrl;
+			try
+			{
+				await Build<DispatchController>().GetCoordinatesFromW3W("filled.count.soap");
+			}
+			finally
+			{
+				Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl = configured;
+			}
+
+			M<IDepartmentAbuseLimiter>().Verify(x => x.TryAcquireInteractiveLookupAsync(DepartmentId, freeBudget, It.IsAny<CancellationToken>()), Times.Once);
+		}
+
 		[Test]
 		public async Task ReOpenCall_is_refused_without_the_close_call_rule()
 		{

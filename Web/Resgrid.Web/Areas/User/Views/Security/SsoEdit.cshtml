@@ -2,6 +2,7 @@
 @using Resgrid.Config
 @model Resgrid.Web.Areas.User.Models.Security.SsoConfigEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Security.Security> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + (Model.IsNew ? localizer["SsoEditPageTitleNew"].Value : localizer["SsoEditPageTitleEdit"].Value);
     var isOidc = string.Equals(Model.ProviderType, "oidc", StringComparison.OrdinalIgnoreCase);
@@ -11,8 +12,8 @@
     <div class="col-sm-6">
         <h2><i class="fa fa-key"></i> @(Model.IsNew ? localizer["SsoEditPageTitleNew"] : localizer["SsoEditPageTitleEdit"])</h2>
         <ol class="breadcrumb">
-            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a></li>
-            <li><a asp-controller="Security" asp-action="Index" asp-route-area="User">Security</a></li>
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Security" asp-action="Index" asp-route-area="User">@localizer["StepUpSecurityBreadcrumb"]</a></li>
             <li><a asp-controller="Security" asp-action="Sso" asp-route-area="User">@localizer["SsoBreadcrumb"]</a></li>
             <li class="active"><strong>@(Model.IsNew ? localizer["SsoEditBreadcrumbNew"] : localizer["SsoEditBreadcrumbEdit"])</strong></li>
         </ol>
@@ -305,7 +306,7 @@
                                     <i class="fa fa-google"></i> Google Workspace
                                 </button>
                                 <button type="button" class="btn btn-xs btn-default m-b-xs" onclick="fillMapping('adfs')">
-                                    <i class="fa fa-server"></i> AD FS / Generic SAML
+                                    <i class="fa fa-server"></i> @screenText["Security.SsoAdfsGeneric"]
                                 </button>
 
                                 <h5 class="m-t-md">@localizer["SsoEditFieldMappingHeader"]</h5>

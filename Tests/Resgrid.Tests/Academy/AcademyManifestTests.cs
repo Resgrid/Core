@@ -201,7 +201,7 @@ namespace Resgrid.Tests.Academy
 					maps.AddRange(question.Options.Select(o => (lesson.Id + "." + question.Key + "." + o.Key, o.Text)));
 				}
 				foreach (var (name, map) in maps)
-					foreach (var locale in Resgrid.Localization.SupportedLocales.GetSupportedCultures())
+					foreach (var locale in Resgrid.Tests.Localization.LanguagesInProgress.CompleteCultures())
 						map.TryGetValue(locale, out var value).Should().BeTrue(name + " is missing " + locale);
 			}
 		}
@@ -209,7 +209,7 @@ namespace Resgrid.Tests.Academy
 		[Test]
 		public void Tours_and_releases_are_translated_and_open_existing_pages()
 		{
-			var locales = Resgrid.Localization.SupportedLocales.GetSupportedCultures().ToList();
+			var locales = Resgrid.Tests.Localization.LanguagesInProgress.CompleteCultures().ToList();
 			var assembly = typeof(Resgrid.Web.Areas.User.Controllers.HelpController).Assembly;
 			void Page(AcademyManifestPage page, string owner)
 			{
@@ -548,6 +548,28 @@ namespace Resgrid.Tests.Academy
 			var videos = _world.Lessons.Rows.Where(l => l.Kind == (int)LmsLessonKinds.Video).ToList();
 			videos.Should().HaveCount(AcademyCourseManifest.Courses.Count).And.OnlyContain(l => l.VideoUrl.StartsWith("https://media.station.local/academy/"));
 			videos.Should().OnlyContain(l => LmsCaptionTrack.Parse(l.CaptionTracksJson).All(t => t.Url.StartsWith("https://media.station.local/academy/")));
+		}
+
+		[Test]
+		public async Task A_language_added_after_the_first_seed_reaches_the_stored_questions_without_a_new_version()
+		{
+			await _world.Academy.EnsureSeededAsync();
+			var versions = _world.Versions.Rows.Count;
+			var question = _world.Questions.Rows.First(q => q.SystemKey.StartsWith("05-calls."));
+			var complete = question.TranslationsJson;
+			var english = question.Text;
+			question.TranslationsJson = "{\"de\":{\"Text\":\"alt\",\"Options\":{}}}";
+
+			var definition = AcademyCourseManifest.Find("05-calls");
+			(await _world.Academy.SeedCourseAsync(definition, CancellationToken.None)).Should().BeFalse("a translation is not a new version");
+
+			question = _world.Questions.Rows.Single(q => q.SystemKey == question.SystemKey);
+			question.TranslationsJson.Should().Be(complete).And.Contain("\"nl\"");
+			question.Text.Should().Be(english);
+			_world.Versions.Rows.Count.Should().Be(versions);
+			var updated = question.UpdatedOn;
+			await _world.Academy.SeedCourseAsync(definition, CancellationToken.None);
+			_world.Questions.Rows.Single(q => q.SystemKey == question.SystemKey).UpdatedOn.Should().Be(updated, "nothing is written when the translations match");
 		}
 
 		[Test]

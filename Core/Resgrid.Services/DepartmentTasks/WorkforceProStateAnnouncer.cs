@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -32,16 +33,29 @@ namespace Resgrid.Services
 		private readonly IAuditLogsRepository _audit;
 		private readonly IEventAggregator _events;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly IDepartmentsService _departments;
 		private readonly TimeProvider _clock;
 
 		public WorkforceProStateAnnouncer(IWorkforceProAccessService access, IWorkforceProAddonStatesRepository states, IAuditLogsRepository audit, IEventAggregator events,
-			IUnitOfWork unitOfWork, TimeProvider clock = null)
+			IUnitOfWork unitOfWork, IDepartmentsService departments, TimeProvider clock = null)
 		{
-			_access = access; _states = states; _audit = audit; _events = events; _unitOfWork = unitOfWork;
+			_access = access; _states = states; _audit = audit; _events = events; _unitOfWork = unitOfWork; _departments = departments;
 			_clock = clock ?? TimeProvider.System;
 		}
 
 		public Task<List<int>> DepartmentsAsync(int afterDepartmentId, int take = 500) => _states.DepartmentIdsAsync(afterDepartmentId, Math.Clamp(take, 1, 5000));
+
+		public async Task<List<int>> SweepDepartmentsAsync(int afterDepartmentId, int take = 500)
+		{
+			if (!Config.SelfHostedMode.IsActive)
+				return await DepartmentsAsync(afterDepartmentId, take);
+
+			// Self-hosted (G2): Workforce Pro never records billing state there, so the state rows name no department. A self-hosted server
+			// holds a handful of departments; the pay and bid sweeps ask the gate for each one and skip any that is not licensed.
+			var all = await _departments.GetAllAsync() ?? new List<Department>();
+			return all.Where(d => d != null && d.DepartmentId > afterDepartmentId).Select(d => d.DepartmentId).Distinct()
+				.OrderBy(id => id).Take(Math.Clamp(take, 1, 5000)).ToList();
+		}
 
 		/// <summary>The state announced for the gate's answer; null when nothing may be concluded (not offered, billing unknown).</summary>
 		public static WorkforceProSubscriptionStates? Announced(WorkforceProAccess access)

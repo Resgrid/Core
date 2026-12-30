@@ -22,11 +22,21 @@ namespace Resgrid.Web.Services.Controllers.v4
 	public class RecordPermitsController : RecordsPreventionApiControllerBase
 	{
 		private readonly IRecordsPermitsService _permits;
+		private readonly ISignaturePointService _signaturePoints;
+		private readonly IMfaEvidenceService _mfaEvidence;
+		private readonly IMfaPolicyService _mfaPolicy;
 
-		public RecordPermitsController(IRecordsPermitsService permits, IRecordsCutoverService cutover) : base(cutover)
+		public RecordPermitsController(IRecordsPermitsService permits, IRecordsCutoverService cutover, ISignaturePointService signaturePoints = null,
+			IMfaEvidenceService mfaEvidence = null, IMfaPolicyService mfaPolicy = null) : base(cutover)
 		{
 			_permits = permits;
+			_signaturePoints = signaturePoints;
+			_mfaEvidence = mfaEvidence;
+			_mfaPolicy = mfaPolicy;
 		}
+
+		/// <summary>The 400 title when Transition(Issued) carries dates: issuing by signature uses the dates saved on the permit (Update) or its type's validity.</summary>
+		public const string IssueDatesOnPermit = "permit_issue_dates_on_permit";
 
 		[HttpGet("Types")]
 		[Authorize(Policy = ResgridResources.Record_View)]
@@ -113,7 +123,20 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			if (!await FlagOnAsync()) return NotFound();
 			if (input == null) return BadRequest();
-			try { return Ok(Done(new PermitSavedResult { Data = RecordsRms5ApiMapper.ToPermit(await _permits.TransitionAsync(DepartmentId, UserId, input.PermitId, (RmsPermitState)input.TargetState, input.Reason, input.EffectiveOn, input.ExpiresOn, cancellationToken)), PageSize = 1 })); }
+			try
+			{
+				// §20: issuing a permit is an L2 signature (PermitIssuance); the point checks the prevention admin, signs, then issues with the
+				// dates saved on the permit or its type's validity. Without a fresh step-up the call is refused with
+				// records_signature_step_up_required so the app steps up and retries.
+				if ((RmsPermitState)input.TargetState == RmsPermitState.Issued && _signaturePoints != null && _signaturePoints.IsRegistered(SignatureSubjectKinds.PermitIssuance))
+				{
+					if (input.EffectiveOn.HasValue || input.ExpiresOn.HasValue)
+						throw new ArgumentException(IssueDatesOnPermit);
+					await SignAtPointAsync(_signaturePoints, _mfaEvidence, _mfaPolicy, SignatureSubjectKinds.PermitIssuance, input.PermitId, cancellationToken);
+					return Ok(Done(new PermitSavedResult { Data = RecordsRms5ApiMapper.ToPermit((await _permits.GetAsync(DepartmentId, UserId, input.PermitId))?.Permit), PageSize = 1 }));
+				}
+				return Ok(Done(new PermitSavedResult { Data = RecordsRms5ApiMapper.ToPermit(await _permits.TransitionAsync(DepartmentId, UserId, input.PermitId, (RmsPermitState)input.TargetState, input.Reason, input.EffectiveOn, input.ExpiresOn, cancellationToken)), PageSize = 1 }));
+			}
 			catch (Exception ex) { return Fail(ex); }
 		}
 

@@ -43,6 +43,13 @@ namespace Resgrid.Model.Services
 		Task<MfaEvidence> GetLatestReauthenticationAsync(string userId, string sessionKey, long currentGeneration,
 			CancellationToken cancellationToken = default);
 
+		/// <summary>
+		/// True when the account's password was confirmed in this session so this department's SSO provider may link to the account
+		/// (<see cref="MfaEvidencePurpose.SsoLink"/>). No other check accepts that confirmation.
+		/// </summary>
+		Task<bool> HasSsoLinkConfirmationAsync(string userId, string sessionKey, long currentGeneration, int departmentId,
+			CancellationToken cancellationToken = default);
+
 		/// <summary>Retires every piece of evidence for the user (MFA turned off or replaced, factors recovered).</summary>
 		Task RevokeForUserAsync(string userId, CancellationToken cancellationToken = default);
 

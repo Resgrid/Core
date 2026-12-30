@@ -1,5 +1,6 @@
 ﻿@using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Types.EditUnitTypeView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DepartmentTypes> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Mapping.MapIconLegend> legendStrings
 @{
@@ -86,27 +87,27 @@
                                 @* asp-for lets the option tag helper mark the saved icon as selected; a plain select always
                                    showed Default, so saving the page cleared the icon. *@
                                 <select asp-for="UnitTypeIcon">
-                                    <option value="-1">Default</option>
-                                    <option value="20">Aircraft</option>
-                                    <option value="21">Ambulance</option>
-                                    <option value="22">Bulldozer</option>
-                                    <option value="23">Bus</option>
-                                    <option value="24">Car</option>
-                                    <option value="25">Car Two</option>
-                                    <option value="26">Check</option>
-                                    <option value="27">Flag</option>
-                                    <option value="28">FourByFour</option>
-                                    <option value="29">Group</option>
-                                    <option value="30">Helicopter</option>
-                                    <option value="31">Motorcycle</option>
-                                    <option value="32">Pickup</option>
-                                    <option value="33">Camper</option>
-                                    <option value="34">Plowtruck</option>
-                                    <option value="35">Tires</option>
-                                    <option value="36">Truck</option>
-                                    <option value="37">Van</option>
-                                    <option value="38">Velocimeter</option>
-                                    <option value="39">Watercraft</option>
+                                    <option value="-1">@commonLocalizer["Default"]</option>
+                                    <option value="20" data-image="aircraft">@screenText["Types.IconAircraft"]</option>
+                                    <option value="21" data-image="ambulance">@screenText["Types.IconAmbulance"]</option>
+                                    <option value="22" data-image="bulldozer">@screenText["Types.IconBulldozer"]</option>
+                                    <option value="23" data-image="bus">@screenText["Types.IconBus"]</option>
+                                    <option value="24" data-image="car">@screenText["Types.IconCar"]</option>
+                                    <option value="25" data-image="cartwo">@screenText["Types.IconCarTwo"]</option>
+                                    <option value="26" data-image="check">@screenText["Types.IconCheck"]</option>
+                                    <option value="27" data-image="flag">@screenText["Types.IconFlag"]</option>
+                                    <option value="28" data-image="fourbyfour">@screenText["Types.IconFourByFour"]</option>
+                                    <option value="29" data-image="group">@screenText["Types.IconGroup"]</option>
+                                    <option value="30" data-image="helicopter">@screenText["Types.IconHelicopter"]</option>
+                                    <option value="31" data-image="motorcycle">@screenText["Types.IconMotorcycle"]</option>
+                                    <option value="32" data-image="pickup">@screenText["Types.IconPickup"]</option>
+                                    <option value="33" data-image="camper">@screenText["Types.IconCamper"]</option>
+                                    <option value="34" data-image="plowtruck">@screenText["Types.IconPlowtruck"]</option>
+                                    <option value="35" data-image="tires">@screenText["Types.IconTires"]</option>
+                                    <option value="36" data-image="truck">@screenText["Types.IconTruck"]</option>
+                                    <option value="37" data-image="van">@screenText["Types.IconVan"]</option>
+                                    <option value="38" data-image="velocimeter">@screenText["Types.IconVelocimeter"]</option>
+                                    <option value="39" data-image="watercraft">@screenText["Types.IconWatercraft"]</option>
                                 </select>
                             </div>
                             <div class="col-sm-2"><img id="newUnitTypePreview" style="height: 37px; width: 32px;"></div>
@@ -147,7 +148,7 @@
         $('#UnitTypeIcon').on('change', function() {
           if (this.value >= 0) {
             $('#newUnitTypePreview').show();
-            let text = $( "#UnitTypeIcon option:selected" ).text().replace(/\s/g, '').toLowerCase();
+            let text = $("#UnitTypeIcon option:selected").data("image");
             $("#newUnitTypePreview").attr("src", "/images/Mapping/" + text + ".png");
           } else {
               $('#newUnitTypePreview').hide();

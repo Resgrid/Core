@@ -250,6 +250,9 @@ namespace Resgrid.Services
 
 			public double? DistanceMeters { get; set; }
 
+			/// <summary>In an external group by the unit's own station, or the person's own group.</summary>
+			public bool IsExternal { get; set; }
+
 			public double? EtaSeconds { get; set; }
 
 			public EtaSources EtaSource { get; set; }
@@ -270,6 +273,9 @@ namespace Resgrid.Services
 		private sealed class UnitCandidate : Candidate
 		{
 			public Unit Unit { get; set; }
+
+			/// <summary>The station the unit works from now (<see cref="UnitResponseOrigin.OperatingStationId"/>), else its own.</summary>
+			public int? StationGroupId { get; set; }
 
 			public string StatusText { get; set; }
 
@@ -300,7 +306,7 @@ namespace Resgrid.Services
 				DepartmentGroup station = null;
 				DepartmentGroup parent = null;
 
-				if (Unit.StationGroupId.HasValue && groupsById.TryGetValue(Unit.StationGroupId.Value, out station) && station.ParentDepartmentGroupId.HasValue)
+				if (StationGroupId.HasValue && groupsById.TryGetValue(StationGroupId.Value, out station) && station.ParentDepartmentGroupId.HasValue)
 					groupsById.TryGetValue(station.ParentDepartmentGroupId.Value, out parent);
 
 				var ancestors = station == null ? new List<int>() : DepartmentGroupHierarchy.GetAncestorIds(groups, station.DepartmentGroupId);
@@ -310,10 +316,11 @@ namespace Resgrid.Services
 					UnitId = Unit.UnitId,
 					Name = Unit.Name,
 					UnitType = Unit.Type,
-					DepartmentGroupId = Unit.StationGroupId,
+					DepartmentGroupId = StationGroupId,
 					GroupName = station?.Name,
 					ParentGroupId = parent?.DepartmentGroupId,
 					ParentGroupName = parent?.Name,
+					IsExternal = IsExternal,
 					IncidentInGroupBoundary = station != null && boundaryGroupIds.Contains(station.DepartmentGroupId),
 					IncidentInParentBoundary = ancestors.Any(boundaryGroupIds.Contains),
 					StatusText = StatusText,
@@ -374,6 +381,7 @@ namespace Resgrid.Services
 					Name = Person.Name,
 					DepartmentGroupId = CoveringGroupId,
 					GroupName = GroupName,
+					IsExternal = IsExternal,
 					UnitId = Person.UnitId,
 					UnitName = Person.UnitName,
 					StatusText = Person.StatusText,
@@ -555,9 +563,22 @@ namespace Resgrid.Services
 				.GroupBy(l => l.UnitId)
 				.ToDictionary(g => g.Key, g => g.OrderByDescending(l => l.Timestamp).First());
 			var stationPoints = new Dictionary<int, GeoMath.GeoPoint?>();
+			var externalGroupIds = DepartmentGroupHierarchy.GetExternalGroupIds(groupsById.Values);
+
+			async Task<GeoMath.GeoPoint?> stationPointAsync(int? stationGroupId)
+			{
+				if (!stationGroupId.HasValue || !groupsById.TryGetValue(stationGroupId.Value, out var station))
+					return null;
+
+				if (!stationPoints.TryGetValue(station.DepartmentGroupId, out var point))
+					stationPoints[station.DepartmentGroupId] = point = await _geoService.GetStationCoordinatesAsync(station);
+
+				return point;
+			}
 
 			foreach (var unit in units)
 			{
+				// Who may see the unit follows its own station, never the one it works from today.
 				if (!scope.IncludesGroup(unit.StationGroupId))
 					continue;
 
@@ -567,30 +588,35 @@ namespace Resgrid.Services
 				var stateId = stateByUnit.TryGetValue(unit.UnitId, out var state) ? state.State : (int)UnitStateTypes.Available;
 				var isCustom = customDetails.ContainsKey(stateId);
 				var statusColors = UnitStatusColors.Resolve(stateId, customDetails, defaultDetails);
+				var placement = UnitResponseOrigin.ReadStatus(state, customDetails);
 
 				var candidate = new UnitCandidate
 				{
 					Unit = unit,
+					StationGroupId = UnitResponseOrigin.OperatingStationId(unit, placement, groupsById),
+					IsExternal = unit.StationGroupId.HasValue && externalGroupIds.Contains(unit.StationGroupId.Value),
 					StatusText = GetUnitStatusText(stateId, isCustom, customDetails),
 					StatusColor = statusColors.Color,
 					StatusTextColor = statusColors.TextColor,
 					IsAvailable = IsUnitAvailable(stateId, isCustom, customDetails)
 				};
 
-				var inQuarters = UnitResponseOrigin.IsInQuarters(stateId, customDetails);
 				locationByUnit.TryGetValue(unit.UnitId, out var location);
 				var liveFix = location != null ? new GeoMath.GeoPoint((double)location.Latitude, (double)location.Longitude) : (GeoMath.GeoPoint?)null;
 
 				// In quarters, or no GPS on the unit: it is taken to be at its station, which is public knowledge, not a
 				// tracked position. Looked up only then, since a station without stored coordinates is geocoded.
 				GeoMath.GeoPoint? stationPoint = null;
-				if ((inQuarters || liveFix == null) && unit.StationGroupId.HasValue && groupsById.TryGetValue(unit.StationGroupId.Value, out var station))
+				if (placement.InQuarters || liveFix == null)
 				{
-					if (!stationPoints.TryGetValue(station.DepartmentGroupId, out stationPoint))
-						stationPoints[station.DepartmentGroupId] = stationPoint = await _geoService.GetStationCoordinatesAsync(station);
+					stationPoint = await stationPointAsync(candidate.StationGroupId);
+
+					// As in the run card engine: a named station with no coordinates falls back to the unit's own.
+					if (stationPoint == null && liveFix == null)
+						stationPoint = await stationPointAsync(unit.StationGroupId);
 				}
 
-				var origin = UnitResponseOrigin.Resolve(inQuarters, liveFix, stationPoint, config);
+				var origin = UnitResponseOrigin.Resolve(placement.InQuarters, liveFix, stationPoint, config, placement.TurnoutSeconds);
 
 				if (origin.Point.HasValue)
 				{
@@ -617,6 +643,7 @@ namespace Resgrid.Services
 			Dictionary<string, Person> people, Dictionary<int, DepartmentGroup> groupsById)
 		{
 			var candidates = new List<PersonnelCandidate>();
+			var externalGroupIds = DepartmentGroupHierarchy.GetExternalGroupIds(groupsById.Values);
 
 			foreach (var person in people.Values)
 			{
@@ -630,6 +657,7 @@ namespace Resgrid.Services
 				{
 					Person = person,
 					CoveringGroupId = person.CoveringGroupId,
+					IsExternal = person.HomeGroupId.HasValue && externalGroupIds.Contains(person.HomeGroupId.Value),
 					GroupName = person.CoveringGroupId.HasValue && groupsById.TryGetValue(person.CoveringGroupId.Value, out var group) ? group.Name : null,
 					IsAvailable = person.IsAvailable
 				};
@@ -700,14 +728,15 @@ namespace Resgrid.Services
 			var groups = units.Where(Routable)
 				.GroupBy(UnitTypeKey, StringComparer.OrdinalIgnoreCase)
 				.Select(g => g
-					.OrderBy(c => config.RanksByDistance ? c.DistanceMeters.Value : UnitResponseOrigin.RankingSeconds(c.ResponseSeconds))
+					.OrderBy(c => config.OwnResourcesFirst && c.IsExternal ? 1 : 0)
+					.ThenBy(c => config.RanksByDistance ? c.DistanceMeters.Value : UnitResponseOrigin.RankingSeconds(c.ResponseSeconds))
 					.ThenBy(c => c.DistanceMeters.Value)
 					.Take(perGroup)
 					.Cast<Candidate>()
 					.ToList())
 				.OrderBy(g => g[0].DistanceMeters.Value)
 				.ToList();
-			groups.Add(personnel.Where(Routable).OrderBy(c => c.DistanceMeters.Value).Take(perGroup).Cast<Candidate>().ToList());
+			groups.Add(personnel.Where(Routable).OrderBy(c => config.OwnResourcesFirst && c.IsExternal ? 1 : 0).ThenBy(c => c.DistanceMeters.Value).Take(perGroup).Cast<Candidate>().ToList());
 
 			// A unit with a vehicle size and weight is routed with it (plan §10.3, owner Q2), so it is never ranked on a road it
 			// cannot use; units without limits and responders share plain driving times.

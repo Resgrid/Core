@@ -1251,6 +1251,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>Ingen enhet har startat den här rutten ännu.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Kartlager</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>Anläggningskartor</value>
   </data>

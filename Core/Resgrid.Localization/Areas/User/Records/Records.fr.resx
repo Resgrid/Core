@@ -1001,7 +1001,10 @@
   <data name="DefaultRedactionProfile" xml:space="preserve"><value>Profil de caviardage par défaut</value></data>
   <data name="DefaultRedactionProfileHelp" xml:space="preserve"><value>Appliqué à une nouvelle demande sauf si l'agent en choisit un autre.</value></data>
   <data name="DisclosureReleaseApprover" xml:space="preserve"><value>Approbateur de la diffusion</value></data>
-  <data name="DisclosureReleaseApproverHelp" xml:space="preserve"><value>Le membre qui libère les dossiers produits. Laisser vide pour tout administrateur du service.</value></data>
+  <data name="DisclosureReleaseApproverHelp" xml:space="preserve">
+    <value>Le membre qui doit approuver par sa signature chaque dossier produit avant sa diffusion. Laisser vide pour que tout administrateur du service puisse le libérer sans cette approbation.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DisclosureApproverAnyAdmin" xml:space="preserve"><value>Tout administrateur du service</value></data>
   <data name="RedactionProfileStandard" xml:space="preserve"><value>Standard - retenir le contenu restreint</value></data>
   <data name="RedactionProfileNoPersonalIdentifiers" xml:space="preserve"><value>Sans identifiants personnels - retenir aussi l'identité des participants</value></data>
@@ -2785,5 +2788,41 @@
   </data>
   <data name="BulkDeliveryLimitReached" xml:space="preserve">
     <value>Il n'a pas été envoyé par e-mail : votre service a atteint sa limite d'envoi pour le moment. Téléchargez-le plutôt.</value>
+  </data>
+  <data name="ApprovalSignsHelp" xml:space="preserve">
+    <value>Approuver le rapport d'un autre membre est une signature : vous vérifiez à nouveau votre identité et la signature est liée à cette révision.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveAndFinalize" xml:space="preserve">
+    <value>Approuver et finaliser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalStepUpRequired" xml:space="preserve">
+    <value>L'approbation de ce rapport exige une nouvelle vérification d'identité (vérification renforcée ou clé d'accès). Utilisez à nouveau Approuver et finaliser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisclosureReleaseApprovalRequired" xml:space="preserve">
+    <value>Ce dossier ne peut pas être libéré tant que l'approbateur de la diffusion ne l'a pas signé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueBySignature" xml:space="preserve">
+    <value>Émettez le permis en le signant dans le panneau d'émission de la page du permis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitIssueSignatureHelp" xml:space="preserve">
+    <value>La signature émet le permis. Il prend effet à sa date d'effet enregistrée (ou le jour de la signature) et court jusqu'à sa date d'expiration enregistrée (ou pour la validité du type de permis). Définissez les dates avec Modifier avant de signer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveOnHelp" xml:space="preserve">
+    <value>Laisser vide pour que le permis prenne effet le jour de son émission.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsApproveBySignature" xml:space="preserve">
+    <value>Approuvez les conclusions en les signant dans le panneau d'approbation de la page du dossier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConnectorTermsReferenceRequired" xml:space="preserve">
+    <value>Indiquez où se trouvent les conditions de la source avant de les accepter.</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

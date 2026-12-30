@@ -4,6 +4,15 @@
 	var type = (IntakeChannelTypes)Model.ChannelType;
 	var title = Model.IsNew ? localizer["AddChannel"] : localizer["EditChannel"];
 	ViewBag.Title = "Resgrid | " + title;
+	var isPhoneLine = type == IntakeChannelTypes.Sms || type == IntakeChannelTypes.Voice;
+	// A channel whose number lapsed or was released keeps showing it: it can be edited while off, but not turned on.
+	var keepsOldNumber = isPhoneLine && !Model.IsNew && !String.IsNullOrWhiteSpace(Model.Address) && !Model.ProvisionedNumbers.Contains(Model.Address);
+	var canSave = !isPhoneLine || Model.FreeNumbers.Any() || keepsOldNumber;
+	// A new channel starts on the first number still free, never on one another channel has.
+	if (isPhoneLine && String.IsNullOrWhiteSpace(Model.Address))
+	{
+		Model.Address = Model.FreeNumbers.FirstOrDefault();
+	}
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
@@ -46,12 +55,61 @@
 							</div>
 						</div>
 
+						<div class="form-group">
+							<label class="col-sm-3 control-label" asp-for="Description">@localizer["Description"]</label>
+							<div class="col-sm-6">
+								<textarea class="form-control" asp-for="Description" rows="2" maxlength="@IntakeChannel.MaxDescriptionLength"></textarea>
+								<span class="help-block m-b-none">@localizer["DescriptionHelp"]</span>
+							</div>
+						</div>
+
 						@if (type != IntakeChannelTypes.Webhook)
 						{
 							<div class="form-group">
 								<label class="col-sm-3 control-label" asp-for="Address">@localizer["Address"]</label>
 								<div class="col-sm-6">
-									<input type="text" class="form-control" asp-for="Address" maxlength="@IntakeChannel.MaxAddressLength" required />
+									@if (type == IntakeChannelTypes.Email)
+									{
+										<div class="input-group">
+											<input type="text" class="form-control" asp-for="Address" maxlength="@IntakeChannel.MaxAddressLength" required />
+											<span class="input-group-addon">@("@" + Model.EmailDomain)</span>
+										</div>
+									}
+									else if (isPhoneLine)
+									{
+										@if (canSave)
+										{
+											<select class="form-control" asp-for="Address" required>
+												@foreach (var number in Model.ProvisionedNumbers)
+												{
+													var usedBy = Model.NumbersInUse.GetValueOrDefault(number);
+													<option value="@number" disabled="@(usedBy != null)">@(usedBy == null ? number : localizer["NumberUsedBy", number, usedBy].Value)</option>
+												}
+												@if (keepsOldNumber)
+												{
+													<option value="@Model.Address">@Model.Address</option>
+												}
+											</select>
+										}
+										@if (!Model.ProvisionedNumbers.Any())
+										{
+											<div class="alert alert-warning" id="intakeNoProvisionedNumber" style="@(canSave ? "margin-top:10px;" : null)">
+												@localizer["NoProvisionedNumber"]
+												<a asp-controller="DedicatedNumber" asp-action="Index" asp-route-area="User">@localizer["ProvisionNumberLink"]</a>
+											</div>
+										}
+										else if (!Model.FreeNumbers.Any() && Model.IsNew)
+										{
+											<div class="alert alert-warning" id="intakeAllNumbersUsed">
+												@localizer["AllNumbersUsed"]
+												<a asp-controller="DedicatedNumber" asp-action="Index" asp-route-area="User">@localizer["ProvisionNumberLink"]</a>
+											</div>
+										}
+									}
+									else
+									{
+										<input type="text" class="form-control" asp-for="Address" maxlength="@IntakeChannel.MaxAddressLength" required />
+									}
 									<span class="help-block m-b-none">
 										@if (type == IntakeChannelTypes.Email)
 										{
@@ -190,7 +248,7 @@
 						<div class="form-group">
 							<div class="col-sm-offset-3 col-sm-6">
 								<a class="btn btn-default" asp-controller="IntakeChannels" asp-action="Index" asp-route-area="User">@localizer["Cancel"]</a>
-								<button type="submit" class="btn btn-primary">@localizer["Save"]</button>
+								<button type="submit" class="btn btn-primary" disabled="@(!canSave)">@localizer["Save"]</button>
 							</div>
 						</div>
 					</form>

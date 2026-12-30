@@ -245,7 +245,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ShiftId = shift.ShiftId,
 				ShiftName = shift.Name,
 				Date = Iso(day.Day.Date),
-				DateText = day.Day.ToString("D", CultureInfo.CurrentCulture),
+				DateText = day.Day.ToString("D", CultureInfo.CurrentUICulture),
 				BoardUrl = Url.Action(nameof(Board), "ShiftWorkspace", new { area = "User" }),
 				CanEditShift = HasShiftClaim(ResgridClaimTypes.Actions.Update) && scope.CanManageShift(shift),
 				CanSaveTemplate = scope.CanSuperviseShift(shift),

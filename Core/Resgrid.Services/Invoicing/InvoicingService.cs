@@ -788,26 +788,24 @@ namespace Resgrid.Services.Invoicing
 		{
 			const int pageSize = 1000;
 			var count = 0;
-			var skip = 0;
+			Invoice last = null;
 			var enabledByDepartment = new Dictionary<int, bool>();
 			var todayByDepartment = new Dictionary<int, DateTime>();
 			while (true)
 			{
-				var candidates = (await _invoices.GetOverdueCandidatesAsync(asOfUtc, skip, pageSize))?.ToList() ?? new List<Invoice>();
+				var candidates = (await _invoices.GetOverdueCandidatesAsync(asOfUtc, last?.DueOn, last?.InvoiceId, pageSize))?.ToList() ?? new List<Invoice>();
 				foreach (var invoice in candidates)
 				{
 					cancellationToken.ThrowIfCancellationRequested();
-					var marked = false;
 					// One invoice that fails never holds back the ones after it.
-					try { marked = await MarkOverdueAsync(invoice); }
+					try { if (await MarkOverdueAsync(invoice)) count++; }
 					catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
 					catch (Exception ex) { Logging.LogException(ex, $"Invoice {invoice.InvoiceId} could not be marked overdue."); }
-
-					// A marked invoice leaves the candidate set; the ones that stay (no entitlement, not due yet locally, failed) are stepped over.
-					if (marked) count++;
-					else skip++;
 				}
 				if (candidates.Count < pageSize) return count;
+
+				// The next page starts after this one's last invoice, so invoices leaving the set (marked here, or paid meanwhile) move nothing past it.
+				last = candidates[^1];
 			}
 
 			async Task<bool> MarkOverdueAsync(Invoice invoice)

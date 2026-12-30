@@ -1,0 +1,793 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Openbare omstandigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Openbare omstandigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffIntro" xml:space="preserve">
+    <value>Stel de huidige omstandigheden van elke locatie in en publiceer berichten. Niveaus, gevaren, openbare notities en berichten zijn zichtbaar voor iedereen met de openbare link naar de omstandigheden van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPublicPage" xml:space="preserve">
+    <value>Openbare pagina openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSetUp" xml:space="preserve">
+    <value>De pagina met openbare omstandigheden is nog niet ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotSetUpAdmin" xml:space="preserve">
+    <value>Stel ze in via Instellingen: kies de locaties, de reeks niveaus en wat de pagina nog meer toont.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardOff" xml:space="preserve">
+    <value>De openbare pagina staat uit: de link toont niets. Een organisatiebeheerder kan ze inschakelen in Instellingen. Omstandigheden die u nu instelt, blijven bewaard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLocations" xml:space="preserve">
+    <value>Er staan nog geen locaties op de pagina. Een organisatiebeheerder kiest ze in Instellingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>verborgen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Laatst bijgewerkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverUpdated" xml:space="preserve">
+    <value>Nog geen omstandigheden ingesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>door {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level" xml:space="preserve">
+    <value>Niveau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLevel" xml:space="preserve">
+    <value>Niet ingesteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazards" xml:space="preserve">
+    <value>Gevaren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Openbare notitie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoteHelp" xml:space="preserve">
+    <value>Zichtbaar voor het publiek. Vermeld nooit namen, patiëntgegevens of iets over een interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Bijwerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Geschiedenis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notices" xml:space="preserve">
+    <value>Kennisgevingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNotices" xml:space="preserve">
+    <value>Geen actuele berichten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublishNotice" xml:space="preserve">
+    <value>Bericht publiceren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeSeverity" xml:space="preserve">
+    <value>Ernst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeTitle" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeBody" xml:space="preserve">
+    <value>Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeLocation" xml:space="preserve">
+    <value>Locatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeWhen" xml:space="preserve">
+    <value>Getoond</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholePage" xml:space="preserve">
+    <value>Hele pagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeStarts" xml:space="preserve">
+    <value>Begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeStartsHelp" xml:space="preserve">
+    <value>Leeg: nu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeExpires" xml:space="preserve">
+    <value>Verloopt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeExpiresHelp" xml:space="preserve">
+    <value>Leeg: tot verwijdering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoExpiry" xml:space="preserve">
+    <value>tot verwijdering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Scheduled" xml:space="preserve">
+    <value>gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Until" xml:space="preserve">
+    <value>Tot {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConditionSaved" xml:space="preserve">
+    <value>Omstandigheden bijgewerkt. De openbare pagina toont ze binnen een minuut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticePublished" xml:space="preserve">
+    <value>Bericht gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeRemoved" xml:space="preserve">
+    <value>Bericht verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLifeguardOn" xml:space="preserve">
+    <value>Redder van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLifeguardOff" xml:space="preserve">
+    <value>Geen redder van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingStaffedOn" xml:space="preserve">
+    <value>Bezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingStaffedOff" xml:space="preserve">
+    <value>Onbemand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingCount" xml:space="preserve">
+    <value>{0} van {1} posten bemand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Geschiedenis van de omstandigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Changed" xml:space="preserve">
+    <value>Gewijzigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangedBy" xml:space="preserve">
+    <value>Door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Nog geen wijzigingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Instellingen openbare omstandigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageSettings" xml:space="preserve">
+    <value>Openbare pagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Openbare pagina aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Uit: de link toont niets (een gewone "niet gevonden"). Aan: iedereen met de link ziet de onderstaande locaties, hun condities en berichten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Inleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntroHelp" xml:space="preserve">
+    <value>Een korte tekst bovenaan de pagina, bijvoorbeeld de uren waarop redders van dienst zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelSet" xml:space="preserve">
+    <value>Niveauset</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelSetHelp" xml:space="preserve">
+    <value>De niveaus waaruit medewerkers per locatie kiezen. Als u de set wijzigt, worden niveaus gewist die de nieuwe set niet heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelSet.beach-flags" xml:space="preserve">
+    <value>Waarschuwingsvlaggen op het strand (groen, geel, rood, dubbel rood)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelSet.open-caution-closed" xml:space="preserve">
+    <value>Open, opgelet, gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelSet.none" xml:space="preserve">
+    <value>Geen niveau (alleen gevaren en notities)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing" xml:space="preserve">
+    <value>Bezetting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingWording" xml:space="preserve">
+    <value>Bezetting tonen als</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingWording.Hidden" xml:space="preserve">
+    <value>Bezetting niet tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingWording.Lifeguard" xml:space="preserve">
+    <value>Redder van dienst / Geen redder van dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingWording.Staffed" xml:space="preserve">
+    <value>Bezet / Niet bezet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnitTypes" xml:space="preserve">
+    <value>Eenheidstypes die meetellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnitTypesHelp" xml:space="preserve">
+    <value>Eén per regel. Leeg: elke eenheid van de post van de locatie telt mee. Een eenheid is van dienst zolang haar huidige status beschikbaar of ingezet betekent (voor een toren: Guarded, Responding, In Water of Water Closed).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitTypesInUse" xml:space="preserve">
+    <value>Eenheidstypes in gebruik:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingMaxAge" xml:space="preserve">
+    <value>Een status telt gedurende (uren)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingMaxAgeHelp" xml:space="preserve">
+    <value>Een oudere status telt als niet van dienst, zodat een toren die 's nachts op Guarded bleef staan als niet bezet wordt getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherAlerts" xml:space="preserve">
+    <value>Weerwaarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherAlertMode" xml:space="preserve">
+    <value>De weerwaarschuwingen van de organisatie tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherAlertMode.Off" xml:space="preserve">
+    <value>Niet tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherAlertMode.SevereAndExtreme" xml:space="preserve">
+    <value>Alleen ernstig en extreem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherAlertMode.All" xml:space="preserve">
+    <value>Alle niveaus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherAlertEvents" xml:space="preserve">
+    <value>Te tonen waarschuwingstypes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherAlertEventsHelp" xml:space="preserve">
+    <value>Eén per regel, exact zoals uitgegeven (bijvoorbeeld Rip Current Statement). Leeg: elk type. De waarschuwingen komen uit de bronnen voor weerwaarschuwingen van de organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Embedding" xml:space="preserve">
+    <value>Insluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmbedEnabled" xml:space="preserve">
+    <value>Insluiten op andere websites toestaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmbedHelp" xml:space="preserve">
+    <value>Hiermee kan de website van de organisatie of de gemeente de pagina in een iframe tonen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmbedOrigins" xml:space="preserve">
+    <value>Websites die mogen insluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmbedOriginsHelp" xml:space="preserve">
+    <value>https-origins, één per regel (bijvoorbeeld https://www.city.gov), hoogstens 10. Leeg: elke https-site.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Link</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicLink" xml:space="preserve">
+    <value>Openbare pagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkOff" xml:space="preserve">
+    <value>De pagina staat uit, dus deze link toont nog niets.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkAfterSave" xml:space="preserve">
+    <value>De link verschijnt zodra de instellingen zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmbedCode" xml:space="preserve">
+    <value>Insluitcode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feed" xml:space="preserve">
+    <value>JSON-feed</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeedHelp" xml:space="preserve">
+    <value>Dezelfde gegevens als JSON voor de eigen website of apps van de organisatie (tijden in UTC).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceLink" xml:space="preserve">
+    <value>Link vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceLinkHelp" xml:space="preserve">
+    <value>Geeft de pagina een nieuw adres. Het oude werkt binnen een minuut niet meer; werk elke website bij die ernaar linkt of de pagina insluit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Locations" xml:space="preserve">
+    <value>Locaties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationsAfterSave" xml:space="preserve">
+    <value>Kies locaties zodra de instellingen zijn opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>De organisatie heeft geen posten. Voeg ze toe onder Posten en groepen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationsHelp" xml:space="preserve">
+    <value>Vink de te tonen posten aan, geef ze zo nodig een openbare naam en bepaal de volgorde. Een post die u weghaalt, behoudt zijn conditiegeschiedenis.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Include" xml:space="preserve">
+    <value>Tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicName" xml:space="preserve">
+    <value>Openbare naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Volgorde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveLocations" xml:space="preserve">
+    <value>Locaties opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Instellingen opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationsSaved" xml:space="preserve">
+    <value>Locaties opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkReplaced" xml:space="preserve">
+    <value>De pagina heeft een nieuwe link.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotAuthorized" xml:space="preserve">
+    <value>U hebt geen machtiging om dit te doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotAvailable" xml:space="preserve">
+    <value>De pagina met openbare omstandigheden is niet beschikbaar voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidInput" xml:space="preserve">
+    <value>Sommige waarden zijn niet geldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidLevelSet" xml:space="preserve">
+    <value>Kies een niveauset.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidStaffingAge" xml:space="preserve">
+    <value>Kies tussen 1 en 72 uur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidEmbedOrigins" xml:space="preserve">
+    <value>Elke insluitende website moet een https-origin zijn, zoals https://www.example.org (hoogstens 10).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TooManyWeatherEvents" xml:space="preserve">
+    <value>De lijst met waarschuwingstypes is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TooManyUnitTypes" xml:space="preserve">
+    <value>De lijst met eenheidstypes is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TooManyLocations" xml:space="preserve">
+    <value>Er kunnen hoogstens 100 locaties op de pagina staan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationNotFound" xml:space="preserve">
+    <value>Die locatie staat niet meer op de pagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InvalidLevel" xml:space="preserve">
+    <value>Kies een niveau uit de lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeTitleRequired" xml:space="preserve">
+    <value>Een bericht heeft een titel nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeExpiresBeforeStart" xml:space="preserve">
+    <value>Een bericht moet vervallen nadat het begint.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeTooFar" xml:space="preserve">
+    <value>Een bericht kan hoogstens een jaar lopen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TooManyNotices" xml:space="preserve">
+    <value>Er kunnen hoogstens 50 berichten tegelijk actueel zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeNotFound" xml:space="preserve">
+    <value>Dat bericht staat niet meer op de pagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicPageTitle" xml:space="preserve">
+    <value>Omstandigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNotices" xml:space="preserve">
+    <value>Kennisgevingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicWeatherAlerts" xml:space="preserve">
+    <value>Weerwaarschuwingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNoLocations" xml:space="preserve">
+    <value>Er zijn nog geen locaties gepubliceerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNotSet" xml:space="preserve">
+    <value>Geen actuele informatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUpdated" xml:space="preserve">
+    <value>Bijgewerkt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicAutoRefresh" xml:space="preserve">
+    <value>Deze pagina wordt elke minuut automatisch bijgewerkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicFooter" xml:space="preserve">
+    <value>Gepubliceerd door {0}. Bel in een noodgeval uw lokale noodnummer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.beach-flags.green" xml:space="preserve">
+    <value>Groene vlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelMeaning.beach-flags.green" xml:space="preserve">
+    <value>Laag gevaar. Rustige omstandigheden; zwem voorzichtig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.beach-flags.yellow" xml:space="preserve">
+    <value>Gele vlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelMeaning.beach-flags.yellow" xml:space="preserve">
+    <value>Matig gevaar. Matige branding en/of stroming.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.beach-flags.red" xml:space="preserve">
+    <value>Rode vlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelMeaning.beach-flags.red" xml:space="preserve">
+    <value>Groot gevaar. Hoge branding en/of sterke stroming.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.beach-flags.double-red" xml:space="preserve">
+    <value>Dubbele rode vlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelMeaning.beach-flags.double-red" xml:space="preserve">
+    <value>Water gesloten voor het publiek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.open-caution-closed.open" xml:space="preserve">
+    <value>Open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.open" xml:space="preserve">
+    <value>Open zoals gewoonlijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.open-caution-closed.caution" xml:space="preserve">
+    <value>Opgelet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.caution" xml:space="preserve">
+    <value>Open, maar met gevaren. Wees extra voorzichtig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Level.open-caution-closed.closed" xml:space="preserve">
+    <value>Gesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.closed" xml:space="preserve">
+    <value>Gesloten voor het publiek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.rip-currents" xml:space="preserve">
+    <value>Muistromen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.high-surf" xml:space="preserve">
+    <value>Hoge branding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.shorebreak" xml:space="preserve">
+    <value>Brekende golven op de kustlijn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.strong-winds" xml:space="preserve">
+    <value>Sterke wind</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.lightning" xml:space="preserve">
+    <value>Bliksem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.dangerous-marine-life" xml:space="preserve">
+    <value>Gevaarlijke zeedieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.shark-sighting" xml:space="preserve">
+    <value>Haai waargenomen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.water-quality" xml:space="preserve">
+    <value>Waarschuwing waterkwaliteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.cold-water" xml:space="preserve">
+    <value>Koud water</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.heat" xml:space="preserve">
+    <value>Extreme hitte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.poor-visibility" xml:space="preserve">
+    <value>Slecht zicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.debris" xml:space="preserve">
+    <value>Drijvend afval in het water</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.flooding" xml:space="preserve">
+    <value>Overstroming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.air-quality" xml:space="preserve">
+    <value>Slechte luchtkwaliteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hazard.ice" xml:space="preserve">
+    <value>IJs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Information" xml:space="preserve">
+    <value>Informatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Advisory" xml:space="preserve">
+    <value>Advies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Warning" xml:space="preserve">
+    <value>Waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Closure" xml:space="preserve">
+    <value>Afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherSeverity.Extreme" xml:space="preserve">
+    <value>Extreem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherSeverity.Severe" xml:space="preserve">
+    <value>Ernstig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherSeverity.Moderate" xml:space="preserve">
+    <value>Matig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherSeverity.Minor" xml:space="preserve">
+    <value>Gering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeatherSeverity.Unknown" xml:space="preserve">
+    <value>Waarschuwing</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineConditions" xml:space="preserve">
+    <value>Maritieme omstandigheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowMarineConditions" xml:space="preserve">
+    <value>Maritieme omstandigheden per locatie tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowMarineConditionsHelp" xml:space="preserve">
+    <value>Watertemperatuur, branding, golven, de volgende getijden en het muistroomrisico van NOAA, voor locaties waarvan de post bronnen voor zeegegevens heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineSourcesLink" xml:space="preserve">
+    <value>Bronnen voor zeegegevens instellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineRipCurrentRisk" xml:space="preserve">
+    <value>Muistroomrisico</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineRisk.low" xml:space="preserve">
+    <value>Laag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineRisk.moderate" xml:space="preserve">
+    <value>Matig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineRisk.high" xml:space="preserve">
+    <value>Hoog</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineWaterTemperature" xml:space="preserve">
+    <value>Watertemperatuur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineSurf" xml:space="preserve">
+    <value>Branding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineWaves" xml:space="preserve">
+    <value>Golven op zee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineWavePeriod" xml:space="preserve">
+    <value>periode {0:0} s</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineHighTide" xml:space="preserve">
+    <value>Hoogwater</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineLowTide" xml:space="preserve">
+    <value>Laagwater</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineSource" xml:space="preserve">
+    <value>Zeegegevens: NOAA en de National Weather Service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MarineObserved" xml:space="preserve">
+    <value>waargenomen {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

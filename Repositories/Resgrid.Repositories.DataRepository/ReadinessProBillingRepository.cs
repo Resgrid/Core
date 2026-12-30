@@ -24,8 +24,7 @@ namespace Resgrid.Repositories.DataRepository
             if (customerId == null && subscriptionId == null && checkoutId == null) return null;
             var matches = (await QueryAsync<ReadinessProBillingAccount>($"SELECT * FROM {Tbl("ReadinessProBillingAccounts")} WHERE {Col("Provider")}={P}Provider AND ({Col("CustomerId")}={P}CustomerId OR {Col("SubscriptionId")}={P}SubscriptionId OR {Col("CheckoutId")}={P}CheckoutId)",
                 new { Provider = provider, CustomerId = customerId, SubscriptionId = subscriptionId, CheckoutId = checkoutId }, default)).ToList();
-            if (matches.Count > 1) throw new InvalidOperationException("Readiness billing ownership is ambiguous.");
-            return matches.SingleOrDefault();
+            return BillingAccountMatch.Pick(matches, m => m.SubscriptionId, m => m.CheckoutId, subscriptionId, checkoutId, "Readiness");
         }
 		public async Task SaveAsync(ReadinessProBillingAccount account)
 		{

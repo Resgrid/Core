@@ -10,7 +10,7 @@ using Resgrid.Model.Services;
 namespace Resgrid.Services.AdminAssist
 {
 	public sealed class AdminAssistAccessService(IRecordsAuthorizationService authorization, IFeatureToggleService flags,
-		IDepartmentSettingsService settings, ISubscriptionsService subscriptions, IDepartmentDataProtectionService protection,
+		IDepartmentSettingsService settings, IAddonEntitlementService addonEntitlements, IDepartmentDataProtectionService protection,
 		IReadinessAccessService readiness, IBusinessOperationsAccessService business, IAdminAssistCatalog catalog,
 		TimeProvider clock, IAuthorizationService sourceAuthorization, IPermissionsService permissions = null) : IAdminAssistAccessService
 	{
@@ -146,18 +146,16 @@ namespace Resgrid.Services.AdminAssist
 						return await protection.GetStateAsync(departmentId, true) == DepartmentDataProtectionState.Enabled
 							? (EvidenceState.Known, null) : (EvidenceState.Unavailable, "ProtectionEnrollmentRequired");
 					case "addon":
-						if (!Enum.TryParse<PlanAddonTypes>(requirement.Id, out var addon) || !Enum.IsDefined(addon) ||
-							string.IsNullOrWhiteSpace(Config.SystemBehaviorConfig.BillingApiBaseUrl) || string.IsNullOrWhiteSpace(Config.ApiConfig.BackendInternalApikey))
+						if (!Enum.TryParse<PlanAddonTypes>(requirement.Id, out var addon) || !Enum.IsDefined(addon))
 							return (EvidenceState.Unknown, "SubscriptionStatusUnavailable");
-						var plans = await subscriptions.GetAllAddonPlansByTypeAsync(addon).WaitAsync(billing);
-						var ids = plans?.Where(p => p != null && p.AddonType == (int)addon && !string.IsNullOrWhiteSpace(p.PlanAddonId)).Select(p => p.PlanAddonId).Distinct().ToList();
-						if (ids == null || ids.Count == 0) return (EvidenceState.Unknown, "SubscriptionStatusUnavailable");
-						var payments = await subscriptions.GetCurrentPaymentAddonsForDepartmentAsync(departmentId, ids).WaitAsync(billing);
-						if (payments == null) return (EvidenceState.Unknown, "SubscriptionStatusUnavailable");
-						var now = clock.GetUtcNow().UtcDateTime;
-						return payments.Any(p => p != null && p.DepartmentId == departmentId && ids.Contains(p.PlanAddonId) && p.EffectiveOn != default &&
-							p.EffectiveOn <= now && p.EndingOn > now && p.EndingOn != DateTime.MaxValue && !string.Equals(p.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase))
-							? (EvidenceState.Known, null) : (EvidenceState.Unavailable, "AddonRequired." + requirement.Id);
+						// The one entitlement decision (G2): a live billing window, or included on a self-hosted server.
+						var held = await addonEntitlements.GetAsync(departmentId, addon).WaitAsync(billing);
+						if (held == null || held.IsUnknown || held.Reason == AddonEntitlementReasons.BillingUnconfigured)
+							return (EvidenceState.Unknown, "SubscriptionStatusUnavailable");
+						if (held.IsEntitled) return (EvidenceState.Known, null);
+						// Self-hosted: an add-on that needs a Resgrid-hosted service is not something the department can buy here.
+						return held.IsSelfHosted ? (EvidenceState.Unavailable, "AddonHostedOnly." + requirement.Id)
+							: (EvidenceState.Unavailable, "AddonRequired." + requirement.Id);
 					default: return (EvidenceState.Unknown, "AvailabilityUnknown");
 				}
 			}

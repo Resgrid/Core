@@ -70,6 +70,7 @@
     "es": "Llevar un incidente desde la recepción hasta el cierre",
     "fr": "Mener une intervention de la prise d’appel à la clôture",
     "it": "Gestire un intervento dalla ricezione alla chiusura",
+    "nl": "Een interventie van intake tot afsluiting behandelen",
     "pl": "Poprowadź zdarzenie od przyjęcia do zamknięcia",
     "sv": "Hantera en händelse från mottagning till avslut",
     "uk": "Проведіть подію від прийому до закриття"
@@ -87,6 +88,7 @@
         "es": "¿Cuál es el primer paso cuando llega un incidente nuevo?",
         "fr": "Quelle est la première étape quand une nouvelle intervention arrive ?",
         "it": "Qual è il primo passo quando arriva un nuovo intervento?",
+        "nl": "Wat is de eerste stap wanneer een nieuwe interventie binnenkomt?",
         "pl": "Jaki jest pierwszy krok, gdy wpływa nowe zdarzenie?",
         "sv": "Vad är första steget när en ny händelse kommer in?",
         "uk": "Який перший крок, коли надходить нова подія?"
@@ -102,6 +104,7 @@
             "es": "Cerrar la llamada",
             "fr": "Clôturer l’intervention",
             "it": "Chiudere la chiamata",
+            "nl": "De interventie afsluiten",
             "pl": "Zamknąć zgłoszenie",
             "sv": "Avsluta larmet",
             "uk": "Закрити виклик"
@@ -117,6 +120,7 @@
             "es": "Archivarla",
             "fr": "L’archiver",
             "it": "Archiviarla",
+            "nl": "Archiveren",
             "pl": "Zarchiwizować je",
             "sv": "Arkivera det",
             "uk": "Заархівувати її"
@@ -132,6 +136,7 @@
             "es": "Crear la llamada con su tipo, prioridad y ubicación",
             "fr": "Créer l’intervention avec son type, sa priorité et son lieu",
             "it": "Creare la chiamata con tipo, priorità e posizione",
+            "nl": "De interventie aanmaken met type, prioriteit en locatie",
             "pl": "Utworzyć zgłoszenie z typem, priorytetem i lokalizacją",
             "sv": "Skapa larmet med typ, prioritet och plats",
             "uk": "Створити виклик із типом, пріоритетом і місцем"
@@ -151,6 +156,7 @@
         "es": "¿A quién se debe despachar a una llamada?",
         "fr": "Qui faut-il engager sur une intervention ?",
         "it": "Chi deve essere inviato su una chiamata?",
+        "nl": "Wie moet voor een interventie worden gealarmeerd?",
         "pl": "Kogo należy zadysponować do zgłoszenia?",
         "sv": "Vem ska larmas till ett larm?",
         "uk": "Кого слід відправити на виклик?"
@@ -166,6 +172,7 @@
             "es": "Todos los miembros, siempre",
             "fr": "Tous les membres, toujours",
             "it": "Tutti i membri, sempre",
+            "nl": "Altijd elk lid",
             "pl": "Zawsze wszyscy członkowie",
             "sv": "Alla medlemmar, alltid",
             "uk": "Завжди всі учасники"
@@ -181,6 +188,7 @@
             "es": "Las unidades y personas que necesita el incidente",
             "fr": "Les unités et personnes dont l’intervention a besoin",
             "it": "I mezzi e le persone di cui l’intervento ha bisogno",
+            "nl": "De eenheden en mensen die de interventie nodig heeft",
             "pl": "Jednostki i osoby potrzebne przy zdarzeniu",
             "sv": "De enheter och personer som händelsen behöver",
             "uk": "Підрозділи та люди, потрібні для події"
@@ -196,6 +204,7 @@
             "es": "Nadie hasta que se cierre",
             "fr": "Personne jusqu’à la clôture",
             "it": "Nessuno finché non è chiusa",
+            "nl": "Niemand tot ze is afgesloten",
             "pl": "Nikt, dopóki nie zostanie zamknięte",
             "sv": "Ingen förrän det är avslutat",
             "uk": "Нікого, доки її не закрито"
@@ -215,6 +224,7 @@
         "es": "Una llamada debe cerrarse cuando termina el incidente, con notas de lo ocurrido.",
         "fr": "Une intervention doit être clôturée à sa fin, avec des notes sur son déroulement.",
         "it": "Una chiamata va chiusa a intervento concluso, con note su quanto accaduto.",
+        "nl": "Een interventie moet worden afgesloten wanneer ze voorbij is, met notities over wat er is gebeurd.",
         "pl": "Zgłoszenie należy zamknąć po zakończeniu zdarzenia, z notatkami o jego przebiegu.",
         "sv": "Ett larm ska avslutas när händelsen är över, med anteckningar om vad som hände.",
         "uk": "Виклик слід закрити після завершення події з нотатками про те, що сталося."

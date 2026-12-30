@@ -10,6 +10,7 @@
     "es": "Prepárese para despachar",
     "fr": "Préparez-vous à la régulation",
     "it": "Preparati a gestire gli interventi",
+    "nl": "Klaar om te alarmeren",
     "pl": "Przygotuj się do dysponowania",
     "sv": "Gör dig redo att larma ut",
     "uk": "Підготуйтеся до диспетчеризації"
@@ -22,6 +23,7 @@
     "es": "Cuatro primeros pasos para despachadores. Cada uno enlaza con su página y con una breve lección de la Academy.",
     "fr": "Quatre premières étapes pour les régulateurs. Chacune renvoie à sa page et à une courte leçon de l'Academy.",
     "it": "Quattro primi passi per gli operatori. Ognuno rimanda alla sua pagina e a una breve lezione dell'Academy.",
+    "nl": "Vier eerste stappen voor dispatchers. Elke stap linkt naar de bijbehorende pagina en naar een korte Academy-les.",
     "pl": "Cztery pierwsze kroki dla dyspozytorów. Każdy prowadzi do swojej strony i krótkiej lekcji Academy.",
     "sv": "Fyra första steg för larmoperatörer. Varje steg länkar till sin sida och till en kort lektion i Academy.",
     "uk": "Чотири перші кроки для диспетчерів. Кожен веде на свою сторінку та до короткого уроку в Academy."
@@ -42,6 +44,7 @@
         "es": "Abra la lista de llamadas",
         "fr": "Ouvrez la liste des appels",
         "it": "Apri l'elenco delle chiamate",
+        "nl": "De lijst met interventies openen",
         "pl": "Otwórz listę zgłoszeń",
         "sv": "Öppna larmlistan",
         "uk": "Відкрийте список викликів"
@@ -54,6 +57,7 @@
         "es": "Vea las llamadas activas e inicie una nueva.",
         "fr": "Consultez les appels en cours et créez-en un nouveau.",
         "it": "Vedi le chiamate attive e avviane una nuova.",
+        "nl": "Bekijk actieve interventies en start een nieuwe.",
         "pl": "Zobacz aktywne zgłoszenia i utwórz nowe.",
         "sv": "Se aktiva larm och skapa ett nytt.",
         "uk": "Перегляньте активні виклики та створіть новий."
@@ -75,6 +79,7 @@
         "es": "Revise sus unidades",
         "fr": "Vérifiez vos unités",
         "it": "Controlla i tuoi mezzi",
+        "nl": "Uw eenheden controleren",
         "pl": "Sprawdź swoje pojazdy",
         "sv": "Kontrollera era enheter",
         "uk": "Перевірте свої підрозділи"
@@ -87,6 +92,7 @@
         "es": "Vea qué unidades están disponibles y su estado.",
         "fr": "Voyez quelles unités sont disponibles et leur statut.",
         "it": "Vedi quali mezzi sono disponibili e il loro stato.",
+        "nl": "Bekijk welke eenheden beschikbaar zijn en wat hun status is.",
         "pl": "Zobacz, które pojazdy są dostępne i jaki mają status.",
         "sv": "Se vilka enheter som är tillgängliga och deras status.",
         "uk": "Перегляньте, які підрозділи доступні, та їхній статус."
@@ -108,6 +114,7 @@
         "es": "Abra el mapa",
         "fr": "Ouvrez la carte",
         "it": "Apri la mappa",
+        "nl": "De kaart openen",
         "pl": "Otwórz mapę",
         "sv": "Öppna kartan",
         "uk": "Відкрийте карту"
@@ -120,6 +127,7 @@
         "es": "Vea llamadas, unidades y puntos de interés en un solo mapa.",
         "fr": "Voyez les appels, les unités et les points d'intérêt sur une seule carte.",
         "it": "Vedi chiamate, mezzi e punti di interesse su un'unica mappa.",
+        "nl": "Bekijk interventies, eenheden en interessepunten op één kaart.",
         "pl": "Zobacz zgłoszenia, pojazdy i punkty zainteresowania na jednej mapie.",
         "sv": "Se larm, enheter och intressepunkter på en karta.",
         "uk": "Перегляньте виклики, підрозділи та точки інтересу на одній карті."
@@ -143,6 +151,7 @@
         "es": "Envíe un mensaje a su equipo",
         "fr": "Écrivez à votre équipe",
         "it": "Scrivi alla tua squadra",
+        "nl": "Uw team een bericht sturen",
         "pl": "Napisz do zespołu",
         "sv": "Skicka meddelande till teamet",
         "uk": "Напишіть своїй команді"
@@ -155,6 +164,7 @@
         "es": "Envíe un mensaje o una notificación a personas y grupos.",
         "fr": "Envoyez un message ou une notification à des personnes et des groupes.",
         "it": "Invia un messaggio o una notifica a persone e gruppi.",
+        "nl": "Stuur een bericht of melding naar personen en groepen.",
         "pl": "Wyślij wiadomość lub powiadomienie do osób i grup.",
         "sv": "Skicka ett meddelande eller en avisering till personer och grupper.",
         "uk": "Надішліть повідомлення або сповіщення людям і групам."

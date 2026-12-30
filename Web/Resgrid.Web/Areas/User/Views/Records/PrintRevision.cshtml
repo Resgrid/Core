@@ -2,6 +2,7 @@
 @using Resgrid.Model.Helpers
 @model Resgrid.Web.Areas.User.Models.Records.RecordRevisionView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	Layout = null;
 	var s = Model.Snapshot;
@@ -46,12 +47,12 @@
 	}
 	<partial name="_PrintHeader" model="Model.Provenance" />
 
-	<h1>@(Model.Snapshot?.RecordType != null ? await departmentTerms.RecordTypeAsync(Model.Snapshot.RecordType.Value) : await departmentTerms.DefinitionAsync(Model.Snapshot?.DefinitionKey, Model.DefinitionName)) &mdash; @(s.RecordNumber ?? s.DraftReference) &mdash; @localizer["Revision"] @Model.Revision.RevisionNumber <span class="state">@(((RmsRevisionTransition)Model.Revision.Transition).ToString())</span></h1>
+	<h1>@(Model.Snapshot?.RecordType != null ? await departmentTerms.RecordTypeAsync(Model.Snapshot.RecordType.Value) : await departmentTerms.DefinitionAsync(Model.Snapshot?.DefinitionKey, Model.DefinitionName)) &mdash; @(s.RecordNumber ?? s.DraftReference) &mdash; @localizer["Revision"] @Model.Revision.RevisionNumber <span class="state">@BuiltInNames.ForEnum((RmsRevisionTransition)Model.Revision.Transition)</span></h1>
 
 	<div class="section">
 		<table class="fields">
 			<tr><td class="label">@localizer["RecordNumber"]</td><td>@Text(s.RecordNumber)</td><td class="label">@localizer["Definition"]</td><td>@s.DefinitionKey v@(s.DefinitionVersion)</td></tr>
-			<tr><td class="label">@localizer["Actor"]</td><td>@Name(Model.Revision.ActorUserId)</td><td class="label">@commonLocalizer["Date"]</td><td>@When(Model.Revision.CreatedOn)</td></tr>
+			<tr><td class="label">@localizer["Actor"]</td><td>@Name(Model.Revision.ActorUserId)</td><td class="label">@screenText["Records.Date"]</td><td>@When(Model.Revision.CreatedOn)</td></tr>
 			<tr><td class="label">@localizer["Author"]</td><td>@Name(s.AuthorUserId)</td><td class="label">@localizer["Checksum"]</td><td>@Model.Revision.Checksum</td></tr>
 			<tr><td class="label">@localizer["Start"]</td><td>@When(s.StartedOn)</td><td class="label">@localizer["End"]</td><td>@When(s.EndedOn)</td></tr>
 			@if (!string.IsNullOrWhiteSpace(Model.Revision.ReasonCode))

@@ -1,5 +1,6 @@
 // Small presentation helpers shared across the chat components.
 import { ChatChannelType, ChatMessageType, type ChatChannelDto, type ChatMessageDto } from './types';
+import { screenText } from '../../runtime/screenText';
 
 export interface LocationMetadata {
   latitude: number;
@@ -172,6 +173,34 @@ export function formatClockTime(iso: string | null | undefined): string {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
+/**
+ * The locale for month, weekday and "yesterday" words: the page's language (resgrid.culture, written by _UserLayout). Undefined, so the
+ * browser's own regional format, when that is the same language or the page names none. Western digits and calendar in every language.
+ */
+function dateWordsLocale(): string | undefined {
+  const page = window as Window & { resgrid?: { culture?: string } };
+  const culture = (page.resgrid?.culture ?? '').trim();
+  const language = (tag: string) => tag.split('-')[0].toLowerCase();
+  if (!culture || language(culture) === language(navigator.language || '')) {
+    return undefined;
+  }
+  try {
+    return Intl.DateTimeFormat.supportedLocalesOf([culture]).length > 0 ? `${culture}-u-ca-gregory-nu-latn` : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** "Dec 23, 3:05 PM": the month in the page's language, the clock as the browser shows it. */
+export function formatShortDateTime(iso: string): string {
+  const date = new Date(iso);
+  const locale = dateWordsLocale();
+  if (!locale) {
+    return date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  return `${date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })}, ${formatClockTime(iso)}`;
+}
+
 export function formatRelativeDay(iso: string | null | undefined): string {
   if (!iso) {
     return '';
@@ -189,12 +218,12 @@ export function formatRelativeDay(iso: string | null | undefined): string {
     return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
   if (diffDays === 1) {
-    return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-1, 'day');
+    return new Intl.RelativeTimeFormat(dateWordsLocale(), { numeric: 'auto' }).format(-1, 'day');
   }
   if (diffDays < 7) {
-    return date.toLocaleDateString([], { weekday: 'short' });
+    return date.toLocaleDateString(dateWordsLocale(), { weekday: 'short' });
   }
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(dateWordsLocale(), { month: 'short', day: 'numeric' });
 }
 
 export function channelDisplayName(channel: ChatChannelDto): string {
@@ -203,11 +232,11 @@ export function channelDisplayName(channel: ChatChannelDto): string {
   }
   switch (channel.ChannelType) {
     case ChatChannelType.DirectMessage:
-      return 'Direct Message';
+      return screenText('Chat.DirectMessage', 'Direct Message');
     case ChatChannelType.Chatbot:
-      return 'Assistant';
+      return screenText('Chat.Assistant', 'Assistant');
     default:
-      return 'Channel';
+      return screenText('Chat.Channel', 'Channel');
   }
 }
 
@@ -254,10 +283,10 @@ export function groupChannels(channels: ChatChannelDto[]): ChannelGroup[] {
   };
 
   const groups: ChannelGroup[] = [
-    { key: 'dms', label: 'Direct Messages', channels: dms.sort(sortByRecent) },
-    { key: 'channels', label: 'Channels', channels: rooms.sort(sortByRecent) },
-    { key: 'incidents', label: 'Incidents', channels: incidents.sort(sortByRecent) },
-    { key: 'assistant', label: 'Assistant', channels: assistant.sort(sortByRecent) },
+    { key: 'dms', label: screenText('Chat.DirectMessages', 'Direct Messages'), channels: dms.sort(sortByRecent) },
+    { key: 'channels', label: screenText('Chat.Channels', 'Channels'), channels: rooms.sort(sortByRecent) },
+    { key: 'incidents', label: screenText('Chat.Incidents', 'Incidents'), channels: incidents.sort(sortByRecent) },
+    { key: 'assistant', label: screenText('Chat.Assistant', 'Assistant'), channels: assistant.sort(sortByRecent) },
   ];
 
   return groups.filter((group) => group.channels.length > 0);
@@ -268,18 +297,23 @@ export function messagePreview(message: ChatMessageDto | undefined): string {
     return '';
   }
   if (message.DeletedOn) {
-    return 'Message deleted';
+    return screenText('Chat.MessageDeleted', 'Message deleted');
   }
   switch (message.MessageType) {
     case ChatMessageType.Image:
-      return '📷 Photo';
+      return `📷 ${screenText('Chat.Photo', 'Photo')}`;
     case ChatMessageType.Gif:
       return 'GIF';
     case ChatMessageType.Location:
-      return '📍 Location';
+      return `📍 ${screenText('Chat.Location', 'Location')}`;
     default:
       return message.Body ?? '';
   }
+}
+
+/** "1 reply" / "4 replies" on a thread. */
+export function replyCountText(count: number): string {
+  return count === 1 ? screenText('Chat.ReplyOne', '{0} reply', count) : screenText('Chat.ReplyOther', '{0} replies', count);
 }
 
 export function newClientMessageId(): string {

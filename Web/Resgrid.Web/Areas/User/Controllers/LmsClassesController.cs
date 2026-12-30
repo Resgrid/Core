@@ -675,15 +675,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return RedirectToAction("Session", new { id });
 		}
 
+		/// <summary>e-Sign S3: signing off the roster is an L2 signature — a fresh step-up (the department's Signatures rule; the form is held and replayed).</summary>
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Training_View)]
+		[Resgrid.Web.Attributes.RequiresRecentTwoFactor(RequireForOperation = true, StepUpArea = Resgrid.Model.Security.StepUpArea.Signatures)]
 		public async Task<IActionResult> SignOff(int id, CancellationToken cancellationToken)
 		{
 			if (!await CanRunAsync(id))
 				return Unauthorized();
+			var proof = Resgrid.Web.Helpers.WebStepUpProof.Apply(Resgrid.Model.SignatureProof.SessionOnly(UserId, IpAddressHelper.GetRequestIP(Request, true), Request?.Headers["User-Agent"].ToString()), HttpContext);
 			LmsClassSignOffResult result = null;
-			if (await TryAsync(async () => result = await _classes.SignOffAsync(DepartmentId, id, UserId, DateTime.UtcNow, cancellationToken), null) && TempData != null)
+			if (await TryAsync(async () => result = await _classes.SignOffAsync(DepartmentId, id, UserId, DateTime.UtcNow, cancellationToken, proof), null) && TempData != null)
 				TempData["LmsClassesMessage"] = string.Format(CultureInfo.CurrentCulture, L("SignedOffFormat"), result.Attended, result.Absent, result.Written, result.Voided);
 			return RedirectToAction("Session", new { id });
 		}

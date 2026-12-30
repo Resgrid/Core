@@ -1,0 +1,965 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionFailed" xml:space="preserve">
+    <value>Dat is niet gelukt. Vernieuw de pagina en probeer opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acties</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveHelp" xml:space="preserve">
+    <value>Uitvinken om te pauzeren: er worden geen interventies aangemaakt tot het wordt hervat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddTime" xml:space="preserve">
+    <value>Tijdstip toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Adres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddressHelp" xml:space="preserve">
+    <value>Wordt bij het opslaan gelokaliseerd, voor de kaart en de routebeschrijving.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertAcknowledge" xml:space="preserve">
+    <value>Bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertAcknowledgedBy" xml:space="preserve">
+    <value>Bevestigd door {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertCreateCall" xml:space="preserve">
+    <value>Interventie aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertDismiss" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertDismissPrompt" xml:space="preserve">
+    <value>Notitie (optioneel): waarom wordt deze waarschuwing afgesloten?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertKindCreateFailed" xml:space="preserve">
+    <value>De interventie kon niet worden aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertKindDispatchDue" xml:space="preserve">
+    <value>Tijd om te versturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertKindMissed" xml:space="preserve">
+    <value>Gemist: de interventie is niet op tijd aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertKindNoResources" xml:space="preserve">
+    <value>Niemand kon worden gestuurd: de interventie staat als wachtend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertKindResourcesUnavailable" xml:space="preserve">
+    <value>Verstuurd zonder sommige gekozen middelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertOpenCall" xml:space="preserve">
+    <value>Interventie openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertReasonDepartmentUnavailable" xml:space="preserve">
+    <value>De organisatie kon niet worden geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertReasonNoneAvailable" xml:space="preserve">
+    <value>Geen van de gekozen middelen was beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertReasonNoneChosen" xml:space="preserve">
+    <value>Er zijn geen middelen gekozen en geen inzetvoorstel kwam overeen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertReasonSaveFailed" xml:space="preserve">
+    <value>Het opslaan van de interventie is mislukt; er wordt opnieuw geprobeerd tot het tijdstip bereikt is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertSchedule" xml:space="preserve">
+    <value>Terugkerende interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertUnavailable" xml:space="preserve">
+    <value>Niet beschikbaar: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertWhat" xml:space="preserve">
+    <value>Wat er gebeurde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertWhen" xml:space="preserve">
+    <value>Gepland om</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertsBanner" xml:space="preserve">
+    <value>{0} waarschuwing(en) over terugkerende interventies vragen aandacht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertsBannerLink" xml:space="preserve">
+    <value>Beoordelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertsHelp" xml:space="preserve">
+    <value>Wordt verwittigd (push, sms of e-mail, volgens hun meldingsinstellingen) wanneer een interventie niet kan worden aangemaakt, gemist wordt, niemand gestuurd kan worden, gekozen middelen niet beschikbaar zijn of een dispatcher ze moet versturen. Niemand gekozen: de persoon die de planning aanmaakte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertsTitle" xml:space="preserve">
+    <value>Vraagt aandacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailabilityHelp" xml:space="preserve">
+    <value>Wanneer een interventie uitgaat, worden gekozen eenheden en leden die niet beschikbaar zijn (op een andere interventie, buiten dienst, niet van dienst) weggelaten en wordt de dispatcher gewaarschuwd. Blijft er niemand over, dan wordt de interventie als wachtend bijgehouden voor een dispatcher.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactName" xml:space="preserve">
+    <value>Naam contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactNumber" xml:space="preserve">
+    <value>Nummer contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coordinates" xml:space="preserve">
+    <value>Coördinaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoordinatesHelp" xml:space="preserve">
+    <value>Breedtegraad, lengtegraad (optioneel). Leeg laten om het adres te lokaliseren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateNow" xml:space="preserve">
+    <value>Interventie nu aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreatedByRecurringCall" xml:space="preserve">
+    <value>Deze interventie is aangemaakt door een terugkerende interventie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreationMode" xml:space="preserve">
+    <value>Wie verstuurt elke interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreationModeAutomatic" xml:space="preserve">
+    <value>Automatisch: elke interventie wordt vooraf aangemaakt en op het geplande tijdstip gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreationModeDispatcher" xml:space="preserve">
+    <value>Een dispatcher: er wordt niets vooraf aangemaakt; een dispatcher wordt op het tijdstip gewaarschuwd en verstuurt ze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DatesFrom" xml:space="preserve">
+    <value>Van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DatesUntil" xml:space="preserve">
+    <value>tot {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Deze terugkerende interventie verwijderen? Er worden geen interventies meer mee aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteRecurringCall" xml:space="preserve">
+    <value>Terugkerende interventie verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteUpcoming" xml:space="preserve">
+    <value>Ook de {0} al aangemaakte komende interventie(s) verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedMessage" xml:space="preserve">
+    <value>Terugkerende interventie verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Beschrijving</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Waarvoor deze planning dient en wat een dispatcher moet weten. Blijft bij de planning en wordt niet naar de interventies gekopieerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Destination" xml:space="preserve">
+    <value>Bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationDetails" xml:space="preserve">
+    <value>Details bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationName" xml:space="preserve">
+    <value>Instelling van bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DispatchHelp" xml:space="preserve">
+    <value>Naar wie elke interventie gaat. Laat alles leeg om een dispatcher te laten kiezen: op het geplande tijdstip staat ze als wachtend en wordt de dispatcher gewaarschuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueHelp" xml:space="preserve">
+    <value>Het is tijd om deze interventie te versturen. Verstuur ze nu, maak ze eerst aan om ze te wijzigen, of sla ze over.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueTitle" xml:space="preserve">
+    <value>Versturen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRecurringCall" xml:space="preserve">
+    <value>Terugkerende interventie bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableCheckInTimers" xml:space="preserve">
+    <value>Timers voor veiligheidsmeldingen inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsOn" xml:space="preserve">
+    <value>Eindigt op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsOnHelp" xml:space="preserve">
+    <value>Leeg laten om te blijven herhalen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorContactEmailInvalid" xml:space="preserve">
+    <value>Voer een geldig e-mailadres in voor de contactpersoon van de planning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCoordinatesInvalid" xml:space="preserve">
+    <value>Voer coördinaten in als breedtegraad, lengtegraad (bijvoorbeeld 39.7392,-104.9903).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCreationModeInvalid" xml:space="preserve">
+    <value>Kies wie elke interventie verstuurt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDaysRequired" xml:space="preserve">
+    <value>Kies ten minste één dag van de week.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorEndsBeforeStart" xml:space="preserve">
+    <value>De einddatum ligt vóór de startdatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorEndsOnInvalid" xml:space="preserve">
+    <value>Voer een geldige einddatum in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFacilityPoiInvalid" xml:space="preserve">
+    <value>Kies het interessepunt voor de ophaallocatie uit de lijst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFrequencyInvalid" xml:space="preserve">
+    <value>Kies hoe het herhaalt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorIntervalInvalid" xml:space="preserve">
+    <value>Herhaal om de 1 tot {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLeadTimeInvalid" xml:space="preserve">
+    <value>Kies wanneer elke interventie wordt aangemaakt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorManualAlertInvalid" xml:space="preserve">
+    <value>Kies wanneer de dispatcher wordt gewaarschuwd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMonthlyDayInvalid" xml:space="preserve">
+    <value>Kies een dag van de maand van 1 tot 31.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMonthlyWeekdayInvalid" xml:space="preserve">
+    <value>Kies welke weekdag van de maand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Voer een naam in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorResumeOnInvalid" xml:space="preserve">
+    <value>De hervattingsdatum is geen geldige datum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorStartsOnRequired" xml:space="preserve">
+    <value>Voer een startdatum in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeInvalid" xml:space="preserve">
+    <value>Voer elk tijdstip in als uren en minuten (bijvoorbeeld 08:00).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimesRequired" xml:space="preserve">
+    <value>Voeg ten minste één alarmeringstijd toe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooManyTimes" xml:space="preserve">
+    <value>Gebruik niet meer dan {0} alarmeringstijden per dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Every" xml:space="preserve">
+    <value>Om de</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExternalId" xml:space="preserve">
+    <value>Externe ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityDetails" xml:space="preserve">
+    <value>Details ophaallocatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityDetailsPlaceholder" xml:space="preserve">
+    <value>Appartement, verdieping, kamer, ingang, naar wie vragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityHelp" xml:space="preserve">
+    <value>De gegevens van ophaallocatie en bestemming worden aan de notities van elke aangemaakte interventie toegevoegd, zodat de bemanning ze heeft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityName" xml:space="preserve">
+    <value>Instelling van vertrek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityPoi" xml:space="preserve">
+    <value>Interessepunt voor ophalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityPoiHelp" xml:space="preserve">
+    <value>Vult de ophaalinstelling en het adres in wanneer die leeg zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencyDaily" xml:space="preserve">
+    <value>Dagelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencyMonthly" xml:space="preserve">
+    <value>Maandelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencyWeekly" xml:space="preserve">
+    <value>Wekelijks</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromCallNotice" xml:space="preserve">
+    <value>Ingevuld op basis van interventie {0}. Kies wanneer ze herhaalt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Groepen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeldMessage" xml:space="preserve">
+    <value>Niemand kon worden gestuurd; de interventie staat als wachtend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HeldTitle" xml:space="preserve">
+    <value>Aangehouden: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncidentId" xml:space="preserve">
+    <value>Incident-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeScheduledCalls" xml:space="preserve">
+    <value>Geplande interventies tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntervalDays" xml:space="preserve">
+    <value>dag(en)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntervalMonths" xml:space="preserve">
+    <value>maand(en)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IntervalWeeks" xml:space="preserve">
+    <value>we(e)k(en)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTime" xml:space="preserve">
+    <value>Elke interventie aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeDay" xml:space="preserve">
+    <value>1 dag vooraf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeDays" xml:space="preserve">
+    <value>{0} dagen vooraf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeHelp" xml:space="preserve">
+    <value>Hoelang vóór de alarmeringstijd elke interventie wordt aangemaakt. Ze verschijnt dan in Geplande interventies, waar ze afzonderlijk kan worden gewijzigd, vroeger gealarmeerd of verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeHour" xml:space="preserve">
+    <value>1 uur vooraf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeHours" xml:space="preserve">
+    <value>{0} uur vooraf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeMinutes" xml:space="preserve">
+    <value>{0} minuten vooraf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendCancelled" xml:space="preserve">
+    <value>Afgesloten vóór alarmering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendDispatched" xml:space="preserve">
+    <value>Gealarmeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendDue" xml:space="preserve">
+    <value>Wacht op een dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendHeld" xml:space="preserve">
+    <value>Aangehouden, niemand beschikbaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendMissed" xml:space="preserve">
+    <value>Gemist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendProjected" xml:space="preserve">
+    <value>Terugkerend, nog niet aangemaakt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendScheduled" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegendSkipped" xml:space="preserve">
+    <value>Overgeslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListTab" xml:space="preserve">
+    <value>Lijst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualAlert" xml:space="preserve">
+    <value>De dispatcher waarschuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualAlertAtTime" xml:space="preserve">
+    <value>Op het geplande tijdstip</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualAlertHelp" xml:space="preserve">
+    <value>Wanneer de dispatcher wordt gemeld dat het tijd is om de interventie te versturen. Ze verschijnt onder Vraagt aandacht in Terugkerende interventies en in de app Dispatch tot iemand ze verstuurt of overslaat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MapPage" xml:space="preserve">
+    <value>Kaartpagina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissedHelp" xml:space="preserve">
+    <value>Het tijdstip is verstreken en er is geen interventie aangemaakt. Verstuur ze nu of sla ze over.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissedTitle" xml:space="preserve">
+    <value>Gemist: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeAutomaticShort" xml:space="preserve">
+    <value>Automatisch verstuurd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeDispatcherShort" xml:space="preserve">
+    <value>Verstuurd door een dispatcher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyDayHelp" xml:space="preserve">
+    <value>In een maand zonder die dag wordt het op de laatste dag uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyOn" xml:space="preserve">
+    <value>Op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyOnDay" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyOnThe" xml:space="preserve">
+    <value>De</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameHelp" xml:space="preserve">
+    <value>Elke aangemaakte interventie krijgt deze naam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Nature" xml:space="preserve">
+    <value>Aard van de interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRecurringCall" xml:space="preserve">
+    <value>Nieuwe terugkerende interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextDispatch" xml:space="preserve">
+    <value>Volgende alarmering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextDispatches" xml:space="preserve">
+    <value>Volgende alarmeringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>Niets vraagt aandacht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFacilityPoi" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNextDispatches" xml:space="preserve">
+    <value>Geen gepland.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRecurringCalls" xml:space="preserve">
+    <value>Nog geen terugkerende interventies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notities</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDays" xml:space="preserve">
+    <value>Aan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenAlertsCount" xml:space="preserve">
+    <value>{0} vraagt/vragen aandacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Een terugkerende interventie wordt volgens een planning gealarmeerd, bijvoorbeeld interklinisch transport elke dinsdag en donderdag om 08:00, 13:00 en 19:00. Elke interventie wordt vóór haar alarmeringstijd aangemaakt en verschijnt in Geplande interventies, waar ze zoals elke andere kan worden gewijzigd, vroeger gealarmeerd of verwijderd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Terugkerende interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pauzeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PauseDeleteUpcoming" xml:space="preserve">
+    <value>Ook de al aangemaakte interventies verwijderen die nog niet zijn uitgegaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PauseHelp" xml:space="preserve">
+    <value>Zolang het gepauzeerd is, wordt er niets aangemaakt of gewaarschuwd. De planning, de instellingen en de geschiedenis blijven behouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PauseReason" xml:space="preserve">
+    <value>Reden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PauseTitle" xml:space="preserve">
+    <value>Pauzeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PausedMessage" xml:space="preserve">
+    <value>Terugkerende interventie gepauzeerd. Er worden geen interventies aangemaakt tot ze wordt hervat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PausedUntil" xml:space="preserve">
+    <value>tot {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Personnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Prioriteit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedHelp" xml:space="preserve">
+    <value>De interventie is nog niet aangemaakt. Verstuur ze nu, sla deze over, of maak ze nu aan om ze afzonderlijk te wijzigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyHelp" xml:space="preserve">
+    <value>De interventie is nog niet aangemaakt. Alleen leden die interventies kunnen aanmaken, kunnen ze versturen, overslaan of aanmaken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReferenceId" xml:space="preserve">
+    <value>Referentie-ID</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveTime" xml:space="preserve">
+    <value>Tijdstip verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatCall" xml:space="preserve">
+    <value>Herhalen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepeatCallHelp" xml:space="preserve">
+    <value>Een terugkerende interventie aanmaken op basis van deze interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>Herhaling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceUpcoming" xml:space="preserve">
+    <value>De {0} al aangemaakte komende interventie(s) vervangen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceUpcomingHelp" xml:space="preserve">
+    <value>Ze worden verwijderd en opnieuw aangemaakt met deze gegevens, dus afzonderlijke wijzigingen eraan gaan verloren. Uitvinken om ze te laten zoals ze zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestoreOccurrence" xml:space="preserve">
+    <value>Herstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Hervatten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumeOn" xml:space="preserve">
+    <value>Hervatten op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumeOnHelp" xml:space="preserve">
+    <value>Leeg laten om gepauzeerd te blijven tot iemand hervat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumedMessage" xml:space="preserve">
+    <value>Terugkerende interventie hervat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Roles" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunCardsOffHelp" xml:space="preserve">
+    <value>Inzetvoorstellen zijn niet ingeschakeld voor deze organisatie, dus dit heeft geen effect.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedCreatedMessage" xml:space="preserve">
+    <value>{0} komende interventie(s) zijn aangemaakt en staan in Geplande interventies.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedMessage" xml:space="preserve">
+    <value>Terugkerende interventie opgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReplacedMessage" xml:space="preserve">
+    <value>{0} al aangemaakte interventie(s) zijn vervangen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule" xml:space="preserve">
+    <value>Planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleContactEmail" xml:space="preserve">
+    <value>E-mail contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleContactHelp" xml:space="preserve">
+    <value>Wie de planning heeft geregeld en over wijzigingen moet worden gebeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleContactName" xml:space="preserve">
+    <value>Contactpersoon planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleContactNumber" xml:space="preserve">
+    <value>Telefoon contactpersoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionAlerts" xml:space="preserve">
+    <value>Wie waarschuwen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionCall" xml:space="preserve">
+    <value>Interventiegegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionDispatch" xml:space="preserve">
+    <value>Wie alarmeren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionFacility" xml:space="preserve">
+    <value>Instellingen en contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SectionSchedule" xml:space="preserve">
+    <value>Planning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectPlaceholder" xml:space="preserve">
+    <value>Selecteren...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendNow" xml:space="preserve">
+    <value>Nu versturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SentMessage" xml:space="preserve">
+    <value>De interventie is verstuurd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkipOccurrence" xml:space="preserve">
+    <value>Deze overslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkippedHelp" xml:space="preserve">
+    <value>Deze is overgeslagen en er wordt geen interventie aangemaakt. Herstel ze om de interventie opnieuw aan te maken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkippedTitle" xml:space="preserve">
+    <value>Overgeslagen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsOn" xml:space="preserve">
+    <value>Begint op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusEnded" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPaused" xml:space="preserve">
+    <value>Gepauzeerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryDaily" xml:space="preserve">
+    <value>Elke dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryEveryNDays" xml:space="preserve">
+    <value>Om de {0} dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryEveryNMonthsDay" xml:space="preserve">
+    <value>Om de {0} maanden op dag {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryEveryNMonthsWeekday" xml:space="preserve">
+    <value>Om de {0} maanden op de {1} {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryEveryNWeeks" xml:space="preserve">
+    <value>Om de {0} weken op {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryMonthlyDay" xml:space="preserve">
+    <value>Maandelijks op dag {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryMonthlyWeekday" xml:space="preserve">
+    <value>Maandelijks op de {0} {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryWeekly" xml:space="preserve">
+    <value>Wekelijks op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryWithTimes" xml:space="preserve">
+    <value>{0} om {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Times" xml:space="preserve">
+    <value>Alarmeringstijden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimesHelp" xml:space="preserve">
+    <value>Tijd van de organisatie ({0}). Voeg een tijdstip toe voor elke interventie van de dag, bijvoorbeeld 08:00, 13:00 en 19:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseRunCard" xml:space="preserve">
+    <value>Ook het overeenkomende inzetvoorstel gebruiken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseRunCardHelp" xml:space="preserve">
+    <value>Wanneer de interventie uitgaat, de middelen toevoegen van het inzetvoorstel dat overeenkomt met type, prioriteit en locatie, ook als dat inzetvoorstel niet automatisch alarmeert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeekFirst" xml:space="preserve">
+    <value>eerste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeekFourth" xml:space="preserve">
+    <value>vierde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeekLast" xml:space="preserve">
+    <value>laatste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeekSecond" xml:space="preserve">
+    <value>tweede</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeekThird" xml:space="preserve">
+    <value>derde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationAddress" xml:space="preserve">
+    <value>Adres van de bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationAddressHelp" xml:space="preserve">
+    <value>Wanneer de bestemming geen interessepunt is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationCoordinates" xml:space="preserve">
+    <value>Coördinaten bestemming</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DestinationCoordinatesHelp" xml:space="preserve">
+    <value>Breedtegraad, lengtegraad (optioneel).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDestinationCoordinatesInvalid" xml:space="preserve">
+    <value>Voer de coördinaten van de bestemming in als breedtegraad, lengtegraad (bijvoorbeeld 39.7392,-104.9903).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutePlan" xml:space="preserve">
+    <value>Route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoutePlan" xml:space="preserve">
+    <value>Geen route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutePlanHelp" xml:space="preserve">
+    <value>Elke aangemaakte interventie volgt deze route: een leeg adres begint aan het begin van de route en een lege bestemming eindigt aan het einde van de route.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRoutePlanInvalid" xml:space="preserve">
+    <value>Kies uit de lijst een actieve route met een begin en een einde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutePlanUnavailable" xml:space="preserve">
+    <value>{0} (niet meer beschikbaar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutePlanDeleted" xml:space="preserve">
+    <value>Verwijderde route</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FacilityPoiCallLocationHelp" xml:space="preserve">
+    <value>Elke aangemaakte interventie vertrekt vanaf dit interessepunt.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

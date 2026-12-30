@@ -96,7 +96,7 @@ public static class FitCheckPrompt
     public static readonly IReadOnlyDictionary<string, string> Languages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         ["en"] = "English", ["es"] = "Spanish", ["sv"] = "Swedish", ["de"] = "German", ["fr"] = "French",
-        ["it"] = "Italian", ["pl"] = "Polish", ["uk"] = "Ukrainian", ["ar"] = "Arabic", ["el"] = "Greek"
+        ["it"] = "Italian", ["nl"] = "Dutch", ["pl"] = "Polish", ["uk"] = "Ukrainian", ["ar"] = "Arabic", ["el"] = "Greek"
     };
 
     public static string LanguageName(string? code) =>

@@ -60,6 +60,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDispatcherDeskConfigService _dispatcherDeskConfigService;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> _deskLocalizer;
 		private readonly ILaborRulesService _laborRulesService;
+		private readonly ISignatureService _signatures;
 
 		public ShiftsController(IShiftsService shiftsService, IDepartmentGroupsService departmentGroupsService, IDepartmentsService departmentService,
 			IPersonnelRolesService personnelRolesService, IEventAggregator eventAggregator, IDepartmentSettingsService departmentSettingsService,
@@ -67,9 +68,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IUnitsService unitsService, IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer,
 			IShiftDispatchersService shiftDispatchersService, IDispatchAccessService dispatchAccessService,
 			IDispatcherPresenceService dispatcherPresenceService, IDispatcherDeskConfigService dispatcherDeskConfigService,
-			IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> deskLocalizer, ILaborRulesService laborRulesService)
+			IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> deskLocalizer, ILaborRulesService laborRulesService,
+			ISignatureService signatures = null)
 		{
 			_laborRulesService = laborRulesService;
+			_signatures = signatures;
 			_shiftDispatchersService = shiftDispatchersService;
 			_dispatchAccessService = dispatchAccessService;
 			_dispatcherPresenceService = dispatcherPresenceService;
@@ -1352,6 +1355,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 					("shiftSignupTradeId", shiftSignupTradeId.ToString(CultureInfo.InvariantCulture)), ("approve", "true"), ("note", note),
 					("shiftDayId", shiftDayId?.ToString(CultureInfo.InvariantCulture)));
 
+			// Plan §20: the approval is an L1 signature, taken after the checks above and voided when the approval is not recorded.
+			SignatureResult signature = null;
+			if (_signatures != null && Resgrid.Services.Signatures.ShiftTradeApprovalSignature.NeedsSignature(trade, approve))
+			{
+				signature = await Resgrid.Services.Signatures.ShiftTradeApprovalSignature.SignAsync(_signatures, DepartmentId, trade,
+					SignatureProof.SessionOnly(UserId, IpAddressHelper.GetRequestIP(Request, true), Request?.Headers["User-Agent"].ToString()), cancellationToken);
+				if (signature?.Succeeded != true)
+				{
+					SetMessage(Resgrid.Services.Signatures.OperationalSignatures.RefusalText(signature), "danger");
+					return ReturnAfterReview(shiftDayId);
+				}
+			}
+
 			var result = await _shiftsService.ReviewTradeAsync(shiftSignupTradeId, approve, UserId, note, cancellationToken);
 
 			if (result.Success)
@@ -1360,7 +1376,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				await LaborRuleCompleteAsync(laborGate, cancellationToken);
 			}
 			else
+			{
+				await Resgrid.Services.Signatures.OperationalSignatures.VoidQuietlyAsync(_signatures, DepartmentId, signature, UserId,
+					"approval_not_recorded: " + result.Error);
 				SetError(result.Error);
+			}
 
 			return ReturnAfterReview(shiftDayId);
 		}

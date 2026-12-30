@@ -2,6 +2,7 @@
 @using Resgrid.Model
 @using Resgrid.Model.Workforce
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Workforce.Workforce> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["WorkEntries"];
     ViewData["Title"] = localizer["WorkEntries"].Value;
@@ -42,7 +43,7 @@
                                 <td>@(Model.WorkerNames.TryGetValue(e.WorkforceWorkerId, out var n) ? n : e.WorkforceWorkerId)</td>
                                 <td>@e.Hours.ToString("N2")</td><td>@localizer["HoursType" + (Resgrid.Model.Workforce.PayCodes)e.HoursType]</td>
                                 <td>@(Model.Establishments.FirstOrDefault(s => s.Value == e.WorkforceEstablishmentId)?.Text)</td>
-                                <td>@(e.CallId.HasValue ? "Call #" + e.CallId : !string.IsNullOrWhiteSpace(e.DeploymentId) ? localizer["Deployment"].Value : e.ExternalSource)</td>
+                                <td>@(e.CallId.HasValue ? screenText["Workforce.CallNumber", e.CallId].Value : !string.IsNullOrWhiteSpace(e.DeploymentId) ? localizer["Deployment"].Value : e.ExternalSource)</td>
                                 <td>@ProtectedDataEnvelope.SafeDisplay(e.ApprovedPayrollCost)</td>
                                 <td>@(e.IsApproved ? localizer["Yes"] : localizer["No"])</td>
                                 <td class="text-right">@if (Model.CanManageCompensation) { <a asp-action="WorkEntries" asp-route-from="@Model.From.ToString("yyyy-MM-dd")" asp-route-to="@Model.To.ToString("yyyy-MM-dd")" asp-route-edit="@e.WorkforceWorkEntryId" class="btn btn-xs btn-default"><i class="fa fa-pencil"></i></a> }</td>

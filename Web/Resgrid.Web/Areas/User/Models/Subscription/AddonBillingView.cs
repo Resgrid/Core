@@ -183,6 +183,9 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		public bool Cancelled { get; init; }
 		public DateTime? PaidThroughUtc { get; init; }
 
+		/// <summary>Dedicated Number: most numbers a checkout can sell; 0 when it does not sell a quantity.</summary>
+		public int MaximumQuantity { get; init; }
+
 		public static AddonBillingStatusView From(ReadinessProBillingStatus s) => s == null ? null : new AddonBillingStatusView
 		{
 			Provider = s.Provider, Currency = s.Currency, Amount = s.MonthlyAmount, CheckoutAvailable = s.CheckoutAvailable, Active = s.Active,
@@ -213,7 +216,7 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 			QuoteRevision = s.QuoteRevision,
 			CurrentPeriodPaidAmount = s.CurrentPeriodPaidAmount, CurrentPeriodPaidCurrency = s.CurrentPeriodPaidCurrency,
 			ContractedRenewalAmount = s.ContractedRenewalAmount, ContractedRenewalCurrency = s.ContractedRenewalCurrency,
-			RenewalTermsUnknown = s.RenewalTermsUnknown, IsManualGrant = s.IsManualGrant,
+			RenewalTermsUnknown = s.RenewalTermsUnknown, IsManualGrant = s.IsManualGrant, MaximumQuantity = s.MaximumQuantity,
 			CanCancel = s.CanCancel, Cancelled = s.Cancelled, PaidThroughUtc = s.PaidThroughUtc
 		};
 

@@ -139,7 +139,7 @@ var resgrid;
 
                 var groupId = $('#Group_DepartmentGroupId').val();
                 if (!groupId) {
-                    $('#alertArea').html('<p>Unable to determine the group. Please reload the page and try again.</p>');
+                    $('#alertArea').html('<p>' + resgrid.escapeHtml(resgrid.text('Groups.GeofenceNoGroup', 'Unable to determine the group. Please reload the page and try again.')) + '</p>');
                     $('#successArea').hide();
                     $('#alertArea').show();
                     return;
@@ -160,16 +160,16 @@ var resgrid;
                     })
                 }).done(function (data) {
                     if (data && data.Success) {
-                        $('#successArea').html('<p>' + (data.Message || 'Your geofence has been saved.') + '</p>');
+                        $('#successArea').html('<p>' + (data.Message || resgrid.escapeHtml(resgrid.text('Groups.GeofenceSaved', 'Your geofence has been saved.'))) + '</p>');
                         $('#successArea').show();
                         $('#alertArea').hide();
                     } else {
-                        $('#alertArea').html('<p>' + (data && data.Message ? data.Message : 'Your geofence could not be saved.') + '</p>');
+                        $('#alertArea').html('<p>' + (data && data.Message ? data.Message : resgrid.escapeHtml(resgrid.text('Groups.GeofenceNotSaved', 'Your geofence could not be saved.'))) + '</p>');
                         $('#successArea').hide();
                         $('#alertArea').show();
                     }
                 }).fail(function (error) {
-                    $('#alertArea').html('<p>Your geofence could not be saved. Please correct the errors and try again.</p>');
+                    $('#alertArea').html('<p>' + resgrid.escapeHtml(resgrid.text('Groups.GeofenceSaveError', 'Your geofence could not be saved. Please correct the errors and try again.')) + '</p>');
                     $('#successArea').hide();
                     $('#alertArea').show();
                 });

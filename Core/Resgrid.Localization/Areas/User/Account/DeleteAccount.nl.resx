@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CheckToDelete" xml:space="preserve">
+    <value>Vink het vakje hieronder aan om te bevestigen dat u het bovenstaande begrijpt en uw account wilt verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Vink aan om te bevestigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAccountHeader" xml:space="preserve">
+    <value>Uw account verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAreYouSure1" xml:space="preserve">
+    <value>Hier kunt u uw persoonlijke account in het Resgrid-systeem verwijderen. Als u accounteigenaar bent van een organisatie in het Resgrid-systeem, moet u uw account verwijderen door die organisatie te verwijderen, of het eigendom van die organisatie eerst aan iemand anders overdragen via de organisatie-instellingen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAreYouSure2" xml:space="preserve">
+    <value>Als u een organisatie wilt verlaten, laat u het account het best door de beheerders van de organisatie verwijderen via de personeelslijst. Als dat niet mogelijk is, kunt u hier zelf uw account verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAreYouSure3" xml:space="preserve">
+    <value>Let op: gegevens die voor een organisatie aan Resgrid zijn verstrekt, zijn eigendom van die organisatie en kunnen onder bewaarregels en wetgeving vallen van het rechtsgebied van de organisatie. Als u uw account hier verwijdert, worden uw persoonlijk identificeerbare gegevens (PII) gewist en wordt uw login verwijderd, maar niet alle gegevens worden gewist. Als u alle gegevens wilt laten wissen, moet u daarvoor een aanvraag indienen bij de organisatie waarvan u deel uitmaakte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteAreYouSure4" xml:space="preserve">
+    <value>Als u uw account verwijdert, wordt het gedeactiveerd in ELKE organisatie waarvan u lid bent, niet alleen in uw huidige. Al uw geplande automatiseringen (verzending van rapporten, geplande statuswijzigingen en geplande wijzigingen van beschikbaarheid) worden verwijderd en u ontvangt geen meldingen en berichten meer van welke organisatie ook.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentOwnerError" xml:space="preserve">
+    <value>U kunt uw account niet verwijderen omdat u eigenaar bent van een organisatie. Als u de organisatie wilt verwijderen, doet u dat via de pagina Organisatie-instellingen. Als u de organisatie wilt behouden, kiest u iemand anders als eigenaar en probeert u daarna opnieuw uw account te verwijderen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -418,7 +418,10 @@ namespace Resgrid.Services
 			snapshot.Active = new HashSet<string>(await _departments.GetActiveMemberUserIdsAsync(departmentId) ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase);
 
 			var seats = await _seats.GetForDepartmentAsync(departmentId) ?? new List<LmsMemberSeat>();
-			snapshot.Licensed = subscription.IsEntitled
+			snapshot.Licensed = subscription.SelfHosted
+				// Self-hosted (G2): every active member is seated; there are no seat rows to switch.
+				? new HashSet<string>(snapshot.Active, StringComparer.OrdinalIgnoreCase)
+				: subscription.IsEntitled
 				? LmsSeatRules.Licensed(seats, snapshot.Active, subscription.Packs * LmsAddonConfig.PackSize, true)
 				// Paused (lapsed): who held a seat, so the matrix shows the paused states rather than "not licensed" for everyone.
 				: new HashSet<string>(LmsSeatRules.CountedSeats(seats, snapshot.Active).Select(s => s.UserId), StringComparer.OrdinalIgnoreCase);

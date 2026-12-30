@@ -22,6 +22,13 @@ namespace Resgrid.Tests
 			return services.AddWebOptimizer();
 		}
 
+		/// <summary>The same with the caller's own pipeline in place of the default one.</summary>
+		public static IServiceCollection AddWebOptimizerForTests(this IServiceCollection services, Action<IAssetPipeline> assetPipeline)
+		{
+			ResetFileVersionProvider();
+			return services.AddWebOptimizer(assetPipeline);
+		}
+
 		internal static void ResetFileVersionProvider()
 		{
 			var field = typeof(IAsset).Assembly.GetType("WebOptimizer.Asset", throwOnError: true)

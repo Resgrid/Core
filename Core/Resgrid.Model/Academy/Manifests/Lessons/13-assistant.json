@@ -47,6 +47,7 @@
     "es": "Usar el Asistente y entender los requisitos de IA",
     "fr": "Utiliser l’Assistant et comprendre les prérequis de l’IA",
     "it": "Usare l’Assistente e capire i requisiti dell’IA",
+    "nl": "De Assistent gebruiken en de vereisten voor AI begrijpen",
     "pl": "Korzystaj z Asystenta i poznaj wymagania AI",
     "sv": "Använd Assistenten och förstå kraven för AI",
     "uk": "Користуйтеся Асистентом і зрозумійте вимоги до ШІ"
@@ -64,6 +65,7 @@
         "es": "¿Qué necesita el Asistente para poder usarse?",
         "fr": "De quoi l’Assistant a-t-il besoin pour être utilisé ?",
         "it": "Di che cosa ha bisogno l’Assistente per poter essere usato?",
+        "nl": "Wat heeft de Assistent nodig voordat hij kan worden gebruikt?",
         "pl": "Czego potrzebuje Asystent, aby można go było używać?",
         "sv": "Vad behöver Assistenten innan den kan användas?",
         "uk": "Що потрібно Асистенту, щоб ним можна було користуватися?"
@@ -79,6 +81,7 @@
             "es": "Un fax",
             "fr": "Un télécopieur",
             "it": "Un fax",
+            "nl": "Een faxtoestel",
             "pl": "Faks",
             "sv": "En faxmaskin",
             "uk": "Факс"
@@ -94,6 +97,7 @@
             "es": "Nada en absoluto",
             "fr": "Rien du tout",
             "it": "Proprio nulla",
+            "nl": "Helemaal niets",
             "pl": "Zupełnie nic",
             "sv": "Ingenting alls",
             "uk": "Зовсім нічого"
@@ -109,6 +113,7 @@
             "es": "Las funciones de IA que el departamento haya activado",
             "fr": "Les fonctions d’IA activées par le service",
             "it": "Le funzioni di IA attivate dal dipartimento",
+            "nl": "De AI-functies die de organisatie heeft ingeschakeld",
             "pl": "Funkcje AI włączone przez jednostkę",
             "sv": "AI-funktioner som organisationen har aktiverat",
             "uk": "Функції ШІ, увімкнені підрозділом"
@@ -128,6 +133,7 @@
         "es": "¿Qué debe hacer con una respuesta del Asistente?",
         "fr": "Que faire d’une réponse de l’Assistant ?",
         "it": "Che cosa fare con una risposta dell’Assistente?",
+        "nl": "Wat moet u doen met een antwoord van de Assistent?",
         "pl": "Co zrobić z odpowiedzią Asystenta?",
         "sv": "Vad ska du göra med ett svar från Assistenten?",
         "uk": "Що робити з відповіддю Асистента?"
@@ -143,6 +149,7 @@
             "es": "Actuar sin comprobarla",
             "fr": "Agir sans vérifier",
             "it": "Agire senza verificare",
+            "nl": "Ernaar handelen zonder het te controleren",
             "pl": "Działać bez sprawdzania",
             "sv": "Agera utan att kontrollera",
             "uk": "Діяти без перевірки"
@@ -158,6 +165,7 @@
             "es": "Comprobarla antes de confiar en ella",
             "fr": "La vérifier avant de s’y fier",
             "it": "Verificarla prima di farci affidamento",
+            "nl": "Het controleren voordat u erop vertrouwt",
             "pl": "Sprawdzić ją, zanim się na niej oprzesz",
             "sv": "Kontrollera det innan du litar på det",
             "uk": "Перевірити, перш ніж покладатися"
@@ -173,6 +181,7 @@
             "es": "Compartirla como política oficial",
             "fr": "La diffuser comme politique officielle",
             "it": "Condividerla come politica ufficiale",
+            "nl": "Het delen als officieel beleid",
             "pl": "Udostępnić ją jako oficjalną politykę",
             "sv": "Dela det som officiell policy",
             "uk": "Поширити як офіційну політику"
@@ -192,6 +201,7 @@
         "es": "El Asistente funciona sin ninguna función de IA activada.",
         "fr": "L’Assistant fonctionne sans aucune fonction d’IA activée.",
         "it": "L’Assistente funziona senza alcuna funzione di IA attivata.",
+        "nl": "De Assistent werkt zonder dat er AI-functies zijn ingeschakeld.",
         "pl": "Asystent działa bez włączonych funkcji AI.",
         "sv": "Assistenten fungerar utan några aktiverade AI-funktioner.",
         "uk": "Асистент працює без увімкнених функцій ШІ."

@@ -1,5 +1,6 @@
 @model Resgrid.Web.Areas.User.Models.CostRecovery.CalOesMarsRateEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CalOesMars.CalOesMars> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var departmentTime = DepartmentTime.From(ViewData);
     var p = Model.Profile;
@@ -59,13 +60,18 @@
                             <dt>@localizer["ObservedStatus"]</dt><dd>@(p.ObservedExternalStatus ?? "—") @(departmentTime.Date(p.ObservedOn))</dd>
                             <dt>@localizer["Version"]</dt><dd>@p.RowVersion</dd>
                         </dl>
-                        @foreach (var next in Model.NextStatuses)
+                        @* Signed locally is reached by the signer's e-signature below (CalOesRateProfileSignature point), not a typed name. *@
+                        @foreach (var next in Model.NextStatuses.Where(s => s != Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsRateProfileStatuses.SignedLocally))
                         {
                             <form method="post" asp-action="SetRateStatus" asp-route-id="@p.CalOesMarsRateProfileId" asp-route-status="@((int)next)" class="inline m-r-xs">
                                 @Html.AntiForgeryToken()
-                                @if (next == Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsRateProfileStatuses.SignedLocally) { <input type="text" name="signedByName" class="form-control input-sm inline" style="width:180px" placeholder="@localizer["SignedByName"]" required /> }
                                 <button type="submit" class="btn btn-sm @(next == Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsRateProfileStatuses.Superseded ? "btn-danger" : "btn-default")">@localizer["SetRateStatus" + next]</button>
                             </form>
+                        }
+                        @if (p.Status >= (int)Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsRateProfileStatuses.Reviewed)
+                        {
+                            @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.CalOesRateProfileSignature, subjectId = p.CalOesMarsRateProfileId,
+                                returnUrl = Url.Action("Rate", new { id = p.CalOesMarsRateProfileId }) })
                         }
                         @if (p.IsEditable)
                         {
@@ -160,7 +166,7 @@
                                 <input type="hidden" name="inputsJson" id="inputsJson" />
                                 <div class="table-responsive">
                                     <table class="table table-condensed" id="inputsTable">
-                                        <thead><tr><th>FY</th><th>@localizer["FunctionCode"]</th><th>@localizer["CategoryCode"]</th><th>@localizer["Classification"]</th><th>@localizer["ActualAmount"]</th><th>@localizer["SourceSystem"]</th><th>@localizer["SourceLine"]</th><th title="@localizer["IncidentDirectExclusion"]">Inc.</th><th title="@localizer["DoubleCountMarker"]">2x</th><th>@localizer["ReviewStatus"]</th><th>@localizer["ReviewReason"]</th><th></th></tr></thead>
+                                        <thead><tr><th>@screenText["CalOesMars.FiscalYearShort"]</th><th>@localizer["FunctionCode"]</th><th>@localizer["CategoryCode"]</th><th>@localizer["Classification"]</th><th>@localizer["ActualAmount"]</th><th>@localizer["SourceSystem"]</th><th>@localizer["SourceLine"]</th><th title="@localizer["IncidentDirectExclusion"]">@screenText["CalOesMars.IncidentShort"]</th><th title="@localizer["DoubleCountMarker"]">2x</th><th>@localizer["ReviewStatus"]</th><th>@localizer["ReviewReason"]</th><th></th></tr></thead>
                                         <tbody></tbody>
                                     </table>
                                 </div>

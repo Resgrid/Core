@@ -49,6 +49,7 @@
                 @if (!string.IsNullOrEmpty(Model.SealedPdfUrl))
                 {
                     <a class="btn btn-default btn-sm m-l-sm" href="@Model.SealedPdfUrl"><i class="fa fa-file-pdf-o" aria-hidden="true"></i> @signatureText["SealedPdfButton"]</a>
+                    @await Html.PartialAsync("~/Areas/User/Views/Shared/_SealReaderTrustHint.cshtml")
                 }
                 else
                 {

@@ -2,6 +2,7 @@
 @using Resgrid.Model.Helpers
 @model Resgrid.Web.Areas.User.Models.Records.RecordsExportTemplateEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + (Model.IsNew ? localizer["NewExportTemplate"] : localizer["EditExportTemplate"]);
 	string When(DateTime? value) => value.HasValue ? value.Value.TimeConverterToString(Model.Department) : "-";
@@ -92,7 +93,7 @@
 									<option value=",">,</option>
 									<option value=";">;</option>
 									<option value="|">|</option>
-									<option value="tab">Tab</option>
+									<option value="tab">@screenText["Records.TabDelimiter"]</option>
 								</select>
 							</div>
 						</div>
@@ -118,7 +119,7 @@
 									<div class="col-sm-4">
 										<label class="checkbox-inline" title="@field.Key">
 											<input type="checkbox" name="Columns" value="@field.Key" @(Model.Columns.Contains(field.Key) ? "checked" : "") @(tier == RmsExportFieldTier.Restricted && !Model.CanIncludeRestricted ? "disabled" : "") />
-											@field.Label <small class="text-muted">@(field.Operational && field.Incident ? "" : field.Operational ? "(records)" : "(NERIS)")</small>
+											@field.Label <small class="text-muted">@(field.Operational && field.Incident ? "" : field.Operational ? screenText["Records.RecordsOnlyField"].Value : "(NERIS)")</small>
 										</label>
 									</div>
 								}

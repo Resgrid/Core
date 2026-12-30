@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Threading;
@@ -50,6 +51,34 @@ namespace Resgrid.Tests.Web.User
 				var json = JsonSerializer.SerializeToElement(result.Value);
 				json.GetProperty("success").GetBoolean().Should().BeFalse();
 				json.GetProperty("message").GetString().Should().Contain("Reload the editor").And.NotContain("Internal").And.NotContain("99");
+			}
+			finally { ClaimsAuthorizationHelper._httpContextAccessor = previous; }
+		}
+
+		[Test]
+		public async Task The_editor_gets_priorities_it_can_read_as_priorities()
+		{
+			var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(new[] {
+				new Claim(ClaimTypes.PrimarySid, "user"), new Claim(ClaimTypes.PrimaryGroupSid, "12") }, "test")) };
+			var previous = ClaimsAuthorizationHelper._httpContextAccessor;
+			ClaimsAuthorizationHelper._httpContextAccessor = new HttpContextAccessor { HttpContext = http };
+			try
+			{
+				var flags = new Mock<IFeatureToggleService>();
+				flags.Setup(x => x.IsEnabledAsync(FeatureFlagKeys.DispatchRunCards, 12, It.IsAny<bool>(), It.IsAny<IDictionary<string, string>>())).ReturnsAsync(true);
+				var calls = new Mock<ICallsService> { DefaultValue = DefaultValue.Mock };
+				calls.Setup(x => x.GetActiveCallPrioritiesForDepartmentAsync(12, It.IsAny<bool>()))
+					.ReturnsAsync(new List<DepartmentCallPriority> { new DepartmentCallPriority { DepartmentCallPriorityId = 3, Name = "High", IsSystemPriority = true } });
+				var controller = new RunCardsController(Mock.Of<IRunCardsService>(), calls.Object, Mock.Of<IUnitsService>(),
+					Mock.Of<IPersonnelRolesService>(), Mock.Of<ICustomStateService>(), Mock.Of<IDepartmentGroupsService>(),
+					Mock.Of<IDispatchRecommendationService>(), Mock.Of<IAuthorizationService>(), flags.Object, Mock.Of<IResponsePackagesService>(), Mock.Of<IDepartmentSettingsService>(),
+					Mock.Of<IRunCardTemplatesService>())
+					{ ControllerContext = new ControllerContext { HttpContext = http } };
+
+				var model = (await controller.New()).Should().BeOfType<ViewResult>().Subject.Model.Should().BeOfType<EditRunCardModel>().Subject;
+
+				// RunCards/Edit.cshtml casts these items, and translates the built-in names itself.
+				model.CallPriorities.Items.Cast<object>().Should().AllBeOfType<DepartmentCallPriority>();
 			}
 			finally { ClaimsAuthorizationHelper._httpContextAccessor = previous; }
 		}

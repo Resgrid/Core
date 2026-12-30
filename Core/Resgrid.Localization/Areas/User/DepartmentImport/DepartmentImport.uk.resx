@@ -4730,4 +4730,8 @@
   <data name="ConfigKind.alarm-request" xml:space="preserve">
     <value>Запит на сповіщувач</value>
   </data>
+  <data name="Error.import_checker_signature_required" xml:space="preserve">
+    <value>Друге затвердження є підписом, і його не записано. Підтвердьте свою особу ще раз, а потім підпишіть на сторінці перевірки.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -49,6 +49,29 @@ namespace Resgrid.Model.Helpers
 			return result;
 		}
 
+		/// <summary>
+		/// The groups whose units and people are external resources: every group flagged <see cref="DepartmentGroup.IsExternal"/>
+		/// and every group beneath one, at any depth. Pass all of the department's groups, not only its stations: the flag
+		/// can sit on an organizational group above them. A unit or person in no group is never external.
+		/// </summary>
+		public static HashSet<int> GetExternalGroupIds(IEnumerable<DepartmentGroup> groups)
+		{
+			var result = new HashSet<int>();
+
+			if (groups == null)
+				return result;
+
+			var all = groups.Where(g => g != null).ToList();
+
+			foreach (var group in all.Where(g => g.IsExternal))
+			{
+				if (!result.Contains(group.DepartmentGroupId))
+					result.UnionWith(GetSelfAndDescendantIds(all, group.DepartmentGroupId));
+			}
+
+			return result;
+		}
+
 		/// <summary>Parent, grandparent, ... of the group, nearest first. Excludes the group itself.</summary>
 		public static List<int> GetAncestorIds(IEnumerable<DepartmentGroup> groups, int groupId)
 		{

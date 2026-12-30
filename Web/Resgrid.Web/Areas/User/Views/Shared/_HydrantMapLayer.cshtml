@@ -1,13 +1,18 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> hydrantStrings
+@inject Resgrid.Model.Services.IDepartmentSettingsService departmentSettings
 @if (ClaimsAuthorizationHelper.CanViewRecords())
 {
+	// The call pages follow the department's "Layers on call maps" setting (Mapping, Layers); every other map starts with
+	// the hydrants on. Off means offered in the map's layer control, not removed.
+	var startOff = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Dispatch", StringComparison.OrdinalIgnoreCase)
+		&& !(await departmentSettings.GetCallMapLayersAsync(ClaimsAuthorizationHelper.GetDepartmentId())).AreHydrantsShown;
 	<script>
 		window.rgHydrantMap = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
 			url = Url.Action("MapLayer", "RecordHydrants", new { area = "User" }),
 			detailsUrl = Url.Action("Details", "RecordHydrants", new { area = "User" }),
 			label = hydrantStrings["Hydrants"].Value, inService = hydrantStrings["InService"].Value,
 			outOfService = hydrantStrings["OutOfService"].Value, failure = hydrantStrings["HydrantMapLoadFailed"].Value,
-			retry = hydrantStrings["HydrantMapRetry"].Value
+			retry = hydrantStrings["HydrantMapRetry"].Value, startOff
 		}));
 	</script>
 	<script src="~/js/hydrant-map-layer.js" asp-append-version="true"></script>

@@ -142,7 +142,7 @@ var resgrid;
                                     onSelect(event) { if (event.item && event.item.url) { window.location.assign(event.item.url); } },
                                     templates: {
                                         header({ html }) {
-                                            return html`<div class="aa-SourceHeader"><span class="aa-SourceHeaderTitle">${g.name === 'Actions' ? 'Go to' : g.name}</span><div class="aa-SourceHeaderLine"></div></div>`;
+                                            return html`<div class="aa-SourceHeader"><span class="aa-SourceHeaderTitle">${g.name === 'Actions' ? resgrid.text('Search.GoTo', 'Go to') : g.name}</span><div class="aa-SourceHeaderLine"></div></div>`;
                                         },
                                         item({ item, html }) {
                                             return html`
@@ -174,6 +174,7 @@ var resgrid;
                 'de': '/images/flags/32/Germany.png',
                 'fr': '/images/flags/32/France.png',
                 'it': '/images/flags/32/Italy.png',
+                'nl': '/images/flags/32/Netherlands.png',
                 'pl': '/images/flags/32/Poland.png',
                 'uk': '/images/flags/32/Ukraine.png',
                 'ar': '/images/flags/32/Saudi-Arabia.png',

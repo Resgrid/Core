@@ -148,17 +148,12 @@
                         <dt>@localizer["ContractorSignature"]</dt><dd>@(r.ContractorSignedOn.HasValue ? $"{Model.ContractorSignerName} · {LocalStamp(r.ContractorSignedOn)}" : "—")</dd>
                         <dt>@localizer["CustomerSignature"]</dt><dd>@if (r.CustomerSignedOn.HasValue) { @r.CustomerSignerName<text> · @LocalStamp(r.CustomerSignedOn)</text> } else { <text>—</text> }</dd>
                     </dl>
-                    @if (Model.CanActOnReport && status != Resgrid.Model.Invoicing.DeploymentTimeReportStatuses.Void && status != Resgrid.Model.Invoicing.DeploymentTimeReportStatuses.Billed)
-                    {
-                        <form method="post" asp-action="SignTimeReport" asp-route-id="@r.DeploymentTimeReportId" class="form-inline">
-                            @Html.AntiForgeryToken()
-                            <label class="checkbox-inline"><input type="checkbox" name="contractorSigned" value="true" checked="@(!r.ContractorSignedOn.HasValue)" /> @localizer["SignAsContractor"]</label>
-                            <input type="text" name="customerSignerName" class="form-control input-sm" placeholder="@localizer["CustomerSignerName"]" maxlength="200" />
-                            <button type="submit" class="btn btn-sm btn-default"><i class="fa fa-pencil-square-o"></i> @localizer["Sign"]</button>
-                        </form>
-                    }
+                    @* e-Signature §20: the contractor signs the report as worked with an e-signature (replaces the "sign as contractor" box). *@
+                    @await Component.InvokeAsync("SignaturePoint", new { kind = Resgrid.Model.SignatureSubjectKinds.TimeReportContractorSignature, subjectId = r.DeploymentTimeReportId,
+                        returnUrl = Url.Action("TimeReport", new { id = r.DeploymentTimeReportId }) })
                     @* e-Signature S2: the customer signs in person on this device (free) or by a Resgrid link with a one-time code (Business
-                       Operations add-on); the typed name above stays the fallback when neither is used. *@
+                       Operations add-on). Owner decision 2026-12-07: typed names are no longer taken; when the customer signed a paper copy the
+                       member records the name there with their own attestation ("Signed on paper"). Names typed before still show above. *@
                     @await Component.InvokeAsync("SignatureRequests", new { kind = Resgrid.Model.SignatureSubjectKinds.TimeReport, subjectId = r.DeploymentTimeReportId,
                         canRequest = Model.CanActOnReport && status != Resgrid.Model.Invoicing.DeploymentTimeReportStatuses.Void && status != Resgrid.Model.Invoicing.DeploymentTimeReportStatuses.Billed,
                         returnUrl = Url.Action("TimeReport", new { id = r.DeploymentTimeReportId }), suggestedName = r.CustomerSignerName })

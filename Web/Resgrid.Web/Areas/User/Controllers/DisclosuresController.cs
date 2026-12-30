@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
 using Resgrid.Framework;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
@@ -187,11 +188,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					var match = System.Text.RegularExpressions.Regex.Match(file.Name, "^derivative-([0-9]+)-([0-9]+)$");
 					if (!match.Success || !int.TryParse(match.Groups[1].Value, out var recordIndex) || !int.TryParse(match.Groups[2].Value, out var attachmentIndex)
-						|| review?.Records == null || recordIndex >= review.Records.Count || review.Records[recordIndex].Attachments == null || attachmentIndex >= review.Records[recordIndex].Attachments.Count) throw new ArgumentException("A replacement file does not match the review.");
+						|| review?.Records == null || recordIndex >= review.Records.Count || review.Records[recordIndex].Attachments == null || attachmentIndex >= review.Records[recordIndex].Attachments.Count) throw new ArgumentException(ScreenTexts.Get("Admin.Disclosure.ReplacementMismatch"));
 					if (file.Length <= 0) continue;
-					if (file.Length > 25 * 1024 * 1024) throw new ArgumentException("Replacement files must be 25 MB or smaller.");
+					if (file.Length > 25 * 1024 * 1024) throw new ArgumentException(ScreenTexts.Get("Admin.Disclosure.ReplacementTooLarge"));
 					var decision = review.Records[recordIndex].Attachments[attachmentIndex];
-					if (decision.Derivative != null) throw new ArgumentException("Review one replacement per source attachment.");
+					if (decision.Derivative != null) throw new ArgumentException(ScreenTexts.Get("Admin.Disclosure.OneReplacement"));
 					using var data = new System.IO.MemoryStream(); await file.CopyToAsync(data, cancellationToken); var bytes = data.ToArray();
 					decision.Derivative = new RmsDisclosureAttachmentDerivative { FileName = file.FileName, ContentType = file.ContentType, Data = bytes, Checksum = Resgrid.Services.Records.RecordSnapshotSerializer.Checksum(bytes) };
 				}
@@ -220,6 +221,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("Details", new { id });
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
+			// e-Sign §20: the department's release approver has not signed this production yet (the approval panel on the page).
+			catch (InvalidOperationException ex) when (ex.Message == Resgrid.Services.Records.RecordsDisclosureService.ReleaseApprovalRequired)
+			{
+				return await DetailsWithErrorAsync(id, _localizer["DisclosureReleaseApprovalRequired"]);
+			}
 			catch (Exception ex) when (ex is ArgumentException || ex is RecordTransitionException || ex is InvalidOperationException)
 			{
 				return await DetailsWithErrorAsync(id, ex.Message);
@@ -351,12 +357,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				CanViewRestricted = await _authorization.HasPermissionAsync(UserId, DepartmentId, PermissionTypes.ViewRestrictedRecords),
 				RedactionProfiles = ProfileItems(),
 				RecordStates = Enum.GetValues(typeof(RmsRecordState)).Cast<RmsRecordState>()
-					.Select(s => new SelectListItem { Value = ((int)s).ToString(), Text = s.ToString() }).ToList(),
+					.Select(s => new SelectListItem { Value = ((int)s).ToString(), Text = BuiltInNames.ForEnum(s) }).ToList(),
 				Dispositions = new List<SelectListItem>
 				{
-					new SelectListItem { Value = ((int)RmsDisclosureState.Denied).ToString(), Text = RmsDisclosureState.Denied.ToString() },
-					new SelectListItem { Value = ((int)RmsDisclosureState.Withdrawn).ToString(), Text = RmsDisclosureState.Withdrawn.ToString() },
-					new SelectListItem { Value = ((int)RmsDisclosureState.Closed).ToString(), Text = RmsDisclosureState.Closed.ToString() }
+					new SelectListItem { Value = ((int)RmsDisclosureState.Denied).ToString(), Text = BuiltInNames.ForEnum(RmsDisclosureState.Denied) },
+					new SelectListItem { Value = ((int)RmsDisclosureState.Withdrawn).ToString(), Text = BuiltInNames.ForEnum(RmsDisclosureState.Withdrawn) },
+					new SelectListItem { Value = ((int)RmsDisclosureState.Closed).ToString(), Text = BuiltInNames.ForEnum(RmsDisclosureState.Closed) }
 				},
 				DefinitionKeys = RmsDefinitionKeys.LockedTypes.Keys.Append(RmsDefinitionKeys.NerisIncidentReport).OrderBy(k => k).Select(k => new SelectListItem { Value = k, Text = k }).ToList()
 			};
@@ -408,16 +414,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private static List<SelectListItem> StateItems()
 		{
 			return Enum.GetValues(typeof(RmsDisclosureState)).Cast<RmsDisclosureState>()
-				.Select(s => new SelectListItem { Value = ((int)s).ToString(), Text = s.ToString() }).ToList();
+				.Select(s => new SelectListItem { Value = ((int)s).ToString(), Text = BuiltInNames.ForEnum(s) }).ToList();
 		}
 
 		private static List<SelectListItem> ProfileItems()
 		{
 			return new List<SelectListItem>
 			{
-				new SelectListItem { Value = RmsRedactionProfiles.Standard, Text = RmsRedactionProfiles.Standard },
-				new SelectListItem { Value = RmsRedactionProfiles.NoPersonalIdentifiers, Text = RmsRedactionProfiles.NoPersonalIdentifiers },
-				new SelectListItem { Value = RmsRedactionProfiles.FullDisclosure, Text = RmsRedactionProfiles.FullDisclosure }
+				new SelectListItem { Value = RmsRedactionProfiles.Standard, Text = ScreenTexts.Get("Admin.RedactionProfile.Standard") },
+				new SelectListItem { Value = RmsRedactionProfiles.NoPersonalIdentifiers, Text = ScreenTexts.Get("Admin.RedactionProfile.NoPersonalIdentifiers") },
+				new SelectListItem { Value = RmsRedactionProfiles.FullDisclosure, Text = ScreenTexts.Get("Admin.RedactionProfile.FullDisclosure") }
 			};
 		}
 

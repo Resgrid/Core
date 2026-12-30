@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Services;
@@ -284,7 +285,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			if (fileToUpload == null || fileToUpload.Length <= 0)
-				ModelState.AddModelError("fileToUpload", "You must select a document to add.");
+				ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Files.SelectDocument"));
 			else
 			{
 				var extenion = FileHelper.GetFileExtensionWithoutDot(fileToUpload.FileName);
@@ -293,10 +294,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 					&& extenion != "docx" && extenion != "ppt" && extenion != "pptx" && extenion != "pps" && extenion != "ppsx" && extenion != "odt"
 					&& extenion != "xls" && extenion != "xlsx" && extenion != "mp3" && extenion != "m4a" && extenion != "ogg" && extenion != "wav"
 					&& extenion != "mp4" && extenion != "m4v" && extenion != "mov" && extenion != "wmv" && extenion != "avi" && extenion != "mpg" && extenion != "txt")
-					ModelState.AddModelError("fileToUpload", string.Format("Document type ({0}) is not importable.", extenion));
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Files.DocumentTypeInvalid", extenion));
 
 				if (fileToUpload.Length > 10000000)
-					ModelState.AddModelError("fileToUpload", "Document is too large, must be smaller then 10MB.");
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Msg.Profile.FileTooLarge"));
 			}
 
 			if (ModelState.IsValid)
@@ -375,7 +376,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			List<DocumentCategory> noteCategories = new List<DocumentCategory>();
 			noteCategories.Add(new DocumentCategory { Name = "None" });
 			noteCategories.AddRange(await _documentsService.GetAllCategoriesByDepartmentIdAsync(DepartmentId));
-			model.Categories = new SelectList(noteCategories, "Name", "Name");
+			// The posted value stays "None" (compared when the document is saved); only the shown text is translated.
+			model.Categories = new SelectList(noteCategories.Select(c => new SelectListItem { Value = c.Name, Text = c.Name == "None" ? ScreenTexts.Get("Msg.None") : c.Name }), "Value", "Text");
 
 			model.Name = document.Name;
 			model.Description = StringHelpers.SanitizeHtmlInString(document.Description);
@@ -417,10 +419,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 					&& extenion != "docx" && extenion != "ppt" && extenion != "pptx" && extenion != "pps" && extenion != "ppsx" && extenion != "odt"
 					&& extenion != "xls" && extenion != "xlsx" && extenion != "mp3" && extenion != "m4a" && extenion != "ogg" && extenion != "wav"
 					&& extenion != "mp4" && extenion != "m4v" && extenion != "mov" && extenion != "wmv" && extenion != "avi" && extenion != "mpg" && extenion != "txt")
-					ModelState.AddModelError("fileToUpload", "Document type (extension) is not importable.");
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Files.DocumentTypeInvalid", "extension"));
 
 				if (fileToUpload.Length > 10000000)
-					ModelState.AddModelError("fileToUpload", "Document is too large, must be smaller then 10MB.");
+					ModelState.AddModelError("fileToUpload", ScreenTexts.Get("Msg.Profile.FileTooLarge"));
 			}
 
 			if (ModelState.IsValid)
@@ -470,7 +472,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			List<DocumentCategory> noteCategories = new List<DocumentCategory>();
 			noteCategories.Add(new DocumentCategory { Name = "None" });
 			noteCategories.AddRange(await _documentsService.GetAllCategoriesByDepartmentIdAsync(DepartmentId));
-			model.Categories = new SelectList(noteCategories, "Name", "Name");
+			// The posted value stays "None" (compared when the document is saved); only the shown text is translated.
+			model.Categories = new SelectList(noteCategories.Select(c => new SelectListItem { Value = c.Name, Text = c.Name == "None" ? ScreenTexts.Get("Msg.None") : c.Name }), "Value", "Text");
 			model.Document = document;
 			model.UserId = UserId;
 			model.Description = StringHelpers.SanitizeHtmlInString(model.Description);

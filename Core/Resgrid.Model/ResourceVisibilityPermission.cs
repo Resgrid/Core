@@ -7,11 +7,15 @@ namespace Resgrid.Model
 	/// <summary>Shared resource visibility decision used by authorization and request-local administrative previews.</summary>
 	public static class ResourceVisibilityPermission
 	{
+		/// <param name="memberOfTargetAncestor">
+		/// The actor's own group sits above the target's (an organizational group over its stations), so the target counts
+		/// as inside the actor's group. Passed for units only: a person is locked to the group they are in, whatever is above it.
+		/// </param>
 		public static bool Allows(Permission permission, bool departmentAdmin, bool groupAdmin, int? actorGroup,
-			int? targetGroup, IEnumerable<int> roleIds, bool adminOfTargetOrAncestor)
+			int? targetGroup, IEnumerable<int> roleIds, bool adminOfTargetOrAncestor, bool memberOfTargetAncestor = false)
 		{
 			if (permission == null) return true;
-			var sameGroup = actorGroup.HasValue && targetGroup.HasValue && actorGroup == targetGroup;
+			var sameGroup = actorGroup.HasValue && targetGroup.HasValue && (actorGroup == targetGroup || memberOfTargetAncestor);
 			switch ((PermissionActions)permission.Action)
 			{
 				case PermissionActions.DepartmentAdminsOnly: return departmentAdmin;

@@ -3,6 +3,7 @@
 @using Newtonsoft.Json
 @using Resgrid.Model
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["MappingSettingsHeader"];
 
@@ -207,9 +208,9 @@
 								</div>
 							</div>
 
-							<h3>Department Mapbox Override</h3>
+							<h3>@screenText["Department.MapboxOverride"]</h3>
 							<div class="form-group">
-								<label class="col-sm-3 control-label">Use Department Mapbox Map</label>
+								<label class="col-sm-3 control-label">@screenText["Department.MapboxOverrideUse"]</label>
 								<div class="col-sm-6">
 									<admin-assist-help-after>
 										<div class="row">
@@ -218,21 +219,21 @@
 											</div>
 										</div>
 									</admin-assist-help-after>
-									<span class="help-block m-b-none">When enabled, this department's own Mapbox style and public token replace the Map Style above everywhere: the department website views (even when the system stays on Leaflet) and the Dispatch, Responder, Unit, IC and BigBoard apps, which load the token and style the next time they fetch their configuration. The custom style is used in both light and dark mode.</span>
+									<span class="help-block m-b-none">@screenText["Department.MapboxOverrideHelp"]</span>
 								</div>
 							</div>
 							<div class="form-group">
-								<label class="col-sm-3 control-label">Mapbox Style Url</label>
+								<label class="col-sm-3 control-label">@screenText["Department.MapboxStyleUrl"]</label>
 								<div class="col-sm-6">
 									<input type="text" class="form-control" asp-for="MapboxStyleUrl" placeholder="mapbox://styles/username/styleid">
-									<span class="help-block m-b-none">Supported values are `mapbox://styles/...` or `https://api.mapbox.com/styles/v1/...`.</span>
+									<span class="help-block m-b-none">@screenText["Department.MapboxStyleUrlHelp"]</span>
 								</div>
 							</div>
 							<div class="form-group">
-								<label class="col-sm-3 control-label">Mapbox Public Access Token</label>
+								<label class="col-sm-3 control-label">@screenText["Department.MapboxAccessToken"]</label>
 								<div class="col-sm-6">
 									<input type="text" class="form-control" asp-for="MapboxAccessToken" placeholder="pk.ey...">
-									<span class="help-block m-b-none">Use a public (pk.) Mapbox token intended for website and mobile client-side map rendering for this department. It is sent to every member's browser and app; never use a secret (sk.) token.</span>
+									<span class="help-block m-b-none">@screenText["Department.MapboxAccessTokenHelp"]</span>
 								</div>
 							</div>
 

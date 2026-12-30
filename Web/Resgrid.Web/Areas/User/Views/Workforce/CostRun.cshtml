@@ -2,6 +2,7 @@
 @using Resgrid.Model
 @using Resgrid.Model.Workforce
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Workforce.Workforce> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Deployments.Deployments> deploymentText
 @{
     var departmentTime = DepartmentTime.From(ViewData);
     ViewBag.Title = "Resgrid | " + localizer["CostRun"];
@@ -11,6 +12,15 @@
     ViewData["WorkforcePage"] = Model;
     var r = Model.Run;
     var s = Model.Summary;
+
+    // A line stores its component and unit as codes; a value the page does not know is shown as stored.
+    string TextOr(LocalizedString text, string stored) => text.ResourceNotFound ? stored : text.Value;
+    string ComponentText(FieldCostLine line) => line.Component == null ? null
+        : line.Component == "NoProfile" ? localizer["Review_no_resource_profile"].Value
+        : line.Category == (int)FieldCostCategories.Expense ? TextOr(deploymentText["Expense" + line.Component], line.Component)
+        : TextOr(localizer[(line.Category == (int)FieldCostCategories.Personnel ? "HoursType" : "ResourceCategory") + line.Component], line.Component);
+    string UnitText(string unit) => string.IsNullOrEmpty(unit) ? unit
+        : Resgrid.Localization.Areas.User.ScreenText.ScreenTexts.Find("Workforce.Unit." + unit.Replace(' ', '_')) ?? TextOr(localizer["ResourceBasis" + unit], unit);
 }
 
 @await Html.PartialAsync("_WorkforceShell")
@@ -86,8 +96,8 @@
                             @foreach (var l in r.Lines)
                             {
                                 <tr class="@(string.IsNullOrWhiteSpace(l.ReviewReason) ? "" : "warning")">
-                                    <td>@l.LineDate?.ToString("yyyy-MM-dd")</td><td>@localizer["Category" + (FieldCostCategories)l.Category]</td><td>@l.SubjectLabel</td><td>@l.Component</td>
-                                    <td class="text-right">@l.Quantity.ToString("N2")</td><td>@l.Unit</td>
+                                    <td>@l.LineDate?.ToString("yyyy-MM-dd")</td><td>@localizer["Category" + (FieldCostCategories)l.Category]</td><td>@l.SubjectLabel</td><td>@ComponentText(l)</td>
+                                    <td class="text-right">@l.Quantity.ToString("N2")</td><td>@UnitText(l.Unit)</td>
                                     <td class="text-right">@(l.Rate.HasValue ? l.Rate.Value.ToString("N4") : l.Category == (int)FieldCostCategories.Personnel ? "🔒" : "—")</td>
                                     <td class="text-right">@l.Amount.ToString("N2")</td>
                                     <td>

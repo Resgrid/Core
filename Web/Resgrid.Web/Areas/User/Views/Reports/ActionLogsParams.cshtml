@@ -4,6 +4,7 @@
 @using Microsoft.Extensions.Localization
 @model Resgrid.Web.Areas.User.Models.Reports.Params.PersonnelStaffingHistoryReportParams
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Reports.Reports> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["PersonnelStatusHistoryReportName"];
 }
@@ -14,7 +15,7 @@
 		<h2>@localizer["PersonnelStatusHistoryReportName"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["Home"]</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
 				<a asp-controller="Reports" asp-action="Index" asp-route-area="User">@localizer["Reports"]</a>
@@ -45,7 +46,7 @@
 								@localizer["SelectType"]
 							</label>
 							<div class="col-sm-10">
-								@localizer["Group"] @Html.RadioButtonFor(m => m.GroupSelect, true) or @localizer["UsersLabel"] @Html.RadioButtonFor(m => m.GroupSelect, false)
+								@localizer["Group"] @Html.RadioButtonFor(m => m.GroupSelect, true) @screenText["Reports.Or"] @localizer["UsersLabel"] @Html.RadioButtonFor(m => m.GroupSelect, false)
 							</div>
 						</div>
 						<div class="form-group" id="usersSelect">

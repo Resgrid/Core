@@ -56,33 +56,7 @@
 							<label class="col-sm-2 control-label">@localizer["MapIcon"]</label>
 							<div class="col-sm-2">
 								<select name="CategoryTypeIcon" id="CategoryTypeIcon">
-									<option value="-1">Default</option>
-									<option value="40">Always</option>
-									<option value="41">Above Ground</option>
-									<option value="42">Administration</option>
-@* 									<option value="43">Aadministrative Boundary</option> *@
-									<option value="44">Apartment</option>
-									<option value="45">Cold Storage</option>
-									<option value="46">Community Centre</option>
-									<option value="47">Condominium</option>
-									<option value="48">Conference</option>
-									<option value="49">Congress</option>
-									<option value="50">Court</option>
-									<option value="51">Embassy</option>
-									<option value="52">Expert</option>
-									<option value="53">Job</option>
-									<option value="54">People</option>
-									<option value="55">House</option>
-									<option value="56">Laboratory</option>
-									<option value="57">Key</option>
-									<option value="58">Office Building</option>
-									<option value="59">Police</option>
-									<option value="60">Postal</option>
-									<option value="61">Townhouse</option>
-									<option value="62">Work Case</option>
-									<option value="63">Home</option>
-									<option value="64">Adult</option>
-									<option value="65">Family</option>
+									<partial name="_CategoryMapIconOptions" />
 								</select>
 							</div>
 							<div class="col-sm-2"><img id="newUnitTypePreview" style="height: 37px; width: 32px;"></div>
@@ -129,8 +103,8 @@
 			$('#CategoryTypeIcon').on('change', function () {
 				if (this.value >= 0) {
 					$('#newUnitTypePreview').show();
-					let text = $("#CategoryTypeIcon option:selected").text().replace(/\s/g, '').toLowerCase();
-					$("#newUnitTypePreview").attr("src", "/images/Mapping/" + text + ".png");
+					let image = $("#CategoryTypeIcon option:selected").attr("data-image");
+					$("#newUnitTypePreview").attr("src", "/images/Mapping/" + image + ".png");
 				} else {
 					$('#newUnitTypePreview').hide();
 				}

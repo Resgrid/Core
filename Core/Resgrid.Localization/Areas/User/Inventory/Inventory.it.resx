@@ -813,4 +813,13 @@
   <data name="InvalidParLevel" xml:space="preserve">
     <value>Ogni ubicazione può avere un minimo, pari a 0 o superiore.</value>
   </data>
+  <data name="CountWitnessSignatureRequired" xml:space="preserve">
+    <value>Un conteggio viene testimoniato con una firma elettronica nella pagina del conteggio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountWitnessSignatureHelp" xml:space="preserve">
+    <value>Un testimone indipendente firma questo conteggio con una firma elettronica. La firma completa il conteggio. L'istantanea deve essere ancora aggiornata.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LocationHolderExists" xml:space="preserve"><value>Questa stazione, unità, persona o contenitore ha già un’ubicazione. Usa quella esistente o aggiungi un’ubicazione di tipo Struttura con questa come elemento superiore.</value><comment>machine-translated</comment></data>
 </root>

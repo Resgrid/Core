@@ -1154,4 +1154,44 @@
     <value>مقترح لمؤسستك</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CsvOpens" xml:space="preserve">
+    <value>مرات الفتح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvReaders" xml:space="preserve">
+    <value>أيام القراء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvCallViews" xml:space="preserve">
+    <value>شوهد في البلاغات (أيام الأعضاء)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReads" xml:space="preserve">
+    <value>مرات فتح البروتوكولات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReadsDetail" xml:space="preserve">
+    <value>{0} يوم قارئ · {1} شوهد في البلاغات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensDetail" xml:space="preserve">
+    <value>{0} يوم قارئ · {1} في البلاغات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHeader" xml:space="preserve">
+    <value>القراءات يوميًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHelp" xml:space="preserve">
+    <value>تُحسب مرات الفتح في كل مرة يفتح فيها عضو بروتوكولًا لقراءته. تُحسب أيام القراء والبلاغات التي شوهد فيها كل عضو مرة واحدة يوميًا. لا تُحسب البروتوكولات المقروءة دون اتصال في التطبيقات. بدأ العد مع هذا الإصدار.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsEmpty" xml:space="preserve">
+    <value>لم يُقرأ أي بروتوكول في هذه الفترة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayColumn" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

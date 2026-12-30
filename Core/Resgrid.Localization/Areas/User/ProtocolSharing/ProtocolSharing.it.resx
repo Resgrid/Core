@@ -1154,4 +1154,44 @@
     <value>Suggerito per la tua organizzazione</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CsvOpens" xml:space="preserve">
+    <value>Aperture</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvReaders" xml:space="preserve">
+    <value>Giorni-lettore</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvCallViews" xml:space="preserve">
+    <value>Visto nelle chiamate (giorni-membro)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReads" xml:space="preserve">
+    <value>Aperture dei protocolli</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReadsDetail" xml:space="preserve">
+    <value>{0} giorni-lettore · {1} visti nelle chiamate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensDetail" xml:space="preserve">
+    <value>{0} giorni-lettore · {1} nelle chiamate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHeader" xml:space="preserve">
+    <value>Letture al giorno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHelp" xml:space="preserve">
+    <value>Le aperture contano ogni volta che un membro ha aperto un protocollo per leggerlo. I giorni-lettore e le chiamate viste contano ogni membro una volta al giorno. I protocolli letti offline nelle app non vengono contati. Il conteggio è iniziato con questa versione.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsEmpty" xml:space="preserve">
+    <value>Nessun protocollo è stato letto in questo periodo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayColumn" xml:space="preserve">
+    <value>Giorno</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

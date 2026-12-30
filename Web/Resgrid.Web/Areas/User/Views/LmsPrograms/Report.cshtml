@@ -223,7 +223,7 @@
                             <select id="s-dow" name="DayOfWeek" class="form-control">
                                 @for (var day = 0; day < 7; day++)
                                 {
-                                    <option value="@day" selected="@(def?.DayOfWeek == day)">@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName((DayOfWeek)day)</option>
+                                    <option value="@day" selected="@(def?.DayOfWeek == day)">@CultureInfo.CurrentUICulture.DateTimeFormat.GetDayName((DayOfWeek)day)</option>
                                 }
                             </select>
                         </div>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Resgrid.Model;
 
 namespace Resgrid.Web.Areas.User.Models.IntakeChannels
@@ -49,6 +50,8 @@ namespace Resgrid.Web.Areas.User.Models.IntakeChannels
 
 		public string Name { get; set; }
 
+		public string Description { get; set; }
+
 		public IntakeChannelTypes ChannelType { get; set; }
 
 		public string Address { get; set; }
@@ -67,6 +70,9 @@ namespace Resgrid.Web.Areas.User.Models.IntakeChannels
 		public string IntakeChannelId { get; set; }
 
 		public string Name { get; set; }
+
+		/// <summary>What the channel is for (administrators only); optional.</summary>
+		public string Description { get; set; }
 
 		public int ChannelType { get; set; }
 
@@ -99,6 +105,15 @@ namespace Resgrid.Web.Areas.User.Models.IntakeChannels
 
 		/// <summary>The inbound dispatch email domain shown in the email help ("name@{domain}").</summary>
 		public string EmailDomain { get; set; }
+
+		/// <summary>SMS and voice: the department's provisioned numbers the channel may listen on.</summary>
+		public List<string> ProvisionedNumbers { get; set; } = new List<string>();
+
+		/// <summary>SMS and voice: provisioned numbers another channel of this kind already has, with that channel's name.</summary>
+		public Dictionary<string, string> NumbersInUse { get; set; } = new Dictionary<string, string>();
+
+		/// <summary>The provisioned numbers this channel can take.</summary>
+		public IEnumerable<string> FreeNumbers => ProvisionedNumbers.Where(n => !NumbersInUse.ContainsKey(n));
 
 		public List<KeyValuePair<int, string>> Priorities { get; set; } = new List<KeyValuePair<int, string>>();
 

@@ -1,6 +1,8 @@
 ﻿@model Resgrid.Web.Areas.User.Models.Departments.UnitSettings.UnitSettingsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DepartmentTypes> typesLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-    ViewBag.Title = "Resgrid | " + departmentTerms.Apply("Unit Settings");
+    ViewBag.Title = "Resgrid | " + screenText["Department.UnitSettings"];
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
 }
 @section Styles
@@ -9,11 +11,11 @@
 }
 
 <div id="content-header">
-    <h1>Unit Settings</h1>
+    <h1>@screenText["Department.UnitSettings"]</h1>
 </div>
 <div id="breadcrumb">
-    <a href="@Url.Action("Dashboard", "Home", new { Area = "User" })" title="Go to Home" class="tip-bottom"><i class="icon-home"></i>Home</a>
-    <a href="#" class="current">Unit Settings</a>
+    <a href="@Url.Action("Dashboard", "Home", new { Area = "User" })" title="@screenText["Department.GoToHome"]" class="tip-bottom"><i class="icon-home"></i>@commonLocalizer["HomeModule"]</a>
+    <a href="#" class="current">@screenText["Department.UnitSettings"]</a>
 </div>
 
 
@@ -24,12 +26,12 @@
                 <span class="icon">
                     <i class="icon-info"></i>
                 </span>
-                <h5>Edit Unit Settings</h5>
+                <h5>@screenText["Department.EditUnitSettings"]</h5>
             </div>
             <div class="widget-content">
                 <div class="row">
                     <div class="col-md-8">
-                        <p>Below you can conifgure basic settings for your Department. Fields in <span class="required">blue italics</span> are required.</p>
+                        <p>@Html.Raw(string.Format(Html.Encode(screenText["Department.UnitSettingsIntro"].Value), "<span class=\"required\">" + Html.Encode(screenText["Department.BlueItalics"].Value) + "</span>"))</p>
                     </div>
                 </div>
             </div>
@@ -46,16 +48,16 @@
                 <span class="icon">
                     <i class="icon-gears"></i>
                 </span>
-                <h5>Unit Types</h5>
+                <h5>@typesLocalizer["UnitTypesHeader"]</h5>
                 <div class="buttons-actions">
-                    <a title="Add a new unit type" class="btn btn-success" href="#newUnitTypeModal" data-toggle="modal"><i class="icon-plus"></i> New Type</a>
+                    <a title="@screenText["Department.AddUnitType"]" class="btn btn-success" href="#newUnitTypeModal" data-toggle="modal"><i class="icon-plus"></i> @screenText["Department.NewType"]</a>
                 </div>
             </div>
             <div class="widget-content nopadding">
                 <table class="table table-bordered table-striped table-hover data-table">
                     <thead>
                         <tr>
-                            <th>Type Name</th>
+                            <th>@screenText["Department.TypeName"]</th>
                             <th>&nbsp;</th>
                         </tr>
                     </thead>
@@ -68,7 +70,7 @@
                                 </td>
 
                                 <td>
-                                    <form method="post" action="@Url.Action("DeleteUnitType", "Types", new { area = "User", unitTypeId = c.UnitTypeId })" style="display: inline;">@Html.AntiForgeryToken()<button type="submit" class="btn btn-xs btn-primary" data-confirm="WARNING: This will permanently delete this unit type. Are you sure you want to delete the unit type @c.Type ?"><i class="icon-trash"></i> Delete</button></form>
+                                    <form method="post" action="@Url.Action("DeleteUnitType", "Types", new { area = "User", unitTypeId = c.UnitTypeId })" style="display: inline;">@Html.AntiForgeryToken()<button type="submit" class="btn btn-xs btn-primary" data-confirm="@screenText["Department.DeleteUnitTypeConfirm", c.Type]"><i class="icon-trash"></i> @commonLocalizer["Delete"]</button></form>
                                 </td>
                             </tr>
                         }
@@ -84,7 +86,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <h4 class="modal-title">Resgrid Unit Type</h4>
+                <h4 class="modal-title">@screenText["Department.ResgridUnitType"]</h4>
             </div>
             @using (Html.BeginForm("NewUnitType", "Department", FormMethod.Post, new { area = "User", id = "new_unitType", @class = "form-horizontal" }))
             {
@@ -101,7 +103,7 @@
                     </span>
                     <div class="form-group">
                         <label class="control-label">
-                            Unit Type Name
+                            @typesLocalizer["UnitTypeNameLabel"]
                         </label>
                         <div class="controls">
                             @Html.TextBoxFor(m => m.NewUnitType, new { @class = "form-control" })
@@ -109,8 +111,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <a href="@Url.Action("UnitSettings", "Department", new { area = "User" })" class="btn">Close</a>
-                    <input class="btn btn-primary" id="submit_action" name="commit" type="submit" value="Save Unit Type" />
+                    <a href="@Url.Action("UnitSettings", "Department", new { area = "User" })" class="btn">@commonLocalizer["Close"]</a>
+                    <input class="btn btn-primary" id="submit_action" name="commit" type="submit" value="@screenText["Department.SaveUnitType"]" />
                 </div>
             }
         </div>

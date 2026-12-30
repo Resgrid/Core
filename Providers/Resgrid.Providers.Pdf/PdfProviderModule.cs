@@ -11,9 +11,11 @@ namespace Resgrid.Providers.PdfProvider
 			builder.RegisterType<PrintNodeProvider>().As<IPrinterProvider>().InstancePerLifetimeScope();
 
 			// e-Signature S1 (L3 sealing): the resgrid-sealing EU DSS sidecar, the signing key (PKCS#12 or a remote hash signer, chosen
-			// by SealingConfig.CertificateSource; blank fails closed) and the sealed-document bucket.
+			// by SealingConfig.CertificateSource; blank fails closed) and the sealed-document bucket. The remote hash signer is the CSC
+			// API v2 client only when CertificateSource is "remote" and the Csc* settings are complete, otherwise the not-configured
+			// signer; chosen when first resolved (after the configuration is loaded).
 			builder.RegisterType<Sealing.DssRestClient>().As<IDssClient>().SingleInstance();
-			builder.RegisterType<Sealing.NotConfiguredRemoteHashSigner>().As<IRemoteHashSigner>().SingleInstance().PreserveExistingDefaults();
+			builder.Register(c => Sealing.CscRemoteHashSigner.FromConfig()).As<IRemoteHashSigner>().SingleInstance().PreserveExistingDefaults();
 			builder.RegisterType<Sealing.ConfiguredSigningKeyProvider>().As<ISigningKeyProvider>().SingleInstance();
 			builder.RegisterType<Sealing.S3SealedDocumentStore>().As<ISealedDocumentStore>().SingleInstance();
 

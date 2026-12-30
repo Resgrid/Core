@@ -336,6 +336,12 @@
   <data name="NextStatusesLabel" xml:space="preserve">
     <value>Next statuses</value>
   </data>
+  <data name="TurnoutLabel" xml:space="preserve">
+    <value>Turnout time (seconds)</value>
+  </data>
+  <data name="TurnoutHelp" xml:space="preserve">
+    <value>How long a unit in this status takes to leave after it is dispatched, for example 180 with the crew at the station or 420 with the crew at home. Run cards, the nearest unit board and arrival estimates use it instead of the department's turnout times. Leave it empty to use the department's times.</value>
+  </data>
   <data name="NextStatusesHelp" xml:space="preserve">
     <value>While this status is current, the Unit and Responder apps offer only the checked statuses, plus a "Show all statuses" link for anything out of sequence. Leave every box unchecked to offer all statuses. Dispatchers and the website can still set any status.</value>
   </data>

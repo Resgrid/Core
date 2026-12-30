@@ -1,0 +1,1486 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="FireProtection" xml:space="preserve">
+    <value>Brandbeveiliging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board" xml:space="preserve">
+    <value>Bord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardSubtitle" xml:space="preserve">
+    <value>Buiten gebruik gestelde brandbeveiligingsinstallaties en lopende brandwachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Impairments" xml:space="preserve">
+    <value>Buitendienststellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentsSubtitle" xml:space="preserve">
+    <value>Brandbeveiligingsinstallaties buiten dienst, met de teller van de tijd buiten dienst, labels en kennisgevingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Watches" xml:space="preserve">
+    <value>Brandwachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchesSubtitle" xml:space="preserve">
+    <value>Brandwachten met getimede rondes na warm werk, tijdens buitendienststellingen en als wachtdienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchTypes" xml:space="preserve">
+    <value>Types brandwacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchTypesSubtitle" xml:space="preserve">
+    <value>Voorinstellingen voor duur, nacontrole, interval tussen rondes en de escalatieladder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchTypesHelp" xml:space="preserve">
+    <value>Na warm werk: NFPA 51B (2019) vraagt een wacht van minstens 60 minuten na het einde van het werk; verzekeraars zoals FM Global voegen daar 3 uur nacontrole aan toe. Een wacht bij een buitendienststelling heeft geen einde: ze loopt tot iemand ze afsluit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckpointLabels" xml:space="preserve">
+    <value>Labels van controlepunten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckpointLabelsSubtitle" xml:space="preserve">
+    <value>QR-labels langs een wachtroute; door er een te scannen bewijst de wachter ter plaatse te zijn geweest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckpointLabelsHelp" xml:space="preserve">
+    <value>Druk de labels af en bevestig ze bij elk controlepunt. Een label opent alleen voor aangemelde leden van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveImpairments" xml:space="preserve">
+    <value>Actieve buitendienststellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairedSystems" xml:space="preserve">
+    <value>Systemen buiten werking</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverThreshold" xml:space="preserve">
+    <value>Boven de drempel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueWatches" xml:space="preserve">
+    <value>Wachten over tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyWatches" xml:space="preserve">
+    <value>Mijn brandwachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundOverdue" xml:space="preserve">
+    <value>Ronde over tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextRoundDue" xml:space="preserve">
+    <value>Volgende ronde om</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenImpairments" xml:space="preserve">
+    <value>Open buitendienststellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllImpairments" xml:space="preserve">
+    <value>Alle buitendienststellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewImpairment" xml:space="preserve">
+    <value>Nieuwe buitendienststelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyImpairment" xml:space="preserve">
+    <value>Dringende buitendienststelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditImpairment" xml:space="preserve">
+    <value>Buitendienststelling bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenImpairments" xml:space="preserve">
+    <value>Er is geen brandbeveiligingsinstallatie buiten dienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoImpairments" xml:space="preserve">
+    <value>Geen buitendienststellingen geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Impairment" xml:space="preserve">
+    <value>Buitendienststelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Systems" xml:space="preserve">
+    <value>Systemen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutOfService24h" xml:space="preserve">
+    <value>Buiten dienst (24 u)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutOfServiceTotal" xml:space="preserve">
+    <value>Totale tijd buiten dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="MinutesValue" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasureRequired" xml:space="preserve">
+    <value>Maatregel vereist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverThresholdLabel" xml:space="preserve">
+    <value>Boven drempelwaarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveWatches" xml:space="preserve">
+    <value>Actieve brandwachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllWatches" xml:space="preserve">
+    <value>Alle brandwachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartWatch" xml:space="preserve">
+    <value>Brandwacht starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartWatchSubtitle" xml:space="preserve">
+    <value>Een losstaande wacht; start een wacht na warm werk vanuit de vergunning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoActiveWatches" xml:space="preserve">
+    <value>Er is geen brandwacht bezig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoWatches" xml:space="preserve">
+    <value>Geen brandwachten geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Watch" xml:space="preserve">
+    <value>Brandwacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Watchers" xml:space="preserve">
+    <value>Wachters</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoWatcher" xml:space="preserve">
+    <value>Geen wachter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonitoringDone" xml:space="preserve">
+    <value>Geen rondes meer te doen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowOpenOnly" xml:space="preserve">
+    <value>Alleen openstaande tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Alles tonen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Soort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagNumber" xml:space="preserve">
+    <value>Labelnummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagNumberHelp" xml:space="preserve">
+    <value>Het nummer van de red tag of van de vergunning van de verzekeraar op de labels bij elke afsluiter en brandweeraansluiting.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartedOn" xml:space="preserve">
+    <value>Gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Vorige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Volgende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentDetails" xml:space="preserve">
+    <value>Buitendienststelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyHelp" xml:space="preserve">
+    <value>Bij een dringende buitendienststelling is de installatie buiten dienst vanaf het moment dat u opslaat. Verwittig de brandweer, de alarmcentrale en de verzekeraar zo snel mogelijk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Titel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TitlePlaceholder" xml:space="preserve">
+    <value>Stijgleiding 2 van de sprinkler afgesloten voor herstelling van een afsluiter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>Gebied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AreaPlaceholder" xml:space="preserve">
+    <value>Gebouw, verdieping of zone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coordinator" xml:space="preserve">
+    <value>Coördinator buitendienststelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoordinatorHelp" xml:space="preserve">
+    <value>De persoon die verantwoordelijk is voor de buitendienststelling tot de installatie weer in dienst is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlannedStartOn" xml:space="preserve">
+    <value>Gepland begin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExpectedRestoreOn" xml:space="preserve">
+    <value>Verwacht herstel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdHours" xml:space="preserve">
+    <value>Drempelwaarde (uren in 24 u)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdHelp" xml:space="preserve">
+    <value>NFPA 25 vraagt een brandwacht, een evacuatie of een andere goedgekeurde maatregel wanneer een installatie meer dan 10 uur binnen 24 uur buiten dienst is. Beheerders en de coördinator worden gewaarschuwd wanneer het totaal deze waarde bereikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Precautions" xml:space="preserve">
+    <value>Voorzorgsmaatregelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartNow" xml:space="preserve">
+    <value>Nu buiten dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartNowHelp" xml:space="preserve">
+    <value>Start de teller van de tijd buiten dienst wanneer u opslaat. Een geplande buitendienststelling wordt tegelijk door u geautoriseerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemsOutOfService" xml:space="preserve">
+    <value>Installaties buiten dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemsHelp" xml:space="preserve">
+    <value>Elke installatie die buiten gebruik is gesteld, met de naam die ter plaatse wordt gebruikt. Koppel het middel uit Voorraad wanneer de installatie daar wordt bijgehouden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemType" xml:space="preserve">
+    <value>Systeem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemLabel" xml:space="preserve">
+    <value>Naam ter plaatse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemLabelPlaceholder" xml:space="preserve">
+    <value>Stijgleiding 2, zone 4 noord</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InventoryAssetId" xml:space="preserve">
+    <value>Middel uit voorraad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeedsMeasureAlert" xml:space="preserve">
+    <value>{0} u buiten dienst in de laatste 24 uur, boven de drempelwaarde van {1} u, en er is geen maatregel geregistreerd. Start een brandwacht of registreer een andere maatregel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReachesThresholdAt" xml:space="preserve">
+    <value>Als de installatie buiten dienst blijft, bereikt deze buitendienststelling haar drempelwaarde om {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Authorized" xml:space="preserve">
+    <value>Geautoriseerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotYet" xml:space="preserve">
+    <value>Nog niet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestoredOn" xml:space="preserve">
+    <value>Hersteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestorationTested" xml:space="preserve">
+    <value>getest</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Measure" xml:space="preserve">
+    <value>Maatregel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FireWatch" xml:space="preserve">
+    <value>Brandwacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartImpairmentWatch" xml:space="preserve">
+    <value>Wacht bij buitendienststelling starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkOrder" xml:space="preserve">
+    <value>Werkorder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenWorkOrder" xml:space="preserve">
+    <value>Werkorder openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateRepairWorkOrder" xml:space="preserve">
+    <value>Werkorder voor herstelling aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepairWorkOrderTitle" xml:space="preserve">
+    <value>Brandbeveiliging herstellen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Authorize" xml:space="preserve">
+    <value>Autoriseren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TakeOutOfService" xml:space="preserve">
+    <value>Buiten dienst stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResumeImpairment" xml:space="preserve">
+    <value>Opnieuw buiten dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Suspend" xml:space="preserve">
+    <value>Voorlopig weer in dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuspendHelp" xml:space="preserve">
+    <value>De installatie is tussen werkperiodes weer in dienst; de teller van de tijd buiten dienst stopt tot u ze opnieuw buiten dienst stelt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestorationTestedCheck" xml:space="preserve">
+    <value>Hersteltests uitgevoerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Weer in dienst stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelImpairment" xml:space="preserve">
+    <value>Buitendienststelling annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordMeasure" xml:space="preserve">
+    <value>Maatregel van kracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Asset" xml:space="preserve">
+    <value>Materieelstuk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutOfServicePeriods" xml:space="preserve">
+    <value>Periodes buiten dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotStarted" xml:space="preserve">
+    <value>Nog niet buiten dienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ongoing" xml:space="preserve">
+    <value>lopend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Meldingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationsHelp" xml:space="preserve">
+    <value>Verwittig de brandweer, de alarmcentrale, de verzekeraar en de betrokkenen wanneer de installatie wordt afgesloten en opnieuw wanneer ze is hersteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Party" xml:space="preserve">
+    <value>Wie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Phase" xml:space="preserve">
+    <value>Wanneer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Hoe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifiedOn" xml:space="preserve">
+    <value>Verwittigd op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ContactName" xml:space="preserve">
+    <value>Contact</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>Referentie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordNotification" xml:space="preserve">
+    <value>Kennisgeving registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationLog" xml:space="preserve">
+    <value>Logboek kennisgevingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentWatchTitle" xml:space="preserve">
+    <value>Wacht bij buitendienststelling: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitWatchTitle" xml:space="preserve">
+    <value>Wacht na warm werk: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallWatchTitle" xml:space="preserve">
+    <value>Wacht na brand: interventie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoWatchTypes" xml:space="preserve">
+    <value>Nog geen wachttypes. Voeg de voorinstellingen toe of maak er een aan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchType" xml:space="preserve">
+    <value>Wachttype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeSummary" xml:space="preserve">
+    <value>wacht {0} min, nacontrole {1} min, rondes om de {2} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeSummaryOpenEnded" xml:space="preserve">
+    <value>zonder einde, rondes om de {0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeSummaryNoMonitoring" xml:space="preserve">
+    <value>wacht {0} min, rondes om de {1} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockStartsAt" xml:space="preserve">
+    <value>Begin van de wacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockStartsHelp" xml:space="preserve">
+    <value>Wanneer het warm werk eindigde of de wacht begon. Leeg betekent nu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HotWorkOperator" xml:space="preserve">
+    <value>Uitvoerder van het warm werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OperatorHelp" xml:space="preserve">
+    <value>De persoon die het warm werk uitvoert, kan niet de brandwacht zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Geen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchersHelp" xml:space="preserve">
+    <value>Houd Ctrl of Cmd ingedrukt om er meerdere te kiezen. Elke wachter aanvaardt de wacht op de eigen telefoon of hier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Checkpoints" xml:space="preserve">
+    <value>Controlepunten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCheckpointLabels" xml:space="preserve">
+    <value>Nog geen labels voor controlepunten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckpointsHelp" xml:space="preserve">
+    <value>Controlepunten met label in de volgorde van de route; de wachter scant ze allemaal tijdens een ronde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnlabelledCheckpoints" xml:space="preserve">
+    <value>Controlepunten zonder label</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnlabelledCheckpointsHelp" xml:space="preserve">
+    <value>Eén per regel. De wachter bevestigt deze handmatig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundOverdueAlert" xml:space="preserve">
+    <value>De ronde van {0} is over tijd. Escalatiestap {1} is verzonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PendingAssignment" xml:space="preserve">
+    <value>U bent toegewezen aan deze brandwacht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AcceptWatch" xml:space="preserve">
+    <value>Wacht aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordRound" xml:space="preserve">
+    <value>Ronde registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundCheckpointsHelp" xml:space="preserve">
+    <value>Vink elk controlepunt aan dat u hebt gecontroleerd, of voer de gescande codes in.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScannedCodes" xml:space="preserve">
+    <value>Gescande labelcodes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScannedCodesHelp" xml:space="preserve">
+    <value>Codes die onder de QR-codes staan, gescheiden door spaties.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScanRequiredHelp" xml:space="preserve">
+    <value>Bij dit wachttype moet elk controlepunt met label tijdens elke ronde worden gescand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ObservationAllClear" xml:space="preserve">
+    <value>Alles in orde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ObservationIssueFound" xml:space="preserve">
+    <value>Probleem gevonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordRoundButton" xml:space="preserve">
+    <value>Ronde registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundLog" xml:space="preserve">
+    <value>Logboek van rondes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRounds" xml:space="preserve">
+    <value>Nog geen rondes geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DueOn" xml:space="preserve">
+    <value>Uiterste datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerformedOn" xml:space="preserve">
+    <value>Klaar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PerformedBy" xml:space="preserve">
+    <value>Door</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundMethod" xml:space="preserve">
+    <value>Methode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Observation" xml:space="preserve">
+    <value>Vaststelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Late" xml:space="preserve">
+    <value>Laattijdig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedOffline" xml:space="preserve">
+    <value>Offline geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchLog" xml:space="preserve">
+    <value>Wachtlogboek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepValue" xml:space="preserve">
+    <value>stap {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecipientsValue" xml:space="preserve">
+    <value>{0} verwittigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchDetails" xml:space="preserve">
+    <value>Brandwacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Gestart vanuit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPermit" xml:space="preserve">
+    <value>Vergunning openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenImpairment" xml:space="preserve">
+    <value>Buitendienststelling openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenCall" xml:space="preserve">
+    <value>Interventie openen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchEndsAt" xml:space="preserve">
+    <value>Einde van de wacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenEnded" xml:space="preserve">
+    <value>Zonder einde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonitoringEndsAt" xml:space="preserve">
+    <value>Einde van de nacontrole</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundInterval" xml:space="preserve">
+    <value>Interval tussen rondes (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rounds" xml:space="preserve">
+    <value>Rondes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissedCount" xml:space="preserve">
+    <value>{0} gemist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedOn" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseWatch" xml:space="preserve">
+    <value>Wacht afsluiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseAfterMonitoring" xml:space="preserve">
+    <value>De wacht kan worden afgesloten wanneer de nacontrole eindigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelWatch" xml:space="preserve">
+    <value>Wacht annuleren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Accepted" xml:space="preserve">
+    <value>aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AwaitingAcceptance" xml:space="preserve">
+    <value>wacht op aanvaarding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandoverFrom" xml:space="preserve">
+    <value>overdracht van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Lid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HandOver" xml:space="preserve">
+    <value>Overdragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignWatcher" xml:space="preserve">
+    <value>Wachter toewijzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPresets" xml:space="preserve">
+    <value>Voorinstellingen toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPresetsHelp" xml:space="preserve">
+    <value>Voegt wachttypes toe voor na warm werk, bij buitendienststelling en als wachtdienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewWatchType" xml:space="preserve">
+    <value>Nieuw wachttype</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchMinutes" xml:space="preserve">
+    <value>Wacht (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchMinutesHelp" xml:space="preserve">
+    <value>Met 0 maakt u een wacht zonder einde, die loopt tot ze wordt afgesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonitoringMinutes" xml:space="preserve">
+    <value>Nacontrole (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonitoringMinutesHelp" xml:space="preserve">
+    <value>Verdere rondes na de wacht, voordat ze kan worden afgesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraceMinutes" xml:space="preserve">
+    <value>Tolerantie (minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GraceHelp" xml:space="preserve">
+    <value>Hoe laat een ronde mag zijn voordat ze als gemist telt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepMinutes" xml:space="preserve">
+    <value>Minuten tussen escalatiestappen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepHelp" xml:space="preserve">
+    <value>Elke volgende stap wordt zo lang na de vorige verzonden zolang de ronde gemist blijft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequireScan" xml:space="preserve">
+    <value>Tijdens rondes moet elk controlepunt met label worden gescand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nee</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalationLadder" xml:space="preserve">
+    <value>Escalatieladder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalationHelp" xml:space="preserve">
+    <value>Bij een gemiste ronde worden eerst de wachters gewaarschuwd, dan de leidinggevende, dan de leider of controlekamer en ten slotte de oproepgroep. Lege stappen worden overgeslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepSupervisor" xml:space="preserve">
+    <value>Stap 2: leidinggevende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SupervisorRole" xml:space="preserve">
+    <value>Rol van leidinggevende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRole" xml:space="preserve">
+    <value>Geen rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepLead" xml:space="preserve">
+    <value>Stap 3: leider of controlekamer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadGroup" xml:space="preserve">
+    <value>Groep van leiders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Geen groep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StepPage" xml:space="preserve">
+    <value>Stap 4: oproepgroep</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalationChannelsHelp" xml:space="preserve">
+    <value>Waarschuwingen worden verzonden volgens de instellingen van elk lid voor pushmeldingen, sms en e-mail.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewCheckpointLabel" xml:space="preserve">
+    <value>Nieuw label voor controlepunt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckpointPlaceholder" xml:space="preserve">
+    <value>Deur stookruimte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateLabel" xml:space="preserve">
+    <value>Label aanmaken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintLabels" xml:space="preserve">
+    <value>Labels afdrukken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QrAlt" xml:space="preserve">
+    <value>QR-code voor label</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>Buiten gebruik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetireLabel" xml:space="preserve">
+    <value>Buiten gebruik stellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadinessProHelp" xml:space="preserve">
+    <value>Brandbeveiliging maakt deel uit van Readiness Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScanLabel" xml:space="preserve">
+    <value>Label scannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelNotFound" xml:space="preserve">
+    <value>Dit label is niet bekend in uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelNoAccess" xml:space="preserve">
+    <value>Meld u aan als lid van de organisatie van het label om het te openen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelRetired" xml:space="preserve">
+    <value>Dit label is buiten gebruik gesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelNoPage" xml:space="preserve">
+    <value>Dit label heeft geen pagina die hier kan worden geopend. Scan het in de Resgrid-app.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HotWork" xml:space="preserve">
+    <value>Warm werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkArea" xml:space="preserve">
+    <value>Werkzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkAreaHelp" xml:space="preserve">
+    <value>Waar op de site het warm werk wordt uitgevoerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitAuthorizer" xml:space="preserve">
+    <value>Persoon die de vergunning verleent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkCompletedOn" xml:space="preserve">
+    <value>Werk voltooid op</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordWorkCompleted" xml:space="preserve">
+    <value>Voltooiing van het werk registreren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordWorkCompletedHelp" xml:space="preserve">
+    <value>De brandwacht na warm werk start vanaf dit tijdstip.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermitWatchNeedsModule" xml:space="preserve">
+    <value>Voor brandwachten is de brandbeveiliging van Readiness Pro nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HotWorkWatchType" xml:space="preserve">
+    <value>Brandwacht voor warm werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotHotWork" xml:space="preserve">
+    <value>Geen warm werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HotWorkWatchTypeHelp" xml:space="preserve">
+    <value>Vergunningen van dit type starten deze brandwacht wanneer het werk als voltooid wordt geregistreerd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>De aanvraag kon niet worden voltooid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyWatcher" xml:space="preserve">
+    <value>Dat lid is al wachter bij deze wacht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCaptionRequired" xml:space="preserve">
+    <value>Een label voor een controlepunt heeft een opschrift nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorChangedSinceLoaded" xml:space="preserve">
+    <value>Dit is gewijzigd sinds u het hebt geopend. Laad opnieuw en probeer het nogmaals.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCheckpointNotOnWatch" xml:space="preserve">
+    <value>Geen van de gescande labels is een controlepunt van deze wacht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFireProtectionUnavailable" xml:space="preserve">
+    <value>Brandbeveiliging is niet ingeschakeld voor deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFutureTime" xml:space="preserve">
+    <value>Het tijdstip mag niet in de toekomst liggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotFound" xml:space="preserve">
+    <value>De groep is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImpairmentClosed" xml:space="preserve">
+    <value>De buitendienststelling is afgesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImpairmentNeedsSystem" xml:space="preserve">
+    <value>Voeg minstens één installatie toe die buiten dienst is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImpairmentNotActive" xml:space="preserve">
+    <value>De buitendienststelling is niet actief: de installatie is niet buiten dienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImpairmentNotAuthorized" xml:space="preserve">
+    <value>Een geplande buitendienststelling moet worden geautoriseerd voordat ze start.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImpairmentNotFound" xml:space="preserve">
+    <value>De buitendienststelling is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImpairmentNotPlanned" xml:space="preserve">
+    <value>Dit kan alleen bij een geplande buitendienststelling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorImpairmentNotStartable" xml:space="preserve">
+    <value>De installatie van deze buitendienststelling kan nu niet buiten dienst worden gesteld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>De inhoud van het formulier is ongeldig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLabelCodeUnavailable" xml:space="preserve">
+    <value>Er kon geen labelcode worden uitgegeven. Probeer het opnieuw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLabelNotFound" xml:space="preserve">
+    <value>Het label is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMemberNotFound" xml:space="preserve">
+    <value>Het lid is niet gevonden in deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>U bent geen actief lid van deze organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoPendingAssignment" xml:space="preserve">
+    <value>U hebt bij deze wacht geen toewijzing om te aanvaarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotWatcher" xml:space="preserve">
+    <value>Alleen een wachter van deze wacht kan dit doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOperatorCannotWatch" xml:space="preserve">
+    <value>De uitvoerder van het warm werk kan niet de brandwacht zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve">
+    <value>De vergunning vermeldt de uitvoerder van het warm werk. Een wacht voor deze vergunning behoudt die uitvoerder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>U hebt geen machtiging om brandbeveiliging te beheren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermitHasWatch" xml:space="preserve">
+    <value>Deze vergunning heeft al een brandwacht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermitNotFound" xml:space="preserve">
+    <value>De vergunning is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve">
+    <value>Hiervoor is Readiness Pro nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRestoreBeforeStart" xml:space="preserve">
+    <value>Het verwachte herstel ligt vóór het geplande begin.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRoleNotFound" xml:space="preserve">
+    <value>De rol is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve">
+    <value>Bij dit wachttype is scannen verplicht: elk controlepunt moet een label hebben en de wacht heeft er minstens één nodig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorScanRequired" xml:space="preserve">
+    <value>Scan elk controlepunt met label voor deze ronde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorStartTimeInvalid" xml:space="preserve">
+    <value>Het begin van de wacht moet binnen de laatste 24 uur liggen en niet in de toekomst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTextTooLong" xml:space="preserve">
+    <value>Een tekstveld is te lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorThresholdInvalid" xml:space="preserve">
+    <value>De drempelwaarde moet groter dan 0 en hoogstens 24 uur zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooMany" xml:space="preserve">
+    <value>Te veel items in één aanvraag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooManyLabels" xml:space="preserve">
+    <value>Dit item heeft al het maximale aantal labels.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWatchClosed" xml:space="preserve">
+    <value>De wacht is afgesloten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWatchNotFinished" xml:space="preserve">
+    <value>De wacht kan niet worden afgesloten voordat de nacontrole eindigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWatchNotFound" xml:space="preserve">
+    <value>De wacht is niet gevonden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWatchTypeNotFound" xml:space="preserve">
+    <value>Het wachttype is niet gevonden of is inactief.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWatchTypeTimesInvalid" xml:space="preserve">
+    <value>Controleer de tijden van het wachttype: rondes om de 5 tot 240 minuten, tolerantie tot 60, stappen van 1 tot 120.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkOrdersUnavailable" xml:space="preserve">
+    <value>Werkorders zijn niet beschikbaar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentKindPlanned" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentKindEmergency" xml:space="preserve">
+    <value>Dringend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentStatePlanned" xml:space="preserve">
+    <value>Gepland</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentStateActive" xml:space="preserve">
+    <value>Buiten dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentStateSuspended" xml:space="preserve">
+    <value>Voorlopig weer in dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentStateRestored" xml:space="preserve">
+    <value>Hersteld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImpairmentStateCancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemSprinklerZone" xml:space="preserve">
+    <value>Sprinklerzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemSprinklerRiser" xml:space="preserve">
+    <value>Sprinklerstijgleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemFireAlarm" xml:space="preserve">
+    <value>Brandalarm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemFirePump" xml:space="preserve">
+    <value>Brandpomp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemStandpipe" xml:space="preserve">
+    <value>Stijgleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemSpecialSuppression" xml:space="preserve">
+    <value>Speciale blusinstallatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemDetection" xml:space="preserve">
+    <value>Detectie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemFireDoors" xml:space="preserve">
+    <value>Branddeuren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemWaterSupply" xml:space="preserve">
+    <value>Watervoorziening</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasureNone" xml:space="preserve">
+    <value>Niets geregistreerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasureFireWatch" xml:space="preserve">
+    <value>Brandwacht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasureEvacuation" xml:space="preserve">
+    <value>Evacuatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasureOtherApproved" xml:space="preserve">
+    <value>Andere goedgekeurde maatregel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrecautionHotWorkProhibited" xml:space="preserve">
+    <value>Warm werk verboden in de zone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrecautionExtraExtinguishers" xml:space="preserve">
+    <value>Extra blustoestellen geplaatst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrecautionStandbyHose" xml:space="preserve">
+    <value>Brandslang stand-by</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrecautionOccupantsNotified" xml:space="preserve">
+    <value>Aanwezigen verwittigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrecautionAreaPatrolled" xml:space="preserve">
+    <value>Zone gecontroleerd met rondes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrecautionValvesTagged" xml:space="preserve">
+    <value>Afsluiters en aansluitingen gelabeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrecautionCombustiblesLimited" xml:space="preserve">
+    <value>Brandbare materialen beperkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartyFireDepartment" xml:space="preserve">
+    <value>Brandweer of bevoegde overheid (AHJ)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartyInsurer" xml:space="preserve">
+    <value>Verzekeraar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartyAlarmMonitoring" xml:space="preserve">
+    <value>Alarmcentrale</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartyInternal" xml:space="preserve">
+    <value>Intern (directie, veiligheid)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartyOccupants" xml:space="preserve">
+    <value>Aanwezigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhaseShutOff" xml:space="preserve">
+    <value>Afsluiting</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PhaseRestoration" xml:space="preserve">
+    <value>Herstel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodPhone" xml:space="preserve">
+    <value>Telefoon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodEmail" xml:space="preserve">
+    <value>E-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodInPerson" xml:space="preserve">
+    <value>Ter plekke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodPortal" xml:space="preserve">
+    <value>Onlineportaal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodRadio" xml:space="preserve">
+    <value>Radio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodOther" xml:space="preserve">
+    <value>Overige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchKindPostHotWork" xml:space="preserve">
+    <value>Na warm werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchKindImpairment" xml:space="preserve">
+    <value>Buitendienststelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchKindStandby" xml:space="preserve">
+    <value>Stand-by</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchSourceStandalone" xml:space="preserve">
+    <value>Losstaand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchSourcePermit" xml:space="preserve">
+    <value>Vergunning voor warm werk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchSourceImpairment" xml:space="preserve">
+    <value>Buitendienststelling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchSourceCall" xml:space="preserve">
+    <value>Interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchStateActive" xml:space="preserve">
+    <value>Actief</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchStateClosed" xml:space="preserve">
+    <value>Beëindigd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatchStateCancelled" xml:space="preserve">
+    <value>Geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundMethodScan" xml:space="preserve">
+    <value>Scannen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundMethodGps" xml:space="preserve">
+    <value>GPS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundMethodAttestation" xml:space="preserve">
+    <value>Verklaring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventStarted" xml:space="preserve">
+    <value>Wacht gestart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventRoundMissed" xml:space="preserve">
+    <value>Ronde gemist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventEscalated" xml:space="preserve">
+    <value>Escalatie verzonden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventHandoverOffered" xml:space="preserve">
+    <value>Overdracht aangeboden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventHandoverAccepted" xml:space="preserve">
+    <value>Overdracht aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventWatcherAssigned" xml:space="preserve">
+    <value>Wachter toegewezen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventWatcherAccepted" xml:space="preserve">
+    <value>Wachter heeft aanvaard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventClosed" xml:space="preserve">
+    <value>Wacht afgesloten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventCancelled" xml:space="preserve">
+    <value>Wacht geannuleerd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventIssueReported" xml:space="preserve">
+    <value>Probleem gemeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidencePdf" xml:space="preserve">
+    <value>Bewijs-PDF</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>CSV exporteren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EvidenceReport" xml:space="preserve">
+    <value>Bewijsgegevens brandbeveiliging</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeneratedAt" xml:space="preserve">
+    <value>Gegenereerd op {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrTitle" xml:space="preserve">
+    <value>ERT-managementrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrChecks" xml:space="preserve">
+    <value>Paraatheidscontroles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrChecksExpected" xml:space="preserve">
+    <value>Uit te voeren controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrChecksDone" xml:space="preserve">
+    <value>Uitgevoerde controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrChecksMissed" xml:space="preserve">
+    <value>Gemiste controles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrWorkOrders" xml:space="preserve">
+    <value>Werkorders</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrWorkOrdersOpen" xml:space="preserve">
+    <value>Geopend in deze periode, nog open</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrWorkOrdersOverdue" xml:space="preserve">
+    <value>Geopend in deze periode, over tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrPreventiveOnTime" xml:space="preserve">
+    <value>Preventief onderhoud op tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrFireProtection" xml:space="preserve">
+    <value>Buitendienststellingen en brandwachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrImpairmentsOpened" xml:space="preserve">
+    <value>Gestarte buitendienststellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrImpairmentsRestored" xml:space="preserve">
+    <value>Herstelde buitendienststellingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrWatchesClosed" xml:space="preserve">
+    <value>Afgesloten brandwachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrRoundsRecorded" xml:space="preserve">
+    <value>Geregistreerde rondes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrRoundsMissed" xml:space="preserve">
+    <value>Gemiste rondes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrEquipment" xml:space="preserve">
+    <value>Onderhoud materieel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrEquipmentDueSoon" xml:space="preserve">
+    <value>Onderhoud binnenkort nodig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrEquipmentOverdue" xml:space="preserve">
+    <value>Onderhoud over tijd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrEquipmentFailed" xml:space="preserve">
+    <value>Afgekeurd of ontbrekend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MrFooter" xml:space="preserve">
+    <value>Alleen aantallen. Open Resgrid voor namen en details. Een streepje betekent dat het cijfer niet beschikbaar is voor u of niet is ingeschakeld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndustrialTemplateName" xml:space="preserve">
+    <value>Industriële interventie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndustrialTemplateDescription" xml:space="preserve">
+    <value>Brandbeveiliging, paraatheidscontroles, onderhoud van materieel, werkorders en attesten op één pagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddIndustrialDashboard" xml:space="preserve">
+    <value>Industrieel dashboard toevoegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndustrialTemplateAdded" xml:space="preserve">
+    <value>Dashboardsjabloon toegevoegd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>Er is geen antwoord ontvangen. Laad de pagina opnieuw om te controleren of het sjabloon is toegevoegd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLegalNotice" xml:space="preserve">
+    <value>Geen juridisch advies. De drempelwaarde van 10 uur voor buitendienststelling, de duur van wachten en de voorinstellingen van wachttypes volgen gepubliceerde normen (NFPA 25, NFPA 51B) en richtlijnen van verzekeraars als voorgestelde vertrekpunten. Uw geldende brandvoorschriften, de bevoegde overheid en uw verzekeraar kunnen iets anders eisen: laat elk getal door hen bevestigen voordat u erop vertrouwt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatcherCrew" xml:space="preserve">
+    <value>Wachters uit een ploeg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatcherCrewNone" xml:space="preserve">
+    <value>Geen bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatcherCrewOnDuty" xml:space="preserve">
+    <value>Ploeg van dienst (alle)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WatcherCrewHelp" xml:space="preserve">
+    <value>Voegt de leden van de ploeg toe die van dienst zijn wanneer de wacht begint, volgens het rooster. De uitvoerder van het warm werk wordt weggelaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCrewNotFound" xml:space="preserve">
+    <value>Die ploeg is niet gevonden. Ploegen komen uit shiftrotaties.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCrewNoneOnDuty" xml:space="preserve">
+    <value>Niemand van die ploeg is nu van dienst om de wacht te doen.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

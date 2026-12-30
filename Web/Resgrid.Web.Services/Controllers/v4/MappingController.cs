@@ -157,6 +157,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var stations = await _departmentGroupsService.GetAllStationGroupsForDepartmentAsync(DepartmentId);
+			// Marked, never dropped: a map shows them when its viewer asks, and a live position for a pin the app was not sent
+			// makes it reload the whole map.
+			var externalGroupIds = await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId) ?? new HashSet<int>();
 
 			var calls = await _dispatchScopeService.FilterCallsForUserAsync(DepartmentId, UserId, await _callsService.GetActiveCallsByDepartmentAsync(DepartmentId));
 			var units = await _unitsService.GetUnitsForDepartmentAsync(DepartmentId);
@@ -201,6 +204,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					// Popups render this as HTML.
 					info.InfoWindowContent = System.Net.WebUtility.HtmlEncode(station.Name);
 					info.Type = 2;
+					info.IsExternal = externalGroupIds.Contains(station.DepartmentGroupId);
 
 					try
 					{
@@ -305,7 +309,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 						unitState, icons.ForUnit(unit, unitState), unitLocationTTL, unitAllowStatusWithNoLocationToOverwrite, DateTime.UtcNow);
 
 					if (unitMarker.Marker != null)
+					{
+						unitMarker.Marker.IsExternal = unit.StationGroupId.HasValue && externalGroupIds.Contains(unit.StationGroupId.Value);
 						result.Data.MapMakerInfos.Add(unitMarker.Marker);
+					}
 				}
 			}
 
@@ -322,7 +329,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 						icons.ForPerson(person.RoleList, personState), personnelLocationTTL, personnelAllowStatusWithNoLocationToOverwrite, DateTime.UtcNow);
 
 					if (personMarker.Marker != null)
+					{
+						personMarker.Marker.IsExternal = person.DepartmentGroupId.HasValue && externalGroupIds.Contains(person.DepartmentGroupId.Value);
 						result.Data.MapMakerInfos.Add(personMarker.Marker);
+					}
 				}
 			}
 
@@ -759,9 +769,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			if (layers != null && layers.Count > 0)
 			{
+				var callMapLayers = await _departmentSettingsService.GetCallMapLayersAsync(DepartmentId);
+
 				foreach (var layer in layers)
 				{
-					result.Data.Layers.Add(ConvertMapLayerData(layer));
+					result.Data.Layers.Add(ConvertMapLayerData(layer, callMapLayers));
 				}
 			}
 
@@ -1212,7 +1224,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(result);
 		}
 
-		public static GetMapLayersData ConvertMapLayerData(MapLayer layer)
+		public static GetMapLayersData ConvertMapLayerData(MapLayer layer, CallMapLayersConfig callMapLayers = null)
 		{
 			var result = new GetMapLayersData();
 
@@ -1225,6 +1237,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// An event layer is switched on by default while its event runs (every client reads this flag as is).
 			var now = DateTime.UtcNow;
 			result.IsOnByDefault = MapLayerEvents.IsShownByDefault(layer, now);
+			result.IsOnForCallMaps = callMapLayers?.IsShown(layer, now) ?? result.IsOnByDefault;
 			result.AddedById = layer.AddedById;
 			result.AddedOn = layer.AddedOn;
 			result.UpdatedById = layer.UpdatedById;
@@ -1951,8 +1964,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var result = new GetAllActiveLayersResult();
 
 			var mapLayers = await _mappingService.GetMapLayersForTypeDepartmentAsync(DepartmentId, MapLayerTypes.TopLevel);
-			if (mapLayers != null)
+			if (mapLayers != null && mapLayers.Count > 0)
 			{
+				var callMapLayers = await _departmentSettingsService.GetCallMapLayersAsync(DepartmentId);
 				// An event layer counts as on by default while its event runs (MapLayerEvents).
 				var now = DateTime.UtcNow;
 				foreach (var layer in mapLayers.Where(l => !l.IsDeleted && MapLayerEvents.IsShownByDefault(l, now)))
@@ -1965,7 +1979,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 						Type = layer.Type,
 						Color = layer.Color,
 						IsSearchable = layer.IsSearchable,
-						IsOnByDefault = true
+						IsOnByDefault = true,
+						IsOnForCallMaps = callMapLayers?.IsShown(layer, now) ?? true
 					});
 				}
 			}

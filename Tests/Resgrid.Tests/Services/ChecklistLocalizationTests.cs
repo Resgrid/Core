@@ -15,7 +15,7 @@ namespace Resgrid.Tests.Services
 	[TestFixture]
 	public class ChecklistLocalizationTests
 	{
-		public static IEnumerable<string> Cultures => SupportedLocales.GetSupportedCultures();
+		public static IEnumerable<string> Cultures => Resgrid.Tests.Localization.LanguagesInProgress.CulturesFor("Areas/User/Checklists/Checklists");
 		private static string ResourceDirectory()
 		{
 			var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
@@ -34,6 +34,7 @@ namespace Resgrid.Tests.Services
 			["de"] = new[] { "Name", "Version", "Optional" },
 			["es"] = new[] { "No" },
 			["fr"] = new[] { "Version", "Active", "Score", "Note", "Date", "Photo", "Signature", "Personnel", "Section {0}" },
+			["nl"] = new[] { "Item", "Checklists", "Item {0}", "N/A", "Score" },
 			["it"] = new[] { "No" },
 			["sv"] = new[] { "Version" }
 		};
@@ -44,7 +45,7 @@ namespace Resgrid.Tests.Services
 			var file = Path.Combine(ResourceDirectory(), "Checklists." + culture + ".resx");
 			File.Exists(file).Should().BeTrue("every supported language needs its own dictionary, including Arabic");
 			var translated = Read(file);
-			translated.Keys.Should().BeEquivalentTo(baseline.Keys);
+			translated.Keys.Should().BeEquivalentTo(baseline.Keys.Where(k => !Resgrid.Tests.Localization.LanguagesInProgress.IsHeld(culture, "Areas/User/Checklists/Checklists", k)));
 			var manager = new ResourceManager("Resgrid.Localization.Areas.User.Checklists.Checklists", typeof(SupportedLocales).Assembly);
 			var compiled = manager.GetResourceSet(CultureInfo.GetCultureInfo(culture), true, false);
 			compiled.Should().NotBeNull("the language resource must be included in the built assembly");

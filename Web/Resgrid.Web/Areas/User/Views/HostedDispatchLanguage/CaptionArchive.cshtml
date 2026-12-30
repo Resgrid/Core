@@ -1,76 +1,89 @@
 @model Resgrid.Model.Services.HostedCaptionArchivePage
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> Localizer
 @{
 	ViewBag.Title = "Resgrid | " + Localizer["CaptionArchive.Title"];
 	var callId = (int)ViewBag.CallId;
 	var selected = Model.Sessions.FirstOrDefault(session => session.Id == Model.SelectedSession);
 }
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8"><h2>@Localizer["CaptionArchive.Title"]</h2></div>
-</div>
-<div class="wrapper wrapper-content">
-	<p><a asp-action="VoiceEvidence" asp-route-callId="@callId">@Localizer["VoiceEvidence.Title"]</a></p>
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = Localizer["CaptionArchive.Title"].Value, CallId = callId })" />
+<div class="wrapper wrapper-content rgw-page">
+	<div class="rgw-toolbar">
+		<a class="btn btn-white" asp-action="VoiceEvidence" asp-route-callId="@callId">@Localizer["VoiceEvidence.Title"]</a>
+		@if (selected?.HasAudio == true)
+		{
+			<a class="btn btn-white" asp-action="CaptionAudio" asp-route-callId="@callId" asp-route-session="@selected.Id"><i class="fa fa-download" aria-hidden="true"></i> @Localizer["VoiceEvidence.Download"]</a>
+		}
+	</div>
 	@if (selected == null)
 	{
-		<p>@Localizer["CaptionArchive.Empty"]</p>
+		<div class="ibox"><div class="ibox-content text-center" role="status">
+			<i class="fa fa-cc fa-3x text-muted m-t-lg" aria-hidden="true"></i>
+			<h4 class="m-t-sm m-b-lg">@Localizer["CaptionArchive.Empty"]</h4>
+		</div></div>
 	}
 	else
 	{
-		<nav aria-label="@Localizer["CaptionArchive.Sessions"]">
-			<ul>
-				@foreach (var session in Model.Sessions)
-				{
-					<li>
-						<a asp-action="CaptionArchive" asp-route-callId="@callId" asp-route-session="@session.Id"
-							aria-current="@(session.Id == Model.SelectedSession ? "page" : null)">
-							<time datetime="@session.StartedOnUtc.ToString("O")">@session.StartedOnUtc.ToUniversalTime().ToString("u")</time>
-							<span>@session.From → @session.To</span>
-						</a>
-					</li>
-				}
-			</ul>
-		</nav>
-		<details class="m-t-sm">
-			<summary>@Localizer["VoiceEvidence.Notices"]</summary>
-			<p>@selected.OperatorNotice</p>
-		</details>
-		@if (selected.HasAudio)
-		{
-			<p><a asp-action="CaptionAudio" asp-route-callId="@callId" asp-route-session="@selected.Id">@Localizer["VoiceEvidence.Download"]</a></p>
-		}
-		@if (Model.Captions.Count == 0)
-		{
-			<p>@Localizer["CaptionArchive.Empty"]</p>
-		}
-		else
-		{
-			<table class="table">
-				<thead><tr>
-					<th scope="col">@Localizer["CaptionArchive.Time"]</th>
-					<th scope="col">@Localizer["VoiceEvidence.Original"]</th>
-					<th scope="col">@Localizer["VoiceEvidence.MachineTranslation"]</th>
-					<th scope="col">@Localizer["CaptionArchive.Confidence"]</th>
-					<th scope="col">@Localizer["CaptionArchive.Corrections"]</th>
-				</tr></thead>
-				<tbody>
-					@foreach (var caption in Model.Captions)
+		<div class="row">
+			<div class="col-md-3">
+				<nav class="ibox" aria-label="@Localizer["CaptionArchive.Sessions"]">
+					<div class="ibox-title"><h5>@Localizer["CaptionArchive.Sessions"]</h5></div>
+					<div class="ibox-content"><div class="list-group m-b-none">
+						@foreach (var session in Model.Sessions)
+						{
+							<a class="list-group-item @(session.Id == Model.SelectedSession ? "active" : null)" asp-action="CaptionArchive" asp-route-callId="@callId" asp-route-session="@session.Id"
+								aria-current="@(session.Id == Model.SelectedSession ? "page" : null)">
+								<time datetime="@session.StartedOnUtc.ToString("O")">@session.StartedOnUtc.ToUniversalTime().ToString("u")</time>
+								<span>@session.From → @session.To</span>
+							</a>
+						}
+					</div></div>
+				</nav>
+			</div>
+			<div class="col-md-9">
+				<div class="ibox"><div class="ibox-content">
+					<details class="rgw-disclosure">
+						<summary>@Localizer["VoiceEvidence.Notices"]</summary>
+						<div class="rgw-disclosure-body"><p class="rgw-notice">@selected.OperatorNotice</p></div>
+					</details>
+					@if (Model.Captions.Count == 0)
 					{
-						<tr>
-							<td>@TimeSpan.FromSeconds(caption.StartSeconds).ToString(@"m\:ss\.fff")</td>
-							<td lang="@selected.From">@caption.Original</td>
-							<td lang="@selected.To">@(caption.Translation ?? Localizer["CaptionArchive.Unavailable"].Value)</td>
-							<td>@caption.Confidence.ToString("P0")</td>
-							<td><a asp-action="CaptionCorrections" asp-route-callId="@callId" asp-route-session="@selected.Id"
-								asp-route-index="@caption.Index">@Localizer["CaptionArchive.ReviewCorrections"]</a></td>
-						</tr>
+						<p role="status">@Localizer["CaptionArchive.Empty"]</p>
 					}
-				</tbody>
-			</table>
-		}
-		@if (Model.BeforeIndex.HasValue)
-		{
-			<a asp-action="CaptionArchive" asp-route-callId="@callId" asp-route-session="@selected.Id"
-				asp-route-beforeIndex="@Model.BeforeIndex">@Localizer["CaptionArchive.Earlier"]</a>
-		}
+					else
+					{
+						<div class="table-responsive">
+							<table class="table table-striped rgw-table">
+								<thead><tr>
+									<th scope="col">@Localizer["CaptionArchive.Time"]</th>
+									<th scope="col">@Localizer["VoiceEvidence.Original"]</th>
+									<th scope="col">@Localizer["VoiceEvidence.MachineTranslation"]</th>
+									<th scope="col">@Localizer["CaptionArchive.Confidence"]</th>
+									<th scope="col">@Localizer["CaptionArchive.Corrections"]</th>
+								</tr></thead>
+								<tbody>
+									@foreach (var caption in Model.Captions)
+									{
+										<tr>
+											<td>@TimeSpan.FromSeconds(caption.StartSeconds).ToString(@"m\:ss\.fff")</td>
+											<td lang="@selected.From">@caption.Original</td>
+											<td lang="@selected.To">@(caption.Translation ?? Localizer["CaptionArchive.Unavailable"].Value)</td>
+											<td>@caption.Confidence.ToString("P0")</td>
+											<td class="rgw-row-actions"><a class="btn btn-xs btn-info" asp-action="CaptionCorrections" asp-route-callId="@callId" asp-route-session="@selected.Id"
+												asp-route-index="@caption.Index">@Localizer["CaptionArchive.ReviewCorrections"]</a></td>
+										</tr>
+									}
+								</tbody>
+							</table>
+						</div>
+					}
+					@if (Model.BeforeIndex.HasValue)
+					{
+						<div class="rgw-pager"><a class="btn btn-white" asp-action="CaptionArchive" asp-route-callId="@callId" asp-route-session="@selected.Id"
+							asp-route-beforeIndex="@Model.BeforeIndex">@Localizer["CaptionArchive.Earlier"]</a></div>
+					}
+				</div></div>
+			</div>
+		</div>
 	}
 </div>

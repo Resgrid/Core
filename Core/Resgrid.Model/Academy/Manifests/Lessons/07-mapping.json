@@ -65,6 +65,7 @@
     "es": "Mantener la información de ubicación útil y actual",
     "fr": "Rendre les informations de localisation utiles et à jour",
     "it": "Rendere le informazioni di posizione utili e aggiornate",
+    "nl": "Locatiegegevens nuttig en actueel maken",
     "pl": "Dbaj o przydatne i aktualne dane o lokalizacji",
     "sv": "Håll platsinformationen användbar och aktuell",
     "uk": "Зробіть інформацію про місцезнаходження корисною й актуальною"
@@ -82,6 +83,7 @@
         "es": "¿Por qué mantener puntos de interés como hidrantes en el mapa?",
         "fr": "Pourquoi garder des points d’intérêt comme les poteaux d’incendie sur la carte ?",
         "it": "Perché tenere sulla mappa punti di interesse come gli idranti?",
+        "nl": "Waarom interessepunten zoals hydranten op de kaart bijhouden?",
         "pl": "Po co trzymać na mapie punkty takie jak hydranty?",
         "sv": "Varför ha platser som brandposter på kartan?",
         "uk": "Навіщо тримати на мапі такі об’єкти, як гідранти?"
@@ -97,6 +99,7 @@
             "es": "Para decorar el mapa",
             "fr": "Pour décorer la carte",
             "it": "Per decorare la mappa",
+            "nl": "Om de kaart te versieren",
             "pl": "Dla ozdoby mapy",
             "sv": "För att pynta kartan",
             "uk": "Щоб прикрасити мапу"
@@ -112,6 +115,7 @@
             "es": "Para que el personal los encuentre rápido",
             "fr": "Pour que les intervenants les trouvent vite",
             "it": "Perché i soccorritori li trovino in fretta",
+            "nl": "Zodat hulpverleners ze snel kunnen vinden",
             "pl": "Aby ratownicy szybko je znaleźli",
             "sv": "Så att personalen hittar dem snabbt",
             "uk": "Щоб рятувальники швидко їх знаходили"
@@ -127,6 +131,7 @@
             "es": "Para ralentizar el despacho",
             "fr": "Pour ralentir l’engagement",
             "it": "Per rallentare l’invio",
+            "nl": "Om de alarmering te vertragen",
             "pl": "Aby spowolnić dysponowanie",
             "sv": "För att sakta ner larmningen",
             "uk": "Щоб сповільнити відправлення"
@@ -146,6 +151,7 @@
         "es": "¿Qué hace fiable la información del mapa?",
         "fr": "Qu’est-ce qui rend les informations cartographiques fiables ?",
         "it": "Che cosa rende affidabili le informazioni della mappa?",
+        "nl": "Wat maakt kaartgegevens betrouwbaar?",
         "pl": "Co sprawia, że dane na mapie są wiarygodne?",
         "sv": "Vad gör kartinformation pålitlig?",
         "uk": "Що робить інформацію на мапі надійною?"
@@ -161,6 +167,7 @@
             "es": "No cambiarla nunca",
             "fr": "Ne jamais les modifier",
             "it": "Non cambiarle mai",
+            "nl": "Ze nooit wijzigen",
             "pl": "Nigdy ich nie zmieniać",
             "sv": "Att aldrig ändra den",
             "uk": "Ніколи її не змінювати"
@@ -176,6 +183,7 @@
             "es": "Copiarla solo de mapas de papel antiguos",
             "fr": "Les recopier uniquement depuis de vieilles cartes papier",
             "it": "Copiarle solo da vecchie mappe cartacee",
+            "nl": "Ze alleen van oude papieren kaarten overnemen",
             "pl": "Przepisywać je tylko ze starych map papierowych",
             "sv": "Att bara kopiera den från gamla papperskartor",
             "uk": "Копіювати лише зі старих паперових мап"
@@ -191,6 +199,7 @@
             "es": "Mantenerla actualizada y revisada",
             "fr": "Les tenir à jour et vérifiées",
             "it": "Mantenerle aggiornate e verificate",
+            "nl": "Ze actueel houden en nakijken",
             "pl": "Utrzymywać je aktualne i sprawdzone",
             "sv": "Att hålla den aktuell och granskad",
             "uk": "Підтримувати її актуальною й перевіреною"
@@ -210,6 +219,7 @@
         "es": "Las llamadas con dirección o coordenadas aparecen en el mapa.",
         "fr": "Les interventions avec une adresse ou des coordonnées apparaissent sur la carte.",
         "it": "Le chiamate con indirizzo o coordinate compaiono sulla mappa.",
+        "nl": "Interventies met een adres of coördinaten verschijnen op de kaart.",
         "pl": "Zgłoszenia z adresem lub współrzędnymi pojawiają się na mapie.",
         "sv": "Larm med adress eller koordinater visas på kartan.",
         "uk": "Виклики з адресою або координатами з’являються на мапі."

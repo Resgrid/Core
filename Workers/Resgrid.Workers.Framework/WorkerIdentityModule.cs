@@ -20,7 +20,7 @@ namespace Resgrid.Workers.Framework
 		protected override void Load(ContainerBuilder builder)
 		{
 			builder.RegisterType<IdentityUserStore>().As<IUserStore<IdentityUser>>().InstancePerLifetimeScope();
-			builder.RegisterType<UserValidator<IdentityUser>>().As<IUserValidator<IdentityUser>>().InstancePerLifetimeScope();
+			builder.RegisterType<ResgridUserValidator>().As<IUserValidator<IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<PasswordValidator<IdentityUser>>().As<IPasswordValidator<IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<PasswordHasher<IdentityUser>>().As<IPasswordHasher<IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<UpperInvariantLookupNormalizer>().As<ILookupNormalizer>().InstancePerLifetimeScope();

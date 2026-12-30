@@ -170,6 +170,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!await CanTouchAsync(input.WorkItemId)) return Unauthorized();
 			try
 			{
+				// The responding agency's signer is written by the e-signature (sign the CalOesF42ResponderSignature point); a save keeps what is stored.
+				var existing = await _mars.GetWorkItemAsync(input.WorkItemId, DepartmentId);
+				var stored = existing == null ? null : Resgrid.Services.CostRecovery.CalOesMarsService.Deserialize<CalOesMarsF42Snapshot>(existing.SnapshotJson);
+				input.Snapshot.RespondingSignerName = stored?.RespondingSignerName;
+				input.Snapshot.RespondingSignedOn = stored?.RespondingSignedOn;
 				var item = await _mars.SaveF42SnapshotAsync(input.WorkItemId, DepartmentId, input.Snapshot, UserId, Ip, Agent);
 				var result = new CalOesMarsWorkItemResult { Data = Map(item), PageSize = 1, Status = ResponseHelper.Success };
 				ResponseHelper.PopulateV4ResponseData(result);

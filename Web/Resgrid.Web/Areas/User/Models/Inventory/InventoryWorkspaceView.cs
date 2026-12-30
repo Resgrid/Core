@@ -40,6 +40,8 @@ namespace Resgrid.Web.Areas.User.Models.Inventory
 		public string DepartmentCurrency { get; set; } = "USD";
 		public InventoryValuation Valuation { get; set; }
 		public InventoryCountDetail CountDetail { get; set; }
+		/// <summary>The pending witness operation's request id for a count awaiting its witness (the InventoryCountWitness signature point's subject).</summary>
+		public string CountWitnessRequestId { get; set; }
 		public bool CanViewReports { get; set; }
 		public InventoryReportKind ReportKind { get; set; } = InventoryReportKind.OnHand;
 		public static T Details<T>(InventoryRow row) where T : new() => string.IsNullOrEmpty(row?.Content) ? new T() : JsonConvert.DeserializeObject<T>(row.Content) ?? new T();

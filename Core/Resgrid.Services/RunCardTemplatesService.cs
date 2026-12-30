@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -47,7 +48,7 @@ namespace Resgrid.Services
 
 		public async Task<RunCardTemplatePreview> PreviewAsync(int departmentId, string templateId)
 		{
-			var template = RunCardTemplateCatalog.GetById(templateId);
+			var template = RunCardTemplateCatalog.Localized(RunCardTemplateCatalog.GetById(templateId), Culture);
 
 			if (template == null)
 				return null;
@@ -58,16 +59,16 @@ namespace Resgrid.Services
 
 		public async Task<RunCardTemplateApplyResult> ApplyAsync(int departmentId, string templateId, string userId, CancellationToken cancellationToken = default(CancellationToken))
 		{
-			var template = RunCardTemplateCatalog.GetById(templateId);
+			var template = RunCardTemplateCatalog.Localized(RunCardTemplateCatalog.GetById(templateId), Culture);
 
 			if (template == null)
-				return new RunCardTemplateApplyResult { Success = false, Message = "Unknown template." };
+				return new RunCardTemplateApplyResult { Success = false, Message = Say(RunCardTemplateMessages.UnknownTemplate) };
 
 			var lookups = await LoadLookupsAsync(departmentId);
 			var preview = BuildPreview(template, lookups);
 
 			if (!preview.CanApply)
-				return new RunCardTemplateApplyResult { Success = false, Preview = preview, Message = "Some resources have no match in this department: " + string.Join("; ", preview.Unmatched) };
+				return new RunCardTemplateApplyResult { Success = false, Preview = preview, Message = Say(RunCardTemplateMessages.Unmatched, string.Join("; ", preview.Unmatched)) };
 
 			// Codes first, so package rows can refer to them.
 			var codeIds = await EnsureCodesAsync(departmentId, template, lookups, cancellationToken);
@@ -104,7 +105,7 @@ namespace Resgrid.Services
 		{
 			foreach (var package in template.Packages.OrderBy(p => substituteKeys.Contains(p.Key) ? 0 : 1))
 			{
-				var existing = lookups.Packages.FirstOrDefault(p => string.Equals(p.Name?.Trim(), package.Name, StringComparison.OrdinalIgnoreCase));
+				var existing = FindPackage(template, package, lookups);
 
 				if (existing != null)
 				{
@@ -134,7 +135,7 @@ namespace Resgrid.Services
 				{
 					DepartmentId = departmentId,
 					Name = package.Name,
-					Description = $"From the '{template.Name}' run card template.",
+					Description = Say(RunCardTemplateMessages.PackageDescription, template.Name),
 					Rows = rows
 				}, userId, cancellationToken);
 
@@ -190,7 +191,7 @@ namespace Resgrid.Services
 			};
 
 			var savedCard = await _runCardsService.SaveRunCardAsync(card, cancellationToken);
-			return new RunCardTemplateApplyResult { Success = true, RunCardId = savedCard.RunCardId, Preview = preview, Message = "Created disabled: test it on the Test tab, then enable it." };
+			return new RunCardTemplateApplyResult { Success = true, RunCardId = savedCard.RunCardId, Preview = preview, Message = Say(RunCardTemplateMessages.CreatedDisabled) };
 		}
 
 		/// <summary>
@@ -222,7 +223,7 @@ namespace Resgrid.Services
 
 			foreach (var callType in lookups.CallTypes.Where(t => t.BaseType > 0 && !coveredTypeIds.Contains(t.CallTypeId)))
 			{
-				foreach (var template in RunCardTemplateCatalog.All.Where(t => t.CallTypeClass.HasValue && (int)t.CallTypeClass.Value == callType.BaseType))
+				foreach (var template in RunCardTemplateCatalog.All.Select(t => RunCardTemplateCatalog.Localized(t, Culture)).Where(t => t.CallTypeClass.HasValue && (int)t.CallTypeClass.Value == callType.BaseType))
 				{
 					if (suggestions.Any(s => s.Template.Id == template.Id))
 						continue;
@@ -233,7 +234,7 @@ namespace Resgrid.Services
 					suggestions.Add(new RunCardTemplateSuggestion
 					{
 						Template = template,
-						Reason = $"No run card covers '{callType.Type}'.",
+						Reason = Say(RunCardTemplateMessages.NotCovered, callType.Type),
 						ResolvedTargets = resolved,
 						TotalTargets = targets.Count
 					});
@@ -295,10 +296,11 @@ namespace Resgrid.Services
 
 			foreach (var package in template.Packages)
 			{
-				if (lookups.Packages.Any(p => string.Equals(p.Name?.Trim(), package.Name, StringComparison.OrdinalIgnoreCase)))
+				var existing = FindPackage(template, package, lookups);
+				if (existing != null)
 				{
-					preview.PackagesReused.Add(package.Name);
-					preview.Warnings.Add($"The existing package '{package.Name}' will be used as it is; compare its rows with the template.");
+					preview.PackagesReused.Add(existing.Name);
+					preview.Warnings.Add(Say(RunCardTemplateMessages.PackageReused, existing.Name));
 				}
 				else
 				{
@@ -311,7 +313,7 @@ namespace Resgrid.Services
 			{
 				var used = new HashSet<string>(template.Packages.SelectMany(p => p.Rows).Where(r => r.ResponseCode != null).Select(r => r.ResponseCode), StringComparer.OrdinalIgnoreCase);
 				foreach (var code in set.Codes.Where(c => used.Contains(c.Code) && lookups.Codes.Codes.All(x => !string.Equals(x.Code, c.Code, StringComparison.OrdinalIgnoreCase))))
-					preview.CodesAdded.Add($"{code.Code} ({code.Name})");
+					preview.CodesAdded.Add($"{code.Code} ({Say(code.Name)})");
 			}
 
 			return preview;
@@ -343,12 +345,12 @@ namespace Resgrid.Services
 
 				if (!fellBack.Any())
 				{
-					yield return $"'{node.Label}': both sides map to the same units";
+					yield return Say(RunCardTemplateMessages.SameUnits, node.Label);
 					continue;
 				}
 
 				foreach (var side in fellBack)
-					yield return $"{DescribeTemplateTarget(side.Item1)} (needed to tell it apart from {string.Join(", ", side.Item2.Select(DescribeTemplateTarget))})";
+					yield return Say(RunCardTemplateMessages.ToTellApart, DescribeTemplateTarget(side.Item1), string.Join(", ", side.Item2.Select(DescribeTemplateTarget)));
 			}
 		}
 
@@ -412,14 +414,33 @@ namespace Resgrid.Services
 			switch (target.Kind)
 			{
 				case RunCardTargetKinds.PersonnelRole:
-					return $"Role '{string.Join("' or '", target.SuggestedNames)}'";
+					return Say(RunCardTemplateMessages.Role, AnyOf(target.SuggestedNames));
 				case RunCardTargetKinds.UnitClass:
-					return $"{target.UnitClass?.GetDisplayString()} (unit class)";
+					return Say(RunCardTemplateMessages.UnitClass, Say(target.UnitClass?.GetDisplayString()));
 				case RunCardTargetKinds.UnitType:
-					return $"Unit type '{string.Join("' or '", target.SuggestedNames)}'" + (target.UnitClass.HasValue ? $" or class {target.UnitClass.Value.GetDisplayString()}" : "");
+					var unitType = Say(RunCardTemplateMessages.UnitType, AnyOf(target.SuggestedNames));
+					return target.UnitClass.HasValue ? Say(RunCardTemplateMessages.OrClass, unitType, Say(target.UnitClass.Value.GetDisplayString())) : unitType;
 				default:
-					return target.Describe();
+					return Say(target.Describe());
 			}
+		}
+
+		/// <summary>The reader's language: templates are browsed and applied from the web app.</summary>
+		private static string Culture => CultureInfo.CurrentUICulture.Name;
+
+		private static string Say(string message, params object[] values) => RunCardTemplateMessages.Format(Culture, message, values);
+
+		/// <summary>"'Ladder' or 'Truck'".</summary>
+		private static string AnyOf(IEnumerable<string> names) =>
+			names.Select(n => $"'{n}'").Aggregate((first, second) => Say(RunCardTemplateMessages.Or, first, second));
+
+		/// <summary>The department's package with the template package's name, English or translated, so a second language never doubles a package.</summary>
+		private static ResponsePackage FindPackage(RunCardTemplate template, RunCardTemplatePackage package, DepartmentLookups lookups)
+		{
+			var english = RunCardTemplateCatalog.GetById(template.Id)?.Packages.FirstOrDefault(p => p.Key == package.Key)?.Name ?? package.Name;
+			return lookups.Packages.FirstOrDefault(p => string.Equals(p.Name?.Trim(), package.Name, StringComparison.OrdinalIgnoreCase))
+				?? lookups.Packages.FirstOrDefault(p => string.Equals(p.Name?.Trim(), english, StringComparison.OrdinalIgnoreCase)
+					|| SeedContentLocalization.IsTranslation(SeedContentLocalization.RunCardTemplates, english, p.Name?.Trim()));
 		}
 
 		private static List<RunCardTrigger> BuildTriggers(RunCardTemplate template, DepartmentLookups lookups, RunCardTemplatePreview preview)
@@ -436,13 +457,13 @@ namespace Resgrid.Services
 			if (!priorities.Any())
 			{
 				preview?.Warnings.Add(template.Priority.HasValue
-					? $"No call priority means '{template.Priority.Value}'; set your priorities' meanings or add a trigger by hand."
-					: "The department has no call priorities; add a trigger by hand.");
+					? Say(RunCardTemplateMessages.NoPriority, Say(template.Priority.Value.ToString()))
+					: Say(RunCardTemplateMessages.NoPriorities));
 				return triggers;
 			}
 
 			if (template.CallTypeClass.HasValue && !callTypes.Any())
-				preview?.Warnings.Add($"No call type means '{template.CallTypeClass.Value.GetDisplayString()}'; the card triggers on priority alone until you add call types.");
+				preview?.Warnings.Add(Say(RunCardTemplateMessages.NoCallType, Say(template.CallTypeClass.Value.GetDisplayString())));
 
 			foreach (var priority in priorities)
 			{
@@ -483,7 +504,7 @@ namespace Resgrid.Services
 					if (catalog.Codes.Count >= DispatchResponseCodesConfig.MaximumCodes)
 						continue;
 
-					existing = new DispatchResponseCode { Id = nextId++, Code = code.Code, Name = code.Name, Color = code.Color, SortOrder = catalog.Codes.Count };
+					existing = new DispatchResponseCode { Id = nextId++, Code = code.Code, Name = Say(code.Name), Color = code.Color, SortOrder = catalog.Codes.Count };
 					catalog.Codes.Add(existing);
 					changed = true;
 				}

@@ -1,6 +1,9 @@
 @model Resgrid.Web.Areas.User.Models.RunCards.EditResponsePackageModel
 @using Newtonsoft.Json
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DepartmentTypes> unitClassLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> baseTypeLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["ResponsePackagesHeader"];
 
@@ -33,9 +36,9 @@
         unitTypes = Model.UnitTypes.Select(t => new { id = t.UnitTypeId, name = t.Type }),
         roles = Model.PersonnelRoles.Select(r => new { id = r.PersonnelRoleId, name = r.Name }),
         unitClasses = Enum.GetValues(typeof(Resgrid.Model.UnitTypeClasses)).Cast<Resgrid.Model.UnitTypeClasses>().Where(c => c != Resgrid.Model.UnitTypeClasses.None)
-            .Select(c => new { id = (int)c, name = localizer["RunCardTargetAnyClass", Resgrid.Framework.StringHelpers.GetDisplayString(c)].Value }),
+            .Select(c => new { id = (int)c, name = localizer["RunCardTargetAnyClass", unitClassLocalizer["UnitTypeClass." + c].Value].Value }),
         baseTypes = Enum.GetValues(typeof(Resgrid.Model.ActionBaseTypes)).Cast<Resgrid.Model.ActionBaseTypes>().Where(b => b != Resgrid.Model.ActionBaseTypes.None)
-            .Select(b => new { id = (int)b, name = Resgrid.Framework.StringHelpers.GetDisplayString(b) }),
+            .Select(b => new { id = (int)b, name = baseTypeLocalizer[b.ToString()].Value }),
         packages = Model.OtherPackages.Select(p => new { id = p.ResponsePackageId, name = p.Name }),
         codes = Model.ResponseCodes.ActiveCodes().Select(c => new { id = c.Id, name = c.Code + " " + c.Name })
     }, jsonSettings);
@@ -227,7 +230,7 @@
                     }
                 },
                 error: function (xhr) {
-                    $('#saveError').show().text(xhr.responseJSON && xhr.responseJSON.message || 'Save failed.');
+                    $('#saveError').show().text(xhr.responseJSON && xhr.responseJSON.message || '@JsEncoder.Encode(screenText["RunCards.SaveFailed"].Value)');
                 }
             });
         });

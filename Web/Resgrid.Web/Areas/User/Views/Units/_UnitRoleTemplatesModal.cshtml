@@ -3,12 +3,13 @@
 @model List<Resgrid.Model.PersonnelRole>
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Units.Units> localizer
 @{
-    var templates = UnitRoleTemplateCatalog.All;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var templates = UnitRoleTemplateCatalog.All.Select(t => UnitRoleTemplateCatalog.Localized(t, culture)).ToList();
     var categories = templates.Select(t => t.Category).Distinct().ToList();
     var templatesJs = templates.Select(t => new
     {
         id = t.Id,
-        roles = t.Roles.Select(r => new { name = r.Name, personnelRole = r.SuggestedPersonnelRole, required = r.Required })
+        roles = t.Roles.Select(r => new { name = r.Name, personnelRoles = UnitRoleTemplateCatalog.PersonnelRoleNames(r, culture), required = r.Required })
     });
     var personnelRolesJs = (Model ?? new List<Resgrid.Model.PersonnelRole>()).Select(x => new { id = x.PersonnelRoleId, name = x.Name });
 }
@@ -55,7 +56,7 @@
                                     <div style="margin-bottom: 10px;">
                                         @foreach (var r in t.Roles)
                                         {
-                                            <span class="label label-default" style="display:inline-block; margin: 0 4px 4px 0; font-weight: normal;">@(r.Name + (!string.IsNullOrWhiteSpace(r.SuggestedPersonnelRole) ? " · " + r.SuggestedPersonnelRole + (r.Required ? "*" : "") : ""))</span>
+                                            <span class="label label-default" style="display:inline-block; margin: 0 4px 4px 0; font-weight: normal;">@(r.Name + (!string.IsNullOrWhiteSpace(r.SuggestedPersonnelRole) ? " · " + UnitRoleTemplateCatalog.PersonnelRoleNames(r, culture)[0] + (r.Required ? "*" : "") : ""))</span>
                                         }
                                     </div>
                                     <div class="clearfix">
@@ -107,19 +108,21 @@
             return resgrid.units.roleCounter.next();
         }
 
-        function findPersonnelRoleId(name) {
-            if (!name) return null;
+        // A department's role is found by the suggested name in the page's language, then by the English one.
+        function findPersonnelRoleId(names) {
             var roles = rt.personnelRoles || [];
-            for (var i = 0; i < roles.length; i++) {
-                if (roles[i].name && roles[i].name.toLowerCase() === name.toLowerCase()) {
-                    return roles[i].id;
+            for (var n = 0; n < (names || []).length; n++) {
+                for (var i = 0; i < roles.length; i++) {
+                    if (roles[i].name && roles[i].name.toLowerCase() === names[n].toLowerCase()) {
+                        return roles[i].id;
+                    }
                 }
             }
             return null;
         }
 
         function buildOptions(selectedId) {
-            var opts = "<option value=''>-- None --</option>";
+            var opts = "<option value=''>-- @JsEncoder.Encode(commonLocalizer["None"].Value) --</option>";
             var roles = rt.personnelRoles || [];
             for (var i = 0; i < roles.length; i++) {
                 var sel = (selectedId != null && String(selectedId) === String(roles[i].id)) ? " selected" : "";
@@ -151,7 +154,7 @@
 
             for (var i = 0; i < tpl.roles.length; i++) {
                 var r = tpl.roles[i];
-                addRow(r.name, findPersonnelRoleId(r.personnelRole), r.required);
+                addRow(r.name, findPersonnelRoleId(r.personnelRoles), r.required);
             }
 
             $('#unitRoleTemplatesModal').modal('hide');

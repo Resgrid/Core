@@ -39,6 +39,12 @@ namespace Resgrid.Config
 		public static decimal CurrentStripeMonthlyAmount => RevisedPricesEnabled ? RevisedStripeMonthlyAmount : StripeMonthlyAmount;
 		public static decimal CurrentPaddleMonthlyAmount => RevisedPricesEnabled ? RevisedPaddleMonthlyAmount : PaddleMonthlyAmount;
 
+		/// <summary>
+		/// Most numbers one department can buy itself (the quantity of its add-on subscription; each number costs the monthly price). The
+		/// provider's price must allow the quantity too (a Paddle price's own maximum is 100 unless it was set lower).
+		/// </summary>
+		public static int MaximumNumbers = 50;
+
 		/// <summary>Countries numbers may be bought in for Stripe (US cluster) departments, comma-separated ISO codes.</summary>
 		public static string StripeCountries = "US,CA";
 

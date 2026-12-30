@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Organisatiekoppelingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentLinks" xml:space="preserve">
+    <value>Organisatiekoppelingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDepartmentLinks" xml:space="preserve">
+    <value>Nieuwe organisatiekoppelingen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromDepartment" xml:space="preserve">
+    <value>Van organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToDepartment" xml:space="preserve">
+    <value>Naar organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedData" xml:space="preserve">
+    <value>Gedeelde gegevens</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkEnabled" xml:space="preserve">
+    <value>Koppeling ingeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkDisabled" xml:space="preserve">
+    <value>Koppeling uitgeschakeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>Interventies</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Personnel" xml:space="preserve">
+    <value>Personeel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Eenheden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Orders" xml:space="preserve">
+    <value>Middelenaanvragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDataShared" xml:space="preserve">
+    <value>Geen gegevens gedeeld</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Disable" xml:space="preserve">
+    <value>Uitschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewData" xml:space="preserve">
+    <value>Gegevens bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourDepartmentLinkCode" xml:space="preserve">
+    <value>Koppelingscode van uw organisatie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteLinkConfirm" xml:space="preserve">
+    <value>WAARSCHUWING: Deze koppeling wordt definitief verwijderd. Weet u zeker dat u ze wilt verwijderen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableDepartmentLinkTitle" xml:space="preserve">
+    <value>Organisatiekoppeling inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnableLinkDescription" xml:space="preserve">
+    <value>Organisatiekoppelingen delen gegevens in één richting. Hieronder kunt u een koppeling inschakelen en de kleur ervan instellen. Interventies, personeel en eenheden krijgen die kleur, zodat u ziet dat ze van deze koppeling afkomstig zijn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkColor" xml:space="preserve">
+    <value>Kleur van de koppeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAndEnableLink" xml:space="preserve">
+    <value>Koppeling opslaan en inschakelen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDepartmentLinkTitle" xml:space="preserve">
+    <value>Nieuwe organisatiekoppeling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLinkDescription" xml:space="preserve">
+    <value>Organisatiekoppelingen delen gegevens in één richting. Hieronder kunt u een koppeling met een andere organisatie instellen en delen; zodra die organisatie de koppeling inschakelt, kan ze de gedeelde informatie bekijken. Om de gegevens van die organisatie te zien, moet zij een koppeling met uw organisatie maken en moet u die inschakelen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkCode" xml:space="preserve">
+    <value>Koppelingscode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeColor" xml:space="preserve">
+    <value>Kleur van het type</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeColorHelp" xml:space="preserve">
+    <value>Met deze kleur worden interventies\eenheden\personeel van deze organisatiekoppeling aangeduid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareCalls" xml:space="preserve">
+    <value>Interventies delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareUnits" xml:space="preserve">
+    <value>Eenheden delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharePersonnel" xml:space="preserve">
+    <value>Personeel delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareOrders" xml:space="preserve">
+    <value>Middelenaanvragen delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveLink" xml:space="preserve">
+    <value>Koppeling opslaan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewDepartmentLinkTitle" xml:space="preserve">
+    <value>Organisatiekoppeling bekijken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementFrom" xml:space="preserve">
+    <value>Van</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementRequested" xml:space="preserve">
+    <value>Aangevraagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AgreementTitle" xml:space="preserve">
+    <value>Overeenkomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountersignButton" xml:space="preserve">
+    <value>Nakijken en medeondertekenen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CourseSetsLink" xml:space="preserve">
+    <value>Cursussets</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditSharing" xml:space="preserve">
+    <value>Delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedProtocolChange" xml:space="preserve">
+    <value>Wat is er gewijzigd:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedProtocolReadOnly" xml:space="preserve">
+    <value>Alleen-lezen: dit is de versie die bij de gekoppelde organisatie van kracht is.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedProtocolSubtitle" xml:space="preserve">
+    <value>{0}, versie {1}, van kracht sinds {2}, inhoudscode {3}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedProtocolsHeader" xml:space="preserve">
+    <value>Gekoppelde protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedProtocolsIntro" xml:space="preserve">
+    <value>De gepubliceerde protocollen die deze gekoppelde organisatie met uw organisatie deelt. Alleen de versie die van kracht is, wordt getoond.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedProtocolsTitle" xml:space="preserve">
+    <value>Protocollen van {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLinkedProtocols" xml:space="preserve">
+    <value>Deze organisatie deelt geen gepubliceerde protocollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPartnerAgreements" xml:space="preserve">
+    <value>Er wacht geen overeenkomst op de medeondertekening van uw organisatie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerAgreementsIntro" xml:space="preserve">
+    <value>Bijstandsovereenkomsten die gekoppelde organisaties door uw organisatie willen laten medeondertekenen. Elke organisatiebeheerder kan medeondertekenen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerAgreementsLink" xml:space="preserve">
+    <value>Mede te ondertekenen overeenkomsten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolCategory" xml:space="preserve">
+    <value>Categorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolEffective" xml:space="preserve">
+    <value>Van kracht sinds</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolName" xml:space="preserve">
+    <value>Protocol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolNumber" xml:space="preserve">
+    <value>Nummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolSetsLink" xml:space="preserve">
+    <value>Protocolsets</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtocolVersion" xml:space="preserve">
+    <value>Versie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Protocols" xml:space="preserve">
+    <value>Protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetsIntro" xml:space="preserve">
+    <value>Deel protocollen en cursussen als sets met gekoppelde organisaties, sponsor hun LMS-licentieplaatsen en medeonderteken hun bijstandsovereenkomsten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareProtocols" xml:space="preserve">
+    <value>Protocollen delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareProtocolsHelp" xml:space="preserve">
+    <value>De andere organisatie kan uw gepubliceerde protocollen lezen en zich op uw protocolsets abonneren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareTraining" xml:space="preserve">
+    <value>Opleidingen delen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareTrainingHelp" xml:space="preserve">
+    <value>De andere organisatie kan zich op uw cursussets abonneren en u kunt haar LMS-licentieplaatsen sponsoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharedBack" xml:space="preserve">
+    <value>Zij delen:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharingIntro" xml:space="preserve">
+    <value>Kies wat uw organisatie met {0} deelt. Wat zij met u delen, wijzigt u hier nooit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SharingRevokeHelp" xml:space="preserve">
+    <value>Iets uitschakelen sluit de toegang meteen af: lezen kan niet meer, abonnementen op uw sets worden opgeschort en sponsoringen via deze koppeling eindigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Training" xml:space="preserve">
+    <value>Opleiding</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewProtocols" xml:space="preserve">
+    <value>Protocollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerDeploymentsTitle" xml:space="preserve">
+    <value>Te aanvaarden inzetopdrachten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPartnerDeployments" xml:space="preserve">
+    <value>Geen enkele gekoppelde organisatie vraagt u een inzetopdracht te aanvaarden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerDeploymentAssignment" xml:space="preserve">
+    <value>Opdracht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartnerDeploymentAccept" xml:space="preserve">
+    <value>Nakijken en aanvaarden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkAcceptanceSignatureNote" xml:space="preserve">
+    <value>Deze koppeling aanvaarden is een ondertekende beslissing: u moet uw identiteit opnieuw verifiëren, en uw handtekening legt beide organisaties vast en wat elk van hen deelt.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

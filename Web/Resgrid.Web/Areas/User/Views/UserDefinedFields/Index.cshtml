@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.UserDefinedFields.UdfIndexModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.UserDefinedFields.UserDefinedFields> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewData["Title"] = "Resgrid | " + localizer["PageHeader"];
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
@@ -225,7 +226,7 @@
                         $body.html(html);
                     },
                     error: function () {
-                        $body.html('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> Failed to load preview. Please try again.</div>');
+                        $body.html('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + resgrid.escapeHtml('@JsEncoder.Encode(screenText["Admin2.Udf.PreviewFailed"])') + '</div>');
                     }
                 });
             });

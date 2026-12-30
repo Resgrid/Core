@@ -2,6 +2,19 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
 @{
     ViewBag.Title = "Resgrid | " + localizer["CallDispatchSettingsHeader"];
+
+    // The same names the timer target picker below shows.
+    string TimerTargetName(int targetType) => (Resgrid.Model.CheckInTimerTargetType)targetType switch
+    {
+        Resgrid.Model.CheckInTimerTargetType.Personnel => localizer["CheckInTimerTargetPersonnel"].Value,
+        Resgrid.Model.CheckInTimerTargetType.UnitType => localizer["CheckInTimerTargetUnitType"].Value,
+        Resgrid.Model.CheckInTimerTargetType.IC => localizer["CheckInTimerTargetIC"].Value,
+        Resgrid.Model.CheckInTimerTargetType.PAR => localizer["CheckInTimerTargetPAR"].Value,
+        Resgrid.Model.CheckInTimerTargetType.HazmatExposure => localizer["CheckInTimerTargetHazmat"].Value,
+        Resgrid.Model.CheckInTimerTargetType.SectorRotation => localizer["CheckInTimerTargetSectorRotation"].Value,
+        Resgrid.Model.CheckInTimerTargetType.Rehab => localizer["CheckInTimerTargetRehab"].Value,
+        _ => targetType.ToString()
+    };
 }
 
 <div class="row wrapper border-bottom white-bg page-heading">
@@ -123,6 +136,13 @@
                                         <input type="checkbox" asp-for="UnitDispatchAlsoDispatchToGroup">
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" asp-for="PageExternalResources">@localizer["PageExternalResourcesLabel"]</label>
+                            <div class="col-sm-9">
+                                <input type="checkbox" asp-for="PageExternalResources">
+                                <span class="help-block m-b-none">@localizer["PageExternalResourcesHelp"]</span>
                             </div>
                         </div>
                         <div class="form-group">
@@ -383,6 +403,13 @@
                                 </div>
                             </div>
                             <div class="form-group">
+                                <label class="col-sm-3 control-label" asp-for="RecommendationOwnResourcesFirst">@localizer["OwnResourcesFirstLabel"]</label>
+                                <div class="col-sm-9">
+                                    <input type="checkbox" asp-for="RecommendationOwnResourcesFirst">
+                                    <span class="help-block m-b-none">@localizer["OwnResourcesFirstHelp"]</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
                                 <label class="col-sm-3 control-label">@localizer["UseRoutedEtaLabel"]</label>
                                 <div class="col-sm-9">
                                     <input type="checkbox" asp-for="RecommendationUseRoutedEta">
@@ -620,7 +647,7 @@
                             @foreach (var config in Model.TimerConfigs)
                             {
                                 <tr>
-                                    <td>@((Resgrid.Model.CheckInTimerTargetType)config.TimerTargetType)</td>
+                                    <td>@TimerTargetName(config.TimerTargetType)</td>
                                     <td>
                                         @if (config.UnitTypeId.HasValue)
                                         {
@@ -749,8 +776,8 @@
                                             @localizer["CheckInTimerAnyOption"]
                                         }
                                     </td>
-                                    <td>@(ovr.CallPriority.HasValue ? ((Resgrid.Model.CallPriority)ovr.CallPriority.Value).ToString() : localizer["CheckInTimerAnyOption"].Value)</td>
-                                    <td>@((Resgrid.Model.CheckInTimerTargetType)ovr.TimerTargetType)</td>
+                                    <td>@(ovr.CallPriority.HasValue ? BuiltInNames.ForEnum((Resgrid.Model.CallPriority)ovr.CallPriority.Value) : localizer["CheckInTimerAnyOption"].Value)</td>
+                                    <td>@TimerTargetName(ovr.TimerTargetType)</td>
                                     <td>
                                         @if (ovr.UnitTypeId.HasValue)
                                         {

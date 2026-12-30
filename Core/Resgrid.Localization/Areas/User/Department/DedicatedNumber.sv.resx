@@ -62,7 +62,7 @@
     <value>Private Inbound Dispatch Number</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>Er avdelnings eget telefonnummer. Sms till numret blir väntande ärenden som larmoperatörerna granskar, och medlemmar kan ringa det för att nå röstmenyn.</value>
+    <value>Er avdelnings egna telefonnummer, till exempel ett för varje plats. Sms till ett nummer blir väntande ärenden som larmoperatörerna granskar, och medlemmar kan ringa det för att nå röstmenyn.</value>
   </data>
   <data name="AddonTitle" xml:space="preserve">
     <value>Tillägg</value>
@@ -89,7 +89,7 @@
     <value>Köp tillägget</value>
   </data>
   <data name="ActiveTitle" xml:space="preserve">
-    <value>Ert nummer</value>
+    <value>Era nummer och deras mottagningskanaler</value>
   </data>
   <data name="ProvisionedOn" xml:space="preserve">
     <value>Aktiverat {0}</value>
@@ -136,17 +136,11 @@
   <data name="Release" xml:space="preserve">
     <value>Släpp numret</value>
   </data>
-  <data name="LapsedTitle" xml:space="preserve">
-    <value>Nummer pausat</value>
-  </data>
   <data name="LapsedText" xml:space="preserve">
     <value>{0} slutade ta emot sms och samtal när tillägget upphörde. Det släpps {1} om tillägget inte förnyas.</value>
   </data>
   <data name="Reactivate" xml:space="preserve">
     <value>Ta numret i bruk igen</value>
-  </data>
-  <data name="ReleaseNow" xml:space="preserve">
-    <value>Släpp det nu</value>
   </data>
   <data name="ProvisioningText" xml:space="preserve">
     <value>Köpet av {0} pågår. Uppdatera sidan om en minut.</value>
@@ -185,13 +179,13 @@
     <value>Plats</value>
   </data>
   <data name="ProvisionConfirm" xml:space="preserve">
-    <value>Aktivera {0} som er avdelnings nummer?</value>
+    <value>Skaffa {0} till er avdelning?</value>
   </data>
   <data name="Provision" xml:space="preserve">
     <value>Aktivera</value>
   </data>
   <data name="Provisioned" xml:space="preserve">
-    <value>{0} är nu er avdelnings nummer.</value>
+    <value>{0} tillhör nu er avdelning.</value>
   </data>
   <data name="ProvisionFailed" xml:space="preserve">
     <value>Operatören kunde inte leverera det numret. Välj ett annat.</value>
@@ -215,7 +209,7 @@
     <value>Er avdelning behöver först tillägget Private Inbound Dispatch Number.</value>
   </data>
   <data name="Error.AlreadyHasNumber" xml:space="preserve">
-    <value>Er avdelning har redan ett nummer.</value>
+    <value>Er avdelning har redan alla nummer som tillägget betalar för.</value>
   </data>
   <data name="Error.CountryNotAllowed" xml:space="preserve">
     <value>Nummer i det landet är inte tillgängliga för er avdelning.</value>
@@ -236,13 +230,13 @@
     <value>Numret tar bara emot sms: de blir väntande ärenden, och svar kommer från Resgrids huvudnummer.</value>
   </data>
   <data name="BillingLapseNote" xml:space="preserve">
-    <value>Om tillägget upphör slutar numret ta emot sms och samtal och släpps {0} dagar senare om ni inte förnyar.</value>
+    <value>Om tillägget upphör slutar era nummer ta emot sms och samtal och lämnas tillbaka {0} dagar senare om ni inte förnyar.</value>
   </data>
   <data name="BillingVoiceNote" xml:space="preserve">
     <value>Röstmottagning för uppringare som inte är medlemmar kräver tillägget Enhanced AI.</value>
   </data>
   <data name="ManageNumber" xml:space="preserve">
-    <value>Hantera ert nummer</value>
+    <value>Hantera era nummer</value>
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>Privat inkommande larmnummer</value>
@@ -765,7 +759,7 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="IntakeHistory.Verify" xml:space="preserve">
     <value>Verifiera ursprung</value>
   </data>
-  <data name="IntakeHistory.Review" xml:space="preserve">
+  <data name="IntakeHistory.ReviewEntry" xml:space="preserve">
     <value>Granska posten</value>
   </data>
   <data name="IntakeHistory.Reviewer" xml:space="preserve">
@@ -952,4 +946,90 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="VoiceReview.Restart" xml:space="preserve"><value>Starta om scenariot</value></data>
   <data name="VoiceReview.Finish" xml:space="preserve"><value>Mottagningen är klar</value></data>
   <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Månadens rapporter kan vara ofullständiga eftersom vissa original löpte ut innan den varaktiga räkningen började.</value></data>
+  <data name="Feedback.Saved" xml:space="preserve"><value>Dina ändringar har sparats.</value></data>
+  <data name="Feedback.Rejected" xml:space="preserve"><value>Dina ändringar kunde inte sparas. Kontrollera fälten, uppdatera sidan och försök igen.</value></data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Status.Active" xml:space="preserve">
+    <value>I drift</value>
+  </data>
+  <data name="Status.Lapsed" xml:space="preserve">
+    <value>Pausat</value>
+  </data>
+  <data name="Status.Provisioning" xml:space="preserve">
+    <value>Konfigureras</value>
+  </data>
+  <data name="TextChannel" xml:space="preserve">
+    <value>Sms-kanal</value>
+  </data>
+  <data name="PhoneChannel" xml:space="preserve">
+    <value>Telefonkanal</value>
+  </data>
+  <data name="ChannelOff" xml:space="preserve">
+    <value>Av</value>
+  </data>
+  <data name="ChannelNotSupported" xml:space="preserve">
+    <value>Stöds inte av detta nummer</value>
+  </data>
+  <data name="ChannelNone" xml:space="preserve">
+    <value>Ingen</value>
+  </data>
+  <data name="ChannelSetUp" xml:space="preserve">
+    <value>Konfigurera en kanal</value>
+  </data>
+  <data name="StopQuantity" xml:space="preserve">
+    <value>Sedan {0} har avdelningen fler nummer än tillägget betalar för, så det här numret täcks inte längre.</value>
+  </data>
+  <data name="StopReleaseOnQuantity" xml:space="preserve">
+    <value>Numret lämnas tillbaka till operatören {0}. Betala för fler nummer före dess för att behålla det.</value>
+  </data>
+  <data name="NumbersHeld" xml:space="preserve">
+    <value>Er avdelning har {0} av de {1} nummer som tillägget betalar för.</value>
+  </data>
+  <data name="NumbersHelp" xml:space="preserve">
+    <value>Varje nummer kan ha en mottagningskanal för sms och en för telefon.</value>
+  </data>
+  <data name="LimitReached" xml:space="preserve">
+    <value>Er avdelning har redan alla nummer som tillägget betalar för. Den ansvariga medlemmen kan lägga till fler här; kontakta Resgrid om alternativet inte visas.</value>
+  </data>
+  <data name="QuantityLabel" xml:space="preserve">
+    <value>Nummer att betala för</value>
+  </data>
+  <data name="QuantityChange" xml:space="preserve">
+    <value>Ändra</value>
+  </data>
+  <data name="QuantityPrice" xml:space="preserve">
+    <value>{0} per nummer och månad</value>
+  </data>
+  <data name="QuantityHelp" xml:space="preserve">
+    <value>Fler nummer debiteras direkt för resten av faktureringsperioden. Färre nummer gäller från nästa faktureringsdatum; om avdelningen då har fler nummer än den betalar för slutar de nyaste ta emot sms och samtal och lämnas senare tillbaka.</value>
+  </data>
+  <data name="QuantityConfirm" xml:space="preserve">
+    <value>Lägga till dessa nummer? Avdelningen debiteras nu för resten av faktureringsperioden och därefter varje månad.</value>
+  </data>
+  <data name="QuantityScheduled" xml:space="preserve">
+    <value>Från {0} betalar tillägget för {1} nummer.</value>
+  </data>
+  <data name="QuantitySet" xml:space="preserve">
+    <value>Tillägget betalar nu för {0} nummer.</value>
+  </data>
+  <data name="QuantityReduced" xml:space="preserve">
+    <value>Tillägget betalar för {0} nummer från nästa faktureringsdatum.</value>
+  </data>
+  <data name="QuantityStale" xml:space="preserve">
+    <value>Antalet betalda nummer har ändrats under tiden. Kontrollera det och försök igen.</value>
+  </data>
+  <data name="QuantityRange" xml:space="preserve">
+    <value>Välj mellan 1 och {0} nummer.</value>
+  </data>
+  <data name="QuantityUnavailable" xml:space="preserve">
+    <value>Antalet kan inte ändras eftersom abonnemanget inte förnyas eller hanteras utanför den här sidan.</value>
+  </data>
+  <data name="QuantityFailed" xml:space="preserve">
+    <value>Antalet kunde inte ändras. Kontrollera betalningsmetoden eller försök igen senare.</value>
+  </data>
+  <data name="BillingQuantityNote" xml:space="preserve">
+    <value>Priset gäller per nummer. Den ansvariga medlemmen kan lägga till eller ta bort nummer på sidan Private Inbound Dispatch Number.</value>
+  </data>
 </root>

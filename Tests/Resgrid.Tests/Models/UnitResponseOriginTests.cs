@@ -89,6 +89,55 @@ namespace Resgrid.Tests.Models
 			UnitResponseOrigin.IsInQuarters(900, null).Should().BeFalse();
 		}
 
+		private static readonly Dictionary<int, CustomStateDetail> StatusDetails = new Dictionary<int, CustomStateDetail>
+		{
+			{ 900, new CustomStateDetail { CustomStateDetailId = 900, BaseType = (int)ActionBaseTypes.InQuarters, DetailType = (int)CustomStateDetailTypes.Stations, TurnoutSeconds = 420 } },
+			{ 901, new CustomStateDetail { CustomStateDetailId = 901, BaseType = (int)ActionBaseTypes.Available, DetailType = (int)CustomStateDetailTypes.CallsAndStations } },
+			{ 902, new CustomStateDetail { CustomStateDetailId = 902, TurnoutSeconds = int.MaxValue } }
+		};
+
+		[Test]
+		public void a_status_names_the_station_it_was_set_with_and_carries_its_own_turnout()
+		{
+			var placement = UnitResponseOrigin.ReadStatus(new UnitState { State = 900, DestinationId = 12, DestinationType = (int)DestinationEntityTypes.Station }, StatusDetails);
+
+			placement.InQuarters.Should().BeTrue();
+			placement.NamedStationGroupId.Should().Be(12);
+			placement.TurnoutSeconds.Should().Be(420);
+			UnitResponseOrigin.ReadStatus(new UnitState { State = 902 }, StatusDetails).TurnoutSeconds.Should().Be(DispatchRecommendationConfig.MaximumTurnoutSeconds);
+			UnitResponseOrigin.ReadStatus(null, StatusDetails).Should().Be(default(UnitStatusPlacement));
+			UnitResponseOrigin.ReadStatus(new UnitState { State = (int)UnitStateTypes.Available }, null).TurnoutSeconds.Should().BeNull();
+		}
+
+		[TestCase(900, null, 12, TestName = "an untyped destination counts when the option offers only stations")]
+		[TestCase(901, null, null, TestName = "an untyped destination could be a call when the option offers both")]
+		[TestCase(901, (int)DestinationEntityTypes.Station, 12, TestName = "a typed station counts whatever the option offers")]
+		[TestCase(900, (int)DestinationEntityTypes.Call, null, TestName = "a call is not a station")]
+		public void only_a_destination_known_to_be_a_station_names_one(int state, int? destinationType, int? station)
+		{
+			UnitResponseOrigin.ReadStatus(new UnitState { State = state, DestinationId = 12, DestinationType = destinationType }, StatusDetails)
+				.NamedStationGroupId.Should().Be(station);
+		}
+
+		[Test]
+		public void a_unit_works_from_the_named_station_only_while_the_department_has_it()
+		{
+			var unit = new Unit { UnitId = 1, StationGroupId = 10 };
+			var groups = new Dictionary<int, DepartmentGroup> { { 10, new DepartmentGroup() }, { 12, new DepartmentGroup() } };
+
+			UnitResponseOrigin.OperatingStationId(unit, new UnitStatusPlacement(true, 12, null), groups).Should().Be(12);
+			UnitResponseOrigin.OperatingStationId(unit, new UnitStatusPlacement(true, 99, null), groups).Should().Be(10, "a deleted or foreign group is ignored");
+			UnitResponseOrigin.OperatingStationId(unit, default, groups).Should().Be(10);
+		}
+
+		[Test]
+		public void a_turnout_on_the_status_replaces_both_department_turnouts()
+		{
+			UnitResponseOrigin.Resolve(true, Gps, Station, Config(), 420).TurnoutSeconds.Should().Be(420);
+			UnitResponseOrigin.Resolve(false, Gps, Station, Config(), 0).TurnoutSeconds.Should().Be(0, "zero is a turnout, not an unset one");
+			UnitResponseOrigin.Resolve(false, Gps, Station, Config(), null).TurnoutSeconds.Should().Be(30);
+		}
+
 		[Test]
 		public void in_quarters_is_an_available_status_that_puts_a_unit_back_in_service()
 		{

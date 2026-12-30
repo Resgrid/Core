@@ -507,4 +507,10 @@
   <data name="WorkOrderFailureReviewResolved" xml:space="preserve">
     <value>Older checklist failure resolved</value>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>Approving spending is an e-signature on the work order's operations page. This form only records a rejection.</value>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>Closing a completed work order is the verifier's e-signature on the work order page, not a status change.</value>
+  </data>
 </root>

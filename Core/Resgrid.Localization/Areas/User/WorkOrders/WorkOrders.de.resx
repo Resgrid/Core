@@ -538,4 +538,12 @@
     <value>Älterer Checklistenfehler erledigt</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpendingApprovalSignatureRequired" xml:space="preserve">
+    <value>Ausgaben werden per E-Signatur auf der Vorgangsseite des Arbeitsauftrags genehmigt. Dieses Formular erfasst nur eine Ablehnung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerificationSignatureRequired" xml:space="preserve">
+    <value>Ein abgeschlossener Arbeitsauftrag wird durch die E-Signatur der prüfenden Person auf der Seite des Arbeitsauftrags geschlossen, nicht durch eine Statusänderung.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

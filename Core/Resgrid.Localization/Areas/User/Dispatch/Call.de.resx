@@ -1251,6 +1251,9 @@
   <data name="CallRouteNoRuns" xml:space="preserve">
     <value>Noch keine Einheit hat diese Fahrtroute gestartet.</value>
   </data>
+  <data name="MapLayers" xml:space="preserve">
+    <value>Kartenebenen</value>
+  </data>
   <data name="FacilityMaps" xml:space="preserve">
     <value>Anlagenpläne</value>
   </data>

@@ -1,6 +1,7 @@
 ﻿@model Resgrid.WebCore.Areas.User.Models.Types.ListOrderingView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-  ViewBag.Title = "Resgrid | List Ordering";
+  ViewBag.Title = "Resgrid | " + screenText["Types.ListOrdering"].Value;
 }
 @section Styles
   {
@@ -9,19 +10,19 @@
 
 <div class="row wrapper border-bottom white-bg page-heading">
   <div class="col-sm-4">
-    <h2>List Ordering</h2>
+    <h2>@screenText["Types.ListOrdering"]</h2>
     <ol class="breadcrumb">
       <li>
-        <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+        <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
       </li>
       <li class="active">
-        <strong>List Ordering</strong>
+        <strong>@screenText["Types.ListOrdering"]</strong>
       </li>
     </ol>
   </div>
   <div class="col-sm-8">
     <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-      <a id="departmentWideTypesButton" class="btn btn-info top-button" title="Manage Department Types" asp-controller="Department" asp-action="Types" asp-route-area="User">Department Wide Types</a>
+      <a id="departmentWideTypesButton" class="btn btn-info top-button" title="@screenText["Types.ManageDepartmentTypes"]" asp-controller="Department" asp-action="Types" asp-route-area="User">@screenText["Types.DepartmentWideTypes"]</a>
     </div>
   </div>
 </div>
@@ -31,10 +32,10 @@
     <div class="wrapper wrapper-content">
       <div class="ibox float-e-margins">
         <div class="ibox-title">
-          <h5>@departmentTerms.Apply("Personnel Status Ordering")</h5>
+          <h5>@departmentTerms.Apply(screenText["Types.PersonnelStatusOrdering"].Value)</h5>
           <div class="ibox-tools">
             <div class="buttons-actions">
-              <a title="Add a status to order" class="btn btn-success" data-target="#addStatusOrderingModal" data-toggle="modal">Add Status</a>
+              <a title="@screenText["Types.AddStatusToOrder"]" class="btn btn-success" data-target="#addStatusOrderingModal" data-toggle="modal">@screenText["Types.AddStatus"]</a>
             </div>
           </div>
         </div>
@@ -45,8 +46,8 @@
               <table id="personnelStatusOrdering" class="table table-striped">
                 <thead>
                   <tr>
-                    <th>Weight</th>
-                    <th>Status Name</th>
+                    <th>@screenText["Types.Weight"]</th>
+                    <th>@screenText["Types.StatusName"]</th>
                     <th>&nbsp;</th>
                   </tr>
                 </thead>
@@ -61,9 +62,9 @@
 					{
                       <tr>
                         <td><input type='number' min='0' id='personnelStatus_@count' name='personnelStatus_@count' value='@detail.Weight.ToString()' onkeypress='return resgrid.types.listordering.isNumber(event)'></td>
-                        <td>@status.ButtonText<input type='hidden' id='personnelStatusValue_@count' name='personnelStatusValue_@count' value='@status.CustomStateDetailId'></td>
+                        <td>@status.DisplayText()<input type='hidden' id='personnelStatusValue_@count' name='personnelStatusValue_@count' value='@status.CustomStateDetailId'></td>
                         <td style='text-align: center;'>
-                          <button type="submit" class="btn btn-primary btn-xs" formnovalidate formaction="@Url.Action("DeletePersonnelListStatus", "Types", new {Area = "User", statusId = detail.StatusId})" data-original-title='Delete this option'>Delete</button>
+                          <button type="submit" class="btn btn-primary btn-xs" formnovalidate formaction="@Url.Action("DeletePersonnelListStatus", "Types", new {Area = "User", statusId = detail.StatusId})" data-original-title="@screenText["Types.DeleteOption"]">@commonLocalizer["Delete"]</button>
                         </td>
                       </tr>
 					}
@@ -71,12 +72,12 @@
                 </tbody>
               </table>
               <div>
-                <input class="btn btn-primary" id="submit_action" name="commit" type="submit" value="Save Ordering List" />
+                <input class="btn btn-primary" id="submit_action" name="commit" type="submit" value="@screenText["Types.SaveOrderingList"]" />
               </div>
 			}
 
             <div class="alert alert-info">
-              Personnel Statuses are ordered from the lowest number to the largest. When the ordering is changed personnel will need to get the latest setting on their applications to pick up the new order.
+              @screenText["Types.OrderingHelp"]
             </div>
           </div>
         </div>
@@ -89,24 +90,24 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        <h4 class="modal-title" id="exampleModalLabel">Select Status To Add</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="@commonLocalizer["Close"]"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="exampleModalLabel">@screenText["Types.SelectStatusToAdd"]</h4>
       </div>
       <div class="modal-body">
         <div id="addOptionErrors" style="display:none;" class="alert alert-danger"></div>
         <div class="form-group">
-          <label for="newPersonnelStatus" class="control-label">Available Statuses:</label>
+          <label for="newPersonnelStatus" class="control-label">@screenText["Types.AvailableStatuses"]</label>
           <select id="newPersonnelStatus">
             @foreach (var status in Model.AvailablePersonnelStatuses)
 			{
-              <option value="@status.IdValue">@status.ButtonText</option>
+              <option value="@status.IdValue">@status.DisplayText()</option>
 			}
           </select>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary" onclick="resgrid.types.listordering.addStatus();">Add Status</button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">@commonLocalizer["Close"]</button>
+        <button type="button" class="btn btn-primary" onclick="resgrid.types.listordering.addStatus();">@screenText["Types.AddStatus"]</button>
       </div>
     </div>
   </div>

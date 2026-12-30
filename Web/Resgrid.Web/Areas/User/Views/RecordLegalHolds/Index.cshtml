@@ -10,6 +10,15 @@
     ViewBag.Title = "Resgrid | " + localizer["LegalHoldsHeader"];
     ViewData["Title"] = localizer["LegalHoldsHeader"].Value;
     ViewData["Subtitle"] = localizer["LegalHoldsIntro"].Value;
+    // The hold keeps the posted English reason; show the same words the form offers.
+    string Reason(string stored) => stored switch
+    {
+        "Litigation" => localizer["HoldReasonLitigation"].Value,
+        "Investigation" => localizer["HoldReasonInvestigation"].Value,
+        "Public records request" => localizer["HoldReasonRecordsRequest"].Value,
+        "Other" => localizer["HoldReasonOther"].Value,
+        _ => stored
+    };
 }
 
 @await Html.PartialAsync("_RmsShell")
@@ -62,7 +71,7 @@
                                 <tr>
                                     <td>
                                         @hold.ReferenceNumber
-                                        <small class="text-muted rgw-sub">@hold.Reason</small>
+                                        <small class="text-muted rgw-sub">@Reason(hold.Reason)</small>
                                     </td>
                                     <td>
                                         @(hold.RecordId ?? localizer["HoldAllMatching"].Value)

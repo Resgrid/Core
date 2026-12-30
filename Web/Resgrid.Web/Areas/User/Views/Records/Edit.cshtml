@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Records.RecordEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	var header = Model.IsNew ? localizer["NewRecord"].Value : localizer["EditRecordHeader"].Value;
 	ViewBag.Title = "Resgrid | " + header;
@@ -84,7 +85,7 @@
 								<ul>
 									@foreach (var d in Model.DuplicateCandidates)
 									{
-										<li><a asp-controller="Records" asp-action="Details" asp-route-area="User" asp-route-id="@d.RmsOperationalRecordId">@(d.RecordNumber ?? d.DraftReference)</a> (@(((RmsRecordState)d.State).ToString()))</li>
+										<li><a asp-controller="Records" asp-action="Details" asp-route-area="User" asp-route-id="@d.RmsOperationalRecordId">@(d.RecordNumber ?? d.DraftReference)</a> (@BuiltInNames.ForEnum((RmsRecordState)d.State))</li>
 									}
 								</ul>
 								<label>@localizer["DuplicateContinueReason"]</label>
@@ -315,7 +316,7 @@
 						}
 						<div class="form-group">
 							<div class="col-sm-12">
-								<p id="record-autosave-status" role="status">@(Model.IsNew ? "Save the draft to enable automatic saving." : "Changes are saved automatically. Attachments require Save Draft.")</p>
+								<p id="record-autosave-status" role="status">@(Model.IsNew ? screenText["Records.SaveDraftToEnableAutosave"] : screenText["Records.AutosaveAttachmentsNote"])</p>
 								<button type="submit" class="btn btn-primary" name="FinalizeAfterSave" value="false">@localizer["SaveDraft"]</button>
 								@if (Model.CanFinalize)
 								{

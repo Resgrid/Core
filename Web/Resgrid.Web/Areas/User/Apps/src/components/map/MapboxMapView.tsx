@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { screenText } from '../../runtime/screenText';
 import {
   getFeaturePopupHtml,
   getLayerDefaultColor,
@@ -367,7 +368,7 @@ export function GlMapView({
         }
 
         const message = event?.error?.message?.trim();
-        setInitError(message && message.length > 0 ? message : 'Unable to load the map.');
+        setInitError(message && message.length > 0 ? message : screenText('Map.LoadError', 'Unable to load the map.'));
       };
 
       map.on('error', handleMapError);
@@ -465,7 +466,7 @@ export function GlMapView({
           setInitError(
             mapInitError instanceof Error && mapInitError.message.trim().length > 0
               ? mapInitError.message
-              : 'Unable to load the map.',
+              : screenText('Map.LoadError', 'Unable to load the map.'),
           );
         }
       });

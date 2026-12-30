@@ -39,7 +39,7 @@
                                 {
                                     <tr>
                                         <td>@r.SubjectName <small class="text-muted">@localizer["SubjectType" + (Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsSubjectTypes)r.SubjectType]</small></td>
-                                        <td>@(r.ResourceType ?? "—") <small class="text-muted">@r.ResourceKind</small></td>
+                                        <td>@(r.ResourceType ?? "—") <small class="text-muted">@(string.IsNullOrWhiteSpace(r.ResourceKind) || localizer["Kind" + r.ResourceKind].ResourceNotFound ? r.ResourceKind : localizer["Kind" + r.ResourceKind].Value)</small></td>
                                         <td><small>@r.UnitDesignator @(string.IsNullOrWhiteSpace(r.LicensePlate) ? "" : "· " + r.LicensePlate) @(string.IsNullOrWhiteSpace(r.Vin) ? "" : "· VIN " + r.Vin)</small></td>
                                         <td>@localizer["Ownership" + (Resgrid.Model.CostRecovery.CalOesMars.CalOesMarsOwnerships)r.Ownership]</td>
                                         <td>@(r.MarsResourceId ?? "—")</td>

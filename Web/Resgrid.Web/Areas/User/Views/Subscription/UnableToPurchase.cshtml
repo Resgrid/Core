@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.Subscription.UnableToPurchaseView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Subscription.Subscription> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["UnableToPurchaseHeader"];
 }
@@ -32,11 +33,11 @@
                     <p><strong>@localizer["UnableToPurchaseBody"]</strong></p>
                     <div class="text-center">
                         <div class="center" style="vertical-align: top;">
-                            <label><strong>@localizer["CurrentPlan"]: </strong>@Model.CurrentPayment.Plan.Name (@Model.CurrentPayment.EffectiveOn.ToString("d") to @Model.CurrentPayment.EndingOn.ToString("d"))</label>
+                            <label><strong>@localizer["CurrentPlan"]: </strong>@Model.CurrentPayment.Plan.Name (@screenText["Subscription.DateRange", Model.CurrentPayment.EffectiveOn.ToString("d"), Model.CurrentPayment.EndingOn.ToString("d")])</label>
 
                             @if (Model.NextPayment != null && Model.NextPayment.Plan != null)
                             {
-                                <label><strong>@localizer["UpcomingPlan"]: </strong>@Model.NextPayment.Plan.Name (@Model.NextPayment.EffectiveOn.ToString("d") to @Model.NextPayment.EndingOn.ToString("d"))</label>
+                                <label><strong>@localizer["UpcomingPlan"]: </strong>@Model.NextPayment.Plan.Name (@screenText["Subscription.DateRange", Model.NextPayment.EffectiveOn.ToString("d"), Model.NextPayment.EndingOn.ToString("d")])</label>
                             }
                         </div>
                     </div>

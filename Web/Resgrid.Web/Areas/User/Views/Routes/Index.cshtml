@@ -1,6 +1,7 @@
 @model Resgrid.Web.Areas.User.Models.Routes.RouteIndexView
 @using Resgrid.Model
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Routes.Routes> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + localizer["RoutesPageTitle"];
 }
@@ -48,9 +49,9 @@
                             {
                                 <tr>
                                     <td>@plan.Name</td>
-                                    <td>@((RouteStatus)plan.RouteStatus)</td>
+                                    <td>@localizer["Status" + (RouteStatus)plan.RouteStatus]</td>
                                     <td>@(Model.StopCounts.TryGetValue(plan.RoutePlanId, out var sc) ? sc.ToString() : "0")</td>
-                                    <td>@(plan.MapboxRouteProfile ?? "driving")</td>
+                                    <td>@localizer["Profile" + RoutingProfileNames.FromLegacyProfile(plan.MapboxRouteProfile)]</td>
                                     <td>@plan.AddedOn.ToString("yyyy-MM-dd")</td>
                                     <td>
                                         <a class="btn btn-xs btn-primary" asp-controller="Routes" asp-action="View" asp-route-id="@plan.RoutePlanId" asp-route-area="User">
@@ -62,11 +63,11 @@
                                         @if (plan.RouteStatus == (int)RouteStatus.Active)
                                         {
                                             <a class="btn btn-xs btn-success" asp-controller="Routes" asp-action="StartRoute" asp-route-id="@plan.RoutePlanId" asp-route-area="User">
-                                                <i class="fa fa-play"></i> Start
+                                                <i class="fa fa-play"></i> @screenText["Routes.Start"]
                                             </a>
                                         }
                                         <a class="btn btn-xs btn-default" asp-controller="Routes" asp-action="Directions" asp-route-id="@plan.RoutePlanId" asp-route-area="User">
-                                            <i class="fa fa-map-signs"></i> Directions
+                                            <i class="fa fa-map-signs"></i> @localizer["Directions"]
                                         </a>
                                         <a class="btn btn-xs btn-info" asp-controller="Routes" asp-action="Instances" asp-route-routePlanId="@plan.RoutePlanId" asp-route-area="User">
                                             <i class="fa fa-history"></i> @localizer["History"]

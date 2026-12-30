@@ -22,7 +22,8 @@ namespace Resgrid.Services
 		/// <summary>
 		/// True when the From address is backed by the sending domain, false when it is not (including when the checks found nothing),
 		/// null when the message carries neither result. A sender can add either header to their own message, but not take away the
-		/// mail service's, so every one present has to agree.
+		/// mail service's, so every one present has to agree. The mail service sometimes skips its spam scan and then adds no tests of its
+		/// own, so tests count only where it puts them: ahead of its SPF result. A sender's own headers all come after that.
 		/// </summary>
 		public static bool? IsAuthenticated(string from, IEnumerable<KeyValuePair<string, string>> headers)
 		{
@@ -37,7 +38,7 @@ namespace Resgrid.Services
 			if (domain == null)
 				return false;
 
-			if (tests.Count > 0 && tests.All(x => x.Split(',', ' ').Any(t => t.Trim().Equals(AuthorSignedTest, StringComparison.OrdinalIgnoreCase))))
+			if (HasServiceTests(list) && tests.All(x => x.Split(',', ' ').Any(t => t.Trim().Equals(AuthorSignedTest, StringComparison.OrdinalIgnoreCase))))
 				return true;
 
 			return spf.Count > 0 && spf.All(x => x.TrimStart().StartsWith("pass", StringComparison.OrdinalIgnoreCase) && IsAligned(EnvelopeDomain(x), domain));
@@ -53,6 +54,12 @@ namespace Resgrid.Services
 				return from;
 
 			return from.Trim().Replace("@", " at ") + UnverifiedSuffix;
+		}
+
+		private static bool HasServiceTests(List<KeyValuePair<string, string>> headers)
+		{
+			var tests = headers.FindIndex(x => string.Equals(x.Key, TestsHeader, StringComparison.OrdinalIgnoreCase));
+			return tests >= 0 && tests < headers.FindIndex(x => string.Equals(x.Key, SpfHeader, StringComparison.OrdinalIgnoreCase));
 		}
 
 		private static List<string> Values(List<KeyValuePair<string, string>> headers, string name) =>

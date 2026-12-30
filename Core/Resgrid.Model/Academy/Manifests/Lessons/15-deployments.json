@@ -62,6 +62,7 @@
     "es": "Mantener juntos la actividad del despliegue y los justificantes de costes",
     "fr": "Réunir l’activité de détachement et les justificatifs de coûts",
     "it": "Tenere insieme l’attività di dispiegamento e le prove dei costi",
+    "nl": "Activiteiten en kostenbewijzen van een inzet samenhouden",
     "pl": "Trzymaj razem działania delegacji i dowody kosztów",
     "sv": "Håll utlandsinsatsens aktiviteter och kostnadsunderlag samlade",
     "uk": "Зберігайте дані про відрядження та підтвердження витрат разом"
@@ -79,6 +80,7 @@
         "es": "¿Qué es un despliegue?",
         "fr": "Qu’est-ce qu’un détachement ?",
         "it": "Che cos’è un dispiegamento?",
+        "nl": "Wat is een inzet?",
         "pl": "Czym jest delegacja?",
         "sv": "Vad är en utlandsinsats?",
         "uk": "Що таке відрядження?"
@@ -94,6 +96,7 @@
             "es": "Miembros y recursos enviados a una misión fuera de su base",
             "fr": "Des membres et moyens envoyés en mission hors de leur secteur",
             "it": "Membri e risorse inviati in missione lontano dalla sede",
+            "nl": "Leden en middelen die voor een opdracht ver van huis worden uitgestuurd",
             "pl": "Członkowie i zasoby wysłani do zadania poza macierzystym terenem",
             "sv": "Medlemmar och resurser som skickas till ett uppdrag på annan ort",
             "uk": "Учасники та ресурси, відправлені на завдання за межі бази"
@@ -109,6 +112,7 @@
             "es": "Una actualización de software",
             "fr": "Une mise à jour logicielle",
             "it": "Un aggiornamento software",
+            "nl": "Een software-update",
             "pl": "Aktualizacja oprogramowania",
             "sv": "En programuppdatering",
             "uk": "Оновлення програми"
@@ -124,6 +128,7 @@
             "es": "Un cuestionario de formación",
             "fr": "Un quiz de formation",
             "it": "Un quiz di formazione",
+            "nl": "Een quiz bij een opleiding",
             "pl": "Quiz szkoleniowy",
             "sv": "Ett utbildningsquiz",
             "uk": "Навчальний тест"
@@ -143,6 +148,7 @@
         "es": "¿Por qué guardar los justificantes de costes con el despliegue?",
         "fr": "Pourquoi garder les justificatifs de coûts avec le détachement ?",
         "it": "Perché tenere le prove dei costi con il dispiegamento?",
+        "nl": "Waarom kostenbewijzen bij de inzet bewaren?",
         "pl": "Po co przechowywać dowody kosztów przy delegacji?",
         "sv": "Varför spara kostnadsunderlag med insatsen?",
         "uk": "Навіщо зберігати підтвердження витрат разом із відрядженням?"
@@ -158,6 +164,7 @@
             "es": "No hace falta",
             "fr": "Ce n’est pas nécessaire",
             "it": "Non serve",
+            "nl": "Dat is niet nodig",
             "pl": "Nie jest to potrzebne",
             "sv": "Det behövs inte",
             "uk": "Це не потрібно"
@@ -173,6 +180,7 @@
             "es": "Para poder reclamar o reembolsar tiempo y gastos",
             "fr": "Pour que le temps et les dépenses puissent être réclamés ou remboursés",
             "it": "Perché tempo e spese possano essere richiesti o rimborsati",
+            "nl": "Zodat tijd en onkosten kunnen worden ingediend of terugbetaald",
             "pl": "Aby można było rozliczyć lub zwrócić czas i wydatki",
             "sv": "Så att tid och utgifter kan krävas in eller ersättas",
             "uk": "Щоб час і витрати можна було відшкодувати"
@@ -188,6 +196,7 @@
             "es": "Para ocultarlos a finanzas",
             "fr": "Pour les cacher aux finances",
             "it": "Per nasconderle all’amministrazione",
+            "nl": "Om ze voor de financiële dienst te verbergen",
             "pl": "Aby ukryć je przed księgowością",
             "sv": "För att dölja det för ekonomi",
             "uk": "Щоб приховати від фінансистів"
@@ -207,6 +216,7 @@
         "es": "El tiempo trabajado en un despliegue debe registrarse sobre la marcha.",
         "fr": "Le temps travaillé en détachement doit être consigné au fur et à mesure.",
         "it": "Il tempo lavorato in un dispiegamento va registrato man mano.",
+        "nl": "De tijd die tijdens een inzet wordt gewerkt, moet meteen worden geregistreerd.",
         "pl": "Czas pracy na delegacji należy rejestrować na bieżąco.",
         "sv": "Arbetad tid under en insats ska registreras löpande.",
         "uk": "Відпрацьований на відрядженні час слід фіксувати одразу."

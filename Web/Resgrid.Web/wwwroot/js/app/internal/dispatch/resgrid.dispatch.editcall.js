@@ -168,6 +168,11 @@ var resgrid;
 
                         resgrid.dispatch.editcall.setMarkerLocation(data.centerLat, data.centerLon);
 
+                        // The department's map layers, drawn or imported under Mapping (resgrid.dispatch.departmentlayers.js).
+                        if (resgrid.dispatch.departmentlayers) {
+                            resgrid.dispatch.departmentlayers.mapReady(map);
+                        }
+
                         // Location POI, destination and route (resgrid.dispatch.calllocations.js) draw on the same map.
                         if (resgrid.dispatch.calllocations && typeof resgrid.dispatch.calllocations.mapReady === 'function') {
                             resgrid.dispatch.calllocations.mapReady(map);
@@ -505,7 +510,7 @@ var resgrid;
                 }
                 html += '<a href="#" id="runCardRefresh"><i class="fa fa-refresh"></i> ' + escapeText(getText('runCardRefresh', 'Refresh')) + '</a>';
                 if (decision && prop(decision, 'pinned') && prop(decision, 'levelHasGraph')) {
-                    html += ' &middot; <a href="#" id="runCardReevaluate"><i class="fa fa-random"></i> ' + escapeText(getText('runCardReevaluate', 'Re-evaluate')) + '</a>';
+                    html += ' &middot; <a href="#" id="runCardReevaluate"><i class="fa fa-random"></i> ' + escapeText(resgrid.text('Dispatch.Reevaluate', 'Re-evaluate')) + '</a>';
                 }
                 html += '</div>';
 
@@ -535,12 +540,12 @@ var resgrid;
                         var remaining = prop(r, 'requiredCount') - prop(r, 'resolvedCount');
                         html += '<li><b>' + escapeText(prop(r, 'label')) + '</b> (' + escapeText(remaining) + ')';
                         if (prop(r, 'sentInstead')) {
-                            html += ' <span class="text-muted">' + escapeText(formatText(getText('awaitingSentInstead', 'sent instead: {0}'), prop(r, 'sentInstead'))) + '</span>';
+                            html += ' <span class="text-muted">' + escapeText(resgrid.text('Dispatch.SentInstead', 'sent instead: {0}', prop(r, 'sentInstead'))) + '</span>';
                         }
                         if (prop(r, 'responseCode')) {
                             html += ' <span class="label label-default">' + escapeText(prop(r, 'responseCode')) + '</span>';
                         }
-                        html += ' <a href="#" class="dismiss-requirement" data-requirement-id="' + prop(r, 'callOutstandingRequirementId') + '">' + escapeText(getText('awaitingDismiss', 'Dismiss')) + '</a></li>';
+                        html += ' <a href="#" class="dismiss-requirement" data-requirement-id="' + prop(r, 'callOutstandingRequirementId') + '">' + escapeText(resgrid.text('Dispatch.Dismiss', 'Dismiss')) + '</a></li>';
                     });
                     html += '</ul>';
 
@@ -551,7 +556,7 @@ var resgrid;
             editcall.loadOutstandingRequirements = loadOutstandingRequirements;
 
             function dismissRequirement(requirementId) {
-                var note = window.prompt(getText('awaitingDismissPrompt', 'Why is this resource no longer needed? (optional)'), '');
+                var note = window.prompt(resgrid.text('Dispatch.DismissPrompt', 'Why is this resource no longer needed? (optional)'), '');
                 if (note === null) {
                     return;
                 }

@@ -271,7 +271,7 @@
 						<li>
 							<time datetime="@Model.Signup.ShiftDay.ToShortDateString()">
 								<span class="day">@Model.Signup.ShiftDay.Day</span>
-								<span class="month">@DateTimeHelpers.MonthToShortString(Model.Signup.ShiftDay.Month)</span>
+								<span class="month">@System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetAbbreviatedMonthName(Model.Signup.ShiftDay.Month)</span>
 								<span class="year">@Model.Signup.ShiftDay.Year</span>
 								<span class="time">@Model.Signup.Shift.StartTime</span>
 							</time>

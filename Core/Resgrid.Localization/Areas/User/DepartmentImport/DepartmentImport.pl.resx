@@ -4730,4 +4730,8 @@
   <data name="ConfigKind.alarm-request" xml:space="preserve">
     <value>Wniosek o czujkę</value>
   </data>
+  <data name="Error.import_checker_signature_required" xml:space="preserve">
+    <value>Drugie zatwierdzenie jest podpisem i nie zostało zapisane. Zweryfikuj tożsamość ponownie, a następnie podpisz na stronie przeglądu.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

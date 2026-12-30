@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
@@ -38,7 +39,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var html = await _documents.RenderHtmlAsync(DepartmentId, UserId, document);
 				if (kind == RmsRecordKind.IncidentReport)
 				{
-					var links = new StringBuilder("<nav aria-label=\"Report files\"><h2>Revision attachments</h2>");
+					var links = new StringBuilder("<nav aria-label=\"").Append(WebUtility.HtmlEncode(ScreenTexts.Get("Records.ReportFiles"))).Append("\"><h2>").Append(WebUtility.HtmlEncode(ScreenTexts.Get("Records.RevisionAttachments"))).Append("</h2>");
 					foreach (var attachment in (JObject.Parse(document.ContentJson)["Attachments"] as JArray ?? new JArray()).OfType<JObject>())
 					{
 						var attachmentId = (string)attachment["RmsRecordAttachmentId"]; if (attachmentId == null) continue;
@@ -62,7 +63,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Export(string id, RmsRecordKind kind, string revisionId = null, string format = "pdf", bool sealedCopy = false)
 		{
 			if (!(await _cutover.GetModuleStateAsync(DepartmentId)).RecordsUsable) return NotFound();
-			if (format != "pdf" && format != "json" && format != "csv") return BadRequest("Choose PDF, JSON, or CSV.");
+			if (format != "pdf" && format != "json" && format != "csv") return BadRequest(ScreenTexts.Get("Records.ChooseExportFormat"));
 			try
 			{
 				var document = await _documents.GetAsync(DepartmentId, UserId, id, kind, revisionId, true);

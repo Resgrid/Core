@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Workshifts.NewWorkshiftView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     ViewBag.Title = "Resgrid | " + @localizer["EditStaticShiftHeader"];
 }
@@ -39,7 +40,7 @@
                             </label>
                             <div class="col-sm-10">
                                 <div class="col-md-5">
-                                    <input type="text" class="form-control" placeholder="Title of the shift (person name, work name, etc)" asp-for="Shift.Name">
+                                    <input type="text" class="form-control" placeholder="@screenText["Workshifts.NamePlaceholder"]" asp-for="Shift.Name">
                                 </div>
                             </div>
                         </div>

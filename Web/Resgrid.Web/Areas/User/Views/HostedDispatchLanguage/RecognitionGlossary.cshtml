@@ -1,56 +1,63 @@
 @model Resgrid.Model.HostedVoiceGlossary
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
-	ViewBag.Title = localizer["VoiceReview.Glossary"].Value;
+	ViewBag.Title = "Resgrid | " + localizer["VoiceReview.Glossary"];
 	var sites = ViewBag.Sites as Resgrid.Model.PrivateDispatchSiteRoute[] ?? [];
 }
-<div class="wrapper wrapper-content">
-	<h2>@localizer["VoiceReview.Glossary"]</h2>
-	@if (ViewBag.Feedback is string feedback)
-	{
-		<p role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
-	}
-	<form method="post" asp-action="SaveRecognitionGlossary">
-		<input type="hidden" name="revision" value="@Model.Revision" />
-		@for (var index = 0; index < Math.Min(200, Model.Terms.Length + 1); index++)
-		{
-			var term = Model.Terms.ElementAtOrDefault(index);
-			var name = $"entries[{index}]";
-			<fieldset class="m-b-md">
-				<input type="hidden" name="@(name).Id" value="@term?.Id" />
-				<label>@localizer["VoiceReview.Term"]<input class="form-control" name="@(name).Canonical" maxlength="100" value="@term?.Canonical" /></label>
-				<label>@localizer["VoiceProfile.Language"]
-					<select name="@(name).Language" class="form-control">
-						<option value="en" selected="@(term?.Language != "es")">English</option>
-						<option value="es" selected="@(term?.Language == "es")">Español</option>
-					</select>
-				</label>
-				<label>@localizer["VoiceReview.Aliases"]<input class="form-control" name="@(name).Aliases" value="@(term?.Aliases == null ? "" : string.Join(", ", term.Aliases))" /></label>
-				<label>@localizer["VoiceReview.Priority"]<input class="form-control" name="@(name).Priority" type="number" min="0" max="99" value="@(term?.Priority ?? 0)" /></label>
-				<label>@localizer["SiteDirectory.Starts"]<input class="form-control" name="@(name).BeginsOnUtc" type="date" value="@term?.BeginsOnUtc?.ToString("yyyy-MM-dd")" /></label>
-				<label>@localizer["SiteDirectory.Ends"]<input class="form-control" name="@(name).ExpiresOnUtc" type="date" value="@term?.ExpiresOnUtc?.ToString("yyyy-MM-dd")" /></label>
-				<label>@localizer["VoiceProfile.Site"]
-					<select class="form-control" name="@(name).SiteDigit">
-						<option value="">@localizer["IntakeHistory.all"]</option>
-						@foreach (var site in sites)
-						{
-							<option value="@site.Digit" selected="@(term?.Site?.Matches(site) == true)">@site.Name</option>
-						}
-					</select>
-				</label>
-				<label>@localizer["VoiceProfile.QuestionKey"]<input class="form-control" name="@(name).QuestionKey" maxlength="32" value="@term?.QuestionKey" /></label>
-				<label><input name="@(name).Required" type="checkbox" value="true" checked="@(term?.Required == true)" /> @localizer["VoiceReview.Required"]</label>
-				<label><input name="@(name).Approved" type="checkbox" value="true" checked="@(term?.Approved == true)" /> @localizer["VoiceReview.ShareTerm"]</label>
-				@if (term != null)
-				{
-					<label><input name="@(name).Remove" type="checkbox" value="true" /> @localizer["SiteDirectory.Remove"]</label>
-				}
-			</fieldset>
-		}
-		<label>@localizer["VoiceReview.Bulk"]<textarea class="form-control" name="bulk" rows="4"></textarea></label>
-		<label>@localizer["VoiceProfile.Language"]
-			<select name="language" class="form-control"><option value="en">English</option><option value="es">Español</option></select>
-		</label>
-		<button type="submit" class="btn btn-primary">@localizer["VoiceProfile.Save"]</button>
-	</form>
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["VoiceReview.Glossary"].Value, Section = "RecognitionGlossary", Feedback = ViewBag.Feedback as string })" />
+<div class="wrapper wrapper-content rgw-page">
+	<div class="ibox"><div class="ibox-content">
+		<form method="post" asp-action="SaveRecognitionGlossary">
+			<input type="hidden" name="revision" value="@Model.Revision" />
+			@for (var index = 0; index < Math.Min(200, Model.Terms.Length + 1); index++)
+			{
+				var term = Model.Terms.ElementAtOrDefault(index);
+				var name = $"entries[{index}]";
+				<fieldset class="panel panel-default">
+					<div class="panel-body">
+						<input type="hidden" name="@(name).Id" value="@term?.Id" />
+						<div class="rgw-grid">
+							<div class="form-group"><label class="rgw-field">@localizer["VoiceReview.Term"]<input class="form-control" name="@(name).Canonical" maxlength="100" value="@term?.Canonical" /></label></div>
+							<div class="form-group"><label class="rgw-field">@localizer["VoiceReview.Aliases"]<input class="form-control" name="@(name).Aliases" value="@(term?.Aliases == null ? "" : string.Join(", ", term.Aliases))" /></label></div>
+							<div class="form-group"><label class="rgw-field">@localizer["VoiceProfile.Language"]
+								<select name="@(name).Language" class="form-control">
+									<option value="en" selected="@(term?.Language != "es")">English</option>
+									<option value="es" selected="@(term?.Language == "es")">Español</option>
+								</select>
+							</label></div>
+							<div class="form-group"><label class="rgw-field">@localizer["VoiceProfile.Site"]
+								<select class="form-control" name="@(name).SiteDigit">
+									<option value="">@localizer["IntakeHistory.all"]</option>
+									@foreach (var site in sites)
+									{
+										<option value="@site.Digit" selected="@(term?.Site?.Matches(site) == true)">@site.Name</option>
+									}
+								</select>
+							</label></div>
+							<div class="form-group"><label class="rgw-field">@localizer["VoiceProfile.QuestionKey"]<input class="form-control" name="@(name).QuestionKey" maxlength="32" value="@term?.QuestionKey" /></label></div>
+							<div class="form-group"><label class="rgw-field">@localizer["VoiceReview.Priority"]<input class="form-control" name="@(name).Priority" type="number" min="0" max="99" value="@(term?.Priority ?? 0)" /></label></div>
+							<div class="form-group"><label class="rgw-field">@localizer["SiteDirectory.Starts"]<input class="form-control" name="@(name).BeginsOnUtc" type="date" value="@term?.BeginsOnUtc?.ToString("yyyy-MM-dd")" /></label></div>
+							<div class="form-group"><label class="rgw-field">@localizer["SiteDirectory.Ends"]<input class="form-control" name="@(name).ExpiresOnUtc" type="date" value="@term?.ExpiresOnUtc?.ToString("yyyy-MM-dd")" /></label></div>
+						</div>
+						<div class="rgw-builder-toggles m-b-none">
+							<div class="checkbox"><label><input name="@(name).Required" type="checkbox" value="true" checked="@(term?.Required == true)" /> @localizer["VoiceReview.Required"]</label></div>
+							<div class="checkbox"><label><input name="@(name).Approved" type="checkbox" value="true" checked="@(term?.Approved == true)" /> @localizer["VoiceReview.ShareTerm"]</label></div>
+							@if (term != null)
+							{
+								<div class="checkbox"><label class="text-danger"><input name="@(name).Remove" type="checkbox" value="true" /> @commonLocalizer["Remove"]</label></div>
+							}
+						</div>
+					</div>
+				</fieldset>
+			}
+			<div class="rgw-grid">
+				<div class="form-group rgw-wide"><label class="rgw-field">@localizer["VoiceReview.Bulk"]<textarea class="form-control" name="bulk" rows="4"></textarea></label></div>
+				<div class="form-group"><label class="rgw-field">@localizer["VoiceProfile.Language"]
+					<select name="language" class="form-control"><option value="en">English</option><option value="es">Español</option></select>
+				</label></div>
+			</div>
+			<button type="submit" class="btn btn-primary">@commonLocalizer["Save"]</button>
+		</form>
+	</div></div>
 </div>

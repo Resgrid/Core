@@ -40,7 +40,7 @@
 							<td>@o.IncidentName <small class="text-muted">@o.IncidentNumber</small></td>
 							<td><code>@o.ProfileKey</code> @if (o.OwnershipMarker == RmsExternalOrderOwnership.Connector) { <span class="label label-info" title="@localizer["DeploymentOwnedByConnector"]"><i class="fa fa-plug"></i></span> }</td>
 							<td>@o.SourceScheme@(string.IsNullOrEmpty(o.SourceSystem) ? "" : " / " + o.SourceSystem) @if (!string.IsNullOrEmpty(o.SourceVersion)) { <small class="text-muted">v@(o.SourceVersion)</small> }</td>
-							<td>@((RmsExternalOrderStatus)o.Status)</td>
+							<td>@BuiltInNames.ForEnum((RmsExternalOrderStatus)o.Status)</td>
 							<td>@o.CreatedOn.TimeConverterToString(Model.Department)</td>
 							<td class="text-right"><a class="btn btn-xs btn-default" asp-controller="DeploymentOrders" asp-action="Details" asp-route-area="User" asp-route-id="@o.RmsExternalOrderId">@commonLocalizer["View"]</a></td>
 						</tr>

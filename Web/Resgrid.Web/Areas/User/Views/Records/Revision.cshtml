@@ -2,6 +2,7 @@
 @using Resgrid.Model.Helpers
 @model Resgrid.Web.Areas.User.Models.Records.RecordRevisionView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["RevisionHeader"];
 	var s = Model.Snapshot;
@@ -35,13 +36,13 @@
 	<div class="col-lg-8">
 		<div class="wrapper wrapper-content">
 			<div class="ibox">
-				<div class="ibox-title"><h5>@(Model.Snapshot?.RecordType != null ? await departmentTerms.RecordTypeAsync(Model.Snapshot.RecordType.Value) : await departmentTerms.DefinitionAsync(Model.Snapshot?.DefinitionKey, Model.DefinitionName)) <span class="label label-default">@(((RmsRevisionTransition)Model.Revision.Transition).ToString())</span></h5></div>
+				<div class="ibox-title"><h5>@(Model.Snapshot?.RecordType != null ? await departmentTerms.RecordTypeAsync(Model.Snapshot.RecordType.Value) : await departmentTerms.DefinitionAsync(Model.Snapshot?.DefinitionKey, Model.DefinitionName)) <span class="label label-default">@BuiltInNames.ForEnum((RmsRevisionTransition)Model.Revision.Transition)</span></h5></div>
 				<div class="ibox-content">
 					<dl class="dl-horizontal">
 						<dt>@localizer["RecordNumber"]</dt><dd>@(s.RecordNumber ?? "-")</dd>
 						<dt>@localizer["Definition"]</dt><dd>@s.DefinitionKey v@(s.DefinitionVersion)</dd>
 						<dt>@localizer["Actor"]</dt><dd>@Name(Model.Revision.ActorUserId)</dd>
-						<dt>@commonLocalizer["Date"]</dt><dd>@When(Model.Revision.CreatedOn)</dd>
+						<dt>@screenText["Records.Date"]</dt><dd>@When(Model.Revision.CreatedOn)</dd>
 						<dt>@localizer["Checksum"]</dt><dd><code>@Model.Revision.Checksum</code></dd>
 						@if (!string.IsNullOrWhiteSpace(Model.Revision.ReasonCode))
 						{

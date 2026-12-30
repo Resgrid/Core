@@ -1,7 +1,11 @@
 ﻿@model Resgrid.Web.Areas.User.Models.UserDefinedFields.UdfDefinitionEditModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.UserDefinedFields.UserDefinedFields> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
-    ViewData["Title"] = "Resgrid | " + string.Format(localizer["EditDefinitionHeader"].Value, Model.EntityTypeName);
+    var entityName = Model.EntityType == Resgrid.Model.UdfEntityType.Record
+        ? screenText["Admin2.Udf.EntityRecord"].Value
+        : localizer["Entity" + Model.EntityType].Value;
+    ViewData["Title"] = "Resgrid | " + string.Format(localizer["EditDefinitionHeader"].Value, entityName);
     Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
     ViewData["RmsExtension"] = Model.EntityType == Resgrid.Model.UdfEntityType.Record;
     ViewData["CallEntity"] = Model.EntityType == Resgrid.Model.UdfEntityType.Call;
@@ -11,7 +15,7 @@
         .Select(dt => new SelectListItem
         {
             Value = ((int)dt).ToString(),
-            Text  = dt.ToString()
+            Text  = screenText["Admin2.Udf.DataType." + dt].Value
         })
         .ToList();
 }
@@ -33,11 +37,11 @@
 
 <div class="row wrapper border-bottom white-bg page-heading">
     <div class="col-sm-8">
-        <h2>@string.Format(localizer["EditDefinitionHeader"].Value, Model.EntityTypeName)</h2>
+        <h2>@string.Format(localizer["EditDefinitionHeader"].Value, entityName)</h2>
         <ol class="breadcrumb">
             <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
             <li><a asp-action="Index">@localizer["UdfModule"]</a></li>
-            <li class="active"><strong>@Model.EntityTypeName</strong></li>
+            <li class="active"><strong>@entityName</strong></li>
         </ol>
     </div>
 </div>
@@ -55,8 +59,8 @@
                 <input type="hidden" asp-for="RecordDefinitionVersion" />
                 @if (Model.EntityType == Resgrid.Model.UdfEntityType.Record)
                 {
-                    <p>Record type: @Model.RecordDefinitionKey · definition @Model.RecordDefinitionVersion. Publishing creates a new form version for new reports. Existing reports keep their captured form.</p>
-                    <p>Department custom fields appear on the departmental record. They are excluded from NERIS submissions and other standardized national exports.</p>
+                    <p>@screenText["Admin2.Udf.RecordTypeLine", Model.RecordDefinitionKey, Model.RecordDefinitionVersion]</p>
+                    <p>@screenText["Admin2.Udf.NationalExportNote"]</p>
                 }
 
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger" style="display:@(ViewData.ModelState.IsValid ? "none" : "block")">

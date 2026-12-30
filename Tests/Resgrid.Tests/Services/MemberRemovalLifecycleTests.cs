@@ -80,6 +80,26 @@ namespace Resgrid.Tests.Services
 			(await service.ReactivateUserAsync(Dept, "nobody", "chief")).Should().BeNull("there is no membership row to bring back");
 		}
 
+		[TestCase(true, true, false, false, false)]
+		[TestCase(true, false, false, false, true)]
+		[TestCase(false, false, false, true, true)]
+		[TestCase(true, true, true, true, true)]
+		public async Task Reactivation_leaves_the_department_the_person_is_in_now_as_theirs(bool otherActive, bool otherDefault, bool otherRemoved, bool active, bool isDefault)
+		{
+			var row = new DepartmentMember { DepartmentMemberId = 10, DepartmentId = Dept, UserId = "moved-on", IsDeleted = true, IsActive = true, IsDefault = true };
+			var members = Members(row);
+			members.Setup(m => m.GetAllDepartmentMemberByUserIdAsync("moved-on")).ReturnsAsync(new List<DepartmentMember>
+			{
+				row, new DepartmentMember { DepartmentMemberId = 11, DepartmentId = Dept + 1, UserId = "moved-on", IsActive = otherActive, IsDefault = otherDefault, IsDeleted = otherRemoved }
+			});
+
+			var member = await Departments(members, new List<AuditEvent>()).ReactivateUserAsync(Dept, "moved-on", "chief");
+
+			member.IsDeleted.Should().BeFalse();
+			member.IsActive.Should().Be(active);
+			member.IsDefault.Should().Be(isDefault);
+		}
+
 		[Test]
 		public async Task Removal_and_reactivation_refresh_the_cached_plan_counts()
 		{

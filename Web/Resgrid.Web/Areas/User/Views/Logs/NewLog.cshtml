@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.Logs.NewLogView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Logs.Logs> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + @localizer["NewLogHeader"];
 }
@@ -216,12 +217,12 @@
 					<span class="icon">
 						<i class="icon-reorder"></i>
 					</span>
-					<h5>@localizer["Training"]</h5>
+					<h5>@commonLocalizer["Training"]</h5>
 				</div>
 				<div class="ibox-content">
 					<div class="form-group">
 						<label class="col-sm-2 control-label">
-							@localizer["TrainingOrCourse"]
+							@screenText["Logs.TrainingOrCourse"]
 						</label>
 						<div class="col-sm-10">
 							<div class="col-md-6" style="padding-left: 0;">
@@ -231,7 +232,7 @@
 					</div>
 					<div class="form-group">
 						<label class="col-sm-2 control-label">
-							@localizer["TrainingCode"]
+							@screenText["Logs.TrainingCode"]
 						</label>
 						<div class="col-sm-10">
 							<div class="col-md-6" style="padding-left: 0;">
@@ -241,7 +242,7 @@
 					</div>
 					<div class="form-group">
 						<label class="col-sm-2 control-label">
-							@localizer["Instructors"]
+							@commonLocalizer["Instructors"]
 						</label>
 						<div class="col-sm-10">
 							<div class="col-md-6" style="padding-left: 0;">
@@ -251,7 +252,7 @@
 					</div>
 					<div class="form-group">
 						<label class="col-sm-2 control-label required">
-							@localizer["Start"]
+							@commonLocalizer["Start"]
 						</label>
 						<div class="col-sm-10">
 							@Html.TextBoxFor(m => m.Log.StartedOn, new { @class = "form-control training-validation", onkeydown = "javascript:return false;", data_val = "true", data_val_required = @localizer["TrainingStartError"] })
@@ -259,7 +260,7 @@
 					</div>
 					<div class="form-group">
 						<label class="col-sm-2 control-label required">
-							@localizer["End"]
+							@commonLocalizer["End"]
 						</label>
 						<div class="col-sm-10">
 							@Html.TextBoxFor(m => m.Log.EndedOn, new { @class = "form-control training-validation", onkeydown = "javascript:return false;", data_val = "true", data_val_required = @localizer["TrainingEndError"] })
@@ -277,12 +278,12 @@
 					<span class="icon">
 						<i class="icon-reorder"></i>
 					</span>
-					<h5>@localizer["WorkLog"]</h5>
+					<h5>@commonLocalizer["WorkLog"]</h5>
 				</div>
 				<div class="ibox-content">
 					<div class="form-group">
 						<label class="col-sm-2 control-label required">
-							@localizer["Start"]
+							@commonLocalizer["Start"]
 						</label>
 						<div class="col-sm-10">
 							@Html.TextBoxFor(m => m.Log.StartedOn, new { id = "workStartTime", @class = "form-control work-validation", onkeydown = "javascript:return false;", data_val = "true", data_val_required = @localizer["WorkLogStartRequired"] })
@@ -290,7 +291,7 @@
 					</div>
 					<div class="form-group">
 						<label class="col-sm-2 control-label required">
-							@localizer["End"]
+							@commonLocalizer["End"]
 						</label>
 						<div class="col-sm-10">
 							@Html.TextBoxFor(m => m.Log.EndedOn, new { id = "workEndTime", @class = "form-control work-validation", onkeydown = "javascript:return false;", data_val = "true", data_val_required = @localizer["WorkLogEndRequired"] })
@@ -353,7 +354,7 @@
 					</div>
 					<div class="form-group">
 						<label class="col-sm-2 control-label required">
-							@localizer["Start"]
+							@commonLocalizer["Start"]
 						</label>
 						<div class="col-sm-10">
 							@Html.TextBoxFor(m => m.Log.StartedOn, new { id = "meetingStartedOn", @class = "form-control meeting-validation", onkeydown = "javascript:return false;", data_val = "true", data_val_required = @localizer["MeetingStartReq"] })
@@ -361,7 +362,7 @@
 					</div>
 					<div class="form-group">
 						<label class="col-sm-2 control-label required">
-							@localizer["End"]
+							@commonLocalizer["End"]
 						</label>
 						<div class="col-sm-10">
 							@Html.TextBoxFor(m => m.Log.EndedOn, new { id = "meetingEndedOn", @class = "form-control meeting-validation", onkeydown = "javascript:return false;", data_val = "true", data_val_required = @localizer["MeetingEndReq"] })
@@ -601,7 +602,7 @@
 	<div class="modal-dialog modal-lg" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				<button type="button" class="close" data-dismiss="modal" aria-label="@commonLocalizer["Close"]"><span aria-hidden="true">&times;</span></button>
 				<h4 class="modal-title" id="callsWindowLabel">@localizer["SelectCall"]</h4>
 			</div>
 			<div class="modal-body">
@@ -617,7 +618,7 @@
 	<div class="modal-dialog modal-lg" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				<button type="button" class="close" data-dismiss="modal" aria-label="@commonLocalizer["Close"]"><span aria-hidden="true">&times;</span></button>
 				<h4 class="modal-title" id="unitsWindowLabel">@localizer["AddUnitsToLog"]</h4>
 			</div>
 			<div class="modal-body">

@@ -479,6 +479,12 @@ namespace Resgrid.Tests.Security.Audit20261005
 
 		[TestCase("javascript:alert(1)", false)]
 		[TestCase("data:text/html,x", false)]
+		[TestCase("java\tscript:alert(1)", false)]
+		[TestCase("\u0001javascript:alert(1)", false)]
+		[TestCase(" JavaScript:alert(1)", false)]
+		[TestCase("javascript://%0aalert(1)", false)]
+		[TestCase("192.168.1.5:8080/live", true)]
+		[TestCase(" https://camera.example/live ", true)]
 		[TestCase("rtsp://camera.example/live", true)]
 		[TestCase("camera.example/live", true)]
 		public async Task A_feed_link_is_never_something_a_browser_would_run(string url, bool saved)
@@ -492,6 +498,8 @@ namespace Resgrid.Tests.Security.Audit20261005
 			await Build<CallVideoFeedsController>().SaveCallVideoFeed(input, CancellationToken.None);
 
 			M<ICallsService>().Verify(x => x.SaveCallVideoFeedAsync(It.IsAny<CallVideoFeed>(), It.IsAny<CancellationToken>()), saved ? Times.Once() : Times.Never());
+			if (saved)
+				M<ICallsService>().Verify(x => x.SaveCallVideoFeedAsync(It.Is<CallVideoFeed>(f => f.Url == url.Trim()), It.IsAny<CancellationToken>()), Times.Once);
 		}
 
 		private void ArrangeExistingFeed() =>

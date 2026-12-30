@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { ChatReactionDto } from '../types';
+import { screenText } from '../../../runtime/screenText';
 
 interface ReactionChipsProps {
   reactions: ChatReactionDto[];
@@ -39,7 +40,7 @@ function ReactionChips({ reactions, currentUserId, onToggle }: ReactionChipsProp
           type="button"
           className={`rgchat-reaction${item.mine ? ' rgchat-reaction--mine' : ''}`}
           onClick={() => onToggle(item.emoji, item.mine)}
-          title={item.mine ? 'Remove reaction' : 'React'}
+          title={item.mine ? screenText('Chat.RemoveReaction', 'Remove reaction') : screenText('Chat.React', 'React')}
         >
           <span>{item.emoji}</span>
           <span>{item.count}</span>

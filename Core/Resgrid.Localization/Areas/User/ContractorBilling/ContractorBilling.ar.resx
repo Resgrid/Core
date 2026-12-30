@@ -441,4 +441,8 @@
   <data name="bids_recipient_invalid" xml:space="preserve">
     <value>أدخل عنوان بريد إلكتروني واحدًا صالحًا. للإرسال إلى أشخاص آخرين، أرسل مرة واحدة إلى كل عنوان.</value>
   </data>
+  <data name="AttestDocument" xml:space="preserve">
+    <value>الإشهاد على المستند</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

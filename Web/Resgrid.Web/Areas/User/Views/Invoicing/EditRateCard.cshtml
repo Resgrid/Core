@@ -1,6 +1,7 @@
 @model Resgrid.Web.Areas.User.Models.Invoicing.RateCardEditView
 @using Resgrid.Model.Invoicing
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Invoicing.Invoicing> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var card = Model.RateCard;
     var isNew = string.IsNullOrWhiteSpace(card.RateCardId);
@@ -155,7 +156,7 @@
                         </div>
                         <div class="col-sm-4 form-group">
                             <label for="item-UnitLabel">@localizer["UnitLabel"]</label>
-                            <input type="text" class="form-control" id="item-UnitLabel" name="UnitLabel" maxlength="50" placeholder="hour" />
+                            <input type="text" class="form-control" id="item-UnitLabel" name="UnitLabel" maxlength="50" placeholder="@screenText["Workforce.Unit.hour"]" />
                         </div>
                         <div class="col-sm-4 form-group">
                             <label for="item-MinimumCharge">@localizer["MinimumCharge"]</label>

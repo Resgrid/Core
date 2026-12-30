@@ -39,8 +39,10 @@ public class HostedDispatchMediaRecoveryTests
 		approvals.Setup(service => service.GetCurrentGrantAsync(department, numberId, It.IsAny<CancellationToken>())).ReturnsAsync(() => grant);
 		approvals.Setup(service => service.GetCurrentGrantOrThrowOnOutageAsync(department, numberId, It.IsAny<CancellationToken>())).ReturnsAsync(() => grant);
 		var numbers = new Mock<IDepartmentPhoneNumbersService>();
-		numbers.Setup(service => service.GetActiveForDepartmentAsync(department)).ReturnsAsync(new DepartmentPhoneNumber
+		numbers.Setup(service => service.GetForDepartmentAsync(department, It.IsAny<string>())).ReturnsAsync(new DepartmentPhoneNumber
 			{ DepartmentId = department, DepartmentPhoneNumberId = numberId, VoiceCapable = true, Status = (int)DepartmentPhoneNumberStatuses.Active });
+		numbers.Setup(service => service.GetAllForDepartmentAsync(department)).ReturnsAsync([new DepartmentPhoneNumber
+			{ DepartmentId = department, DepartmentPhoneNumberId = numberId, VoiceCapable = true, Status = (int)DepartmentPhoneNumberStatuses.Active }]);
 		var config = new Mock<IDispatcherDeskConfigService>();
 		config.Setup(service => service.GetConfigAsync(department, true)).ReturnsAsync(new DispatcherDeskConfig());
 		var cache = new Mock<ICacheProvider>();

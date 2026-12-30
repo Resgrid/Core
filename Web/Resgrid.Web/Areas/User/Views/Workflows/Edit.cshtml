@@ -1,6 +1,7 @@
 @inject Resgrid.Model.Services.IIncidentBackOfficeAccessService incidentAccess
 @model Resgrid.Model.Workflow
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Workflows.Workflows> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @inject IStringLocalizerFactory localizerFactory
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ProtectedWorkflows.ProtectedWorkflows> pwLocalizer
 @{
@@ -248,7 +249,7 @@
                         </div>
 
                         <!-- ── Action Config Panels ── -->
-                        <div class="config-section-label">@localizer["ActionConfig"]</div>
+                        <div class="config-section-label">@screenText["Workflows.ActionConfig"]</div>
 
                         @if ((bool)(ViewBag.RecordsExportAvailable ?? false))
                         {
@@ -801,7 +802,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="@commonLocalizer["Close"]"><span aria-hidden="true">&times;</span></button>
                 <h4 class="modal-title" id="deleteStepModalLabel"><i class="fa fa-trash text-danger"></i> @localizer["DeleteStep"]</h4>
             </div>
             <div class="modal-body">

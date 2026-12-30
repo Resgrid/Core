@@ -1154,4 +1154,44 @@
     <value>Προτείνεται για τον οργανισμό σας</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CsvOpens" xml:space="preserve">
+    <value>Ανοίγματα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvReaders" xml:space="preserve">
+    <value>Ημέρες αναγνωστών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvCallViews" xml:space="preserve">
+    <value>Προβολές σε κλήσεις (ημέρες μελών)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReads" xml:space="preserve">
+    <value>Ανοίγματα πρωτοκόλλων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileReadsDetail" xml:space="preserve">
+    <value>{0} ημέρες αναγνωστών · {1} σε κλήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensDetail" xml:space="preserve">
+    <value>{0} ημέρες αναγνωστών · {1} σε κλήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHeader" xml:space="preserve">
+    <value>Αναγνώσεις ανά ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsHelp" xml:space="preserve">
+    <value>Τα ανοίγματα μετρούν κάθε φορά που ένα μέλος άνοιξε ένα πρωτόκολλο για να το διαβάσει. Οι ημέρες αναγνωστών και οι προβολές σε κλήσεις μετρούν κάθε μέλος μία φορά την ημέρα. Τα πρωτόκολλα που διαβάστηκαν εκτός σύνδεσης στις εφαρμογές δεν μετρούνται. Η καταμέτρηση ξεκίνησε με αυτή την έκδοση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadsEmpty" xml:space="preserve">
+    <value>Κανένα πρωτόκολλο δεν διαβάστηκε σε αυτή την περίοδο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayColumn" xml:space="preserve">
+    <value>Ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -249,6 +249,41 @@ namespace Resgrid.Tests.Security.Audit20261005
 			live.EveryoneNoGroupLock.Should().BeTrue();
 		}
 
+		[Test]
+		public async Task Live_unit_matrix_lists_the_area_above_a_station_and_the_same_viewers_as_the_live_check()
+		{
+			const int area = 10;
+			const string areaMember = "area-member";
+			var areaGroup = Group(area, (areaMember, false));
+			_stationOne.ParentDepartmentGroupId = area;
+			_groups.Setup(x => x.GetAllGroupsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentGroup> { areaGroup, _stationOne, _stationTwo });
+			_groups.Setup(x => x.GetGroupForUserAsync(areaMember, DepartmentId)).ReturnsAsync(areaGroup);
+			_groups.Setup(x => x.GetGroupIdsForAllUsersInDepartmentAsync(DepartmentId)).ReturnsAsync(new Dictionary<string, int>
+			{
+				[GroupAdmin] = StationOne, [GroupMember] = StationOne, [DeptAdmin] = StationOne, [OtherMember] = StationTwo, [areaMember] = area
+			});
+			var department = await _departments.Object.GetDepartmentByIdAsync(DepartmentId, false);
+			department.Members.Add(new DepartmentMember { DepartmentId = DepartmentId, UserId = areaMember });
+			_departments.Setup(x => x.GetDepartmentByUserIdAsync(It.IsAny<string>(), It.IsAny<bool>())).ReturnsAsync(department);
+			var units = new List<Unit>
+			{
+				new Unit { UnitId = 50, DepartmentId = DepartmentId, StationGroupId = StationOne },
+				new Unit { UnitId = 51, DepartmentId = DepartmentId, StationGroupId = StationTwo }
+			};
+			_units.Setup(x => x.GetUnitsForDepartmentAsync(DepartmentId)).ReturnsAsync(units);
+			_units.Setup(x => x.GetUnitsForDepartmentUnlimitedAsync(DepartmentId)).ReturnsAsync(units);
+			foreach (var unit in units)
+				_units.Setup(x => x.GetUnitByIdAsync(unit.UnitId)).ReturnsAsync(unit);
+			Rule(PermissionTypes.CanSeeUnitLocations, PermissionActions.Everyone, lockToGroup: true);
+
+			var live = await _service.GetLiveUnitVisibilityAsync(DepartmentId, PermissionTypes.CanSeeUnitLocations);
+
+			live.Units[50].Should().BeEquivalentTo(new[] { Owner, DeptAdmin, GroupAdmin, GroupMember, areaMember });
+			live.Units[51].Should().BeEquivalentTo(new[] { Owner, DeptAdmin, OtherMember });
+			(await _service.CanUserViewUnitLocationAsync(areaMember, 50, DepartmentId)).Should().BeTrue();
+			(await _service.CanUserViewUnitLocationAsync(areaMember, 51, DepartmentId)).Should().BeFalse();
+		}
+
 		#endregion 3.6 Matrix fallback
 
 		/// <summary>Someone in two departments is viewable in both, whichever is active for them; a removed or unknown person is not.</summary>

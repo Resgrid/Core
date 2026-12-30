@@ -24,6 +24,7 @@ import TypingRow from './atoms/TypingRow';
 import Lightbox from './atoms/Lightbox';
 import { AuthErrorNotice, ConnectionBanner } from './atoms/StatusBanners';
 import AiPromptWarning from '../shared/AiPromptWarning';
+import { screenText } from '../../runtime/screenText';
 
 const EMPTY_MESSAGES: ChatMessageDto[] = [];
 const EMPTY_TYPING: TypingEntry[] = [];
@@ -232,14 +233,14 @@ export default function ConversationView(props: ConversationViewProps) {
     <div className={`rgchat-convo${variant === 'bot' ? ' rgchat-bot' : ''}`}>
       <div className={`rgchat-convo__head${variant === 'bot' ? ' rgchat-bot__head' : ''}`}>
         {props.onBack && (
-          <button type="button" className="rgchat-iconbtn rgchat-iconbtn--inherit" onClick={props.onBack} title="Back" aria-label="Back">
+          <button type="button" className="rgchat-iconbtn rgchat-iconbtn--inherit" onClick={props.onBack} title={screenText('Chat.Back', 'Back')} aria-label={screenText('Chat.Back', 'Back')}>
             ‹
           </button>
         )}
         <div className="rgchat-convo__head-body">
           <div className="rgchat-convo__title">{channelDisplayName(channel)}</div>
           <div className="rgchat-convo__sub">
-            {channel.Topic ? channel.Topic : channel.IsLocked ? 'Locked' : ''}
+            {channel.Topic ? channel.Topic : channel.IsLocked ? screenText('Chat.Locked', 'Locked') : ''}
           </div>
         </div>
         {props.headerRight}
@@ -250,9 +251,9 @@ export default function ConversationView(props: ConversationViewProps) {
 
       {pendingAckMessage && (
         <div className="rgchat-ackbanner">
-          <span>⚠ Urgent message requires your acknowledgment</span>
+          <span>⚠ {screenText('Chat.UrgentNeedsAck', 'Urgent message requires your acknowledgment')}</span>
           <button type="button" onClick={() => void acknowledgeMessage(pendingAckMessage)}>
-            Acknowledge
+            {screenText('Chat.Acknowledge', 'Acknowledge')}
           </button>
         </div>
       )}
@@ -260,7 +261,7 @@ export default function ConversationView(props: ConversationViewProps) {
       <div className="rgchat-convo__scroll" ref={scrollRef} onScroll={handleScroll}>
         {hasMore && (
           <button type="button" className="rgchat-loadmore" onClick={handleScroll} disabled={loadingOlder}>
-            {loadingOlder ? 'Loading…' : 'Load earlier messages'}
+            {loadingOlder ? screenText('Chat.Loading', 'Loading…') : screenText('Chat.LoadEarlier', 'Load earlier messages')}
           </button>
         )}
         {loadingOlder && (
@@ -300,7 +301,7 @@ export default function ConversationView(props: ConversationViewProps) {
               {showDivider && <div className="rgchat-daydivider">{formatRelativeDay(message.SentOn)}</div>}
               {showNewDivider && (
                 <div className="rgchat-newdivider">
-                  <span>New messages</span>
+                  <span>{screenText('Chat.NewMessages', 'New messages')}</span>
                 </div>
               )}
               <MessageBubble
@@ -332,7 +333,12 @@ export default function ConversationView(props: ConversationViewProps) {
 
       {showJump && (
         <button type="button" className="rgchat-jumppill" onClick={jumpToLatest}>
-          ↓ {unseenCount > 0 ? `${unseenCount} new — ` : ''}Jump to latest
+          ↓{' '}
+          {unseenCount === 0
+            ? screenText('Chat.JumpToLatest', 'Jump to latest')
+            : unseenCount === 1
+              ? screenText('Chat.JumpNewOne', '{0} new — Jump to latest', unseenCount)
+              : screenText('Chat.JumpNewOther', '{0} new — Jump to latest', unseenCount)}
         </button>
       )}
 
@@ -345,7 +351,7 @@ export default function ConversationView(props: ConversationViewProps) {
         allowGifs={!isBot}
         allowImages={!isBot}
         allowEmoji={!isBot}
-        placeholder={isBot ? 'Ask the assistant…' : 'Write a message…'}
+        placeholder={isBot ? screenText('Chat.AskAssistant', 'Ask the assistant…') : screenText('Chat.WriteMessage', 'Write a message…')}
         notice={isBot ? <AiPromptWarning /> : undefined}
       />
 

@@ -1,5 +1,6 @@
 @using Resgrid.Model
 @using Resgrid.Model.Helpers
+@using Resgrid.Web.Areas.User.Models.Records
 @model Resgrid.Web.Areas.User.Models.Records.RecordDeploymentDetailsView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
 @{
@@ -14,7 +15,7 @@
 
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-8">
-		<h2>@o.OrderNumber <small>@o.IncidentName @o.IncidentNumber</small> <span class="label label-@(closed ? "default" : "primary")">@((RmsExternalOrderStatus)o.Status)</span></h2>
+		<h2>@o.OrderNumber <small>@o.IncidentName @o.IncidentNumber</small> <span class="label label-@(closed ? "default" : "primary")">@BuiltInNames.ForEnum((RmsExternalOrderStatus)o.Status)</span></h2>
 		<ol class="breadcrumb">
 			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
 			<li><a asp-controller="RecordDeployments" asp-action="Index" asp-route-area="User">@localizer["DeploymentReports"]</a></li>
@@ -46,9 +47,9 @@
 						<dt>@localizer["DeploymentLocation"]</dt><dd>@o.IncidentCountry @o.IncidentSubdivision</dd>
 						<dt>@localizer["DeploymentOffices"]</dt><dd>@o.OrderingOffice / @o.DispatchOffice</dd>
 						<dt>@localizer["DeploymentAgencies"]</dt><dd>@o.RequestingAgency · @o.ReceivingAgency · @o.SendingAgency</dd>
-						<dt>@localizer["DeploymentRole"]</dt><dd>@o.DepartmentRole</dd>
+						<dt>@localizer["DeploymentRole"]</dt><dd>@RmsEnumDisplay.Code("DepartmentRole", o.DepartmentRole)</dd>
 						<dt>@localizer["DeploymentCost"]</dt><dd>@o.CostCode @o.AgreementReference</dd>
-						<dt>@localizer["DeploymentUnitsAndCurrency"]</dt><dd>@o.CurrencyCode @o.MeasurementSystem @o.TimeZoneId</dd>
+						<dt>@localizer["DeploymentUnitsAndCurrency"]</dt><dd>@o.CurrencyCode @RmsEnumDisplay.Code("MeasurementSystem", o.MeasurementSystem) @o.TimeZoneId</dd>
 						<dt>@localizer["DeploymentArtifact"]</dt><dd>@(o.ArtifactFileName ?? "-") @if (!string.IsNullOrEmpty(o.ArtifactChecksum)) { <small class="text-muted">@o.ArtifactChecksum.Substring(0, Math.Min(12, o.ArtifactChecksum.Length))</small> } @if (!string.IsNullOrEmpty(o.ArtifactSafeUrl)) { <a href="@o.ArtifactSafeUrl" target="_blank" rel="noopener">@localizer["DeploymentSourceLink"]</a> }</dd>
 						<dt>@localizer["Created"]</dt><dd>@When(o.CreatedOn) · @Who(o.CreatedByUserId)</dd>
 						<dt>@localizer["DeploymentMobilizedOn"]</dt><dd>@When(o.MobilizedOn)</dd>
@@ -71,10 +72,10 @@
 								var status = (RmsDeploymentFillStatus)f.Status;
 								<tr>
 									<td>@f.RequestNumber @if (!string.IsNullOrEmpty(f.ParentRequestNumber)) { <small class="text-muted">↳ @f.ParentRequestNumber</small> }<br /><small class="text-muted">@f.RequestCategory @f.FillNumber</small></td>
-									<td>@f.ResourceKind @f.ResourceType @if (!string.IsNullOrEmpty(f.ResourceTypeScheme)) { <small class="text-muted">(@f.ResourceTypeScheme)</small> }</td>
+									<td>@RmsEnumDisplay.Code("ResourceKind", f.ResourceKind) @f.ResourceType @if (!string.IsNullOrEmpty(f.ResourceTypeScheme)) { <small class="text-muted">(@f.ResourceTypeScheme)</small> }</td>
 									<td>@f.Position @if (f.IsTrainee) { <span class="label label-info">(t)</span> }</td>
 									<td>@Who(f.AssignedUserId)<br /><small class="text-muted">@f.HomeUnit @f.HostAgency</small></td>
-									<td>@status<br /><small class="text-muted">@When(f.Status switch { 9 => f.ReturnedOn, 8 => f.DemobilizedOn, 7 => f.ReleasedOn, 6 => f.AssignedOn, 5 => f.CheckedInOn, 4 => f.MobilizedOn, 3 => f.FilledOn, 2 => f.FilledOn, _ => f.RequestedOn })</small>@if (status == RmsDeploymentFillStatus.Declined) { <br /><small>@f.DeclineReason</small> }</td>
+									<td>@BuiltInNames.ForEnum(status)<br /><small class="text-muted">@When(f.Status switch { 9 => f.ReturnedOn, 8 => f.DemobilizedOn, 7 => f.ReleasedOn, 6 => f.AssignedOn, 5 => f.CheckedInOn, 4 => f.MobilizedOn, 3 => f.FilledOn, 2 => f.FilledOn, _ => f.RequestedOn })</small>@if (status == RmsDeploymentFillStatus.Declined) { <br /><small>@f.DeclineReason</small> }</td>
 									<td class="text-right">
 
 									</td>

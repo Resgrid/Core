@@ -347,6 +347,12 @@ namespace Resgrid.Model.Services
 
 		Task<bool> CanUserEditNoteAsync(string userId, int noteId);
 
+		/// <summary>
+		/// Whether the user may delete the note as a member of the department: its administrators, and whoever wrote the note
+		/// while it is one they can still see (<see cref="Note.CanBeDeletedBy"/>).
+		/// </summary>
+		Task<bool> CanUserDeleteNoteAsync(string userId, int noteId, int departmentId);
+
 		Task<bool> CanUserViewPersonViaMatrixAsync(string userToView, string userId, int departmentId);
 
 		Task<bool> CanUserViewPersonLocationViaMatrixAsync(string userToView, string userId, int departmentId);

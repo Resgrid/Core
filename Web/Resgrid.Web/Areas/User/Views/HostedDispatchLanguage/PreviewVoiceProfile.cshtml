@@ -1,6 +1,7 @@
 @model Resgrid.Model.HostedVoiceProfileEditor
 @using Resgrid.Model
 @using System.Globalization
+@using Resgrid.Web.Areas.User.Models.Departments
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["VoiceProfile.PreviewDraft"];
@@ -12,14 +13,13 @@
 		? new[] { "en", "es" }.Select(language => HostedVoiceProfiles.Select(Model.Profiles, language, site, at.Value)).Where(profile => profile != null).ToArray()
 		: Model.Profiles;
 }
-<div class="row wrapper border-bottom white-bg page-heading"><div class="col-sm-8">
-	<h2>@localizer["VoiceProfile.PreviewDraft"]</h2>
-	<a asp-action="VoiceProfile">@localizer["VoiceProfile.Title"]</a>
-</div></div>
-<div class="wrapper wrapper-content">
+<partial name="_Shell" model="@(new DispatchLanguageShellView { Title = localizer["VoiceProfile.PreviewDraft"].Value, Section = "VoiceProfile", IsSubPage = true, Feedback = ViewBag.Feedback as string, FeedbackPrefix = "VoiceProfile.Feedback." })" />
+<div class="wrapper wrapper-content rgw-page">
+	<div class="ibox"><div class="ibox-content">
 	<p>@localizer["VoiceProfile.Review"] <code>@Model.ReviewDigest</code></p>
-	<form asp-action="PreviewVoiceProfile" method="get" class="m-b-md">
-		<label>@localizer["VoiceProfile.Site"]
+	<form asp-action="PreviewVoiceProfile" method="get">
+		<div class="rgw-grid">
+		<div class="form-group"><label class="rgw-field">@localizer["VoiceProfile.Site"]
 			<select class="form-control" name="siteDigit">
 				<option value="">@localizer["VoiceProfile.AllSites"]</option>
 				@foreach (var option in Model.Sites)
@@ -27,24 +27,25 @@
 					<option value="@option.Digit" selected="@(option.Digit == siteDigit)">@option.Name</option>
 				}
 			</select>
-		</label>
-		<label>@localizer["VoiceProfile.PreviewTime"]
+		</label></div>
+		<div class="form-group"><label class="rgw-field">@localizer["VoiceProfile.PreviewTime"]
 			<input class="form-control" name="at" placeholder="2026-12-11T14:30:00-08:00"
 				value="@at?.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture)" required />
-		</label>
-		<button class="btn btn-default" type="submit">@localizer["VoiceProfile.PreviewDraft"]</button>
+		</label></div>
+		</div>
+		<button class="btn btn-primary" type="submit">@localizer["VoiceProfile.PreviewDraft"]</button>
 	</form>
+	</div></div>
 	@if (invalid || visible.Length == 0)
 	{
-		<p role="status">@localizer[invalid ? "VoiceProfile.InvalidPreview" : "VoiceProfile.NoMatch"]</p>
+		<div class="alert @(invalid ? "alert-warning" : "alert-info")" role="status">@localizer[invalid ? "VoiceProfile.InvalidPreview" : "VoiceProfile.NoMatch"]</div>
 	}
 	@foreach (var profile in visible)
 	{
 		var profileSite = at.HasValue ? site : Model.Sites.FirstOrDefault(candidate => profile.Routing?.Site?.Matches(candidate) == true);
 		var previewTime = at ?? DateTimeOffset.UtcNow;
 		var captionTerms = HostedVoiceProfiles.RecognitionTerms(profile, profileSite, null, previewTime);
-		<section class="ibox" lang="@profile.Language"><div class="ibox-content">
-			<h3>@System.Globalization.CultureInfo.GetCultureInfo(profile.Language).NativeName</h3>
+		<section class="ibox" lang="@profile.Language"><div class="ibox-title"><h5>@System.Globalization.CultureInfo.GetCultureInfo(profile.Language).NativeName</h5></div><div class="ibox-content">
 			<p>@localizer["VoiceProfile.Route." + (profile.Routing?.Mode ?? HostedVoiceRoutingMode.GuidedFirst)]</p>
 			@if (profile.CaptionsNotice != null && captionTerms.Length > 0)
 			{
@@ -125,34 +126,35 @@
 
 @if (ViewBag.Publication is Resgrid.Model.HostedVoicePublicationPreview publication)
 {
-	<div class="wrapper wrapper-content">
-		<h3>@localizer["VoiceReview.Differences"]</h3>
+	<div class="wrapper wrapper-content rgw-page">
+		<div class="ibox"><div class="ibox-title"><h5>@localizer["VoiceReview.Differences"]</h5></div><div class="ibox-content">
 		<ul>
 		@foreach (var difference in publication.Differences)
 		{
 			<li>@difference.Profile · @difference.Language · @localizer["VoiceReview." + difference.Change]</li>
 		}
 		</ul>
-		<h3>@localizer["VoiceReview.Routes"]</h3>
+		</div></div>
+		<div class="ibox"><div class="ibox-title"><h5>@localizer["VoiceReview.Routes"]</h5></div><div class="ibox-content">
 		@if (visible.Any(profile => profile.HasGuidedQuestions))
 		{
 			<section id="guided-simulator" class="m-b-md" aria-label="@localizer["VoiceReview.Simulator"]">
 				<h4>@localizer["VoiceReview.Simulator"]</h4>
-				<label>@localizer["VoiceProfile.Title"]
+				<div class="form-group"><label class="rgw-field">@localizer["VoiceProfile.Title"]
 					<select class="form-control" id="guided-simulator-profile">
 						@foreach (var profile in visible.Where(item => item.HasGuidedQuestions))
 						{
 							<option value="@HostedVoiceProfiles.EditorId(profile)">@HostedVoiceProfiles.EditorId(profile) · @profile.Language</option>
 						}
 					</select>
-				</label>
+				</label></div>
 				<button type="button" class="btn btn-white" id="guided-simulator-reset">@localizer["VoiceReview.Restart"]</button>
 				<p id="guided-simulator-current" class="m-t-sm" aria-live="polite"></p>
 				<div id="guided-simulator-choices"></div>
 				<ol id="guided-simulator-path"></ol>
 			</section>
 		}
-		<table class="table">
+		<div class="table-responsive"><table class="table table-striped rgw-table">
 			<thead><tr><th>@localizer["VoiceProfile.Title"]</th><th>@localizer["VoiceProfile.Label"]</th><th>@localizer["VoiceReview.Input"]</th><th>@localizer["VoiceReview.Destination"]</th></tr></thead>
 			<tbody>
 			@foreach (var step in publication.Routes)
@@ -160,8 +162,9 @@
 				<tr><td>@step.Profile</td><td>@step.Question</td><td>@step.Input</td><td>@step.Destination</td></tr>
 			}
 			</tbody>
-		</table>
-		<h3>@localizer["VoiceReview.Approve"]</h3>
+		</table></div>
+		</div></div>
+		<div class="ibox"><div class="ibox-title"><h5>@localizer["VoiceReview.Approve"]</h5></div><div class="ibox-content">
 		@foreach (var language in Model.Profiles.Select(entry => entry.Language).Distinct())
 		{
 			var receipt = publication.Reviews.FirstOrDefault(entry => entry.Language == language);
@@ -171,13 +174,14 @@
 			}
 			else
 			{
-				<form method="post" asp-action="ApproveVoiceProfileLanguage">
+				<form method="post" asp-action="ApproveVoiceProfileLanguage" class="m-b-sm">
 					<input type="hidden" name="language" value="@language" />
 					<input type="hidden" name="digest" value="@Model.ReviewDigest" />
 					<button class="btn btn-white" type="submit">@localizer["VoiceReview.Approve"] · @language</button>
 				</form>
 			}
 		}
+		</div></div>
 	</div>
 }
 

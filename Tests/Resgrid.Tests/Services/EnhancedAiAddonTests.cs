@@ -71,7 +71,7 @@ namespace Resgrid.Tests.Services
 			_protection = new Mock<IDepartmentDataProtectionService>();
 			_protectionState = DepartmentDataProtectionState.Disabled;
 			_protection.Setup(p => p.GetStateAsync(DepartmentId, true)).ReturnsAsync(() => _protectionState);
-			_access = new EnhancedAiAccessService(_flags.Object, _settings.Object, _subscriptions.Object, _protection.Object);
+			_access = new EnhancedAiAccessService(_flags.Object, _settings.Object, new Resgrid.Services.AddonEntitlementService(_subscriptions.Object), _protection.Object);
 		}
 
 		[TearDown]

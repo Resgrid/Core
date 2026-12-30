@@ -103,7 +103,7 @@ namespace Resgrid.Web.Services.Helpers
 			var t = rendering.Template;
 			return new RecordTemplateRenderingData
 			{
-				TemplateKey = t.Key, Name = t.Name, Category = t.Category, Description = t.Description, PackKey = t.PackKey, LifecyclePreset = t.LifecyclePreset.ToString(), Cardinality = t.Cardinality.ToString(), NumberPrefix = t.NumberPrefix, PermittedSubjectTypes = t.PermittedSubjectTypes,
+				TemplateKey = t.Key, Name = rendering.Name ?? t.Name, Category = rendering.Category ?? t.Category, Description = rendering.Description ?? t.Description, PackKey = t.PackKey, LifecyclePreset = t.LifecyclePreset.ToString(), Cardinality = t.Cardinality.ToString(), NumberPrefix = t.NumberPrefix, PermittedSubjectTypes = t.PermittedSubjectTypes,
 				ProfileKey = rendering.ProfileKey, Locale = rendering.Locale, MeasurementSystem = rendering.MeasurementSystem, CurrencyCode = rendering.CurrencyCode, ArtifactStatus = rendering.ArtifactStatus.ToString(),
 				ProvenanceStatement = rendering.ProvenanceStatement, Sources = rendering.Sources, MinimumClientCapability = RecordsClientCapabilities.Derive(rendering.Schema), Schema = rendering.Schema
 			};

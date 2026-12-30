@@ -37,7 +37,7 @@ const scripts = path.resolve(__dirname, '../../../Web/Resgrid.Web/wwwroot/js/app
         const request = { options, done(callback) { this.success = callback; return this; }, fail(callback) { this.failure = callback; return this; } };
         requests.push(request); return request;
     };
-    const context = { $, document: {}, resgrid: { absoluteBaseUrl: '' }, confirm: () => true };
+    const context = { $, document: {}, resgrid: { absoluteBaseUrl: '', text: (key, english) => english, escapeHtml: String }, confirm: () => true };
     vm.runInNewContext(fs.readFileSync(path.join(scripts, 'profile/resgrid.profile.reporting.js'), 'utf8'), context);
     for (const action of ['activateSchedule', 'deactivateSchedule', 'deleteSchedule']) {
         context.resgrid.profile.reporting[action](42);

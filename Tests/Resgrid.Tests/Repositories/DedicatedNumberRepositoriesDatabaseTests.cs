@@ -147,8 +147,8 @@ namespace Resgrid.Tests.Repositories
 			var source = new Mock<IMigrationSource>();
 			// M0325 adds the release warning columns (plan §8 D12) to the M0323 table.
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0332_AddVoiceIntakeRecordingPg(), new M0476_AddDedicatedNumberRetiredSubscriptionsPg() }
-				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0332_AddVoiceIntakeRecording(), new M0476_AddDedicatedNumberRetiredSubscriptions() });
+				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0332_AddVoiceIntakeRecordingPg(), new M0476_AddDedicatedNumberRetiredSubscriptionsPg(), new M0515_AddMultipleDispatchNumbersPg() }
+				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0332_AddVoiceIntakeRecording(), new M0476_AddDedicatedNumberRetiredSubscriptions(), new M0515_AddMultipleDispatchNumbers() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -196,11 +196,19 @@ namespace Resgrid.Tests.Repositories
 			CreatedOn = createdOn
 		};
 
-		/// <summary>The service's claim: the entity insert, first level only.</summary>
-		private async Task<bool> TryClaimAsync(DepartmentPhoneNumber row)
+		/// <summary>The service's claim; false when the department holds as many as it pays for or the number is taken.</summary>
+		private async Task<bool> TryClaimAsync(DepartmentPhoneNumber row, int maxHeld = 1)
 		{
 			try
 			{
+				if (row.IsHeld)
+				{
+					if (!await Numbers().TryClaimAsync(row, maxHeld, CancellationToken.None))
+						return false;
+					// The claim writes what a new purchase has; the tests seed later states as an update.
+					await SaveAsync(row);
+					return true;
+				}
 				await Numbers().InsertAsync(row, CancellationToken.None, true);
 				return true;
 			}
@@ -262,20 +270,22 @@ namespace Resgrid.Tests.Repositories
 			(await Numbers().GetByNumberAsync("+17755550111", HeldStatuses)).Should().ContainSingle();
 		}
 
-		[Test]
-		public async Task A_department_holds_one_number_at_a_time()
+		[TestCase(1)]
+		[TestCase(3)]
+		public async Task A_department_never_holds_more_numbers_than_it_pays_for(int paid)
 		{
-			// PR #588: two admins buying different numbers at once both passed the service's read; only one claim may insert.
-			var claims = await Task.WhenAll(new[] { "+17755550121", "+17755550122", "+17755550123", "+17755550124" }.Select((number, i) =>
-				TryClaimAsync(Row(55, number, DepartmentPhoneNumberStatuses.Provisioning, Base.AddSeconds(i)))));
+			// PR #588: admins buying different numbers at once all passed the service's read; only as many claims as are paid for may insert.
+			var claims = await Task.WhenAll(new[] { "+17755550121", "+17755550122", "+17755550123", "+17755550124", "+17755550127", "+17755550128" }.Select((number, i) =>
+				TryClaimAsync(Row(55, number, DepartmentPhoneNumberStatuses.Provisioning, Base.AddSeconds(i)), paid)));
 
-			claims.Count(c => c).Should().Be(1);
-			var held = (await Numbers().GetAllByDepartmentIdAsync(55)).Single();
+			claims.Count(c => c).Should().Be(paid);
+			var held = (await Numbers().GetAllByDepartmentIdAsync(55)).ToList();
+			held.Should().HaveCount(paid);
 
 			// History does not count: a failed or released row leaves room for the next number.
-			held.Status = (int)DepartmentPhoneNumberStatuses.Failed;
-			await SaveAsync(held);
-			(await TryClaimAsync(Row(55, "+17755550125", DepartmentPhoneNumberStatuses.Provisioning, Base.AddMinutes(1)))).Should().BeTrue();
+			held[0].Status = (int)DepartmentPhoneNumberStatuses.Failed;
+			await SaveAsync(held[0]);
+			(await TryClaimAsync(Row(55, "+17755550125", DepartmentPhoneNumberStatuses.Provisioning, Base.AddMinutes(1)), paid)).Should().BeTrue();
 			(await TryClaimAsync(Row(56, "+17755550126", DepartmentPhoneNumberStatuses.Provisioning, Base.AddMinutes(1)))).Should().BeTrue("another department");
 		}
 
@@ -377,7 +387,6 @@ namespace Resgrid.Tests.Repositories
 			var lapsedDue = Row(56, "+17755550102", DepartmentPhoneNumberStatuses.Lapsed, Base.AddDays(-20));
 			lapsedDue.ReleaseAfter = Base.AddHours(-1);
 			lapsedDue.AddonInactiveSince = Base.AddDays(-9);
-			// One held number per department (UX_DepartmentPhoneNumbers_DepartmentHeld), so the second lapsed number is another department's.
 			var lapsedHeld = Row(57, "+17755550103", DepartmentPhoneNumberStatuses.Lapsed, Base.AddDays(-10));
 			lapsedHeld.ReleaseAfter = Base.AddDays(3);
 			var failed = Row(99, "+17755550104", DepartmentPhoneNumberStatuses.Failed, Base.AddDays(-3));
@@ -639,8 +648,10 @@ namespace Resgrid.Tests.Repositories
 			(await billing.FindAsync("Stripe", "cus_unknown", null, null)).Should().BeNull();
 			(await billing.FindAsync("Stripe", null, " ", null)).Should().BeNull();
 
-			await FluentActions.Awaiting(() => billing.FindAsync("Stripe", first.CustomerId, second.SubscriptionId, null))
-				.Should().ThrowAsync<InvalidOperationException>("ids naming two departments are ambiguous");
+			// Departments can share a provider customer, so the subscription decides first, then the checkout (BillingAccountMatch).
+			(await billing.FindAsync("Stripe", first.CustomerId, second.SubscriptionId, null)).DepartmentId.Should().Be(56);
+			(await billing.FindAsync("Stripe", first.CustomerId, "sub_unknown", second.CheckoutId)).DepartmentId.Should().Be(56);
+			(await billing.FindAsync("Stripe", first.CustomerId, "sub_unknown", null)).DepartmentId.Should().Be(55, "a single account on the customer is still found");
 		}
 
 		[Test]

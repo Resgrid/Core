@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.DepartmentSettingsModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
   ViewBag.Title = "Resgrid | " + @localizer["ApiSettingsHeader"];
 }
@@ -43,7 +44,7 @@
 			}
 			else
 			{
-              <h4>Your Active Call Feed Urls are</h4>
+              <h4>@screenText["Department.ActiveCallFeedUrls"]</h4>
               <dl class="dl-horizontal">
                 <dt>RSS 2.0</dt>
                 <dd><a href="https://api.resgrid.com/api/v4/Feeds/GetActiveCallsAsRSS?key=@Model.ActiveCallRssKey">https://api.resgrid.com/api/v4/Feeds/GetActiveCallsAsRSS?key=@Model.ActiveCallRssKey</a></dd>
@@ -64,17 +65,15 @@
     <div class="wrapper wrapper-content">
       <div class="ibox float-e-margins">
         <div class="ibox-content">
-          <h5>Calendar Sync Tokens</h5>
+          <h5>@screenText["Department.CalendarSyncTokens"]</h5>
           <p>
-            Calendar sync allows users to subscribe to the department calendar from external calendar applications (Google Calendar, Outlook, Apple Calendar).
-            Use the button below to regenerate all calendar sync tokens for every user in the department. This will invalidate all existing subscription URLs
-            and users will need to re-subscribe.
+            @screenText["Department.CalendarSyncHelp"]
           </p>
           <form asp-controller="Calendar" asp-action="RegenerateAllCalendarSyncTokens" asp-route-area="User" method="post">
             @Html.AntiForgeryToken()
             <button type="submit" class="btn btn-danger"
-                    onclick="return confirm('This will invalidate ALL calendar sync URLs for every user in your department. Users will need to re-subscribe. Continue?');">
-              <i class="fa fa-refresh"></i> Regenerate All Calendar Sync Tokens
+                    onclick="return confirm('@JsEncoder.Encode(screenText["Department.CalendarSyncConfirm"].Value)');">
+              <i class="fa fa-refresh"></i> @screenText["Department.CalendarSyncRegenerate"]
             </button>
           </form>
         </div>

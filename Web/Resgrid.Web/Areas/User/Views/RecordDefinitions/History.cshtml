@@ -1,7 +1,9 @@
 @using Resgrid.Model
 @using Resgrid.Model.Helpers
+@using Resgrid.Web.Areas.User.Models.Records
 @model Resgrid.Web.Areas.User.Models.Records.RecordDefinitionHistoryView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["DefinitionHistory"];
 	string When(DateTime? value) => value.HasValue ? value.Value.TimeConverterToString(Model.Department) : "-";
@@ -42,9 +44,9 @@
 					@foreach (var v in Model.Versions)
 					{
 						<tr>
-							<td>v@(v.Version) @if (Model.Aggregate.Definition.CurrentPublishedVersion == v.Version) { <span class="label label-primary">current</span> }</td>
-							<td>@((RmsDefinitionVersionState)v.State)</td>
-							<td>@((RmsLifecyclePreset)v.LifecyclePreset)</td>
+							<td>v@(v.Version) @if (Model.Aggregate.Definition.CurrentPublishedVersion == v.Version) { <span class="label label-primary">@screenText["Records.CurrentVersion"]</span> }</td>
+							<td>@BuiltInNames.ForEnum((RmsDefinitionVersionState)v.State)</td>
+							<td>@BuiltInNames.ForEnum((RmsLifecyclePreset)v.LifecyclePreset)</td>
 							<td><code>@v.MinimumClientCapability</code></td>
 							<td>@When(v.PublishedOn)</td>
 							<td>@v.ChangeNotes</td>
@@ -65,7 +67,7 @@
 				@if (Model.Diff.Entries.Count == 0) { <p class="text-muted">@localizer["DefinitionNoChanges"]</p> }
 				else
 				{
-					<table class="table table-condensed"><tbody>@foreach (var e in Model.Diff.Entries) { <tr class="@(e.Breaking ? "danger" : "")"><td>@e.Kind</td><td>@e.Change</td><td><code>@e.Key</code></td><td>@e.Detail</td></tr> }</tbody></table>
+					<table class="table table-condensed"><tbody>@foreach (var e in Model.Diff.Entries) { <tr class="@(e.Breaking ? "danger" : "")"><td>@RmsEnumDisplay.Code("DiffKind", e.Kind)</td><td>@RmsEnumDisplay.Code("DiffChange", e.Change)</td><td><code>@e.Key</code></td><td>@e.Detail</td></tr> }</tbody></table>
 				}
 				@if (Model.Diff.ToVersion > Model.Diff.FromVersion && Model.Versions.Any(v => v.Version == Model.Diff.ToVersion && v.IsPublished))
 				{

@@ -401,13 +401,13 @@ namespace Resgrid.Tests.Protocols
 		{
 			var sets = ProtocolTemplateLibrary.Sets;
 			sets.Select(s => s.Set.Key).Should().BeEquivalentTo("fire-sog-starter", "sar-starter", "industrial-hazard-starter", "business-continuity-starter", "ems-clinical-structure",
-				"law-enforcement-policy-starter", "security-post-orders-starter", "workplace-policies-starter", "lifeguard-operations-starter");
+				"law-enforcement-policy-starter", "security-post-orders-starter", "workplace-policies-starter", "lifeguard-operations-starter", NasemsoSet);
 			foreach (var set in sets)
 			{
 				set.Version.Should().Be(2, set.Set.Key);
 				set.Format.Should().Be(ProtocolExchangeDocument.FormatName);
-				ContentLicenses.IsContributable(set.Set.License).Should().BeTrue(set.Set.Key);
-				set.Set.LicenseUrl.Should().Be(ContentLicenses.UrlFor(set.Set.License));
+				(ContentLicenses.IsContributable(set.Set.License) || ContentLicenses.IsLibraryOnly(set.Set.License)).Should().BeTrue(set.Set.Key);
+				set.Set.LicenseUrl.Should().NotBeNullOrEmpty(set.Set.Key).And.Be(ContentLicenses.UrlFor(set.Set.License));
 				set.Protocols.Select(p => p.Code).Should().OnlyHaveUniqueItems();
 				foreach (var item in set.Protocols)
 				{
@@ -432,6 +432,75 @@ namespace Resgrid.Tests.Protocols
 			Regex.IsMatch(json, @"\d+(\.\d+)?\s?(mg|mcg|ml|mL|g|units|J)\b").Should().BeFalse("no doses or energies");
 			foreach (var item in ems.Protocols)
 				item.Content.Render().Should().Contain("[Medical director approved");
+		}
+
+		private const string NasemsoSet = "nasemso-ems-clinical-guidelines";
+
+		[Test]
+		public void The_NASEMSO_set_carries_the_guidelines_with_their_source_on_every_guideline_and_no_dose_calculation()
+		{
+			var set = ProtocolTemplateLibrary.Get(NasemsoSet);
+			set.Should().NotBeNull();
+			set.Set.License.Should().Be(ContentLicenses.NasemsoGuidelines);
+			ContentLicenses.IsContributable(set.Set.License).Should().BeFalse("a department never contributes under the NASEMSO terms");
+			set.Set.Publisher.Should().Contain("NASEMSO");
+			set.Set.SetVersion.Should().Be("3.0");
+			set.Protocols.Should().HaveCount(70, "every guideline of v3.0; the appendices stay out");
+			set.Protocols.Select(p => p.Code).Should().OnlyContain(c => Regex.IsMatch(c, @"^NASEMSO-\d{3}$"));
+
+			var json = set.ToJson();
+			json.Should().NotContain("\"medication\"", "doses are static text as published: no medication block, so nothing calculates a dose");
+			foreach (var item in set.Protocols)
+			{
+				item.Kind.Should().Be(nameof(ProtocolKinds.ClinicalGuideline), item.Code);
+				item.RequiresAcknowledgment.Should().BeTrue(item.Code);
+				item.Tags.Split(',').Should().Contain(new[] { "ems", "clinical", "nasemso" }, item.Code);
+				var blocks = item.Content.Blocks;
+				var source = blocks.First();
+				source.Type.Should().Be(ProtocolBlockTypes.Warning, item.Code + " opens with its source and the dose warning");
+				source.Html.Should().Contain("National Model EMS Clinical Guidelines, Version 3.0").And.Contain("harvest content")
+					.And.Contain("in whole or in part").And.Contain("medical director").And.Contain("scope of practice")
+					.And.Contain("Nothing here calculates a dose").And.Contain("The United States Government assumes no liability for its content or use thereof");
+				blocks.Last().Html.Should().Contain("PDF pages").And.Contain("Revision date:", item.Code + " closes with its pages and revision date");
+				blocks.Where(b => b.Type == ProtocolBlockTypes.Heading).Select(b => b.Text).Should().Contain("Patient Management", item.Code);
+			}
+
+			// Third-party material the source reproduces under its owners' terms stays out; a caution says where it is.
+			var text = string.Join("\n", ProtocolTemplateLibrary.TextOf(set));
+			var pain = set.Protocols.Single(p => p.Name == "Pain Management");
+			pain.Content.Blocks.Should().Contain(b => b.Type == ProtocolBlockTypes.Caution && b.Html.Contains("Pain assessment scales are not included here"));
+			foreach (var excluded in new[] { "Wong-Baker FACES® Pain Scale Rating", "Regents of the University of Michigan", "International Association for the Study of Pain",
+				"Odhner M, Wegman D", "Used with permission, University of Utah" })
+				text.Should().NotContain(excluded);
+			set.Protocols.Single(p => p.Name == "Extremity Trauma/External Hemorrhage Management").Content.Blocks
+				.Should().Contain(b => b.Type == ProtocolBlockTypes.Caution && b.Html.Contains("Bulger et al. 2014"), "the third-party graphic is pointed to, not copied");
+
+			// Doses stay as published, word for word.
+			text.Should().Contain("Administer 20 mL/kg normal saline IV/IO for signs of shock or post-resuscitative care");
+			set.Protocols.Single(p => p.Name == "Hypoglycemia").Content.Blocks.Should().Contain(b => b.Type == ProtocolBlockTypes.Table && b.Rows.Any(r => r.Contains("25% dextrose")));
+		}
+
+		[Test]
+		public async Task Cloning_the_NASEMSO_set_keeps_its_terms_and_stays_in_English()
+		{
+			var world = new ProtocolLibraryWorld();
+			var nextId = 950;
+			world.ProtocolsService.Setup(x => x.SaveProtocolAsync(It.IsAny<DispatchProtocol>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((DispatchProtocol p, CancellationToken _) => { if (p.DispatchProtocolId == 0) p.DispatchProtocolId = nextId++; world.Protocols[p.DispatchProtocolId] = p; return p; });
+			var templates = new ProtocolTemplateLibraryService(world.Service, new Mock<IEventAggregator>().Object);
+
+			var result = await templates.CloneAsync(ProtocolLibraryWorld.Manager(), NasemsoSet, new[] { "NASEMSO-018" }, "de-DE");
+
+			result.Error.Should().BeNull();
+			result.Created.Should().Be(1);
+			var protocol = world.Protocols[result.CreatedProtocolIds.Single()];
+			protocol.Name.Should().Be("Hypoglycemia", "the set is never machine-translated");
+			protocol.Status.Should().Be((int)ProtocolStatuses.Draft);
+			var version = world.Versions.Values.Single(v => v.DispatchProtocolId == protocol.DispatchProtocolId);
+			var attribution = world.Attributions[((int)ContentAttributionSubjects.ProtocolVersion, version.ProtocolVersionId)];
+			attribution.License.Should().Be(ContentLicenses.NasemsoGuidelines);
+			attribution.LicenseUrl.Should().Be(ContentLicenses.UrlFor(ContentLicenses.NasemsoGuidelines));
+			attribution.SourceVersion.Should().Be("3.0");
 		}
 
 		[Test]
@@ -767,7 +836,7 @@ namespace Resgrid.Tests.Protocols
 		{
 			var report = new ProtocolAnalyticsReport();
 			report.Rows.Add(new ProtocolAnalyticsRow { Name = "=HYPERLINK(\"x\")", Number = "D-06", Calls = 3, OverrideRate = 0.25m, MedianMinutes = 6.5m });
-			var headers = Enumerable.Range(1, 19).Select(i => "H" + i).ToList();
+			var headers = Enumerable.Range(1, 22).Select(i => "H" + i).ToList();
 			var previous = System.Globalization.CultureInfo.CurrentCulture;
 			try
 			{
@@ -776,12 +845,14 @@ namespace Resgrid.Tests.Protocols
 				var line = csv.Split('\n')[1];
 				line.Should().Contain("\"'=HYPERLINK(\"\"x\"\")\"").And.Contain(",0.25,").And.Contain(",6.5,");
 				line.Split(new[] { "\",\"", "," }, StringSplitOptions.None).Length.Should().BeGreaterThan(10);
+				// P5: the read columns (opens, readers, call views) close the row.
+				line.TrimEnd('\r').Should().EndWith(",0,0,0");
 			}
 			finally
 			{
 				System.Globalization.CultureInfo.CurrentCulture = previous;
 			}
-			Resgrid.Web.Areas.User.Controllers.ProtocolSharingController.CsvHeaderKeys.Should().HaveCount(19, "one header per CSV column");
+			Resgrid.Web.Areas.User.Controllers.ProtocolSharingController.CsvHeaderKeys.Should().HaveCount(22, "one header per CSV column (P5 added opens, readers and call views)");
 		}
 
 		[Test]
@@ -801,7 +872,7 @@ namespace Resgrid.Tests.Protocols
 		{
 			var misses = new Mock<IProtocolSearchMissesRepository>();
 			var service = new ProtocolAnalyticsService(Mock.Of<IProtocolAnalyticsRepository>(), misses.Object, Mock.Of<IProtocolsService>(), Mock.Of<IProtocolLibraryService>(),
-				Mock.Of<IProtocolAcknowledgmentsRepository>(), Mock.Of<IKnowledgeGapsService>(), Mock.Of<IEventAggregator>());
+				Mock.Of<IProtocolAcknowledgmentsRepository>(), Mock.Of<IKnowledgeGapsService>(), Mock.Of<IEventAggregator>(), Mock.Of<IProtocolUsageDailyRepository>());
 
 			(await service.GetReportAsync(new ProtocolReader { DepartmentId = Dept, UserId = "m", IsCurrentMember = true }, DateTime.UtcNow.AddDays(-7), DateTime.UtcNow))
 				.Should().BeNull();

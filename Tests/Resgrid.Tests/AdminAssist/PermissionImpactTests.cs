@@ -139,8 +139,8 @@ namespace Resgrid.Tests.AdminAssist
 		{
 			var f = new Fixture(); var report = await f.Service.PreviewAsync(new(7, "owner"), f.Request with { PermissionType = "CanSeeUnitLocations", Action = 3 });
 			Assert.That(Metric(report, "PermissionEdges").Before, Is.EqualTo(8));
-			Assert.That(Metric(report, "PermissionEdges").After, Is.EqualTo(3)); // owner sees both; member sees own station
-			Assert.That(Metric(report, "PermissionActors").After, Is.EqualTo(2));
+			Assert.That(Metric(report, "PermissionEdges").After, Is.EqualTo(4)); // owner sees both; member sees own station; the area above it sees it too
+			Assert.That(Metric(report, "PermissionActors").After, Is.EqualTo(3));
 		}
 		[Test]
 		public async Task Department_action_checks_each_actors_actual_roles_through_the_permission_service()

@@ -587,8 +587,10 @@ namespace Resgrid.Tests.Repositories
 			await Invoice("paid", 2, InvoiceStatus.Paid);
 			var invoices = new InvoiceRepository(Connections(), _sql, Mock.Of<IUnitOfWork>(), Queries());
 
-			(await invoices.GetOverdueCandidatesAsync(due.AddDays(1), 0, 10)).Select(i => i.InvoiceId).Should().Equal("sent");
-			(await invoices.GetOverdueCandidatesAsync(due.AddDays(1), 1, 10)).Should().BeEmpty();
+			(await invoices.GetOverdueCandidatesAsync(due.AddDays(1), null, null, 10)).Select(i => i.InvoiceId).Should().Equal("sent");
+			(await invoices.GetOverdueCandidatesAsync(due.AddDays(1), due, "sent", 10)).Should().BeEmpty("the page starts after that invoice");
+			(await invoices.GetOverdueCandidatesAsync(due.AddDays(1), due, "a", 10)).Select(i => i.InvoiceId).Should().Equal("sent");
+			(await invoices.GetOverdueCandidatesAsync(due.AddDays(1), due.AddDays(-1), "z", 10)).Select(i => i.InvoiceId).Should().Equal("sent");
 			(await invoices.MarkOverdueAsync("sent", FormerDepartment, due.AddDays(1), due.AddDays(2))).Should().BeFalse("another department's invoice");
 			(await invoices.MarkOverdueAsync("sent", CurrentDepartment, due, due.AddDays(2))).Should().BeFalse("not past its due date");
 			(await invoices.MarkOverdueAsync("sent", CurrentDepartment, due.AddDays(1), due.AddDays(2))).Should().BeTrue();

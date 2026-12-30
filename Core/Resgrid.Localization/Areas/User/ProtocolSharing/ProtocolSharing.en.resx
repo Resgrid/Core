@@ -880,4 +880,34 @@
   <data name="TemplateSuggested" xml:space="preserve">
     <value>Suggested for your organization</value>
   </data>
+  <data name="CsvOpens" xml:space="preserve">
+    <value>Opens</value>
+  </data>
+  <data name="CsvReaders" xml:space="preserve">
+    <value>Reader-days</value>
+  </data>
+  <data name="CsvCallViews" xml:space="preserve">
+    <value>Seen on calls (member-days)</value>
+  </data>
+  <data name="TileReads" xml:space="preserve">
+    <value>Protocol opens</value>
+  </data>
+  <data name="TileReadsDetail" xml:space="preserve">
+    <value>{0} reader-days · {1} seen on calls</value>
+  </data>
+  <data name="OpensDetail" xml:space="preserve">
+    <value>{0} reader-days · {1} on calls</value>
+  </data>
+  <data name="ReadsHeader" xml:space="preserve">
+    <value>Reads per day</value>
+  </data>
+  <data name="ReadsHelp" xml:space="preserve">
+    <value>Opens count every time a member opened a protocol to read it. Reader-days and calls seen count each member once a day. Protocols read offline in the apps are not counted. Counting started with this release.</value>
+  </data>
+  <data name="ReadsEmpty" xml:space="preserve">
+    <value>No protocol was read in this period.</value>
+  </data>
+  <data name="DayColumn" xml:space="preserve">
+    <value>Day</value>
+  </data>
 </root>

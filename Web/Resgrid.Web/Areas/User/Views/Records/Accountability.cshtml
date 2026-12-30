@@ -83,7 +83,7 @@
 														{
 															<li class="m-b-xs">
 																<a asp-controller="Records" asp-action="Details" asp-route-area="User" asp-route-id="@record.RecordId">@record.Reference</a>
-																<span class="label @(record.OverdueReview || record.ReturnedNotCorrected ? "label-warning" : "label-default")">@record.State</span>
+																<span class="label @(record.OverdueReview || record.ReturnedNotCorrected ? "label-warning" : "label-default")">@BuiltInNames.ForEnum(record.State)</span>
 																<small class="text-muted">@When(record.CreatedOn) &middot; @Name(record.OwnerUserId)</small>
 																@if (Model.CanRemind)
 																{

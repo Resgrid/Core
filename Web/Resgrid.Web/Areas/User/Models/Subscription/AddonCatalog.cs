@@ -137,10 +137,16 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		public bool Cancelled { get; init; }
 		public DateTime? EndsOn { get; init; }
 
+		/// <summary>Self-hosted server (G2): the add-on is included for every department; nothing to buy or manage.</summary>
+		public bool IncludedOnThisServer { get; init; }
+
+		/// <summary>Self-hosted server (G2): the add-on needs a service Resgrid hosts (or a profile not built yet), so it is listed as unavailable.</summary>
+		public bool HostedOnly { get; init; }
+
 		/// <summary>
 		/// Cards are shown to buy only when the toggle is on and the department is on a paid plan; a held add-on is always shown so it
 		/// can still be managed or cancelled after its toggle is switched off.
 		/// </summary>
-		public bool IsVisible(bool hasPaidPlan) => Owned || (Offered && hasPaidPlan);
+		public bool IsVisible(bool hasPaidPlan) => IncludedOnThisServer || HostedOnly || Owned || (Offered && hasPaidPlan);
 	}
 }

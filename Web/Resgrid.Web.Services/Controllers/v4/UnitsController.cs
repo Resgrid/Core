@@ -111,6 +111,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					.ToDictionary(g => g.Key, g => g.ToList());
 
 				await ResolveOperationalReadsAsync(unitStatuses?.ToList(), allUdfValues?.ToList());
+				var externalGroupIds = await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId);
 
 				foreach (var unit in units)
 				{
@@ -123,6 +124,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 						type = types.FirstOrDefault(x => x.Type == unit.Type);
 
 					var unitData = ConvertUnitsData(unit, unitStatuses.FirstOrDefault(x => x.UnitId == unit.UnitId), type, TimeZone);
+					unitData.IsExternal = IsExternalUnit(unit, externalGroupIds);
 
 					if (!await UnitLocationVisibility.CanSeeAsync(_authorizationService, unit.UnitId, UserId, DepartmentId))
 						UnitLocationVisibility.Withhold(unitData);
@@ -191,6 +193,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// One read for the whole department instead of one per unit.
 				var activeRoles = (await _unitsService.GetAllActiveRolesForUnitsByDepartmentIdAsync(DepartmentId) ?? new List<UnitActiveRole>()).ToLookup(x => x.UnitId);
 
+				var externalGroupIds = await _departmentGroupsService.GetExternalGroupIdsAsync(DepartmentId);
+
 				foreach (var unit in units)
 				{
 					if (!await _authorizationService.CanUserViewUnitViaMatrixAsync(unit.UnitId, UserId, DepartmentId))
@@ -220,7 +224,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 								if (unit != null && unit.StationGroupId != null && afilter.Replace("G:", "").Trim() == unit.StationGroupId.Value.ToString())
 								{
 									var roles = activeRoles[unit.UnitId].ToList();
-									result.Data.Add(WithActiveCall(ConvertUnitsInfoResultData(unit, unitState, customState, type, TimeZone, canViewLocation, roles, personnelNames), workingCalls, unit.UnitId));
+									result.Data.Add(WithListDetails(ConvertUnitsInfoResultData(unit, unitState, customState, type, TimeZone, canViewLocation, roles, personnelNames), unit, workingCalls, externalGroupIds));
 									break;
 								}
 							}
@@ -229,7 +233,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					else
 					{
 						var roles = activeRoles[unit.UnitId].ToList();
-						result.Data.Add(WithActiveCall(ConvertUnitsInfoResultData(unit, unitState, customState, type, TimeZone, canViewLocation, roles, personnelNames), workingCalls, unit.UnitId));
+						result.Data.Add(WithListDetails(ConvertUnitsInfoResultData(unit, unitState, customState, type, TimeZone, canViewLocation, roles, personnelNames), unit, workingCalls, externalGroupIds));
 					}
 				}
 
@@ -249,12 +253,25 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(result);
 		}
 
-		private static UnitsInfoResultData WithActiveCall(UnitsInfoResultData data, IReadOnlyDictionary<int, int> workingCalls, int unitId)
+		/// <summary>Adds what is read once for the whole list: the call each unit is working, and which units are external.</summary>
+		private static UnitsInfoResultData WithListDetails(UnitsInfoResultData data, Model.Unit unit, IReadOnlyDictionary<int, int> workingCalls,
+			ICollection<int> externalGroupIds)
 		{
-			if (workingCalls != null && workingCalls.TryGetValue(unitId, out var callId))
+			if (workingCalls != null && workingCalls.TryGetValue(unit.UnitId, out var callId))
 				data.ActiveCallId = callId.ToString();
 
+			data.IsExternal = IsExternalUnit(unit, externalGroupIds);
+
 			return data;
+		}
+
+		/// <summary>
+		/// Whether the unit's own station is in an external group (externalGroupIds from
+		/// IDepartmentGroupsService.GetExternalGroupIdsAsync). A unit in no group never is.
+		/// </summary>
+		public static bool IsExternalUnit(Model.Unit unit, ICollection<int> externalGroupIds)
+		{
+			return unit?.StationGroupId != null && externalGroupIds != null && externalGroupIds.Contains(unit.StationGroupId.Value);
 		}
 
 		/// <summary>
@@ -344,6 +361,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var unitType = string.IsNullOrWhiteSpace(unit.Type) ? null : await _unitsService.GetUnitTypeByNameAsync(effectiveDepartmentId, unit.Type);
 
 			result.Data = ConvertUnitsData(unit, null, unitType, TimeZone);
+			result.Data.IsExternal = IsExternalUnit(unit, await _departmentGroupsService.GetExternalGroupIdsAsync(effectiveDepartmentId));
 			result.PageSize = 1;
 			result.Status = ResponseHelper.Success;
 			ResponseHelper.PopulateV4ResponseData(result);

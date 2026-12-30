@@ -53,7 +53,7 @@
                                     <tr>
                                         <td>@plan.Name</td>
                                         <td>@(Model.StopCounts.TryGetValue(plan.RoutePlanId, out var sc) ? sc.ToString() : "0")</td>
-                                        <td>@(plan.MapboxRouteProfile ?? "driving")</td>
+                                        <td>@localizer["Profile" + RoutingProfileNames.FromLegacyProfile(plan.MapboxRouteProfile)]</td>
                                         <td>@plan.AddedOn.ToString("yyyy-MM-dd")</td>
                                         <td>
                                             <a class="btn btn-xs btn-primary" asp-controller="Routes" asp-action="ArchivedView" asp-route-id="@plan.RoutePlanId" asp-route-area="User">

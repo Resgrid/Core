@@ -9,14 +9,15 @@ using System.Web;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using PostmarkDotNet;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Queue;
 using Resgrid.Model.Services;
-using MimeKit;
 using Resgrid.Model.Identity;
 using Resgrid.Model.Providers;
+using Resgrid.Web.Services.Helpers;
 
 namespace Resgrid.Web.Services.Controllers
 {
@@ -135,204 +136,76 @@ namespace Resgrid.Web.Services.Controllers
 		[ProducesResponseType(StatusCodes.Status500InternalServerError)]
 		public async Task<ActionResult> Receive(PostmarkInboundMessage message, CancellationToken cancellationToken)
 		{
+			if (message?.FromFull?.Email?.Trim() == "support@postmarkapp.com")
+				return Ok(message);
+
+			// One email can name several Resgrid addresses. Every intake channel among them gets it (each keeps its own claim, so a
+			// redelivery repeats nothing), and at most one other address is dispatched: the first that is not an intake channel.
+			var intakeAnswers = new List<ActionResult>();
+			ActionResult dispatchAnswer = null;
+			foreach (var recipient in InboundEmailRecipients.Find(message))
+			{
+				if (recipient.Type == InboundEmailRecipientTypes.Dispatch)
+				{
+					// An intake channel's address on the dispatch domain (distinct from every department's dispatch address):
+					// the email becomes a PENDING call. IntakeMessages is its idempotency claim, so no InboundEmailReceipt is taken.
+					ActionResult intake;
+					try
+					{
+						intake = await ReceiveIntakeEmailAsync(message, recipient.LocalPart, cancellationToken);
+					}
+					catch (Exception ex)
+					{
+						// Asked again on the redelivery. The other addresses are still served now.
+						Logging.LogException(ex);
+						intake = BadRequest();
+					}
+
+					if (intake != null)
+					{
+						intakeAnswers.Add(intake);
+						continue;
+					}
+				}
+
+				dispatchAnswer ??= await ReceiveForRecipientAsync(message, recipient, cancellationToken);
+			}
+
+			if (intakeAnswers.Count == 0)
+				return dispatchAnswer ?? await ReceiveForRecipientAsync(message, null, cancellationToken);
+
+			return CombineAnswers(dispatchAnswer, intakeAnswers);
+		}
+
+		/// <summary>
+		/// One answer for an email that went to intake channels and perhaps a dispatch address too: a retry when any part needs one
+		/// (the parts that worked recognise the redelivery), otherwise 200, because at least a channel took it.
+		/// </summary>
+		private static ActionResult CombineAnswers(ActionResult dispatchAnswer, List<ActionResult> intakeAnswers)
+		{
+			static int Status(ActionResult answer) => (answer as IStatusCodeActionResult)?.StatusCode ?? StatusCodes.Status200OK;
+
+			var answers = new List<ActionResult>(intakeAnswers);
+			if (dispatchAnswer != null)
+				answers.Insert(0, dispatchAnswer);
+
+			return answers.FirstOrDefault(x => Status(x) != StatusCodes.Status200OK && Status(x) != StatusCodes.Status403Forbidden) ??
+				answers.First(x => Status(x) == StatusCodes.Status200OK);
+		}
+
+		/// <summary>Handles the email for one Resgrid address that is not an intake channel (null: the email names no Resgrid address).</summary>
+		private async Task<ActionResult> ReceiveForRecipientAsync(PostmarkInboundMessage message, InboundEmailRecipient recipient, CancellationToken cancellationToken)
+		{
 			if (message != null)
 			{
 				try
 				{
-					var mailMessage = new MimeMessage();
-
-					if (message.FromFull != null && !String.IsNullOrWhiteSpace(message.FromFull.Email) && message.FromFull.Email.Trim() == "support@postmarkapp.com")
-						return Ok(message);
-
-					if (message.FromFull != null && !String.IsNullOrWhiteSpace(message.FromFull.Email) && !String.IsNullOrWhiteSpace(message.FromFull.Name))
-						mailMessage.From.Add(new MailboxAddress(message.FromFull.Name.Trim(), message.FromFull.Email.Trim()));
-					else
-						mailMessage.From.Add(new MailboxAddress("Inbound Email Dispatch", "do-not-reply@resgrid.com"));
-
-					if (!String.IsNullOrWhiteSpace(message.Subject))
-						mailMessage.Subject = message.Subject;
-					else
-						mailMessage.Subject = "Dispatch Email";
-
-					var builder = new BodyBuilder();
-
-					if (!String.IsNullOrWhiteSpace(message.HtmlBody))
-						builder.HtmlBody = HttpUtility.HtmlDecode(message.HtmlBody);
-
-					if (!String.IsNullOrWhiteSpace(message.TextBody))
-						builder.TextBody = message.TextBody;
-
-					int type = 0; // 1 = dispatch // 2 = email list // 3 = group dispatch // 4 = group message
-					string emailAddress = String.Empty;
-					string bounceEmail = String.Empty;
-					string name = String.Empty;
-
-					#region Trying to Find What type of email this is
-					if (message.ToFull != null)
-					{
-						foreach (var email in message.ToFull)
-						{
-							if (StringHelpers.ValidateEmail(email.Email))
-							{
-								if (email.Email.Contains($"@{Config.InboundEmailConfig.DispatchDomain}") || email.Email.Contains($"@{Config.InboundEmailConfig.DispatchTestDomain}"))
-								{
-									type = 1;
-
-									if (email.Email.Contains($"@{Config.InboundEmailConfig.DispatchDomain}"))
-										emailAddress = email.Email.Replace($"@{Config.InboundEmailConfig.DispatchDomain}", "");
-									else
-										emailAddress = email.Email.Replace($"@{Config.InboundEmailConfig.DispatchTestDomain}", "");
-
-									name = email.Name;
-									mailMessage.To.Clear();
-									mailMessage.To.Add(new MailboxAddress(email.Name, email.Email));
-
-									break;
-								}
-								else if (email.Email.Contains($"@{Config.InboundEmailConfig.ListsDomain}") || email.Email.Contains($"@{Config.InboundEmailConfig.ListsTestDomain}"))
-								{
-									type = 2;
-
-									if (email.Email.Contains($"@{Config.InboundEmailConfig.ListsDomain}"))
-										emailAddress = email.Email.Replace($"@{Config.InboundEmailConfig.ListsDomain}", "");
-									else
-										emailAddress = email.Email.Replace($"@{Config.InboundEmailConfig.ListsTestDomain}", "");
-
-									if (emailAddress.Contains("+") && emailAddress.Contains("="))
-									{
-										var tempBounceEmail = emailAddress.Substring(emailAddress.IndexOf("+") + 1);
-										bounceEmail = tempBounceEmail.Replace("=", "@");
-
-										emailAddress = emailAddress.Replace(tempBounceEmail, "");
-										emailAddress = emailAddress.Replace("+", "");
-									}
-
-									name = email.Name;
-									mailMessage.To.Clear();
-									mailMessage.To.Add(new MailboxAddress(email.Name, email.Email));
-
-									break;
-								}
-								else if (email.Email.Contains($"@{Config.InboundEmailConfig.GroupsDomain}") || email.Email.Contains($"@{Config.InboundEmailConfig.GroupsTestDomain}"))
-								{
-									type = 3;
-
-									if (email.Email.Contains($"@{Config.InboundEmailConfig.GroupsDomain}"))
-										emailAddress = email.Email.Replace($"@{Config.InboundEmailConfig.GroupsDomain}", "");
-									else
-										emailAddress = email.Email.Replace($"@{Config.InboundEmailConfig.GroupsTestDomain}", "");
-
-									name = email.Name;
-									mailMessage.To.Clear();
-									mailMessage.To.Add(new MailboxAddress(email.Name, email.Email));
-
-									break;
-								}
-								else if (email.Email.Contains($"@{Config.InboundEmailConfig.GroupMessageDomain}") || email.Email.Contains($"@{Config.InboundEmailConfig.GroupTestMessageDomain}"))
-								{
-									type = 4;
-
-									if (email.Email.Contains($"@{Config.InboundEmailConfig.GroupMessageDomain}"))
-										emailAddress = email.Email.Replace($"@{Config.InboundEmailConfig.GroupMessageDomain}", "");
-									else
-										emailAddress = email.Email.Replace($"@{Config.InboundEmailConfig.GroupTestMessageDomain}", "");
-
-									name = email.Name;
-									mailMessage.To.Clear();
-									mailMessage.To.Add(new MailboxAddress(email.Name, email.Email));
-
-									break;
-								}
-							}
-						}
-					}
-
-					// Some providers aren't putting email address in the To line, process the CC line
-					if (type == 0 && message.CcFull != null)
-					{
-						foreach (var email in message.CcFull)
-						{
-							if (StringHelpers.ValidateEmail(email.Email))
-							{
-								var proccedEmailInfo = ProcessEmailAddress(email.Email);
-
-								if (proccedEmailInfo.Item1 > 0)
-								{
-									type = proccedEmailInfo.Item1;
-									emailAddress = proccedEmailInfo.Item2;
-
-									mailMessage.To.Clear();
-									mailMessage.To.Add(new MailboxAddress(email.Name, email.Email));
-								}
-							}
-						}
-					}
-
-					if (type == 0 && message.BccFull != null)
-					{
-						foreach (var email in message.BccFull)
-						{
-							if (StringHelpers.ValidateEmail(email.Email))
-							{
-								var proccedEmailInfo = ProcessEmailAddress(email.Email);
-
-								if (proccedEmailInfo.Item1 > 0)
-								{
-									type = proccedEmailInfo.Item1;
-									emailAddress = proccedEmailInfo.Item2;
-
-									mailMessage.To.Clear();
-									mailMessage.To.Add(new MailboxAddress(email.Name, email.Email));
-								}
-							}
-						}
-					}
-
-					// If To and CC didn't work, try the header.
-					if (type == 0)
-					{
-						try
-						{
-							if (message.Headers != null && message.Headers.Count > 0)
-							{
-								var header = message.Headers.FirstOrDefault(x => x.Name == "Received-SPF");
-
-								if (header != null)
-								{
-									var lastValue = header.Value.LastIndexOf(char.Parse("="));
-									var newEmail = header.Value.Substring(lastValue + 1, (header.Value.Length - (lastValue + 1)));
-
-									newEmail = newEmail.Trim();
-
-									if (StringHelpers.ValidateEmail(newEmail))
-									{
-										emailAddress = newEmail;
-										var proccedEmailInfo = ProcessEmailAddress(newEmail);
-
-										type = proccedEmailInfo.Item1;
-										emailAddress = proccedEmailInfo.Item2;
-
-										mailMessage.To.Clear();
-										mailMessage.To.Add(new MailboxAddress("Email Importer", newEmail));
-									}
-								}
-							}
-						}
-						catch (Exception ex)
-						{
-							Logging.LogException(ex);
-						}
-					}
-					#endregion Trying to Find What type of email this is
+					var type = (int)(recipient?.Type ?? InboundEmailRecipientTypes.None); // 1 = dispatch // 2 = email list // 3 = group dispatch // 4 = group message
+					var emailAddress = recipient?.LocalPart ?? String.Empty;
+					var bounceEmail = recipient?.BounceEmail ?? String.Empty;
 
 					if (type == 1)  // Dispatch
 					{
-						// An intake channel's address on the dispatch domain (distinct from every department's dispatch address):
-						// the email becomes a PENDING call. IntakeMessages is its idempotency claim, so no InboundEmailReceipt is taken.
-						var intake = await ReceiveIntakeEmailAsync(message, emailAddress, cancellationToken);
-						if (intake != null)
-							return intake;
-
 						#region Dispatch Email
 						var departmentId = await _departmentSettingsService.GetDepartmentIdForDispatchEmailAsync(emailAddress);
 
@@ -1286,94 +1159,15 @@ namespace Resgrid.Web.Services.Controllers
 				return StatusCode(StatusCodes.Status409Conflict);
 
 			if (result.State == IntakeMessageStates.CallCreated && !string.IsNullOrWhiteSpace(result.Acknowledgement))
-				await SendIntakeAcknowledgementAsync(message, result.Acknowledgement, result.DepartmentId, cancellationToken);
+				await IntakeEmailAcknowledgement.SendAsync(_emailSender, _departmentAbuseLimiter, message.FromFull?.Email, result.Acknowledgement, result.DepartmentId,
+					Header("Auto-Submitted"), Header("Precedence"), cancellationToken);
 
 			return Ok(new { result.State, result.CallId });
+
+			string Header(string name) => message.Headers?.FirstOrDefault(h => string.Equals(h.Name, name, StringComparison.OrdinalIgnoreCase))?.Value;
 		}
 
 		/// <summary>The receipt reply's subject (fixed: nothing from the incoming email is repeated, its subject included).</summary>
-		public const string IntakeAcknowledgementSubject = "Received: your request";
-
-		/// <summary>
-		/// The receipt reply, from do-not-reply and marked auto-replied (RFC 3834), never to automated senders or in answer to an
-		/// automatic message, so two systems can never bounce acknowledgements back and forth.
-		/// </summary>
-		private async Task SendIntakeAcknowledgementAsync(PostmarkInboundMessage message, string text, int departmentId, CancellationToken cancellationToken)
-		{
-			try
-			{
-				var to = message.FromFull?.Email?.Trim();
-				if (string.IsNullOrWhiteSpace(to) || !StringHelpers.ValidateEmail(to) || IsAutomatedSender(to))
-					return;
-
-				var autoSubmitted = message.Headers?.FirstOrDefault(h => string.Equals(h.Name, "Auto-Submitted", StringComparison.OrdinalIgnoreCase))?.Value;
-				var precedence = message.Headers?.FirstOrDefault(h => string.Equals(h.Name, "Precedence", StringComparison.OrdinalIgnoreCase))?.Value;
-				if (!string.IsNullOrWhiteSpace(autoSubmitted) && !string.Equals(autoSubmitted.Trim(), "no", StringComparison.OrdinalIgnoreCase))
-					return;
-				if (!string.IsNullOrWhiteSpace(precedence) && Regex.IsMatch(precedence, "bulk|junk|list|auto_reply", RegexOptions.IgnoreCase))
-					return;
-
-				// The reply goes to the From address, which a sender can forge: the department's daily acknowledgement cap
-				// (AbuseProtectionConfig) bounds how much mail a forger can bounce off it. The call is still created past it.
-				if (!await _departmentAbuseLimiter.TryAcquireIntakeAcknowledgementAsync(departmentId, cancellationToken))
-					return;
-
-				using var mail = new System.Net.Mail.MailMessage();
-				mail.To.Add(to);
-				mail.From = new System.Net.Mail.MailAddress("do-not-reply@resgrid.com", "Resgrid");
-				// A fixed subject: the incoming subject may carry incident or patient detail, and the reply never repeats message content.
-				mail.Subject = IntakeAcknowledgementSubject;
-				mail.Body = text;
-				mail.IsBodyHtml = false;
-				mail.Headers.Add("Auto-Submitted", "auto-replied");
-				await _emailSender.SendEmail(mail);
-			}
-			catch (Exception ex)
-			{
-				Logging.LogException(ex, "Intake email acknowledgement failed.");
-			}
-		}
-
-		private static bool IsAutomatedSender(string address)
-		{
-			var local = address.Split('@')[0].ToLowerInvariant();
-			return local.Contains("noreply") || local.Contains("no-reply") || local.Contains("donotreply") || local.Contains("do-not-reply") ||
-				local == "mailer-daemon" || local == "postmaster" || local.Contains("bounce");
-		}
-
-		private static Tuple<int, string> ProcessEmailAddress(string email)
-		{
-			if (string.IsNullOrWhiteSpace(email))
-				return new Tuple<int, string>(0, String.Empty);
-
-			int type = 0;
-			string emailAddress = String.Empty;
-
-			if (email.Contains($"@{Config.InboundEmailConfig.DispatchDomain}") || email.Contains($"@{Config.InboundEmailConfig.DispatchTestDomain}"))
-			{
-				type = 1;
-
-				if (email.Contains($"@{Config.InboundEmailConfig.DispatchDomain}"))
-					emailAddress = email.Replace($"@{Config.InboundEmailConfig.DispatchDomain}", "").Trim();
-				else
-					emailAddress = email.Replace($"@{Config.InboundEmailConfig.DispatchTestDomain}", "").Trim();
-			}
-			else if (email.Contains($"@{Config.InboundEmailConfig.ListsDomain}"))
-			{
-				type = 2;
-				emailAddress = email.Replace($"@{Config.InboundEmailConfig.ListsDomain}", "").Trim();
-			}
-			else if (email.Contains($"@{Config.InboundEmailConfig.GroupsDomain}") || email.Contains($"@{Config.InboundEmailConfig.GroupsTestDomain}"))
-			{
-				type = 3;
-
-				if (email.Contains($"@{Config.InboundEmailConfig.GroupsDomain}"))
-					emailAddress = email.Replace($"@{Config.InboundEmailConfig.GroupsDomain}", "").Trim();
-				else
-					emailAddress = email.Replace($"@{Config.InboundEmailConfig.GroupsTestDomain}", "").Trim();
-			}
-
-			return new Tuple<int, string>(type, emailAddress);
-		}
+		public const string IntakeAcknowledgementSubject = IntakeEmailAcknowledgement.Subject;
 	}
 }

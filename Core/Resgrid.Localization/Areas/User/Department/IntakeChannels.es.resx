@@ -215,10 +215,10 @@
     <value>Llamada telefónica (voz)</value>
   </data>
   <data name="Help.Sms" xml:space="preserve">
-    <value>El número privado de despacho del departamento en formato internacional, por ejemplo +17755550100. Ese número crea su propio canal al configurarse.</value>
+    <value>Uno de los números privados de despacho de su departamento. Cada número puede tener un canal de texto; se crea al configurar el número.</value>
   </data>
   <data name="Help.Voice" xml:space="preserve">
-    <value>El número privado de despacho del departamento en formato internacional. Las personas que llaman y no son miembros responden preguntas habladas de la recepción por voz de Enhanced AI.</value>
+    <value>Uno de los números privados de despacho de su departamento. Cada número puede tener un canal de teléfono. Las personas que llaman y no son miembros responden preguntas habladas de la recepción por voz de Enhanced AI.</value>
   </data>
   <data name="Help.Email" xml:space="preserve">
     <value>La parte anterior a la @. El correo enviado a ese nombre en {0} se convierte en una llamada pendiente. Debe ser distinta de la dirección de correo de despacho de su departamento.</value>
@@ -375,5 +375,35 @@
   </data>
   <data name="CadUpdatesSettingsLink" xml:space="preserve">
     <value>Abrir la configuración</value>
+  </data>
+  <data name="Error.EmailDomainNotResgrid" xml:space="preserve">
+    <value>La entrada por correo solo funciona en el dominio de Resgrid. Escriba la parte anterior a la @ o una dirección en {0}.</value>
+  </data>
+  <data name="Error.NumberNotProvisioned" xml:space="preserve">
+    <value>Elija un número de teléfono que Resgrid haya configurado para su departamento. Los mensajes y las llamadas a cualquier otro número nunca llegan a la entrada.</value>
+  </data>
+  <data name="NoProvisionedNumber" xml:space="preserve">
+    <value>Su departamento no tiene un número privado de despacho activo para este tipo de canal.</value>
+  </data>
+  <data name="ProvisionNumberLink" xml:space="preserve">
+    <value>Configurar un número</value>
+  </data>
+  <data name="Error.NameInUse" xml:space="preserve">
+    <value>Otro canal de entrada ya tiene ese nombre. Elija un nombre distinto.</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Opcional. Para qué sirve este canal, por ejemplo la sede o el colaborador al que atiende. Solo la ven sus administradores.</value>
+  </data>
+  <data name="NumberUsedBy" xml:space="preserve">
+    <value>{0} (usado por {1})</value>
+  </data>
+  <data name="AllNumbersUsed" xml:space="preserve">
+    <value>Todos los números de su departamento ya tienen un canal de este tipo. Cada número admite un canal de texto y un canal de teléfono.</value>
+  </data>
+  <data name="NumbersLink" xml:space="preserve">
+    <value>Ver sus números y sus canales</value>
   </data>
 </root>

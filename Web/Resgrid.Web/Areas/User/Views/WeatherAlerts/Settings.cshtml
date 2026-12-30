@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Model
 @using System.Text.Json
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.WeatherAlerts.WeatherAlerts> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + localizer["Settings"];
 	var sources = ViewBag.Sources as List<WeatherAlertSource> ?? new List<WeatherAlertSource>();
@@ -12,7 +13,7 @@
 		<h2>@localizer["Settings"]</h2>
 		<ol class="breadcrumb">
 			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Home</a>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
 			</li>
 			<li>
 				<a asp-controller="WeatherAlerts" asp-action="Index" asp-route-area="User">@localizer["WeatherAlerts"]</a>
@@ -66,14 +67,14 @@
 						<div class="form-group">
 							<label class="col-sm-4 control-label">@localizer["AutoMessageSeverity"]</label>
 							<div class="col-sm-8">
-								<p class="text-muted" style="margin-bottom:10px;">Configure which severity levels generate auto-messages and optionally restrict them to specific hours (department local time). Delivery runs from the start hour up to (but not including) the end hour. If the start hour is later than the end hour the window wraps overnight &mdash; for example, 18 and 6 delivers from 6pm to 6am. Use start 0 and end 24 for 24-hour delivery.</p>
+								<p class="text-muted" style="margin-bottom:10px;">@screenText["Admin2.Weather.ScheduleHelp"]</p>
 								<table class="table table-bordered" style="max-width:550px;">
 									<thead>
 										<tr>
-											<th>Severity</th>
-											<th style="width:60px;text-align:center;">Enabled</th>
-											<th style="width:100px;">Start Hour</th>
-											<th style="width:100px;">End Hour</th>
+											<th>@localizer["Severity"]</th>
+											<th style="width:60px;text-align:center;">@screenText["Admin2.Weather.Enabled"]</th>
+											<th style="width:100px;">@screenText["Admin2.Weather.StartHour"]</th>
+											<th style="width:100px;">@screenText["Admin2.Weather.EndHour"]</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -145,7 +146,7 @@
 										<td>@source.Name</td>
 										<td>@(sourceTypeNames[source.SourceType])</td>
 										<td>@(source.AreaFilter ?? "-")</td>
-										<td>@source.PollIntervalMinutes min</td>
+										<td>@screenText["Admin2.Weather.PollMinutes", source.PollIntervalMinutes]</td>
 										<td>
 											@if (source.Active)
 											{
@@ -232,14 +233,14 @@
 						<div class="form-group">
 							<label class="col-sm-3 control-label">@localizer["AreaFilter"]</label>
 							<div class="col-sm-9">
-								<input type="text" class="form-control" id="areaFilter" placeholder="e.g. TX, WAZ021, WAZ022" />
+								<input type="text" class="form-control" id="areaFilter" placeholder="@screenText["Admin2.Weather.AreaPlaceholder"]" />
 								<span class="help-block">@localizer["AreaFilterHelp"]</span>
 							</div>
 						</div>
 						<div class="form-group">
-							<label class="col-sm-3 control-label">API Key</label>
+							<label class="col-sm-3 control-label">@screenText["Admin2.Weather.ApiKey"]</label>
 							<div class="col-sm-9">
-								<input type="text" class="form-control" id="apiKey" placeholder="Optional — required by some providers for higher rate limits" />
+								<input type="text" class="form-control" id="apiKey" placeholder="@screenText["Admin2.Weather.ApiKeyPlaceholder"]" />
 							</div>
 						</div>
 						<div class="form-group">
@@ -279,7 +280,7 @@
 				<pre id="errorModalMessage" style="white-space:pre-wrap;word-break:break-word;max-height:400px;overflow-y:auto;"></pre>
 			</div>
 			<div class="modal-footer">
-				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">@commonLocalizer["Close"]</button>
 			</div>
 		</div>
 	</div>
@@ -297,7 +298,11 @@
 			failedToDeleteSource: '@JsEncoder.Encode(localizer["FailedToDeleteSource"])',
 			settingsSaved: '@JsEncoder.Encode(localizer["SettingsSaved"])',
 			failedToSaveSettings: '@JsEncoder.Encode(localizer["FailedToSaveSettings"])',
-			failedToLoadSettings: '@JsEncoder.Encode(localizer["FailedToLoadSettings"])'
+			failedToLoadSettings: '@JsEncoder.Encode(localizer["FailedToLoadSettings"])',
+			hoursRange: '@JsEncoder.Encode(screenText["Admin2.Weather.HoursRange"])',
+			hoursSame: '@JsEncoder.Encode(screenText["Admin2.Weather.HoursSame"])',
+			endBeforeStart: '@JsEncoder.Encode(screenText["Admin2.Weather.EndBeforeStart"])',
+			unknownError: '@JsEncoder.Encode(screenText["Admin2.Weather.UnknownError"])'
 		};
 
 		function getAntiForgeryToken() {
@@ -359,11 +364,11 @@
 
 				if (enabled && !validationError) {
 					if (start < 0 || end < 0 || start > 23 || end > 24) {
-						validationError = severityNames[sev] + ': start hour must be 0-23 and end hour must be 0-24.';
+						validationError = loc.hoursRange.replace('{0}', severityNames[sev]);
 					} else if (end === start) {
-						validationError = severityNames[sev] + ': start and end hour cannot be the same. Use start 0 and end 24 for 24-hour delivery.';
+						validationError = loc.hoursSame.replace('{0}', severityNames[sev]);
 					} else if (end < start) {
-						validationError = severityNames[sev] + ': end hour cannot be before the start hour.';
+						validationError = loc.endBeforeStart.replace('{0}', severityNames[sev]);
 					}
 				}
 
@@ -408,7 +413,7 @@
 		$(document).on('click', '.js-show-error', function () {
 			var s = $(this).data('source');
 			$('#errorModalSourceName').text(s.name);
-			$('#errorModalMessage').text(s.errorMessage || 'Unknown error');
+			$('#errorModalMessage').text(s.errorMessage || loc.unknownError);
 			$('#errorModal').modal('show');
 		});
 

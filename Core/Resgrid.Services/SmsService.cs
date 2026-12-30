@@ -163,7 +163,7 @@ namespace Resgrid.Services
 			 * for the free departments and limit message functionality for some paid departments. -SJ 6-20-2023
 			 */
 			if (!await DoesPlanIncludeTextsAsync(departmentId, payment, _subscriptionsService.CanPlanSendCallSms))
-				return true;
+				return false;
 
 			if (profile != null && profile.SendSms && IsMemberMobileVerified(profile))
 			{
@@ -255,15 +255,16 @@ namespace Resgrid.Services
 					//	text = text + " " + call.ShortenedCallUrl;
 					//}
 
-					await _textMessageProvider.SendTextMessage(ResolveDirectSendNumber(profile), FormatTextForMessage(call.Name, text, ShouldDiscloseOptOut(profile.UserId)), departmentNumber, (MobileCarriers)profile.MobileCarrier, departmentId, false, true);
+					return await _textMessageProvider.SendTextMessage(ResolveDirectSendNumber(profile), FormatTextForMessage(call.Name, text, ShouldDiscloseOptOut(profile.UserId)), departmentNumber, (MobileCarriers)profile.MobileCarrier, departmentId, false, true);
 				}
 				else
 				{
 					await SendCallViaEmailSmsGatewayAsync(call, address, profile);
+					return true;
 				}
 			}
 
-			return true;
+			return false;
 		}
 
 		public async Task<bool> SendCancelCallAsync(Call call, CallDispatch dispatch, string departmentNumber, int departmentId, UserProfile profile = null, string address = null, Payment payment = null)

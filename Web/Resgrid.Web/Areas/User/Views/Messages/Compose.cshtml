@@ -1,5 +1,6 @@
 ﻿@model Resgrid.Web.Areas.User.Models.ComposeMessageModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Messages.Messages> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
 	ViewBag.Title = "Resgrid | " + @localizer["ComposeMessageHeader"];
 	Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
@@ -15,7 +16,7 @@
 			<div class="ibox float-e-margins">
 				<div class="ibox-content mailbox-content">
 					<div class="file-manager">
-						<a title="Add a new message" class="btn btn-block btn-primary compose-mail" href="@Url.Action("Compose", "Messages", new {area = "User"})">@localizer["ComposeMessageHeader"]</a>
+						<a title="@screenText["Messages.AddNew"]" class="btn btn-block btn-primary compose-mail" href="@Url.Action("Compose", "Messages", new {area = "User"})">@localizer["ComposeMessageHeader"]</a>
 
 						<div class="space-25"></div>
 						<h5>@localizer["FoldersHeader"]</h5>
@@ -181,8 +182,8 @@
 					</div>
 
 					<div class="mail-body text-right tooltip-demo">
-						<button type="submit" class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title="Send"><i class="fa fa-reply"></i> @commonLocalizer["Send"]</button>
-						<a asp-controller="Messages" asp-action="Inbox" asp-route-area="User" class="btn btn-white btn-sm" data-toggle="tooltip" data-placement="top" title="Discard email"><i class="fa fa-times"></i> @commonLocalizer["Discard"]</a>
+						<button type="submit" class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title="@commonLocalizer["Send"]"><i class="fa fa-reply"></i> @commonLocalizer["Send"]</button>
+						<a asp-controller="Messages" asp-action="Inbox" asp-route-area="User" class="btn btn-white btn-sm" data-toggle="tooltip" data-placement="top" title="@screenText["Messages.DiscardMessage"]"><i class="fa fa-times"></i> @commonLocalizer["Discard"]</a>
 					</div>
 					<div class="clearfix"></div>
 				</form>

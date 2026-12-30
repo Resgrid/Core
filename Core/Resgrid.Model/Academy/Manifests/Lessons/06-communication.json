@@ -59,6 +59,7 @@
     "es": "Hacer que las alertas lleguen a quien deben",
     "fr": "Faire parvenir les alertes au bon public",
     "it": "Far arrivare gli allarmi ai destinatari giusti",
+    "nl": "Ervoor zorgen dat waarschuwingen het beoogde publiek bereiken",
     "pl": "Dbaj, by alarmy docierały do właściwych odbiorców",
     "sv": "Se till att larm når rätt mottagare",
     "uk": "Доставляйте сповіщення потрібним адресатам"
@@ -76,6 +77,7 @@
         "es": "¿Cómo se asegura de que una alerta llegue a las personas adecuadas?",
         "fr": "Comment s’assurer qu’une alerte atteint les bonnes personnes ?",
         "it": "Come ti assicuri che un allarme raggiunga le persone giuste?",
+        "nl": "Hoe zorgt u ervoor dat een waarschuwing de juiste mensen bereikt?",
         "pl": "Jak zapewnić, że alarm dotrze do właściwych osób?",
         "sv": "Hur ser du till att ett larm når rätt personer?",
         "uk": "Як переконатися, що сповіщення дійде до потрібних людей?"
@@ -91,6 +93,7 @@
             "es": "Enviarla a los grupos, funciones o miembros adecuados",
             "fr": "L’envoyer aux bons groupes, rôles ou membres",
             "it": "Inviarlo ai gruppi, ruoli o membri giusti",
+            "nl": "Ze naar de juiste groepen, rollen of leden sturen",
             "pl": "Wysłać go do właściwych grup, ról lub członków",
             "sv": "Skicka det till rätt grupper, roller eller medlemmar",
             "uk": "Надіслати потрібним групам, ролям чи учасникам"
@@ -106,6 +109,7 @@
             "es": "Enviarla a todos siempre",
             "fr": "L’envoyer à tout le monde à chaque fois",
             "it": "Inviarlo a tutti ogni volta",
+            "nl": "Ze telkens naar iedereen sturen",
             "pl": "Za każdym razem wysyłać do wszystkich",
             "sv": "Skicka det till alla varje gång",
             "uk": "Щоразу надсилати всім"
@@ -121,6 +125,7 @@
             "es": "Ponerla solo en un tablón de anuncios",
             "fr": "L’afficher seulement sur un tableau",
             "it": "Affiggerlo solo in bacheca",
+            "nl": "Ze alleen op een prikbord hangen",
             "pl": "Tylko wywiesić na tablicy ogłoszeń",
             "sv": "Bara sätta upp det på en anslagstavla",
             "uk": "Лише вивісити на дошці оголошень"
@@ -140,6 +145,7 @@
         "es": "¿Qué canales puede usar Resgrid para llegar a los miembros?",
         "fr": "Par quels canaux Resgrid peut-il joindre les membres ?",
         "it": "Quali canali può usare Resgrid per raggiungere i membri?",
+        "nl": "Via welke kanalen kan Resgrid leden bereiken?",
         "pl": "Jakimi kanałami Resgrid może docierać do członków?",
         "sv": "Vilka kanaler kan Resgrid använda för att nå medlemmar?",
         "uk": "Якими каналами Resgrid може зв’язатися з учасниками?"
@@ -155,6 +161,7 @@
             "es": "Notificaciones push, SMS, correo y llamadas de voz",
             "fr": "Push, SMS, e-mail et appels vocaux",
             "it": "Push, SMS, email e chiamate vocali",
+            "nl": "Push, sms, e-mail en spraakoproepen",
             "pl": "Powiadomienia push, SMS, e-mail i połączenia głosowe",
             "sv": "Push, sms, e-post och röstsamtal",
             "uk": "Push, SMS, ел. пошта та голосові дзвінки"
@@ -170,6 +177,7 @@
             "es": "Solo fax",
             "fr": "Le fax seulement",
             "it": "Solo fax",
+            "nl": "Alleen fax",
             "pl": "Tylko faks",
             "sv": "Bara fax",
             "uk": "Лише факс"
@@ -185,6 +193,7 @@
             "es": "Solo cartas en papel",
             "fr": "Les lettres papier seulement",
             "it": "Solo lettere cartacee",
+            "nl": "Alleen brieven op papier",
             "pl": "Tylko listy papierowe",
             "sv": "Bara pappersbrev",
             "uk": "Лише паперові листи"
@@ -204,6 +213,7 @@
         "es": "Los miembros no pueden elegir cómo reciben las notificaciones.",
         "fr": "Les membres ne peuvent pas choisir comment ils reçoivent les notifications.",
         "it": "I membri non possono scegliere come ricevere le notifiche.",
+        "nl": "Leden kunnen niet kiezen hoe ze meldingen ontvangen.",
         "pl": "Członkowie nie mogą wybrać sposobu otrzymywania powiadomień.",
         "sv": "Medlemmar kan inte välja hur de får aviseringar.",
         "uk": "Учасники не можуть обрати, як отримувати сповіщення."

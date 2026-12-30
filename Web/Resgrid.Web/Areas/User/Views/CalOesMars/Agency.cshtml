@@ -1,5 +1,6 @@
 @model Resgrid.Web.Areas.User.Models.CostRecovery.CalOesMarsAgencyView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.CalOesMars.CalOesMars> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScreenText.ScreenText> screenText
 @{
     var departmentTime = DepartmentTime.From(ViewData);
     ViewBag.Title = "Resgrid | " + localizer["AgencyProfile"];
@@ -37,7 +38,7 @@
                         <div class="form-group"><label class="col-sm-3 control-label">@localizer["SamReference"]</label><div class="col-sm-3"><input type="text" name="SamReference" class="form-control" value="@a.SamReference" /></div>
                             <label class="col-sm-3 control-label">@localizer["FiscalSupplier"]</label><div class="col-sm-3"><input type="text" name="FiscalSupplierReference" class="form-control" value="@a.FiscalSupplierReference" /></div></div>
                         <div class="hr-line-dashed"></div>
-                        <div class="form-group"><label class="col-sm-3 control-label">@localizer["PortalRole"]</label><div class="col-sm-3"><select name="PortalAccountRole" class="form-control"><option value="">—</option><option value="Primary" selected="@(a.PortalAccountRole == "Primary")">Primary</option><option value="Secondary" selected="@(a.PortalAccountRole == "Secondary")">Secondary</option></select></div>
+                        <div class="form-group"><label class="col-sm-3 control-label">@localizer["PortalRole"]</label><div class="col-sm-3"><select name="PortalAccountRole" class="form-control"><option value="">—</option><option value="Primary" selected="@(a.PortalAccountRole == "Primary")">@screenText["CalOesMars.PortalRole.Primary"]</option><option value="Secondary" selected="@(a.PortalAccountRole == "Secondary")">@screenText["CalOesMars.PortalRole.Secondary"]</option></select></div>
                             <label class="col-sm-3 control-label">@localizer["PortalReference"]</label><div class="col-sm-3"><input type="text" name="PortalAccountReference" class="form-control" maxlength="200" value="@a.PortalAccountReference" /><span class="help-block">@localizer["PortalReferenceHelp"]</span></div></div>
                         <div class="form-group"><label class="col-sm-3 control-label">@localizer["SourceArtifact"]</label><div class="col-sm-6"><input type="text" name="SourceArtifact" class="form-control" value="@a.SourceArtifact" /></div>
                             <div class="col-sm-3"><input type="text" name="SourceChecksum" class="form-control" placeholder="@localizer["Checksum"]" maxlength="128" value="@a.SourceChecksum" /></div></div>

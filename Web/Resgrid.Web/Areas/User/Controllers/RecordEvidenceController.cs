@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Resgrid.Localization.Areas.User.ScreenText;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
@@ -66,7 +67,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
 			catch (ArgumentException ex) { return BadRequest(ex.Message); }
-			catch (RecordConcurrencyException) { return Conflict("The report changed while loading sources. Reload the evidence selection."); }
+			catch (RecordConcurrencyException) { return Conflict(ScreenTexts.Get("Records.EvidenceChangedWhileLoading")); }
 		}
 
 		[HttpPost]
@@ -74,8 +75,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Record_Create)]
 		public async Task<IActionResult> Capture(RecordEvidenceForm input, CancellationToken cancellationToken)
 		{
-			if (input == null || !input.RowVersion.HasValue) return StatusCode(428, "Reload the evidence form before capturing.");
-			if (!ModelState.IsValid) return BadRequest("Enter a capture reason of at most 500 characters and valid selection dates.");
+			if (input == null || !input.RowVersion.HasValue) return StatusCode(428, ScreenTexts.Get("Records.EvidenceReloadForm"));
+			if (!ModelState.IsValid) return BadRequest(ScreenTexts.Get("Records.EvidenceReasonAndDates"));
 			try
 			{
 				var context = await _selection.GetContextAsync(DepartmentId, UserId, input.RecordId, input.RecordKind);
@@ -84,17 +85,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (input.SourceKind == RmsEvidenceKind.TrackingFix && input.UnitIds?.Count is not > 0
 					|| input.SourceKind == RmsEvidenceKind.CertificationSnapshot && input.UserIds?.Count is not > 0
 					|| input.SourceKind == RmsEvidenceKind.ChatPromotion && input.SourceIds?.Count is not > 0
-					|| input.SourceKind == RmsEvidenceKind.ModuleProjection && input.SourceIds?.Count != 1) return BadRequest("Select at least one source item.");
-				if (input.SourceKind == RmsEvidenceKind.TrackingFix && (!input.StartUtc.HasValue || !input.EndUtc.HasValue)) return BadRequest("Enter both tracking times.");
-				if (input.SourceKind == RmsEvidenceKind.CertificationSnapshot && !input.EndUtc.HasValue) return BadRequest("Enter the incident time for certification validity.");
+					|| input.SourceKind == RmsEvidenceKind.ModuleProjection && input.SourceIds?.Count != 1) return BadRequest(ScreenTexts.Get("Records.EvidenceSelectSource"));
+				if (input.SourceKind == RmsEvidenceKind.TrackingFix && (!input.StartUtc.HasValue || !input.EndUtc.HasValue)) return BadRequest(ScreenTexts.Get("Records.EvidenceTrackingTimes"));
+				if (input.SourceKind == RmsEvidenceKind.CertificationSnapshot && !input.EndUtc.HasValue) return BadRequest(ScreenTexts.Get("Records.EvidenceIncidentTime"));
 				await _evidence.CaptureAsync(new RecordEvidenceCaptureRequest { DepartmentId = DepartmentId, CapturedByUserId = UserId,
 					RecordId = input.RecordId, RecordKind = input.RecordKind, Kind = input.SourceKind, ExpectedRowVersion = input.RowVersion,
 					CallId = context.CallId, CaptureReason = input.CaptureReason, OriginClient = RmsOriginClient.Web,
 					CoverageStart = Utc(input.StartUtc), CoverageEnd = Utc(input.EndUtc), UnitIds = input.UnitIds, UserIds = input.UserIds, SourceIds = input.SourceIds }, context.CanViewRestricted, cancellationToken);
-				TempData["EvidenceMessage"] = "Evidence captured. Review the manifest before signing the report.";
+				TempData["EvidenceMessage"] = ScreenTexts.Get("Records.EvidenceCapturedReview");
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
-			catch (RecordConcurrencyException) { TempData["EvidenceMessage"] = "The draft changed. Review the evidence history, then reload the selection before capturing again."; }
+			catch (RecordConcurrencyException) { TempData["EvidenceMessage"] = ScreenTexts.Get("Records.EvidenceDraftChanged"); }
 			catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException) { TempData["EvidenceMessage"] = ex.Message; }
 			return RedirectToAction(nameof(Index), new { recordId = input.RecordId, recordKind = input.RecordKind });
 		}

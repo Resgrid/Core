@@ -70,15 +70,15 @@ var resgrid;
                 resgrid.forms.newform.callAutomationsCount++;
 
                 $('#callAutomations tbody').first().append(`<tr>
-                    <td>IF</td>
+                    <td>${resgrid.escapeHtml(resgrid.text('Lists.FormIf', 'IF'))}</td>
                     <td style='max-width: 215px;'><input type='text' id='callAutomationTriggerField_${newform.callAutomationsCount}' name='callAutomationTriggerField_${newform.callAutomationsCount}'></input></td>
-                    <td>EQUALS</td>
+                    <td>${resgrid.escapeHtml(resgrid.text('Lists.FormEquals', 'EQUALS'))}</td>
                     <td style='max-width: 215px;'><input type='text' id='callAutomationTriggerValue_${newform.callAutomationsCount}' name='callAutomationTriggerValue_${newform.callAutomationsCount}'></input></td>
-                    <td>THEN</td>
-                    <td><select id='callAutomationOperationType_${newform.callAutomationsCount}' name='callAutomationOperationType_${newform.callAutomationsCount}' class='callAutomationTriggerOptions' data-callAutomationCount='${newform.callAutomationsCount}'><option value="0">Select One</option><option value="1">Set Call Type</option><option value="2">Set Call Priority</option></select></td>
-                    <td>TO</td>
+                    <td>${resgrid.escapeHtml(resgrid.text('Lists.FormThen', 'THEN'))}</td>
+                    <td><select id='callAutomationOperationType_${newform.callAutomationsCount}' name='callAutomationOperationType_${newform.callAutomationsCount}' class='callAutomationTriggerOptions' data-callAutomationCount='${newform.callAutomationsCount}'><option value="0">${resgrid.escapeHtml(resgrid.text('Lists.SelectOne', 'Select One'))}</option><option value="1">${resgrid.escapeHtml(resgrid.text('Lists.SetCallType', 'Set Call Type'))}</option><option value="2">${resgrid.escapeHtml(resgrid.text('Lists.SetCallPriority', 'Set Call Priority'))}</option></select></td>
+                    <td>${resgrid.escapeHtml(resgrid.text('Lists.FormTo', 'TO'))}</td>
                     <td><select id='callAutomationOperationValue_${newform.callAutomationsCount}' name='callAutomationOperationValue_${newform.callAutomationsCount}' class='callAutomationTriggerValues' data-callAutomationCount='${newform.callAutomationsCount}'></select></td>
-                    <td style='text-align:center;'><a onclick='$(this).parent().parent().remove();' class='tip-top' data-original-title='Remove this form automation'><i class='fa fa-minus' style='color: red;'></i></a></td>
+                    <td style='text-align:center;'><a onclick='$(this).parent().parent().remove();' class='tip-top' data-original-title='${resgrid.escapeHtml(resgrid.text('Lists.RemoveFormAutomation', 'Remove this form automation'))}'><i class='fa fa-minus' style='color: red;'></i></a></td>
                 </tr>`);
             }
             newform.addCallAutomation = addCallAutomation;

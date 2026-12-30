@@ -126,7 +126,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		// ---------------------------------------------------------------- formatting
 
 		private static string FormatDate(DateTime? date) =>
-			date.HasValue ? date.Value.ToString("ddd", CultureInfo.CurrentCulture) + " " + date.Value.ToString("d", CultureInfo.CurrentCulture) : string.Empty;
+			date.HasValue ? date.Value.ToString("ddd", CultureInfo.CurrentUICulture) + " " + date.Value.ToString("d", CultureInfo.CurrentCulture) : string.Empty;
 
 		private static string FormatInstant(DateTime utc, Department department)
 		{

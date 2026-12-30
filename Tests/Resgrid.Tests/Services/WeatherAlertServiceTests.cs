@@ -66,6 +66,31 @@ namespace Resgrid.Tests.Services
 			}
 		}
 
+		[TestFixture]
+		public class when_sending_pending_notifications : with_the_weather_alert_service
+		{
+			[Test]
+			public async Task should_point_the_push_at_the_alert_because_the_message_is_never_saved()
+			{
+				var alert = new WeatherAlert
+				{
+					WeatherAlertId = Guid.NewGuid(),
+					DepartmentId = TestDepartmentId,
+					Event = "Tornado Warning",
+					Severity = (int)WeatherAlertSeverity.Extreme
+				};
+				_weatherAlertRepoMock.Setup(x => x.GetUnnotifiedAlertsAsync()).ReturnsAsync(new List<WeatherAlert> { alert });
+				_departmentsServiceMock.Setup(x => x.GetAllMembersForDepartmentAsync(TestDepartmentId))
+					.ReturnsAsync(new List<DepartmentMember> { new DepartmentMember { UserId = "member-1", DepartmentId = TestDepartmentId } });
+
+				await _weatherAlertService.SendPendingNotificationsAsync();
+
+				_communicationServiceMock.Verify(x => x.SendMessageAsync(
+					It.Is<Message>(m => m.MessageId == 0 && m.PushEventCode == $"W:{alert.WeatherAlertId}" && m.ReceivingUserId == "member-1"),
+					It.IsAny<string>(), It.IsAny<string>(), TestDepartmentId, It.IsAny<UserProfile>(), It.IsAny<Department>()), Times.Once);
+			}
+		}
+
 		// ── Source CRUD ──────────────────────────────────────────────────────────
 
 		[TestFixture]

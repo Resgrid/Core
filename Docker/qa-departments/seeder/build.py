@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -87,6 +88,8 @@ FREE_PLAN_ID = 1
 PAYMENT_METHOD_SYSTEM = 4
 AUTHENTICATOR_PROVIDER, AUTHENTICATOR_NAME = '[AspNetUserStore]', 'AuthenticatorKey'
 SSO_PROVIDERS = {'saml': 0, 'oidc': 1}
+# ProtocolLibrary.cs (ProtocolStatuses, ProtocolVersionStatuses).
+PROTOCOL_PUBLISHED, PROTOCOL_VERSION_PUBLISHED = 1, 3
 
 # Custom personnel/staffing/unit option ids must stay above the built-in range (CallStatusLinkage.MaxBuiltInStatusId).
 MAX_BUILT_IN_STATUS_ID = 25
@@ -655,6 +658,18 @@ class Builder:
                                           'Denied': False, 'DepartmentGroupId': self.key('group', group) if group else None, 'ApprovalPending': bool(signup.get('pending'))},
                          label=f'shift signup {name}/{signup["person"]}')
 
+    def _publish_protocol(self, code: str, text: str) -> None:
+        """Version 1.0, published: without one a protocol is a draft and the apps' lists leave it out (same shape as migration M0343)."""
+        content = {'schema': 1, 'blocks': [{'type': 'html', 'key': 'b1', 'html': text}], 'anchors': []}
+        written = self.at('-10d')
+        self.add('ProtocolVersions', {
+            'DepartmentId': self.department, 'DispatchProtocolId': self.key('protocol', code), 'Major': 1, 'Minor': 0, 'Status': PROTOCOL_VERSION_PUBLISHED, 'EffectiveOn': written,
+            'ContentJson': json.dumps(content, separators=(',', ':')), 'ContentHtml': text, 'ContentHash': hashlib.sha256(text.encode('utf-8')).hexdigest(), 'ChangeSummary': 'Version 1.0',
+            'RequiresAcknowledgment': False, 'CreatedOn': written, 'CreatedByUserId': self._admin_id(), 'PublishedOn': written, 'PublishedByUserId': self._admin_id(), 'RowVersion': 0,
+        }, key=('protocolversion', code), returns='ProtocolVersionId', label=f'protocol version {code}')
+        self.statements.append(Update('DispatchProtocols', {'Status': PROTOCOL_PUBLISHED, 'CurrentVersionId': self.key('protocolversion', code)}, 'DispatchProtocolId',
+                                      self.key('protocol', code), label=f'publish protocol {code}'))
+
     def _pois_protocols_templates(self) -> None:
         # Destination capabilities (M0315): the department's list, then each POI's tags and its availability report.
         capabilities = self.s.get('poiCapabilities', [])
@@ -696,6 +711,7 @@ class Builder:
                 'DepartmentId': self.department, 'Name': protocol['name'], 'Code': code, 'IsDisabled': False, 'Description': protocol.get('description'), 'ProtocolText': protocol.get('text'),
                 'CreatedOn': self.at('-10d'), 'CreatedByUserId': self._admin_id(), 'MinimumWeight': protocol.get('minimumWeight', 0), 'UpdatedByUserId': self._admin_id(), 'UpdatedOn': self.at('-10d'),
             }, key=('protocol', code), returns='DispatchProtocolId', label=f'protocol {code}')
+            self._publish_protocol(code, protocol.get('text') or '')
             for trigger in protocol.get('triggers', []):
                 self.add('DispatchProtocolTriggers', {'DispatchProtocolId': self.key('protocol', code), 'Type': trigger_types[trigger['type']], 'CallType': trigger.get('callType'),
                                                       'Priority': self._priority_int(trigger.get('priority'))}, label=f'protocol trigger {code}')

@@ -854,7 +854,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				note.AddedByUserId = UserId;
 				note.ShouldAlert = model.ShouldAlert;
 				note.ContactNoteTypeId = model.ContactNoteTypeId;
-				note.ExpiresOn = model.ExpiresOn;
+				// Typed in the department's time; the expiry check compares it with UTC now.
+				note.ExpiresOn = model.ExpiresOn?.DepartmentLocalToUtc(await _departmentsService.GetDepartmentByIdAsync(DepartmentId));
 				note.AddedOn = DateTime.UtcNow;
 
 				await _contactsService.SaveContactNoteAsync(note, cancellationToken);
@@ -1126,7 +1127,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					noteJson.Note = StringHelpers.SanitizeHtmlForDisplay(ProtectedDataEnvelope.SafeDisplay(note.Note));
 
 					if (note.ExpiresOn.HasValue)
-						noteJson.ExpiresOn = note.ExpiresOn.Value.FormatForDepartment(department);
+						noteJson.ExpiresOn = note.ExpiresOn.Value.TimeConverterToString(department);
 
 					noteJson.CreatedOn = note.AddedOn.TimeConverterToString(department);
 					noteJson.CreatedBy = await UserHelper.GetFullNameForUser(note.AddedByUserId);

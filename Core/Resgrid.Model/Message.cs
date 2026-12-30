@@ -90,6 +90,14 @@ namespace Resgrid.Model
 		[JsonIgnore]
 		public string PushSubTitle { get; set; }
 
+		/// <summary>
+		/// Optional event code for push/inbox notifications; not persisted. Set by notices that have no saved message row to
+		/// open (weather alerts, "W:{weatherAlertId}"); without it delivery uses "M{MessageId}".
+		/// </summary>
+		[NotMapped]
+		[JsonIgnore]
+		public string PushEventCode { get; set; }
+
 		[NotMapped]
 		[JsonIgnore]
 		public object IdValue
@@ -108,7 +116,7 @@ namespace Resgrid.Model
 		public int IdType => 0;
 
 		[NotMapped]
-		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "SendingUser", "ReceivingUser", "MessageRecipients", "PushSubTitle" };
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "SendingUser", "ReceivingUser", "MessageRecipients", "PushSubTitle", "PushEventCode" };
 
 		public List<string> GetRecipients()
 		{

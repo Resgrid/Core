@@ -66,7 +66,7 @@ namespace Resgrid.Tests.Web.Services
 
 			var controller = new UnitsController(unitsService.Object, Mock.Of<IDepartmentGroupsService>(), Mock.Of<ICustomStateService>(),
 				Mock.Of<IAuthorizationService>(), Mock.Of<IDepartmentsService>(), Mock.Of<IUserDefinedFieldsService>(),
-				Mock.Of<IProtectedReadService>(), Mock.Of<ICallStatusAttributionService>())
+				Mock.Of<IProtectedReadService>(), Mock.Of<ICallStatusAttributionService>(), Mock.Of<ICallsService>(), Mock.Of<IDispatchScopeService>(), Mock.Of<IMappingService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = Context("SystemApiKey") }
 			};

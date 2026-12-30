@@ -259,6 +259,25 @@ namespace Resgrid.Tests.Services
 				It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Once);
 		}
 
+		[TestCase(-12.4, "overdue for check-in by 12 min")]
+		[TestCase(-185, "overdue for check-in by 3 h 5 min")]
+		[TestCase(-22985.8, "overdue for check-in by 15 d 23 h")]
+		public async Task EvaluateCriticalParAsync_WritesHowLongOverdue_InReadableUnits(double minutesRemaining, string expected)
+		{
+			ArrangeCall();
+			ArrangeActiveCommand();
+			var status = Critical("user1");
+			status.MinutesRemaining = minutesRemaining;
+			ArrangeStatuses(status);
+			ArrangeTimeline();
+
+			await _service.EvaluateCriticalParAsync(Dept, CallId);
+
+			_logRepo.Verify(x => x.InsertAsync(
+				It.Is<CommandLogEntry>(e => e.EntryType == (int)CommandLogEntryType.ParCritical && e.Description.EndsWith(expected)),
+				It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Once);
+		}
+
 		[Test]
 		public async Task EvaluateCriticalParAsync_Deduped_WhenMarkerAlreadyExistsForEpisode()
 		{

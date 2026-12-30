@@ -737,13 +737,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 							Visibility = note.Visibility,
 							ExpiresOnUtc = note.ExpiresOn,
 							AddedOnUtc = note.AddedOn,
-							AddedOn = note.AddedOn.FormatForDepartment(department),
+							AddedOn = note.AddedOn.TimeConverterToString(department),
 							AddedByUserId = note.AddedByUserId,
 							IsProtected = result.Data.IsProtected,
 							ProtectedReason = result.Data.ProtectedReason
 						};
 						if (note.ExpiresOn.HasValue)
-							noteData.ExpiresOn = note.ExpiresOn.Value.FormatForDepartment(department);
+							noteData.ExpiresOn = note.ExpiresOn.Value.TimeConverterToString(department);
 						data.AlertNotes.Add(noteData);
 					}
 

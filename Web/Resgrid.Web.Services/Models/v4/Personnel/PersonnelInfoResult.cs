@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
+using Resgrid.Web.Services.Helpers;
 using Resgrid.Web.Services.Models.v4.UserDefinedFields;
 
 namespace Resgrid.Web.Services.Models.v4.Personnel
@@ -105,6 +107,13 @@ namespace Resgrid.Web.Services.Models.v4.Personnel
 		public DateTime StatusTimestamp { get; set; }
 
 		/// <summary>
+		/// The timestamp of the last action in UTC/GMT, serialised with an explicit "Z". StatusTimestamp carries no zone, so a client
+		/// cannot tell which instant it is.
+		/// </summary>
+		[JsonConverter(typeof(UtcDateTimeConverter))]
+		public DateTime StatusTimestampUtc { get; set; }
+
+		/// <summary>
 		/// The current action/status destination id for the user
 		/// </summary>
 		public string StatusDestinationId { get; set; }
@@ -145,6 +154,13 @@ namespace Resgrid.Web.Services.Models.v4.Personnel
 		/// The timestamp of the last state/staffing level. This is converted UTC to the departments, or users, TimeZone.
 		/// </summary>
 		public DateTime StaffingTimestamp { get; set; }
+
+		/// <summary>
+		/// The timestamp of the last state/staffing level in UTC/GMT, serialised with an explicit "Z". StaffingTimestamp carries no zone, so a client
+		/// cannot tell which instant it is.
+		/// </summary>
+		[JsonConverter(typeof(UtcDateTimeConverter))]
+		public DateTime StaffingTimestampUtc { get; set; }
 
 		/// <summary>
 		/// Users last known location

@@ -33,7 +33,7 @@
                     }
                 }
             </p>
-            <p class="small">@string.Format(localizer["ManagedRunRequestedBy"].Value, managed.Operator, managed.Run.RequestedOn.ToLocalTime().ToString("g"))</p>
+            <p class="small">@string.Format(localizer["ManagedRunRequestedBy"].Value, managed.Operator, DepartmentTime.From(ViewData).Local(managed.Run.RequestedOn).ToString("g"))</p>
             @if (managed.WaitsForStaff)
             {
                 <p>@localizer["ManagedRunWaitsForStaff"]</p>
@@ -44,7 +44,7 @@
             }
             else if (managed.InNoticePeriod)
             {
-                <p>@string.Format(localizer["ManagedRunScheduled"].Value, managed.Run.NextAttemptOn?.ToLocalTime().ToString("g"))</p>
+                <p>@string.Format(localizer["ManagedRunScheduled"].Value, DepartmentTime.From(ViewData).Local(managed.Run.NextAttemptOn)?.ToString("g"))</p>
             }
             else
             {
@@ -99,7 +99,7 @@
                     </ol>
                     @if (c.SignedOff)
                     {
-                        <div class="alert alert-success small" style="margin-top:12px"><i class="fa fa-check" aria-hidden="true"></i> @string.Format(localizer["SignedOffOn"].Value, Model.Workspace.ActivatedOn?.ToLocalTime().ToString("g"))</div>
+                        <div class="alert alert-success small" style="margin-top:12px"><i class="fa fa-check" aria-hidden="true"></i> @string.Format(localizer["SignedOffOn"].Value, DepartmentTime.From(ViewData).Local(Model.Workspace.ActivatedOn)?.ToString("g"))</div>
                     }
                     else
                     {

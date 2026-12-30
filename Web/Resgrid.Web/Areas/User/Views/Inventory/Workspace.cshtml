@@ -442,7 +442,7 @@
                                     <tbody>
                                         @foreach (var lot in Model.Rows.OfType<InventoryLot>())
                                         {
-                                            var expired = lot.ExpiresOn.HasValue && lot.ExpiresOn.Value < DateTime.UtcNow;
+                                            var expired = new InventoryDay(DateTime.UtcNow, DepartmentTime.From(ViewData).Local(DateTime.UtcNow)).Reached(lot.ExpiresOn);
                                             <tr>
                                                 <td>@(InventoryWorkspaceView.Details<InventoryLotContent>(lot).LotNumber)</td>
                                                 <td>@ItemName(lot.ItemId)</td>
@@ -496,7 +496,7 @@
                                     <tbody>
                                         @foreach (var issued in Model.Rows.OfType<InventoryIssuance>())
                                         {
-                                            var overdue = issued.ExpectedReturnOn.HasValue && issued.ExpectedReturnOn.Value < DateTime.UtcNow && issued.Status is 0 or 2;
+                                            var overdue = new InventoryDay(DateTime.UtcNow, DepartmentTime.From(ViewData).Local(DateTime.UtcNow)).Reached(issued.ExpectedReturnOn) && issued.Status is 0 or 2;
                                             <tr>
                                                 <td>@ItemName(issued.ItemId)</td>
                                                 <td>@LocationName(issued.LocationId)</td>

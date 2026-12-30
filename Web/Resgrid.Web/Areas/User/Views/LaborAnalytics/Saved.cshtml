@@ -27,7 +27,7 @@
                                 <td><a asp-action="Open" asp-route-area="User" asp-route-id="@report.Id">@report.Name</a></td>
                                 <td>@L["View_" + report.ViewKey]</td>
                                 <td>@(report.IsShared ? L["Shared"] : L["Private"])</td>
-                                <td>@report.UpdatedOn.ToString("d", CultureInfo.CurrentCulture)</td>
+                                <td>@DepartmentTime.From(ViewData).Local(report.UpdatedOn).ToString("d", CultureInfo.CurrentCulture)</td>
                                 <td class="text-right">
                                     @if (report.CanEdit)
                                     {

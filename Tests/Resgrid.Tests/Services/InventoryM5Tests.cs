@@ -9,6 +9,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Inventories;
 using Resgrid.Model.Services;
 
@@ -389,7 +390,7 @@ namespace Resgrid.Tests.Services
 			alerts.Select(a => a.AlertType).Should().BeEquivalentTo(new[] { 1, 2, 3 });
 			alerts.Single(a => a.AlertType == 3).Quantity.Should().Be(3);
 			_read.Invocations.Should().BeEmpty(); _write.Invocations.Should().BeEmpty();
-			_auth.Invocations.Should().OnlyContain(i => i.Method.Name == nameof(IInventoryAuthorizationService.IsEnabledAsync));
+			_auth.Invocations.Should().OnlyContain(i => i.Method.Name == nameof(IInventoryAuthorizationService.IsEnabledAsync) || i.Method.Name == nameof(IInventoryAuthorizationService.DepartmentTimeAsync));
 			_events.Should().HaveCount(3); var expiring = alerts.Single(a => a.LotId == lot.Id);
 			_clock.Advance(TimeSpan.FromDays(2)); issuance.ReturnedQuantity = issuance.Quantity; issuance.Status = 1; _store.Seed(issuance);
 			await _service.SweepAlertsAsync(Department);
@@ -401,6 +402,42 @@ namespace Resgrid.Tests.Services
 			_store.All<InventoryAlert>().Should().OnlyContain(a => a.Content == null);
 			JsonConvert.SerializeObject(_events).Should().NotContain("SYNTHETIC-OPAQUE").And.NotContain(Canary).And.NotContain("ReorderPoint");
 		}
+
+		/// <summary>The typed day is stored at midnight UTC: 5 PM Pacific the day before in September.</summary>
+		[Test]
+		public async Task Typed_dates_take_effect_when_that_day_begins_in_the_department()
+		{
+			var pacific = new Department { DepartmentId = Department, TimeZone = "Pacific Standard Time" };
+			_auth.Setup(x => x.DepartmentTimeAsync(Department, It.IsAny<DateTime>())).ReturnsAsync((int _, DateTime utc) => utc.TimeConverter(pacific));
+			var due = new DateTime(2026, 9, 10, 0, 0, 0, DateTimeKind.Utc);
+			var item = M5ThresholdItem(100); var location = Location();
+			var lot = _store.Seed(new InventoryLot { DepartmentId = Department, ItemId = item.Id, ExpiresOn = due, ReceivedOn = _clock.Utc.AddDays(-1), Content = "{}" });
+			_store.Seed(new InventoryStock { DepartmentId = Department, ItemId = item.Id, LocationId = location.Id, LotId = lot.Id, Quantity = 2 });
+			_store.Seed(new InventoryIssuance { DepartmentId = Department, ItemId = item.Id, LocationId = location.Id, Quantity = 1, Status = 0, ExpectedReturnOn = due, Content = "{}" });
+			InventoryAlert Open(InventoryAlertType type) => _store.All<InventoryAlert>().SingleOrDefault(a => a.AlertType == (int)type && a.Status == 0);
+
+			_clock.Advance(new DateTime(2026, 9, 10, 6, 59, 0) - _clock.Utc); // 11:59 PM on the 9th in the department
+			await _service.SweepAlertsAsync(Department);
+			Open(InventoryAlertType.OverdueReturn).Should().BeNull(); Open(InventoryAlertType.Expired).Should().BeNull();
+			(await _service.CanReceiveAlertAsync(Department, _actor.UserId, Open(InventoryAlertType.ExpiringSoon).Id)).Should().BeTrue("the notice follows the same day as the alert");
+			(await _service.GetIssuableAsync(_actor, item.Id)).Should().ContainSingle("the batch is still good for the rest of the day");
+
+			_clock.Advance(TimeSpan.FromMinutes(1));
+			await _service.SweepAlertsAsync(Department);
+			Open(InventoryAlertType.ExpiringSoon).Should().BeNull();
+			foreach (var type in new[] { InventoryAlertType.OverdueReturn, InventoryAlertType.Expired })
+				(await _service.CanReceiveAlertAsync(Department, _actor.UserId, Open(type).Id)).Should().BeTrue();
+			(await _service.GetIssuableAsync(_actor, item.Id)).Should().BeEmpty();
+		}
+
+		[TestCase("2026-09-09T00:00:00", 0, true)]
+		[TestCase("2026-09-10T00:00:00", 0, false)]
+		[TestCase("2026-10-09T00:00:00", 30, true)]
+		[TestCase("2026-10-10T00:00:00", 30, false)]
+		[TestCase("2026-09-10T03:00:00", 0, true)]
+		[TestCase("2026-09-10T05:00:00", 0, false)]
+		public void Days_follow_the_department_and_times_follow_utc(string value, int days, bool reached)
+			=> new InventoryDay(new DateTime(2026, 9, 10, 4, 0, 0), new DateTime(2026, 9, 9, 21, 0, 0)).Reached(DateTime.Parse(value, System.Globalization.CultureInfo.InvariantCulture), days).Should().Be(reached);
 
 		[Test]
 		public async Task Alert_claims_recheck_access_retry_with_backoff_and_deduplicate_each_recipient()

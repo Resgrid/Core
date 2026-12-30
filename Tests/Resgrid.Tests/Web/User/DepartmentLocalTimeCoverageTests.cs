@@ -99,6 +99,9 @@ namespace Resgrid.Tests.Web.User
 
 		[TestCase(typeof(Resgrid.Web.Areas.User.Controllers.KnowledgeController))]
 		[TestCase(typeof(Resgrid.Web.Areas.User.Controllers.SignaturesController))]
+		// These render the time context through a view component or a partial of another controller, which the scan above cannot follow.
+		[TestCase(typeof(Resgrid.Web.Areas.User.Controllers.TrainingRecordsController))]
+		[TestCase(typeof(Resgrid.Web.Areas.User.Controllers.PrivateDispatchSiteHandoffController))]
 		public void controllers_fixed_for_the_missing_time_context_should_carry_the_filter(Type controller)
 		{
 			controller.GetCustomAttribute<DepartmentLocalTimeAttribute>(inherit: true).Should().NotBeNull();

@@ -1,7 +1,7 @@
 import { BarList, EmptyState, ItemList, KpiGrid, Note } from '../../primitives';
 import { useWidgetBadge } from '../hooks';
 import type { WidgetProps } from '../types';
-import { isCompact, joinMeta, rowsFor, toneIf, toTone } from './readinessShared';
+import { calendarDay, isCompact, joinMeta, rowsFor, toneIf, toTone } from './readinessShared';
 
 /** Core/Resgrid.Model/Dashboard/Widgets/Readiness/InventoryAlertsWidgetData.cs */
 export interface InventoryAlertsItem {
@@ -12,6 +12,7 @@ export interface InventoryAlertsItem {
   LocationId?: string | null;
   Count: number;
   Quantity?: number | null;
+  /** A calendar day at midnight UTC (expiry, expected return): never shifted through a time zone. */
   DueOn?: string | null;
   OpenedOn?: string | null;
   Tone?: string | null;
@@ -44,7 +45,7 @@ export default function InventoryAlertsWidget({ data, size, t, ctx }: WidgetProp
       title: item.ItemName || t(`${k}UnknownItem`),
       meta: joinMeta(
         t(`${k}Type${item.AlertType}`),
-        item.DueOn ? (item.AlertType === 1 ? t(`${k}ExpiresOn`, ctx.format.date(item.DueOn)) : t(`${k}DueOn`, ctx.format.date(item.DueOn))) : null,
+        item.DueOn ? (item.AlertType === 1 ? t(`${k}ExpiresOn`, calendarDay(item.DueOn)) : t(`${k}DueOn`, calendarDay(item.DueOn))) : null,
         item.Quantity !== null && item.Quantity !== undefined ? t(`${k}Quantity`, ctx.format.number(item.Quantity, 2)) : null,
       ),
       tone: toTone(item.Tone),

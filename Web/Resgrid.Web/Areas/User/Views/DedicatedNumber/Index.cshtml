@@ -255,7 +255,7 @@
 			<div class="ibox-content">
 			@if (number.ProvisionedOn.HasValue)
 			{
-				<p class="text-muted">@string.Format(localizer["ProvisionedOn"].Value, number.ProvisionedOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</p>
+				<p class="text-muted">@string.Format(localizer["ProvisionedOn"].Value, Model.LocalDate(number.ProvisionedOn.Value))</p>
 			}
 			@if (row.Status == DepartmentPhoneNumberStatuses.Provisioning)
 			{

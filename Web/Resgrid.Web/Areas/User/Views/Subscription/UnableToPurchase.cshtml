@@ -33,11 +33,11 @@
                     <p><strong>@localizer["UnableToPurchaseBody"]</strong></p>
                     <div class="text-center">
                         <div class="center" style="vertical-align: top;">
-                            <label><strong>@localizer["CurrentPlan"]: </strong>@Model.CurrentPayment.Plan.Name (@screenText["Subscription.DateRange", Model.CurrentPayment.EffectiveOn.ToString("d"), Model.CurrentPayment.EndingOn.ToString("d")])</label>
+                            <label><strong>@localizer["CurrentPlan"]: </strong>@Model.CurrentPayment.Plan.Name (@screenText["Subscription.DateRange", DepartmentTime.From(ViewData).Local(Model.CurrentPayment.EffectiveOn).ToString("d"), DepartmentTime.From(ViewData).Local(Model.CurrentPayment.EndingOn).ToString("d")])</label>
 
                             @if (Model.NextPayment != null && Model.NextPayment.Plan != null)
                             {
-                                <label><strong>@localizer["UpcomingPlan"]: </strong>@Model.NextPayment.Plan.Name (@screenText["Subscription.DateRange", Model.NextPayment.EffectiveOn.ToString("d"), Model.NextPayment.EndingOn.ToString("d")])</label>
+                                <label><strong>@localizer["UpcomingPlan"]: </strong>@Model.NextPayment.Plan.Name (@screenText["Subscription.DateRange", DepartmentTime.From(ViewData).Local(Model.NextPayment.EffectiveOn).ToString("d"), DepartmentTime.From(ViewData).Local(Model.NextPayment.EndingOn).ToString("d")])</label>
                             }
                         </div>
                     </div>

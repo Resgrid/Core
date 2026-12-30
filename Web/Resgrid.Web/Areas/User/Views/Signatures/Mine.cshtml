@@ -26,7 +26,7 @@
             <strong><i class="fa fa-arrow-circle-right" aria-hidden="true"></i> @signatureText["PendingSignaturesHeader"]</strong>
             <div class="m-t-xs">
                 <a asp-area="User" asp-controller="Signatures" asp-action="Step" asp-route-id="@Model.Items[0].SignatureRequestId">@Model.Items[0].Title</a>
-                <span class="rgw-progress-honest">@string.Format(signatureText["DueByLabel"].Value, Model.Items[0].ExpiresOn.ToString("yyyy-MM-dd"))</span>
+                <span class="rgw-progress-honest">@string.Format(signatureText["DueByLabel"].Value, DepartmentTime.From(ViewData).Local(Model.Items[0].ExpiresOn).ToString("yyyy-MM-dd"))</span>
             </div>
         </div>
 

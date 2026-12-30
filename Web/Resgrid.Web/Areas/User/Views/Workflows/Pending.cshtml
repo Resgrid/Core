@@ -60,7 +60,7 @@
                                         <td><small>@run.WorkflowRunId</small></td>
                                         <td>@run.WorkflowId</td>
                                         <td><span class="badge @statusClass">@screenText["Workflows.RunStatus." + (Resgrid.Model.WorkflowRunStatus)run.Status]</span></td>
-                                        <td>@run.QueuedOn.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                        <td>@DepartmentTime.From(ViewData).Local(run.QueuedOn).ToString("yyyy-MM-dd HH:mm:ss")</td>
                                         <td>@run.AttemptNumber</td>
                                         <td>
                                             <form asp-action="CancelRun" method="post" style="display:inline;"

@@ -104,13 +104,13 @@
                             @if (Model.EndingOn.HasValue)
                             {
                                 <dt>@localizer["AddonRenewsOnLabel"]</dt>
-                                <dd>@Model.EndingOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture)</dd>
+                                <dd>@DepartmentTime.From(ViewData).Local(Model.EndingOn.Value).ToString("D", System.Globalization.CultureInfo.CurrentUICulture)</dd>
                             }
 
                             @if (Model.PaidThroughOn.HasValue)
                             {
                                 <dt>@localizer["AddonPaidThroughLabel"]</dt>
-                                <dd>@Model.PaidThroughOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture)</dd>
+                                <dd>@DepartmentTime.From(ViewData).Local(Model.PaidThroughOn.Value).ToString("D", System.Globalization.CultureInfo.CurrentUICulture)</dd>
                             }
 
                             <dt>@localizer["AddonProtectionStateLabel"]</dt>
@@ -120,14 +120,14 @@
                         @if (Model.IsInGrace)
                         {
                             <div class="alert alert-warning">
-                                @string.Format(localizer["AddonGraceNotice"].Value, Model.GraceEndsOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))
+                                @string.Format(localizer["AddonGraceNotice"].Value, DepartmentTime.From(ViewData).Local(Model.GraceEndsOn.Value).ToString("D", System.Globalization.CultureInfo.CurrentUICulture))
                             </div>
                         }
 
                         @if (Model.OffboardingEffectiveOn.HasValue)
                         {
                             <div class="alert alert-warning">
-                                @string.Format(localizer["AddonOffboardingNotice"].Value, Model.OffboardingEffectiveOn.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))
+                                @string.Format(localizer["AddonOffboardingNotice"].Value, DepartmentTime.From(ViewData).Local(Model.OffboardingEffectiveOn.Value).ToString("D", System.Globalization.CultureInfo.CurrentUICulture))
                             </div>
                         }
 

@@ -179,7 +179,7 @@ namespace Resgrid.Services
 		}
 		private async Task EvaluateDatedAlertsAsync(int departmentId, List<long> events)
 		{
-			var desired = new HashSet<string>();
+			var desired = new HashSet<string>(); var day = await DayAsync(departmentId);
 			var items = (await AllAsync<InventoryItem>(departmentId)).Where(i => !i.IsDeleted && i.IsActive).Select(i => i.Id).ToHashSet();
 			var lots = (await AllAsync<InventoryLot>(departmentId)).ToDictionary(l => l.Id);
 			var stocks = await AllAsync<InventoryStock>(departmentId);
@@ -197,17 +197,17 @@ namespace Resgrid.Services
 				await SetAlertAsync(departmentId, type, item, location, lot, asset, issuance, true, due, quantity, events);
 			}
 			foreach (var stock in stocks)
-				if (!stock.IsDeleted && stock.Quantity > 0 && stock.LotId != null && lots.TryGetValue(stock.LotId, out var lot) && !lot.IsDeleted && lot.ExpiresOn <= Now.AddDays(30))
-					await Add(lot.ExpiresOn <= Now ? InventoryAlertType.Expired : InventoryAlertType.ExpiringSoon, stock.ItemId, stock.LocationId, stock.LotId, null, null, lot.ExpiresOn.Value, stock.Quantity);
+				if (!stock.IsDeleted && stock.Quantity > 0 && stock.LotId != null && lots.TryGetValue(stock.LotId, out var lot) && !lot.IsDeleted && day.Reached(lot.ExpiresOn, 30))
+					await Add(day.Reached(lot.ExpiresOn) ? InventoryAlertType.Expired : InventoryAlertType.ExpiringSoon, stock.ItemId, stock.LocationId, stock.LotId, null, null, lot.ExpiresOn.Value, stock.Quantity);
 			foreach (var asset in assets)
 			{
 				var expiry = asset.ExpiresOn;
 				if (asset.LotId != null && lots.TryGetValue(asset.LotId, out var lot) && lot.ExpiresOn.HasValue && (!expiry.HasValue || lot.ExpiresOn < expiry)) expiry = lot.ExpiresOn;
-				if (!asset.IsDeleted && asset.Status is 0 or 1 or 2 or 3 && asset.CurrentLocationId != null && expiry <= Now.AddDays(30))
-					await Add(expiry <= Now ? InventoryAlertType.Expired : InventoryAlertType.ExpiringSoon, asset.ItemId, asset.CurrentLocationId, asset.LotId, asset.Id, null, expiry.Value, 1);
+				if (!asset.IsDeleted && asset.Status is 0 or 1 or 2 or 3 && asset.CurrentLocationId != null && day.Reached(expiry, 30))
+					await Add(day.Reached(expiry) ? InventoryAlertType.Expired : InventoryAlertType.ExpiringSoon, asset.ItemId, asset.CurrentLocationId, asset.LotId, asset.Id, null, expiry.Value, 1);
 			}
 			foreach (var issuance in await AllAsync<InventoryIssuance>(departmentId))
-				if (!issuance.IsDeleted && issuance.Status is 0 or 2 && issuance.Quantity > issuance.ReturnedQuantity && issuance.ExpectedReturnOn < Now)
+				if (!issuance.IsDeleted && issuance.Status is 0 or 2 && issuance.Quantity > issuance.ReturnedQuantity && day.Reached(issuance.ExpectedReturnOn))
 					await Add(InventoryAlertType.OverdueReturn, issuance.ItemId, issuance.LocationId, issuance.LotId, issuance.AssetId, issuance.Id, issuance.ExpectedReturnOn.Value, issuance.Quantity - issuance.ReturnedQuantity);
 
 			// Equipment still held by a member who was removed, disabled or hidden: one recovery alert per item per holding
@@ -282,7 +282,7 @@ namespace Resgrid.Services
 			if (alert.AlertType == (int)InventoryAlertType.OverdueReturn)
 			{
 				var issuance = await _store.GetAsync<InventoryIssuance>(departmentId, alert.IssuanceId);
-				if (issuance == null || issuance.IsDeleted || issuance.Status is not (0 or 2) || issuance.Quantity <= issuance.ReturnedQuantity || !issuance.ExpectedReturnOn.HasValue || issuance.ExpectedReturnOn >= Now) return false;
+				if (issuance == null || issuance.IsDeleted || issuance.Status is not (0 or 2) || issuance.Quantity <= issuance.ReturnedQuantity || !await ReachedAsync(departmentId, issuance.ExpectedReturnOn)) return false;
 			}
 			else if (alert.AlertType is 1 or 2)
 			{
@@ -295,7 +295,8 @@ namespace Resgrid.Services
 					if (asset.ExpiresOn.HasValue && (!expiry.HasValue || asset.ExpiresOn < expiry)) expiry = asset.ExpiresOn;
 				}
 				else if (!(await _store.RelatedAsync<InventoryStock>(departmentId, "ItemId", alert.ItemId)).Any(s => !s.IsDeleted && s.LotId == alert.LotId && s.LocationId == alert.LocationId && s.Quantity > 0)) return false;
-				if (!expiry.HasValue || (alert.AlertType == 2 ? expiry > Now : expiry <= Now || expiry > Now.AddDays(30))) return false;
+				var day = await DayAsync(departmentId);
+				if (alert.AlertType == 2 ? !day.Reached(expiry) : day.Reached(expiry) || !day.Reached(expiry, 30)) return false;
 			}
 			else if (alert.AlertType == (int)InventoryAlertType.DepartedHolder && await DepartedHoldingAsync(departmentId, alert.ItemId, alert.LocationId) <= 0) return false;
 			try { await RequireAlertAccessAsync(new InventoryActor { DepartmentId = departmentId, UserId = userId }, alert); return true; }

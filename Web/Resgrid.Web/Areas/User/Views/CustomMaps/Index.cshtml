@@ -68,7 +68,7 @@
                                             <td>@map.Name</td>
                                             <td>@localizer["MapType" + (CustomMapType)map.MapType]</td>
                                             <td>@map.Description</td>
-                                            <td>@map.AddedOn.ToString("g")</td>
+                                            <td>@DepartmentTime.From(ViewData).Local(map.AddedOn).ToString("g")</td>
                                             <td style="text-align:right;">
                                                 <a class="btn btn-primary btn-xs" asp-controller="CustomMaps" asp-action="Layers" asp-route-id="@map.IndoorMapId" asp-route-area="User"><i class="fa fa-layer-group"></i> @localizer["Layers"]</a>
                                                 <a class="btn btn-warning btn-xs" asp-controller="CustomMaps" asp-action="Import" asp-route-id="@map.IndoorMapId" asp-route-area="User"><i class="fa fa-upload"></i> @localizer["Import"]</a>

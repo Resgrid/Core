@@ -116,6 +116,9 @@ namespace Resgrid.Tests.Web.User
 			indoorMaps.Setup(x => x.GetFloorByIdAsync("layer-1")).ReturnsAsync(layer);
 			indoorMaps.Setup(x => x.GetIndoorMapByIdAsync("map-1")).ReturnsAsync(map);
 			builder.Services.AddSingleton(indoorMaps.Object);
+			var departments = new Mock<IDepartmentsService>();
+			departments.Setup(x => x.GetDepartmentByIdAsync(Dept, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = Dept, TimeZone = "Pacific Standard Time" });
+			builder.Services.AddSingleton(departments.Object);
 
 			List<string> Writes() => customMaps.Invocations.Concat(indoorMaps.Invocations).Where(i => WriteMethods.Contains(i.Method.Name)).Select(i => i.Method.Name + "(" + i.Arguments[0] + ")").ToList();
 

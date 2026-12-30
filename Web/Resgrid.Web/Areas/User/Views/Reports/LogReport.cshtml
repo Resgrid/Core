@@ -116,7 +116,7 @@
                         <td>
                             <strong><small>@localizer["StartedOnLabel"]</small></strong>
                             <span
-                                style="display: block;">@Model.Log.StartedOn.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                style="display: block;">@Model.Log.StartedOn.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                         </td>
                     }
                     else
@@ -131,7 +131,7 @@
                         <td>
                             <strong><small>@localizer["EndedOnLabel"]</small></strong>
                             <span
-                                style="display: block;">@Model.Log.EndedOn.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                style="display: block;">@Model.Log.EndedOn.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                         </td>
                     }
                     else
@@ -328,7 +328,7 @@
                                 @if (unit.Dispatched.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.Dispatched.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.Dispatched.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -341,7 +341,7 @@
                                 @if (unit.Enroute.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.Enroute.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.Enroute.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -354,7 +354,7 @@
                                 @if (unit.OnScene.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.OnScene.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.OnScene.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -367,7 +367,7 @@
                                 @if (unit.Released.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.Released.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.Released.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -380,7 +380,7 @@
                                 @if (unit.InQuarters.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.InQuarters.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.InQuarters.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -573,7 +573,7 @@
                         @if (Model.Log.StartedOn.HasValue)
                         {
                             <span
-                                style="display: block;">@Model.Log.StartedOn.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                style="display: block;">@Model.Log.StartedOn.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                         }
                         else
                         {
@@ -585,7 +585,7 @@
                         @if (Model.Log.EndedOn.HasValue)
                         {
                             <span
-                                style="display: block;">@Model.Log.EndedOn.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                style="display: block;">@Model.Log.EndedOn.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                         }
                         else
                         {
@@ -765,7 +765,7 @@
                     <td>
                         <strong><small>@localizer["LoggedOnLabel"]</small></strong>
                         <span
-                            style="display: block;">@Model.Log.LoggedOn.FormatForDepartment(Model.Log.Department, true)</span>
+                            style="display: block;">@Model.Log.LoggedOn.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                     </td>
 
                     <td>
@@ -780,7 +780,7 @@
                         <td>
                             <strong><small>@localizer["StartedOnLabel"]</small></strong>
                             <span
-                                style="display: block;">@Model.Log.StartedOn.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                style="display: block;">@Model.Log.StartedOn.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                         </td>
                     }
                     else
@@ -795,7 +795,7 @@
                         <td>
                             <strong><small>@localizer["EndedOnLabel"]</small></strong>
                             <span
-                                style="display: block;">@Model.Log.EndedOn.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                style="display: block;">@Model.Log.EndedOn.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                         </td>
                     }
                     else
@@ -929,7 +929,7 @@
                     <td>
                         <strong><small>@localizer["LoggedOnLabel"]</small></strong>
                         <span
-                            style="display: block;">@Model.Log.LoggedOn.FormatForDepartment(Model.Log.Department, true)</span>
+                            style="display: block;">@Model.Log.LoggedOn.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                     </td>
                     <td>
                         <strong><small>@localizer["LoggedByLabel"]</small></strong>
@@ -946,7 +946,7 @@
                     {
                         <td>
                             <strong><small>@localizer["DateHeader"]</small></strong>
-                            <span style="display: block;">@Model.Log.StartedOn.Value.ToShortDateString()</span>
+                            <span style="display: block;">@Model.Log.StartedOn.Value.TimeConverter(Model.Log.Department).ToShortDateString()</span>
                         </td>
                     }
                     else
@@ -990,7 +990,7 @@
                                 @if (unit.Dispatched.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.Dispatched.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.Dispatched.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -1003,7 +1003,7 @@
                                 @if (unit.Enroute.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.Enroute.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.Enroute.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -1016,7 +1016,7 @@
                                 @if (unit.OnScene.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.OnScene.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.OnScene.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -1029,7 +1029,7 @@
                                 @if (unit.Released.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.Released.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.Released.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -1042,7 +1042,7 @@
                                 @if (unit.InQuarters.HasValue)
                                 {
                                     <span
-                                        style="display: block; font-size: 12px;">@unit.InQuarters.Value.FormatForDepartment(Model.Log.Department, true)</span>
+                                        style="display: block; font-size: 12px;">@unit.InQuarters.Value.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                                 }
                                 else
                                 {
@@ -1194,7 +1194,7 @@
                     <td>
                         <strong><small>@localizer["LoggedOnLabel"]</small></strong>
                         <span
-                            style="display: block;">@Model.Log.LoggedOn.FormatForDepartment(Model.Log.Department, true)</span>
+                            style="display: block;">@Model.Log.LoggedOn.TimeConverter(Model.Log.Department).FormatForDepartment(Model.Log.Department, true)</span>
                     </td>
 
                     <td>

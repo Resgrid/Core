@@ -97,7 +97,7 @@
                                                 }
                                                 <span class="label @labelClass">@screenText["CustomMaps.ImportStatus." + status]</span>
                                             </td>
-                                            <td>@imp.ImportedOn.ToString("g")</td>
+                                            <td>@DepartmentTime.From(ViewData).Local(imp.ImportedOn).ToString("g")</td>
                                             <td>@imp.ErrorMessage</td>
                                         </tr>
                                     }

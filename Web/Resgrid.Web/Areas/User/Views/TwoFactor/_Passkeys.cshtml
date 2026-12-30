@@ -42,8 +42,8 @@
                                 }
                             </td>
                             <td>@localizer[passkey.AppLabelKey]</td>
-                            <td>@passkey.CreatedOn.ToString("d")</td>
-                            <td>@(passkey.LastUsedOn.HasValue ? passkey.LastUsedOn.Value.ToString("g") : localizer["PasskeyNeverUsed"].Value)</td>
+                            <td>@DepartmentTime.From(ViewData).Local(passkey.CreatedOn).ToString("d")</td>
+                            <td>@(passkey.LastUsedOn.HasValue ? DepartmentTime.From(ViewData).Local(passkey.LastUsedOn.Value).ToString("g") : localizer["PasskeyNeverUsed"].Value)</td>
                             <td class="text-right">
                                 <button type="button" class="btn btn-default btn-xs passkey-rename">@localizer["PasskeyRenameButton"]</button>
                                 <button type="button" class="btn btn-danger btn-xs passkey-remove">@localizer["PasskeyRemoveButton"]</button>

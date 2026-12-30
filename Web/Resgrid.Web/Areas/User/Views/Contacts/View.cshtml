@@ -160,7 +160,7 @@
                                 <div class="col-md-4">
                                     <strong>@localizer["CreatedOn"]:</strong>
                                 </div>
-                                <div class="col-md-8">@Model.Contact.AddedOn.ToString("MM/dd/yyyy HH:mm")</div>
+                                <div class="col-md-8">@Model.Contact.AddedOn.TimeConverter(Model.Department).ToString("MM/dd/yyyy HH:mm")</div>
                             </div>
                             <div class="row">
                                 <div class="col-md-4">
@@ -177,7 +177,7 @@
                                         <strong>@localizer["LastUpdated"]:</strong>
                                     </div>
                                     <div class="col-md-8">
-                                        @Model.Contact.EditedOn.Value.ToString("MM/dd/yyyy HH:mm")
+                                        @Model.Contact.EditedOn.Value.TimeConverter(Model.Department).ToString("MM/dd/yyyy HH:mm")
                                     </div>
                                 </div>
                             }

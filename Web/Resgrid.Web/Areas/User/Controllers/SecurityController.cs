@@ -30,6 +30,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	// controller reachable with no identity at all.
 	[Area("User")]
 	[Authorize]
+	[DepartmentLocalTime]
 	public class SecurityController : SecureBaseController
 	{
 		private readonly IDepartmentsService _departmentsService;

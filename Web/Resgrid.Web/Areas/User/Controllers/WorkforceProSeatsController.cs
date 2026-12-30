@@ -22,6 +22,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// never deletes a record (their wellness records become read-only). Every rule lives in IWorkforceProSeatService.
 	/// </summary>
 	[Area("User"), Authorize]
+	[DepartmentLocalTime]
 	public class WorkforceProSeatsController : SecureBaseController
 	{
 		public const string MessageKey = "WorkforceProSeatMessage";

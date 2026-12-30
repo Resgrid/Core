@@ -68,8 +68,8 @@
 					{
 						<tr>
 							<td>@detail.EventTitle</td>
-							<td>@detail.CheckInTime.FormatForDepartment(Model.Department)</td>
-							<td>@(detail.CheckOutTime.HasValue ? detail.CheckOutTime.Value.FormatForDepartment(Model.Department) : localizer["NotCheckedOut"].Value)</td>
+							<td>@detail.CheckInTime.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</td>
+							<td>@(detail.CheckOutTime.HasValue ? detail.CheckOutTime.Value.TimeConverter(Model.Department).FormatForDepartment(Model.Department) : localizer["NotCheckedOut"].Value)</td>
 							<td>@detail.GetTimeSpan().ToString(@"d\d\:h\h\:m\m\:s\s", System.Globalization.CultureInfo.InvariantCulture)</td>
 							<td>@detail.CheckInNote</td>
 							<td>@detail.CheckOutNote</td>
@@ -100,7 +100,7 @@
 		</div>
 		<div class="row">
 			<div class="col-md-10 col-md-offset-1" style="text-align: right;">
-				@Model.RunOn.FormatForDepartment(Model.Department)
+				@Model.RunOn.TimeConverter(Model.Department).FormatForDepartment(Model.Department)
 			</div>
 		</div>
 	</div>

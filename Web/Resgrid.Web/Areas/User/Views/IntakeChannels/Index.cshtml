@@ -169,7 +169,7 @@
 											</td>
 											<td>@localizer["Type." + block.ChannelType]</td>
 											<td>@block.BlockedByName</td>
-											<td>@block.BlockedOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</td>
+											<td>@DepartmentTime.From(ViewData).Local(block.BlockedOn).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</td>
 											<td>
 												@if (block.Expired)
 												{
@@ -177,7 +177,7 @@
 												}
 												else if (block.ExpiresOn.HasValue)
 												{
-													@block.ExpiresOn.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+													@DepartmentTime.From(ViewData).Local(block.ExpiresOn.Value).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
 												}
 												else
 												{

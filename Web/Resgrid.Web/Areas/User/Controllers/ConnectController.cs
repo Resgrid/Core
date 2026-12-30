@@ -262,6 +262,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.Article.CreatedByUserId = UserId;
 				model.Article.CreatedOn = DateTime.UtcNow;
 
+				// Show On and Hide On are picked in department-local time; the article stores UTC.
+				var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
+				model.Article.StartOn = model.Article.StartOn.DepartmentLocalToUtc(department);
+				model.Article.ExpiresOn = model.Article.ExpiresOn?.DepartmentLocalToUtc(department);
+
 				_departmentProfileService.SaveArticle(model.Article);
 
 				return RedirectToAction("Posts");
@@ -286,10 +291,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				post.Body = article.Body;
 				post.SmallImage = article.SmallImage;
 				post.LargeImage = article.LargeImage;
-				post.CreatedOn = article.CreatedOn.FormatForDepartment(department, true);
+				post.CreatedOn = article.CreatedOn.TimeConverter(department).FormatForDepartment(department, true);
 
 				if (article.ExpiresOn.HasValue)
-					post.ExpiresOn = article.ExpiresOn.Value.FormatForDepartment(department, true);
+					post.ExpiresOn = article.ExpiresOn.Value.TimeConverter(department).FormatForDepartment(department, true);
 				else
 					post.ExpiresOn = ScreenTexts.Get("Connect.Never");
 

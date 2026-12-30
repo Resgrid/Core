@@ -898,12 +898,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			data.LastReviewedOnUtc = preplan.LastReviewedOn;
 			if (preplan.LastReviewedOn.HasValue)
-				data.LastReviewedOn = preplan.LastReviewedOn.Value.FormatForDepartment(department);
+				data.LastReviewedOn = preplan.LastReviewedOn.Value.TimeConverter(department).FormatForDepartment(department);
 			data.ReviewedByUserId = preplan.ReviewedByUserId;
 
 			data.NextReviewDueUtc = preplan.NextReviewDue;
 			if (preplan.NextReviewDue.HasValue)
-				data.NextReviewDue = preplan.NextReviewDue.Value.FormatForDepartment(department);
+				data.NextReviewDue = preplan.NextReviewDue.Value.TimeConverter(department).FormatForDepartment(department);
 			data.IsReviewOverdue = preplan.IsReviewOverdue(DateTime.UtcNow);
 
 			data.AddedOnUtc = preplan.AddedOn;

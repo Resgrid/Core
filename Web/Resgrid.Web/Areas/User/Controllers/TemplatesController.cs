@@ -18,6 +18,7 @@ using Resgrid.WebCore.Areas.User.Models.Templates;
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	[Area("User")]
+	[DepartmentLocalTime]
 	public class TemplatesController : SecureBaseController
 	{
 		private readonly ITemplatesService _templatesService;

@@ -52,9 +52,9 @@
                         <dt>@localizer["FirmwareVersion"]</dt><dd>@(Model.Device.FirmwareVersion ?? "—")</dd>
                         <dt>@localizer["Protocol"]</dt><dd>@(Model.Device.ProtocolKey ?? "—")</dd>
                         <dt>@localizer["Transport"]</dt><dd>@UnitTrackingDisplayHelper.GetLocalizedTransport((Resgrid.Model.UnitTrackingTransportType)Model.Device.TransportType, localizer, commonLocalizer)</dd>
-                        <dt>@localizer["LastSeen"]</dt><dd>@(Model.Device.LastSeenOn?.ToString("g") ?? localizer["Never"])</dd>
-                        <dt>@localizer["LastValidFix"]</dt><dd>@(Model.Device.LastPositionOn?.ToString("g") ?? localizer["Never"])</dd>
-                        <dt>@localizer["LastReceived"]</dt><dd>@(Model.Device.LastReceivedOn?.ToString("g") ?? localizer["Never"])</dd>
+                        <dt>@localizer["LastSeen"]</dt><dd>@(DepartmentTime.From(ViewData).Local(Model.Device.LastSeenOn)?.ToString("g") ?? localizer["Never"])</dd>
+                        <dt>@localizer["LastValidFix"]</dt><dd>@(DepartmentTime.From(ViewData).Local(Model.Device.LastPositionOn)?.ToString("g") ?? localizer["Never"])</dd>
+                        <dt>@localizer["LastReceived"]</dt><dd>@(DepartmentTime.From(ViewData).Local(Model.Device.LastReceivedOn)?.ToString("g") ?? localizer["Never"])</dd>
                         <dt>@localizer["LastErrorCode"]</dt><dd>@(Model.Device.LastErrorCode ?? "—")</dd>
                     </dl>
                 </div>
@@ -90,8 +90,8 @@
                                     <tr class="@(credential.RevokedOn.HasValue ? "text-muted" : "")">
                                         <td>@UnitTrackingDisplayHelper.GetLocalizedAuthMode((Resgrid.Model.UnitTrackingAuthMode)credential.AuthMode, localizer, commonLocalizer)</td>
                                         <td>@credential.KeyPrefix…</td>
-                                        <td>@(credential.ExpiresOn?.ToString("g") ?? "—")</td>
-                                        <td>@(credential.LastUsedOn?.ToString("g") ?? localizer["Never"])</td>
+                                        <td>@(DepartmentTime.From(ViewData).Local(credential.ExpiresOn)?.ToString("g") ?? "—")</td>
+                                        <td>@(DepartmentTime.From(ViewData).Local(credential.LastUsedOn)?.ToString("g") ?? localizer["Never"])</td>
                                         @if (Model.CanManage)
                                         {
                                             <td>

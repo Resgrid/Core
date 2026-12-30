@@ -170,7 +170,7 @@
 			var receipt = publication.Reviews.FirstOrDefault(entry => entry.Language == language);
 			if (receipt != null)
 			{
-				<p>@language · @receipt.ReviewedOnUtc.ToString("g") · @receipt.ReviewerId</p>
+				<p>@language · @DepartmentTime.From(ViewData).Local(receipt.ReviewedOnUtc.UtcDateTime).ToString("g") · @receipt.ReviewerId</p>
 			}
 			else
 			{

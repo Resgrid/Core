@@ -64,8 +64,8 @@
                                 <td>@item.Device.ModelKey</td>
                                 <td>@(item.DisplayIdentifier ?? "—")</td>
                                 <td><span class="label label-default">@UnitTrackingDisplayHelper.GetLocalizedDeviceStatus(item.Status, localizer)</span></td>
-                                <td>@(item.Device.LastSeenOn?.ToString("g") ?? localizer["Never"])</td>
-                                <td>@(item.Device.LastPositionOn?.ToString("g") ?? localizer["Never"])</td>
+                                <td>@(DepartmentTime.From(ViewData).Local(item.Device.LastSeenOn)?.ToString("g") ?? localizer["Never"])</td>
+                                <td>@(DepartmentTime.From(ViewData).Local(item.Device.LastPositionOn)?.ToString("g") ?? localizer["Never"])</td>
                                 <td>
                                     <a asp-action="Details" asp-route-id="@item.Device.UnitTrackingDeviceId" class="btn btn-xs btn-info">
                                         @localizer["ViewTrackingStatus"]

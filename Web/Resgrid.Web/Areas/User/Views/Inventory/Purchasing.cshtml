@@ -380,7 +380,7 @@
                             <div class="ibox">
                                 <div class="ibox-title"><h5>@localizer["M4AsOfUtc"]</h5></div>
                                 <div class="ibox-content">
-                                    <h3 class="no-margins"><time datetime="@Model.Valuation.AsOfUtc.ToString("u")">@Model.Valuation.AsOfUtc.ToString("g", CultureInfo.CurrentCulture)</time></h3>
+                                    <h3 class="no-margins"><time datetime="@Model.Valuation.AsOfUtc.ToString("u")">@DepartmentTime.From(ViewData).Local(Model.Valuation.AsOfUtc).ToString("g", CultureInfo.CurrentCulture)</time></h3>
                                 </div>
                             </div>
                         </div>

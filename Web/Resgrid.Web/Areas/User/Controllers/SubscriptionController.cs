@@ -33,6 +33,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	// lock: the managing member manages the addon (and can revoke a scheduled offboarding) here,
 	// and billing state is not department operational data (plan sections 17, 20.2).
 	[Resgrid.Web.Filters.AllowDuringDepartmentLock]
+	[DepartmentLocalTime]
 	public class SubscriptionController : SecureBaseController
 	{
 		#region Private Members and Constructors

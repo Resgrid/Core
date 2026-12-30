@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using CommonServiceLocator;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -54,14 +55,26 @@ namespace Resgrid.Tests.Web.Services
 		[Test]
 		public async Task Status_and_staffing_times_come_with_the_utc_instant_marked_as_such()
 		{
-			var set = new DateTime(2026, 12, 29, 21, 27, 37);
-			var data = await PersonnelController.ConvertPersonnelInfo(new IdentityUser { Id = "u1" }, new Department { DepartmentId = 14856, TimeZone = "India Standard Time" },
-				new UserProfile { UserId = "u1" }, null, null, null, new UserState { UserId = "u1", Timestamp = set }, canViewPII: false, canViewLocation: false, null);
+			// Staffing names come from the static CustomStatesHelper, which reads the service locator.
+			var previous = ServiceLocator.IsLocationProviderSet ? ServiceLocator.Current : null;
+			var locator = new Mock<IServiceLocator>();
+			locator.Setup(x => x.GetInstance<ICustomStateService>()).Returns(new Mock<ICustomStateService>().Object);
+			ServiceLocator.SetLocatorProvider(() => locator.Object);
+			try
+			{
+				var set = new DateTime(2026, 12, 29, 21, 27, 37);
+				var data = await PersonnelController.ConvertPersonnelInfo(new IdentityUser { Id = "u1" }, new Department { DepartmentId = 14856, TimeZone = "India Standard Time" },
+					new UserProfile { UserId = "u1" }, null, null, null, new UserState { UserId = "u1", Timestamp = set }, canViewPII: false, canViewLocation: false, null);
 
-			data.StaffingTimestamp.Should().Be(new DateTime(2026, 12, 30, 2, 57, 37));
-			data.StaffingTimestampUtc.Should().Be(set);
-			data.StatusTimestampUtc.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
-			Newtonsoft.Json.JsonConvert.SerializeObject(data).Should().Contain("\"StaffingTimestampUtc\":\"2026-12-29T21:27:37.000Z\"");
+				data.StaffingTimestamp.Should().Be(new DateTime(2026, 12, 30, 2, 57, 37));
+				data.StaffingTimestampUtc.Should().Be(set);
+				data.StatusTimestampUtc.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+				Newtonsoft.Json.JsonConvert.SerializeObject(data).Should().Contain("\"StaffingTimestampUtc\":\"2026-12-29T21:27:37.000Z\"");
+			}
+			finally
+			{
+				ServiceLocator.SetLocatorProvider(previous == null ? null : () => previous);
+			}
 		}
 
 		#region Current status

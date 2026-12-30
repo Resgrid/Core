@@ -86,7 +86,7 @@
                             <dt>@localizer["AvgDuration"]</dt>
                             <dd>@(Model.AverageDurationMs30d.HasValue ? $"{Model.AverageDurationMs30d:F0} ms" : "N/A")</dd>
                             <dt>@localizer["LastRun"]</dt>
-                            <dd>@(Model.LastRunOn?.ToString("yyyy-MM-dd HH:mm:ss") ?? localizer["Never"].Value)</dd>
+                            <dd>@(DepartmentTime.From(ViewData).Local(Model.LastRunOn)?.ToString("yyyy-MM-dd HH:mm:ss") ?? localizer["Never"].Value)</dd>
                             <dt>@localizer["LastError"]</dt>
                             <dd class="text-danger">@(Model.LastErrorMessage ?? localizer["None"].Value)</dd>
                         </dl>

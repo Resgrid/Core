@@ -26,6 +26,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	[Area("User")]
 	[Authorize]
 	[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+	[DepartmentLocalTime]
 	public class IntakeChannelsController : SecureBaseController
 	{
 		private readonly IIntakeChannelsService _channels;

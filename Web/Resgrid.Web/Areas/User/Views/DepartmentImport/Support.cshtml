@@ -80,7 +80,7 @@
                                             <td><span class="rgw-mono">@request.Number</span></td>
                                             <td>@request.Subject <div class="small text-muted">@localizer["RequestCategory." + ((ImportSupportRequestCategory)request.Category)]</div></td>
                                             <td><span class="label label-default">@localizer["RequestStatus." + ((ImportSupportRequestStatus)request.Status)]</span></td>
-                                            <td>@request.OpenedOn.ToLocalTime().ToString("g")</td>
+                                            <td>@DepartmentTime.From(ViewData).Local(request.OpenedOn).ToString("g")</td>
                                             <td class="rgw-row-actions">
                                                 @if (request.Status == (int)ImportSupportRequestStatus.Resolved)
                                                 {
@@ -109,7 +109,7 @@
                         {
                             var staff = message.AuthorKind == (int)ImportActorKind.ResgridStaff;
                             <div class="well well-sm" style="@(staff ? "background:#f3faf8" : null)">
-                                <div class="small text-muted">@message.CreatedOn.ToLocalTime().ToString("g") · @(staff ? localizer["ResgridSupport"].Value : localizer["YourDepartment"].Value)</div>
+                                <div class="small text-muted">@DepartmentTime.From(ViewData).Local(message.CreatedOn).ToString("g") · @(staff ? localizer["ResgridSupport"].Value : localizer["YourDepartment"].Value)</div>
                                 @if (!string.IsNullOrEmpty(message.BodyKey))
                                 {
                                     <div>@localizer[message.BodyKey]</div>
@@ -137,7 +137,7 @@
                     <p class="text-muted">@localizer["SupportAccessHelp"]</p>
                     @if (Model.ActiveGrant != null)
                     {
-                        <p>@string.Format(localizer["SupportAccessActive"].Value, localizer["SupportAccess." + ((ImportSupportAccessLevel)Model.ActiveGrant.Level)].Value, Model.ActiveGrant.ExpiresOn.ToLocalTime().ToString("g"))</p>
+                        <p>@string.Format(localizer["SupportAccessActive"].Value, localizer["SupportAccess." + ((ImportSupportAccessLevel)Model.ActiveGrant.Level)].Value, DepartmentTime.From(ViewData).Local(Model.ActiveGrant.ExpiresOn).ToString("g"))</p>
                         <form method="post" asp-action="RevokeAccess" asp-route-id="@id">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn btn-default"><i class="fa fa-lock" aria-hidden="true"></i> @localizer["RevokeAccess"]</button>
@@ -179,7 +179,7 @@
                         @foreach (var suggestion in Model.Suggestions)
                         {
                             <div class="well well-sm">
-                                <div class="small text-muted"><span class="label label-info">@localizer["SuggestedByResgrid"]</span> @suggestion.SuggestedOn.ToLocalTime().ToString("g")</div>
+                                <div class="small text-muted"><span class="label label-info">@localizer["SuggestedByResgrid"]</span> @DepartmentTime.From(ViewData).Local(suggestion.SuggestedOn).ToString("g")</div>
                                 <div>@localizer["SuggestionKind." + suggestion.Kind]</div>
                                 @if (!string.IsNullOrWhiteSpace(suggestion.Note))
                                 {
@@ -206,7 +206,7 @@
                     <ul class="list-unstyled small">
                         @foreach (var grant in Model.Grants.OrderByDescending(g => g.GrantedOn))
                         {
-                            <li>@grant.GrantedOn.ToLocalTime().ToString("g") — @localizer["SupportAccess." + ((ImportSupportAccessLevel)grant.Level)] @(grant.RevokedOn.HasValue ? "· " + localizer["Revoked"].Value : grant.ExpiresOn < DateTime.UtcNow ? "· " + localizer["Expired"].Value : null)</li>
+                            <li>@DepartmentTime.From(ViewData).Local(grant.GrantedOn).ToString("g") — @localizer["SupportAccess." + ((ImportSupportAccessLevel)grant.Level)] @(grant.RevokedOn.HasValue ? "· " + localizer["Revoked"].Value : grant.ExpiresOn < DateTime.UtcNow ? "· " + localizer["Expired"].Value : null)</li>
                         }
                     </ul>
                 </div>

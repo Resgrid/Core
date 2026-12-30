@@ -72,5 +72,22 @@ namespace Resgrid.Tests.Dashboard.Widgets
 			data.Items.Select(i => i.Name).Should().Equal("CPR", "EMT");
 			typeof(CertificationsMineItem).GetProperty("Number").Should().BeNull("certificate numbers are protected");
 		}
+
+		[Test]
+		public async Task Mine_counts_days_from_the_departments_own_date()
+		{
+			var certifications = new Mock<ICertificationService>();
+			certifications.Setup(c => c.GetCertificationsForDepartmentAsync(DepartmentId, It.IsAny<IEnumerable<string>>())).ReturnsAsync(new List<PersonnelCertification>
+			{
+				new PersonnelCertification { PersonnelCertificationId = 1, DepartmentId = DepartmentId, UserId = UserId, Name = "EMT", ExpiresOn = new DateTime(2026, 9, 9), Status = (int)PersonnelCertificationStatuses.Active }
+			});
+			var context = Context("certifications.mine", timeZone: "Pacific Standard Time");
+			context.NowUtc = new DateTime(2026, 9, 10, 4, 0, 0); // 9 PM on the 9th in the department
+
+			var data = (CertificationsMineWidgetData)await new CertificationsMineWidgetProvider(certifications.Object).GetDataAsync(context, CancellationToken.None);
+
+			data.Expired.Should().Be(0, "a certification is good through the day it expires");
+			data.Items.Should().ContainSingle(i => i.DaysUntilExpiry == 0 && i.ExpiresOn == new DateTime(2026, 9, 9));
+		}
 	}
 }

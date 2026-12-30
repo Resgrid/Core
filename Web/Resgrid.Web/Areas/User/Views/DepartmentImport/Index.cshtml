@@ -73,7 +73,7 @@
                                             </td>
                                             <td>@localizer["Mode." + ((ImportWorkspaceMode)workspace.Mode)]</td>
                                             <td>@await Html.PartialAsync("_Badge", ImportBadges.Workspace(workspace.Status))</td>
-                                            <td>@workspace.LastActivityOn.ToLocalTime().ToString("g")</td>
+                                            <td>@DepartmentTime.From(ViewData).Local(workspace.LastActivityOn).ToString("g")</td>
                                             <td class="rgw-row-actions">
                                                 <a class="btn btn-xs btn-primary" asp-action="Workspace" asp-route-id="@workspace.Id">@localizer[terminal ? "Open" : "Resume"]</a>
                                                 @if (!terminal && workspace.Status != (int)ImportWorkspaceStatus.Active)

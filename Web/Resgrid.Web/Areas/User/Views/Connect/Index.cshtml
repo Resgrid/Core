@@ -51,7 +51,7 @@
 										<img style="width: 40px; height: 40px;" src="@Model.ImageUrl" onerror="this.src = '@Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl/images/defaultProfile.png'" />
 									</div>
 									<div class="article-post">
-										<span class="user-info"> @screenText["Connect.PostedByOn", await UserHelper.GetFullNameForUser(post.CreatedByUserId), post.CreatedOn.FormatForDepartment(Model.Department, true)]</span>
+										<span class="user-info"> @screenText["Connect.PostedByOn", await UserHelper.GetFullNameForUser(post.CreatedByUserId), post.CreatedOn.TimeConverter(Model.Department).FormatForDepartment(Model.Department, true)]</span>
 										<p>
 											<a href="#">@post.Title</a>
 										</p>

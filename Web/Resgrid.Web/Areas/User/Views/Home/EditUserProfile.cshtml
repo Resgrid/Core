@@ -865,10 +865,10 @@
                                         var statusText = screenText["Home.GdprStatus." + statusName];
                                     }
                                     <span class="label label-@(Model.ActiveDataExportRequest.Status == 2 ? "success" : Model.ActiveDataExportRequest.Status == 3 ? "danger" : "warning")">@(statusText.ResourceNotFound ? statusName : statusText.Value)</span>
-                                    &mdash; @screenText["Home.GdprRequestedOn", Model.ActiveDataExportRequest.RequestedOn.ToString("f")]
+                                    &mdash; @screenText["Home.GdprRequestedOn", Model.ActiveDataExportRequest.RequestedOn.TimeConverter(Model.Department).ToString("f")]
                                     @if (Model.ActiveDataExportRequest.Status == 2 && Model.ActiveDataExportRequest.TokenExpiresAt.HasValue)
                                     {
-                                        <span>&mdash; @screenText["Home.GdprLinkExpires", Model.ActiveDataExportRequest.TokenExpiresAt.Value.ToString("f")]</span>
+                                        <span>&mdash; @screenText["Home.GdprLinkExpires", Model.ActiveDataExportRequest.TokenExpiresAt.Value.TimeConverter(Model.Department).ToString("f")]</span>
                                     }
                                 </div>
                             }

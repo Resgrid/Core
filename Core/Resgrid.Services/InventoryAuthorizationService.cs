@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Resgrid.Model;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Inventories;
 using Resgrid.Model.Services;
 
@@ -22,6 +23,8 @@ namespace Resgrid.Services
 		public async Task<bool> IsEnabledAsync(int departmentId) => departmentId > 0 && (await _settings.GetDepartmentModuleSettingsAsync(departmentId, true))?.InventoryDisabled != true;
 		public async Task<HashSet<string>> ActiveMemberIdsAsync(int departmentId)
 			=> await _departments.GetActiveMemberUserIdsAsync(departmentId) ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		public async Task<DateTime?> DepartmentTimeAsync(int departmentId, DateTime utc)
+			=> await _departments.GetDepartmentByIdAsync(departmentId, false) is { } department ? utc.TimeConverter(department) : null;
 		public async Task RequireAsync(InventoryActor actor, bool write = false, PermissionTypes? permission = null, int? groupId = null)
 		{
 			if (actor == null || actor.DepartmentId <= 0 || string.IsNullOrWhiteSpace(actor.UserId)) throw new InventoryException(403, "MembershipRequired");

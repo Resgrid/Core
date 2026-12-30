@@ -25,6 +25,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// require a recent step-up. Script calls use same-origin JSON actions with the antiforgery header.
 	/// </summary>
 	[Area("User"), Authorize, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+	[DepartmentLocalTime]
 	public sealed class DepartmentImportController : SecureBaseController
 	{
 		private readonly IDepartmentImportAccessService _access;

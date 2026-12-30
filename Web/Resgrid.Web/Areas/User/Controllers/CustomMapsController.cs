@@ -26,6 +26,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	// GetLayerImage and GetLayerTile stay open to every member of the department, because dispatch reads them.
 	[Area("User")]
 	[Authorize]
+	[DepartmentLocalTime]
 	public class CustomMapsController : SecureBaseController
 	{
 		private readonly ICustomMapService _customMapService;

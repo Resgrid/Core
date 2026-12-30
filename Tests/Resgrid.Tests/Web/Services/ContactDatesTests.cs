@@ -37,6 +37,17 @@ namespace Resgrid.Tests.Web.Services
 		}
 
 		[Test]
+		public void Contact_preplan_review_dates_are_in_department_time_beside_their_utc_values()
+		{
+			var data = ContactsController.ConvertPreplanData(new ContactPreplan { AddedOn = Added, LastReviewedOn = Added, NextReviewDue = Later }, Pacific);
+
+			data.LastReviewedOnUtc.Should().Be(Added);
+			data.LastReviewedOn.Should().Be("11/23/2026 11:30:21");
+			data.NextReviewDueUtc.Should().Be(Later);
+			data.NextReviewDue.Should().Be("11/24/2026 11:30:21");
+		}
+
+		[Test]
 		public void Contact_category_dates_are_in_department_time()
 		{
 			var data = ContactsController.ConvertCategoryData(new ContactCategory { AddedOn = Added, EditedOn = Later }, Pacific, null, null);

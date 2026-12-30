@@ -114,8 +114,8 @@
 							<tr>
 								<td style="padding-left: 10px;">@response.CallNumber</td>
 								<td>@response.Name</td>
-								<td>@response.Start.FormatForDepartment(Model.Department)</td>
-								<td>@response.End.FormatForDepartment(Model.Department)</td>
+								<td>@response.Start.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</td>
+								<td>@response.End.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</td>
 								<td>@response.GetTimeSpan().ToString(@"d\d\:h\h\:m\m\:s\s", System.Globalization.CultureInfo.InvariantCulture)</td>
 							</tr>
 						}
@@ -144,8 +144,8 @@
 						{
 							<tr>
 								<td>@training.Name</td>
-								<td>@training.Start.FormatForDepartment(Model.Department)</td>
-								<td>@training.End.FormatForDepartment(Model.Department)</td>
+								<td>@training.Start.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</td>
+								<td>@training.End.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</td>
 								<td>@training.GetTimeSpan().ToString(@"d\d\:h\h\:m\m\:s\s", System.Globalization.CultureInfo.InvariantCulture)</td>
 							</tr>
 						}
@@ -174,8 +174,8 @@
 						{
 							<tr>
 								<td>@training.Name</td>
-								<td>@training.Start.FormatForDepartment(Model.Department)</td>
-								<td>@training.End.FormatForDepartment(Model.Department)</td>
+								<td>@training.Start.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</td>
+								<td>@training.End.TimeConverter(Model.Department).FormatForDepartment(Model.Department)</td>
 								<td>@training.GetTimeSpan().ToString(@"d\d\:h\h\:m\m\:s\s", System.Globalization.CultureInfo.InvariantCulture)</td>
 							</tr>
 						}

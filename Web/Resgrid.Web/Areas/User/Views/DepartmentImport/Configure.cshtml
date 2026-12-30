@@ -308,7 +308,7 @@
                                                                         <select id="@formId-value" name="Value" class="form-control input-sm">
                                                                             @foreach (var logo in config.Logos)
                                                                             {
-                                                                                <option value="@logo.Id" selected="@(string.Equals(logo.Id, editValue, StringComparison.OrdinalIgnoreCase))">@logo.OriginalName (@logo.CreatedOn.ToLocalTime().ToString("g"))</option>
+                                                                                <option value="@logo.Id" selected="@(string.Equals(logo.Id, editValue, StringComparison.OrdinalIgnoreCase))">@logo.OriginalName (@DepartmentTime.From(ViewData).Local(logo.CreatedOn).ToString("g"))</option>
                                                                             }
                                                                         </select>
                                                                         break;

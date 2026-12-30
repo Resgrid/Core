@@ -60,7 +60,7 @@
                         }
                         @if (summary.InDunningGrace)
                         {
-                            <br /><span class="text-warning" id="workforce-pro-grace">@string.Format(System.Globalization.CultureInfo.CurrentCulture, addonLocalizer["WorkforceProSeatsGrace"].Value, summary.GraceEndsUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</span>
+                            <br /><span class="text-warning" id="workforce-pro-grace">@string.Format(System.Globalization.CultureInfo.CurrentCulture, addonLocalizer["WorkforceProSeatsGrace"].Value, DepartmentTime.From(ViewData).Local(summary.GraceEndsUtc.Value).ToString("D", System.Globalization.CultureInfo.CurrentUICulture))</span>
                         }
                         @if (summary.DormantSeats > 0)
                         {

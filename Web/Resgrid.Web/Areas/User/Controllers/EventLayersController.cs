@@ -24,6 +24,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// </summary>
 	[Area("User")]
 	[Authorize]
+	[DepartmentLocalTime]
 	public class EventLayersController : SecureBaseController
 	{
 		private static readonly string[] AllowedExtensions = { ".kml", ".kmz", ".geojson", ".json" };

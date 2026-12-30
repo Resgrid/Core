@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -58,5 +59,7 @@ namespace Resgrid.Model.Services
 		Task<bool> IsEnabledAsync(int departmentId);
 		/// <summary>The department's active members (removed, disabled and hidden excluded): a personnel holder outside it has departed.</summary>
 		Task<HashSet<string>> ActiveMemberIdsAsync(int departmentId);
+		/// <summary>A UTC moment on the department's own clock; null when the department cannot be read.</summary>
+		Task<DateTime?> DepartmentTimeAsync(int departmentId, DateTime utc);
 	}
 }

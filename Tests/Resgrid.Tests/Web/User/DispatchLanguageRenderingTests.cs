@@ -27,6 +27,7 @@ namespace Resgrid.Tests.Web.User
 {
 	/// <summary>Renders the private dispatch number, language and intake pages through the production views (no layout).</summary>
 	[Area("User")]
+	[DepartmentLocalTime]
 	public class DispatchLanguageRenderingController : Controller
 	{
 		private static readonly DateTimeOffset At = new(2026, 12, 20, 14, 30, 0, TimeSpan.Zero);
@@ -187,6 +188,8 @@ namespace Resgrid.Tests.Web.User
 					var html = await response.Content.ReadAsStringAsync();
 					response.StatusCode.Should().Be(HttpStatusCode.OK, $"{page}: {html}");
 					html.Should().Contain("rgw-page-heading", page).And.Contain("class=\"breadcrumb\"", page).And.Contain("wrapper-content rgw-page", page);
+					if (page is "IntakeHistory" or "RecordingProvenance")
+						html.Should().Contain("6:30", page + " shows 14:30 UTC in the department's Pacific time");
 					// A missing resource renders as its own key.
 					html.Should().NotMatchRegex(@">\s*(LanguageApproval|LanguageDelegation|VoiceProfile|VoiceReview|VoiceEvidence|SiteDirectory|IntakeUsage|IntakeHistory|SmsEvidence|CaptionArchive|EvidenceHold)\.\w+", page);
 					return html;

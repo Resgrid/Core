@@ -35,7 +35,7 @@
                             <label class="col-sm-3 control-label">@localizer["CheckInTime"]</label>
                             <div class="col-sm-9">
                                 <input type="text" id="CheckInTime" name="CheckIn.CheckInTime"
-                                       value="@Model.CheckIn.CheckInTime.ToString("yyyy/MM/dd HH:mm")"
+                                       value="@DepartmentTime.From(ViewData).Local(Model.CheckIn.CheckInTime).ToString("yyyy/MM/dd HH:mm")"
                                        class="form-control" style="width:250px;" />
                             </div>
                         </div>
@@ -43,7 +43,7 @@
                             <label class="col-sm-3 control-label">@localizer["CheckOutTime"]</label>
                             <div class="col-sm-9">
                                 <input type="text" id="CheckOutTime" name="CheckIn.CheckOutTime"
-                                       value="@(Model.CheckIn.CheckOutTime?.ToString("yyyy/MM/dd HH:mm") ?? "")"
+                                       value="@(DepartmentTime.From(ViewData).Local(Model.CheckIn.CheckOutTime)?.ToString("yyyy/MM/dd HH:mm") ?? "")"
                                        class="form-control" style="width:250px;" />
                             </div>
                         </div>

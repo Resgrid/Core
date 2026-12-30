@@ -60,8 +60,8 @@
                                     <tr>
                                         <td><small><a asp-action="RunDetail" asp-route-runId="@run.WorkflowRunId">@run.WorkflowRunId</a></small></td>
                                         <td><span class="badge @statusClass">@screenText["Workflows.RunStatus." + (Resgrid.Model.WorkflowRunStatus)run.Status]</span></td>
-                                        <td>@run.StartedOn.ToString("yyyy-MM-dd HH:mm:ss")</td>
-                                        <td>@(run.CompletedOn?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
+                                        <td>@DepartmentTime.From(ViewData).Local(run.StartedOn).ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                        <td>@(DepartmentTime.From(ViewData).Local(run.CompletedOn)?.ToString("yyyy-MM-dd HH:mm:ss") ?? "-")</td>
                                         <td>@run.AttemptNumber</td>
                                         @{ var note = run.ErrorMessage ?? (string.IsNullOrWhiteSpace(run.SkipReason) ? null : localizer["SkipReason"] + ": " + run.SkipReason); }
                                         <td class="text-danger small">@(note?.Length > 80 ? note.Substring(0,80)+"..." : note)</td>

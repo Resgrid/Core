@@ -81,7 +81,7 @@ namespace Resgrid.Services
 			{
 				var lot = await GetAsync<InventoryLot>(actor, line.LotId);
 				if (lot.ItemId != item.Id || lot.IsDeleted && line.ReversesTransactionId == null || item.RequiresExpiration && !lot.ExpiresOn.HasValue) throw new InventoryException(400, "LotMismatch");
-				if (line.Type is InventoryTransactionType.Consume or InventoryTransactionType.Issue && lot.ExpiresOn <= Now) throw new InventoryException(409, "LotExpired");
+				if (line.Type is InventoryTransactionType.Consume or InventoryTransactionType.Issue && await ReachedAsync(actor.DepartmentId, lot.ExpiresOn)) throw new InventoryException(409, "LotExpired");
 			}
 			else if (item.RequiresLotTracking || item.RequiresExpiration && item.TrackingMode == (int)InventoryTrackingMode.Bulk) throw new InventoryException(400, "LotRequired");
 			if (item.TrackingMode == (int)InventoryTrackingMode.Serialized)
@@ -340,8 +340,8 @@ namespace Resgrid.Services
 				var details = Decode<InventoryAssetContent>(asset);
 				details.AcquisitionCost ??= receiptCost; asset.Content = JsonConvert.SerializeObject(details);
 			}
-			if (line.Type is InventoryTransactionType.Issue or InventoryTransactionType.Transfer && (asset.Status != (int)InventoryAssetStatus.InService || asset.ExpiresOn <= Now)) throw new InventoryException(409, "AssetNotAvailable");
-			if (line.Type == InventoryTransactionType.Consume && asset.ExpiresOn <= Now) throw new InventoryException(409, "AssetNotAvailable");
+			if (line.Type is InventoryTransactionType.Issue or InventoryTransactionType.Transfer && (asset.Status != (int)InventoryAssetStatus.InService || await ReachedAsync(actor.DepartmentId, asset.ExpiresOn))) throw new InventoryException(409, "AssetNotAvailable");
+			if (line.Type == InventoryTransactionType.Consume && await ReachedAsync(actor.DepartmentId, asset.ExpiresOn)) throw new InventoryException(409, "AssetNotAvailable");
 			var issuance = (await _store.RelatedAsync<InventoryIssuance>(actor.DepartmentId, "AssetId", asset.Id)).SingleOrDefault(x => x.Status is 0 or 2);
 			if (issuance != null && line.Type is not (InventoryTransactionType.Return or InventoryTransactionType.StatusChange) && !(line.Type == InventoryTransactionType.Issue && issuance.Id == line.IssuanceId)) throw new InventoryException(409, "ReturnAssetFirst");
 			var status = line.Type switch { InventoryTransactionType.Issue => InventoryAssetStatus.Issued, InventoryTransactionType.Consume => InventoryAssetStatus.Consumed,

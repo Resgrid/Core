@@ -60,7 +60,7 @@
         {
             if (Model.Cancelled && Model.EndsOn.HasValue)
             {
-                <span class="rg-addon-badge is-ending">@string.Format(addonLocalizer["StatusEnds"].Value, Model.EndsOn.Value.ToString("d"))</span>
+                <span class="rg-addon-badge is-ending">@string.Format(addonLocalizer["StatusEnds"].Value, DepartmentTime.From(ViewData).Local(Model.EndsOn.Value).ToString("d"))</span>
             }
             else
             {

@@ -13,6 +13,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	// actions that are department scoped themselves.
 	[Area("User")]
 	[Authorize]
+	[DepartmentLocalTime]
 	public class IndoorMapsController : SecureBaseController
 	{
 		private readonly IIndoorMapService _indoorMapService;

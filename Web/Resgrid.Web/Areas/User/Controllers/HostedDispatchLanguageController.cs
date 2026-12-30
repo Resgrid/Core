@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Resgrid.Web.Helpers;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
@@ -15,6 +16,7 @@ namespace Resgrid.Web.Areas.User.Controllers;
 [Area("User")]
 [Authorize(Policy = ResgridResources.Department_Update)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+[DepartmentLocalTime]
 public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageApprovalService approvals, IHostedDispatchVoiceProfileService profiles,
 	IHostedDispatchVoiceIntakeService voice, IHostedDispatchCaptionArchive captions, IHostedDispatchSmsConsentService sms, IReporterSiteDirectoryService siteDirectory,
 	IHostedDispatchEvidenceRetentionService retention, IHostedDispatchCaseArchive caseArchive, Resgrid.Model.Repositories.IHostedCarrierRecordingRepository recordings,

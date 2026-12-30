@@ -31,6 +31,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// </summary>
 	[Area("User")]
 	[Authorize]
+	[DepartmentLocalTime]
 	public class WellnessController : SecureBaseController
 	{
 		private const string MessageKey = "WellnessMessage";

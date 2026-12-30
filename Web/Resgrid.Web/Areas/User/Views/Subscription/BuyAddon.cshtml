@@ -68,7 +68,7 @@
                                 {
                                     <div class="alert alert-danger alert-block">
                                         <h4 class="alert alert-heading">@localizer["BuyAddonWarning"]</h4>
-                                        @localizer["BuyAddonWarningText"] @Model.CurrentPaymentAddon.EndingOn.FormatForDepartment(Model.Department, true)
+                                        @localizer["BuyAddonWarningText"] @Model.CurrentPaymentAddon.EndingOn.TimeConverter(Model.Department).FormatForDepartment(Model.Department, true)
                                     </div>
                                 }
                             </div>

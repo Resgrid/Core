@@ -35,7 +35,7 @@ namespace Resgrid.Services.Dashboard.Widgets.Readiness
 			var settings = await _certificationService.GetCertificationSettingsAsync(context.DepartmentId);
 			var leadDays = settings?.GetNotifyLeadDays() ?? Array.Empty<int>();
 			var horizon = leadDays.Count > 0 ? leadDays.Max() : 60;
-			var today = context.NowUtc.Date;
+			var today = DashboardDepartmentClock.Today(context);
 
 			var items = records.Select(c =>
 				{

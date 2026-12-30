@@ -16,7 +16,7 @@
 			</dl>
 			@if (brief.AcknowledgedOnUtc.HasValue)
 			{
-				<p>@localizer["IntakeHistory.Acknowledged"] @brief.AcknowledgedBy · @brief.AcknowledgedOnUtc.Value.ToString("g")</p>
+				<p>@localizer["IntakeHistory.Acknowledged"] @brief.AcknowledgedBy · @DepartmentTime.From(ViewData).Local(brief.AcknowledgedOnUtc.Value.UtcDateTime).ToString("g")</p>
 			}
 			else
 			{

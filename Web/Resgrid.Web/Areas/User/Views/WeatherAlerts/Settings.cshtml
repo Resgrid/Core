@@ -157,7 +157,7 @@
 												<span class="label label-default">@localizer["Inactive"]</span>
 											}
 										</td>
-										<td>@(source.LastPollUtc?.ToString("g") ?? localizer["NeverPolled"].Value)</td>
+										<td>@(DepartmentTime.From(ViewData).Local(source.LastPollUtc)?.ToString("g") ?? localizer["NeverPolled"].Value)</td>
 										@{
 											var sourceData = JsonSerializer.Serialize(new {
 												id = source.WeatherAlertSourceId.ToString(),

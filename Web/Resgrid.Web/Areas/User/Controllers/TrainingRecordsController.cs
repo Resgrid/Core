@@ -35,6 +35,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// </summary>
 	[Area("User")]
 	[Authorize]
+	[DepartmentLocalTime]
 	public class TrainingRecordsController : SecureBaseController
 	{
 		public const int MaxImportBytes = 5 * 1024 * 1024;

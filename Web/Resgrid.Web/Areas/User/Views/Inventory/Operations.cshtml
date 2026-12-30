@@ -200,7 +200,7 @@
                     <p class="text-muted">
                         <span class="label @CountPill(count.Status)">@localizer["M5CountStatus" + count.Status]</span>
                         @(count.LocationId == null ? localizer["M5AllLocations"].Value : LocationName(count.LocationId))
-                        &middot; @localizer["M5SnapshotOn"]: <time datetime="@count.SnapshotOn.ToString("u")">@count.SnapshotOn.ToString("g", CultureInfo.CurrentCulture)</time>
+                        &middot; @localizer["M5SnapshotOn"]: <time datetime="@count.SnapshotOn.ToString("u")">@DepartmentTime.From(ViewData).Local(count.SnapshotOn).ToString("g", CultureInfo.CurrentCulture)</time>
                     </p>
                     @if (!string.IsNullOrEmpty(details.Note))
                     {
@@ -355,7 +355,8 @@
                                             <td>
                                                 @if (alert.DueOn.HasValue)
                                                 {
-                                                    <time datetime="@alert.DueOn.Value.ToString("u")">@alert.DueOn.Value.ToString("g", CultureInfo.CurrentCulture)</time>
+                                                    @* Expiry and expected-return dates are calendar days stored at midnight UTC; a time zone would move them to the day before. *@
+                                                    <time datetime="@alert.DueOn.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@alert.DueOn.Value.ToString("d", CultureInfo.CurrentCulture)</time>
                                                 }
                                             </td>
                                         </tr>

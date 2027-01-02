@@ -475,6 +475,8 @@ namespace Resgrid.Tests.Security.Audit20261005
 			var result = await Build<CallVideoFeedsController>().SaveCallVideoFeed(FeedInput(), CancellationToken.None);
 
 			result.Result.Should().BeOfType<CreatedAtActionResult>();
+			// A feed that arrives with an id is updated, not inserted, so it would never be stored.
+			M<ICallsService>().Verify(x => x.SaveCallVideoFeedAsync(It.Is<CallVideoFeed>(f => string.IsNullOrEmpty(f.CallVideoFeedId)), It.IsAny<CancellationToken>()), Times.Once);
 		}
 
 		[TestCase("javascript:alert(1)", false)]

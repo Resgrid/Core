@@ -229,7 +229,8 @@ namespace Resgrid.Tests.Wellness
 		{
 			var world = new MemberHealthTestWorld();
 			var service = world.Service();
-			var year = DateTime.UtcNow.Year;
+			// Last year: day counts stop at today, so January dates in the current year would still be ahead early in January.
+			var year = DateTime.UtcNow.Year - 1;
 			var privacy = world.AddInjury(Member, new DateTime(year, 1, 10, 9, 30, 0, DateTimeKind.Utc));
 			privacy.IsRecordable = true;
 			privacy.IsPrivacyCase = true;

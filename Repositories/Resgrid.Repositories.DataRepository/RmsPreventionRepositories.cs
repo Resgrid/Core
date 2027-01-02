@@ -708,7 +708,7 @@ namespace Resgrid.Repositories.DataRepository
 		{
 			var p = new { Id = Guid.NewGuid().ToString(), DepartmentId = departmentId, Kind = kind, Year = year, Minimum = Math.Max(minimum, 1), Now = DateTime.UtcNow };
 			var sql = IsPostgres
-				? $@"INSERT INTO {Tbl("RmsPreventionSequences")} ({Cols("RmsPreventionSequenceId", "DepartmentId", "Kind", "Year", "LastValue", "ModifiedOn")}
+				? $@"INSERT INTO {Tbl("RmsPreventionSequences")} ({Cols("RmsPreventionSequenceId", "DepartmentId", "Kind", "Year", "LastValue", "ModifiedOn")})
 					VALUES ({P}Id, {P}DepartmentId, {P}Kind, {P}Year, @Minimum, {P}Now)
 					ON CONFLICT ({Cols("DepartmentId", "Kind", "Year")}) DO UPDATE SET {Col("LastValue")} = GREATEST({Tbl("RmsPreventionSequences")}.{Col("LastValue")} + 1, EXCLUDED.{Col("LastValue")}), {Col("ModifiedOn")} = {P}Now
 					RETURNING {Col("LastValue")}"

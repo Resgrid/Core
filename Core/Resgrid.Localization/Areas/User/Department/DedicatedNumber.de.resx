@@ -1032,4 +1032,7 @@ Ablauf der Bereitstellungsgenehmigung — {8}</value>
   <data name="BillingQuantityNote" xml:space="preserve">
     <value>Der Preis gilt pro Nummer. Das verwaltende Mitglied kann auf der Seite „Private Inbound Dispatch Number“ Nummern hinzufügen oder entfernen.</value>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>pro Nummer</value>
+  </data>
 </root>

@@ -161,7 +161,7 @@ namespace Resgrid.Services
 			if (details.VendorId != null && (await GetAsync<InventoryVendor>(actor, details.VendorId)).IsDeleted) throw new InventoryException(409, "VendorUnavailable");
 			foreach (var other in await _store.RelatedAsync<InventoryLot>(actor.DepartmentId, "ItemId", item.Id))
 				if (Decode<InventoryLotContent>(await RevealAsync(actor, other)).LotNumber == details.LotNumber) throw new InventoryException(409, "DuplicateLot");
-			var row = New<InventoryLot>(actor); row.ItemId = item.Id; row.ExpiresOn = lot.ExpiresOn?.ToUniversalTime(); row.ReceivedOn = Now; row.Content = JsonConvert.SerializeObject(details);
+			var row = New<InventoryLot>(actor); row.ItemId = item.Id; row.ExpiresOn = InventoryDay.ToStored(lot.ExpiresOn); row.ReceivedOn = Now; row.Content = JsonConvert.SerializeObject(details);
 			await SaveAsync(actor, row); await AuditAsync(actor, row, "InventoryLotCreated"); return await RevealAsync(actor, row);
 		});
 		public Task ArchiveAsync<T>(InventoryActor actor, string id, int revision) where T : InventoryMutableRow => TransactionAsync(actor, async events =>

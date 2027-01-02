@@ -1032,4 +1032,7 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="BillingQuantityNote" xml:space="preserve">
     <value>Priset gäller per nummer. Den ansvariga medlemmen kan lägga till eller ta bort nummer på sidan Private Inbound Dispatch Number.</value>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>per nummer</value>
+  </data>
 </root>

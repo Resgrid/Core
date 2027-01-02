@@ -1740,4 +1740,8 @@
     <value>De prijs is per nummer. Het beherende lid kan nummers toevoegen of verwijderen op de pagina Privénummer voor inkomende dispatching.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>per nummer</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

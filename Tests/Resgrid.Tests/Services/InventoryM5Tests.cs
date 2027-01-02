@@ -430,6 +430,24 @@ namespace Resgrid.Tests.Services
 			(await _service.GetIssuableAsync(_actor, item.Id)).Should().BeEmpty();
 		}
 
+		/// <summary>PR #614: a date picker posts a day with no kind; the server's own time zone must not move it (visible on a non-UTC host).</summary>
+		[Test]
+		public async Task A_typed_day_is_stored_as_midnight_utc_whatever_the_servers_time_zone()
+		{
+			var typed = new DateTime(2026, 9, 20);
+			var item = M5ThresholdItem(100); var location = Location(); SeedStock(item, location, 2);
+			var issue = Issue(item, location, 1, userId: "member"); issue.ExpectedReturnOn = typed;
+
+			var issued = await _service.IssueAsync(_actor, issue);
+
+			_store.All<InventoryIssuance>().Single(i => i.Id == issued.IssuanceId).ExpectedReturnOn.Should().Be(typed);
+			InventoryDay.ToStored(typed).Value.Kind.Should().Be(DateTimeKind.Utc);
+			InventoryDay.ToStored(DateTime.SpecifyKind(typed, DateTimeKind.Utc)).Should().Be(typed);
+			var local = new DateTime(2026, 9, 20, 8, 0, 0, DateTimeKind.Local);
+			InventoryDay.ToStored(local).Should().Be(local.ToUniversalTime(), "a value marked local is an exact moment");
+			InventoryDay.ToStored(null).Should().BeNull();
+		}
+
 		[TestCase("2026-09-09T00:00:00", 0, true)]
 		[TestCase("2026-09-10T00:00:00", 0, false)]
 		[TestCase("2026-10-09T00:00:00", 30, true)]

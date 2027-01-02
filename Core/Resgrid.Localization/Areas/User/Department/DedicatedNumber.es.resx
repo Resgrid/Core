@@ -1032,4 +1032,7 @@ Vigencia de la aprobación del despliegue — {8}</value>
   <data name="BillingQuantityNote" xml:space="preserve">
     <value>El precio es por número. El miembro administrador puede añadir o quitar números en la página Private Inbound Dispatch Number.</value>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>por número</value>
+  </data>
 </root>

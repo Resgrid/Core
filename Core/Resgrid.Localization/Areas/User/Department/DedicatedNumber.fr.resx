@@ -1032,4 +1032,7 @@ Expiration de l’autorisation de déploiement — {8}</value>
   <data name="BillingQuantityNote" xml:space="preserve">
     <value>Le prix est par numéro. Le membre gestionnaire peut ajouter ou retirer des numéros sur la page Private Inbound Dispatch Number.</value>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>par numéro</value>
+  </data>
 </root>

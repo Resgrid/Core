@@ -1032,4 +1032,7 @@ Scadenza dell’approvazione per l’attivazione — {8}</value>
   <data name="BillingQuantityNote" xml:space="preserve">
     <value>Il prezzo è per numero. Il membro gestore può aggiungere o togliere numeri nella pagina Private Inbound Dispatch Number.</value>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>per numero</value>
+  </data>
 </root>

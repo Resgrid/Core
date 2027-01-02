@@ -1032,4 +1032,7 @@
   <data name="BillingQuantityNote" xml:space="preserve">
     <value>Η τιμή είναι ανά αριθμό. Το μέλος που διαχειρίζεται το τμήμα μπορεί να προσθέσει ή να αφαιρέσει αριθμούς στη σελίδα Private Inbound Dispatch Number.</value>
   </data>
+  <data name="PerNumber" xml:space="preserve">
+    <value>ανά αριθμό</value>
+  </data>
 </root>

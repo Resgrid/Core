@@ -92,6 +92,9 @@ namespace Resgrid.Services
 		private static List<DepartmentPhoneNumber> InService(IEnumerable<DepartmentPhoneNumber> rows) =>
 			LongestHeldFirst(rows.Where(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active)).OrderBy(n => n.ReleasedOn.HasValue).ToList();
 
+		/// <summary>How many Active numbers fill the paid quantity: one being released is leaving and is never restored, so it does not.</summary>
+		private static int StayingInService(IEnumerable<DepartmentPhoneNumber> rows) => InService(rows).Count(n => !n.ReleasedOn.HasValue);
+
 		private static IOrderedEnumerable<DepartmentPhoneNumber> LongestHeldFirst(IEnumerable<DepartmentPhoneNumber> rows) =>
 			rows.OrderBy(n => n.CreatedOn).ThenBy(n => n.DepartmentPhoneNumberId, StringComparer.Ordinal);
 
@@ -479,7 +482,7 @@ namespace Resgrid.Services
 			if (state.PaidEntityPlan == false)
 				throw new DedicatedNumberException(DedicatedNumberErrors.PlanRequired);
 			// Over the paid quantity the lifecycle would only put it (or another number) back on hold.
-			if (InService(await GetAllForDepartmentAsync(departmentId)).Count >= state.PaidNumbers)
+			if (StayingInService(await GetAllForDepartmentAsync(departmentId)) >= state.PaidNumbers)
 				throw new DedicatedNumberException(DedicatedNumberErrors.AlreadyHasNumber);
 
 			// The row may have changed since it was read: worker 80 may have begun releasing it (then it is never restored) or restored it.
@@ -963,7 +966,7 @@ namespace Resgrid.Services
 							// Paying again (the next sweep restores it) or unknown since the sweep's billing read: not released.
 							var state = await _access.GetPaymentStateAsync(current.DepartmentId) ?? new DedicatedNumberPaymentState();
 							if (!state.Stopped && !(state.Paying &&
-								InService(await GetAllForDepartmentAsync(current.DepartmentId)).Count >= state.PaidNumbers))
+								StayingInService(await GetAllForDepartmentAsync(current.DepartmentId)) >= state.PaidNumbers))
 								return false;
 						}
 

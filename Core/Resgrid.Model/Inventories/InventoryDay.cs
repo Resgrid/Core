@@ -12,5 +12,13 @@ namespace Resgrid.Model.Inventories
 		/// <summary>True once the date has come, or will within <paramref name="days"/> days. A missing date never comes.</summary>
 		public bool Reached(DateTime? value, int days = 0) => value is { } date
 			&& (date.TimeOfDay == TimeSpan.Zero ? date.Date <= LocalNow.Date.AddDays(days) : date <= NowUtc.AddDays(days));
+
+		/// <summary>
+		/// The UTC value to store for a date that was entered. A date picker's value has no kind: it is the calendar day itself, so it is
+		/// kept as midnight UTC and never shifted by the server's own time zone. Only a value marked local is converted.
+		/// </summary>
+		public static DateTime? ToStored(DateTime? entered) => entered is { } date
+			? date.Kind == DateTimeKind.Local ? date.ToUniversalTime() : DateTime.SpecifyKind(date, DateTimeKind.Utc)
+			: null;
 	}
 }

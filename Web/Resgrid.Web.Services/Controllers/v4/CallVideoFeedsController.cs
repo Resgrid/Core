@@ -142,7 +142,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var result = new SaveCallVideoFeedResult();
 
 			var feed = new CallVideoFeed();
-			feed.CallVideoFeedId = Guid.NewGuid().ToString();
+			// The id stays empty: SaveOrUpdateAsync inserts (and numbers) a feed without one, and updates a feed that has one.
 			feed.CallId = parsedCallId;
 			feed.DepartmentId = DepartmentId;
 			feed.Name = input.Name;
